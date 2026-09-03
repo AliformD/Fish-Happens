@@ -1,0 +1,29 @@
+[
+  {
+    "id": "lake_pier",
+    "name": "Municipal Lake Pier",
+    "water_type": "freshwater",
+    "available_depths": ["shallow", "mid"],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "description": "A worn public pier. Where everyone starts."
+  },
+  {
+    "id": "river_bend",
+    "name": "Cypress River Bend",
+    "water_type": "freshwater",
+    "available_depths": ["shallow", "mid", "deep"],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 1500,
+    "description": "Slow brown water under old cypress. The current hides deeper channels."
+  },
+  {
+    "id": "salt_jetty",
+    "name": "Inlet Rock Jetty",
+    "water_type": "saltwater",
+    "available_depths": ["mid", "deep"],
+    "weather_profile": "coastal_storm",
+    "unlock_cost": 6000,
+    "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
+  }
+]

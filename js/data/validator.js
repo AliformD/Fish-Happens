@@ -1,0 +1,943 @@
+// ---------------------------------------------------------------------------
+// validator.js
+// Checks every loaded content file and produces a readable list of problems.
+//
+// The design spec calls this a core feature rather than a nicety, and it is
+// written that way. Every message names the file, the entry, the field, and
+// says in plain words what to do about it. Where a value looks like a typo,
+// it suggests the word you probably meant.
+//
+// THREE SEVERITY LEVELS:
+//   error   - the game cannot use this entry. It is skipped.
+//   warning - the entry loads, but it will probably not behave as intended.
+//   note    - almost certainly fine, but worth a glance (usually a stray field).
+// ---------------------------------------------------------------------------
+
+import { CONTENT_FILES } from "./manifest.js";
+import { SCHEMAS, GEAR_STORE_FOR_SLOT } from "./schemas.js";
+import { suggestClosestWord } from "../util/text.js";
+
+// If game_config.json itself is broken we still need words to check against,
+// so these are the fallbacks. They match the vocabulary block in game_config.
+const FALLBACK_VOCABULARY = {
+    types: ["fish", "junk", "special"],
+    rarities: ["common", "uncommon", "rare", "epic", "legendary", "mythic"],
+    depths: ["shallow", "mid", "deep"],
+    time_bands: ["dawn", "day", "dusk", "night"],
+    weather_states: ["clear", "cloudy", "rain", "storm", "fog"],
+    seasons: ["spring", "summer", "fall", "winter"],
+    water_types: ["freshwater", "saltwater", "brackish"]
+};
+
+/**
+ * Collects problems as we go. Keeping this in one small object means every
+ * message comes out in the same shape, which is what lets the startup screen
+ * group and sort them.
+ */
+function createProblemList() {
+    const problems = [];
+
+    function add(severity, fileName, entryLabel, fieldPath, message, suggestion) {
+        problems.push({
+            severity: severity,
+            fileName: fileName,
+            entryLabel: entryLabel,
+            fieldPath: fieldPath || "",
+            message: message,
+            suggestion: suggestion || ""
+        });
+    }
+
+    return {
+        problems: problems,
+        error:   (f, e, p, m, s) => add("error", f, e, p, m, s),
+        warning: (f, e, p, m, s) => add("warning", f, e, p, m, s),
+        note:    (f, e, p, m, s) => add("note", f, e, p, m, s)
+    };
+}
+
+/**
+ * Works out a human label for an entry so error messages can point at it.
+ */
+function labelForEntry(entry, indexInFile) {
+    if (entry && typeof entry.id === "string" && entry.id.length > 0) {
+        return entry.id;
+    }
+    // Entry number is 1-based because that is how a person counts.
+    return "entry number " + (indexInFile + 1) + " (it has no id yet)";
+}
+
+function isPlainObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+// ---------------------------------------------------------------------------
+// Checking one field value against one rule
+// ---------------------------------------------------------------------------
+
+function checkFieldValue(report, context, fileName, entryLabel, fieldPath, value, rule) {
+
+    switch (rule.kind) {
+
+        case "identifier": {
+            if (typeof value !== "string" || value.length === 0) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "An id must be a piece of text in quotes, for example \"largemouth_bass\".");
+                return;
+            }
+            if (!/^[a-z0-9_]+$/.test(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "The id \"" + value + "\" can only use lower case letters, numbers and underscores."
+                    + " No spaces, capitals or dashes. Try \"" + value.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "\".");
+            }
+            return;
+        }
+
+        case "text": {
+            if (typeof value !== "string" || value.trim().length === 0) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be text inside quotes, and it cannot be empty.");
+            }
+            return;
+        }
+
+        case "number": {
+            if (typeof value !== "number" || !isFinite(value)) {
+                const looksLikeQuotedNumber = typeof value === "string" && value.trim() !== "" && isFinite(Number(value));
+                report.error(fileName, entryLabel, fieldPath,
+                    looksLikeQuotedNumber
+                        ? "This is a number wrapped in quotes. Remove the quotes: write " + value + " not \"" + value + "\"."
+                        : "This needs to be a plain number, for example 12 or 0.5.");
+                return;
+            }
+            if (rule.minimum !== undefined && value < rule.minimum) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "The value " + value + " is below the lowest allowed value of " + rule.minimum + ".");
+            }
+            if (rule.maximum !== undefined && value > rule.maximum) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "The value " + value + " is above the highest allowed value of " + rule.maximum + ".");
+            }
+            return;
+        }
+
+        case "boolean": {
+            if (typeof value !== "boolean") {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be true or false, with no quotes around it.");
+            }
+            return;
+        }
+
+        case "rarity":
+        case "word": {
+            const allowedWords = rule.kind === "rarity"
+                ? context.vocabulary.rarities
+                : (context.vocabulary[rule.vocabulary] || []);
+
+            if (typeof value !== "string") {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be one of these words in quotes: " + allowedWords.join(", ") + ".");
+                return;
+            }
+            if (!allowedWords.includes(value)) {
+                const suggestion = suggestClosestWord(value, allowedWords);
+                report.error(fileName, entryLabel, fieldPath,
+                    "\"" + value + "\" is not one of the allowed words. Allowed: " + allowedWords.join(", ") + ".",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            }
+            return;
+        }
+
+        case "wordList": {
+            const allowedWords = context.vocabulary[rule.vocabulary] || [];
+            if (!Array.isArray(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be a list in square brackets, for example [\"" + (allowedWords[0] || "value") + "\"].");
+                return;
+            }
+            value.forEach(function (item, itemIndex) {
+                if (typeof item !== "string" || !allowedWords.includes(item)) {
+                    const suggestion = typeof item === "string" ? suggestClosestWord(item, allowedWords) : null;
+                    report.error(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
+                        "\"" + item + "\" is not allowed here. Allowed: " + allowedWords.join(", ") + ".",
+                        suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+                }
+            });
+            return;
+        }
+
+        case "textList": {
+            if (!Array.isArray(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be a list in square brackets, for example [\"worm\", \"insect\"].");
+                return;
+            }
+            value.forEach(function (item, itemIndex) {
+                if (typeof item !== "string") {
+                    report.error(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
+                        "Every item in this list needs to be text in quotes.");
+                }
+            });
+            return;
+        }
+
+        case "idList": {
+            const knownIds = context.idsByStore[rule.references] || [];
+            if (!Array.isArray(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be a list of ids in square brackets, for example [\"" + (knownIds[0] || "some_id") + "\"].");
+                return;
+            }
+            value.forEach(function (item, itemIndex) {
+                if (typeof item !== "string") {
+                    report.error(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
+                        "Every item in this list needs to be an id in quotes.");
+                    return;
+                }
+                if (!knownIds.includes(item)) {
+                    const suggestion = suggestClosestWord(item, knownIds);
+                    report.error(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
+                        "There is no " + rule.references + " with the id \"" + item + "\"."
+                        + " This entry will never be reachable until that is fixed.",
+                        suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+                }
+            });
+            return;
+        }
+
+        case "baitTagList": {
+            if (!Array.isArray(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be a list of tags in square brackets, for example [\"worm\", \"minnow\"].");
+                return;
+            }
+            value.forEach(function (item, itemIndex) {
+                if (typeof item !== "string") {
+                    report.error(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
+                        "Every bait tag needs to be text in quotes.");
+                    return;
+                }
+                // Not an error: you are allowed to write a tag before the bait
+                // that carries it exists. But it is worth flagging, because a
+                // misspelled tag makes a fish silently uncatchable forever.
+                if (!context.allKnownTags.includes(item)) {
+                    const suggestion = suggestClosestWord(item, context.allKnownTags);
+                    report.warning(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
+                        "No bait, lure or tackle currently has the tag \"" + item + "\","
+                        + " so nothing you own can catch this yet.",
+                        suggestion
+                            ? "Did you mean \"" + suggestion + "\"? If not, add the tag to a bait or lure."
+                            : "Add this tag to a bait or lure, or remove it here.");
+                }
+            });
+            return;
+        }
+
+        case "range": {
+            if (!isPlainObject(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to look like { \"min\": 1.0, \"max\": 8.0 }.");
+                return;
+            }
+            if (typeof value.min !== "number" || typeof value.max !== "number") {
+                report.error(fileName, entryLabel, fieldPath,
+                    "Both \"min\" and \"max\" need to be plain numbers, for example { \"min\": 1.0, \"max\": 8.0 }.");
+                return;
+            }
+            if (value.min > value.max) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "The minimum (" + value.min + ") is larger than the maximum (" + value.max + ")."
+                    + " These two are probably the wrong way round.");
+            }
+            return;
+        }
+
+        case "numberMap": {
+            if (!isPlainObject(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to look like { \"fish\": 1.2, \"junk\": 0.7 }.");
+                return;
+            }
+            const allowedKeys = rule.vocabulary ? (context.vocabulary[rule.vocabulary] || []) : null;
+            for (const keyName of Object.keys(value)) {
+                if (typeof value[keyName] !== "number" || !isFinite(value[keyName])) {
+                    report.error(fileName, entryLabel, fieldPath + "." + keyName,
+                        "This needs to be a plain number, for example 1.5.");
+                }
+                if (allowedKeys && !allowedKeys.includes(keyName)) {
+                    const suggestion = suggestClosestWord(keyName, allowedKeys);
+                    report.error(fileName, entryLabel, fieldPath + "." + keyName,
+                        "\"" + keyName + "\" is not one of the allowed names here. Allowed: " + allowedKeys.join(", ") + ".",
+                        suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+                }
+            }
+            return;
+        }
+
+        case "object": {
+            if (!isPlainObject(value)) {
+                report.error(fileName, entryLabel, fieldPath, "This needs to be a block inside curly brackets.");
+            }
+            return;
+        }
+
+        case "objectOrNull": {
+            if (value !== null && !isPlainObject(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be either null, or a block inside curly brackets.");
+            }
+            return;
+        }
+
+        case "objectList": {
+            if (!Array.isArray(value)) {
+                report.error(fileName, entryLabel, fieldPath, "This needs to be a list in square brackets.");
+                return;
+            }
+            value.forEach(function (item, itemIndex) {
+                if (!isPlainObject(item)) {
+                    report.error(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
+                        "Every item in this list needs to be a block inside curly brackets.");
+                }
+            });
+            return;
+        }
+
+        case "nested": {
+            if (!isPlainObject(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be a block inside curly brackets. Use {} if there are no restrictions.");
+                return;
+            }
+            checkFieldsAgainstRules(report, context, fileName, entryLabel, value, rule.nestedFields, fieldPath + ".");
+            return;
+        }
+
+        default: {
+            // A schema referenced a kind we have not written a check for.
+            // That is a code bug rather than a content bug, so say so clearly.
+            report.warning(fileName, entryLabel, fieldPath,
+                "Internal note: no validation rule exists for the field kind \"" + rule.kind + "\".");
+        }
+    }
+}
+
+/**
+ * Walks one object's fields against a set of rules.
+ * Handles three things at once: missing required fields, wrong values, and
+ * fields that are not in the schema at all (which are usually typos).
+ */
+function checkFieldsAgainstRules(report, context, fileName, entryLabel, entry, fieldRules, pathPrefix) {
+    const knownFieldNames = Object.keys(fieldRules);
+
+    // 1. Required fields that are not there.
+    for (const fieldName of knownFieldNames) {
+        const rule = fieldRules[fieldName];
+        const valueIsMissing = entry[fieldName] === undefined;
+
+        if (rule.required && valueIsMissing) {
+            report.error(fileName, entryLabel, pathPrefix + fieldName,
+                "This field is required and it is missing.");
+        }
+    }
+
+    // 2. Fields that are there - check the value is the right sort of thing.
+    for (const fieldName of Object.keys(entry)) {
+        // Anything starting with an underscore is a note to yourself. Ignored.
+        if (fieldName.startsWith("_")) {
+            continue;
+        }
+
+        const rule = fieldRules[fieldName];
+
+        if (rule === undefined) {
+            // Design spec rule 3: unknown fields are ignored, not errors.
+            // We still mention them, because nine times out of ten it is a typo
+            // and the field silently doing nothing is far worse than a note.
+            const suggestion = suggestClosestWord(fieldName, knownFieldNames);
+            report.note(fileName, entryLabel, pathPrefix + fieldName,
+                "The game does not use a field called \"" + fieldName + "\", so it is being ignored.",
+                suggestion
+                    ? "Did you mean \"" + suggestion + "\"?"
+                    : "That is fine if you added it on purpose for a feature you have not built yet.");
+            continue;
+        }
+
+        if (entry[fieldName] === undefined) {
+            continue;
+        }
+
+        // An optional field written as null means "not set". That is allowed.
+        if (entry[fieldName] === null && !rule.required && rule.kind !== "objectOrNull") {
+            continue;
+        }
+
+        checkFieldValue(report, context, fileName, entryLabel,
+            pathPrefix + fieldName, entry[fieldName], rule);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Checks that need to look at a whole entry at once
+// ---------------------------------------------------------------------------
+
+const WHOLE_ENTRY_CHECKS = {
+
+    fishNeedsSizeRange: function (report, context, fileName, entryLabel, entry) {
+        if (entry.type === "fish" && entry.size_lb === undefined) {
+            report.warning(fileName, entryLabel, "size_lb",
+                "This is a fish with no size range, so it will be caught with no recorded"
+                + " weight at all and its sell price will never vary.",
+                "Add something like \"size_lb\": { \"min\": 1.0, \"max\": 8.0 }.");
+        }
+    },
+
+    rarityOddsShouldTotalOneHundred: function (report, context, fileName, entryLabel, entry) {
+        if (!isPlainObject(entry.rarity_odds)) {
+            return;
+        }
+        let total = 0;
+        for (const rarityName of Object.keys(entry.rarity_odds)) {
+            const oddsValue = entry.rarity_odds[rarityName];
+            if (typeof oddsValue === "number") {
+                total += oddsValue;
+            }
+        }
+        // A small rounding gap is fine. Anything bigger is almost always a slip.
+        if (Math.abs(total - 100) > 0.01) {
+            report.warning(fileName, entryLabel, "rarity_odds",
+                "These odds add up to " + total + " instead of 100.",
+                "The game will still work (it treats them as relative shares), but the"
+                + " numbers will not mean what you think they mean.");
+        }
+    },
+
+    pityRarityMustExist: function (report, context, fileName, entryLabel, entry) {
+        if (!isPlainObject(entry.pity)) {
+            return;
+        }
+        if (typeof entry.pity.rarity === "string" && !context.vocabulary.rarities.includes(entry.pity.rarity)) {
+            const suggestion = suggestClosestWord(entry.pity.rarity, context.vocabulary.rarities);
+            report.error(fileName, entryLabel, "pity.rarity",
+                "\"" + entry.pity.rarity + "\" is not a known rarity.",
+                suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+        }
+        if (typeof entry.pity.after_boxes !== "number") {
+            report.error(fileName, entryLabel, "pity.after_boxes",
+                "This needs to be a plain number - how many boxes without a hit before one is forced.");
+        }
+    }
+};
+
+// ---------------------------------------------------------------------------
+// Building the shared knowledge the checks need
+// ---------------------------------------------------------------------------
+
+/**
+ * Gathers the vocabulary, the list of valid IDs per content store, and every
+ * tag any bait, lure or tackle provides. The per-entry checks then compare
+ * against these.
+ */
+function buildValidationContext(rawFiles) {
+    const gameConfig = rawFiles["game_config.json"];
+
+    let vocabulary = FALLBACK_VOCABULARY;
+    if (isPlainObject(gameConfig) && isPlainObject(gameConfig.vocabulary)) {
+        // Start from the fallback so a half-written vocabulary block still works.
+        vocabulary = Object.assign({}, FALLBACK_VOCABULARY, gameConfig.vocabulary);
+    }
+
+    // Which IDs exist in each store, so cross-references can be checked.
+    const idsByStore = {};
+    for (const fileEntry of CONTENT_FILES) {
+        if (fileEntry.shape !== "list") {
+            continue;
+        }
+        const fileData = rawFiles[fileEntry.fileName];
+        const ids = [];
+        if (Array.isArray(fileData)) {
+            for (const entry of fileData) {
+                if (isPlainObject(entry) && typeof entry.id === "string") {
+                    ids.push(entry.id);
+                }
+            }
+        }
+        idsByStore[fileEntry.storeAs] = ids;
+
+        if (fileEntry.mergeInto) {
+            if (!idsByStore[fileEntry.mergeInto]) {
+                idsByStore[fileEntry.mergeInto] = [];
+            }
+            idsByStore[fileEntry.mergeInto] = idsByStore[fileEntry.mergeInto].concat(ids);
+        }
+    }
+
+    // Every tag the player could ever present to a fish.
+    const allKnownTags = [];
+    for (const tagCarryingFile of ["baits.json", "lures.json", "tackle.json"]) {
+        const fileData = rawFiles[tagCarryingFile];
+        if (!Array.isArray(fileData)) {
+            continue;
+        }
+        for (const entry of fileData) {
+            if (isPlainObject(entry) && Array.isArray(entry.tags)) {
+                for (const tag of entry.tags) {
+                    if (typeof tag === "string" && !allKnownTags.includes(tag)) {
+                        allKnownTags.push(tag);
+                    }
+                }
+            }
+        }
+    }
+
+    return {
+        vocabulary: vocabulary,
+        idsByStore: idsByStore,
+        allKnownTags: allKnownTags,
+        gameConfig: isPlainObject(gameConfig) ? gameConfig : null
+    };
+}
+
+// ---------------------------------------------------------------------------
+// The whole-file checks
+// ---------------------------------------------------------------------------
+
+function validateListFile(report, context, fileEntry, fileData) {
+    const fileName = fileEntry.fileName;
+    const schema = SCHEMAS[fileEntry.schemaName];
+
+    if (!Array.isArray(fileData)) {
+        report.error(fileName, "the whole file", "",
+            "This file needs to hold a list, so it must start with [ and end with ]."
+            + " At the moment it starts with something else.");
+        return [];
+    }
+
+    const acceptedEntries = [];
+    const idsSeenInThisFile = {};
+
+    fileData.forEach(function (entry, indexInFile) {
+        const entryLabel = labelForEntry(entry, indexInFile);
+
+        if (!isPlainObject(entry)) {
+            report.error(fileName, entryLabel, "",
+                "Every item in this file needs to be a block inside curly brackets.");
+            return;
+        }
+
+        const problemCountBefore = report.problems.filter(p => p.severity === "error").length;
+
+        checkFieldsAgainstRules(report, context, fileName, entryLabel, entry, schema.fields, "");
+
+        for (const checkName of (schema.wholeEntryChecks || [])) {
+            const checkFunction = WHOLE_ENTRY_CHECKS[checkName];
+            if (checkFunction) {
+                checkFunction(report, context, fileName, entryLabel, entry);
+            }
+        }
+
+        // Duplicate ids inside the same file.
+        if (typeof entry.id === "string") {
+            if (idsSeenInThisFile[entry.id]) {
+                report.error(fileName, entryLabel, "id",
+                    "This id is used more than once in this file (first seen at entry number "
+                    + idsSeenInThisFile[entry.id] + ")."
+                    + " Ids must be unique or one entry will quietly hide the other.");
+            } else {
+                idsSeenInThisFile[entry.id] = indexInFile + 1;
+            }
+        }
+
+        const problemCountAfter = report.problems.filter(p => p.severity === "error").length;
+        const entryIsUsable = problemCountAfter === problemCountBefore;
+
+        if (entryIsUsable) {
+            acceptedEntries.push(entry);
+        }
+    });
+
+    return acceptedEntries;
+}
+
+function validateDifficultyTiers(report, context, fileData) {
+    const fileName = "difficulty_tiers.json";
+    const schema = SCHEMAS.difficultyTiers;
+
+    if (!isPlainObject(fileData)) {
+        report.error(fileName, "the whole file", "",
+            "This file needs to hold a block inside curly brackets, with one entry per rarity.");
+        return {};
+    }
+
+    const acceptedTiers = {};
+
+    for (const rarityName of Object.keys(fileData)) {
+        if (rarityName.startsWith("_")) {
+            continue;
+        }
+        if (!context.vocabulary.rarities.includes(rarityName)) {
+            const suggestion = suggestClosestWord(rarityName, context.vocabulary.rarities);
+            report.error(fileName, rarityName, "",
+                "\"" + rarityName + "\" is not a known rarity, so no fish will ever use this tier.",
+                suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            continue;
+        }
+        checkFieldsAgainstRules(report, context, fileName, rarityName, fileData[rarityName], schema.fields, "");
+        acceptedTiers[rarityName] = fileData[rarityName];
+    }
+
+    // Every rarity in the vocabulary must have a tier, or fish of that rarity
+    // have no fight settings at all.
+    for (const rarityName of context.vocabulary.rarities) {
+        if (acceptedTiers[rarityName] === undefined) {
+            report.error(fileName, rarityName, "",
+                "There is no difficulty tier for the rarity \"" + rarityName + "\","
+                + " but fish are allowed to use that rarity.",
+                "Add a \"" + rarityName + "\" block to difficulty_tiers.json.");
+        }
+    }
+
+    return acceptedTiers;
+}
+
+function validateGameConfig(report, context, fileData) {
+    const fileName = "game_config.json";
+
+    if (!isPlainObject(fileData)) {
+        report.error(fileName, "the whole file", "",
+            "This file needs to hold a block inside curly brackets.");
+        return;
+    }
+
+    // The starter setup must point at gear that actually exists, or a brand
+    // new player starts the game holding nothing.
+    if (isPlainObject(fileData.starter_setup)) {
+        for (const slotName of Object.keys(fileData.starter_setup)) {
+            const gearId = fileData.starter_setup[slotName];
+            if (gearId === null || gearId === undefined) {
+                continue;
+            }
+            const storeName = GEAR_STORE_FOR_SLOT[slotName];
+            if (!storeName) {
+                report.warning(fileName, "starter_setup", slotName,
+                    "\"" + slotName + "\" is not a setup slot, so this line does nothing.",
+                    "The slots are: " + Object.keys(GEAR_STORE_FOR_SLOT).join(", ") + ".");
+                continue;
+            }
+            const knownIds = context.idsByStore[storeName] || [];
+            if (!knownIds.includes(gearId)) {
+                const suggestion = suggestClosestWord(gearId, knownIds);
+                report.error(fileName, "starter_setup", slotName,
+                    "There is no " + slotName + " with the id \"" + gearId + "\","
+                    + " so the player would start the game without one.",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            }
+        }
+    } else {
+        report.error(fileName, "starter_setup", "",
+            "A starter_setup block is required, or a new player has nothing to fish with.");
+    }
+
+    // Extra starting gear and bait.
+    checkIdListAgainstStores(report, context, fileName, "starter_gear", fileData.starter_gear, "allGear");
+    checkIdListAgainstStores(report, context, fileName, "starter_bait", fileData.starter_bait, "baits");
+
+    if (typeof fileData.free_bait === "string") {
+        const knownBaitIds = context.idsByStore.baits || [];
+        if (!knownBaitIds.includes(fileData.free_bait)) {
+            const suggestion = suggestClosestWord(fileData.free_bait, knownBaitIds);
+            report.error(fileName, "free_bait", "",
+                "There is no bait with the id \"" + fileData.free_bait + "\","
+                + " so the player could run out of bait with no way to recover.",
+                suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+        }
+    }
+
+    // The starting location has to exist.
+    const knownLocationIds = context.idsByStore.locations || [];
+    if (typeof fileData.starting_location === "string" && !knownLocationIds.includes(fileData.starting_location)) {
+        const suggestion = suggestClosestWord(fileData.starting_location, knownLocationIds);
+        report.error(fileName, "starting_location", "",
+            "There is no location with the id \"" + fileData.starting_location + "\".",
+            suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+    }
+
+    // The Phase 1 fixed world values have to be real words.
+    if (isPlainObject(fileData.world_defaults)) {
+        const defaultsToCheck = [
+            { fieldName: "time",    vocabularyName: "time_bands" },
+            { fieldName: "weather", vocabularyName: "weather_states" },
+            { fieldName: "season",  vocabularyName: "seasons" },
+            { fieldName: "depth",   vocabularyName: "depths" }
+        ];
+        for (const check of defaultsToCheck) {
+            const value = fileData.world_defaults[check.fieldName];
+            const allowedWords = context.vocabulary[check.vocabularyName] || [];
+            if (typeof value === "string" && !allowedWords.includes(value)) {
+                const suggestion = suggestClosestWord(value, allowedWords);
+                report.error(fileName, "world_defaults", check.fieldName,
+                    "\"" + value + "\" is not an allowed value. Allowed: " + allowedWords.join(", ") + ".",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            }
+        }
+    }
+}
+
+function checkIdListAgainstStores(report, context, fileName, fieldName, value, storeName) {
+    if (value === undefined || value === null) {
+        return;
+    }
+    if (!Array.isArray(value)) {
+        report.error(fileName, fieldName, "", "This needs to be a list of ids in square brackets.");
+        return;
+    }
+    const knownIds = context.idsByStore[storeName] || [];
+    value.forEach(function (gearId, indexInList) {
+        if (!knownIds.includes(gearId)) {
+            const suggestion = suggestClosestWord(gearId, knownIds);
+            report.error(fileName, fieldName, "[" + indexInList + "]",
+                "There is no entry with the id \"" + gearId + "\".",
+                suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+        }
+    });
+}
+
+/**
+ * Checks for the same id used in two different files that share a pool.
+ * For example a fish and a junk item both called "old_boot" - the second one
+ * would quietly overwrite the first.
+ */
+function checkForDuplicateIdsAcrossFiles(report, acceptedByFile) {
+    const seenIds = {};
+
+    for (const fileEntry of CONTENT_FILES) {
+        if (!fileEntry.mergeInto) {
+            continue;
+        }
+        const entries = acceptedByFile[fileEntry.fileName] || [];
+        for (const entry of entries) {
+            const key = fileEntry.mergeInto + "::" + entry.id;
+            if (seenIds[key]) {
+                report.error(fileEntry.fileName, entry.id, "id",
+                    "This id is already used in " + seenIds[key] + "."
+                    + " Both files feed the same pool, so one entry will hide the other.",
+                    "Give one of them a different id.");
+            } else {
+                seenIds[key] = fileEntry.fileName;
+            }
+        }
+    }
+}
+
+/**
+ * A last sanity pass over the finished world: is anything unreachable?
+ * These are warnings, never errors - an unreachable fish is a valid thing to
+ * have while you are half way through building a location.
+ */
+function checkForUnreachableContent(report, context, acceptedByFile) {
+    const catchableFiles = CONTENT_FILES.filter(f => f.mergeInto === "catchables");
+    const knownLocationIds = context.idsByStore.locations || [];
+    const lineOptions = collectLineOptions(acceptedByFile);
+
+    for (const fileEntry of catchableFiles) {
+        const entries = acceptedByFile[fileEntry.fileName] || [];
+        for (const entry of entries) {
+            const requires = isPlainObject(entry.requires) ? entry.requires : {};
+
+            if (typeof entry.weight === "number" && entry.weight <= 0) {
+                report.warning(fileEntry.fileName, entry.id, "weight",
+                    "A weight of " + entry.weight + " means this can never be rolled.",
+                    "Weights are relative frequencies. Use 1 for very rare and 100 for common.");
+            }
+
+            if (Array.isArray(requires.locations) && requires.locations.length === 0) {
+                report.warning(fileEntry.fileName, entry.id, "requires.locations",
+                    "An empty list here means no location matches, so this can never be caught.",
+                    "Remove the line entirely to allow every location.");
+            }
+
+            // Does any location offer the depths this entry needs?
+            if (Array.isArray(requires.depth) && requires.depth.length > 0) {
+                const locationsToCheck = Array.isArray(requires.locations) && requires.locations.length > 0
+                    ? requires.locations
+                    : knownLocationIds;
+
+                let someLocationOffersTheDepth = false;
+                for (const locationId of locationsToCheck) {
+                    const location = findEntryById(acceptedByFile["locations.json"], locationId);
+                    if (!location || !Array.isArray(location.available_depths)) {
+                        continue;
+                    }
+                    for (const depth of requires.depth) {
+                        if (location.available_depths.includes(depth)) {
+                            someLocationOffersTheDepth = true;
+                        }
+                    }
+                }
+                if (!someLocationOffersTheDepth && locationsToCheck.length > 0) {
+                    report.warning(fileEntry.fileName, entry.id, "requires.depth",
+                        "None of the locations this entry allows have the depth "
+                        + requires.depth.join(" or ") + ", so it can never be caught.",
+                        "Either widen requires.depth, or add that depth to a location in locations.json.");
+                }
+            }
+
+            checkLineDemandsCanBeMet(report, fileEntry.fileName, entry, lineOptions);
+        }
+    }
+}
+
+/**
+ * Works out every line strength and visibility pairing the player could ever
+ * put together, including the boost from the best strength-adding tackle.
+ *
+ * This exists to catch a mistake that is otherwise completely silent: writing
+ * a fish that wants BOTH heavy line AND nearly invisible line, when no line in
+ * lines.json is both. The fish looks perfectly correct in the file, passes
+ * every other check, and can never be caught by anybody.
+ */
+function collectLineOptions(acceptedByFile) {
+    const lines = Array.isArray(acceptedByFile["lines.json"]) ? acceptedByFile["lines.json"] : [];
+    const tackleList = Array.isArray(acceptedByFile["tackle.json"]) ? acceptedByFile["tackle.json"] : [];
+
+    // The biggest strength bonus any single piece of tackle can add.
+    let bestTackleBonus = 0;
+    let bestTackleName = null;
+    for (const tackleEntry of tackleList) {
+        if (typeof tackleEntry.line_strength_bonus_lb === "number"
+            && tackleEntry.line_strength_bonus_lb > bestTackleBonus) {
+            bestTackleBonus = tackleEntry.line_strength_bonus_lb;
+            bestTackleName = tackleEntry.name || tackleEntry.id;
+        }
+    }
+
+    const options = [];
+    for (const lineEntry of lines) {
+        const strength = typeof lineEntry.strength_lb === "number" ? lineEntry.strength_lb : 0;
+        const visibility = typeof lineEntry.visibility === "number" ? lineEntry.visibility : 5;
+
+        options.push({ name: lineEntry.name || lineEntry.id, strength: strength, visibility: visibility });
+
+        if (bestTackleBonus > 0) {
+            options.push({
+                name: (lineEntry.name || lineEntry.id) + " plus " + bestTackleName,
+                strength: strength + bestTackleBonus,
+                visibility: visibility
+            });
+        }
+    }
+
+    return options;
+}
+
+/**
+ * Checks that at least one line setup can satisfy an entry's line demands.
+ */
+function checkLineDemandsCanBeMet(report, fileName, entry, lineOptions) {
+    const requires = entry.requires;
+    if (!requires || typeof requires !== "object") {
+        return;
+    }
+
+    const wantsStrength = typeof requires.min_line_lb === "number";
+    const wantsStealth = typeof requires.max_line_visibility === "number";
+
+    if (!wantsStrength && !wantsStealth) {
+        return;
+    }
+    if (lineOptions.length === 0) {
+        return;
+    }
+
+    let somethingWorks = false;
+    for (const option of lineOptions) {
+        const strongEnough = !wantsStrength || option.strength >= requires.min_line_lb;
+        const quietEnough = !wantsStealth || option.visibility <= requires.max_line_visibility;
+        if (strongEnough && quietEnough) {
+            somethingWorks = true;
+        }
+    }
+
+    if (somethingWorks) {
+        return;
+    }
+
+    // Say which half of the demand is the problem, because that is the part
+    // that tells you what to write next.
+    const demands = [];
+    if (wantsStrength) { demands.push("at least " + requires.min_line_lb + "lb"); }
+    if (wantsStealth)  { demands.push("visibility " + requires.max_line_visibility + " or lower"); }
+
+    report.warning(fileName, entry.id, "requires",
+        "No line in lines.json is " + demands.join(" AND ") + ", even with the best tackle bonus,"
+        + " so nothing the player can build will ever catch this.",
+        "Add a line to lines.json that meets both, or relax one of these two numbers.");
+}
+
+function findEntryById(entryList, wantedId) {
+    if (!Array.isArray(entryList)) {
+        return null;
+    }
+    for (const entry of entryList) {
+        if (entry && entry.id === wantedId) {
+            return entry;
+        }
+    }
+    return null;
+}
+
+// ---------------------------------------------------------------------------
+// The one function the rest of the game calls
+// ---------------------------------------------------------------------------
+
+/**
+ * Validates everything that loaded.
+ *
+ * Returns:
+ *   {
+ *     problems: [ { severity, fileName, entryLabel, fieldPath, message, suggestion } ],
+ *     acceptedByFile: { "fish.json": [ ...entries that passed... ], ... },
+ *     vocabulary: { ... }
+ *   }
+ */
+export function validateAllContent(rawFiles, loadProblems) {
+    const report = createProblemList();
+
+    // Files that failed to load at all come through as errors first, because
+    // nothing else will make sense until those are fixed.
+    for (const loadProblem of loadProblems) {
+        report.error(loadProblem.fileName, "the whole file", "", loadProblem.problem);
+    }
+
+    const context = buildValidationContext(rawFiles);
+    const acceptedByFile = {};
+
+    for (const fileEntry of CONTENT_FILES) {
+        const fileData = rawFiles[fileEntry.fileName];
+
+        // Already reported as a load failure above.
+        if (fileData === undefined) {
+            acceptedByFile[fileEntry.fileName] = fileEntry.shape === "list" ? [] : {};
+            continue;
+        }
+
+        if (fileEntry.schemaName === "difficultyTiers") {
+            acceptedByFile[fileEntry.fileName] = validateDifficultyTiers(report, context, fileData);
+        } else if (fileEntry.schemaName === "gameConfig") {
+            validateGameConfig(report, context, fileData);
+            acceptedByFile[fileEntry.fileName] = fileData;
+        } else {
+            acceptedByFile[fileEntry.fileName] = validateListFile(report, context, fileEntry, fileData);
+        }
+    }
+
+    checkForDuplicateIdsAcrossFiles(report, acceptedByFile);
+    checkForUnreachableContent(report, context, acceptedByFile);
+
+    return {
+        problems: report.problems,
+        acceptedByFile: acceptedByFile,
+        vocabulary: context.vocabulary
+    };
+}

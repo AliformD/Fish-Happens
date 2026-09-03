@@ -1,0 +1,82 @@
+/* ---------------------------------------------------------------------------
+   base.css
+   Colours, fonts and the handful of resets everything else builds on.
+
+   All the colours are named variables at the top. Changing the look of the
+   whole game means changing them here, not hunting through the other files.
+   --------------------------------------------------------------------------- */
+
+:root {
+    /* Backgrounds, from furthest back to closest to the reader */
+    --colour-page:        #10161c;
+    --colour-panel:       #18212a;
+    --colour-raised:      #1f2b36;
+    --colour-line:        #2b3a47;
+
+    /* Text */
+    --colour-text:        #e6edf3;
+    --colour-text-quiet:  #93a4b3;
+    --colour-text-faint:  #5f7181;
+
+    /* Meaning */
+    --colour-good:        #4ec9a5;
+    --colour-bad:         #e5715f;
+    --colour-warn:        #e0b154;
+    --colour-accent:      #4aa3df;
+
+    /* Rarity tiers. Add a line here when you add a rarity to game_config. */
+    --rarity-common:      #8b9aa8;
+    --rarity-uncommon:    #57bb7a;
+    --rarity-rare:        #4a9fe0;
+    --rarity-epic:        #a97ae0;
+    --rarity-legendary:   #e0a33f;
+    --rarity-mythic:      #e5619b;
+
+    --corner:             10px;
+    --tap-target:         44px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--colour-page);
+    color: var(--colour-text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+
+    /* Stops a double-tap from zooming on phones, which makes rapid casting
+       feel broken. */
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3 {
+    margin: 0 0 8px 0;
+    line-height: 1.25;
+}
+
+p {
+    margin: 0 0 8px 0;
+}
+
+button {
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+}
+
+select {
+    font-family: inherit;
+    font-size: 1rem;
+}

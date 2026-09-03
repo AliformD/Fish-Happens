@@ -1,0 +1,96 @@
+// ---------------------------------------------------------------------------
+// check-content.mjs
+// Checks every JSON file in the data folder and prints what is wrong.
+//
+// HOW TO RUN IT:  node tools/check-content.mjs
+//
+// This is the same check the game runs when it starts, printed to the terminal
+// instead of the screen. Use it after adding content when you do not feel like
+// opening a browser.
+// ---------------------------------------------------------------------------
+
+import "./node-environment.mjs";
+
+const { loadAllContentFiles } = await import("../js/data/loader.js");
+const { validateAllContent } = await import("../js/data/validator.js");
+const { buildContentStore } = await import("../js/data/content.js");
+
+// Colours make a long report readable. They are switched off when the output
+// is being piped somewhere that would not understand them.
+const ESCAPE = String.fromCharCode(27);
+const useColour = process.stdout.isTTY;
+
+function colour(code, text) {
+    return useColour ? ESCAPE + "[" + code + "m" + text + ESCAPE + "[0m" : text;
+}
+
+const red    = (text) => colour("31", text);
+const yellow = (text) => colour("33", text);
+const grey   = (text) => colour("90", text);
+const green  = (text) => colour("32", text);
+const cyan   = (text) => colour("36", text);
+const bold   = (text) => colour("1",  text);
+
+const SEVERITY_STYLES = {
+    error:   { title: "ERRORS",   paint: red,    mark: "x" },
+    warning: { title: "WARNINGS", paint: yellow, mark: "!" },
+    note:    { title: "NOTES",    paint: grey,   mark: "-" }
+};
+
+const loadResult = await loadAllContentFiles();
+const validationResult = validateAllContent(loadResult.rawFiles, loadResult.loadProblems);
+const store = buildContentStore(validationResult.acceptedByFile, validationResult.vocabulary);
+
+console.log("");
+console.log(bold("Fish Happens - content check"));
+console.log("");
+
+for (const severityName of ["error", "warning", "note"]) {
+    const matching = validationResult.problems.filter(problem => problem.severity === severityName);
+    if (matching.length === 0) {
+        continue;
+    }
+
+    const style = SEVERITY_STYLES[severityName];
+    console.log(style.paint(bold(style.title + " (" + matching.length + ")")));
+    console.log("");
+
+    for (const problem of matching) {
+        const place = [problem.fileName, problem.entryLabel, problem.fieldPath]
+            .filter(part => part && part.length > 0)
+            .join(" > ");
+
+        console.log("  " + style.paint(style.mark) + " " + cyan(place));
+        console.log("      " + problem.message.split("\n").join("\n      "));
+        if (problem.suggestion) {
+            console.log("      " + green(problem.suggestion));
+        }
+        console.log("");
+    }
+}
+
+const errorCount = validationResult.problems.filter(p => p.severity === "error").length;
+
+if (validationResult.problems.length === 0) {
+    console.log(green("No problems found. Everything loaded cleanly."));
+    console.log("");
+}
+
+console.log(bold("Loaded:"));
+console.log("  " + store.lists.fish.length + " fish, "
+    + store.lists.junk.length + " junk, "
+    + store.lists.special.length + " special  ("
+    + store.lists.catchables.length + " catchable in total)");
+console.log("  " + store.lists.allGear.length + " pieces of gear across "
+    + store.lists.rods.length + " rods, "
+    + store.lists.reels.length + " reels, "
+    + store.lists.lines.length + " lines, "
+    + store.lists.baits.length + " baits, "
+    + store.lists.lures.length + " lures, "
+    + store.lists.tackle.length + " tackle");
+console.log("  " + store.lists.locations.length + " locations, "
+    + store.lists.tackleboxes.length + " tackle boxes");
+console.log("");
+
+// A non-zero exit code lets this be used in an automated check later.
+process.exit(errorCount > 0 ? 1 : 0);

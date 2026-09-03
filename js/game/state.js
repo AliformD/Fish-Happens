@@ -1,0 +1,159 @@
+// ---------------------------------------------------------------------------
+// state.js
+// The one object that holds everything about the current playthrough.
+//
+// Anything in here gets written to the save file. Anything NOT in here is
+// either loaded content (which lives in the content store) or throwaway UI
+// state, and neither of those belongs in a save.
+// ---------------------------------------------------------------------------
+
+/**
+ * The save format version. Increase this by one whenever you change the shape
+ * of the save in a way that old saves would not understand, and add a matching
+ * step in save.js so old saves are upgraded rather than thrown away.
+ */
+export const CURRENT_SAVE_VERSION = 1;
+
+/**
+ * Builds a brand new game from the values in game_config.json.
+ * Every number here comes from content, never from code.
+ */
+export function createNewGameState(store) {
+    const config = store.gameConfig;
+    const worldDefaults = config.world_defaults || {};
+
+    // The gear the player owns is stored as a list of ids with a unique
+    // instance number, because you can own two of the same rod and sell one
+    // of them without the other disappearing.
+    const gearInventory = [];
+    let nextInstanceNumber = 1;
+
+    function addGear(gearId) {
+        if (!gearId) {
+            return null;
+        }
+        const instance = { instanceId: "g" + nextInstanceNumber, contentId: gearId };
+        nextInstanceNumber += 1;
+        gearInventory.push(instance);
+        return instance.instanceId;
+    }
+
+    const starterSetup = config.starter_setup || {};
+
+    // Give the player the gear their starting setup uses, then equip it.
+    const equippedSetup = {
+        rod:    starterSetup.rod    || null,
+        reel:   starterSetup.reel   || null,
+        line:   starterSetup.line   || null,
+        bait:   starterSetup.bait   || null,
+        lure:   starterSetup.lure   || null,
+        tackle: starterSetup.tackle || null
+    };
+
+    for (const slotName of Object.keys(equippedSetup)) {
+        // Bait is tracked separately because it is consumable and stacks.
+        if (slotName !== "bait" && equippedSetup[slotName]) {
+            addGear(equippedSetup[slotName]);
+        }
+    }
+
+    for (const gearId of (config.starter_gear || [])) {
+        addGear(gearId);
+    }
+
+    // Bait is stored as stacks with a remaining-uses count.
+    const baitInventory = [];
+
+    function addBaitStack(baitId) {
+        const baitEntry = store.byId[baitId];
+
+        // The validator already reports a starter bait that does not exist.
+        // Skipping it here means a typo costs the player one bait, not a crash.
+        if (!baitEntry) {
+            return;
+        }
+
+        const uses = typeof baitEntry.uses === "number" ? baitEntry.uses : 1;
+        baitInventory.push({ contentId: baitId, usesRemaining: uses });
+    }
+
+    if (starterSetup.bait) {
+        addBaitStack(starterSetup.bait);
+    }
+    for (const baitId of (config.starter_bait || [])) {
+        addBaitStack(baitId);
+    }
+
+    return {
+        saveVersion: CURRENT_SAVE_VERSION,
+
+        money: typeof config.starting_money === "number" ? config.starting_money : 0,
+
+        // Phase 3 will make these move on their own. For now they sit still
+        // and the Conditions panel on the Fish screen lets you change them.
+        world: {
+            location: config.starting_location || null,
+            depth:    worldDefaults.depth   || null,
+            time:     worldDefaults.time    || null,
+            weather:  worldDefaults.weather || null,
+            season:   worldDefaults.season   || null,
+            day: 1,
+            clockMinutes: 8 * 60
+        },
+
+        equippedSetup: equippedSetup,
+        savedSetups: [],
+
+        inventory: {
+            gear: gearInventory,
+            bait: baitInventory,
+            livewell: [],
+            display: []
+        },
+        nextInstanceNumber: nextInstanceNumber,
+
+        // How many of each species have been sold, for the price decay.
+        soldCounts: {},
+
+        // What the player has discovered.
+        journal: {},
+
+        // Phase 4 and 5 fill these in.
+        pityCounters: {},
+        activeBonuses: [],
+        upgrades: [],
+
+        settings: {
+            simplifiedFights: false
+        },
+
+        // A running list of what happened, newest first, for the cast log.
+        recentEvents: []
+    };
+}
+
+/**
+ * Adds a line to the on-screen activity log. Keeps only the most recent
+ * entries so a long session cannot grow the save file forever.
+ */
+export function recordEvent(gameState, text, toneName) {
+    gameState.recentEvents.unshift({
+        text: text,
+        tone: toneName || "neutral",
+        day: gameState.world.day
+    });
+
+    const maximumRemembered = 40;
+    if (gameState.recentEvents.length > maximumRemembered) {
+        gameState.recentEvents.length = maximumRemembered;
+    }
+}
+
+/**
+ * Hands out the next unique instance number for a new piece of gear or fish.
+ */
+export function takeNextInstanceId(gameState, prefix) {
+    const instanceId = (prefix || "i") + gameState.nextInstanceNumber;
+    gameState.nextInstanceNumber += 1;
+    return instanceId;
+}
