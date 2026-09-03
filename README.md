@@ -1,2 +1,85 @@
-# Fish-Happens
-Fishing/LootBox/TCG Pack opener
+# Fish Happens
+
+A fishing game with loot-crate progression, built as a web app.
+
+You buy tackle boxes, get random gear, assemble a rod setup, and fish with it.
+Different setups reach completely different fish. Fish are sold for money,
+money buys more tackle boxes.
+
+The idea underneath it: **there are two nested random pulls.** The tackle box
+is the first. Every cast is the second. The gear from the first pull decides
+*which table* the second pull rolls on. Gear is not a power number — it is a
+key that opens a different pool of possible catches.
+
+---
+
+## Running it
+
+You need a local web server, because browsers will not let a page read data
+files off your hard drive. It is one command.
+
+**[Full instructions are in START-HERE.md](START-HERE.md)** — start there.
+
+The short version: run `serve.bat` (Windows) or `./serve.sh` (Mac/Linux), then
+open <http://localhost:8000>.
+
+---
+
+## The important idea
+
+**All the content is data. None of it is code.**
+
+Every fish, every rod, every location lives in a JSON file in `data/`. The code
+never mentions a single one of them by name. That means the game works the same
+with 12 fish or 5,000, and adding content never requires a programmer.
+
+If you ever find yourself needing a code change to add a fish, something has
+been built wrong.
+
+- [How to add content](docs/adding-content.md)
+- [The full design spec](docs/design-spec.md)
+- [What is built so far](docs/phase-status.md)
+
+---
+
+## Layout
+
+```
+index.html            the page
+data/                 all content: fish, gear, locations, tuning
+js/
+  data/               loading, validating and storing content
+  engine/             the catch engine: filter, weights, roll
+  game/               state, inventory, economy, journal, saving
+  ui/                 the screens
+  util/               small shared helpers
+css/                  the look
+tools/                command line helpers (see below)
+docs/                 spec, content guide, phase status
+```
+
+## Tools
+
+Run these in a terminal in this folder. They need [Node.js](https://nodejs.org).
+
+```
+node tools/check-content.mjs     check your JSON for mistakes
+node tools/simulate.mjs          cast 5,000 times and see what comes up
+node tools/self-test.mjs         check the code still obeys the design spec
+```
+
+`check-content.mjs` runs the exact same loader and validator the game does, so
+if it is happy, the game will be too.
+
+---
+
+## Status
+
+**Phase 1 of 7 is complete** — the loop is playable end to end: cast, catch,
+keep, sell, and a journal that records what you have found.
+
+There is no fishing minigame yet (Phase 2), time and weather do not move yet
+(Phase 3), and tackle boxes are not openable yet (Phase 4).
+
+See [docs/phase-status.md](docs/phase-status.md) for the detail, and for the
+Phase 1 gate question that needs answering before Phase 2 starts.

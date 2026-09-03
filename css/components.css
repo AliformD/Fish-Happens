@@ -1,0 +1,570 @@
+/* ---------------------------------------------------------------------------
+   components.css
+   The reusable pieces: panels, buttons, cards, tags, bars.
+   --------------------------------------------------------------------------- */
+
+/* --- Panels ------------------------------------------------------------- */
+
+.panel {
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    padding: 14px;
+}
+
+.panel-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--colour-text-faint);
+    margin-bottom: 10px;
+}
+
+.hint {
+    color: var(--colour-text-quiet);
+    font-size: 0.86rem;
+}
+
+.warn-line {
+    color: var(--colour-warn);
+    font-size: 0.9rem;
+}
+
+.good-news {
+    color: var(--colour-good);
+    font-weight: 600;
+}
+
+.big-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+
+.primary-button,
+.secondary-button,
+.danger-button {
+    display: block;
+    width: 100%;
+    min-height: var(--tap-target);
+    padding: 10px 16px;
+    margin-top: 8px;
+
+    border-radius: var(--corner);
+    font-weight: 600;
+    text-align: center;
+}
+
+.primary-button {
+    background-color: var(--colour-accent);
+    color: #08131c;
+}
+
+.secondary-button {
+    background-color: var(--colour-raised);
+    color: var(--colour-text);
+    border: 1px solid var(--colour-line);
+}
+
+.danger-button {
+    background-color: transparent;
+    color: var(--colour-bad);
+    border: 1px solid var(--colour-bad);
+}
+
+.link-button {
+    /* Block, so two of these in the same panel stack instead of running
+       together on one line. */
+    display: block;
+    width: 100%;
+
+    min-height: var(--tap-target);
+    padding: 8px 0;
+    color: var(--colour-accent);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+.button-row {
+    display: flex;
+    gap: 8px;
+}
+
+.button-row > * {
+    flex: 1;
+}
+
+/* The big one. */
+.cast-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.cast-button {
+    width: 100%;
+    min-height: 76px;
+
+    background: linear-gradient(180deg, #2f7fb8, #1d5c8c);
+    color: #f2f8fc;
+    border-radius: var(--corner);
+
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.cast-button:active {
+    background: linear-gradient(180deg, #1d5c8c, #164a70);
+}
+
+/* --- Chips (filter buttons) --------------------------------------------- */
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chip {
+    min-height: var(--tap-target);
+    padding: 6px 14px;
+
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-radius: 999px;
+
+    color: var(--colour-text-quiet);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.chip-on {
+    background-color: var(--colour-accent);
+    border-color: var(--colour-accent);
+    color: #08131c;
+}
+
+/* --- Form fields -------------------------------------------------------- */
+
+.field-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+@media (min-width: 520px) {
+    .field-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.field-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--colour-text-faint);
+}
+
+.field-input {
+    min-height: var(--tap-target);
+    padding: 8px 10px;
+
+    background-color: var(--colour-raised);
+    color: var(--colour-text);
+    border: 1px solid var(--colour-line);
+    border-radius: 8px;
+}
+
+.field-empty {
+    min-height: var(--tap-target);
+    display: flex;
+    align-items: center;
+    color: var(--colour-text-faint);
+    font-size: 0.88rem;
+}
+
+/* --- Stat rows ---------------------------------------------------------- */
+
+.stat-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: 6px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--colour-line);
+    font-size: 0.9rem;
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
+.stat-label {
+    color: var(--colour-text-quiet);
+}
+
+.stat-value {
+    font-weight: 600;
+    text-align: right;
+}
+
+.stat-empty .stat-value {
+    color: var(--colour-text-faint);
+    font-weight: 400;
+}
+
+.stat-decay .stat-value {
+    color: var(--colour-warn);
+}
+
+.stat-total .stat-value {
+    color: var(--colour-good);
+    font-size: 1.05rem;
+}
+
+/* --- Tags --------------------------------------------------------------- */
+
+.tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.tag {
+    display: inline-block;
+    padding: 2px 9px;
+
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+
+    background-color: var(--colour-raised);
+    color: var(--colour-text-quiet);
+    border: 1px solid var(--colour-line);
+}
+
+.tag-common     { color: var(--rarity-common);     border-color: var(--rarity-common); }
+.tag-uncommon   { color: var(--rarity-uncommon);   border-color: var(--rarity-uncommon); }
+.tag-rare       { color: var(--rarity-rare);       border-color: var(--rarity-rare); }
+.tag-epic       { color: var(--rarity-epic);       border-color: var(--rarity-epic); }
+.tag-legendary  { color: var(--rarity-legendary);  border-color: var(--rarity-legendary); }
+.tag-mythic     { color: var(--rarity-mythic);     border-color: var(--rarity-mythic); }
+.tag-trophy     { color: var(--colour-warn);       border-color: var(--colour-warn); }
+
+/* --- The outcome card --------------------------------------------------- */
+
+.outcome {
+    border: 1px solid var(--colour-line);
+    border-left-width: 4px;
+    border-radius: var(--corner);
+    background-color: var(--colour-panel);
+    padding: 14px;
+}
+
+.outcome-idle {
+    color: var(--colour-text-faint);
+    text-align: center;
+}
+
+.outcome-good { border-left-color: var(--colour-good); }
+.outcome-bad  { border-left-color: var(--colour-bad); }
+.outcome-new  { border-left-color: var(--colour-warn); }
+
+.outcome-flag {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 2px 9px;
+
+    background-color: var(--colour-warn);
+    color: #1a1206;
+    border-radius: 999px;
+
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.outcome-headline {
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.outcome-size {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--colour-accent);
+}
+
+.outcome-flavour {
+    color: var(--colour-text-quiet);
+    font-style: italic;
+    font-size: 0.9rem;
+}
+
+.outcome-odds {
+    color: var(--colour-warn);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.outcome-line {
+    font-size: 0.95rem;
+}
+
+.outcome-hint {
+    color: var(--colour-text-quiet);
+    font-size: 0.86rem;
+}
+
+/* --- The pool panel ----------------------------------------------------- */
+
+.pool-list,
+.missing-list,
+.log-list,
+.condition-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.pool-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas:
+        "name rarity percent"
+        "bar  bar    bar";
+    align-items: center;
+    gap: 4px 8px;
+
+    padding: 7px 0;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.pool-name    { grid-area: name; font-size: 0.9rem; }
+.pool-row .tag { grid-area: rarity; }
+.pool-percent { grid-area: percent; font-size: 0.82rem; color: var(--colour-text-quiet); font-variant-numeric: tabular-nums; }
+
+.pool-bar-track {
+    grid-area: bar;
+    height: 4px;
+    background-color: var(--colour-raised);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.pool-bar-fill {
+    height: 100%;
+    background-color: var(--colour-accent);
+}
+
+.missing-row {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.missing-name {
+    font-size: 0.88rem;
+    color: var(--colour-text-quiet);
+}
+
+.missing-reason {
+    font-size: 0.8rem;
+    color: var(--colour-text-faint);
+}
+
+/* --- The activity log --------------------------------------------------- */
+
+.log-row {
+    padding: 5px 0 5px 10px;
+    border-left: 3px solid var(--colour-line);
+    font-size: 0.86rem;
+    color: var(--colour-text-quiet);
+}
+
+.log-good  { border-left-color: var(--colour-good); }
+.log-great { border-left-color: var(--colour-warn); color: var(--colour-text); }
+.log-bad   { border-left-color: var(--colour-bad); }
+.log-warn  { border-left-color: var(--colour-warn); }
+
+/* --- Cards (gear, catches, journal) ------------------------------------- */
+
+.gear-list,
+.catch-list,
+.journal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.gear-card,
+.catch-card,
+.journal-card {
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    padding: 12px;
+}
+
+.gear-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.gear-name {
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.gear-name-unknown {
+    color: var(--colour-text-faint);
+    letter-spacing: 0.2em;
+}
+
+.gear-extra {
+    font-size: 0.82rem;
+    color: var(--colour-accent);
+    font-weight: 600;
+}
+
+.gear-flavour {
+    color: var(--colour-text-quiet);
+    font-style: italic;
+    font-size: 0.86rem;
+}
+
+.catch-size {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--colour-accent);
+}
+
+.journal-unknown {
+    opacity: 0.6;
+}
+
+.condition-row {
+    padding: 5px 0 5px 10px;
+    border-left: 2px solid var(--colour-accent);
+    font-size: 0.84rem;
+    color: var(--colour-text-quiet);
+    margin-top: 4px;
+}
+
+/* --- Progress bar ------------------------------------------------------- */
+
+.progress-track {
+    height: 10px;
+    background-color: var(--colour-raised);
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--colour-good);
+}
+
+/* --- Banners and the problem report ------------------------------------- */
+
+.banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    padding: 10px 14px;
+    border-radius: var(--corner);
+    border: 1px solid;
+    margin-bottom: 12px;
+
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.banner-bad {
+    border-color: var(--colour-bad);
+    background-color: rgba(229, 113, 95, 0.1);
+    color: var(--colour-bad);
+}
+
+.banner-warn {
+    border-color: var(--colour-warn);
+    background-color: rgba(224, 177, 84, 0.1);
+    color: var(--colour-warn);
+}
+
+.banner-text {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.problem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.problem {
+    padding: 10px 12px;
+    border-left: 3px solid var(--colour-line);
+    background-color: var(--colour-raised);
+    border-radius: 0 8px 8px 0;
+}
+
+.problem-error   { border-left-color: var(--colour-bad); }
+.problem-warning { border-left-color: var(--colour-warn); }
+.problem-note    { border-left-color: var(--colour-text-faint); }
+
+.problem-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px;
+    margin-bottom: 4px;
+
+    font-family: "Consolas", "Menlo", "Courier New", monospace;
+    font-size: 0.8rem;
+}
+
+.problem-file  { color: var(--colour-accent); font-weight: 700; }
+.problem-arrow { color: var(--colour-text-faint); }
+.problem-entry { color: var(--colour-text); font-weight: 600; }
+.problem-field { color: var(--colour-warn); }
+
+.problem-message {
+    font-size: 0.9rem;
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.problem-suggestion {
+    font-size: 0.86rem;
+    color: var(--colour-good);
+    font-weight: 600;
+    margin: 4px 0 0 0;
+}

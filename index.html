@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Fish Happens</title>
+
+    <!-- The icon is drawn inline rather than loaded from a file, so the browser
+         never asks for a favicon.ico that does not exist. That keeps the console
+         clear of a 404 that has nothing to do with your content. -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#x1F41F;</text></svg>">
+
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+    <!-- The three areas the code draws into. Everything else is built by
+         JavaScript, so there is no HTML to keep in step with the game. -->
+    <header id="app-header"></header>
+    <nav id="app-tabs"></nav>
+    <main id="app-screen">
+        <p style="text-align:center; padding:40px 20px; color:#5f7181;">Loading&hellip;</p>
+    </main>
+
+    <script type="module" src="js/main.js"></script>
+
+    <!-- If the page is opened straight off the hard drive, module scripts and
+         the data files are both blocked by the browser and nothing above will
+         run. This plain (non-module) script always runs, so it is the only
+         reliable place to explain what happened. -->
+    <script>
+        if (window.location.protocol === "file:") {
+            document.getElementById("app-screen").innerHTML =
+                '<div style="max-width:620px;margin:40px auto;padding:20px;' +
+                'border:1px solid #e5715f;border-radius:10px;background:rgba(229,113,95,0.08);">' +
+                '<h2 style="color:#e5715f;margin-top:0;">The game needs a local server</h2>' +
+                '<p>You opened <code>index.html</code> directly from your hard drive. Browsers block ' +
+                'pages loaded that way from reading data files, so the fish never load.</p>' +
+                '<p>Open a terminal in the project folder and run <strong>one</strong> of these:</p>' +
+                '<pre style="background:#18212a;padding:12px;border-radius:8px;overflow-x:auto;">' +
+                'python3 -m http.server 8000\n\nor\n\nnpx serve .</pre>' +
+                '<p>Then open <a style="color:#4aa3df;" href="http://localhost:8000">http://localhost:8000</a>.</p>' +
+                '<p style="color:#93a4b3;">There is more detail in <code>START-HERE.md</code>.</p>' +
+                '</div>';
+        }
+    </script>
+
+</body>
+</html>

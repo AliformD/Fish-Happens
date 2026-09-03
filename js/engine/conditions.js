@@ -1,0 +1,196 @@
+// ---------------------------------------------------------------------------
+// conditions.js
+// Step 1 of the catch engine: turn "the gear I am holding" plus "what the
+// world is doing" into one flat list of facts.
+//
+// This flat object is the only thing the filter ever looks at. That is what
+// keeps the filter simple - it never has to reach back into gear objects.
+// ---------------------------------------------------------------------------
+
+import { findById } from "../data/content.js";
+
+/**
+ * Collects the gear objects for a setup. Any empty slot comes back as null.
+ * The setup itself only ever stores ids, never whole objects, so that saving
+ * it to local storage stays small and survives content changes.
+ */
+export function resolveSetupGear(store, setup) {
+    return {
+        rod:    findById(store, setup.rod),
+        reel:   findById(store, setup.reel),
+        line:   findById(store, setup.line),
+        bait:   findById(store, setup.bait),
+        lure:   findById(store, setup.lure),
+        tackle: findById(store, setup.tackle)
+    };
+}
+
+/**
+ * A setup needs a rod, a reel, a line, and at least one of bait or lure.
+ * (Design spec section 9.2.)
+ *
+ * Returns a list of plain sentences describing what is missing. An empty list
+ * means the setup is good to fish with.
+ */
+export function findSetupProblems(gear) {
+    const problems = [];
+
+    if (!gear.rod)  { problems.push("You need a rod."); }
+    if (!gear.reel) { problems.push("You need a reel."); }
+    if (!gear.line) { problems.push("You need a line."); }
+
+    if (!gear.bait && !gear.lure) {
+        problems.push("You need either a bait or a lure on the hook.");
+    }
+
+    return problems;
+}
+
+/**
+ * Everything that can carry tags or weight modifiers. Kept in one place so
+ * that adding a seventh slot later means changing one line, not six files.
+ */
+export function listModifierSources(gear) {
+    const sources = [];
+    if (gear.bait)   { sources.push(gear.bait); }
+    if (gear.lure)   { sources.push(gear.lure); }
+    if (gear.tackle) { sources.push(gear.tackle); }
+    return sources;
+}
+
+/**
+ * Gathers every tag the setup presents to the water.
+ * A fish that wants "minnow" is happy with a minnow bait OR a spoon lure that
+ * carries the "minnow" tag - the fish does not care which slot it came from.
+ */
+function collectTags(gear) {
+    const tags = [];
+    for (const source of listModifierSources(gear)) {
+        if (Array.isArray(source.tags)) {
+            for (const tag of source.tags) {
+                if (!tags.includes(tag)) {
+                    tags.push(tag);
+                }
+            }
+        }
+    }
+    return tags;
+}
+
+/**
+ * Works out which depths this setup can actually reach at this location.
+ *
+ * A depth is reachable when the rod can get there AND the location has it.
+ * Lures and tackle with a depth_bonus can add a depth the rod could not reach
+ * on its own, and a depth_lock (like a float) pins you to the shallows.
+ */
+export function findReachableDepths(store, gear, location) {
+    const locationDepths = (location && Array.isArray(location.available_depths))
+        ? location.available_depths
+        : (store.vocabulary.depths || []);
+
+    const rodDepths = (gear.rod && Array.isArray(gear.rod.depth_reach))
+        ? gear.rod.depth_reach
+        : [];
+
+    const reachable = [];
+
+    for (const depth of rodDepths) {
+        if (locationDepths.includes(depth) && !reachable.includes(depth)) {
+            reachable.push(depth);
+        }
+    }
+
+    // Gear that opens up an extra depth band.
+    for (const source of listModifierSources(gear)) {
+        if (Array.isArray(source.depth_bonus)) {
+            for (const depth of source.depth_bonus) {
+                if (locationDepths.includes(depth) && !reachable.includes(depth)) {
+                    reachable.push(depth);
+                }
+            }
+        }
+    }
+
+    // Gear that pins you to particular depths overrides everything above.
+    let lockedDepths = null;
+    for (const source of listModifierSources(gear)) {
+        if (Array.isArray(source.depth_lock) && source.depth_lock.length > 0) {
+            lockedDepths = source.depth_lock;
+        }
+    }
+    if (lockedDepths !== null) {
+        const allowedAfterLock = reachable.filter(depth => lockedDepths.includes(depth));
+        // Only apply the lock if it leaves somewhere to fish.
+        if (allowedAfterLock.length > 0) {
+            return allowedAfterLock;
+        }
+    }
+
+    // Sort into the order the vocabulary lists them (shallow, mid, deep) so
+    // the UI always shows depths the same way round.
+    const depthOrder = store.vocabulary.depths || [];
+    reachable.sort((first, second) => depthOrder.indexOf(first) - depthOrder.indexOf(second));
+
+    return reachable;
+}
+
+/**
+ * Picks the depth this cast actually lands at.
+ *
+ * PHASE 1: there is no cast power bar yet, so the player picks the depth
+ * directly and we honour it when it is reachable.
+ * PHASE 2: the cast power bar will choose an index into the reachable list.
+ */
+export function chooseDepth(store, gear, location, wantedDepth) {
+    const reachable = findReachableDepths(store, gear, location);
+
+    if (reachable.length === 0) {
+        return null;
+    }
+    if (reachable.includes(wantedDepth)) {
+        return wantedDepth;
+    }
+    // Not reachable - fall back to the deepest band this setup can manage.
+    return reachable[reachable.length - 1];
+}
+
+/**
+ * How strong the line effectively is, once tackle is taken into account.
+ * A steel leader, for example, adds to what the line alone could hold.
+ */
+export function computeEffectiveLineStrength(gear) {
+    let strength = (gear.line && typeof gear.line.strength_lb === "number")
+        ? gear.line.strength_lb
+        : 0;
+
+    for (const source of listModifierSources(gear)) {
+        if (typeof source.line_strength_bonus_lb === "number") {
+            strength += source.line_strength_bonus_lb;
+        }
+    }
+
+    return strength;
+}
+
+/**
+ * STEP 1 OF THE CATCH ENGINE.
+ * Builds the flat condition set described in design spec section 5.1.
+ */
+export function buildConditionSet(store, gear, worldState) {
+    const location = findById(store, worldState.location);
+    const depth = chooseDepth(store, gear, location, worldState.depth);
+
+    return {
+        location: worldState.location,
+        depth: depth,
+        time: worldState.time,
+        weather: worldState.weather,
+        season: worldState.season,
+        tags: collectTags(gear),
+        line_lb: computeEffectiveLineStrength(gear),
+        line_visibility: (gear.line && typeof gear.line.visibility === "number")
+            ? gear.line.visibility
+            : 5
+    };
+}

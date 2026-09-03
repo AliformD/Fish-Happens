@@ -1,0 +1,112 @@
+/* ---------------------------------------------------------------------------
+   layout.css
+   The shape of the page: header at the top, tabs under it, screen below.
+
+   Written mobile-first. The plain rules are the phone layout; the media query
+   at the bottom only adds breathing room on bigger screens. There is one
+   layout, not two. (Design spec section 2.)
+   --------------------------------------------------------------------------- */
+
+#app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+
+    background-color: var(--colour-panel);
+    border-bottom: 1px solid var(--colour-line);
+    padding: 10px 14px 8px 14px;
+}
+
+.app-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--colour-text-quiet);
+    margin-bottom: 6px;
+}
+
+.status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.status-block {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.status-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--colour-text-faint);
+}
+
+.status-value {
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#app-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 19;
+
+    display: flex;
+    background-color: var(--colour-page);
+    border-bottom: 1px solid var(--colour-line);
+    overflow-x: auto;
+}
+
+.tab {
+    flex: 1 0 auto;
+    min-height: var(--tap-target);
+    padding: 0 14px;
+
+    color: var(--colour-text-quiet);
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+
+    border-bottom: 3px solid transparent;
+}
+
+.tab-on {
+    color: var(--colour-text);
+    border-bottom-color: var(--colour-accent);
+}
+
+.tab-alert {
+    color: var(--colour-bad);
+}
+
+#app-screen {
+    padding: 12px;
+}
+
+.screen-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+/* Anything wider than a phone just gets more room around the same layout. */
+@media (min-width: 760px) {
+    #app-screen {
+        padding: 20px;
+    }
+    .screen-body {
+        gap: 16px;
+    }
+    #app-header {
+        padding: 14px 20px 12px 20px;
+    }
+}

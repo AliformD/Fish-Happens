@@ -1,0 +1,134 @@
+// ---------------------------------------------------------------------------
+// catch-engine.js
+// The whole catch engine in one place, running the five steps in order.
+//
+// This file is deliberately short. Everything else in the game is
+// presentation, economy or content. (Design spec section 5.)
+//
+// Note what is NOT here: no fish names, no gear ids, no counts. It works the
+// same with twelve catchables or five thousand.
+// ---------------------------------------------------------------------------
+
+import { buildConditionSet, listModifierSources } from "./conditions.js";
+import { filterCatchables } from "./filter.js";
+import { applyWeightModifiers, sumWeights } from "./weights.js";
+import { pickWeightedEntry, rollSize } from "./roll.js";
+import { pickOneFrom } from "../util/random.js";
+
+/**
+ * The safety net used when a location has no junk at all to fall back on.
+ * This is not game content - it exists purely so that a cast can never return
+ * nothing and crash the game. (Design spec section 5.2: never crash, never
+ * return null.)
+ */
+const EMPTY_WATER_PLACEHOLDER = {
+    id: "_empty_water",
+    name: "Nothing",
+    type: "junk",
+    family: "nothing",
+    rarity: "common",
+    weight: 1,
+    base_value: 0,
+    description: "You reel in slack line and a little disappointment.",
+    _isPlaceholder: true
+};
+
+/**
+ * Picks something from the junk pool without applying any requirements.
+ * Used for the empty-pool fallback.
+ */
+function pickFallbackJunk(store) {
+    const junkPool = store.lists.junk;
+
+    if (!junkPool || junkPool.length === 0) {
+        return EMPTY_WATER_PLACEHOLDER;
+    }
+
+    const chosen = pickOneFrom(junkPool);
+    return chosen ? chosen : EMPTY_WATER_PLACEHOLDER;
+}
+
+/**
+ * Runs the filter and the weighting without rolling anything.
+ *
+ * The setup preview screen and the journal's "catchable now" filter both use
+ * this, which is how the player gets to see what a setup can reach before
+ * committing to it.
+ */
+export function previewPool(store, gear, worldState, collectReasons) {
+    const conditions = buildConditionSet(store, gear, worldState);
+    const modifierSources = listModifierSources(gear);
+
+    const filterResult = filterCatchables(store.lists.catchables, conditions, collectReasons === true);
+    const weighted = applyWeightModifiers(filterResult.possible, modifierSources);
+    const totalWeight = sumWeights(weighted);
+
+    // Sort the pool from most to least likely so the preview reads well.
+    const sortedByLikelihood = weighted.slice().sort(function (first, second) {
+        return second.finalWeight - first.finalWeight;
+    });
+
+    return {
+        conditions: conditions,
+        weighted: sortedByLikelihood,
+        totalWeight: totalWeight,
+        rejected: filterResult.rejected
+    };
+}
+
+/**
+ * Runs all five steps and returns what is on the end of the line.
+ *
+ * Returns:
+ *   {
+ *     catchable        - the entry that was hooked
+ *     sizeInPounds     - a number, or null for things with no size range
+ *     isTrophy         - true when the size roll hit the top slice
+ *     conditions       - the flat condition set this cast used
+ *     wasFallback      - true when nothing matched and junk was substituted
+ *     poolSize         - how many different things could have been caught
+ *     chanceOfThisCatch- the odds of getting exactly this, as a fraction
+ *   }
+ */
+export function resolveCatch(store, gear, worldState) {
+
+    const pool = previewPool(store, gear, worldState, false);
+    const catchConfig = store.gameConfig.catch || {};
+
+    // Design spec section 5.2 - the fallback rule.
+    if (pool.weighted.length === 0) {
+        const fallbackJunk = pickFallbackJunk(store);
+        return {
+            catchable: fallbackJunk,
+            sizeInPounds: null,
+            isTrophy: false,
+            conditions: pool.conditions,
+            wasFallback: true,
+            poolSize: 0,
+            chanceOfThisCatch: 1
+        };
+    }
+
+    const hookedCatchable = pickWeightedEntry(pool.weighted, pool.totalWeight);
+    const sizeResult = rollSize(hookedCatchable, catchConfig);
+
+    // Work out how likely this particular result was, purely so the UI can
+    // say "1 in 340" on something rare. It costs one lookup and it is a large
+    // part of what makes a rare catch land emotionally.
+    let chanceOfThisCatch = 0;
+    for (const item of pool.weighted) {
+        if (item.catchable === hookedCatchable) {
+            chanceOfThisCatch = item.finalWeight / pool.totalWeight;
+        }
+    }
+
+    return {
+        catchable: hookedCatchable,
+        sizeInPounds: sizeResult.sizeInPounds,
+        isTrophy: sizeResult.isTrophy,
+        conditions: pool.conditions,
+        wasFallback: false,
+        poolSize: pool.weighted.length,
+        chanceOfThisCatch: chanceOfThisCatch
+    };
+}

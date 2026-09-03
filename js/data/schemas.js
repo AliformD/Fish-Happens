@@ -1,0 +1,201 @@
+// ---------------------------------------------------------------------------
+// schemas.js
+// Describes what a correct entry looks like in each content file.
+//
+// The validator (validator.js) reads these descriptions and checks your JSON
+// against them. Nothing here runs game logic - these are just rules on paper.
+//
+// TO LET YOURSELF USE A NEW FIELD: add it here as optional. Until you do, the
+// validator will still let it through, but it will list it as a possible typo,
+// which is exactly what you want most of the time.
+//
+// Each field rule can have:
+//   required   - true if the entry is broken without it
+//   kind       - what sort of value is allowed (the list is in validator.js)
+//   vocabulary - for "word" and "wordList": which list in game_config.vocabulary
+//   references - for "idList" and "id": which content store the ID must exist in
+//   minimum / maximum - for numbers
+// ---------------------------------------------------------------------------
+
+/**
+ * The optional "requires" block that appears on every catchable.
+ * EVERY field in here is optional. A missing field means "no restriction".
+ * That rule is what keeps a typical fish entry down to four or five lines.
+ */
+const REQUIRES_FIELDS = {
+    locations:          { kind: "idList",   references: "locations" },
+    depth:              { kind: "wordList", vocabulary: "depths" },
+    time:               { kind: "wordList", vocabulary: "time_bands" },
+    weather:            { kind: "wordList", vocabulary: "weather_states" },
+    seasons:            { kind: "wordList", vocabulary: "seasons" },
+    bait_tags:          { kind: "baitTagList" },
+    min_line_lb:        { kind: "number", minimum: 0 },
+    max_line_visibility: { kind: "number", minimum: 1, maximum: 5 }
+};
+
+/**
+ * Fish, junk and special items all use this one schema.
+ * The only thing that differs between them is the "type" field.
+ */
+const CATCHABLE_SCHEMA = {
+    friendlyName: "catchable",
+    fields: {
+        id:             { required: true,  kind: "identifier" },
+        name:           { required: true,  kind: "text" },
+        type:           { required: true,  kind: "word", vocabulary: "types" },
+        family:         { required: false, kind: "text" },
+        rarity:         { required: true,  kind: "rarity" },
+        weight:         { required: true,  kind: "number", minimum: 0 },
+        base_value:     { required: true,  kind: "number", minimum: 0 },
+        size_lb:        { required: false, kind: "range" },
+        fight_override: { required: false, kind: "objectOrNull" },
+        description:    { required: false, kind: "text" },
+        grants:         { required: false, kind: "object" },
+        requires:       { required: false, kind: "nested", nestedFields: REQUIRES_FIELDS }
+    },
+    // Rules that need to look at more than one field at once.
+    wholeEntryChecks: ["fishNeedsSizeRange"]
+};
+
+/**
+ * Fields every piece of gear shares, whatever type it is.
+ */
+const SHARED_GEAR_FIELDS = {
+    id:          { required: true,  kind: "identifier" },
+    name:        { required: true,  kind: "text" },
+    rarity:      { required: true,  kind: "rarity" },
+    value:       { required: true,  kind: "number", minimum: 0 },
+    description: { required: false, kind: "text" }
+};
+
+/**
+ * Builds a gear schema by starting from the shared fields and adding the
+ * ones unique to that gear type. Saves repeating six lines five times over.
+ */
+function buildGearSchema(friendlyName, extraFields) {
+    return {
+        friendlyName: friendlyName,
+        fields: Object.assign({}, SHARED_GEAR_FIELDS, extraFields),
+        wholeEntryChecks: []
+    };
+}
+
+export const SCHEMAS = {
+
+    catchable: CATCHABLE_SCHEMA,
+
+    rod: buildGearSchema("rod", {
+        cast_power:         { required: true,  kind: "range" },
+        depth_reach:        { required: true,  kind: "wordList", vocabulary: "depths" },
+        hookset_window_mod: { required: false, kind: "number" },
+        max_fish_lb:        { required: true,  kind: "number", minimum: 0 }
+    }),
+
+    reel: buildGearSchema("reel", {
+        retrieve_speed:           { required: false, kind: "number", minimum: 0 },
+        drag_lb:                  { required: false, kind: "number", minimum: 0 },
+        tension_forgiveness_mod:  { required: false, kind: "number" }
+    }),
+
+    line: buildGearSchema("line", {
+        strength_lb:         { required: true,  kind: "number", minimum: 0 },
+        visibility:          { required: true,  kind: "number", minimum: 1, maximum: 5 },
+        tension_forgiveness: { required: true,  kind: "number", minimum: 0 }
+    }),
+
+    bait: buildGearSchema("bait", {
+        tags:             { required: true,  kind: "textList" },
+        bite_speed_mod:   { required: false, kind: "number", minimum: 0 },
+        type_weight_mods: { required: false, kind: "numberMap", vocabulary: "types" },
+        family_weight_mods: { required: false, kind: "numberMap" },
+        consumable:       { required: false, kind: "boolean" },
+        uses:             { required: false, kind: "number", minimum: 0 }
+    }),
+
+    lure: buildGearSchema("lure", {
+        tags:               { required: true,  kind: "textList" },
+        depth_bonus:        { required: false, kind: "wordList", vocabulary: "depths" },
+        depth_lock:         { required: false, kind: "wordList", vocabulary: "depths" },
+        family_weight_mods: { required: false, kind: "numberMap" },
+        type_weight_mods:   { required: false, kind: "numberMap", vocabulary: "types" },
+        consumable:         { required: false, kind: "boolean" },
+        uses:               { required: false, kind: "number", minimum: 0 }
+    }),
+
+    tackle: buildGearSchema("tackle", {
+        tags:                    { required: false, kind: "textList" },
+        depth_bonus:             { required: false, kind: "wordList", vocabulary: "depths" },
+        depth_lock:              { required: false, kind: "wordList", vocabulary: "depths" },
+        line_strength_bonus_lb:  { required: false, kind: "number", minimum: 0 },
+        family_weight_mods:      { required: false, kind: "numberMap" },
+        type_weight_mods:        { required: false, kind: "numberMap", vocabulary: "types" },
+        consumable:              { required: false, kind: "boolean" },
+        uses:                    { required: false, kind: "number", minimum: 0 }
+    }),
+
+    location: {
+        friendlyName: "location",
+        fields: {
+            id:               { required: true,  kind: "identifier" },
+            name:             { required: true,  kind: "text" },
+            water_type:       { required: true,  kind: "word", vocabulary: "water_types" },
+            available_depths: { required: true,  kind: "wordList", vocabulary: "depths" },
+            weather_profile:  { required: false, kind: "text" },
+            unlock_cost:      { required: true,  kind: "number", minimum: 0 },
+            description:      { required: false, kind: "text" }
+        },
+        wholeEntryChecks: []
+    },
+
+    tacklebox: {
+        friendlyName: "tackle box",
+        fields: {
+            id:          { required: true,  kind: "identifier" },
+            name:        { required: true,  kind: "text" },
+            cost:        { required: true,  kind: "number", minimum: 0 },
+            slots:       { required: true,  kind: "number", minimum: 1 },
+            guaranteed:  { required: false, kind: "objectList" },
+            rarity_odds: { required: true,  kind: "numberMap", vocabulary: "rarities" },
+            pity:        { required: false, kind: "object" },
+            description: { required: false, kind: "text" }
+        },
+        wholeEntryChecks: ["rarityOddsShouldTotalOneHundred", "pityRarityMustExist"]
+    },
+
+    // difficulty_tiers.json and game_config.json are single objects rather than
+    // lists, so they get their own hand-written checks in validator.js.
+    difficultyTiers: {
+        friendlyName: "difficulty tier",
+        isSingleObject: true,
+        fields: {
+            hookset_window_ms:     { required: true, kind: "number", minimum: 0 },
+            perfect_window_ms:     { required: true, kind: "number", minimum: 0 },
+            stamina:               { required: true, kind: "number", minimum: 0 },
+            tension_band_width:    { required: true, kind: "number", minimum: 0, maximum: 1 },
+            min_tension_floor:     { required: true, kind: "number", minimum: 0, maximum: 1 },
+            erratic:               { required: true, kind: "number", minimum: 0 },
+            direction_change_ms:   { required: true, kind: "number", minimum: 0 },
+            stamina_recovery_rate: { required: true, kind: "number", minimum: 0 }
+        },
+        wholeEntryChecks: []
+    },
+
+    gameConfig: {
+        friendlyName: "game config",
+        isSingleObject: true,
+        fields: {},
+        wholeEntryChecks: []
+    }
+};
+
+/**
+ * The full list of setup slot names, used when validating starter_setup.
+ */
+export const GEAR_STORE_FOR_SLOT = {
+    rod: "rods",
+    reel: "reels",
+    line: "lines",
+    bait: "baits",
+    lure: "lures",
+    tackle: "tackle"
+};
