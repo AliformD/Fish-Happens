@@ -23,7 +23,8 @@ const FALLBACK_VOCABULARY = {
     weather_states: ["clear", "cloudy", "rain", "storm", "fog"],
     seasons: ["spring", "summer", "fall", "winter"],
     water_types: ["freshwater", "saltwater", "brackish"],
-    fight_styles: ["none", "tension", "full"]
+    fight_styles: ["none", "tension", "full"],
+    inventory_stores: ["gear", "bait", "livewell", "display"]
 };
 
 /**
@@ -489,6 +490,13 @@ const WHOLE_ENTRY_CHECKS = {
                         "This needs to be a plain number - how likely this sky is, relative to the others.");
                 }
             }
+        }
+    },
+
+    upgradeCannotRequireItself: function (report, context, fileName, entryLabel, entry) {
+        if (entry.requires_upgrade === entry.id) {
+            report.error(fileName, entryLabel, "requires_upgrade",
+                "This upgrade requires itself, so it could never be bought.");
         }
     },
 

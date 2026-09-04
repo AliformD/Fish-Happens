@@ -1,0 +1,307 @@
+// ---------------------------------------------------------------------------
+// view-shop.js
+// Where the money goes. (Design spec 8.3 - the money sinks.)
+//
+// Three sections: tackle boxes, bait, and permanent upgrades. Location unlocks
+// live on the Fish screen instead, because those are about where you fish
+// rather than what you carry.
+// ---------------------------------------------------------------------------
+
+let shopSection = "boxes";
+
+/**
+ * The odds table on a box card.
+ *
+ * Showing the real numbers is deliberate. A crate that hides its odds asks the
+ * player to trust it; one that prints them lets the player make a decision.
+ */
+function makeOddsRow(store, tackleBox) {
+    const odds = tackleBox.rarity_odds || {};
+    const ladder = store.vocabulary.rarities || [];
+
+    const bar = makeElement("div", "odds-bar");
+    const labels = makeElement("div", "odds-labels");
+
+    let total = 0;
+    for (const rarityName of Object.keys(odds)) {
+        total += typeof odds[rarityName] === "number" ? odds[rarityName] : 0;
+    }
+    if (total <= 0) {
+        return null;
+    }
+
+    for (const rarityName of ladder) {
+        const share = typeof odds[rarityName] === "number" ? odds[rarityName] : 0;
+        if (share <= 0) {
+            continue;
+        }
+
+        const segment = makeElement("div", "odds-segment odds-" + rarityName);
+        segment.style.width = ((share / total) * 100) + "%";
+        segment.title = capitaliseFirstLetter(rarityName) + " " + share + "%";
+        bar.appendChild(segment);
+
+        labels.appendChild(makeElement("span", "odds-label odds-text-" + rarityName,
+            capitaliseFirstLetter(rarityName) + " " + share + "%"));
+    }
+
+    return makeBox("div", "odds-block", [bar, labels]);
+}
+
+function makeTackleBoxCard(app, tackleBox) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const card = makeElement("div", "shop-card");
+
+    const heading = makeElement("div", "gear-heading");
+    heading.appendChild(makeElement("span", "gear-name", tackleBox.name));
+    card.appendChild(heading);
+
+    if (tackleBox.description) {
+        card.appendChild(makeElement("p", "gear-flavour", tackleBox.description));
+    }
+
+    card.appendChild(makeStatRow("Slots", String(tackleBox.slots)));
+
+    // What the box promises, spelled out.
+    const guaranteed = Array.isArray(tackleBox.guaranteed) ? tackleBox.guaranteed : [];
+    for (const promise of guaranteed) {
+        if (promise && promise.min_rarity) {
+            card.appendChild(makeStatRow("Slot " + promise.slot,
+                "at least " + capitaliseFirstLetter(promise.min_rarity)));
+        }
+    }
+
+    const oddsRow = makeOddsRow(store, tackleBox);
+    if (oddsRow) {
+        card.appendChild(oddsRow);
+    }
+
+    // The pity counter, shown openly. A counter you can see is fair; a counter
+    // you cannot see is just a rumour about the game being nice to you.
+    const remaining = boxesUntilPity(store, gameState, tackleBox);
+    if (remaining !== null && tackleBox.pity) {
+        card.appendChild(makeElement("p", "pity-line",
+            remaining === 0
+                ? "Your next one is guaranteed to hold at least "
+                    + addArticle(capitaliseFirstLetter(tackleBox.pity.rarity)) + "."
+                : remaining + (remaining === 1 ? " more box" : " more boxes")
+                    + " without " + addArticle(capitaliseFirstLetter(tackleBox.pity.rarity))
+                    + " and the next one is guaranteed."));
+    }
+
+    const cost = typeof tackleBox.cost === "number" ? tackleBox.cost : 0;
+    const canAfford = gameState.money >= cost;
+
+    const buyButton = makeButton(
+        "Open for " + formatMoney(cost),
+        canAfford ? "primary-button" : "secondary-button",
+        function () {
+            const result = openTackleBox(store, gameState, tackleBox.id);
+
+            if (!result.ok) {
+                window.alert(result.message);
+                return;
+            }
+
+            app.save();
+            showRevealOverlay(app, tackleBox.name, result.results, result.overflow, function () {
+                app.save();
+                app.refresh();
+            });
+        });
+
+    card.appendChild(buyButton);
+
+    if (!canAfford) {
+        card.appendChild(makeElement("p", "hint",
+            "You need " + formatMoney(cost - gameState.money) + " more."));
+    }
+
+    return card;
+}
+
+function makeBaitCard(app, baitEntry) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const card = makeElement("div", "shop-card");
+
+    const heading = makeElement("div", "gear-heading");
+    heading.appendChild(makeElement("span", "gear-name", baitEntry.name));
+    heading.appendChild(makeTag(capitaliseFirstLetter(baitEntry.rarity), baitEntry.rarity));
+    card.appendChild(heading);
+
+    if (baitEntry.description) {
+        card.appendChild(makeElement("p", "gear-flavour", baitEntry.description));
+    }
+
+    const rows = [];
+    if (Array.isArray(baitEntry.tags) && baitEntry.tags.length > 0) {
+        rows.push(makeStatRow("Tags", baitEntry.tags.join(", ")));
+    }
+    if (typeof baitEntry.uses === "number") {
+        rows.push(makeStatRow("Casts per stack", String(baitEntry.uses)));
+    }
+    if (typeof baitEntry.bite_speed_mod === "number") {
+        rows.push(makeStatRow("Bite speed", baitEntry.bite_speed_mod + "x"));
+    }
+    card.appendChild(makeBox("div", "stat-list", rows));
+
+    const existingStack = findBaitStack(gameState, baitEntry.id);
+    if (existingStack) {
+        card.appendChild(makeElement("p", "hint",
+            existingStack.usesRemaining === Infinity
+                ? "You always have this one."
+                : "You have " + existingStack.usesRemaining + " casts of this left."));
+    }
+
+    if (store.gameConfig.free_bait === baitEntry.id) {
+        card.appendChild(makeElement("p", "hint", "Free. It is always in your box."));
+        return card;
+    }
+
+    const price = baitShelfPrice(store, baitEntry);
+    const canAfford = gameState.money >= price;
+
+    card.appendChild(makeButton(
+        (existingStack ? "Restock for " : "Buy for ") + formatMoney(price),
+        canAfford ? "primary-button" : "secondary-button",
+        function () {
+            const result = buyBait(store, gameState, baitEntry.id);
+            if (!result.ok) {
+                window.alert(result.message);
+            }
+            app.save();
+            app.refresh();
+        }));
+
+    return card;
+}
+
+function makeUpgradeCard(app, upgrade) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const owned = playerOwnsUpgrade(gameState, upgrade.id);
+    const available = upgradeIsAvailable(store, gameState, upgrade);
+
+    const card = makeElement("div", "shop-card" + (owned ? " shop-owned" : ""));
+
+    const heading = makeElement("div", "gear-heading");
+    heading.appendChild(makeElement("span", "gear-name", upgrade.name));
+    if (owned) {
+        heading.appendChild(makeTag("Owned", "here"));
+    }
+    card.appendChild(heading);
+
+    if (upgrade.description) {
+        card.appendChild(makeElement("p", "gear-flavour", upgrade.description));
+    }
+
+    card.appendChild(makeStatRow(
+        capitaliseFirstLetter(upgrade.grows_store) + " space",
+        "+" + upgrade.extra_slots + " slots"));
+
+    if (owned) {
+        return card;
+    }
+
+    if (!available && upgrade.requires_upgrade) {
+        const needed = findById(store, upgrade.requires_upgrade);
+        card.appendChild(makeElement("p", "hint",
+            "Needs the " + (needed ? needed.name : upgrade.requires_upgrade) + " first."));
+        return card;
+    }
+
+    const canAfford = gameState.money >= upgrade.cost;
+
+    card.appendChild(makeButton(
+        "Buy for " + formatMoney(upgrade.cost),
+        canAfford ? "primary-button" : "secondary-button",
+        function () {
+            const result = buyUpgrade(store, gameState, upgrade.id);
+            if (!result.ok) {
+                window.alert(result.message);
+            }
+            app.save();
+            app.refresh();
+        }));
+
+    if (!canAfford) {
+        card.appendChild(makeElement("p", "hint",
+            "You need " + formatMoney(upgrade.cost - gameState.money) + " more."));
+    }
+
+    return card;
+}
+
+/**
+ * Draws the whole Shop screen.
+ */
+function renderShopScreen(app, container) {
+    clearChildren(container);
+
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const sections = [
+        { name: "boxes",    label: "Tackle boxes" },
+        { name: "bait",     label: "Bait" },
+        { name: "upgrades", label: "Storage" }
+    ];
+
+    const chips = sections.map(function (section) {
+        return makeButton(section.label,
+            shopSection === section.name ? "chip chip-on" : "chip",
+            function () {
+                shopSection = section.name;
+                app.refresh();
+            });
+    });
+    container.appendChild(makeBox("div", "chip-row", chips));
+
+    if (shopSection === "boxes") {
+        container.appendChild(makePanel("Tackle boxes", [
+            makeElement("p", "hint",
+                "Gear is not a power number - it is a key. A different rod or a different"
+                + " bait does not make you better at fishing, it puts different fish on the"
+                + " table. The odds below are the real ones.")
+        ]));
+
+        const cards = store.lists.tackleboxes.map(box => makeTackleBoxCard(app, box));
+        container.appendChild(makeBox("div", "shop-list",
+            cards.length > 0 ? cards : [makeElement("p", "hint", "No tackle boxes are defined.")]));
+
+    } else if (shopSection === "bait") {
+        const used = getUsedSlots(gameState, "bait");
+        const capacity = getCapacity(store, gameState, "bait");
+
+        container.appendChild(makePanel("Bait (" + used + " of " + capacity + " stacks)", [
+            makeElement("p", "hint",
+                "Buying a bait you already carry tops that stack up instead of taking"
+                + " another slot.")
+        ]));
+
+        const cards = store.lists.baits.map(bait => makeBaitCard(app, bait));
+        container.appendChild(makeBox("div", "shop-list", cards));
+
+    } else {
+        const rows = [];
+        for (const storeName of (store.vocabulary.inventory_stores || [])) {
+            rows.push(makeStatRow(capitaliseFirstLetter(storeName),
+                getUsedSlots(gameState, storeName) + " of " + getCapacity(store, gameState, storeName)));
+        }
+
+        container.appendChild(makePanel("What you can carry", [
+            makeBox("div", "stat-list", rows),
+            makeElement("p", "hint",
+                "Scarcity is the point. A full gear inventory forces you to decide what a"
+                + " setup is actually for, which is the real decision in this game.")
+        ]));
+
+        const cards = store.lists.upgrades.map(upgrade => makeUpgradeCard(app, upgrade));
+        container.appendChild(makeBox("div", "shop-list", cards));
+    }
+}

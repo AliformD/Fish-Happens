@@ -322,6 +322,86 @@ node tools/simulate.mjs --casts=50000 --time=night --weather=fog
 
 ---
 
+## Adding a tackle box
+
+`data/tackleboxes.js`.
+
+```json
+{
+  "id": "night_box",
+  "name": "Night Fisher's Box",
+  "cost": 1400,
+  "slots": 4,
+  "guaranteed": [
+    { "slot": 4, "pool": "any_gear", "min_rarity": "rare" }
+  ],
+  "rarity_odds": {
+    "common": 40, "uncommon": 35, "rare": 20, "epic": 4.5, "legendary": 0.5
+  },
+  "pity": { "rarity": "rare", "after_boxes": 6 },
+  "description": "Everything in it glows, rattles, or smells."
+}
+```
+
+- **`rarity_odds`** are the real odds, and the shop prints them on the card.
+  They are relative weights, so they do not have to total 100 — but the checker
+  warns you if they do not, because if they say 40 you probably meant 40%.
+- **`guaranteed`** puts a floor under a numbered slot. `min_rarity` means "at
+  least this", so a guaranteed rare slot can still roll an epic.
+- **`pity` is required.** After N boxes with nothing at or above that rarity,
+  the next box is forced to contain one. Without it, unlucky players stall and
+  quit. The counter is per box type and is shown to the player.
+
+If you write a rarity into the odds that no gear actually has, the box steps
+**down** the ladder rather than handing out nothing — so the slot is never
+wasted, and you get an item one tier lower instead of a broken box.
+
+## Adding an upgrade
+
+`data/upgrades.js`. These grow the four inventories.
+
+```json
+{
+  "id": "second_rod_tube",
+  "name": "Second Rod Tube",
+  "description": "Room for the rod you keep meaning to try.",
+  "cost": 800,
+  "grows_store": "gear",
+  "extra_slots": 4,
+  "requires_upgrade": "tackle_tray"
+}
+```
+
+`grows_store` is one of `gear`, `bait`, `livewell`, `display`.
+`requires_upgrade` makes it a later tier — leave it out for a first tier.
+
+**Keep these tighter than feels comfortable.** Scarcity is the point: a full
+gear inventory is what forces the player to decide what a setup is actually
+*for*, which is the real decision in this game.
+
+## Making a special item hand over gear
+
+Give it a `grants` block. It rolls evenly across everything at or above the
+rarity it names.
+
+```json
+{
+  "id": "smugglers_crate",
+  "name": "Smuggler's Crate",
+  "type": "special",
+  "rarity": "legendary",
+  "weight": 0.3,
+  "base_value": 900,
+  "grants": { "pool": "any_gear", "count": 4, "min_rarity": "epic" },
+  "requires": { "depth": ["deep"], "min_line_lb": 30 }
+}
+```
+
+A special with **no** `grants` block just sells for its `base_value` like
+anything else, so both kinds are fine to write.
+
+---
+
 ## Checking your work
 
 After every batch of new content, run:

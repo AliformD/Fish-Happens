@@ -76,15 +76,16 @@ if it is happy, the game will be too.
 
 ## Status
 
-**Phases 1, 2 and 3 of 7 are complete.** The loop is playable end to end: cast
-on a power bar, wait for the bite, set the hook, fight what is on the line,
-land it, sell it, and watch the journal fill up.
+**Phases 1 to 4 of 7 are complete.** The whole loop is closed: buy a tackle
+box, open it for random gear, build a setup out of what you got, cast, fight
+what is on the line, sell it, and buy another box.
 
 The world runs itself — the clock moves with every cast, the sky changes
 through the day, seasons turn every 15 days, and there are three locations to
 unlock and travel between.
 
-Tackle boxes are not openable yet (Phase 4).
+Still to come: rotating sale bonuses and the display case (Phase 5), and the
+full journal with hints and silhouettes (Phase 6).
 
 There is a **Simplified Fights** setting under **More → Settings** for anyone
 who wants the collection without the reflex test.

@@ -40,7 +40,8 @@ const CONTENT_FILES = [
     { fileName: "tackle.js",            shape: "list",   schemaName: "tackle",          storeAs: "tackle", mergeInto: "allGear" },
 
     // Loot crates.
-    { fileName: "tackleboxes.js",       shape: "list",   schemaName: "tacklebox",       storeAs: "tackleboxes" }
+    { fileName: "tackleboxes.js",       shape: "list",   schemaName: "tacklebox",       storeAs: "tackleboxes" },
+    { fileName: "upgrades.js",          shape: "list",   schemaName: "upgrade",         storeAs: "upgrades" }
 ];
 
 /**

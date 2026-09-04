@@ -11,6 +11,7 @@ const SCREENS = [
     { screenName: "fish",     label: "Fish",     render: renderFishingScreen },
     { screenName: "gear",     label: "Gear",     render: renderGearScreen },
     { screenName: "livewell", label: "Livewell", render: renderLivewellScreen },
+    { screenName: "shop",     label: "Shop",     render: renderShopScreen },
     { screenName: "journal",  label: "Journal",  render: renderJournalScreen },
     { screenName: "more",     label: "More",     render: null }
 ];

@@ -93,7 +93,12 @@ const NAMES_THE_TOOLS_USE = [
     "findReachableDepths", "getFightSettings",
     "refreshWorld", "advanceTimeAfterCast", "findTimeBandForHour", "formatClock",
     "rollDayType", "rollWeatherBlock", "findWeatherProfile", "describeWeather",
-    "isLocationUnlocked", "unlockLocation", "travelToLocation", "describeSeasonProgress"
+    "isLocationUnlocked", "unlockLocation", "travelToLocation", "describeSeasonProgress",
+    "openTackleBox", "rollTackleBoxContents", "boxesUntilPity", "rollSpecialGrants",
+    "buyUpgrade", "playerOwnsUpgrade", "upgradeIsAvailable",
+    "buyBait", "baitShelfPrice", "sellGear", "gearSellPrice", "gearCanBeSold",
+    "saveCurrentSetup", "loadSavedSetup", "deleteSavedSetup",
+    "getCapacity", "getUsedSlots", "addGear", "findBaitStack"
 ];
 
 /**

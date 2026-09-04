@@ -1,0 +1,344 @@
+// ---------------------------------------------------------------------------
+// crates.js
+// Opening tackle boxes. (Design spec 4.4 and Phase 4.)
+//
+// This is the FIRST of the game's two nested random pulls. The box decides
+// what gear you own; the gear decides which table every cast rolls on. That is
+// why a box is not a power-up - it is a key to a different pool of fish.
+//
+// Nothing here names a single piece of gear. It works from the rarity odds in
+// tackleboxes.js and whatever happens to be in the gear files.
+// ---------------------------------------------------------------------------
+
+/**
+ * Where a rarity sits in the ladder. Higher is rarer.
+ * The ladder itself comes from the vocabulary, so adding a rarity to
+ * game_config puts it in the right place here automatically.
+ */
+function rarityRank(store, rarityName) {
+    const ladder = store.vocabulary.rarities || [];
+    return ladder.indexOf(rarityName);
+}
+
+/**
+ * Every piece of gear of a given rarity.
+ *
+ * "pool" is a name from the box's guaranteed list. Right now the only pool is
+ * every piece of gear there is, but naming it means a box could later be
+ * restricted to, say, only lines without changing how any of this works.
+ */
+function findGearOfRarity(store, poolName, rarityName) {
+    const wholePool = store.lists.allGear;
+
+    const matching = [];
+    for (const gearItem of wholePool) {
+        if (gearItem.rarity === rarityName) {
+            matching.push(gearItem);
+        }
+    }
+    return matching;
+}
+
+/**
+ * Rolls one rarity from a box's odds.
+ *
+ * minimumRarity, when given, drops everything below it off the table first -
+ * that is how a guaranteed slot works.
+ */
+function rollRarity(store, tackleBox, minimumRarity) {
+    const odds = tackleBox.rarity_odds || {};
+    const minimumRank = minimumRarity ? rarityRank(store, minimumRarity) : -1;
+
+    const names = [];
+    const weights = [];
+    let total = 0;
+
+    for (const rarityName of Object.keys(odds)) {
+        if (rarityRank(store, rarityName) < minimumRank) {
+            continue;
+        }
+        const weight = typeof odds[rarityName] === "number" ? odds[rarityName] : 0;
+        if (weight <= 0) {
+            continue;
+        }
+        names.push(rarityName);
+        weights.push(weight);
+        total += weight;
+    }
+
+    // The box's odds do not reach the guaranteed minimum at all. Rather than
+    // hand back nothing, give exactly the minimum that was promised.
+    if (names.length === 0) {
+        return minimumRarity || null;
+    }
+
+    let roll = randomFraction() * total;
+    for (let index = 0; index < names.length; index++) {
+        roll -= weights[index];
+        if (roll < 0) {
+            return names[index];
+        }
+    }
+    return names[names.length - 1];
+}
+
+/**
+ * Picks an actual item once a rarity has been rolled.
+ *
+ * If no gear exists at that rarity - easy to do while writing content - it
+ * steps DOWN the ladder rather than handing back nothing, and says so, so the
+ * player is never silently short-changed a slot.
+ */
+function pickGearOfRarity(store, poolName, wantedRarity) {
+    const ladder = store.vocabulary.rarities || [];
+    let rank = rarityRank(store, wantedRarity);
+
+    while (rank >= 0) {
+        const rarityName = ladder[rank];
+        const candidates = findGearOfRarity(store, poolName, rarityName);
+
+        if (candidates.length > 0) {
+            return {
+                gear: pickOneFrom(candidates),
+                rarityRolled: wantedRarity,
+                rarityGiven: rarityName
+            };
+        }
+        rank -= 1;
+    }
+
+    // There is no gear at all. The validator will have said so loudly.
+    return null;
+}
+
+/**
+ * Works out what one box would contain, without spending anything.
+ *
+ * Split out from buying so that the reveal screen, the tests and the
+ * simulator all roll a box exactly the same way.
+ */
+function rollTackleBoxContents(store, gameState, tackleBox) {
+    const slotCount = typeof tackleBox.slots === "number" ? tackleBox.slots : 1;
+    const guaranteed = Array.isArray(tackleBox.guaranteed) ? tackleBox.guaranteed : [];
+
+    const results = [];
+
+    for (let slotNumber = 1; slotNumber <= slotCount; slotNumber++) {
+
+        // A guaranteed entry for this slot sets a floor on what it can be.
+        let minimumRarity = null;
+        let poolName = "any_gear";
+
+        for (const promise of guaranteed) {
+            if (promise && promise.slot === slotNumber) {
+                minimumRarity = promise.min_rarity || null;
+                poolName = promise.pool || "any_gear";
+            }
+        }
+
+        const rarityName = rollRarity(store, tackleBox, minimumRarity);
+        const picked = pickGearOfRarity(store, poolName, rarityName);
+
+        if (picked) {
+            results.push({
+                gear: picked.gear,
+                rarityGiven: picked.rarityGiven,
+                wasGuaranteed: minimumRarity !== null,
+                wasPity: false
+            });
+        }
+    }
+
+    return applyPity(store, gameState, tackleBox, results);
+}
+
+/**
+ * The pity counter. Required, not optional.
+ *
+ * After N boxes with nothing at or above the promised rarity, the next box is
+ * forced to contain one. Without this, unlucky players stall and quit.
+ * (Design spec 4.4.)
+ *
+ * This reads the counter but does NOT write it - the counter only moves when a
+ * box is actually paid for, in openTackleBox below.
+ */
+function applyPity(store, gameState, tackleBox, results) {
+    const pity = tackleBox.pity;
+
+    if (!pity || typeof pity.after_boxes !== "number" || !pity.rarity) {
+        return results;
+    }
+
+    const promisedRank = rarityRank(store, pity.rarity);
+
+    // Did this box already deliver on its own?
+    for (const result of results) {
+        if (rarityRank(store, result.rarityGiven) >= promisedRank) {
+            return results;
+        }
+    }
+
+    const boxesSinceHit = (gameState.pityCounters || {})[tackleBox.id] || 0;
+    if (boxesSinceHit < pity.after_boxes) {
+        return results;
+    }
+
+    // Owed one. Upgrade a slot rather than adding one, so a four-slot box
+    // stays a four-slot box.
+    const picked = pickGearOfRarity(store, "any_gear", pity.rarity);
+    if (!picked || results.length === 0) {
+        return results;
+    }
+
+    // Replace the least interesting slot, so nothing guaranteed is lost.
+    let worstIndex = 0;
+    let worstRank = Infinity;
+    for (let index = 0; index < results.length; index++) {
+        const rank = rarityRank(store, results[index].rarityGiven);
+        if (!results[index].wasGuaranteed && rank < worstRank) {
+            worstRank = rank;
+            worstIndex = index;
+        }
+    }
+
+    results[worstIndex] = {
+        gear: picked.gear,
+        rarityGiven: picked.rarityGiven,
+        wasGuaranteed: false,
+        wasPity: true
+    };
+
+    return results;
+}
+
+/**
+ * Moves the pity counter after a box has been opened.
+ */
+function updatePityCounter(store, gameState, tackleBox, results) {
+    const pity = tackleBox.pity;
+    if (!pity || !pity.rarity) {
+        return;
+    }
+
+    if (!gameState.pityCounters) {
+        gameState.pityCounters = {};
+    }
+
+    const promisedRank = rarityRank(store, pity.rarity);
+
+    let gotOne = false;
+    for (const result of results) {
+        if (rarityRank(store, result.rarityGiven) >= promisedRank) {
+            gotOne = true;
+        }
+    }
+
+    gameState.pityCounters[tackleBox.id] = gotOne
+        ? 0
+        : (gameState.pityCounters[tackleBox.id] || 0) + 1;
+}
+
+/**
+ * How many more boxes of this kind before the pity counter fires.
+ * Shown on the shop card, because a visible counter is most of what makes a
+ * pity system feel fair rather than mysterious.
+ */
+function boxesUntilPity(store, gameState, tackleBox) {
+    const pity = tackleBox.pity;
+    if (!pity || typeof pity.after_boxes !== "number") {
+        return null;
+    }
+    const soFar = (gameState.pityCounters || {})[tackleBox.id] || 0;
+    const remaining = pity.after_boxes - soFar;
+    return remaining > 0 ? remaining : 0;
+}
+
+/**
+ * Buys and opens one box.
+ *
+ * Returns { ok, message, results, overflow } where overflow lists anything
+ * that could not fit in the gear inventory. Nothing is ever silently lost -
+ * the reveal screen offers to sell the overflow instead.
+ */
+function openTackleBox(store, gameState, tackleBoxId) {
+    const tackleBox = findById(store, tackleBoxId);
+
+    if (!tackleBox) {
+        return { ok: false, message: "There is no such tackle box." };
+    }
+
+    const cost = typeof tackleBox.cost === "number" ? tackleBox.cost : 0;
+    if (gameState.money < cost) {
+        return {
+            ok: false,
+            message: "You need " + formatMoney(cost - gameState.money) + " more."
+        };
+    }
+
+    const results = rollTackleBoxContents(store, gameState, tackleBox);
+
+    if (results.length === 0) {
+        return {
+            ok: false,
+            message: "That box came up empty, which means there is no gear in your content files."
+        };
+    }
+
+    gameState.money -= cost;
+    updatePityCounter(store, gameState, tackleBox, results);
+
+    // Try to stow everything. Whatever will not fit is handed back.
+    const overflow = [];
+    for (const result of results) {
+        const stored = addGear(store, gameState, result.gear.id);
+        if (stored === null) {
+            overflow.push(result);
+        }
+    }
+
+    recordEvent(gameState, "Opened a " + tackleBox.name + ".", "good");
+
+    return { ok: true, results: results, overflow: overflow, tackleBox: tackleBox };
+}
+
+/**
+ * What a special item hands over when it is landed.
+ *
+ * Design spec section 14, question 5: specials grant GEAR rather than money,
+ * because opening something is a better moment than being handed cash. A
+ * special with no grants block just sells for its base_value like anything else.
+ */
+function rollSpecialGrants(store, gameState, catchable) {
+    const grants = catchable.grants;
+
+    if (!grants) {
+        return [];
+    }
+
+    const count = typeof grants.count === "number" ? grants.count : 1;
+    const minimumRarity = grants.min_rarity || null;
+    const poolName = grants.pool || "any_gear";
+
+    const results = [];
+
+    for (let index = 0; index < count; index++) {
+        // A grant has no odds table of its own, so it rolls evenly across
+        // everything at or above the minimum rarity it promises.
+        const ladder = store.vocabulary.rarities || [];
+        const minimumRank = minimumRarity ? rarityRank(store, minimumRarity) : 0;
+
+        const candidates = [];
+        for (let rank = minimumRank; rank < ladder.length; rank++) {
+            for (const gearItem of findGearOfRarity(store, poolName, ladder[rank])) {
+                candidates.push(gearItem);
+            }
+        }
+
+        const chosen = pickOneFrom(candidates);
+        if (chosen) {
+            results.push({ gear: chosen, rarityGiven: chosen.rarity, wasGuaranteed: false, wasPity: false });
+        }
+    }
+
+    return results;
+}

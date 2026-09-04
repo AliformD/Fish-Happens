@@ -897,3 +897,201 @@
 .world-change-weather { border-left-color: var(--colour-accent); }
 .world-change-time    { border-left-color: var(--colour-text-faint); }
 .world-change-season  { border-left-color: var(--colour-warn); color: var(--colour-text); }
+
+/* ---------------------------------------------------------------------------
+   THE TACKLE BOX REVEAL
+   --------------------------------------------------------------------------- */
+
+.reveal {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 16px 12px;
+    overflow-y: auto;
+
+    background-color: rgba(8, 12, 16, 0.95);
+}
+
+.reveal-panel {
+    width: 100%;
+    max-width: 520px;
+
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    padding: 18px 16px;
+}
+
+.reveal-headline {
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.reveal-subtitle {
+    color: var(--colour-text-quiet);
+    font-size: 0.86rem;
+    min-height: 1.4em;
+}
+
+.reveal-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.reveal-card {
+    background-color: var(--colour-raised);
+    border: 1px solid var(--colour-line);
+    border-left-width: 4px;
+    border-radius: var(--corner);
+    padding: 12px;
+
+    /* Each card drops in rather than appearing, which is most of what makes
+       the reveal feel like an event instead of a list. */
+    animation: reveal-drop 260ms ease-out;
+}
+
+@keyframes reveal-drop {
+    from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    to   { opacity: 1; transform: none; }
+}
+
+/* Anyone who has asked their system not to animate things gets a still list. */
+@media (prefers-reduced-motion: reduce) {
+    .reveal-card { animation: none; }
+}
+
+.reveal-common     { border-left-color: var(--rarity-common); }
+.reveal-uncommon   { border-left-color: var(--rarity-uncommon); }
+.reveal-rare       { border-left-color: var(--rarity-rare); }
+.reveal-epic       { border-left-color: var(--rarity-epic); }
+.reveal-legendary  { border-left-color: var(--rarity-legendary); }
+.reveal-mythic     { border-left-color: var(--rarity-mythic); }
+
+.reveal-kind {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--colour-text-faint);
+}
+
+.reveal-flag {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 9px;
+
+    background-color: var(--colour-warn);
+    color: #1a1206;
+    border-radius: 999px;
+
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.reveal-footer {
+    margin-top: 4px;
+}
+
+/* ---------------------------------------------------------------------------
+   THE SHOP
+   --------------------------------------------------------------------------- */
+
+.shop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.shop-card {
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    padding: 14px;
+}
+
+.shop-owned {
+    opacity: 0.72;
+    border-color: var(--colour-good);
+}
+
+/* The odds bar on a tackle box card - the real numbers, drawn to scale. */
+.odds-block {
+    margin: 10px 0;
+}
+
+.odds-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: var(--colour-raised);
+}
+
+.odds-segment {
+    height: 100%;
+}
+
+.odds-common    { background-color: var(--rarity-common); }
+.odds-uncommon  { background-color: var(--rarity-uncommon); }
+.odds-rare      { background-color: var(--rarity-rare); }
+.odds-epic      { background-color: var(--rarity-epic); }
+.odds-legendary { background-color: var(--rarity-legendary); }
+.odds-mythic    { background-color: var(--rarity-mythic); }
+
+.odds-labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 6px;
+}
+
+.odds-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.odds-text-common    { color: var(--rarity-common); }
+.odds-text-uncommon  { color: var(--rarity-uncommon); }
+.odds-text-rare      { color: var(--rarity-rare); }
+.odds-text-epic      { color: var(--rarity-epic); }
+.odds-text-legendary { color: var(--rarity-legendary); }
+.odds-text-mythic    { color: var(--rarity-mythic); }
+
+.pity-line {
+    font-size: 0.84rem;
+    color: var(--colour-warn);
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+/* --- Saved setups -------------------------------------------------------- */
+
+.saved-setup {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.saved-setup:last-child {
+    border-bottom: none;
+}
+
+.saved-name {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+input.field-input {
+    width: 100%;
+}
+
+input.field-input::placeholder {
+    color: var(--colour-text-faint);
+}

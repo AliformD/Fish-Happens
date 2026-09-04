@@ -178,6 +178,20 @@ const SCHEMAS = {
         wholeEntryChecks: ["rarityOddsShouldTotalOneHundred", "pityRarityMustExist"]
     },
 
+    upgrade: {
+        friendlyName: "upgrade",
+        fields: {
+            id:               { required: true,  kind: "identifier" },
+            name:             { required: true,  kind: "text" },
+            description:      { required: false, kind: "text" },
+            cost:             { required: true,  kind: "number", minimum: 0 },
+            grows_store:      { required: true,  kind: "word", vocabulary: "inventory_stores" },
+            extra_slots:      { required: true,  kind: "number", minimum: 1 },
+            requires_upgrade: { required: false, kind: "id", references: "upgrades" }
+        },
+        wholeEntryChecks: ["upgradeCannotRequireItself"]
+    },
+
     // difficulty_tiers.js and game_config.js are single objects rather than
     // lists, so they get their own hand-written checks in validator.js.
     difficultyTiers: {
