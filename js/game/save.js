@@ -72,13 +72,43 @@ function deleteSavedGame() {
  * Each step only has to handle going up by one version, which keeps them small.
  */
 const MIGRATION_STEPS = {
-    // Example for when you need it - this is what a step looks like:
-    //
-    // 1: function upgradeFromOneToTwo(oldSave) {
-    //        oldSave.newThing = [];
-    //        oldSave.saveVersion = 2;
-    //        return oldSave;
-    //    }
+
+    /**
+     * Version 1 to 2 - Phase 5, when price decay learned to recover over time.
+     *
+     * Version 1 stored sold counts as a plain number:
+     *     soldCounts: { "largemouth_bass": 4 }
+     *
+     * Version 2 needs to know WHEN each was last sold, so the market can
+     * forget about it over the following days:
+     *     soldCounts: { "largemouth_bass": { count: 4, lastSoldDay: 12 } }
+     *
+     * Old counts are kept and dated to the current day, so nobody loses their
+     * sales history - the recovery clock simply starts now.
+     */
+    1: function upgradeFromOneToTwo(oldSave) {
+        const rebuiltCounts = {};
+        const today = (oldSave.world && typeof oldSave.world.day === "number")
+            ? oldSave.world.day : 1;
+
+        for (const contentId of Object.keys(oldSave.soldCounts || {})) {
+            const oldValue = oldSave.soldCounts[contentId];
+
+            rebuiltCounts[contentId] = (typeof oldValue === "number")
+                ? { count: oldValue, lastSoldDay: today }
+                : oldValue;
+        }
+
+        oldSave.soldCounts = rebuiltCounts;
+
+        // Rotating bonuses did not exist in version 1. An empty board and a
+        // roll due immediately means the first one appears on the next cast.
+        oldSave.activeBonuses = [];
+        oldSave.nextBonusRollMinute = 0;
+
+        oldSave.saveVersion = 2;
+        return oldSave;
+    }
 };
 
 function migrateSave(loadedSave, warnings) {

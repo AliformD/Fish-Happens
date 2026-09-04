@@ -17,7 +17,7 @@ const {
     loadAllContentFiles, validateAllContent, buildContentStore, getFightSettings,
     filterCatchables, applyWeightModifiers, sumWeights,
     pickWeightedEntry, rollSize, resolveCatch, resolveSetupGear,
-    computeSizeMultiplier, computeDecayMultiplier,
+    computeSizeMultiplier, computeDecayMultiplier, computeSellPrice,
     createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord,
     planFightStages, computeHooksetWindows, judgeHookset,
     createFightSession, advanceFight, describeFightLoss,
@@ -28,7 +28,12 @@ const {
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable,
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
-    saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack
+    saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack,
+    refreshBonuses, bonusAppliesTo, describeTimeLeft, worldMinutesSinceStart,
+    listFamiliesInContent, listWaterTypesInContent,
+    effectiveTimesSold, daysUntilNextRecovery, recordSale,
+    moveToDisplayCase, takeOffDisplay, addToLivewell,
+    CURRENT_SAVE_VERSION
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -1054,6 +1059,376 @@ check("loading a setup naming gear you no longer own leaves that slot empty and 
 store.gameConfig.inventory_caps = Object.assign({}, realInventoryCaps);
 check("the shop tests put the inventory caps back as they found them",
     getCapacity(store, createNewGameState(store), "gear") === realInventoryCaps.gear);
+
+
+// ---------------------------------------------------------------------------
+group("Price decay recovers over time (design spec 8.1)");
+
+const recoveryDays = store.gameConfig.economy.decay_recovery_days;
+
+function playerWhoSold(contentId, howManyTimes, onDay) {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.day = onDay;
+    state.soldCounts[contentId] = { count: howManyTimes, lastSoldDay: onDay };
+    return state;
+}
+
+check("a species just sold counts every sale against it",
+    (function () {
+        const state = playerWhoSold("largemouth_bass", 5, 10);
+        return effectiveTimesSold(store, state, "largemouth_bass") === 5;
+    })());
+
+check("the market forgets one sale per recovery period",
+    (function () {
+        const state = playerWhoSold("largemouth_bass", 5, 10);
+        state.world.day = 10 + recoveryDays;
+        return effectiveTimesSold(store, state, "largemouth_bass") === 4;
+    })(),
+    "after " + recoveryDays + " days it should be down to 4");
+
+check("and keeps forgetting as more time passes",
+    (function () {
+        const state = playerWhoSold("largemouth_bass", 5, 10);
+        state.world.day = 10 + (recoveryDays * 3);
+        return effectiveTimesSold(store, state, "largemouth_bass") === 2;
+    })());
+
+check("it never recovers past zero",
+    (function () {
+        const state = playerWhoSold("largemouth_bass", 5, 10);
+        state.world.day = 10 + (recoveryDays * 50);
+        return effectiveTimesSold(store, state, "largemouth_bass") === 0;
+    })());
+
+check("a species never sold counts as zero",
+    effectiveTimesSold(store, createNewGameState(store), "largemouth_bass") === 0);
+
+check("selling again keeps the value already won back, rather than springing back",
+    (function () {
+        const state = playerWhoSold("largemouth_bass", 6, 10);
+        // Three recovery periods later it is effectively down to 3.
+        state.world.day = 10 + (recoveryDays * 3);
+        recordSale(store, state, "largemouth_bass");
+        return effectiveTimesSold(store, state, "largemouth_bass") === 4;
+    })(),
+    "3 recovered, plus the one just sold, is 4 - not back to 7");
+
+check("the price genuinely rises again as the market forgets",
+    (function () {
+        const state = playerWhoSold("largemouth_bass", 8, 10);
+        const item = { contentId: "largemouth_bass", sizeInPounds: 4 };
+
+        const pricedNow = computeSellPrice(store, state, item).finalPrice;
+        state.world.day = 10 + (recoveryDays * 6);
+        const pricedLater = computeSellPrice(store, state, item).finalPrice;
+
+        return pricedLater > pricedNow;
+    })());
+
+check("the player is told how long until the next step comes back",
+    (function () {
+        const state = playerWhoSold("largemouth_bass", 3, 10);
+        const days = daysUntilNextRecovery(store, state, "largemouth_bass");
+        return typeof days === "number" && days > 0 && days <= recoveryDays;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Rotating sale bonuses (design spec 8.2)");
+
+const bonusConfig = store.gameConfig.bonuses;
+
+function playerWithBonuses() {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.activeBonuses = [];
+    state.nextBonusRollMinute = 0;
+    refreshBonuses(store, state);
+    return state;
+}
+
+check("a board appears once the roll is due",
+    playerWithBonuses().activeBonuses.length > 0);
+
+check("between one and three bonuses run at once",
+    (function () {
+        for (let attempt = 0; attempt < 300; attempt++) {
+            const state = playerWithBonuses();
+            const count = state.activeBonuses.length;
+            if (count < bonusConfig.how_many_at_once.min || count > bonusConfig.how_many_at_once.max) {
+                return false;
+            }
+        }
+        return true;
+    })());
+
+check("every multiplier sits in the configured range",
+    (function () {
+        for (let attempt = 0; attempt < 300; attempt++) {
+            for (const bonus of playerWithBonuses().activeBonuses) {
+                if (bonus.multiplier < bonusConfig.multiplier.min
+                    || bonus.multiplier > bonusConfig.multiplier.max) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+check("every duration sits in the configured range",
+    (function () {
+        for (let attempt = 0; attempt < 300; attempt++) {
+            const state = playerWithBonuses();
+            const now = worldMinutesSinceStart(state.world);
+            for (const bonus of state.activeBonuses) {
+                const hours = (bonus.endsAtMinute - now) / 60;
+                if (hours < bonusConfig.duration_hours.min - 0.1
+                    || hours > bonusConfig.duration_hours.max + 0.1) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+check("a bonus never targets something no fish actually is",
+    (function () {
+        const families = listFamiliesInContent(store);
+        const waterTypes = listWaterTypesInContent(store);
+
+        for (let attempt = 0; attempt < 400; attempt++) {
+            for (const bonus of playerWithBonuses().activeBonuses) {
+                if (bonus.kind === "family" && !families.includes(bonus.targetValue)) return false;
+                if (bonus.kind === "rarity" && !store.vocabulary.rarities.includes(bonus.targetValue)) return false;
+                if (bonus.kind === "water_type" && !waterTypes.includes(bonus.targetValue)) return false;
+            }
+        }
+        return true;
+    })(),
+    "a bonus on something that does not exist could never pay out");
+
+check("the same demand never appears twice on one board",
+    (function () {
+        for (let attempt = 0; attempt < 400; attempt++) {
+            const seen = [];
+            for (const bonus of playerWithBonuses().activeBonuses) {
+                const key = bonus.kind + "|" + bonus.targetValue;
+                if (seen.includes(key)) return false;
+                seen.push(key);
+            }
+        }
+        return true;
+    })());
+
+check("bonuses expire once their time runs out",
+    (function () {
+        const state = playerWithBonuses();
+        const longest = Math.max(...state.activeBonuses.map(b => b.endsAtMinute));
+
+        // Walk the clock past the last of them.
+        state.world.day += Math.ceil(longest / (24 * 60)) + 2;
+        state.nextBonusRollMinute = worldMinutesSinceStart(state.world) + 100000;
+        refreshBonuses(store, state);
+
+        return state.activeBonuses.length === 0;
+    })());
+
+check("a fresh board arrives on schedule",
+    (function () {
+        const state = playerWithBonuses();
+        const firstBoard = state.activeBonuses.map(b => b.label).join("|");
+
+        state.world.day += 5;
+        refreshBonuses(store, state);
+
+        return state.activeBonuses.length > 0
+            && state.activeBonuses.map(b => b.label).join("|") !== firstBoard;
+    })());
+
+// --- Does a bonus pay out on the right thing? ------------------------------
+
+const bonusTestFish = { id: "b", type: "fish", family: "bass", rarity: "common",
+    size_lb: { min: 1, max: 11 }, base_value: 10 };
+
+check("a family bonus pays out on that family and nothing else",
+    bonusAppliesTo(store, { kind: "family", targetValue: "bass", multiplier: 2 }, bonusTestFish, {})
+    && !bonusAppliesTo(store, { kind: "family", targetValue: "pike", multiplier: 2 }, bonusTestFish, {}));
+
+check("a rarity bonus pays out on that rarity and nothing else",
+    bonusAppliesTo(store, { kind: "rarity", targetValue: "common", multiplier: 2 }, bonusTestFish, {})
+    && !bonusAppliesTo(store, { kind: "rarity", targetValue: "legendary", multiplier: 2 }, bonusTestFish, {}));
+
+check("a water type bonus reads where the fish was actually landed",
+    (function () {
+        const freshwaterPlace = store.lists.locations.find(p => p.water_type === "freshwater");
+        const saltwaterPlace = store.lists.locations.find(p => p.water_type === "saltwater");
+        if (!freshwaterPlace || !saltwaterPlace) return true;
+
+        const bonus = { kind: "water_type", targetValue: "saltwater", multiplier: 2 };
+        return bonusAppliesTo(store, bonus, bonusTestFish, { caughtAtLocation: saltwaterPlace.id })
+            && !bonusAppliesTo(store, bonus, bonusTestFish, { caughtAtLocation: freshwaterPlace.id });
+    })(),
+    "the same species can live in more than one place, so the fish entry cannot say");
+
+check("a trophy bonus pays out on a big one and not a small one",
+    (function () {
+        const bonus = { kind: "trophy", targetValue: null, multiplier: 2 };
+        const big = { sizeInPounds: 10.5 };
+        const small = { sizeInPounds: 1.5 };
+        return bonusAppliesTo(store, bonus, bonusTestFish, big)
+            && !bonusAppliesTo(store, bonus, bonusTestFish, small);
+    })());
+
+check("bonuses actually multiply the sale price",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.activeBonuses = [];
+
+        const item = { contentId: "largemouth_bass", sizeInPounds: 4 };
+        const plain = computeSellPrice(store, state, item).finalPrice;
+
+        state.activeBonuses = [{ kind: "family", targetValue: "bass", multiplier: 3, label: "test",
+            endsAtMinute: 999999 }];
+        const boosted = computeSellPrice(store, state, item).finalPrice;
+
+        return Math.abs(boosted - (plain * 3)) < 0.001;
+    })());
+
+check("the sell screen can name which bonuses are paying out",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.activeBonuses = [{ kind: "family", targetValue: "bass", multiplier: 2,
+            label: "Bass are in demand", endsAtMinute: 999999 }];
+
+        const details = computeSellPrice(store, state, { contentId: "largemouth_bass", sizeInPounds: 4 });
+        return details.bonusesApplying.length === 1
+            && details.bonusesApplying[0].label === "Bass are in demand";
+    })());
+
+check("the countdown reads as time, not a raw number",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const bonus = { endsAtMinute: worldMinutesSinceStart(state.world) + 380 };
+        return describeTimeLeft(state, bonus) === "6h 20m left";
+    })());
+
+// ---------------------------------------------------------------------------
+group("The display case (design spec 9.1)");
+
+function playerWithACatch() {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    addToLivewell(store, state, {
+        catchable: store.byId.largemouth_bass,
+        sizeInPounds: 4,
+        isTrophy: false
+    });
+    return state;
+}
+
+check("a fish can be moved from the livewell to the display case",
+    (function () {
+        const state = playerWithACatch();
+        const item = state.inventory.livewell[0];
+        const result = moveToDisplayCase(store, state, item.instanceId);
+
+        return result.ok
+            && state.inventory.livewell.length === 0
+            && state.inventory.display.length === 1;
+    })());
+
+check("a displayed fish can be taken back down",
+    (function () {
+        const state = playerWithACatch();
+        const item = state.inventory.livewell[0];
+        moveToDisplayCase(store, state, item.instanceId);
+        const result = takeOffDisplay(store, state, item.instanceId);
+
+        return result.ok
+            && state.inventory.display.length === 0
+            && state.inventory.livewell.length === 1;
+    })());
+
+check("the display case respects its capacity",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const capacity = getCapacity(store, state, "display");
+
+        for (let index = 0; index < capacity + 3; index++) {
+            state.inventory.livewell = [];
+            addToLivewell(store, state, {
+                catchable: store.byId.largemouth_bass, sizeInPounds: 4, isTrophy: false });
+            moveToDisplayCase(store, state, state.inventory.livewell[0].instanceId);
+        }
+
+        return state.inventory.display.length === capacity;
+    })());
+
+check("a fish on display remembers where and when it was caught",
+    (function () {
+        const state = playerWithACatch();
+        const item = state.inventory.livewell[0];
+        moveToDisplayCase(store, state, item.instanceId);
+        const displayed = state.inventory.display[0];
+
+        return displayed.caughtAtLocation === state.world.location
+            && typeof displayed.caughtOnDay === "number";
+    })());
+
+// ---------------------------------------------------------------------------
+group("Upgrading an old save (design spec 11)");
+
+check("the save version has moved on", CURRENT_SAVE_VERSION === 2);
+
+check("a version 1 save loads, and its sale history survives",
+    (function () {
+        // Exactly what a Phase 4 save looked like: sold counts as plain numbers.
+        const oldSave = createNewGameState(store);
+        oldSave.saveVersion = 1;
+        oldSave.world.day = 12;
+        oldSave.soldCounts = { largemouth_bass: 4, bluegill: 2 };
+        delete oldSave.activeBonuses;
+        delete oldSave.nextBonusRollMinute;
+
+        saveGame(oldSave);
+        const loaded = loadGameOrStartNew(store);
+        const upgraded = loaded.gameState;
+
+        return upgraded.saveVersion === 2
+            && upgraded.soldCounts.largemouth_bass.count === 4
+            && upgraded.soldCounts.largemouth_bass.lastSoldDay === 12
+            && Array.isArray(upgraded.activeBonuses);
+    })(),
+    "an old save must be upgraded, never thrown away");
+
+check("and the upgraded save prices things correctly straight away",
+    (function () {
+        const oldSave = createNewGameState(store);
+        oldSave.saveVersion = 1;
+        oldSave.world.day = 12;
+        oldSave.soldCounts = { largemouth_bass: 4 };
+        saveGame(oldSave);
+
+        const upgraded = loadGameOrStartNew(store).gameState;
+        return effectiveTimesSold(store, upgraded, "largemouth_bass") === 4;
+    })());
+
+check("a save already on the current version is left alone",
+    (function () {
+        const current = createNewGameState(store);
+        current.world.day = 5;
+        current.soldCounts = { bluegill: { count: 3, lastSoldDay: 5 } };
+        saveGame(current);
+
+        const loaded = loadGameOrStartNew(store).gameState;
+        return loaded.soldCounts.bluegill.count === 3
+            && loaded.soldCounts.bluegill.lastSoldDay === 5;
+    })());
 
 // ---------------------------------------------------------------------------
 group("Saving and loading (design spec 11)");

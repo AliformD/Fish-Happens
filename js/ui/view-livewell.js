@@ -6,6 +6,9 @@
 // price decay only teaches the player anything if they can see it happening.
 // ---------------------------------------------------------------------------
 
+// Which half of the screen is showing.
+let livewellSection = "livewell";
+
 /**
  * Sells one item and adds the money.
  */
@@ -15,7 +18,7 @@ function sellOneItem(app, storedItem) {
 
     removeFromLivewell(app.gameState, storedItem.instanceId);
     app.gameState.money += roundedPrice;
-    recordSale(app.gameState, storedItem.contentId);
+    recordSale(app.store, app.gameState, storedItem.contentId);
 
     const catchable = app.store.byId[storedItem.contentId];
     const displayName = catchable ? catchable.name : storedItem.contentId;
@@ -78,13 +81,28 @@ function makeLivewellCard(app, storedItem) {
             "stat-decay"
         ));
     }
-    if (priceDetails.bonusMultiplier !== 1) {
-        breakdownRows.push(makeStatRow("Bonus", "x" + priceDetails.bonusMultiplier.toFixed(2)));
+    // Name each bonus that is paying out, rather than showing one number the
+    // player has to work backwards from.
+    for (const bonus of (priceDetails.bonusesApplying || [])) {
+        breakdownRows.push(makeStatRow(bonus.label, "x" + bonus.multiplier, "stat-bonus"));
+    }
+
+    if (priceDetails.hooksetBonus !== 1) {
+        breakdownRows.push(makeStatRow("Perfect hookset",
+            "x" + priceDetails.hooksetBonus.toFixed(2), "stat-bonus"));
     }
 
     breakdownRows.push(makeStatRow("Sells for", formatMoney(roundedPrice), "stat-total"));
 
     card.appendChild(makeBox("div", "stat-list", breakdownRows));
+
+    // When the market will start paying properly for this species again.
+    if (typeof priceDetails.daysUntilRecovery === "number") {
+        card.appendChild(makeElement("p", "recovery-note",
+            "The market forgets one sale of these in "
+            + priceDetails.daysUntilRecovery
+            + (priceDetails.daysUntilRecovery === 1 ? " day." : " days.")));
+    }
 
     const buttonRow = makeBox("div", "button-row", [
         makeButton("Sell for " + formatMoney(roundedPrice), "primary-button", function () {
@@ -101,15 +119,69 @@ function makeLivewellCard(app, storedItem) {
     ]);
 
     card.appendChild(buttonRow);
+
+    // Keeping one costs you exactly what it was worth, which is what makes the
+    // decision mean anything.
+    card.appendChild(makeButton("Keep it for the display case", "secondary-button", function () {
+        const result = moveToDisplayCase(app.store, app.gameState, storedItem.instanceId);
+        if (!result.ok) {
+            window.alert(result.message);
+        }
+        app.save();
+        app.refresh();
+    }));
+
     return card;
 }
 
 /**
- * Draws the whole Livewell screen.
+ * One fish on display. These cannot be sold - that is the whole point.
  */
-function renderLivewellScreen(app, container) {
-    clearChildren(container);
+function makeDisplayCard(app, storedItem) {
+    const catchable = app.store.byId[storedItem.contentId];
 
+    const card = makeElement("div", "catch-card display-card");
+
+    if (!catchable) {
+        card.appendChild(makeElement("div", "gear-heading",
+            "Unknown catch (\"" + storedItem.contentId + "\")"));
+        return card;
+    }
+
+    const heading = makeElement("div", "gear-heading");
+    heading.appendChild(makeElement("span", "gear-name", catchable.name));
+    heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
+    if (storedItem.isTrophy) {
+        heading.appendChild(makeTag("Trophy", "trophy"));
+    }
+    card.appendChild(heading);
+
+    if (typeof storedItem.sizeInPounds === "number") {
+        card.appendChild(makeElement("div", "catch-size", formatWeightInPounds(storedItem.sizeInPounds)));
+    }
+
+    const location = findById(app.store, storedItem.caughtAtLocation);
+    card.appendChild(makeBox("div", "stat-list", [
+        makeStatRow("Caught", "day " + storedItem.caughtOnDay),
+        makeStatRow("At", location ? location.name : "somewhere")
+    ]));
+
+    card.appendChild(makeButton("Take it down", "secondary-button", function () {
+        const result = takeOffDisplay(app.store, app.gameState, storedItem.instanceId);
+        if (!result.ok) {
+            window.alert(result.message);
+        }
+        app.save();
+        app.refresh();
+    }));
+
+    return card;
+}
+
+/**
+ * Draws the livewell half of the screen.
+ */
+function renderLivewellSection(app, container) {
     const gameState = app.gameState;
     const livewell = gameState.inventory.livewell;
 
@@ -123,7 +195,6 @@ function renderLivewellScreen(app, container) {
         return;
     }
 
-    // Sell everything at once, which matters once the livewell holds ten fish.
     const totalIfSoldAll = livewell.reduce(function (runningTotal, storedItem) {
         return runningTotal + Math.round(computeSellPrice(app.store, gameState, storedItem).finalPrice);
     }, 0);
@@ -132,7 +203,6 @@ function renderLivewellScreen(app, container) {
         "Sell everything (" + formatMoney(totalIfSoldAll) + ")",
         "primary-button",
         function () {
-            // Copy the list first, because selling changes the list we walk.
             const itemsToSell = livewell.slice();
             let earned = 0;
             for (const storedItem of itemsToSell) {
@@ -147,10 +217,71 @@ function renderLivewellScreen(app, container) {
     container.appendChild(makePanel("Livewell (" + used + " of " + capacity + ")", [
         sellAllButton,
         makeElement("p", "hint",
-            "Selling the same species over and over drops its price. It recovers over time"
-            + " once Phase 5 adds decay recovery - for now, variety pays.")
+            "Selling the same species over and over drops its price, and the market wins"
+            + " one step of that back every few days. Variety pays either way.")
     ]));
 
     const cards = livewell.map(storedItem => makeLivewellCard(app, storedItem));
     container.appendChild(makeBox("div", "catch-list", cards));
+}
+
+/**
+ * Draws the display case half of the screen.
+ */
+function renderDisplaySection(app, container) {
+    const gameState = app.gameState;
+    const displayCase = gameState.inventory.display;
+
+    const used = getUsedSlots(gameState, "display");
+    const capacity = getCapacity(app.store, gameState, "display");
+
+    container.appendChild(makePanel("Display case (" + used + " of " + capacity + ")", [
+        makeElement("p", "hint",
+            "Fish kept here are never sold. Keeping one costs you exactly what it was"
+            + " worth, which is what makes choosing to keep it mean something.")
+    ]));
+
+    if (displayCase.length === 0) {
+        container.appendChild(makeElement("p", "display-empty",
+            "Nothing on display yet. Land something worth keeping."));
+        return;
+    }
+
+    const cards = displayCase.map(storedItem => makeDisplayCard(app, storedItem));
+    container.appendChild(makeBox("div", "catch-list", cards));
+}
+
+/**
+ * Draws the whole Livewell screen: what you caught, and what you kept.
+ */
+function renderLivewellScreen(app, container) {
+    clearChildren(container);
+
+    const sections = [
+        { name: "livewell", label: "Livewell" },
+        { name: "display",  label: "Display case" }
+    ];
+
+    const chips = sections.map(function (section) {
+        return makeButton(section.label,
+            livewellSection === section.name ? "chip chip-on" : "chip",
+            function () {
+                livewellSection = section.name;
+                app.refresh();
+            });
+    });
+    container.appendChild(makeBox("div", "chip-row", chips));
+
+    // The board matters most here - this is where the player decides what to
+    // sell and what to hold on to.
+    const bonusBoard = makeBonusBoard(app, true);
+    if (bonusBoard) {
+        container.appendChild(bonusBoard);
+    }
+
+    if (livewellSection === "display") {
+        renderDisplaySection(app, container);
+    } else {
+        renderLivewellSection(app, container);
+    }
 }

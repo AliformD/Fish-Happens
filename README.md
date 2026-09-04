@@ -76,16 +76,18 @@ if it is happy, the game will be too.
 
 ## Status
 
-**Phases 1 to 4 of 7 are complete.** The whole loop is closed: buy a tackle
+**Phases 1 to 5 of 7 are complete.** The whole loop is closed: buy a tackle
 box, open it for random gear, build a setup out of what you got, cast, fight
 what is on the line, sell it, and buy another box.
 
 The world runs itself — the clock moves with every cast, the sky changes
 through the day, seasons turn every 15 days, and there are three locations to
-unlock and travel between.
+unlock and travel between. The market moves too: rotating bonuses want a
+different family, rarity or water type every few hours, and prices you have
+flooded recover over the following days.
 
-Still to come: rotating sale bonuses and the display case (Phase 5), and the
-full journal with hints and silhouettes (Phase 6).
+Still to come: the full journal with condition hints and silhouettes (Phase 6),
+then content scale-out (Phase 7).
 
 There is a **Simplified Fights** setting under **More → Settings** for anyone
 who wants the collection without the reflex test.

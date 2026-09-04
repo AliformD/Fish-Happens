@@ -9,7 +9,7 @@ The rule is that each phase must be playable before the next one starts.
 | 2 — The fishing minigame | **Done.** |
 | 3 — World systems | **Done.** |
 | 4 — The crate loop | **Done.** |
-| 5 — Economy depth | Not started |
+| 5 — Economy depth | **Done.** |
 | 6 — Discovery polish | Not started |
 | 7 — Content scale-out | Not started |
 
@@ -288,6 +288,82 @@ Both have tests.
 Six tabs did not fit on a narrow phone — "More" was cut off at 420px wide. The
 tab padding is now tighter below 520px, and all six fit down to 360px, which
 covers every phone in common use.
+
+---
+
+## Phase 5 — economy depth
+
+| Asked for | State |
+|---|---|
+| Rotating sale bonuses with countdown UI | Done |
+| Decay recovery over time | Done |
+| Display case | Done |
+
+### The market moves
+
+Every six to ten in-game hours, one to three bonuses roll. Each wants a
+**family**, a **rarity**, a **water type**, or **trophies**, and pays 1.5× to
+3× for the next eight to twenty-four hours. The board shows what it wants, the
+multiplier, and a live countdown.
+
+It appears in two places on purpose: the **Fish** screen, where you decide what
+to go after, and the **Livewell** screen, where you decide what to sell. The
+spec calls this the system that makes gear variety matter — a bonus on a fish
+you *cannot currently reach* is the strongest reason the game has to send you
+back to the tackle boxes, but only if you can see it.
+
+Bonuses stack. Two at once on the same fish multiply together:
+
+```
+Base value                     12
+Size                        x1.99
+Bass are in demand           x2.5
+Collectors want common fish  x1.5
+Sells for                      89
+```
+
+**No target is ever invented.** Families are read out of `fish.js`, water types
+out of `locations.js`, rarities out of whatever fish actually use them. A bonus
+for something that does not exist could never pay out, and there is a test that
+this cannot happen.
+
+### The market also forgets
+
+Selling the same species repeatedly still drops its price 5% a time down to a
+25% floor. Now each species wins **one step back every three in-game days**,
+and the livewell card says when: *"The market forgets one sale of these in 3
+days."*
+
+It is worked out from the day a species was last sold rather than ticked down
+on a timer, so it stays correct however long the game was closed for. Selling
+again keeps whatever had already been won back, instead of the old number
+springing back the moment you sell one more.
+
+### The display case
+
+Six slots, upgradeable. A fish moved there is kept permanently and **can never
+be sold** — keeping one costs you exactly what it was worth, which is the whole
+point of the decision. It remembers where and when it was caught. The Livewell
+screen is now two halves with a chip between them.
+
+### The first real save migration
+
+`save.js` has had a migration system since Phase 1 with nothing in it. This
+phase needed one, because sold counts changed shape:
+
+```
+version 1:  soldCounts: { "largemouth_bass": 4 }
+version 2:  soldCounts: { "largemouth_bass": { count: 4, lastSoldDay: 12 } }
+```
+
+Old counts are kept and dated to the current day, so nobody loses their sales
+history — the recovery clock simply starts from when they load. **Tested
+against a real version 1 save in a browser**, not just in theory: money,
+journal and sale history all came through and the game priced things correctly
+straight away.
+
+If you ever change the save shape yourself, that step in `save.js` is now a
+worked example to copy.
 
 ## Change: the game no longer needs a web server
 
