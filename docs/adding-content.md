@@ -153,6 +153,41 @@ come from the tier.
 
 Leave it out entirely (or write `null`) for the normal case.
 
+### What each tier field does
+
+| Field | What it changes |
+|---|---|
+| `hookset_window_ms` | How long you get to react to the bite |
+| `perfect_window_ms` | The bright band in the middle of that window |
+| `stamina` | How long the fight lasts |
+| `tension_band_width` | How wide the safe band is. Narrower is harder |
+| `min_tension_floor` | Where the bottom of the band sits. Higher means you must keep real pressure on |
+| `stamina_recovery_rate` | How fast the fish recovers when the line goes slack |
+| `erratic` | How unpredictable the direction changes are |
+| `direction_change_ms` | How often it changes direction |
+| `fight_style` | `none`, `tension` or `full` — see below |
+| `skip_fight_under_rod_fraction` | Skip the fight for a fish this small relative to the rod |
+
+`fight_style` decides which stages a fish of that rarity actually runs:
+
+- **`none`** — it just comes in once the hook is set
+- **`tension`** — short fight, tension meter only
+- **`full`** — tension meter plus pulling against the fish's direction
+
+This is the dial that decides how much of the game is a reflex test. If you
+wanted every fish to fight, set every tier to `full`. If you wanted the game to
+be pure collecting, set them all to `none`. Neither needs a code change.
+
+### If fights feel wrong
+
+The feel numbers are all in `game_config.js` under `"fight"`, and each one is
+commented. The two that matter most:
+
+- `stamina_drain_per_second` — how quickly fights end
+- `tension_speed_reference_band` and `tension_speed_band_exponent` — how twitchy
+  the meter is on rare fish. Raising the exponent toward 1 makes every tier feel
+  about the same; lowering it toward 0 makes rare fish frantic.
+
 ---
 
 ## Two independent ways to lose a fish

@@ -5,8 +5,8 @@ The rule is that each phase must be playable before the next one starts.
 
 | Phase | State |
 |---|---|
-| 1 — Prove the loop | **Done. Awaiting your verdict on the gate.** |
-| 2 — The fishing minigame | Not started |
+| 1 — Prove the loop | Done. Gate passed. |
+| 2 — The fishing minigame | **Done.** |
 | 3 — World systems | Not started |
 | 4 — The crate loop | Not started |
 | 5 — Economy depth | Not started |
@@ -70,6 +70,78 @@ content is actually doing.
 
 ---
 
+---
+
+## Phase 2 — the fishing minigame
+
+| Asked for | State |
+|---|---|
+| All five stages with the scaling rules from spec 6 | Done |
+| Line-snap and rod-limit failure messages | Done in Phase 1, now they break mid-fight instead of instantly |
+| Simplified Fights toggle | Done, under **More → Settings** |
+
+### The five stages
+
+1. **Cast** — a power bar you tap to stop. Where it lands decides your depth,
+   inside what the rod can reach. It shows you which depth you are about to hit
+   while the bar moves, so it is a choice rather than a guess. Accuracy is never
+   tested.
+2. **Wait** — 2 to 15 seconds, divided by the bait's `bite_speed_mod`. The panel
+   edge lights up just before the bite so the moment is readable. **The catch is
+   decided at the start of this stage**, which is what lets every later stage be
+   scaled to what is actually on the line.
+3. **Hookset** — a reaction window from the fish's difficulty tier, adjusted by
+   the rod's `hookset_window_mod`. Hit the bright band in the middle for a
+   perfect set (less stamina on the fish, and a better price). Hit it anywhere
+   else and you get a short tap-to-set sequence. Miss it and the catch is gone,
+   bait included.
+4. **Fight** — often skipped. Junk just comes up. So does a common fish under
+   30% of what the rod can hold. Common and uncommon get a tension meter only.
+   Rare and above get the tension meter plus the directional pull.
+5. **Land** — a short bar that only fills while the tension is in the band.
+
+### Where the rules live
+
+Almost all of it is data:
+
+- `difficulty_tiers.js` gained `fight_style` (`none`, `tension` or `full`) and
+  `skip_fight_under_rod_fraction`. Those two decide which stages a rarity runs,
+  so you can change the whole shape of the game without touching code.
+- `game_config.js` gained a `fight` block holding every number that controls
+  how it feels — tension speed, stamina drain, how long you can sit outside the
+  band before losing the fish.
+
+The rules themselves are in `js/game/fight.js`, which draws nothing. The screen
+is `js/ui/view-minigame.js`, which decides nothing. That split is why the whole
+fight can be tested without a browser — `tools/self-test.mjs` plays a fight
+well, then badly, and checks the right thing happens each time.
+
+### Two design bugs found by testing, before you ever saw them
+
+Both were in my own numbers, and both were only visible once the maths was
+written out:
+
+**Epic, legendary and mythic fish were literally unwinnable.** Stamina
+recovered whenever you were not actively pulling. But holding a steady tension
+means constantly easing on and off, so on the high tiers the fish recovered
+faster than anyone could possibly drain it. Fixed by letting stamina recover
+only when the line has actually gone **slack** — below `min_tension_floor`.
+That also gives that field a real job, exactly as the spec describes it.
+
+**The legendary safe band took 0.09 seconds to cross.** About five frames. Not
+hard — impossible. Fixed by slowing the tension meter as the band narrows, but
+by less than the band shrank. Crossing the band now takes about 0.58s on a
+common and 0.23s on a mythic: real precision, humanly possible. The two numbers
+that control this are in `game_config.js` and commented.
+
+### Deliberately not done
+
+- Time, weather and seasons still do not move. That is Phase 3, and the
+  Conditions panel is still standing in for it.
+- Depth is no longer set by hand in that panel, because the cast bar owns it
+  now. The "what's out there" panel gained a depth selector instead, so you can
+  still see what each depth holds.
+
 ## Change: the game no longer needs a web server
 
 **What changed.** The game used to load its content with `fetch()` and use ES
@@ -110,12 +182,13 @@ file than a `.json` one — you lose JSON-specific autocomplete. You still get
 syntax checking, and `node tools/check-content.mjs` plus the in-game Data tab
 do the real checking either way.
 
-## The gate
+## The Phase 1 gate (passed)
 
 > **Is "one more cast" fun with 12 fish and no minigame?**
 > *If not, stop and fix the design before continuing.*
 
-This is your call, not mine. There are 25 fish, 8 junk items and 4 special
+You called this one and we moved on. Kept below because the checks are still
+the fastest way to sanity-test a content change. There are 25 fish, 8 junk items and 4 special
 items in the data folder, and 20 of them are reachable from the starting setup
 at the pier in daylight.
 

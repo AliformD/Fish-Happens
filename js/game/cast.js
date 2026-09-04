@@ -2,12 +2,16 @@
 // cast.js
 // One complete cast, from pressing the button to holding a fish.
 //
-// PHASE 1: this resolves instantly. The engine decides what bit, the gear
-// checks decide whether you keep it, and that is the whole cast.
+// A cast happens in two halves with the minigame in between:
 //
-// PHASE 2: the fishing minigame slots in between resolveCatch and
-// applyGearChecks. Nothing else in this file has to change - the minigame just
-// gets a say in whether the catch is landed or lost before we get here.
+//   beginCast()   decides what bit, how deep it was, how long the wait is,
+//                 which stages will run, and whether the gear is doomed
+//   ... the player actually plays the thing (view-minigame.js) ...
+//   finishCast()  does the bookkeeping: journal, livewell, the event log
+//
+// The tools do not have a screen, so performCast() runs both halves back to
+// back with a perfect player. That is what keeps tools/simulate.mjs measuring
+// the catch engine rather than anybody's reflexes.
 // ---------------------------------------------------------------------------
 
 /**
@@ -25,8 +29,10 @@
  * Numbers 2 and 3 are the size axis. Number 1 is a property of the species.
  * A tiny legendary and a huge common should fail in visibly different ways.
  * (Design spec section 6.4.)
+ *
+ * Returns null when nothing broke.
  */
-function applyGearChecks(store, gear, catchResult) {
+function findGearFailure(store, gear, catchResult) {
     const catchable = catchResult.catchable;
     const sizeInPounds = catchResult.sizeInPounds;
 
@@ -36,7 +42,6 @@ function applyGearChecks(store, gear, catchResult) {
     // 1. The species outclasses the line entirely.
     if (typeof requires.min_line_lb === "number" && effectiveLineStrength < requires.min_line_lb) {
         return {
-            landed: false,
             failureKind: "line_snapped",
             headline: "Your line snapped.",
             explanation: "Whatever that was, it went through "
@@ -49,7 +54,6 @@ function applyGearChecks(store, gear, catchResult) {
     // 2. This particular fish was too heavy for the line.
     if (typeof sizeInPounds === "number" && effectiveLineStrength > 0 && sizeInPounds > effectiveLineStrength) {
         return {
-            landed: false,
             failureKind: "line_snapped",
             headline: "Your line snapped.",
             explanation: "Your " + effectiveLineStrength + "lb line gave out - that fish was "
@@ -62,7 +66,6 @@ function applyGearChecks(store, gear, catchResult) {
     const rodLimit = (gear.rod && typeof gear.rod.max_fish_lb === "number") ? gear.rod.max_fish_lb : null;
     if (typeof sizeInPounds === "number" && rodLimit !== null && sizeInPounds > rodLimit) {
         return {
-            landed: false,
             failureKind: "rod_failed",
             headline: "Your rod couldn't hold it.",
             explanation: "The " + gear.rod.name + " is rated to " + rodLimit + "lb and that fish was "
@@ -71,56 +74,89 @@ function applyGearChecks(store, gear, catchResult) {
         };
     }
 
-    return { landed: true, failureKind: null };
+    return null;
 }
 
 /**
- * Runs one cast and reports what happened.
+ * The first half of a cast. Nothing is committed to the save yet except the
+ * bait, which is spent the moment the line hits the water.
  *
- * The returned outcome always has a "kind", which the Fish screen uses to
- * decide what to show:
- *   "invalid_setup" - nothing was cast, the setup is incomplete
- *   "landed"        - it is in the livewell
- *   "released"      - it was landed but the livewell was full
- *   "lost"          - the gear failed, see failure details
+ * castPowerFraction is 0 to 1, from the cast power bar.
+ *
+ * Returns either:
+ *   { ok: false, setupProblems: [ ... ] }
+ * or a cast session:
+ *   { ok: true, gear, catchResult, waitMs, windows, plan, gearFailure, baitMessage }
  */
-function performCast(store, gameState) {
+function beginCast(store, gameState, castPowerFraction) {
 
     const gear = resolveSetupGear(store, gameState.equippedSetup);
     const setupProblems = findSetupProblems(gear);
 
     if (setupProblems.length > 0) {
-        return {
-            kind: "invalid_setup",
-            setupProblems: setupProblems
-        };
+        return { ok: false, setupProblems: setupProblems };
     }
 
-    // The engine decides what is on the line.
-    const catchResult = resolveCatch(store, gear, gameState.world);
+    // How hard you cast decides how deep the bait sits, which decides what can
+    // reach it. Everything else about the world comes from the world state.
+    const location = findById(store, gameState.world.location);
+    const castDepth = depthFromCastPower(store, gear, location, castPowerFraction);
+
+    const castWorld = {
+        location: gameState.world.location,
+        depth: castDepth,
+        time: gameState.world.time,
+        weather: gameState.world.weather,
+        season: gameState.world.season
+    };
+
+    // The catch is decided at the START of the wait, not the end, so every
+    // stage after this can be scaled to what is actually on the line.
+    // (Design spec 6.2.)
+    const catchResult = resolveCatch(store, gear, castWorld);
 
     // Bait is spent on every cast, whatever happens next.
     const baitMessage = consumeOneBaitUse(store, gameState);
 
-    const gearCheck = applyGearChecks(store, gear, catchResult);
+    return {
+        ok: true,
+        gear: gear,
+        castDepth: castDepth,
+        catchResult: catchResult,
+        waitMs: rollWaitMilliseconds(store, gear),
+        windows: computeHooksetWindows(store, catchResult.catchable, gear),
+        plan: planFightStages(store, gameState, catchResult, gear),
+        gearFailure: findGearFailure(store, gear, catchResult),
+        baitMessage: baitMessage
+    };
+}
 
-    // ---- The gear failed -------------------------------------------------
-    if (!gearCheck.landed) {
-        // A fish you never got a proper look at does not go in the journal.
-        // Losing it and not knowing what it was is the point.
-        recordEvent(gameState, gearCheck.headline + " " + gearCheck.explanation, "bad");
+/**
+ * The catch got away. Records it and describes it.
+ *
+ * A fish you never got a proper look at does not go in the journal - losing it
+ * without knowing what it was is the point.
+ */
+function finishCastLost(store, gameState, castSession, failure) {
+    recordEvent(gameState, failure.headline + " " + failure.explanation, "bad");
 
-        return {
-            kind: "lost",
-            catchResult: catchResult,
-            failure: gearCheck,
-            baitMessage: baitMessage
-        };
-    }
+    return {
+        kind: "lost",
+        catchResult: castSession.catchResult,
+        failure: failure,
+        baitMessage: castSession.baitMessage
+    };
+}
 
-    // ---- It is landed ----------------------------------------------------
+/**
+ * The catch is in hand. Records it and stows it.
+ *
+ * valueBonus is the reward for a perfect hookset, or 1 for an ordinary one.
+ */
+function finishCastLanded(store, gameState, castSession, valueBonus) {
+    const catchResult = castSession.catchResult;
+
     const isFirstEver = recordCatch(gameState, catchResult);
-
     const livewellHasRoom = hasRoomIn(store, gameState, "livewell");
 
     if (!livewellHasRoom) {
@@ -131,15 +167,20 @@ function performCast(store, gameState) {
             kind: "released",
             catchResult: catchResult,
             isFirstEver: isFirstEver,
-            baitMessage: baitMessage
+            baitMessage: castSession.baitMessage
         };
     }
 
     const storedItem = addToLivewell(store, gameState, catchResult);
 
+    if (storedItem && typeof valueBonus === "number" && valueBonus !== 1) {
+        storedItem.valueBonus = valueBonus;
+    }
+
     const sizeText = typeof catchResult.sizeInPounds === "number"
         ? " (" + formatWeightInPounds(catchResult.sizeInPounds) + ")"
         : "";
+
     recordEvent(gameState,
         "Landed a " + catchResult.catchable.name + sizeText + ".",
         isFirstEver ? "great" : "good");
@@ -149,6 +190,27 @@ function performCast(store, gameState) {
         catchResult: catchResult,
         storedItem: storedItem,
         isFirstEver: isFirstEver,
-        baitMessage: baitMessage
+        baitMessage: castSession.baitMessage
     };
+}
+
+/**
+ * A whole cast with no player involved, assuming they never fumble it.
+ *
+ * The command line tools use this. It deliberately does NOT simulate the
+ * minigame, because the tools are there to measure what the catch engine
+ * produces, not how good somebody is at the tension meter.
+ */
+function performCast(store, gameState) {
+    const castSession = beginCast(store, gameState, randomFraction());
+
+    if (!castSession.ok) {
+        return { kind: "invalid_setup", setupProblems: castSession.setupProblems };
+    }
+
+    if (castSession.gearFailure) {
+        return finishCastLost(store, gameState, castSession, castSession.gearFailure);
+    }
+
+    return finishCastLanded(store, gameState, castSession, 1);
 }

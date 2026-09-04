@@ -85,7 +85,12 @@ const NAMES_THE_TOOLS_USE = [
     "computeSizeMultiplier", "computeDecayMultiplier", "computeSellPrice",
     "createNewGameState", "ensureFreeBaitAvailable", "performCast",
     "saveGame", "loadGameOrStartNew",
-    "suggestClosestWord", "countEditsBetween"
+    "suggestClosestWord", "countEditsBetween",
+    "planFightStages", "computeHooksetWindows", "judgeHookset",
+    "createFightSession", "advanceFight", "describeFightLoss",
+    "depthFromCastPower", "rollWaitMilliseconds",
+    "beginCast", "finishCastLanded", "finishCastLost", "findGearFailure",
+    "findReachableDepths", "getFightSettings"
 ];
 
 /**

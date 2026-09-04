@@ -22,7 +22,8 @@ const FALLBACK_VOCABULARY = {
     time_bands: ["dawn", "day", "dusk", "night"],
     weather_states: ["clear", "cloudy", "rain", "storm", "fog"],
     seasons: ["spring", "summer", "fall", "winter"],
-    water_types: ["freshwater", "saltwater", "brackish"]
+    water_types: ["freshwater", "saltwater", "brackish"],
+    fight_styles: ["none", "tension", "full"]
 };
 
 /**

@@ -76,11 +76,15 @@ if it is happy, the game will be too.
 
 ## Status
 
-**Phase 1 of 7 is complete** — the loop is playable end to end: cast, catch,
-keep, sell, and a journal that records what you have found.
+**Phases 1 and 2 of 7 are complete.** The loop is playable end to end: cast on
+a power bar, wait for the bite, set the hook, fight what is on the line, land
+it, sell it, and watch the journal fill up.
 
-There is no fishing minigame yet (Phase 2), time and weather do not move yet
-(Phase 3), and tackle boxes are not openable yet (Phase 4).
+Time and weather do not move yet (Phase 3), and tackle boxes are not openable
+yet (Phase 4).
+
+There is a **Simplified Fights** setting under **More → Settings** for anyone
+who wants the collection without the reflex test.
 
 See [docs/phase-status.md](docs/phase-status.md) for the detail, and for the
 Phase 1 gate question that needs answering before Phase 2 starts.

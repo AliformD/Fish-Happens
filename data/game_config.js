@@ -57,6 +57,37 @@ defineContent("game_config.js", {
     "decay_recovery_days": 3
   },
 
+  "_comment_fight": "Every number that controls how the fishing minigame FEELS. Tension and stamina are measured 0 to 1 and in stamina points per second. If fights feel too twitchy or too slow, this is the block to edit.",
+  "fight": {
+    "cast_bar_sweep_ms": 1400,
+
+    "wait_minimum_ms": 2000,
+    "wait_maximum_ms": 15000,
+
+    "hookset_minimum_window_ms": 150,
+    "set_the_hook_taps": 3,
+    "set_the_hook_window_ms": 2500,
+    "perfect_hookset_stamina_multiplier": 0.7,
+    "perfect_hookset_value_bonus": 1.15,
+
+    "tension_rise_per_second": 0.9,
+    "tension_fall_per_second": 0.7,
+    "wrong_direction_tension_multiplier": 1.8,
+
+    "_comment_tension_speed": "A rare fish has a very narrow safe band. If the meter moved at the same speed for everyone, that band would be physically impossible to sit inside. So the meter slows down as the band narrows - but not all the way, which is what makes rare fish demand real precision instead of luck. Reference band is the width that runs at full speed; the exponent decides how much narrower bands slow down. 1 would make every tier equally easy, 0 would make the top tiers impossible.",
+    "tension_speed_reference_band": 0.5,
+    "tension_speed_band_exponent": 0.6,
+
+    "_comment_stamina": "How fast the fish tires while you keep pressure on. It only recovers when the line actually goes slack, which is what makes min_tension_floor matter.",
+    "stamina_drain_per_second": 3.8,
+
+    "_comment_danger": "How long you can sit outside the safe band before losing the fish. Filling at 1.0 per second means about one second of slack line, or one second of over-pulling, and it is gone.",
+    "danger_fill_per_second": 1.0,
+    "danger_drain_per_second": 1.5,
+
+    "land_seconds": 3.0
+  },
+
   "catch": {
     "_comment_size_low_skew": "How strongly a rolled size leans toward the small end. 1 = perfectly even. Higher = more small fish. 2.2 means most catches are noticeably under average.",
     "size_low_skew": 2.2,
@@ -75,6 +106,7 @@ defineContent("game_config.js", {
     "time_bands": ["dawn", "day", "dusk", "night"],
     "weather_states": ["clear", "cloudy", "rain", "storm", "fog"],
     "seasons": ["spring", "summer", "fall", "winter"],
-    "water_types": ["freshwater", "saltwater", "brackish"]
+    "water_types": ["freshwater", "saltwater", "brackish"],
+    "fight_styles": ["none", "tension", "full"]
   }
 });

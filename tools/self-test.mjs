@@ -18,7 +18,10 @@ const {
     filterCatchables, applyWeightModifiers, sumWeights,
     pickWeightedEntry, rollSize, resolveCatch, resolveSetupGear,
     computeSizeMultiplier, computeDecayMultiplier,
-    createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord
+    createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord,
+    planFightStages, computeHooksetWindows, judgeHookset,
+    createFightSession, advanceFight, describeFightLoss,
+    depthFromCastPower, findGearFailure
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -252,6 +255,216 @@ check("unlisted fields still inherit alongside an override",
 
 check("every rarity in the vocabulary has a difficulty tier",
     store.vocabulary.rarities.every(rarityName => store.difficultyTiers[rarityName] !== undefined));
+
+// ---------------------------------------------------------------------------
+group("Which stages a catch runs (design spec 6.4)");
+
+const fightTestGear = {
+    rod:  { id: "r", name: "Test Rod", depth_reach: ["shallow", "mid"], max_fish_lb: 20, hookset_window_mod: 0 },
+    reel: { id: "e", name: "Test Reel" },
+    line: { id: "l", name: "Test Line", strength_lb: 30, visibility: 3, tension_forgiveness: 1.0 },
+    bait: { id: "b", name: "Test Bait", tags: ["worm"] },
+    lure: null,
+    tackle: null
+};
+
+function fakeGameState(simplified) {
+    return { settings: { simplifiedFights: simplified === true }, world: { day: 1 } };
+}
+function fakeCatch(type, rarity, sizeInPounds) {
+    return {
+        catchable: { id: "x", name: "X", type: type, rarity: rarity, family: "test" },
+        sizeInPounds: sizeInPounds
+    };
+}
+
+check("junk never fights - it just comes up",
+    planFightStages(store, fakeGameState(), fakeCatch("junk", "common", null), fightTestGear).style === "none");
+
+check("Simplified Fights turns every fight off (spec 6.6)",
+    planFightStages(store, fakeGameState(true), fakeCatch("fish", "legendary", 10), fightTestGear).style === "none");
+
+check("a small common on a strong rod skips the fight",
+    planFightStages(store, fakeGameState(), fakeCatch("fish", "common", 3), fightTestGear).style === "none",
+    "3lb fish, rod holds 20lb, so under the 30% mark");
+
+check("a big common does NOT skip the fight",
+    planFightStages(store, fakeGameState(), fakeCatch("fish", "common", 15), fightTestGear).style === "tension");
+
+check("uncommon gets the short fight, no direction",
+    planFightStages(store, fakeGameState(), fakeCatch("fish", "uncommon", 4), fightTestGear).style === "tension");
+
+check("rare and above get the full fight with direction",
+    ["rare", "epic", "legendary", "mythic"].every(rarity =>
+        planFightStages(store, fakeGameState(), fakeCatch("fish", rarity, 4), fightTestGear).style === "full"));
+
+// ---------------------------------------------------------------------------
+group("The hookset window (design spec 6.3)");
+
+const commonWindows = computeHooksetWindows(store, { rarity: "common" }, fightTestGear);
+const legendaryWindows = computeHooksetWindows(store, { rarity: "legendary" }, fightTestGear);
+
+check("a rarer fish gives you less time to react",
+    legendaryWindows.windowMs < commonWindows.windowMs,
+    commonWindows.windowMs + "ms vs " + legendaryWindows.windowMs + "ms");
+check("and a much smaller perfect zone inside it",
+    legendaryWindows.perfectMs < commonWindows.perfectMs);
+check("the perfect zone sits in the middle of the window",
+    Math.abs((commonWindows.perfectStartMs + commonWindows.perfectEndMs) / 2 - commonWindows.windowMs / 2) < 0.001);
+
+const forgivingRod = Object.assign({}, fightTestGear, {
+    rod: Object.assign({}, fightTestGear.rod, { hookset_window_mod: 200 })
+});
+check("a rod's hookset_window_mod widens the window",
+    computeHooksetWindows(store, { rarity: "common" }, forgivingRod).windowMs
+        === commonWindows.windowMs + 200);
+
+check("tapping in the middle is a perfect set",
+    judgeHookset(commonWindows, commonWindows.windowMs / 2) === "perfect");
+check("tapping early but inside is a normal set",
+    judgeHookset(commonWindows, 10) === "normal");
+check("tapping after the window closes is a miss",
+    judgeHookset(commonWindows, commonWindows.windowMs + 1) === "missed");
+
+// ---------------------------------------------------------------------------
+group("The fight (design spec 6.4)");
+
+/**
+ * Plays a whole fight with a given way of deciding what to do each frame.
+ * Returns how it ended and how long it took.
+ */
+function playFight(session, decideInput, giveUpAfterSeconds) {
+    const frame = 1 / 60;
+    let elapsed = 0;
+
+    while (session.stage !== "won" && session.stage !== "lost" && elapsed < giveUpAfterSeconds) {
+        advanceFight(session, frame, decideInput(session));
+        elapsed += frame;
+    }
+    return { stage: session.stage, seconds: elapsed, reason: session.failureReason };
+}
+
+// Someone who keeps the tension in the middle of the band and always pulls
+// against the fish.
+function skilledPlayer(session) {
+    const middle = (session.bandFloor + session.bandTop) / 2;
+    return { pulling: session.tension < middle, direction: -session.fishDirection };
+}
+const passivePlayer = () => ({ pulling: false, direction: 0 });
+const holdsForever = (session) => ({ pulling: true, direction: -session.fishDirection });
+
+function newFight(rarity, hooksetQuality, gearFailure) {
+    const plan = { style: rarity === "common" || rarity === "uncommon" ? "tension" : "full", runLand: true };
+    return createFightSession(store, fakeCatch("fish", rarity, 5), fightTestGear, plan,
+        hooksetQuality || "normal", 0, gearFailure || null);
+}
+
+for (const rarity of store.vocabulary.rarities) {
+    const outcome = playFight(newFight(rarity), skilledPlayer, 90);
+    check("a skilled player can land a " + rarity + " fish",
+        outcome.stage === "won",
+        "ended as " + outcome.stage + " after " + outcome.seconds.toFixed(1) + "s"
+            + (outcome.reason ? " (" + outcome.reason + ")" : ""));
+}
+
+const commonTime = playFight(newFight("common"), skilledPlayer, 90).seconds;
+const mythicTime = playFight(newFight("mythic"), skilledPlayer, 90).seconds;
+check("rarer fish take longer to land", mythicTime > commonTime * 2,
+    "common " + commonTime.toFixed(1) + "s vs mythic " + mythicTime.toFixed(1) + "s");
+
+const passiveOutcome = playFight(newFight("rare"), passivePlayer, 30);
+check("doing nothing loses the fish to a slack line",
+    passiveOutcome.stage === "lost" && passiveOutcome.reason === "slack",
+    "ended as " + passiveOutcome.stage + " (" + passiveOutcome.reason + ")");
+
+const holdOutcome = playFight(newFight("legendary"), holdsForever, 30);
+check("just holding on snaps the line",
+    holdOutcome.stage === "lost" && holdOutcome.reason === "snapped",
+    "ended as " + holdOutcome.stage + " (" + holdOutcome.reason + ")");
+
+// A perfect hookset should make the fight shorter.
+const normalStamina = newFight("rare", "normal").maximumStamina;
+const perfectStamina = newFight("rare", "perfect").maximumStamina;
+check("a perfect hookset starts the fish with less stamina (spec 6.3)",
+    perfectStamina < normalStamina,
+    normalStamina + " vs " + perfectStamina);
+check("and earns a value bonus at the counter",
+    newFight("rare", "perfect").valueBonus > 1);
+
+// Better line widens the band back out.
+const stiffLineGear = Object.assign({}, fightTestGear, {
+    line: Object.assign({}, fightTestGear.line, { tension_forgiveness: 0.7 })
+});
+const softLineGear = Object.assign({}, fightTestGear, {
+    line: Object.assign({}, fightTestGear.line, { tension_forgiveness: 1.3 })
+});
+const plan = { style: "full", runLand: true };
+const stiffBand = createFightSession(store, fakeCatch("fish", "rare", 5), stiffLineGear, plan, "normal", 0, null);
+const softBand = createFightSession(store, fakeCatch("fish", "rare", 5), softLineGear, plan, "normal", 0, null);
+check("a more forgiving line widens the safe band (spec 6.4)",
+    (softBand.bandTop - softBand.bandFloor) > (stiffBand.bandTop - stiffBand.bandFloor));
+
+// The narrow bands must still be physically controllable.
+const mythicSession = newFight("mythic");
+const mythicBandWidth = mythicSession.bandTop - mythicSession.bandFloor;
+const secondsToCrossBand = mythicBandWidth /
+    (store.gameConfig.fight.tension_rise_per_second * mythicSession.tensionSpeedFactor);
+check("even the narrowest band takes long enough to cross to be playable",
+    secondsToCrossBand > 0.15,
+    "crossing the mythic band takes " + secondsToCrossBand.toFixed(2) + "s");
+
+// ---------------------------------------------------------------------------
+group("Gear failure happens during the fight (design spec 4.1)");
+
+const doomedFailure = { failureKind: "line_snapped", headline: "Your line snapped.",
+    explanation: "test", componentThatFailed: "Test Line" };
+
+const doomedOutcome = playFight(newFight("rare", "normal", doomedFailure), skilledPlayer, 30);
+check("a doomed setup loses the fish however well it is played",
+    doomedOutcome.stage === "lost" && doomedOutcome.reason === "gear");
+check("but only after a moment of fighting it, not instantly",
+    doomedOutcome.seconds > 0.5,
+    "broke after " + doomedOutcome.seconds.toFixed(2) + "s");
+
+const doomedSession = newFight("rare", "normal", doomedFailure);
+playFight(doomedSession, skilledPlayer, 30);
+check("the message names the component that failed, not the player's technique",
+    describeFightLoss(doomedSession, {}).componentThatFailed === "Test Line");
+
+const fumbledSession = newFight("rare");
+playFight(fumbledSession, passivePlayer, 30);
+check("a fumbled fight reads differently from a gear failure",
+    describeFightLoss(fumbledSession, {}).componentThatFailed === undefined);
+
+// The gear checks themselves are unchanged from Phase 1.
+const weakLineGear = Object.assign({}, fightTestGear, {
+    line: { id: "l", name: "Weak", strength_lb: 8, visibility: 4, tension_forgiveness: 1 }
+});
+check("a fish heavier than the line is a line failure",
+    findGearFailure(store, weakLineGear,
+        { catchable: { requires: {} }, sizeInPounds: 20 }).failureKind === "line_snapped");
+check("a fish heavier than the rod is a rod failure",
+    findGearFailure(store, fightTestGear,
+        { catchable: { requires: {} }, sizeInPounds: 30 }).failureKind === "rod_failed",
+    "rod holds 20lb, line holds 30lb, fish is 30lb");
+check("a fish inside both limits breaks nothing",
+    findGearFailure(store, fightTestGear, { catchable: { requires: {} }, sizeInPounds: 5 }) === null);
+
+// ---------------------------------------------------------------------------
+group("Casting decides the depth (design spec 6.1)");
+
+const testLocation = { id: "loc", available_depths: ["shallow", "mid", "deep"] };
+const deepRodGear = Object.assign({}, fightTestGear, {
+    rod: { id: "r", depth_reach: ["shallow", "mid", "deep"], max_fish_lb: 20 }
+});
+
+check("a gentle cast lands shallow",
+    depthFromCastPower(store, deepRodGear, testLocation, 0.05) === "shallow");
+check("a full cast reaches deep",
+    depthFromCastPower(store, deepRodGear, testLocation, 1.0) === "deep");
+check("a cast cannot reach past what the rod can do",
+    depthFromCastPower(store, fightTestGear, testLocation, 1.0) === "mid",
+    "this rod only reaches shallow and mid");
 
 // ---------------------------------------------------------------------------
 group("Saving and loading (design spec 11)");

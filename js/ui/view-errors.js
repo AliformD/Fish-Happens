@@ -133,7 +133,7 @@ function renderProblemReport(container, problems) {
             makeElement("p", "good-news",
                 "Everything in your data folder loaded cleanly. No problems found."),
             makeElement("p", "hint",
-                "This screen is where spelling mistakes and broken references in your JSON files"
+                "This screen is where spelling mistakes and broken references in your data files"
                 + " will show up. It is worth glancing at after every batch of new content.")
         ]));
         return;

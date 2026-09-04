@@ -12,7 +12,7 @@ const SCREENS = [
     { screenName: "gear",     label: "Gear",     render: renderGearScreen },
     { screenName: "livewell", label: "Livewell", render: renderLivewellScreen },
     { screenName: "journal",  label: "Journal",  render: renderJournalScreen },
-    { screenName: "data",     label: "Data",     render: null }
+    { screenName: "more",     label: "More",     render: null }
 ];
 
 /**
@@ -90,7 +90,7 @@ function drawTabs(app) {
 
         // The Data tab shows a count when something needs looking at.
         let label = screen.label;
-        if (screen.screenName === "data") {
+        if (screen.screenName === "more") {
             const errorCount = app.problems.filter(p => p.severity === "error").length;
             if (errorCount > 0) {
                 label += " (" + errorCount + ")";
@@ -101,7 +101,7 @@ function drawTabs(app) {
             app.showScreen(screen.screenName);
         });
 
-        if (screen.screenName === "data" && app.problems.some(p => p.severity === "error")) {
+        if (screen.screenName === "more" && app.problems.some(p => p.severity === "error")) {
             button.classList.add("tab-alert");
         }
 
@@ -110,12 +110,55 @@ function drawTabs(app) {
 }
 
 /**
- * The Data screen: the content report plus a couple of save controls.
+ * One on/off setting, drawn as a row with a button on the right.
  */
-function drawDataScreen(app, container) {
+function makeSettingRow(app, settingName, title, explanation, onLabel, offLabel) {
+    const row = makeElement("div", "setting-row");
+
+    const textBlock = makeElement("div", "setting-text");
+    textBlock.appendChild(makeElement("span", "setting-name", title));
+    textBlock.appendChild(makeElement("span", "setting-explanation", explanation));
+    row.appendChild(textBlock);
+
+    const isOn = app.gameState.settings[settingName] === true;
+
+    const toggle = makeButton(isOn ? onLabel : offLabel,
+        isOn ? "setting-toggle setting-on" : "setting-toggle",
+        function () {
+            app.gameState.settings[settingName] = !app.gameState.settings[settingName];
+            app.save();
+            app.refresh();
+        });
+
+    row.appendChild(toggle);
+    return row;
+}
+
+/**
+ * The More screen: settings, the content report, and the save controls.
+ */
+function drawMoreScreen(app, container) {
     clearChildren(container);
 
-    renderProblemReport(container, app.problems);
+    // --- Settings ---------------------------------------------------------
+    const settingsPanel = makeElement("section", "panel");
+    settingsPanel.appendChild(makeElement("h2", "panel-title", "Settings"));
+
+    settingsPanel.appendChild(makeSettingRow(app, "simplifiedFights",
+        "Simplified fights",
+        "Every catch stops after setting the hook - no tension meter, no"
+        + " pulling against the fish. You still cast, still wait, still have to"
+        + " set the hook, and you still catch everything you would have caught."
+        + " Rod and line limits still apply.",
+        "ON", "OFF"));
+
+    container.appendChild(settingsPanel);
+
+    // The report clears whatever container it is given, so it gets its own
+    // box to clear rather than wiping the settings panel above it.
+    const reportArea = makeElement("div", "report-area");
+    container.appendChild(reportArea);
+    renderProblemReport(reportArea, app.problems);
 
     if (app.loadWarnings.length > 0) {
         const warningPanel = makeElement("section", "panel");
@@ -156,19 +199,19 @@ function drawEverything(app) {
     clearChildren(container);
 
     // A one-line reminder that the content report has something in it.
-    if (app.currentScreen !== "data") {
+    if (app.currentScreen !== "more") {
         const banner = makeProblemSummaryBanner(app.problems, function () {
-            app.showScreen("data");
+            app.showScreen("more");
         });
         if (banner) {
             container.appendChild(banner);
         }
     }
 
-    if (app.currentScreen === "data") {
+    if (app.currentScreen === "more") {
         const dataContainer = makeElement("div", "screen-body");
         container.appendChild(dataContainer);
-        drawDataScreen(app, dataContainer);
+        drawMoreScreen(app, dataContainer);
         window.scrollTo(0, 0);
         return;
     }
