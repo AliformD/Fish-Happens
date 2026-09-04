@@ -15,8 +15,14 @@ defineContent("rods.js", [
     "id": "fiberglass_starter_rod",
     "name": "Fiberglass Starter Rod",
     "rarity": "common",
-    "cast_power": { "min": 10, "max": 45 },
-    "depth_reach": ["shallow", "mid"],
+    "cast_power": {
+      "min": 10,
+      "max": 45
+    },
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
     "hookset_window_mod": 0,
     "max_fish_lb": 8,
     "value": 15,
@@ -26,8 +32,14 @@ defineContent("rods.js", [
     "id": "medium_spinning_rod",
     "name": "Medium Spinning Rod",
     "rarity": "common",
-    "cast_power": { "min": 20, "max": 65 },
-    "depth_reach": ["shallow", "mid"],
+    "cast_power": {
+      "min": 20,
+      "max": 65
+    },
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
     "hookset_window_mod": 0,
     "max_fish_lb": 15,
     "value": 40,
@@ -37,8 +49,15 @@ defineContent("rods.js", [
     "id": "carbon_finesse_rod",
     "name": "Carbon Finesse Rod",
     "rarity": "epic",
-    "cast_power": { "min": 15, "max": 70 },
-    "depth_reach": ["shallow", "mid", "deep"],
+    "cast_power": {
+      "min": 15,
+      "max": 70
+    },
+    "depth_reach": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
     "hookset_window_mod": 120,
     "max_fish_lb": 12,
     "value": 220,
@@ -48,8 +67,14 @@ defineContent("rods.js", [
     "id": "heavy_surf_rod",
     "name": "Heavy Surf Rod",
     "rarity": "rare",
-    "cast_power": { "min": 40, "max": 100 },
-    "depth_reach": ["mid", "deep"],
+    "cast_power": {
+      "min": 40,
+      "max": 100
+    },
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
     "hookset_window_mod": -60,
     "max_fish_lb": 45,
     "value": 180,
@@ -59,11 +84,33 @@ defineContent("rods.js", [
     "id": "deep_channel_broomstick",
     "name": "Deep Channel Broomstick",
     "rarity": "legendary",
-    "cast_power": { "min": 35, "max": 95 },
-    "depth_reach": ["mid", "deep"],
+    "cast_power": {
+      "min": 35,
+      "max": 95
+    },
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
     "hookset_window_mod": -40,
     "max_fish_lb": 90,
     "value": 900,
     "description": "Rated for things that are not supposed to be in a lake."
+  },
+  {
+    "id": "offshore_standup_rod",
+    "name": "Offshore Stand-Up Rod",
+    "rarity": "mythic",
+    "cast_power": {
+      "min": 45,
+      "max": 100
+    },
+    "depth_reach": [
+      "deep"
+    ],
+    "hookset_window_mod": -80,
+    "max_fish_lb": 300,
+    "value": 4200,
+    "description": "Short, thick and unbending. You do not cast this so much as deploy it."
   }
 ]);

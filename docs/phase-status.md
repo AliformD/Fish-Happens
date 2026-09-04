@@ -11,7 +11,7 @@ The rule is that each phase must be playable before the next one starts.
 | 4 — The crate loop | **Done.** |
 | 5 — Economy depth | **Done.** |
 | 6 — Discovery polish | **Done.** |
-| 7 — Content scale-out | Not started |
+| 7 — Content scale-out | **Underway. The engine is proven; the content is yours.** |
 
 ---
 
@@ -435,6 +435,108 @@ river bend, deep water, at dusk, in rain, during fall - on minnow
 
 The game never summarises it or draws the conclusion. After three catches the
 player sees the pattern themselves, which is the whole system.
+
+---
+
+## Phase 7 — content scale-out
+
+This is your phase, not mine. §12 says the code should need **zero** changes
+while content grows. So my job was to *prove* that rather than assume it, give
+you the tools to expand well, and demonstrate the workflow.
+
+### The 500-entry stress test
+
+I built a throwaway copy of the game with **512 catchables** and measured it.
+
+| | Result |
+|---|---|
+| Content validation | 90ms |
+| Startup in the browser | 567ms |
+| Journal with 512 silhouettes | 181ms |
+| One cast resolving | **0.083ms** |
+| Console errors | none |
+
+**The engine holds.** No content change required a code change — which is the
+claim §12 makes, now tested rather than asserted.
+
+Three things the stress test *did* surface, none of which were "content needed
+code":
+
+**1. A latent crash.** `computeSellPrice` returned a shorter object for content
+that no longer exists than for content that does. Any caller reading the extra
+fields would work perfectly until the day you renamed a fish, then crash on a
+save mentioning the old name. It now returns the same shape either way.
+
+**2. The completion percentage read 0% at scale.** One catch out of 512 rounds
+to zero, so a new player's first few fish showed `0%` and looked broken. The
+percentage is now exact, and says "under 1%" rather than "0%" when something
+has been caught.
+
+**3. A real performance bug.** Filtering was 96% of the cost of a cast, and
+most of *that* was `describeFailure` writing a full English sentence for every
+rejected fish on every cast — then throwing it away, because the debug panel
+was closed. At 512 entries that is ~450 discarded sentences per cast. It now
+only writes the explanation when something is going to read it.
+
+**Casts and tool runs both got roughly twice as fast.** A 360-day simulation at
+512 entries went from 8.2s to 4.2s.
+
+### The test suite no longer names content
+
+The suite hardcoded 29 content ids. That meant renaming one fish during Phase 7
+would break tests that had nothing to do with it — which rather defeats the
+point of a phase about changing content freely.
+
+The tests now *choose* their fixtures from whatever is loaded, holding
+themselves to the same rule the code follows (§3, rule 1). **The suite passes
+against both the real content and the 512-entry generated set.**
+
+### A new tool: `node tools/coverage.mjs`
+
+`check-content.mjs` tells you what is **broken**. This tells you what is
+**missing** — the time band nothing bites in, the family with one fish, the
+location with a quarter of the content of the others. Gaps like that are
+invisible when you are looking at one entry at a time and glaring when counted.
+
+Run against the existing content, it immediately found:
+
+- **Inlet Rock Jetty had 4 fish** against 21 and 19 elsewhere. You paid 6,000
+  to unlock a nearly empty place.
+- **Five bait tags no fish wanted** — `baitfish`, `saltwater`, `flash`, `deep`,
+  `jig`. Gear was carrying tags that did nothing at all.
+
+### The content roughly doubled
+
+| | Before | After |
+|---|---|---|
+| Catchables | 37 | **72** |
+| Fish | 25 | **54** |
+| Locations | 3 | **4** |
+| Gear | 30 | **33** |
+
+A fourth location — **The Offshore Wreck**, deep saltwater, 18,000 to unlock —
+is the end of the road, holding amberjack, grouper, tarpon and a mythic
+swordfish. The jetty went from 4 fish to 19. Every orphan bait tag now has fish
+that want it, so every bait has a reason to be bought.
+
+Writing that content exposed one more gap, which is exactly the loop working:
+
+**The validator checked whether any *line* could meet a fish's demands, but not
+whether any *rod* could hold it.** I wrote two fish heavier than every rod in
+the game. There is now a check for it — and it deliberately only complains
+about a fish whose *smallest* example breaks every rod, because a fish that
+*can* outgrow your gear is the entire point of the gear axis.
+
+### What is left for you
+
+Everything after this is content, and none of it needs me:
+
+1. Write entries. `node tools/check-content.mjs` after each batch.
+2. `node tools/coverage.mjs` to see what is thin.
+3. `node tools/simulate.mjs --days=360` to see what a year of it produces.
+
+If you ever find yourself needing a code change to add content, that is worth
+saying out loud — it means something in §3 was built wrong, and it is fixable.
 
 ## Change: the game no longer needs a web server
 

@@ -15,7 +15,10 @@ defineContent("locations.js", [
     "id": "lake_pier",
     "name": "Municipal Lake Pier",
     "water_type": "freshwater",
-    "available_depths": ["shallow", "mid"],
+    "available_depths": [
+      "shallow",
+      "mid"
+    ],
     "weather_profile": "inland_humid",
     "unlock_cost": 0,
     "description": "A worn public pier. Where everyone starts."
@@ -24,7 +27,11 @@ defineContent("locations.js", [
     "id": "river_bend",
     "name": "Cypress River Bend",
     "water_type": "freshwater",
-    "available_depths": ["shallow", "mid", "deep"],
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
     "weather_profile": "inland_humid",
     "unlock_cost": 1500,
     "description": "Slow brown water under old cypress. The current hides deeper channels."
@@ -33,9 +40,23 @@ defineContent("locations.js", [
     "id": "salt_jetty",
     "name": "Inlet Rock Jetty",
     "water_type": "saltwater",
-    "available_depths": ["mid", "deep"],
+    "available_depths": [
+      "mid",
+      "deep"
+    ],
     "weather_profile": "coastal_storm",
     "unlock_cost": 6000,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
+  },
+  {
+    "id": "offshore_wreck",
+    "name": "The Offshore Wreck",
+    "water_type": "saltwater",
+    "available_depths": [
+      "deep"
+    ],
+    "weather_profile": "coastal_storm",
+    "unlock_cost": 18000,
+    "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   }
 ]);

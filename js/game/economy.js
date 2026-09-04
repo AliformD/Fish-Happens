@@ -181,8 +181,13 @@ function listBonusesApplyingTo(store, gameState, catchable, caughtItem) {
 function computeSellPrice(store, gameState, caughtItem) {
     const catchable = store.byId[caughtItem.contentId];
 
-    // The save refers to something that no longer exists in the JSON.
+    // The save refers to something that no longer exists in the content files.
     // Never crash - report it as worthless and let the caller decide.
+    //
+    // This returns the SAME SHAPE as a normal price, every field included.
+    // Handing back a shorter object was a quiet trap: any caller reading
+    // bonusesApplying would work perfectly until the day somebody renamed a
+    // fish, and then crash on a save that mentioned the old name.
     if (!catchable) {
         return {
             finalPrice: 0,
@@ -191,7 +196,10 @@ function computeSellPrice(store, gameState, caughtItem) {
             sizeMultiplier: 1,
             decayMultiplier: 1,
             bonusMultiplier: 1,
-            timesSold: 0
+            hooksetBonus: 1,
+            timesSold: 0,
+            bonusesApplying: [],
+            daysUntilRecovery: null
         };
     }
 

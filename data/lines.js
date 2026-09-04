@@ -80,5 +80,15 @@ defineContent("lines.js", [
     "tension_forgiveness": 0.75,
     "value": 1400,
     "description": "Braid sheathed in a dulled coating. Strong enough for anything, quiet enough for the things that are listening."
+  },
+  {
+    "id": "hollow_core_130",
+    "name": "130lb Hollow Core Braid",
+    "rarity": "mythic",
+    "strength_lb": 130,
+    "visibility": 3,
+    "tension_forgiveness": 0.65,
+    "value": 3200,
+    "description": "Spliced rather than knotted. Rated for things that do not care how big your boat is."
   }
 ]);

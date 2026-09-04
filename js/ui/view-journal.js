@@ -217,7 +217,9 @@ function renderJournalScreen(app, container) {
     // --- Completion -------------------------------------------------------
     const progressTrack = makeElement("div", "progress-track");
     const progressFill = makeElement("div", "progress-fill");
-    progressFill.style.width = completion.percentComplete + "%";
+    // The bar can show a sliver for a single catch out of hundreds; the number
+    // beside it carries the precise truth.
+    progressFill.style.width = Math.min(100, completion.percentComplete) + "%";
     progressTrack.appendChild(progressFill);
 
     const familyRows = completion.byFamily.map(function (familyRow) {
@@ -230,7 +232,7 @@ function renderJournalScreen(app, container) {
     container.appendChild(makePanel("Collection", [
         makeElement("p", "big-number",
             completion.caughtCount + " of " + completion.totalCatchables
-            + "  (" + completion.percentComplete + "%)"),
+            + "  (" + completion.percentLabel + ")"),
         progressTrack,
         makeBox("div", "stat-list", familyRows)
     ]));
