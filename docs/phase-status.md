@@ -10,7 +10,7 @@ The rule is that each phase must be playable before the next one starts.
 | 3 — World systems | **Done.** |
 | 4 — The crate loop | **Done.** |
 | 5 — Economy depth | **Done.** |
-| 6 — Discovery polish | Not started |
+| 6 — Discovery polish | **Done.** |
 | 7 — Content scale-out | Not started |
 
 ---
@@ -364,6 +364,77 @@ straight away.
 
 If you ever change the save shape yourself, that step in `save.js` is now a
 worked example to copy.
+
+---
+
+## Phase 6 — discovery polish
+
+| Asked for | State |
+|---|---|
+| Full journal with condition history | Done |
+| Silhouettes | Done, drawn by code |
+| Hints, purchasable reveals | Done |
+| Completion tracking and "catchable now" filter | Done |
+
+### Silhouettes with no art pipeline
+
+One of the pillars is **no art dependency**, so every silhouette is drawn by
+`js/ui/silhouette.js` from the species id. A plain hash of the id decides the
+body length, depth, tail spread, dorsal height and nose shape, so the same fish
+always looks the same and "the long thin one" becomes something the player
+recognises — without anybody drawing 500 fish.
+
+An uncaught fish is a flat dark shape. A caught one takes its rarity colour and
+gains an eye.
+
+### Hints
+
+An unknown entry shows `?????`, a silhouette, and whatever has been worked out.
+
+**The first hint is free, but has to be earned** — fifteen casts somewhere the
+fish actually lives. That way it arrives as a reward for persistence, not as a
+menu option on day one. Fishing somewhere it *doesn't* live earns nothing.
+
+Each hint after that costs more than the last: 60, then 108, then 194, and so
+on. They come in a deliberate order — family, then **where**, then what it
+wants on the hook, then time, depth, weather, season, and the fiddly gear
+requirements last. Knowing where narrows everything else down, so it is worth
+the most.
+
+```
+Some kind of catfish.
+Lives at Municipal Lake Pier or Cypress River Bend.
+Wants stinkbait or cutbait on the hook.
+Bites at night.
+```
+
+**A hint never gives the name away.** That is what catching it buys. This
+turned out to matter: a walleye's family *is* "walleye", so the family hint
+would have printed the answer. Fish whose family matches their own name now
+skip that hint, which is a rule rather than a patch on one entry.
+
+### Catchable now
+
+The filter §10 asks for, and the one that closes the loop between this screen
+and the Gear screen. It shows everything the rod in your hands can reach here,
+right now, at this time of day and in this weather — across every depth the rod
+can manage.
+
+Swapping from worm to dough bait moved it from 20 entries to 15. That is the
+central design idea made visible in one tap.
+
+### The condition history
+
+Unchanged since Phase 1, because it has been recording since Phase 1 — that was
+the point of doing it early. It now reads back plainly:
+
+```
+lake pier, mid water, at night, in clear, during summer - on cutbait (x2)
+river bend, deep water, at dusk, in rain, during fall - on minnow
+```
+
+The game never summarises it or draws the conclusion. After three catches the
+player sees the pattern themselves, which is the whole system.
 
 ## Change: the game no longer needs a web server
 

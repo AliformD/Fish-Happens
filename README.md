@@ -86,8 +86,11 @@ unlock and travel between. The market moves too: rotating bonuses want a
 different family, rarity or water type every few hours, and prices you have
 flooded recover over the following days.
 
-Still to come: the full journal with condition hints and silhouettes (Phase 6),
-then content scale-out (Phase 7).
+The journal tracks every catch and the exact conditions it happened in, draws
+a silhouette for everything you have not found yet, and sells hints about them.
+
+**All six build phases are complete.** What is left is Phase 7 — expanding the
+content, which needs no code changes at all.
 
 There is a **Simplified Fights** setting under **More → Settings** for anyone
 who wants the collection without the reflex test.

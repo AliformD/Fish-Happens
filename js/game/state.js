@@ -132,6 +132,13 @@ function createNewGameState(store) {
         // What the player has discovered.
         journal: {},
 
+        // How many hints have been uncovered for each species not yet caught.
+        journalHints: {},
+
+        // How many casts have been made at each location. This is what earns
+        // the free first hint - see journal.js.
+        castsAtLocation: {},
+
         // How many boxes of each kind have been opened without the promised
         // rarity turning up. See crates.js.
         pityCounters: {},

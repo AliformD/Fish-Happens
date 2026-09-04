@@ -103,7 +103,10 @@ const NAMES_THE_TOOLS_USE = [
     "worldMinutesSinceStart", "listFamiliesInContent", "listWaterTypesInContent",
     "effectiveTimesSold", "daysUntilNextRecovery", "recordSale",
     "moveToDisplayCase", "takeOffDisplay", "addToLivewell", "removeFromLivewell",
-    "CURRENT_SAVE_VERSION"
+    "CURRENT_SAVE_VERSION",
+    "listHintsFor", "hintsRevealedFor", "freeHintIsEarned", "nextHintCost",
+    "revealNextHint", "revealedHintsFor", "recordCastAtLocation",
+    "describeHint", "joinWithOr", "computeCompletion", "hasBeenCaught", "recordCatch"
 ];
 
 /**

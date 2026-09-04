@@ -1169,3 +1169,82 @@ input.field-input::placeholder {
     text-align: center;
     padding: 18px 0;
 }
+
+/* ---------------------------------------------------------------------------
+   THE JOURNAL
+   Silhouettes are drawn by the code, not loaded from files - see
+   js/ui/silhouette.js. No art pipeline, by design.
+   --------------------------------------------------------------------------- */
+
+.journal-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.journal-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.journal-family {
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--colour-text-faint);
+}
+
+.journal-quickstats {
+    font-size: 0.84rem;
+    color: var(--colour-text-quiet);
+    margin-top: 2px;
+}
+
+.silhouette {
+    flex: 0 0 auto;
+    display: block;
+}
+
+/* An uncaught fish is a flat shape and nothing more. */
+.silhouette-unknown path {
+    fill: var(--colour-raised);
+    stroke: var(--colour-line);
+    stroke-width: 1.5;
+}
+
+/* A caught one takes on its rarity colour. */
+.silhouette-known path {
+    fill: currentColor;
+    opacity: 0.9;
+}
+
+.silhouette-eye {
+    fill: var(--colour-panel);
+}
+
+.silhouette-common     { color: var(--rarity-common); }
+.silhouette-uncommon   { color: var(--rarity-uncommon); }
+.silhouette-rare       { color: var(--rarity-rare); }
+.silhouette-epic       { color: var(--rarity-epic); }
+.silhouette-legendary  { color: var(--rarity-legendary); }
+.silhouette-mythic     { color: var(--rarity-mythic); }
+
+/* The journal card no longer fades the unknowns out entirely - a silhouette
+   you cannot see is not a tease, it is just missing. */
+.journal-unknown {
+    opacity: 1;
+    border-style: dashed;
+}
+
+.hint-row {
+    padding: 7px 10px;
+    margin-top: 6px;
+
+    border-left: 3px solid var(--colour-warn);
+    background-color: var(--colour-raised);
+    border-radius: 0 8px 8px 0;
+
+    font-size: 0.88rem;
+    color: var(--colour-text);
+}
