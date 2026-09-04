@@ -55,6 +55,74 @@ function computeSizeMultiplier(catchable, sizeInPounds, economyConfig) {
 }
 
 /**
+ * How many sales still count against a species right now.
+ *
+ * The market forgets. A species wins back one "sold" step for every few
+ * in-game days it has not been sold, so a fish you flooded the market with a
+ * fortnight ago is worth selling again. Without this the player eventually
+ * runs out of profitable options. (Design spec 8.1.)
+ *
+ * Nothing has to tick this down on a timer - it is worked out from the day the
+ * species was last sold, every time the price is asked for. That means it
+ * stays correct however long the game was closed for.
+ */
+function effectiveTimesSold(store, gameState, contentId) {
+    const record = gameState.soldCounts[contentId];
+
+    if (record === undefined || record === null) {
+        return 0;
+    }
+
+    // A save written before Phase 5 stored a plain number here.
+    if (typeof record === "number") {
+        return record;
+    }
+
+    const economyConfig = store.gameConfig.economy || {};
+    const recoveryDays = typeof economyConfig.decay_recovery_days === "number"
+        ? economyConfig.decay_recovery_days : 0;
+
+    const soldCount = typeof record.count === "number" ? record.count : 0;
+
+    if (recoveryDays <= 0 || typeof record.lastSoldDay !== "number") {
+        return soldCount;
+    }
+
+    const daysSince = gameState.world.day - record.lastSoldDay;
+    const stepsRecovered = Math.floor(daysSince / recoveryDays);
+
+    const remaining = soldCount - stepsRecovered;
+    return remaining > 0 ? remaining : 0;
+}
+
+/**
+ * How many in-game days until this species wins back its next step of value.
+ * Shown on the livewell card, so the decay is something the player can plan
+ * around rather than just suffer.
+ */
+function daysUntilNextRecovery(store, gameState, contentId) {
+    const record = gameState.soldCounts[contentId];
+
+    if (record === undefined || record === null || typeof record === "number") {
+        return null;
+    }
+    if (effectiveTimesSold(store, gameState, contentId) <= 0) {
+        return null;
+    }
+
+    const economyConfig = store.gameConfig.economy || {};
+    const recoveryDays = typeof economyConfig.decay_recovery_days === "number"
+        ? economyConfig.decay_recovery_days : 0;
+
+    if (recoveryDays <= 0 || typeof record.lastSoldDay !== "number") {
+        return null;
+    }
+
+    const daysSince = gameState.world.day - record.lastSoldDay;
+    return recoveryDays - (daysSince % recoveryDays);
+}
+
+/**
  * The market gets bored of a species you keep selling.
  *
  * Each sale knocks the price down one step (5% by default) and it never falls
@@ -73,14 +141,14 @@ function computeDecayMultiplier(timesSold, economyConfig) {
 }
 
 /**
- * Phase 5 will fill this in with the rotating sale bonuses.
- * Until then it always returns 1, which leaves the formula unchanged.
+ * Everything the rotating sale bonuses add up to for one catch.
+ * The bonuses themselves live in bonuses.js. (Design spec 8.2.)
  */
-function computeBonusMultiplier(gameState, catchable) {
+function computeBonusMultiplier(store, gameState, catchable, caughtItem) {
     let multiplier = 1;
 
     for (const bonus of (gameState.activeBonuses || [])) {
-        if (bonusApplies(bonus, catchable)) {
+        if (bonusAppliesTo(store, bonus, catchable, caughtItem)) {
             multiplier = multiplier * bonus.multiplier;
         }
     }
@@ -89,23 +157,19 @@ function computeBonusMultiplier(gameState, catchable) {
 }
 
 /**
- * Does one rotating bonus apply to this catch?
- * Written generically so Phase 5 only has to create the bonus objects.
+ * Which bonuses are paying out on this catch, so the sell screen can name them
+ * rather than just showing a number the player has to work out.
  */
-function bonusApplies(bonus, catchable) {
-    if (!bonus || typeof bonus.multiplier !== "number") {
-        return false;
+function listBonusesApplyingTo(store, gameState, catchable, caughtItem) {
+    const matching = [];
+
+    for (const bonus of (gameState.activeBonuses || [])) {
+        if (bonusAppliesTo(store, bonus, catchable, caughtItem)) {
+            matching.push(bonus);
+        }
     }
-    if (bonus.family && bonus.family !== catchable.family) {
-        return false;
-    }
-    if (bonus.rarity && bonus.rarity !== catchable.rarity) {
-        return false;
-    }
-    if (bonus.type && bonus.type !== catchable.type) {
-        return false;
-    }
-    return true;
+
+    return matching;
 }
 
 /**
@@ -133,11 +197,11 @@ function computeSellPrice(store, gameState, caughtItem) {
 
     const economyConfig = store.gameConfig.economy || {};
     const baseValue = typeof catchable.base_value === "number" ? catchable.base_value : 0;
-    const timesSold = gameState.soldCounts[catchable.id] || 0;
+    const timesSold = effectiveTimesSold(store, gameState, catchable.id);
 
     const sizeMultiplier = computeSizeMultiplier(catchable, caughtItem.sizeInPounds, economyConfig);
     const decayMultiplier = computeDecayMultiplier(timesSold, economyConfig);
-    const bonusMultiplier = computeBonusMultiplier(gameState, catchable);
+    const bonusMultiplier = computeBonusMultiplier(store, gameState, catchable, caughtItem);
 
     // A perfect hookset is worth a little more at the counter. Older saves and
     // anything landed on a normal hookset have no bonus recorded, which reads
@@ -156,14 +220,24 @@ function computeSellPrice(store, gameState, caughtItem) {
         decayMultiplier: decayMultiplier,
         bonusMultiplier: bonusMultiplier,
         hooksetBonus: hooksetBonus,
-        timesSold: timesSold
+        timesSold: timesSold,
+        bonusesApplying: listBonusesApplyingTo(store, gameState, catchable, caughtItem),
+        daysUntilRecovery: daysUntilNextRecovery(store, gameState, catchable.id)
     };
 }
 
 /**
  * Records that a species was sold, which pushes its price down for next time.
+ *
+ * The count written back is the EFFECTIVE one plus this sale - so any value
+ * the species had already won back over time is kept, rather than the old
+ * number springing back the moment you sell one.
  */
-function recordSale(gameState, contentId) {
-    const current = gameState.soldCounts[contentId] || 0;
-    gameState.soldCounts[contentId] = current + 1;
+function recordSale(store, gameState, contentId) {
+    const alreadyCounting = effectiveTimesSold(store, gameState, contentId);
+
+    gameState.soldCounts[contentId] = {
+        count: alreadyCounting + 1,
+        lastSoldDay: gameState.world.day
+    };
 }

@@ -12,7 +12,7 @@
  * of the save in a way that old saves would not understand, and add a matching
  * step in save.js so old saves are upgraded rather than thrown away.
  */
-const CURRENT_SAVE_VERSION = 1;
+const CURRENT_SAVE_VERSION = 2;
 
 /**
  * Builds a brand new game from the values in game_config.js.
@@ -139,8 +139,10 @@ function createNewGameState(store) {
         // Upgrade ids the player has bought. See upgrades.js.
         upgrades: [],
 
-        // Phase 5 fills this in.
+        // The rotating sale bonuses currently running, and when the next set
+        // is due. See bonuses.js.
         activeBonuses: [],
+        nextBonusRollMinute: 0,
 
         settings: {
             simplifiedFights: false

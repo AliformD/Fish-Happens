@@ -81,7 +81,23 @@ defineContent("game_config.js", {
     "size_multiplier_at_max_size": 2.5,
     "decay_step_per_sale": 0.05,
     "decay_floor": 0.25,
+
+    "_comment_recovery": "The market forgets. Every species wins back one 'sold' step after this many in-game days without being sold, so old fish become worth selling again. Without this the player eventually runs out of profitable things to catch.",
     "decay_recovery_days": 3
+  },
+
+  "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
+  "bonuses": {
+    "roll_every_hours": { "min": 6, "max": 10 },
+    "how_many_at_once": { "min": 1, "max": 3 },
+    "multiplier": { "min": 1.5, "max": 3.0 },
+    "duration_hours": { "min": 8, "max": 24 },
+
+    "_comment_kinds": "What a bonus can target. Every one of these reads the content rather than a written list, so a new family or a new rarity gets picked up on its own.",
+    "kinds": ["family", "rarity", "water_type", "trophy"],
+
+    "_comment_trophy": "A trophy bonus pays out on anything caught at or above this fraction of its size range.",
+    "trophy_min_fraction": 0.75
   },
 
   "_comment_fight": "Every number that controls how the fishing minigame FEELS. Tension and stamina are measured 0 to 1 and in stamina points per second. If fights feel too twitchy or too slow, this is the block to edit.",

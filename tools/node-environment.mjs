@@ -98,7 +98,12 @@ const NAMES_THE_TOOLS_USE = [
     "buyUpgrade", "playerOwnsUpgrade", "upgradeIsAvailable",
     "buyBait", "baitShelfPrice", "sellGear", "gearSellPrice", "gearCanBeSold",
     "saveCurrentSetup", "loadSavedSetup", "deleteSavedSetup",
-    "getCapacity", "getUsedSlots", "addGear", "findBaitStack"
+    "getCapacity", "getUsedSlots", "addGear", "findBaitStack",
+    "refreshBonuses", "bonusAppliesTo", "describeTimeLeft", "minutesLeftOnBonus",
+    "worldMinutesSinceStart", "listFamiliesInContent", "listWaterTypesInContent",
+    "effectiveTimesSold", "daysUntilNextRecovery", "recordSale",
+    "moveToDisplayCase", "takeOffDisplay", "addToLivewell", "removeFromLivewell",
+    "CURRENT_SAVE_VERSION"
 ];
 
 /**

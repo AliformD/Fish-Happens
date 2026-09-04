@@ -504,6 +504,11 @@ function renderFishingScreen(app, container) {
         makeWorldChangeNotes(lastOutcome)
     ]));
 
+    const bonusBoard = makeBonusBoard(app, false);
+    if (bonusBoard) {
+        container.appendChild(bonusBoard);
+    }
+
     container.appendChild(makeSetupSummary(app));
     container.appendChild(makeWorldPanel(app));
     container.appendChild(makePoolPanel(app));

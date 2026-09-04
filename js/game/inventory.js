@@ -159,7 +159,12 @@ function addToLivewell(store, gameState, catchResult) {
         contentId: catchResult.catchable.id,
         sizeInPounds: catchResult.sizeInPounds,
         isTrophy: catchResult.isTrophy,
-        caughtOnDay: gameState.world.day
+        caughtOnDay: gameState.world.day,
+
+        // Where it came from, because a bonus on saltwater catches has no
+        // other way of knowing. The fish entry itself cannot say - the same
+        // species can live in more than one place.
+        caughtAtLocation: gameState.world.location
     };
 
     gameState.inventory.livewell.push(storedItem);
@@ -183,4 +188,62 @@ function findInLivewell(gameState, instanceId) {
         }
     }
     return null;
+}
+
+// ---------------------------------------------------------------------------
+// The display case
+// ---------------------------------------------------------------------------
+
+/**
+ * Moves a fish out of the livewell and into the display case.
+ *
+ * A displayed fish is kept permanently and can never be sold. That is the
+ * whole point of it - it costs you the money the fish was worth, which is what
+ * makes choosing to keep one mean something. (Design spec 9.1.)
+ */
+function moveToDisplayCase(store, gameState, instanceId) {
+    if (!hasRoomIn(store, gameState, "display")) {
+        return { ok: false, message: "Your display case is full." };
+    }
+
+    const item = findInLivewell(gameState, instanceId);
+    if (!item) {
+        return { ok: false, message: "That is not in your livewell." };
+    }
+
+    removeFromLivewell(gameState, instanceId);
+    gameState.inventory.display.push(item);
+
+    const catchable = findById(store, item.contentId);
+    recordEvent(gameState,
+        "Put a " + (catchable ? catchable.name : item.contentId) + " on display.", "great");
+
+    return { ok: true, message: "On display." };
+}
+
+/**
+ * Takes a fish back off display and returns it to the livewell, where it can
+ * be sold or released like anything else.
+ */
+function takeOffDisplay(store, gameState, instanceId) {
+    const displayCase = gameState.inventory.display;
+
+    let foundIndex = -1;
+    for (let index = 0; index < displayCase.length; index++) {
+        if (displayCase[index].instanceId === instanceId) {
+            foundIndex = index;
+        }
+    }
+
+    if (foundIndex < 0) {
+        return { ok: false, message: "That is not on display." };
+    }
+    if (!hasRoomIn(store, gameState, "livewell")) {
+        return { ok: false, message: "No room in your livewell to take it down." };
+    }
+
+    const item = displayCase.splice(foundIndex, 1)[0];
+    gameState.inventory.livewell.push(item);
+
+    return { ok: true, message: "Taken down." };
 }

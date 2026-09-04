@@ -351,7 +351,17 @@ function advanceTimeAfterCast(store, gameState) {
 
     refreshWorld(store, gameState);
 
+    // The market turns over on the same clock everything else does.
+    const bonusChanges = refreshBonuses(store, gameState);
+
     const changes = [];
+
+    for (const bonus of bonusChanges.arrived) {
+        changes.push({
+            kind: "bonus",
+            text: bonus.label + " - " + bonus.multiplier + "x until further notice."
+        });
+    }
 
     if (world.season !== seasonBefore) {
         changes.push({ kind: "season", text: capitaliseFirstLetter(world.season) + " has arrived." });

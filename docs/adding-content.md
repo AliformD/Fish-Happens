@@ -402,6 +402,61 @@ anything else, so both kinds are fine to write.
 
 ---
 
+## Tuning the market
+
+There is no content file for sale bonuses — they build themselves from what is
+already in your fish and location files. What a bonus can *be about* is set in
+`game_config.js` under `"bonuses"`:
+
+```json
+"bonuses": {
+  "roll_every_hours": { "min": 6, "max": 10 },
+  "how_many_at_once": { "min": 1, "max": 3 },
+  "multiplier":       { "min": 1.5, "max": 3.0 },
+  "duration_hours":   { "min": 8, "max": 24 },
+  "kinds": ["family", "rarity", "water_type", "trophy"],
+  "trophy_min_fraction": 0.75
+}
+```
+
+Every kind reads the content rather than a written list:
+
+- **family** — every `family` you have used on a fish
+- **rarity** — every rarity at least one fish actually is
+- **water_type** — every `water_type` in `locations.js`
+- **trophy** — anything caught at or above `trophy_min_fraction` of its own
+  size range
+
+So **writing a new family into `fish.js` makes bonuses start appearing for it**
+with no other change. Remove a kind from `kinds` and that sort of bonus stops
+being rolled.
+
+### Why this matters more than it looks
+
+A bonus on a fish the player can already catch is a nice afternoon. A bonus on
+one they **cannot currently reach** is the strongest reason your game has to
+send them back to the tackle boxes.
+
+That means the interesting families to write are the ones that need a
+particular setup — a rig they do not own yet. If every family is catchable on
+the starter gear, the bonus board has nothing to push against.
+
+### Price decay
+
+```json
+"economy": {
+  "decay_step_per_sale": 0.05,
+  "decay_floor": 0.25,
+  "decay_recovery_days": 3
+}
+```
+
+Each sale of a species knocks 5% off its price, down to a 25% floor. Every
+three in-game days without selling one, it wins a step back. Raise
+`decay_recovery_days` to punish farming harder; lower it to be kinder.
+
+---
+
 ## Checking your work
 
 After every batch of new content, run:

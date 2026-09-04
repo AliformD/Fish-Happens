@@ -1095,3 +1095,77 @@ input.field-input {
 input.field-input::placeholder {
     color: var(--colour-text-faint);
 }
+
+/* ---------------------------------------------------------------------------
+   ROTATING SALE BONUSES
+   --------------------------------------------------------------------------- */
+
+.bonus-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.bonus-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 10px 12px;
+    border-radius: var(--corner);
+    border-left: 3px solid var(--colour-warn);
+    background-color: var(--colour-raised);
+}
+
+.bonus-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.bonus-label {
+    font-weight: 700;
+    font-size: 0.94rem;
+}
+
+.bonus-countdown {
+    font-size: 0.78rem;
+    color: var(--colour-text-faint);
+    font-variant-numeric: tabular-nums;
+}
+
+.bonus-multiplier {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--colour-warn);
+    white-space: nowrap;
+}
+
+/* A bonus that is paying out on the fish you are looking at. */
+.stat-bonus .stat-value {
+    color: var(--colour-warn);
+}
+
+.bonus-note {
+    font-size: 0.82rem;
+    color: var(--colour-warn);
+    font-weight: 600;
+}
+
+.recovery-note {
+    font-size: 0.8rem;
+    color: var(--colour-text-faint);
+}
+
+/* --- The display case ---------------------------------------------------- */
+
+.display-card {
+    border-color: var(--colour-warn);
+}
+
+.display-empty {
+    color: var(--colour-text-faint);
+    text-align: center;
+    padding: 18px 0;
+}
