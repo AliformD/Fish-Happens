@@ -139,7 +139,14 @@ function computeSellPrice(store, gameState, caughtItem) {
     const decayMultiplier = computeDecayMultiplier(timesSold, economyConfig);
     const bonusMultiplier = computeBonusMultiplier(gameState, catchable);
 
-    const finalPrice = baseValue * sizeMultiplier * decayMultiplier * bonusMultiplier;
+    // A perfect hookset is worth a little more at the counter. Older saves and
+    // anything landed on a normal hookset have no bonus recorded, which reads
+    // as 1 and leaves the formula unchanged.
+    const hooksetBonus = (typeof caughtItem.valueBonus === "number" && caughtItem.valueBonus > 0)
+        ? caughtItem.valueBonus
+        : 1;
+
+    const finalPrice = baseValue * sizeMultiplier * decayMultiplier * bonusMultiplier * hooksetBonus;
 
     return {
         finalPrice: finalPrice,
@@ -148,6 +155,7 @@ function computeSellPrice(store, gameState, caughtItem) {
         sizeMultiplier: sizeMultiplier,
         decayMultiplier: decayMultiplier,
         bonusMultiplier: bonusMultiplier,
+        hooksetBonus: hooksetBonus,
         timesSold: timesSold
     };
 }

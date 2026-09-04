@@ -568,3 +568,332 @@
     font-weight: 600;
     margin: 4px 0 0 0;
 }
+
+/* ---------------------------------------------------------------------------
+   THE FISHING MINIGAME
+   An overlay that takes over the screen for the length of one cast.
+   --------------------------------------------------------------------------- */
+
+.minigame {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+
+    background-color: rgba(8, 12, 16, 0.94);
+}
+
+.minigame-panel {
+    width: 100%;
+    max-width: 520px;
+
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    padding: 18px 16px 16px 16px;
+
+    transition: border-color 120ms linear;
+}
+
+/* The tell, just before the bite. */
+.minigame-panel.about-to-bite {
+    border-color: var(--colour-warn);
+}
+
+.minigame-stage {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--colour-text-faint);
+}
+
+.minigame-headline {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 2px 0 4px 0;
+}
+
+.minigame-subtitle {
+    color: var(--colour-text-quiet);
+    font-size: 0.9rem;
+    min-height: 2.6em;
+}
+
+.minigame-graphics {
+    margin: 14px 0 18px 0;
+}
+
+.minigame-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.minigame-button {
+    flex: 1;
+    min-height: 72px;
+
+    background: linear-gradient(180deg, #2f7fb8, #1d5c8c);
+    color: #f2f8fc;
+    border-radius: var(--corner);
+
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+
+    /* Stops a long press selecting text or firing the phone's context menu. */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.minigame-button.held {
+    background: linear-gradient(180deg, #4ec9a5, #2f9c7c);
+    color: #06231b;
+}
+
+.pull-left  { background: linear-gradient(180deg, #4a7fb8, #2c5580); }
+.pull-right { background: linear-gradient(180deg, #4a7fb8, #2c5580); }
+
+/* --- Bars ---------------------------------------------------------------- */
+
+.bar-track {
+    position: relative;
+    height: 22px;
+    margin-bottom: 12px;
+
+    background-color: var(--colour-raised);
+    border: 1px solid var(--colour-line);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 0%;
+    background-color: var(--colour-accent);
+}
+
+.cast-bar .bar-fill    { background: linear-gradient(90deg, #4aa3df, #e0a33f); }
+.hookset-bar .bar-fill { background-color: var(--colour-text-faint); }
+.stamina-bar .bar-fill { background-color: var(--colour-bad); }
+.danger-bar            { height: 10px; }
+.danger-bar .bar-fill  { background-color: var(--colour-warn); }
+.land-bar .bar-fill    { background-color: var(--colour-good); }
+
+.meter-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--colour-text-faint);
+    margin-bottom: 3px;
+}
+
+.depth-readout {
+    text-align: center;
+    font-weight: 700;
+    color: var(--colour-accent);
+    margin-top: -4px;
+}
+
+/* --- The hookset window -------------------------------------------------- */
+
+.perfect-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+
+    background-color: rgba(224, 163, 63, 0.5);
+    border-left: 2px solid var(--colour-warn);
+    border-right: 2px solid var(--colour-warn);
+}
+
+/* --- The tension meter --------------------------------------------------- */
+
+.tension-bar {
+    height: 34px;
+}
+
+.safe-band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(78, 201, 165, 0.28);
+    border-left: 2px solid var(--colour-good);
+    border-right: 2px solid var(--colour-good);
+}
+
+.tension-marker {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 6px;
+    margin-left: -3px;
+
+    background-color: var(--colour-text);
+    border-radius: 3px;
+}
+
+.tension-marker.marker-danger {
+    background-color: var(--colour-bad);
+}
+
+.direction-arrow {
+    text-align: center;
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 8px 0;
+    color: var(--colour-warn);
+}
+
+/* --- The wait ------------------------------------------------------------ */
+
+.water-line {
+    height: 60px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #14202b, #0d1720);
+    border: 1px solid var(--colour-line);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.water-tell::after {
+    content: "~ ~ ~";
+    color: var(--colour-text-faint);
+    letter-spacing: 0.4em;
+    font-size: 1.3rem;
+}
+
+.about-to-bite .water-tell::after {
+    content: "~ ~!~ ~";
+    color: var(--colour-warn);
+}
+
+/* --- Tap-to-set pips ----------------------------------------------------- */
+
+.tap-pips {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    padding: 16px 0;
+}
+
+.tap-pip {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--colour-line);
+    background-color: var(--colour-raised);
+}
+
+.tap-pip-done {
+    background-color: var(--colour-good);
+    border-color: var(--colour-good);
+}
+
+/* --- Settings rows ------------------------------------------------------- */
+
+.setting-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.setting-row:last-child {
+    border-bottom: none;
+}
+
+.setting-text {
+    flex: 1;
+}
+
+.setting-name {
+    font-weight: 600;
+    display: block;
+}
+
+.setting-explanation {
+    color: var(--colour-text-quiet);
+    font-size: 0.84rem;
+}
+
+.setting-toggle {
+    min-width: 96px;
+    min-height: var(--tap-target);
+    padding: 8px 14px;
+
+    background-color: var(--colour-raised);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    color: var(--colour-text-quiet);
+    font-weight: 700;
+}
+
+.setting-toggle.setting-on {
+    background-color: var(--colour-good);
+    border-color: var(--colour-good);
+    color: #06231b;
+}
+
+/* The content report sits in its own box so it can clear itself without
+   wiping the panels above it on the More screen. */
+.report-area {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* ---------------------------------------------------------------------------
+   THE WORLD: travel, and notes about what changed while you fished
+   --------------------------------------------------------------------------- */
+
+.travel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.travel-card {
+    background-color: var(--colour-raised);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    padding: 12px;
+}
+
+.travel-here {
+    border-color: var(--colour-accent);
+}
+
+.tag-here {
+    color: var(--colour-accent);
+    border-color: var(--colour-accent);
+}
+
+.world-change-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.world-change {
+    padding: 7px 12px;
+    border-radius: var(--corner);
+    border-left: 3px solid var(--colour-line);
+    background-color: var(--colour-panel);
+
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--colour-text-quiet);
+}
+
+.world-change-weather { border-left-color: var(--colour-accent); }
+.world-change-time    { border-left-color: var(--colour-text-faint); }
+.world-change-season  { border-left-color: var(--colour-warn); color: var(--colour-text); }

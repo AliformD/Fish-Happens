@@ -86,6 +86,17 @@ node tools/simulate.mjs --casts=20000 --time=night --weather=fog
 node tools/simulate.mjs --bait=minnow_bucket --line=braid_20
 ```
 
+Or let the world run — the clock, the weather and the seasons all move, exactly
+as they do in the game:
+
+```
+node tools/simulate.mjs --days=360
+```
+
+That one answers the hardest question: *if somebody just fished for a year,
+what would they actually see?* It is how the Pier Ghost was found to be
+uncatchable.
+
 ```
 node tools/self-test.mjs
 ```

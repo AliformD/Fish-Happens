@@ -89,17 +89,31 @@ function createNewGameState(store) {
 
         money: typeof config.starting_money === "number" ? config.starting_money : 0,
 
-        // Phase 3 will make these move on their own. For now they sit still
-        // and the Conditions panel on the Fish screen lets you change them.
+        // The world runs itself from here. world.js pushes the clock forward
+        // after every cast and rolls the sky when a block runs out.
+        //
+        // time, weather and season are kept as plain words because that is
+        // exactly what the catch engine filters on - it never had to learn
+        // anything about clocks or weather profiles.
         world: {
             location: config.starting_location || null,
             depth:    worldDefaults.depth   || null,
             time:     worldDefaults.time    || null,
             weather:  worldDefaults.weather || null,
             season:   worldDefaults.season   || null,
+
             day: 1,
-            clockMinutes: 8 * 60
+            clockMinutes: 8 * 60,
+
+            // Which kind of day this is, and how heavy the current sky is.
+            dayType: null,
+            weatherIntensity: 0,
+            blockEndsAtMinutes: 0
         },
+
+        // Places that have been paid for. Anything with unlock_cost 0 is always
+        // open and never needs to appear in here.
+        unlockedLocations: [],
 
         equippedSetup: equippedSetup,
         savedSetups: [],
@@ -126,6 +140,12 @@ function createNewGameState(store) {
         settings: {
             simplifiedFights: false
         },
+
+        // Content testing holds. Null means "let the world run". See the
+        // Content testing panel under More.
+        frozenTime: null,
+        frozenWeather: null,
+        frozenSeason: null,
 
         // A running list of what happened, newest first, for the cast log.
         recentEvents: []

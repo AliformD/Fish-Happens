@@ -22,7 +22,8 @@ const FALLBACK_VOCABULARY = {
     time_bands: ["dawn", "day", "dusk", "night"],
     weather_states: ["clear", "cloudy", "rain", "storm", "fog"],
     seasons: ["spring", "summer", "fall", "winter"],
-    water_types: ["freshwater", "saltwater", "brackish"]
+    water_types: ["freshwater", "saltwater", "brackish"],
+    fight_styles: ["none", "tension", "full"]
 };
 
 /**
@@ -30,6 +31,28 @@ const FALLBACK_VOCABULARY = {
  * message comes out in the same shape, which is what lets the startup screen
  * group and sort them.
  */
+/**
+ * Turns an internal store name into something worth reading in an error.
+ * "weatherProfiles" is what the code calls it; "weather profile" is what you
+ * called it when you wrote the file.
+ */
+function describeReferenceTarget(storeName) {
+    const friendly = {
+        locations: "location",
+        weatherProfiles: "weather profile",
+        rods: "rod",
+        reels: "reel",
+        lines: "line",
+        baits: "bait",
+        lures: "lure",
+        tackle: "tackle item",
+        allGear: "piece of gear",
+        catchables: "catchable",
+        tackleboxes: "tackle box"
+    };
+    return friendly[storeName] || storeName;
+}
+
 function createProblemList() {
     const problems = [];
 
@@ -178,6 +201,45 @@ function checkFieldValue(report, context, fileName, entryLabel, fieldPath, value
             return;
         }
 
+        case "id": {
+            const knownIdsForField = context.idsByStore[rule.references] || [];
+            if (typeof value !== "string") {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be the id of a " + describeReferenceTarget(rule.references)
+                    + ", in quotes - for example \"" + (knownIdsForField[0] || "some_id") + "\".");
+                return;
+            }
+            if (!knownIdsForField.includes(value)) {
+                const suggestion = suggestClosestWord(value, knownIdsForField);
+                report.error(fileName, entryLabel, fieldPath,
+                    "There is no " + describeReferenceTarget(rule.references) + " with the id \"" + value + "\".",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            }
+            return;
+        }
+
+        case "numberMapOfRanges": {
+            if (!isPlainObject(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to look like { \"rain\": { \"min\": 1, \"max\": 2 } }.");
+                return;
+            }
+            const allowedRangeKeys = rule.vocabulary ? (context.vocabulary[rule.vocabulary] || []) : null;
+            for (const keyName of Object.keys(value)) {
+                if (allowedRangeKeys && !allowedRangeKeys.includes(keyName)) {
+                    const suggestion = suggestClosestWord(keyName, allowedRangeKeys);
+                    report.error(fileName, entryLabel, fieldPath + "." + keyName,
+                        "\"" + keyName + "\" is not one of the allowed names here. Allowed: "
+                        + allowedRangeKeys.join(", ") + ".",
+                        suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+                    continue;
+                }
+                checkFieldValue(report, context, fileName, entryLabel,
+                    fieldPath + "." + keyName, value[keyName], { kind: "range" });
+            }
+            return;
+        }
+
         case "idList": {
             const knownIds = context.idsByStore[rule.references] || [];
             if (!Array.isArray(value)) {
@@ -194,7 +256,7 @@ function checkFieldValue(report, context, fileName, entryLabel, fieldPath, value
                 if (!knownIds.includes(item)) {
                     const suggestion = suggestClosestWord(item, knownIds);
                     report.error(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
-                        "There is no " + rule.references + " with the id \"" + item + "\"."
+                        "There is no " + describeReferenceTarget(rule.references) + " with the id \"" + item + "\"."
                         + " This entry will never be reachable until that is fixed.",
                         suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
                 }
@@ -386,6 +448,47 @@ const WHOLE_ENTRY_CHECKS = {
                 "This is a fish with no size range, so it will be caught with no recorded"
                 + " weight at all and its sell price will never vary.",
                 "Add something like \"size_lb\": { \"min\": 1.0, \"max\": 8.0 }.");
+        }
+    },
+
+    weatherStatesMustBeReal: function (report, context, fileName, entryLabel, entry) {
+        const allowedStates = context.vocabulary.weather_states || [];
+        const allowedDayTypes = Object.keys(entry.day_types || {});
+
+        // Every day type named in the odds must actually be described below.
+        for (const dayTypeName of Object.keys(entry.day_type_odds || {})) {
+            if (!allowedDayTypes.includes(dayTypeName)) {
+                const suggestion = suggestClosestWord(dayTypeName, allowedDayTypes);
+                report.error(fileName, entryLabel, "day_type_odds." + dayTypeName,
+                    "This day type can be rolled but there is no \"" + dayTypeName
+                    + "\" block under day_types, so the sky would have no idea what to do.",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            }
+        }
+
+        // And every sky state inside them has to be a real one.
+        for (const dayTypeName of allowedDayTypes) {
+            const dayTypeBlock = entry.day_types[dayTypeName];
+            if (!isPlainObject(dayTypeBlock) || !isPlainObject(dayTypeBlock.states)) {
+                report.error(fileName, entryLabel, "day_types." + dayTypeName,
+                    "Every day type needs a \"states\" block saying what the sky can do,"
+                    + " for example { \"clear\": 70, \"cloudy\": 30 }.");
+                continue;
+            }
+            for (const stateName of Object.keys(dayTypeBlock.states)) {
+                if (!allowedStates.includes(stateName)) {
+                    const suggestion = suggestClosestWord(stateName, allowedStates);
+                    report.error(fileName, entryLabel, "day_types." + dayTypeName + ".states." + stateName,
+                        "\"" + stateName + "\" is not a weather state, so no fish could ever require it."
+                        + " Allowed: " + allowedStates.join(", ") + ".",
+                        suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+                }
+                if (typeof dayTypeBlock.states[stateName] !== "number") {
+                    report.error(fileName, entryLabel,
+                        "day_types." + dayTypeName + ".states." + stateName,
+                        "This needs to be a plain number - how likely this sky is, relative to the others.");
+                }
+            }
         }
     },
 

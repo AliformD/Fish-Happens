@@ -7,6 +7,13 @@
 //   node tools/simulate.mjs --casts=20000
 //   node tools/simulate.mjs --time=night --weather=fog --depth=deep
 //   node tools/simulate.mjs --bait=minnow_bucket --line=braid_20 --rod=heavy_surf_rod
+//   node tools/simulate.mjs --days=60
+//
+// WITHOUT --days the conditions are held still, which answers "what does THIS
+// setup catch in THESE conditions". WITH --days the clock and the sky run as
+// they do in the real game, which answers the harder question: "if somebody
+// just fished for two months, what would they actually see?" That is the one
+// to use when checking whether a rare fish is findable at all.
 //
 // This is how you answer questions like "is the legendary too rare?" or
 // "does anything actually bite at night?" in a few seconds instead of an hour
@@ -20,7 +27,8 @@ const { api, dataFileProblems } = await loadGameForTools();
 const {
     loadAllContentFiles, validateAllContent, buildContentStore,
     createNewGameState, ensureFreeBaitAvailable, performCast,
-    previewPool, resolveSetupGear
+    previewPool, resolveSetupGear, refreshWorld, advanceTimeAfterCast,
+    findById, findReachableDepths
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -51,7 +59,10 @@ function readArguments() {
 }
 
 const options = readArguments();
-const castCount = Number(options.casts || 5000);
+
+// --days runs the world; without it the conditions are held still.
+const simulatedDays = options.days ? Number(options.days) : null;
+const castCount = simulatedDays !== null ? Infinity : Number(options.casts || 5000);
 
 // ---- Set the game up ------------------------------------------------------
 
@@ -72,15 +83,29 @@ ensureFreeBaitAvailable(store, gameState);
 // The livewell would fill up in ten casts and everything after that would be
 // released, so for a simulation we give it effectively no limit.
 store.gameConfig.inventory_caps = Object.assign({}, store.gameConfig.inventory_caps, {
-    livewell: castCount + 10
+    livewell: 100000
 });
 
-// Apply any overrides from the command line.
-for (const worldField of ["location", "depth", "time", "weather", "season"]) {
-    if (options[worldField]) {
-        gameState.world[worldField] = options[worldField];
-    }
+// In --days mode every location is open, because the question being asked is
+// what the world produces, not what the player has managed to afford yet.
+if (simulatedDays !== null) {
+    gameState.unlockedLocations = store.lists.locations.map(place => place.id);
+    refreshWorld(store, gameState);
 }
+
+// Apply any overrides from the command line.
+//
+// time, weather and season go through the same "content testing hold" the game
+// itself uses. Setting gameState.world.time directly would not survive, because
+// every cast calls refreshWorld() and recomputes it from the clock.
+if (options.location) {
+    gameState.world.location = options.location;
+}
+if (options.time)    { gameState.frozenTime = options.time; }
+if (options.weather) { gameState.frozenWeather = options.weather; }
+if (options.season)  { gameState.frozenSeason = options.season; }
+
+refreshWorld(store, gameState);
 for (const slotName of ["rod", "reel", "line", "bait", "lure", "tackle"]) {
     if (options[slotName]) {
         gameState.equippedSetup[slotName] = options[slotName] === "none" ? null : options[slotName];
@@ -109,6 +134,23 @@ if (gameState.equippedSetup.bait) {
 
 const gear = resolveSetupGear(store, gameState.equippedSetup);
 
+// Depth is chosen by how hard you cast now, so --depth becomes a fixed cast
+// power rather than a world setting.
+let fixedCastPower = null;
+if (options.depth) {
+    const location = findById(store, gameState.world.location);
+    const reachable = findReachableDepths(store, gear, location);
+    const wantedIndex = reachable.indexOf(options.depth);
+
+    if (wantedIndex < 0) {
+        console.log("");
+        console.log("This setup cannot reach " + options.depth + " water at "
+            + gameState.world.location + ". It can reach: " + reachable.join(", ") + ".");
+        process.exit(1);
+    }
+    fixedCastPower = (wantedIndex + 0.5) / reachable.length;
+}
+
 console.log("");
 console.log(bold("Fish Happens - cast simulation"));
 console.log("");
@@ -118,11 +160,21 @@ for (const slotName of ["rod", "reel", "line", "bait", "lure", "tackle"]) {
 }
 console.log("");
 console.log(bold("Conditions"));
-console.log("  " + [gameState.world.location, gameState.world.depth, gameState.world.time,
-    gameState.world.weather, gameState.world.season].join(", "));
+console.log("  " + [gameState.world.location,
+    options.depth || (simulatedDays !== null ? "depth varies with each cast" : "any depth"),
+    gameState.world.time, gameState.world.weather, gameState.world.season].join(", "));
+
+const heldFields = ["time", "weather", "season"].filter(field => options[field]);
+if (heldFields.length > 0) {
+    console.log("  holding " + heldFields.join(", ") + " still");
+}
 console.log("");
 
-const pool = previewPool(store, gear, gameState.world, false);
+const previewWorld = Object.assign({}, gameState.world);
+if (options.depth) {
+    previewWorld.depth = options.depth;
+}
+const pool = previewPool(store, gear, previewWorld, false);
 console.log("  " + pool.weighted.length + " things can bite here.");
 console.log("");
 
@@ -137,8 +189,27 @@ let biggestCatch = null;
 
 const startedAt = Date.now();
 
+// What the sky and the clock actually did, so the report can say how much of
+// the time a rare condition was even available.
+const skyCounts = {};
+const bandCounts = {};
+const seasonCounts = {};
+let actualCasts = 0;
+
 for (let castNumber = 0; castNumber < castCount; castNumber++) {
-    const outcome = performCast(store, gameState);
+
+    if (simulatedDays !== null && gameState.world.day > simulatedDays) {
+        break;
+    }
+
+    if (simulatedDays !== null) {
+        skyCounts[gameState.world.weather] = (skyCounts[gameState.world.weather] || 0) + 1;
+        bandCounts[gameState.world.time] = (bandCounts[gameState.world.time] || 0) + 1;
+        seasonCounts[gameState.world.season] = (seasonCounts[gameState.world.season] || 0) + 1;
+    }
+
+    actualCasts += 1;
+    const outcome = performCast(store, gameState, fixedCastPower === null ? undefined : fixedCastPower);
 
     outcomeCounts[outcome.kind] = (outcomeCounts[outcome.kind] || 0) + 1;
 
@@ -177,10 +248,11 @@ for (let castNumber = 0; castNumber < castCount; castNumber++) {
 }
 
 const elapsedMs = Date.now() - startedAt;
+const totalCasts = actualCasts;
 
 // ---- Report ---------------------------------------------------------------
 
-console.log(bold("What came up in " + castCount.toLocaleString("en-US") + " casts"));
+console.log(bold("What came up in " + totalCasts.toLocaleString("en-US") + " casts"));
 console.log("");
 
 const rows = Object.keys(countsById).map(function (contentId) {
@@ -198,8 +270,8 @@ rows.sort((first, second) => second.count - first.count);
 const widestName = rows.reduce((widest, row) => Math.max(widest, row.name.length), 0);
 
 for (const row of rows) {
-    const percent = (row.count / castCount) * 100;
-    const percentText = percent >= 0.1 ? percent.toFixed(2) + "%" : "1 in " + Math.round(castCount / row.count);
+    const percent = (row.count / totalCasts) * 100;
+    const percentText = percent >= 0.1 ? percent.toFixed(2) + "%" : "1 in " + Math.round(totalCasts / row.count);
     const rarityText = colour(RARITY_COLOURS[row.rarity] || "0", row.rarity.padEnd(10));
 
     console.log("  " + row.name.padEnd(widestName + 2)
@@ -215,17 +287,35 @@ console.log("  released (full) " + String(outcomeCounts.released || 0).padStart(
 console.log("  lost to gear    " + String(outcomeCounts.lost || 0).padStart(6));
 for (const failureKind of Object.keys(failureCounts)) {
     console.log("      " + failureKind.padEnd(14) + String(failureCounts[failureKind]).padStart(6)
-        + grey("  (" + ((failureCounts[failureKind] / castCount) * 100).toFixed(1) + "% of casts)"));
+        + grey("  (" + ((failureCounts[failureKind] / totalCasts) * 100).toFixed(1) + "% of casts)"));
 }
 console.log("");
 console.log("  trophies        " + String(trophyCount).padStart(6)
-    + grey("  (" + ((trophyCount / castCount) * 100).toFixed(2) + "%)"));
+    + grey("  (" + ((trophyCount / totalCasts) * 100).toFixed(2) + "%)"));
 console.log("  empty-pool junk " + String(fallbackCount).padStart(6));
 
 if (biggestCatch) {
     console.log("  biggest         " + cyan(biggestCatch.name + " at " + biggestCatch.sizeInPounds.toFixed(2) + " lb"));
 }
 
+if (simulatedDays !== null) {
+    console.log("");
+    console.log(bold("What the world did over " + simulatedDays + " days"));
+
+    function printShare(title, counts) {
+        const names = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+        const parts = names.map(name =>
+            name + " " + ((counts[name] / totalCasts) * 100).toFixed(1) + "%");
+        console.log("  " + title.padEnd(9) + parts.join(",  "));
+    }
+
+    printShare("sky", skyCounts);
+    printShare("time", bandCounts);
+    printShare("season", seasonCounts);
+    console.log("  " + "days".padEnd(9) + (gameState.world.day - 1) + " fished, "
+        + (totalCasts / Math.max(1, gameState.world.day - 1)).toFixed(0) + " casts per day");
+}
+
 console.log("");
-console.log(grey("  " + castCount.toLocaleString("en-US") + " casts in " + elapsedMs + "ms"));
+console.log(grey("  " + totalCasts.toLocaleString("en-US") + " casts in " + elapsedMs + "ms"));
 console.log("");

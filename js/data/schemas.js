@@ -133,6 +133,22 @@ const SCHEMAS = {
         uses:                    { required: false, kind: "number", minimum: 0 }
     }),
 
+    weatherProfile: {
+        friendlyName: "weather profile",
+        fields: {
+            id:              { required: true,  kind: "identifier" },
+            name:            { required: true,  kind: "text" },
+            description:     { required: false, kind: "text" },
+            block_hours:     { required: false, kind: "number", minimum: 1, maximum: 24 },
+            day_type_odds:   { required: true,  kind: "numberMap" },
+            day_types:       { required: true,  kind: "object" },
+            afternoon_hours: { required: false, kind: "object" },
+            night_fog:       { required: false, kind: "object" },
+            intensity:       { required: false, kind: "numberMapOfRanges", vocabulary: "weather_states" }
+        },
+        wholeEntryChecks: ["weatherStatesMustBeReal"]
+    },
+
     location: {
         friendlyName: "location",
         fields: {
@@ -140,7 +156,7 @@ const SCHEMAS = {
             name:             { required: true,  kind: "text" },
             water_type:       { required: true,  kind: "word", vocabulary: "water_types" },
             available_depths: { required: true,  kind: "wordList", vocabulary: "depths" },
-            weather_profile:  { required: false, kind: "text" },
+            weather_profile:  { required: false, kind: "id", references: "weatherProfiles" },
             unlock_cost:      { required: true,  kind: "number", minimum: 0 },
             description:      { required: false, kind: "text" }
         },
@@ -175,7 +191,11 @@ const SCHEMAS = {
             min_tension_floor:     { required: true, kind: "number", minimum: 0, maximum: 1 },
             erratic:               { required: true, kind: "number", minimum: 0 },
             direction_change_ms:   { required: true, kind: "number", minimum: 0 },
-            stamina_recovery_rate: { required: true, kind: "number", minimum: 0 }
+            stamina_recovery_rate: { required: true, kind: "number", minimum: 0 },
+
+            // Which stages a fish of this rarity runs. See difficulty_tiers.js.
+            fight_style:                   { required: false, kind: "word", vocabulary: "fight_styles" },
+            skip_fight_under_rod_fraction: { required: false, kind: "number", minimum: 0, maximum: 1 }
         },
         wholeEntryChecks: []
     },

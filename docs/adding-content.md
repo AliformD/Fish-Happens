@@ -153,6 +153,41 @@ come from the tier.
 
 Leave it out entirely (or write `null`) for the normal case.
 
+### What each tier field does
+
+| Field | What it changes |
+|---|---|
+| `hookset_window_ms` | How long you get to react to the bite |
+| `perfect_window_ms` | The bright band in the middle of that window |
+| `stamina` | How long the fight lasts |
+| `tension_band_width` | How wide the safe band is. Narrower is harder |
+| `min_tension_floor` | Where the bottom of the band sits. Higher means you must keep real pressure on |
+| `stamina_recovery_rate` | How fast the fish recovers when the line goes slack |
+| `erratic` | How unpredictable the direction changes are |
+| `direction_change_ms` | How often it changes direction |
+| `fight_style` | `none`, `tension` or `full` — see below |
+| `skip_fight_under_rod_fraction` | Skip the fight for a fish this small relative to the rod |
+
+`fight_style` decides which stages a fish of that rarity actually runs:
+
+- **`none`** — it just comes in once the hook is set
+- **`tension`** — short fight, tension meter only
+- **`full`** — tension meter plus pulling against the fish's direction
+
+This is the dial that decides how much of the game is a reflex test. If you
+wanted every fish to fight, set every tier to `full`. If you wanted the game to
+be pure collecting, set them all to `none`. Neither needs a code change.
+
+### If fights feel wrong
+
+The feel numbers are all in `game_config.js` under `"fight"`, and each one is
+commented. The two that matter most:
+
+- `stamina_drain_per_second` — how quickly fights end
+- `tension_speed_reference_band` and `tension_speed_band_exponent` — how twitchy
+  the meter is on rare fish. Raising the exponent toward 1 makes every tier feel
+  about the same; lowering it toward 0 makes rare fish frantic.
+
 ---
 
 ## Two independent ways to lose a fish
@@ -192,6 +227,98 @@ The most useful fields:
   Strong and invisible should not usually be the same line — that tension is
   where interesting choices come from.
 - **Rods** have `depth_reach` and `max_fish_lb`.
+
+---
+
+## Adding a location
+
+`data/locations.js`. Each one names a weather profile, which is what gives the
+place its own sky.
+
+```json
+{
+  "id": "mangrove_flats",
+  "name": "Mangrove Flats",
+  "water_type": "brackish",
+  "available_depths": ["shallow", "mid"],
+  "weather_profile": "coastal_storm",
+  "unlock_cost": 3500,
+  "description": "Tangled roots and tannin water. Everything in here has teeth."
+}
+```
+
+`unlock_cost` of `0` means it is open from the start. Anything higher has to be
+bought before the player can fish there.
+
+**`available_depths` matters more than it looks.** A rod can only reach depths
+the location actually has, so a place with only `shallow` quietly locks out
+every deep-water fish. The content checker warns you when a fish requires a
+depth that none of its allowed locations offer.
+
+## Adding weather
+
+`data/weather_profiles.js`. Weather works in two layers:
+
+1. At the start of each day, one **day type** is rolled — `clear_day`,
+   `scattered` or `stormy`.
+2. The day is cut into blocks of a few hours, and each block rolls its own
+   **state** from that day type's odds.
+
+```json
+{
+  "id": "mountain_lake",
+  "name": "Mountain Lake",
+  "block_hours": 3,
+  "day_type_odds": { "clear_day": 55, "scattered": 30, "stormy": 15 },
+  "day_types": {
+    "clear_day": { "states": { "clear": 80, "cloudy": 20 } },
+    "scattered": { "states": { "clear": 30, "cloudy": 45, "rain": 25 }, "afternoon_rain_boost": 2.5 },
+    "stormy":    { "states": { "cloudy": 25, "rain": 50, "storm": 25 } }
+  },
+  "afternoon_hours": { "from": 14, "to": 18 },
+  "night_fog": { "chance": 0.3, "from": 22, "to": 9 },
+  "intensity": {
+    "clear":  { "min": 0, "max": 0 },
+    "cloudy": { "min": 0, "max": 1 },
+    "rain":   { "min": 1, "max": 2 },
+    "storm":  { "min": 2, "max": 3 },
+    "fog":    { "min": 1, "max": 3 }
+  }
+}
+```
+
+- **`afternoon_rain_boost`** multiplies rain and storm odds during
+  `afternoon_hours`. That is the Florida pattern: showers on a timetable.
+- **`night_fog`** is checked before anything else, so fog overrides the day
+  type. Its window may **wrap past midnight** — `from: 22, to: 9` means 22:00
+  through 09:00.
+- **`intensity`** is flavour only. Fish filter on the state, never the number.
+
+### The trap worth knowing about
+
+**A rare sky makes a rare fish, and two rare things multiply.**
+
+If a fish needs night *and* fog, what matters is not how often it is foggy —
+it is how much of your fog window overlaps the night band. Get that wrong and
+the fish is not rare, it is impossible, and nothing will tell you. That exact
+mistake made The Pier Ghost a once-every-seven-years fish.
+
+The way to check is to let the world run:
+
+```
+node tools/simulate.mjs --days=360
+```
+
+That prints what share of casts happened under each sky and in each time band,
+along with everything that was caught. If your rare fish never shows up over a
+few of those, it is not rare — it is unreachable.
+
+To test a specific sky without waiting for it, use **More → Content testing**
+in the game, or hold it on the command line:
+
+```
+node tools/simulate.mjs --casts=50000 --time=night --weather=fog
+```
 
 ---
 

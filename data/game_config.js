@@ -40,12 +40,28 @@ defineContent("game_config.js", {
     "display": 6
   },
 
-  "_comment_world_defaults": "PHASE 1 ONLY. Time, weather and seasons are not simulated yet (that is Phase 3). Until then the world sits at these fixed values, and the Conditions panel on the Fish screen lets you change them by hand for testing.",
+  "_comment_world_defaults": "Where a brand new game starts. After that the world runs itself - see the world block below.",
   "world_defaults": {
     "time": "day",
     "weather": "clear",
     "season": "summer",
     "depth": "mid"
+  },
+
+  "_comment_world": "The clock, the calendar, and how the sky is divided up.",
+  "world": {
+    "_comment_minutes_per_cast": "Every cast pushes the clock forward by a random amount in this range. Keeping it irregular stops the day feeling countable. At 12-25 minutes a full day is roughly 80 casts.",
+    "minutes_per_cast": { "min": 12, "max": 25 },
+
+    "days_per_season": 15,
+
+    "_comment_time_bands": "Which hours count as which band. Night wraps past midnight, which is why its from_hour is bigger than its to_hour. The names here must match the time_bands list in the vocabulary at the bottom of this file.",
+    "time_bands": [
+      { "name": "dawn",  "from_hour": 5,  "to_hour": 8 },
+      { "name": "day",   "from_hour": 8,  "to_hour": 17 },
+      { "name": "dusk",  "from_hour": 17, "to_hour": 20 },
+      { "name": "night", "from_hour": 20, "to_hour": 5 }
+    ]
   },
 
   "economy": {
@@ -55,6 +71,37 @@ defineContent("game_config.js", {
     "decay_step_per_sale": 0.05,
     "decay_floor": 0.25,
     "decay_recovery_days": 3
+  },
+
+  "_comment_fight": "Every number that controls how the fishing minigame FEELS. Tension and stamina are measured 0 to 1 and in stamina points per second. If fights feel too twitchy or too slow, this is the block to edit.",
+  "fight": {
+    "cast_bar_sweep_ms": 1400,
+
+    "wait_minimum_ms": 2000,
+    "wait_maximum_ms": 15000,
+
+    "hookset_minimum_window_ms": 150,
+    "set_the_hook_taps": 3,
+    "set_the_hook_window_ms": 2500,
+    "perfect_hookset_stamina_multiplier": 0.7,
+    "perfect_hookset_value_bonus": 1.15,
+
+    "tension_rise_per_second": 0.9,
+    "tension_fall_per_second": 0.7,
+    "wrong_direction_tension_multiplier": 1.8,
+
+    "_comment_tension_speed": "A rare fish has a very narrow safe band. If the meter moved at the same speed for everyone, that band would be physically impossible to sit inside. So the meter slows down as the band narrows - but not all the way, which is what makes rare fish demand real precision instead of luck. Reference band is the width that runs at full speed; the exponent decides how much narrower bands slow down. 1 would make every tier equally easy, 0 would make the top tiers impossible.",
+    "tension_speed_reference_band": 0.5,
+    "tension_speed_band_exponent": 0.6,
+
+    "_comment_stamina": "How fast the fish tires while you keep pressure on. It only recovers when the line actually goes slack, which is what makes min_tension_floor matter.",
+    "stamina_drain_per_second": 3.8,
+
+    "_comment_danger": "How long you can sit outside the safe band before losing the fish. Filling at 1.0 per second means about one second of slack line, or one second of over-pulling, and it is gone.",
+    "danger_fill_per_second": 1.0,
+    "danger_drain_per_second": 1.5,
+
+    "land_seconds": 3.0
   },
 
   "catch": {
@@ -75,6 +122,7 @@ defineContent("game_config.js", {
     "time_bands": ["dawn", "day", "dusk", "night"],
     "weather_states": ["clear", "cloudy", "rain", "storm", "fog"],
     "seasons": ["spring", "summer", "fall", "winter"],
-    "water_types": ["freshwater", "saltwater", "brackish"]
+    "water_types": ["freshwater", "saltwater", "brackish"],
+    "fight_styles": ["none", "tension", "full"]
   }
 });

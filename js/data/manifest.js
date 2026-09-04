@@ -21,6 +21,7 @@ const CONTENT_FILES = [
     { fileName: "difficulty_tiers.js",  shape: "object", schemaName: "difficultyTiers", storeAs: "difficultyTiers" },
 
     // The world.
+    { fileName: "weather_profiles.js",  shape: "list",   schemaName: "weatherProfile",  storeAs: "weatherProfiles" },
     { fileName: "locations.js",         shape: "list",   schemaName: "location",        storeAs: "locations" },
 
     // Everything that can end up on the end of the line.

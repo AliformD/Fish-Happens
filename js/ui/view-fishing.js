@@ -15,6 +15,11 @@ let lastOutcome = null;
 let poolIsExpanded = false;
 let showUnreachable = false;
 
+// Which depth the "what's out there" panel is previewing. Depth is chosen by
+// how hard you cast now, so the panel has to be told which one to show.
+let previewDepth = null;
+let travelIsOpen = false;
+
 /**
  * The card that shows what just happened on the last cast.
  */
@@ -35,12 +40,35 @@ function makeOutcomeCard(app, outcome) {
         return card;
     }
 
+    if (outcome.kind === "missed") {
+        const card = makeElement("div", "outcome outcome-bad");
+        card.appendChild(makeElement("h3", "outcome-headline", "You missed it."));
+        card.appendChild(makeElement("p", "outcome-line",
+            "Something took the bait and spat it out before you set the hook."));
+        card.appendChild(makeElement("p", "outcome-hint",
+            "You never saw what it was, so it does not go in the journal."
+            + " The bait is gone either way."));
+        return card;
+    }
+
     if (outcome.kind === "lost") {
         const card = makeElement("div", "outcome outcome-bad");
         card.appendChild(makeElement("h3", "outcome-headline", outcome.failure.headline));
         card.appendChild(makeElement("p", "outcome-line", outcome.failure.explanation));
         card.appendChild(makeElement("p", "outcome-hint",
             "You never got a look at it, so it does not go in the journal."));
+
+        // Losing a fight is a different thing from the gear giving way, and
+        // there is a setting for people who would rather not play that part.
+        const wasGearFailure = outcome.failure.componentThatFailed !== undefined;
+        if (!wasGearFailure && !app.gameState.settings.simplifiedFights) {
+            const link = makeButton("Fights feel too twitchy? Turn on Simplified Fights",
+                "link-button", function () {
+                    app.showScreen("more");
+                });
+            card.appendChild(link);
+        }
+
         return card;
     }
 
@@ -111,48 +139,126 @@ function makeOutcomeCard(app, outcome) {
 }
 
 /**
- * The temporary Conditions panel.
- * Phase 3 replaces this with time passing and weather rolling on its own.
+ * Where you are, what time it is, and what the sky is doing.
+ *
+ * This replaces the hand-set Conditions panel from Phases 1 and 2. All four of
+ * these move on their own now - the clock after every cast, the sky when a
+ * block runs out, the season every fifteen days.
  */
-function makeConditionsPanel(app) {
-    const gameState = app.gameState;
+function makeWorldPanel(app) {
     const store = app.store;
-    const vocabulary = store.vocabulary;
+    const gameState = app.gameState;
+    const world = gameState.world;
 
-    function makeWorldDropdown(labelText, worldField, allowedWords) {
-        const options = allowedWords.map(word => ({
-            value: word,
-            label: capitaliseFirstLetter(readableId(word))
-        }));
-        return makeDropdown(labelText, options, gameState.world[worldField], function (newValue) {
-            gameState.world[worldField] = newValue;
-            app.save();
+    const location = findById(store, world.location);
+
+    const rows = [
+        makeStatRow("Where", location ? location.name : "nowhere"),
+        makeStatRow("Time", formatClock(world.clockMinutes)
+            + "  (" + capitaliseFirstLetter(world.time || "?") + ")"),
+        makeStatRow("Sky", describeWeather(store, gameState)),
+        makeStatRow("Season", capitaliseFirstLetter(world.season || "?")
+            + ",  " + describeSeasonProgress(store, gameState)),
+        makeStatRow("Day", String(world.day))
+    ];
+
+    const children = [makeBox("div", "stat-list", rows)];
+
+    children.push(makeButton(
+        travelIsOpen ? "Close the map" : "Travel somewhere else",
+        "link-button",
+        function () {
+            travelIsOpen = !travelIsOpen;
             app.refresh();
-        });
+        }
+    ));
+
+    if (travelIsOpen) {
+        children.push(makeTravelList(app));
     }
 
-    const locationOptions = store.lists.locations.map(location => ({
-        value: location.id,
-        label: location.name
-    }));
+    return makePanel("Where and when", children);
+}
 
-    const grid = makeBox("div", "field-grid", [
-        makeDropdown("Location", locationOptions, gameState.world.location, function (newValue) {
-            gameState.world.location = newValue;
-            app.save();
-            app.refresh();
-        }),
-        makeWorldDropdown("Depth",   "depth",   vocabulary.depths || []),
-        makeWorldDropdown("Time",    "time",    vocabulary.time_bands || []),
-        makeWorldDropdown("Weather", "weather", vocabulary.weather_states || []),
-        makeWorldDropdown("Season",  "season",  vocabulary.seasons || [])
-    ]);
+/**
+ * The list of places, open and locked.
+ *
+ * A locked place still shows its name and its price, because knowing what you
+ * are saving up for is most of the reason to save up.
+ */
+function makeTravelList(app) {
+    const store = app.store;
+    const gameState = app.gameState;
 
-    const note = makeElement("p", "hint",
-        "Phase 1 placeholder. Time, weather and seasons are not simulated yet - set them by hand"
-        + " here to test what different conditions can reach. Phase 3 replaces this panel.");
+    const rows = [];
 
-    return makePanel("Conditions", [grid, note]);
+    for (const location of store.lists.locations) {
+        const isHere = location.id === gameState.world.location;
+        const isOpen = isLocationUnlocked(store, gameState, location.id);
+
+        const card = makeElement("div", "travel-card" + (isHere ? " travel-here" : ""));
+
+        const heading = makeElement("div", "gear-heading");
+        heading.appendChild(makeElement("span", "gear-name", location.name));
+        if (isHere) {
+            heading.appendChild(makeTag("You are here", "here"));
+        }
+        card.appendChild(heading);
+
+        if (location.description) {
+            card.appendChild(makeElement("p", "gear-flavour", location.description));
+        }
+
+        const depths = Array.isArray(location.available_depths)
+            ? location.available_depths.map(capitaliseFirstLetter).join(", ")
+            : "unknown";
+        card.appendChild(makeBox("div", "stat-list", [
+            makeStatRow("Water", capitaliseFirstLetter(readableId(location.water_type || "?"))),
+            makeStatRow("Depths", depths)
+        ]));
+
+        if (isHere) {
+            // Nothing to do - you are already standing on it.
+        } else if (isOpen) {
+            card.appendChild(makeButton("Fish here", "primary-button", function () {
+                travelToLocation(store, gameState, location.id);
+                previewDepth = null;
+                travelIsOpen = false;
+                app.save();
+                app.refresh();
+            }));
+        } else {
+            const cost = typeof location.unlock_cost === "number" ? location.unlock_cost : 0;
+            const canAfford = gameState.money >= cost;
+
+            const unlockButton = makeButton(
+                "Unlock for " + formatMoney(cost),
+                canAfford ? "primary-button" : "secondary-button",
+                function () {
+                    const result = unlockLocation(store, gameState, location.id);
+                    if (result.ok) {
+                        travelToLocation(store, gameState, location.id);
+                        previewDepth = null;
+                        travelIsOpen = false;
+                    } else {
+                        window.alert(result.message);
+                    }
+                    app.save();
+                    app.refresh();
+                });
+
+            card.appendChild(unlockButton);
+
+            if (!canAfford) {
+                card.appendChild(makeElement("p", "hint",
+                    "You need " + formatMoney(cost - gameState.money) + " more."));
+            }
+        }
+
+        rows.push(card);
+    }
+
+    return makeBox("div", "travel-list", rows);
 }
 
 /**
@@ -220,8 +326,50 @@ function makePoolPanel(app) {
         ]);
     }
 
-    const pool = previewPool(store, gear, app.gameState.world, true);
+    // Work out which depths this setup can actually reach, and which one to
+    // preview. A cast that lands shallow sees a completely different pool from
+    // one that reaches the channel, so showing only one at a time is honest.
+    const location = findById(store, app.gameState.world.location);
+    const reachableDepths = findReachableDepths(store, gear, location);
+
+    if (reachableDepths.length === 0) {
+        return makePanel("What's out there", [
+            makeElement("p", "warn-line",
+                "This rod cannot reach any of the water here. Try another location or another rod.")
+        ]);
+    }
+
+    if (previewDepth === null || !reachableDepths.includes(previewDepth)) {
+        previewDepth = reachableDepths[reachableDepths.length - 1];
+    }
+
+    const previewWorld = {
+        location: app.gameState.world.location,
+        depth: previewDepth,
+        time: app.gameState.world.time,
+        weather: app.gameState.world.weather,
+        season: app.gameState.world.season
+    };
+
+    const pool = previewPool(store, gear, previewWorld, true);
     const children = [];
+
+    // One chip per depth this setup can reach.
+    if (reachableDepths.length > 1) {
+        const depthChips = reachableDepths.map(function (depthName) {
+            return makeButton(
+                capitaliseFirstLetter(depthName),
+                depthName === previewDepth ? "chip chip-on" : "chip",
+                function () {
+                    previewDepth = depthName;
+                    app.refresh();
+                }
+            );
+        });
+        children.push(makeBox("div", "chip-row", depthChips));
+        children.push(makeElement("p", "hint",
+            "How hard you cast decides which of these you land in."));
+    }
 
     if (pool.weighted.length === 0) {
         children.push(makeElement("p", "warn-line",
@@ -317,24 +465,47 @@ function makeActivityPanel(app) {
 }
 
 /**
+ * "Dusk is here", "the rain has started", "summer has arrived".
+ *
+ * Time moves whether or not anything is biting, so these are worth saying out
+ * loud - a changed sky means a changed pool of fish.
+ */
+function makeWorldChangeNotes(outcome) {
+    if (!outcome || !Array.isArray(outcome.worldChanges) || outcome.worldChanges.length === 0) {
+        return null;
+    }
+
+    const lines = outcome.worldChanges.map(function (change) {
+        return makeElement("div", "world-change world-change-" + change.kind, change.text);
+    });
+
+    return makeBox("div", "world-change-list", lines);
+}
+
+/**
  * Draws the whole Fish screen.
  */
 function renderFishingScreen(app, container) {
     clearChildren(container);
 
     const castButton = makeButton("CAST", "cast-button", function () {
-        lastOutcome = performCast(app.store, app.gameState);
-        app.save();
-        app.refresh();
+        // The minigame takes over the screen and hands the outcome back when
+        // the cast is finished, one way or another. (Design spec section 6.)
+        startMinigame(app, function (outcome) {
+            lastOutcome = outcome;
+            app.save();
+            app.refresh();
+        });
     });
 
     container.appendChild(makeBox("div", "cast-area", [
         castButton,
-        makeOutcomeCard(app, lastOutcome)
+        makeOutcomeCard(app, lastOutcome),
+        makeWorldChangeNotes(lastOutcome)
     ]));
 
     container.appendChild(makeSetupSummary(app));
-    container.appendChild(makeConditionsPanel(app));
+    container.appendChild(makeWorldPanel(app));
     container.appendChild(makePoolPanel(app));
 
     const activityPanel = makeActivityPanel(app);
