@@ -10,13 +10,6 @@
 // gets a say in whether the catch is landed or lost before we get here.
 // ---------------------------------------------------------------------------
 
-import { resolveCatch } from "../engine/catch-engine.js";
-import { resolveSetupGear, findSetupProblems, computeEffectiveLineStrength } from "../engine/conditions.js";
-import { consumeOneBaitUse, addToLivewell, hasRoomIn } from "./inventory.js";
-import { recordCatch } from "./journal.js";
-import { recordEvent } from "./state.js";
-import { formatWeightInPounds } from "../util/text.js";
-
 /**
  * Works out whether the gear held together.
  *
@@ -91,7 +84,7 @@ function applyGearChecks(store, gear, catchResult) {
  *   "released"      - it was landed but the livewell was full
  *   "lost"          - the gear failed, see failure details
  */
-export function performCast(store, gameState) {
+function performCast(store, gameState) {
 
     const gear = resolveSetupGear(store, gameState.equippedSetup);
     const setupProblems = findSetupProblems(gear);

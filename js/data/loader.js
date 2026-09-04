@@ -1,137 +1,116 @@
 // ---------------------------------------------------------------------------
 // loader.js
-// Reads every JSON file listed in the manifest and hands back the raw data.
+// Collects the content that the data files have already handed over.
 //
-// This file does NOT check whether the contents make sense - that is the
-// validator's job. All this does is fetch the text and turn it into objects,
-// while producing a genuinely helpful message when that fails.
+// Every file in the data folder is a plain script tag in index.html. By the
+// time this runs, each one has already called defineContent() and dropped its
+// list into GameContent.files. So there is nothing to download here - this
+// just checks that everything expected actually turned up.
+//
+// WHY NOT fetch()? Because browsers block a page from reading files when it is
+// opened straight off your hard drive. Script tags are not blocked. Doing it
+// this way is what lets you double-click index.html and play, with no server
+// and nothing listening on your network.
 // ---------------------------------------------------------------------------
 
-import { CONTENT_FILES, DATA_FOLDER } from "./manifest.js";
-
 /**
- * Reads one JSON file and returns a result object.
+ * Explains what it means when a data file never arrived.
  *
- * We never let a bad file throw an exception out of here, because one broken
- * file should not stop the other eleven from loading. Instead we return a
- * result that says what went wrong, and the startup screen lists them all
- * together so you can fix them in one pass.
+ * There are only two real causes, and the message covers both, because from
+ * here they look identical - the script tag ran and produced nothing.
  */
-async function loadOneFile(fileEntry) {
-    const fullPath = DATA_FOLDER + fileEntry.fileName;
-    let responseText = "";
-
-    try {
-        const response = await fetch(fullPath);
-
-        if (!response.ok) {
-            return {
-                fileEntry: fileEntry,
-                data: null,
-                problem: "The file could not be found (the browser said: "
-                    + response.status + " " + response.statusText + ")."
-                    + " Check that " + fullPath + " exists and that the name is spelled exactly right,"
-                    + " including lower case letters."
-            };
-        }
-
-        responseText = await response.text();
-
-    } catch (networkError) {
-        return {
-            fileEntry: fileEntry,
-            data: null,
-            problem: "The file could not be read at all. " + describeFetchFailure()
-        };
-    }
-
-    // Turn the text into real objects. This is where typos in the JSON itself
-    // are caught: a missing comma, a stray bracket, a smart quote.
-    try {
-        const parsedData = JSON.parse(responseText);
-        return { fileEntry: fileEntry, data: parsedData, problem: null };
-
-    } catch (parseError) {
-        return {
-            fileEntry: fileEntry,
-            data: null,
-            problem: describeJsonSyntaxError(parseError, responseText)
-        };
-    }
+function describeMissingFile(fileName) {
+    return "This file did not load."
+        + "\n  Either it is missing from the data folder, or there is a typo in it that"
+        + " stops the browser reading it."
+        + "\n  The usual culprits are a missing comma between two entries, one comma too"
+        + " many before the closing bracket, or a curly quote pasted in from a word"
+        + " processor instead of a straight one."
+        + "\n  Press F12 and look at the Console tab - the browser prints the exact line"
+        + " number of the mistake there.";
 }
 
 /**
- * Browsers refuse to read local files when a page is opened straight off the
- * hard drive (an address starting with "file://"). This is the single most
- * common reason the game shows a blank screen, so we say so in plain words.
+ * Checks that a data file handed over the shape the manifest expects, so a
+ * list written as a block (or the other way round) is caught here rather than
+ * confusing every check that comes after it.
  */
-function describeFetchFailure() {
-    if (window.location.protocol === "file:") {
-        return "You opened index.html directly from your hard drive. Browsers are not"
-            + " allowed to read data files that way. Start the little local server"
-            + " instead - see START-HERE.md in the project folder for the one command"
-            + " you need.";
+function shapeIsWrong(fileEntry, data) {
+    if (fileEntry.shape === "list") {
+        return !Array.isArray(data);
     }
-    return "The web server did not respond. If you are running the local server,"
-        + " check that it is still going in your terminal window.";
+    return Array.isArray(data) || data === null || typeof data !== "object";
+}
+
+function describeWrongShape(fileEntry) {
+    if (fileEntry.shape === "list") {
+        return "This file should hold a list, so the content needs to start with [ and"
+            + " end with ] - just inside the defineContent( ... ) wrapper.";
+    }
+    return "This file should hold a single block, so the content needs to start with {"
+        + " and end with } - just inside the defineContent( ... ) wrapper.";
 }
 
 /**
- * JSON syntax errors from the browser are short and unfriendly, for example
- * "Unexpected token } in JSON at position 412". Position 412 means nothing to
- * a person. This function converts that position into a line and column number
- * and prints the offending line, which is what you actually need.
- */
-function describeJsonSyntaxError(parseError, fileText) {
-    const message = String(parseError.message);
-    const positionMatch = message.match(/position\s+(\d+)/i);
-
-    let explanation = "This file is not valid JSON, so the game could not read it. "
-        + "The browser reported: " + message;
-
-    if (positionMatch) {
-        const characterPosition = Number(positionMatch[1]);
-        const textUpToError = fileText.slice(0, characterPosition);
-        const lineNumber = textUpToError.split("\n").length;
-        const allLines = fileText.split("\n");
-        const offendingLine = allLines[lineNumber - 1] || "";
-
-        explanation = "This file is not valid JSON, so the game could not read it."
-            + " The problem is on or just before LINE " + lineNumber + ":"
-            + "\n    " + offendingLine.trim()
-            + "\n  The usual causes are a missing comma between two entries, one comma"
-            + " too many before a closing bracket, or a curly quote pasted in from a"
-            + " word processor instead of a straight one.";
-    }
-
-    return explanation;
-}
-
-/**
- * Loads every file in the manifest at the same time rather than one after
- * another, which makes startup noticeably faster.
+ * Gathers every content file the manifest asks for.
  *
  * Returns:
  *   {
- *     rawFiles: { "fish.json": [ ...entries... ], ... },
+ *     rawFiles: { "fish.js": [ ...entries... ], ... },
  *     loadProblems: [ { fileName, problem }, ... ]
  *   }
  */
-export async function loadAllContentFiles() {
-    const loadPromises = CONTENT_FILES.map(loadOneFile);
-    const results = await Promise.all(loadPromises);
-
+function loadAllContentFiles() {
     const rawFiles = {};
     const loadProblems = [];
 
-    for (const result of results) {
-        if (result.problem !== null) {
+    // GameContent is created by boot.js, which loads before everything else.
+    // If it is missing, the script tags in index.html are in the wrong order.
+    if (typeof GameContent === "undefined" || !GameContent.files) {
+        return {
+            rawFiles: rawFiles,
+            loadProblems: [{
+                fileName: "index.html",
+                problem: "js/boot.js did not load, so no content could be collected."
+                    + " In index.html, boot.js must come before every other script tag."
+            }]
+        };
+    }
+
+    for (const fileEntry of CONTENT_FILES) {
+        const data = GameContent.files[fileEntry.fileName];
+
+        if (data === undefined) {
             loadProblems.push({
-                fileName: result.fileEntry.fileName,
-                problem: result.problem
+                fileName: fileEntry.fileName,
+                problem: describeMissingFile(fileEntry.fileName)
             });
-        } else {
-            rawFiles[result.fileEntry.fileName] = result.data;
+            continue;
+        }
+
+        if (shapeIsWrong(fileEntry, data)) {
+            loadProblems.push({
+                fileName: fileEntry.fileName,
+                problem: describeWrongShape(fileEntry)
+            });
+            continue;
+        }
+
+        rawFiles[fileEntry.fileName] = data;
+    }
+
+    // A data file that names itself wrongly would sit in GameContent forever
+    // without ever being used. Worth saying so.
+    for (const providedName of Object.keys(GameContent.files)) {
+        const isExpected = CONTENT_FILES.some(entry => entry.fileName === providedName);
+        if (!isExpected) {
+            loadProblems.push({
+                fileName: providedName,
+                problem: "This content was loaded but nothing asked for it, so it is being"
+                    + " ignored."
+                    + "\n  Check that the name inside defineContent(\"...\") matches the file's"
+                    + " real name, and that the file is listed in js/data/manifest.js."
+            });
         }
     }
 

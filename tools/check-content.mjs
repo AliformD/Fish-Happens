@@ -9,11 +9,10 @@
 // opening a browser.
 // ---------------------------------------------------------------------------
 
-import "./node-environment.mjs";
+import { loadGameForTools } from "./node-environment.mjs";
 
-const { loadAllContentFiles } = await import("../js/data/loader.js");
-const { validateAllContent } = await import("../js/data/validator.js");
-const { buildContentStore } = await import("../js/data/content.js");
+const { api, dataFileProblems } = await loadGameForTools();
+const { loadAllContentFiles, validateAllContent, buildContentStore } = api;
 
 // Colours make a long report readable. They are switched off when the output
 // is being piped somewhere that would not understand them.
@@ -37,8 +36,17 @@ const SEVERITY_STYLES = {
     note:    { title: "NOTES",    paint: grey,   mark: "-" }
 };
 
-const loadResult = await loadAllContentFiles();
-const validationResult = validateAllContent(loadResult.rawFiles, loadResult.loadProblems);
+const loadResult = loadAllContentFiles();
+
+// A content file that could not be read at all is reported first, because
+// nothing else about it will make sense until that is fixed.
+const allLoadProblems = dataFileProblems.concat(
+    loadResult.loadProblems.filter(function (problem) {
+        return !dataFileProblems.some(earlier => earlier.fileName === problem.fileName);
+    })
+);
+
+const validationResult = validateAllContent(loadResult.rawFiles, allLoadProblems);
 const store = buildContentStore(validationResult.acceptedByFile, validationResult.vocabulary);
 
 console.log("");

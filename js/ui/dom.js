@@ -13,7 +13,7 @@
  *   makeElement("p", "hint", "Nothing's biting.")
  * gives you <p class="hint">Nothing's biting.</p>
  */
-export function makeElement(tagName, className, textContent) {
+function makeElement(tagName, className, textContent) {
     const element = document.createElement(tagName);
 
     if (className) {
@@ -29,7 +29,7 @@ export function makeElement(tagName, className, textContent) {
 /**
  * Creates an element and puts several children inside it in one go.
  */
-export function makeBox(tagName, className, children) {
+function makeBox(tagName, className, children) {
     const element = makeElement(tagName, className);
     for (const child of children) {
         if (child) {
@@ -43,7 +43,7 @@ export function makeBox(tagName, className, children) {
  * Creates a button that runs a function when tapped or clicked.
  * Pointer events cover mouse and touch with the same code path.
  */
-export function makeButton(label, className, whenPressed) {
+function makeButton(label, className, whenPressed) {
     const button = makeElement("button", className, label);
     button.type = "button";
     button.addEventListener("click", whenPressed);
@@ -56,7 +56,7 @@ export function makeButton(label, className, whenPressed) {
  * options is a list of { value, label }.
  * The function whenChanged is handed the newly selected value.
  */
-export function makeDropdown(labelText, options, selectedValue, whenChanged) {
+function makeDropdown(labelText, options, selectedValue, whenChanged) {
     const wrapper = makeElement("label", "field");
     wrapper.appendChild(makeElement("span", "field-label", labelText));
 
@@ -82,7 +82,7 @@ export function makeDropdown(labelText, options, selectedValue, whenChanged) {
 /**
  * Empties an element of everything inside it, ready to be redrawn.
  */
-export function clearChildren(element) {
+function clearChildren(element) {
     while (element.firstChild) {
         element.removeChild(element.firstChild);
     }
@@ -91,14 +91,14 @@ export function clearChildren(element) {
 /**
  * Finds one element on the page by its id attribute.
  */
-export function byId(elementId) {
+function byId(elementId) {
     return document.getElementById(elementId);
 }
 
 /**
  * A titled panel, which is the basic building block of every screen here.
  */
-export function makePanel(titleText, children) {
+function makePanel(titleText, children) {
     const panel = makeElement("section", "panel");
 
     if (titleText) {
@@ -116,7 +116,7 @@ export function makePanel(titleText, children) {
 /**
  * A "name on the left, value on the right" row.
  */
-export function makeStatRow(labelText, valueText, extraClassName) {
+function makeStatRow(labelText, valueText, extraClassName) {
     const row = makeElement("div", "stat-row" + (extraClassName ? " " + extraClassName : ""));
     row.appendChild(makeElement("span", "stat-label", labelText));
     row.appendChild(makeElement("span", "stat-value", valueText));
@@ -128,6 +128,6 @@ export function makeStatRow(labelText, valueText, extraClassName) {
  * The rarity name becomes part of the class so the colours live in the CSS and
  * a brand new rarity added to game_config just picks up the default styling.
  */
-export function makeTag(text, kindName) {
+function makeTag(text, kindName) {
     return makeElement("span", "tag tag-" + String(kindName).toLowerCase(), text);
 }

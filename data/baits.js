@@ -1,4 +1,16 @@
-[
+// ---------------------------------------------------------------------------
+// baits.js
+// Every bait. Baits are consumable and carry tags that fish look for.
+//
+// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
+// The defineContent(...) line at the top and the matching ); at the very
+// bottom are how the game picks this file up. Leave those two alone and
+// change anything you like in between.
+//
+// The content itself is written in JSON, exactly as before.
+// ---------------------------------------------------------------------------
+
+defineContent("baits.js", [
   {
     "id": "garden_worm",
     "name": "Garden Worm",
@@ -71,4 +83,4 @@
     "value": 20,
     "description": "Oily chunks that lay down a scent trail. Big fish food."
   }
-]
+]);

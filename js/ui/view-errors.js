@@ -8,8 +8,6 @@
 // words, and where it can, suggests the word you probably meant.
 // ---------------------------------------------------------------------------
 
-import { makeElement, makeBox, makeButton, makePanel, clearChildren } from "./dom.js";
-
 const SEVERITY_ORDER = ["error", "warning", "note"];
 
 const SEVERITY_DESCRIPTIONS = {
@@ -41,7 +39,7 @@ function countBySeverity(problems, severityName) {
 /**
  * Builds the one-line summary that sits at the top of the Fish screen.
  */
-export function makeProblemSummaryBanner(problems, whenPressed) {
+function makeProblemSummaryBanner(problems, whenPressed) {
     const errorCount = countBySeverity(problems, "error");
     const warningCount = countBySeverity(problems, "warning");
     const noteCount = countBySeverity(problems, "note");
@@ -127,7 +125,7 @@ function buildPlainTextReport(problems) {
 /**
  * Draws the whole report into a container element.
  */
-export function renderProblemReport(container, problems) {
+function renderProblemReport(container, problems) {
     clearChildren(container);
 
     if (problems.length === 0) {

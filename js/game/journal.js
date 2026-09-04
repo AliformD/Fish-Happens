@@ -13,12 +13,12 @@
 /**
  * Returns the journal record for one catchable, or null if never caught.
  */
-export function getJournalEntry(gameState, contentId) {
+function getJournalEntry(gameState, contentId) {
     const entry = gameState.journal[contentId];
     return entry === undefined ? null : entry;
 }
 
-export function hasBeenCaught(gameState, contentId) {
+function hasBeenCaught(gameState, contentId) {
     return gameState.journal[contentId] !== undefined;
 }
 
@@ -43,7 +43,7 @@ function makeConditionKey(conditions) {
  * Returns true when this was the very first one of its kind - the caller uses
  * that to make a fuss about a new discovery.
  */
-export function recordCatch(gameState, catchResult) {
+function recordCatch(gameState, catchResult) {
     const contentId = catchResult.catchable.id;
     const isFirstEver = gameState.journal[contentId] === undefined;
 
@@ -98,10 +98,10 @@ export function recordCatch(gameState, catchResult) {
  * Overall and per-family completion.
  *
  * Note there is no hardcoded list of families anywhere - the families are
- * discovered by reading the content, so adding a new family to fish.json makes
+ * discovered by reading the content, so adding a new family to fish.js makes
  * a new row appear here with no code change.
  */
-export function computeCompletion(store, gameState) {
+function computeCompletion(store, gameState) {
     const allCatchables = store.lists.catchables;
 
     let caughtCount = 0;

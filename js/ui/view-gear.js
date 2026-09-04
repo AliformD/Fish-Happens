@@ -10,11 +10,6 @@
 // upgrades, tackle box integration) are deliberately not here yet.
 // ---------------------------------------------------------------------------
 
-import { makeElement, makeBox, makeDropdown, makePanel, makeStatRow, makeTag, clearChildren } from "./dom.js";
-import { SETUP_SLOTS } from "../data/manifest.js";
-import { getCapacity, getUsedSlots } from "../game/inventory.js";
-import { capitaliseFirstLetter, formatMoney } from "../util/text.js";
-
 /**
  * Builds the dropdown for one setup slot.
  *
@@ -166,7 +161,7 @@ function makeGearCard(app, entry, countOwned, extraLabel) {
 /**
  * Draws the whole Gear screen.
  */
-export function renderGearScreen(app, container) {
+function renderGearScreen(app, container) {
     clearChildren(container);
 
     const store = app.store;

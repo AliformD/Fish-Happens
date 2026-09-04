@@ -9,12 +9,6 @@
 // same with twelve catchables or five thousand.
 // ---------------------------------------------------------------------------
 
-import { buildConditionSet, listModifierSources } from "./conditions.js";
-import { filterCatchables } from "./filter.js";
-import { applyWeightModifiers, sumWeights } from "./weights.js";
-import { pickWeightedEntry, rollSize } from "./roll.js";
-import { pickOneFrom } from "../util/random.js";
-
 /**
  * The safety net used when a location has no junk at all to fall back on.
  * This is not game content - it exists purely so that a cast can never return
@@ -55,7 +49,7 @@ function pickFallbackJunk(store) {
  * this, which is how the player gets to see what a setup can reach before
  * committing to it.
  */
-export function previewPool(store, gear, worldState, collectReasons) {
+function previewPool(store, gear, worldState, collectReasons) {
     const conditions = buildConditionSet(store, gear, worldState);
     const modifierSources = listModifierSources(gear);
 
@@ -90,7 +84,7 @@ export function previewPool(store, gear, worldState, collectReasons) {
  *     chanceOfThisCatch- the odds of getting exactly this, as a fraction
  *   }
  */
-export function resolveCatch(store, gear, worldState) {
+function resolveCatch(store, gear, worldState) {
 
     const pool = previewPool(store, gear, worldState, false);
     const catchConfig = store.gameConfig.catch || {};

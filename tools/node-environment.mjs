@@ -1,57 +1,164 @@
 // ---------------------------------------------------------------------------
 // node-environment.mjs
-// Lets the game's own loader and validator run outside a browser.
+// Lets the game's own code run outside a browser, for the command line tools.
 //
-// The game code expects a browser: it calls fetch() to read the data folder and
-// looks at window.location. This file provides just enough of both so that the
-// command line tools in this folder can reuse the EXACT SAME loader and
-// validator the game uses. That matters - if the tools had their own copy, the
-// two could disagree, and then the terminal would tell you your content is fine
-// while the game says otherwise.
+// The tools deliberately load THE EXACT SAME FILES the browser loads, in the
+// same order, taken straight out of index.html. If they had their own copy of
+// the loader or the validator, the two could drift apart, and then the
+// terminal would tell you your content is fine while the game disagreed.
+//
+// The user interface files are skipped, because there is no screen out here.
 // ---------------------------------------------------------------------------
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 
 const toolsFolder = path.dirname(fileURLToPath(import.meta.url));
 export const projectFolder = path.resolve(toolsFolder, "..");
 
 /**
- * Stands in for the browser's fetch(), reading straight off the disk instead.
+ * Reads the list of script files out of index.html, in order.
+ * This is what keeps the tools and the browser loading the same thing.
  */
-async function fetchFromDisk(requestedPath) {
-    const fullPath = path.join(projectFolder, String(requestedPath));
+async function readScriptListFromIndexHtml() {
+    const html = await readFile(path.join(projectFolder, "index.html"), "utf8");
+    const found = [];
 
-    try {
-        const fileText = await readFile(fullPath, "utf8");
-        return {
-            ok: true,
-            status: 200,
-            statusText: "OK",
-            text: async () => fileText
-        };
-    } catch (readError) {
-        return {
-            ok: false,
-            status: readError.code === "ENOENT" ? 404 : 500,
-            statusText: readError.code === "ENOENT" ? "Not Found" : String(readError.code),
-            text: async () => ""
-        };
+    const scriptTagPattern = /<script\s+src="([^"]+)"\s*><\/script>/g;
+    let match = scriptTagPattern.exec(html);
+
+    while (match !== null) {
+        found.push(match[1]);
+        match = scriptTagPattern.exec(html);
     }
+
+    return found;
 }
 
-globalThis.fetch = fetchFromDisk;
+/**
+ * Turns a JavaScript syntax error into something worth reading, with the line
+ * number and the offending line printed out.
+ */
+function describeSyntaxError(error, fileText, fileName) {
+    const stackText = String(error.stack || "");
 
-globalThis.window = {
-    location: { protocol: "http:" },
-    localStorage: {
-        _contents: {},
-        getItem(key) { return this._contents[key] === undefined ? null : this._contents[key]; },
-        setItem(key, value) { this._contents[key] = String(value); },
-        removeItem(key) { delete this._contents[key]; }
+    // Node puts the offending line and a caret in the stack for syntax errors.
+    const lineMatch = stackText.match(new RegExp(escapeForRegExp(fileName) + ":(\\d+)"));
+    const lineNumber = lineMatch ? Number(lineMatch[1]) : null;
+
+    let description = "This file has a typo in it, so the browser cannot read it."
+        + "\n  " + error.message;
+
+    if (lineNumber !== null) {
+        const allLines = fileText.split("\n");
+        const offendingLine = (allLines[lineNumber - 1] || "").trim();
+
+        description = "This file has a typo in it, so the browser cannot read it."
+            + "\n  The problem is on or just before LINE " + lineNumber + ":"
+            + "\n      " + offendingLine
+            + "\n  The usual causes are a missing comma between two entries, one comma too"
+            + " many before a closing bracket, or a curly quote pasted in from a word"
+            + " processor instead of a straight one.";
     }
-};
 
-// Note: Node 22 defines navigator as read-only, and the tools never touch it,
-// so there is nothing to stub here.
+    return description;
+}
+
+function escapeForRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Every name the tools need to reach. Anything not listed here stays private
+ * to the game code, exactly as it is in the browser.
+ */
+const NAMES_THE_TOOLS_USE = [
+    "GameContent",
+    "loadAllContentFiles", "validateAllContent", "buildContentStore",
+    "findById", "getFightSettings",
+    "filterCatchables", "applyWeightModifiers", "sumWeights",
+    "pickWeightedEntry", "rollSize",
+    "resolveCatch", "previewPool",
+    "resolveSetupGear", "findSetupProblems", "computeEffectiveLineStrength",
+    "computeSizeMultiplier", "computeDecayMultiplier", "computeSellPrice",
+    "createNewGameState", "ensureFreeBaitAvailable", "performCast",
+    "saveGame", "loadGameOrStartNew",
+    "suggestClosestWord", "countEditsBetween"
+];
+
+/**
+ * Loads the whole game (minus the screens) and hands back its functions.
+ *
+ * Returns { api, dataFileProblems } where dataFileProblems lists any content
+ * file that could not be read at all.
+ */
+export async function loadGameForTools() {
+
+    const fakeLocalStorage = {
+        contents: {},
+        getItem(key) { return this.contents[key] === undefined ? null : this.contents[key]; },
+        setItem(key, value) { this.contents[key] = String(value); },
+        removeItem(key) { delete this.contents[key]; }
+    };
+
+    const sandbox = {
+        console: console,
+        Math: Math,
+        JSON: JSON,
+        Date: Date,
+        window: {
+            location: { protocol: "file:" },
+            localStorage: fakeLocalStorage
+        }
+    };
+    sandbox.globalThis = sandbox;
+    vm.createContext(sandbox);
+
+    const scriptFiles = await readScriptListFromIndexHtml();
+    const dataFileProblems = [];
+
+    // The content files are run one at a time, so that a typo in one of them
+    // only loses that one file - exactly like the browser behaves - and so the
+    // mistake can be reported with a line number.
+    const contentFiles = scriptFiles.filter(name => name.startsWith("data/") || name === "js/boot.js");
+
+    for (const relativePath of contentFiles) {
+        const fileText = await readFile(path.join(projectFolder, relativePath), "utf8");
+        const fileName = path.basename(relativePath);
+
+        try {
+            vm.runInContext(fileText, sandbox, { filename: fileName });
+        } catch (loadError) {
+            dataFileProblems.push({
+                fileName: fileName,
+                problem: describeSyntaxError(loadError, fileText, fileName)
+            });
+        }
+    }
+
+    // The game code is run as one piece, because the files share values with
+    // each other exactly as they do inside a browser page.
+    const codeFiles = scriptFiles.filter(function (name) {
+        return !name.startsWith("data/")
+            && name !== "js/boot.js"
+            && !name.startsWith("js/ui/")
+            && name !== "js/main.js";
+    });
+
+    const combinedCode = [];
+    for (const relativePath of codeFiles) {
+        combinedCode.push("// ===== " + relativePath + " =====");
+        combinedCode.push(await readFile(path.join(projectFolder, relativePath), "utf8"));
+    }
+
+    // Hand the named functions back out of the shared scope.
+    combinedCode.push("globalThis.__gameApi = {"
+        + NAMES_THE_TOOLS_USE.map(name => name + ": typeof " + name + " === \"undefined\" ? undefined : " + name).join(", ")
+        + "};");
+
+    vm.runInContext(combinedCode.join("\n"), sandbox, { filename: "game-code" });
+
+    return { api: sandbox.__gameApi, dataFileProblems: dataFileProblems, sandbox: sandbox };
+}

@@ -1,4 +1,16 @@
-{
+// ---------------------------------------------------------------------------
+// game_config.js
+// Global tuning numbers for the whole game.
+//
+// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
+// The defineContent(...) line at the top and the matching ); at the very
+// bottom are how the game picks this file up. Leave those two alone and
+// change anything you like in between.
+//
+// The content itself is written in JSON, exactly as before.
+// ---------------------------------------------------------------------------
+
+defineContent("game_config.js", {
   "_comment": "Global tuning numbers. The code reads these instead of hardcoding values, so you can retune the game by editing this one file. Any line starting with an underscore is a note to yourself and is ignored by the game.",
 
   "starting_money": 300,
@@ -65,4 +77,4 @@
     "seasons": ["spring", "summer", "fall", "winter"],
     "water_types": ["freshwater", "saltwater", "brackish"]
   }
-}
+});

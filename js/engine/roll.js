@@ -3,8 +3,6 @@
 // Steps 4 and 5 of the catch engine: pick the winner, then roll its size.
 // ---------------------------------------------------------------------------
 
-import { randomFraction, randomBetween, chanceSucceeds } from "../util/random.js";
-
 /**
  * STEP 4 OF THE CATCH ENGINE - the weighted roll.
  *
@@ -16,7 +14,7 @@ import { randomFraction, randomBetween, chanceSucceeds } from "../util/random.js
  * weight 0.6 takes up a sliver. Both are possible on every single cast, which
  * is the "one more cast" pillar in design spec section 1.
  */
-export function pickWeightedEntry(weightedList, totalWeight) {
+function pickWeightedEntry(weightedList, totalWeight) {
     if (weightedList.length === 0) {
         return null;
     }
@@ -48,7 +46,7 @@ export function pickWeightedEntry(weightedList, totalWeight) {
  * Returns { sizeInPounds, isTrophy, fractionOfRange }.
  * An entry with no size_lb block (junk, usually) comes back with a null size.
  */
-export function rollSize(catchable, catchConfig) {
+function rollSize(catchable, catchConfig) {
     const sizeRange = catchable.size_lb;
 
     if (!sizeRange || typeof sizeRange.min !== "number" || typeof sizeRange.max !== "number") {

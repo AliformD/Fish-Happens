@@ -80,7 +80,7 @@ function buildGearSchema(friendlyName, extraFields) {
     };
 }
 
-export const SCHEMAS = {
+const SCHEMAS = {
 
     catchable: CATCHABLE_SCHEMA,
 
@@ -162,7 +162,7 @@ export const SCHEMAS = {
         wholeEntryChecks: ["rarityOddsShouldTotalOneHundred", "pityRarityMustExist"]
     },
 
-    // difficulty_tiers.json and game_config.json are single objects rather than
+    // difficulty_tiers.js and game_config.js are single objects rather than
     // lists, so they get their own hand-written checks in validator.js.
     difficultyTiers: {
         friendlyName: "difficulty tier",
@@ -191,7 +191,7 @@ export const SCHEMAS = {
 /**
  * The full list of setup slot names, used when validating starter_setup.
  */
-export const GEAR_STORE_FOR_SLOT = {
+const GEAR_STORE_FOR_SLOT = {
     rod: "rods",
     reel: "reels",
     line: "lines",

@@ -21,8 +21,22 @@ That is why 500 fish is a realistic goal by hand.
 
 ## Your first fish
 
-Open `data/fish.json`. It is a list, so it starts with `[` and ends with `]`,
-and every fish sits inside `{ }` with a comma between them.
+Open `data/fish.js`.
+
+The very first line and the very last line are wrappers that hand the list to
+the game — leave those two alone:
+
+```js
+defineContent("fish.js", [      <-- leave this line alone
+
+    ... your fish go here ...
+
+]);                              <-- and this one
+```
+
+Between them it is an ordinary list: it starts with `[`, ends with `]`, and
+every fish sits inside `{ }` with a comma between them. That part is written in
+plain JSON exactly as you would expect.
 
 Here is the smallest fish that will work:
 
@@ -99,7 +113,7 @@ Add a `requires` block. Every field inside it is optional.
 
 | Requirement | Meaning |
 |---|---|
-| `locations` | Only at these places. Ids from `locations.json`. |
+| `locations` | Only at these places. Ids from `locations.js`. |
 | `depth` | `shallow`, `mid`, `deep`. |
 | `time` | `dawn`, `day`, `dusk`, `night`. |
 | `weather` | `clear`, `cloudy`, `rain`, `storm`, `fog`. |
@@ -123,10 +137,10 @@ here, and it is the strongest reason they have to go looking for better gear.
 ## How hard a fish is to fight
 
 You do not write that per fish. It comes from `rarity`, through
-`data/difficulty_tiers.json`.
+`data/difficulty_tiers.js`.
 
 A `rare` fish automatically gets rare-tier hookset windows, stamina, and a
-narrow tension band. Change `difficulty_tiers.json` once and you have retuned
+narrow tension band. Change `difficulty_tiers.js` once and you have retuned
 every fish in the game.
 
 If you want **one** fish to break the pattern — a common that fights like a
@@ -159,8 +173,8 @@ these two ideas, half the design space disappears.
 
 ## Adding gear
 
-Same idea, different files. `rods.json`, `reels.json`, `lines.json`,
-`baits.json`, `lures.json`, `tackle.json`.
+Same idea, different files. `rods.js`, `reels.js`, `lines.js`,
+`baits.js`, `lures.js`, `tackle.js`.
 
 Gear is **a key, not a power number.** A rod does not make you better at
 fishing — it changes which fish are on the table at all.
@@ -193,7 +207,7 @@ It will tell you the file, the entry, the field, and what is wrong — and if it
 looks like a spelling slip, it suggests what you probably meant:
 
 ```
-x  fish.json > midnight_eel > requires.bait_tags[0]
+x  fish.js > midnight_eel > requires.bait_tags[0]
      No bait, lure or tackle currently has the tag "cutbat",
      so nothing you own can catch this yet.
      Did you mean "cutbait"?
@@ -218,16 +232,17 @@ node tools/simulate.mjs --time=night --weather=rain --depth=deep
 - **Write a note to yourself.** Any field starting with `_` is skipped
   entirely, e.g. `"_note": "make this rarer once the jetty opens"`.
 - **Add a new family.** No list to update. The journal picks it up.
-- **Add a new rarity.** Add it to `vocabulary.rarities` in `game_config.json`,
-  add a matching block to `difficulty_tiers.json`, and add a colour in
+- **Add a new rarity.** Add it to `vocabulary.rarities` in `game_config.js`,
+  add a matching block to `difficulty_tiers.js`, and add a colour in
   `css/base.css`. Then it works everywhere.
 
 ## Things that will bite you
 
 - A **missing comma** between two entries, or **one comma too many** before the
-  final `]`. This is the most common JSON mistake by a wide margin. The game
-  will tell you the line number.
-- **Curly quotes** from a word processor. JSON needs straight `"` quotes.
+  final `]`. This is the most common mistake by a wide margin. Press `F12` in
+  the browser and the Console tab gives you the line number, or run
+  `node tools/check-content.mjs` which prints it for you.
+- **Curly quotes** from a word processor. You need straight `"` quotes.
   Use a code editor, not Word.
 - A **number in quotes**: `"weight": "60"` is text, not a number. The checker
   catches this and says so.

@@ -10,13 +10,6 @@
 //     what you intended
 // ---------------------------------------------------------------------------
 
-import { makeElement, makeBox, makeButton, makeDropdown, makePanel, makeStatRow, makeTag, clearChildren } from "./dom.js";
-import { performCast } from "../game/cast.js";
-import { previewPool } from "../engine/catch-engine.js";
-import { resolveSetupGear, findSetupProblems, findReachableDepths, computeEffectiveLineStrength } from "../engine/conditions.js";
-import { findById } from "../data/content.js";
-import { formatWeightInPounds, capitaliseFirstLetter, readableId } from "../util/text.js";
-
 // Screen state that does not belong in the save file.
 let lastOutcome = null;
 let poolIsExpanded = false;
@@ -326,7 +319,7 @@ function makeActivityPanel(app) {
 /**
  * Draws the whole Fish screen.
  */
-export function renderFishingScreen(app, container) {
+function renderFishingScreen(app, container) {
     clearChildren(container);
 
     const castButton = makeButton("CAST", "cast-button", function () {

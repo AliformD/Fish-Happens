@@ -17,7 +17,7 @@
  *
  * Returns a list of { catchable, finalWeight }.
  */
-export function applyWeightModifiers(possibleCatchables, modifierSources) {
+function applyWeightModifiers(possibleCatchables, modifierSources) {
     const weighted = [];
 
     for (const catchable of possibleCatchables) {
@@ -58,7 +58,7 @@ export function applyWeightModifiers(possibleCatchables, modifierSources) {
 /**
  * Adds up every final weight. Used by the roll and by the odds readout.
  */
-export function sumWeights(weightedList) {
+function sumWeights(weightedList) {
     let total = 0;
     for (const item of weightedList) {
         total += item.finalWeight;

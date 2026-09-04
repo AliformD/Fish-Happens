@@ -7,8 +7,6 @@
 // fish name or a gear id. It just holds what the JSON files provided.
 // ---------------------------------------------------------------------------
 
-import { CONTENT_FILES } from "./manifest.js";
-
 /**
  * Builds the store from the entries that survived validation.
  *
@@ -20,7 +18,7 @@ import { CONTENT_FILES } from "./manifest.js";
  *   store.difficultyTiers     -> the whole tiers object
  *   store.gameConfig          -> the whole config object
  */
-export function buildContentStore(acceptedByFile, vocabulary) {
+function buildContentStore(acceptedByFile, vocabulary) {
 
     const store = {
         lists: {},
@@ -86,7 +84,7 @@ export function buildContentStore(acceptedByFile, vocabulary) {
  * because a save file can easily refer to content that has since been renamed.
  * (Design spec section 11: never crash on load.)
  */
-export function findById(store, contentId) {
+function findById(store, contentId) {
     if (!contentId) {
         return null;
     }
@@ -101,7 +99,7 @@ export function findById(store, contentId) {
  * fight_override block, any field in that block replaces the inherited value
  * while unlisted fields still inherit. (Design spec section 4.1.)
  */
-export function getFightSettings(store, catchable) {
+function getFightSettings(store, catchable) {
     const inheritedTier = store.difficultyTiers[catchable.rarity];
 
     // A missing tier should already have been reported by the validator, but
@@ -118,7 +116,7 @@ export function getFightSettings(store, catchable) {
 /**
  * A short human description of what kind of thing an entry is, for the UI.
  */
-export function describeStoreName(storeName) {
+function describeStoreName(storeName) {
     const friendlyNames = {
         rods: "Rod",
         reels: "Reel",

@@ -7,16 +7,6 @@
 // where the screen and the game state quietly drift apart.
 // ---------------------------------------------------------------------------
 
-import { makeElement, makeButton, byId, clearChildren } from "./dom.js";
-import { renderFishingScreen } from "./view-fishing.js";
-import { renderGearScreen } from "./view-gear.js";
-import { renderLivewellScreen } from "./view-livewell.js";
-import { renderJournalScreen } from "./view-journal.js";
-import { renderProblemReport, makeProblemSummaryBanner } from "./view-errors.js";
-import { saveGame, deleteSavedGame } from "../game/save.js";
-import { findById } from "../data/content.js";
-import { formatMoney, capitaliseFirstLetter } from "../util/text.js";
-
 const SCREENS = [
     { screenName: "fish",     label: "Fish",     render: renderFishingScreen },
     { screenName: "gear",     label: "Gear",     render: renderGearScreen },
@@ -32,7 +22,7 @@ const SCREENS = [
  * a screen is allowed to reach the game: app.store to read content,
  * app.gameState to read and change progress, app.save() and app.refresh().
  */
-export function createApp(store, gameState, problems, loadWarnings) {
+function createApp(store, gameState, problems, loadWarnings) {
 
     const app = {
         store: store,
@@ -195,6 +185,6 @@ function drawEverything(app) {
 /**
  * Draws the app for the first time.
  */
-export function startApp(app) {
+function startApp(app) {
     drawEverything(app);
 }

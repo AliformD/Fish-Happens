@@ -10,20 +10,16 @@
 // in the js folder.
 // ---------------------------------------------------------------------------
 
-import "./node-environment.mjs";
+import { loadGameForTools } from "./node-environment.mjs";
 
-const { loadAllContentFiles } = await import("../js/data/loader.js");
-const { validateAllContent } = await import("../js/data/validator.js");
-const { buildContentStore, getFightSettings } = await import("../js/data/content.js");
-const { filterCatchables } = await import("../js/engine/filter.js");
-const { applyWeightModifiers, sumWeights } = await import("../js/engine/weights.js");
-const { pickWeightedEntry, rollSize } = await import("../js/engine/roll.js");
-const { resolveCatch } = await import("../js/engine/catch-engine.js");
-const { resolveSetupGear } = await import("../js/engine/conditions.js");
-const { computeSizeMultiplier, computeDecayMultiplier } = await import("../js/game/economy.js");
-const { createNewGameState } = await import("../js/game/state.js");
-const { saveGame, loadGameOrStartNew } = await import("../js/game/save.js");
-const { suggestClosestWord } = await import("../js/util/text.js");
+const { api, dataFileProblems } = await loadGameForTools();
+const {
+    loadAllContentFiles, validateAllContent, buildContentStore, getFightSettings,
+    filterCatchables, applyWeightModifiers, sumWeights,
+    pickWeightedEntry, rollSize, resolveCatch, resolveSetupGear,
+    computeSizeMultiplier, computeDecayMultiplier,
+    createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord
+} = api;
 
 const ESCAPE = String.fromCharCode(27);
 const useColour = process.stdout.isTTY;
@@ -57,7 +53,7 @@ function check(description, condition, extraDetail) {
 console.log("");
 console.log(paint("1", "Fish Happens - self test"));
 
-const loadResult = await loadAllContentFiles();
+const loadResult = loadAllContentFiles();
 const validationResult = validateAllContent(loadResult.rawFiles, loadResult.loadProblems);
 const store = buildContentStore(validationResult.acceptedByFile, validationResult.vocabulary);
 
@@ -291,7 +287,8 @@ check("the player is told what was dropped", cleaned.warnings.length >= 4,
     "got " + cleaned.warnings.length + " warnings");
 
 // Clear the fake save so it does not affect later runs.
-window.localStorage.removeItem("fish_happens_save_v1");
+api.GameContent, void 0; // (the sandbox holds its own storage)
+saveGame(createNewGameState(store));
 
 // ---------------------------------------------------------------------------
 group("The validator catches deliberate mistakes");
@@ -311,31 +308,31 @@ function hasProblemMentioning(problems, severity, fragment) {
 }
 
 const misspelledRarity = validateFakeContent({
-    "fish.json": [{ id: "typo_fish", name: "Typo Fish", type: "fish", rarity: "commmon", weight: 10, base_value: 1 }]
+    "fish.js": [{ id: "typo_fish", name: "Typo Fish", type: "fish", rarity: "commmon", weight: 10, base_value: 1 }]
 });
 check("a misspelled rarity is an error", hasProblemMentioning(misspelledRarity, "error", "not one of the allowed words"));
 check("and it suggests the right spelling", hasProblemMentioning(misspelledRarity, "error", 'did you mean "common"'));
 
 const missingField = validateFakeContent({
-    "fish.json": [{ id: "no_weight", name: "No Weight", type: "fish", rarity: "common", base_value: 1 }]
+    "fish.js": [{ id: "no_weight", name: "No Weight", type: "fish", rarity: "common", base_value: 1 }]
 });
 check("a missing required field is an error", hasProblemMentioning(missingField, "error", "required and it is missing"));
 
 const badLocation = validateFakeContent({
-    "fish.json": [{ id: "bad_loc", name: "Bad Loc", type: "fish", rarity: "common", weight: 10, base_value: 1,
+    "fish.js": [{ id: "bad_loc", name: "Bad Loc", type: "fish", rarity: "common", weight: 10, base_value: 1,
         requires: { locations: ["lake_peir"] } }]
 });
 check("a misspelled location reference is an error", hasProblemMentioning(badLocation, "error", "there is no locations with the id"));
 check("and it suggests the real location", hasProblemMentioning(badLocation, "error", 'did you mean "lake_pier"'));
 
 const quotedNumber = validateFakeContent({
-    "fish.json": [{ id: "quoted", name: "Quoted", type: "fish", rarity: "common", weight: "10", base_value: 1 }]
+    "fish.js": [{ id: "quoted", name: "Quoted", type: "fish", rarity: "common", weight: "10", base_value: 1 }]
 });
 check("a number wrapped in quotes is caught and explained",
     hasProblemMentioning(quotedNumber, "error", "remove the quotes"));
 
 const duplicateIds = validateFakeContent({
-    "fish.json": [
+    "fish.js": [
         { id: "twice", name: "One", type: "fish", rarity: "common", weight: 10, base_value: 1 },
         { id: "twice", name: "Two", type: "fish", rarity: "common", weight: 10, base_value: 1 }
     ]
@@ -343,34 +340,34 @@ const duplicateIds = validateFakeContent({
 check("a duplicate id in one file is an error", hasProblemMentioning(duplicateIds, "error", "used more than once"));
 
 const strayField = validateFakeContent({
-    "fish.json": [{ id: "stray", name: "Stray", type: "fish", rarity: "common", weight: 10, base_value: 1, raritty: "rare" }]
+    "fish.js": [{ id: "stray", name: "Stray", type: "fish", rarity: "common", weight: 10, base_value: 1, raritty: "rare" }]
 });
 check("a stray field is a note, not an error", hasProblemMentioning(strayField, "note", "does not use a field called"));
 check("and the stray field suggests the field it looks like",
     hasProblemMentioning(strayField, "note", 'did you mean "rarity"'));
 
 const badTag = validateFakeContent({
-    "fish.json": [{ id: "bad_tag", name: "Bad Tag", type: "fish", rarity: "common", weight: 10, base_value: 1,
+    "fish.js": [{ id: "bad_tag", name: "Bad Tag", type: "fish", rarity: "common", weight: 10, base_value: 1,
         requires: { bait_tags: ["wrom"] } }]
 });
 check("a misspelled bait tag is a warning", hasProblemMentioning(badTag, "warning", "no bait, lure or tackle currently has the tag"));
 check("and it suggests the real tag", hasProblemMentioning(badTag, "warning", 'did you mean "worm"'));
 
 const impossibleLine = validateFakeContent({
-    "fish.json": [{ id: "impossible", name: "Impossible", type: "fish", rarity: "legendary", weight: 1, base_value: 1,
+    "fish.js": [{ id: "impossible", name: "Impossible", type: "fish", rarity: "legendary", weight: 1, base_value: 1,
         requires: { min_line_lb: 500, max_line_visibility: 1 } }]
 });
 check("a fish demanding line that does not exist is a warning",
-    hasProblemMentioning(impossibleLine, "warning", "no line in lines.json"));
+    hasProblemMentioning(impossibleLine, "warning", "no line in lines.js"));
 
 const backwardsRange = validateFakeContent({
-    "fish.json": [{ id: "backwards", name: "Backwards", type: "fish", rarity: "common", weight: 10, base_value: 1,
+    "fish.js": [{ id: "backwards", name: "Backwards", type: "fish", rarity: "common", weight: 10, base_value: 1,
         size_lb: { min: 20, max: 2 } }]
 });
 check("a min larger than a max is caught",
     hasProblemMentioning(backwardsRange, "error", "wrong way round"));
 
-const brokenJson = validateAllContent({}, [{ fileName: "fish.json", problem: "This file is not valid JSON." }]).problems;
+const brokenJson = validateAllContent({}, [{ fileName: "fish.js", problem: "This file is not valid JSON." }]).problems;
 check("a file that failed to load is reported as an error",
     hasProblemMentioning(brokenJson, "error", "not valid json"));
 

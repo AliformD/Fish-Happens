@@ -12,13 +12,13 @@
  * of the save in a way that old saves would not understand, and add a matching
  * step in save.js so old saves are upgraded rather than thrown away.
  */
-export const CURRENT_SAVE_VERSION = 1;
+const CURRENT_SAVE_VERSION = 1;
 
 /**
- * Builds a brand new game from the values in game_config.json.
+ * Builds a brand new game from the values in game_config.js.
  * Every number here comes from content, never from code.
  */
-export function createNewGameState(store) {
+function createNewGameState(store) {
     const config = store.gameConfig;
     const worldDefaults = config.world_defaults || {};
 
@@ -136,7 +136,7 @@ export function createNewGameState(store) {
  * Adds a line to the on-screen activity log. Keeps only the most recent
  * entries so a long session cannot grow the save file forever.
  */
-export function recordEvent(gameState, text, toneName) {
+function recordEvent(gameState, text, toneName) {
     gameState.recentEvents.unshift({
         text: text,
         tone: toneName || "neutral",
@@ -152,7 +152,7 @@ export function recordEvent(gameState, text, toneName) {
 /**
  * Hands out the next unique instance number for a new piece of gear or fish.
  */
-export function takeNextInstanceId(gameState, prefix) {
+function takeNextInstanceId(gameState, prefix) {
     const instanceId = (prefix || "i") + gameState.nextInstanceNumber;
     gameState.nextInstanceNumber += 1;
     return instanceId;

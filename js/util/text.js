@@ -7,7 +7,7 @@
 /**
  * Turns 1234.5 into "1,235". Used for money.
  */
-export function formatMoney(amount) {
+function formatMoney(amount) {
     const rounded = Math.round(amount);
     return rounded.toLocaleString("en-US");
 }
@@ -15,7 +15,7 @@ export function formatMoney(amount) {
 /**
  * Turns 6.234 into "6.23 lb".
  */
-export function formatWeightInPounds(pounds) {
+function formatWeightInPounds(pounds) {
     return pounds.toFixed(2) + " lb";
 }
 
@@ -23,14 +23,14 @@ export function formatWeightInPounds(pounds) {
  * Turns "largemouth_bass" into "largemouth bass".
  * Only used when we have an ID and no proper name to show.
  */
-export function readableId(identifier) {
+function readableId(identifier) {
     return String(identifier).split("_").join(" ");
 }
 
 /**
  * Turns "common" into "Common".
  */
-export function capitaliseFirstLetter(word) {
+function capitaliseFirstLetter(word) {
     if (!word || word.length === 0) {
         return "";
     }
@@ -56,7 +56,7 @@ export function capitaliseFirstLetter(word) {
  * fills in a grid, comparing every letter of one word against every letter of
  * the other, and each square holds the cheapest way to get that far.)
  */
-export function countEditsBetween(firstWord, secondWord) {
+function countEditsBetween(firstWord, secondWord) {
     const first = String(firstWord).toLowerCase();
     const second = String(secondWord).toLowerCase();
 
@@ -116,7 +116,7 @@ export function countEditsBetween(firstWord, secondWord) {
  * This is what powers messages like:
  *   'rarity "commmon" is not a known rarity. Did you mean "common"?'
  */
-export function suggestClosestWord(misspelledWord, listOfCorrectWords) {
+function suggestClosestWord(misspelledWord, listOfCorrectWords) {
     let bestWord = null;
     let bestEditCount = Infinity;
 

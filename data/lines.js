@@ -1,4 +1,16 @@
-[
+// ---------------------------------------------------------------------------
+// lines.js
+// Every fishing line.
+//
+// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
+// The defineContent(...) line at the top and the matching ); at the very
+// bottom are how the game picks this file up. Leave those two alone and
+// change anything you like in between.
+//
+// The content itself is written in JSON, exactly as before.
+// ---------------------------------------------------------------------------
+
+defineContent("lines.js", [
   {
     "id": "mono_8",
     "name": "8lb Monofilament",
@@ -69,4 +81,4 @@
     "value": 1400,
     "description": "Braid sheathed in a dulled coating. Strong enough for anything, quiet enough for the things that are listening."
   }
-]
+]);

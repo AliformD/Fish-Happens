@@ -1,4 +1,16 @@
-[
+// ---------------------------------------------------------------------------
+// tackle.js
+// Optional extras that change what a setup can reach or attract.
+//
+// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
+// The defineContent(...) line at the top and the matching ); at the very
+// bottom are how the game picks this file up. Leave those two alone and
+// change anything you like in between.
+//
+// The content itself is written in JSON, exactly as before.
+// ---------------------------------------------------------------------------
+
+defineContent("tackle.js", [
   {
     "id": "split_shot_sinker",
     "name": "Split Shot Sinker",
@@ -45,4 +57,4 @@
     "value": 190,
     "description": "A mesh bag that leaks scent into the water. Everything nearby comes to look."
   }
-]
+]);

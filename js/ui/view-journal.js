@@ -9,10 +9,6 @@
 // "catchable with my current setup" filter.
 // ---------------------------------------------------------------------------
 
-import { makeElement, makeBox, makeButton, makePanel, makeStatRow, makeTag, clearChildren } from "./dom.js";
-import { computeCompletion, getJournalEntry, hasBeenCaught } from "../game/journal.js";
-import { formatWeightInPounds, capitaliseFirstLetter, readableId } from "../util/text.js";
-
 // Which type of catchable is being shown. Null means all of them.
 let activeTypeFilter = null;
 let expandedEntryId = null;
@@ -97,7 +93,7 @@ function makeUncaughtCard(catchable) {
 /**
  * Draws the whole Journal screen.
  */
-export function renderJournalScreen(app, container) {
+function renderJournalScreen(app, container) {
     clearChildren(container);
 
     const store = app.store;

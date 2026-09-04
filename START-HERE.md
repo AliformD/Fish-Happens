@@ -1,121 +1,95 @@
 # Start here
 
-This is the shortest path to seeing the game run.
+## Double-click `index.html`
+
+That's it. The game opens in your browser and runs.
+
+No server. No command prompt. No localhost. Nothing listening on your network,
+no ports opened, nothing reaching the internet. The whole game is just files in
+this folder, and your saved game lives in your browser on this computer.
+
+If it opens in a browser you don't want, right-click `index.html` →
+**Open with** → pick the one you like. Chrome, Edge and Firefox all work.
+
+> **Working in Visual Studio?** Right-click `index.html` in Solution Explorer →
+> **Open With** → **Browse With...** and pick your browser. You do **not** need
+> "View in Browser (Live Server)" or any server extension, and you should not
+> press the green Run/IIS Express button — this is not that kind of project.
 
 ---
 
-## 1. You need a local web server
-
-The game reads its fish, gear and locations out of the `data` folder while it
-starts up. Browsers **block a page from reading files** when you open it by
-double-clicking `index.html`, for security reasons. Nothing is wrong with the
-game when that happens — the browser just will not let it read anything.
-
-So you start a tiny web server instead. It only serves this folder, only to
-your own computer, and it stops the moment you close the window.
-
-### The easy way
-
-**Windows:** double-click `serve.bat`
-
-**Mac or Linux:** double-click `serve.sh`, or in a terminal run `./serve.sh`
-
-### The manual way
-
-Open a terminal in this folder and run **one** of these:
+## Where things live
 
 ```
-python3 -m http.server 8000
-```
-
-```
-npx serve .
-```
-
-## 2. Open the game
-
-Go to <http://localhost:8000> in your browser.
-
-To stop the server later, click the terminal window and press `Ctrl` + `C`.
-
-> If you use VS Code, the **Live Server** extension does the same job with a
-> "Go Live" button in the corner. That works too.
-
----
-
-## 3. The two commands worth knowing
-
-You do not need these to play, but they save a lot of time once you start
-adding content. Run them in a terminal in this folder. They need
-[Node.js](https://nodejs.org) installed.
-
-### Check your content for mistakes
-
-```
-node tools/check-content.mjs
-```
-
-This reads every JSON file and prints anything wrong — misspelled words,
-missing fields, ids that point at nothing. It tells you the file, the entry and
-the field, and where it can, it guesses the word you meant.
-
-This is the same check the game runs at startup, so if this is happy, the game
-will be too.
-
-### See what a setup actually catches
-
-```
-node tools/simulate.mjs
-```
-
-This casts 5,000 times and prints what came up. It is how you answer questions
-like *"is that legendary too rare?"* or *"does anything bite at night?"* in a
-few seconds instead of an hour of tapping CAST.
-
-You can change the conditions:
-
-```
-node tools/simulate.mjs --casts=20000 --time=night --weather=fog
-node tools/simulate.mjs --bait=minnow_bucket --line=braid_20 --rod=heavy_surf_rod
-node tools/simulate.mjs --location=river_bend --depth=deep
-```
-
-### Check the code still works
-
-```
-node tools/self-test.mjs
-```
-
-Run this after changing anything in the `js` folder. It checks the rules of the
-game against the design spec — the filter, the price maths, the save loader.
-
----
-
-## 4. Where things live
-
-```
-index.html          the page itself
+index.html          double-click this to play
 data/               ALL your content. This is the folder you will live in.
 js/                 the code. You should rarely need to touch this.
 css/                the look
-tools/              the three commands above
+tools/              optional command line helpers (see below)
 docs/               the design spec, and a guide to adding content
 ```
 
 **Everything you add to the game goes in `data/`.** Adding a fish, a rod or a
-whole new location never requires a code change. If it ever seems to, something
+whole new location never needs a code change. If it ever seems to, something
 has been built wrong — say so.
 
-There is a walkthrough of adding your first fish in
+There's a walkthrough of adding your first fish in
 [`docs/adding-content.md`](docs/adding-content.md).
 
 ---
 
-## 5. If the screen is blank
+## When you change something
 
-1. Check the terminal running the server is still open.
-2. Press `F12` in the browser and look at the **Console** tab. Errors are printed there.
-3. Run `node tools/check-content.mjs` — a broken JSON file is the usual cause.
+Edit a file in `data/`, save it, then **refresh the browser** (`F5`, or
+`Ctrl` + `F5` if it seems stuck on the old version). That's the whole loop.
 
-The game is built to never fail silently. If something in your data is wrong it
-will say so on the **Data** tab rather than showing you nothing.
+---
+
+## If something looks wrong
+
+The game is built never to fail silently.
+
+1. Look at the **Data** tab in the game. Every content mistake is listed there
+   with the file, the entry, the field, and usually a guess at what you meant.
+2. If a whole file is missing from the list, press `F12` and look at the
+   **Console** tab. A typo in a data file shows up there with its line number.
+
+A mistake in one data file only costs you that one file. The rest of the game
+still loads, so you can keep playing while you sort it out.
+
+---
+
+## Optional: the command line tools
+
+**You never need these.** The game runs without them. They're time-savers once
+you're adding a lot of content, and they need [Node.js](https://nodejs.org)
+installed.
+
+If you'd rather not install anything, skip this whole section — nothing is
+lost.
+
+```
+node tools/check-content.mjs
+```
+Checks every file in `data/` and prints what's wrong, with line numbers. Same
+check the game runs at startup, just in a terminal.
+
+```
+node tools/simulate.mjs
+```
+Casts 5,000 times and prints what came up. This is how you answer *"is that
+legendary too rare?"* in seconds instead of an hour of tapping CAST. You can
+aim it anywhere:
+
+```
+node tools/simulate.mjs --casts=20000 --time=night --weather=fog
+node tools/simulate.mjs --bait=minnow_bucket --line=braid_20
+```
+
+```
+node tools/self-test.mjs
+```
+61 checks that the code still obeys the design spec. Only matters after someone
+edits the `js` folder.
+
+These run from any folder, so you don't have to be in the right directory.
