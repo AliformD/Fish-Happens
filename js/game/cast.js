@@ -169,6 +169,20 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
     const catchResult = castSession.catchResult;
 
     const isFirstEver = recordCatch(gameState, catchResult);
+
+    // A special item with a grants block hands over gear rather than money.
+    // (Design spec section 14, question 5 - opening something beats being
+    // handed cash.) Anything that will not fit comes back as overflow so the
+    // reveal screen can offer to sell it instead of losing it.
+    const granted = rollSpecialGrants(store, gameState, catchResult.catchable);
+    const grantOverflow = [];
+
+    for (const grant of granted) {
+        if (addGear(store, gameState, grant.gear.id) === null) {
+            grantOverflow.push(grant);
+        }
+    }
+
     const livewellHasRoom = hasRoomIn(store, gameState, "livewell");
 
     if (!livewellHasRoom) {
@@ -179,6 +193,8 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
             kind: "released",
             catchResult: catchResult,
             isFirstEver: isFirstEver,
+            granted: granted,
+            grantOverflow: grantOverflow,
             baitMessage: castSession.baitMessage,
             worldChanges: castSession.worldChanges
         };
@@ -203,6 +219,8 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
         catchResult: catchResult,
         storedItem: storedItem,
         isFirstEver: isFirstEver,
+        granted: granted,
+        grantOverflow: grantOverflow,
         baitMessage: castSession.baitMessage,
         worldChanges: castSession.worldChanges
     };

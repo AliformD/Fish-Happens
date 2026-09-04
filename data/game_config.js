@@ -33,6 +33,17 @@ defineContent("game_config.js", {
   "_comment_free_bait": "Bait that can never run out, so the player can never get stuck with no way to fish. See design spec section 14, question 3.",
   "free_bait": "garden_worm",
 
+  "_comment_shop": "The shop. See design spec section 14 - these are the open questions, answered.",
+  "shop": {
+    "_comment_gear_sell": "Question 1: gear IS sellable, at a fraction of its value. That is what stops a full inventory becoming a dead end. Set to 0 to make gear unsellable.",
+    "gear_sells_for_fraction": 0.4,
+
+    "_comment_bait": "Question 2: bait IS purchasable directly, so running out is never a dead end. This multiplies the bait's value to get its shelf price.",
+    "bait_price_multiplier": 1.0,
+
+    "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."
+  },
+
   "inventory_caps": {
     "gear": 20,
     "bait": 8,
@@ -123,6 +134,7 @@ defineContent("game_config.js", {
     "weather_states": ["clear", "cloudy", "rain", "storm", "fog"],
     "seasons": ["spring", "summer", "fall", "winter"],
     "water_types": ["freshwater", "saltwater", "brackish"],
-    "fight_styles": ["none", "tension", "full"]
+    "fight_styles": ["none", "tension", "full"],
+    "inventory_stores": ["gear", "bait", "livewell", "display"]
   }
 });

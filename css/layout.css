@@ -66,14 +66,24 @@
 .tab {
     flex: 1 0 auto;
     min-height: var(--tap-target);
-    padding: 0 14px;
+
+    /* Tight enough that all six tabs fit across a narrow phone without
+       scrolling. The bar still scrolls if more are ever added. */
+    padding: 0 7px;
 
     color: var(--colour-text-quiet);
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 0.82rem;
     white-space: nowrap;
 
     border-bottom: 3px solid transparent;
+}
+
+@media (min-width: 520px) {
+    .tab {
+        padding: 0 16px;
+        font-size: 0.9rem;
+    }
 }
 
 .tab-on {

@@ -132,10 +132,15 @@ function createNewGameState(store) {
         // What the player has discovered.
         journal: {},
 
-        // Phase 4 and 5 fill these in.
+        // How many boxes of each kind have been opened without the promised
+        // rarity turning up. See crates.js.
         pityCounters: {},
-        activeBonuses: [],
+
+        // Upgrade ids the player has bought. See upgrades.js.
         upgrades: [],
+
+        // Phase 5 fills this in.
+        activeBonuses: [],
 
         settings: {
             simplifiedFights: false

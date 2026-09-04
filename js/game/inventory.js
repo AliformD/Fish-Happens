@@ -14,12 +14,14 @@ function getCapacity(store, gameState, storeName) {
     const caps = store.gameConfig.inventory_caps || {};
     const baseCap = typeof caps[storeName] === "number" ? caps[storeName] : 0;
 
-    // Phase 4 adds purchasable upgrades. Each one records which store it grows
-    // and by how much, so this loop never needs changing when new ones appear.
+    // Upgrades are stored as a list of ids, and each one says in upgrades.js
+    // which inventory it grows and by how much. Adding a new upgrade is a data
+    // change - this loop never needs touching.
     let bonusFromUpgrades = 0;
-    for (const upgrade of (gameState.upgrades || [])) {
-        if (upgrade && upgrade.growsStore === storeName && typeof upgrade.extraSlots === "number") {
-            bonusFromUpgrades += upgrade.extraSlots;
+    for (const upgradeId of (gameState.upgrades || [])) {
+        const upgrade = findById(store, upgradeId);
+        if (upgrade && upgrade.grows_store === storeName && typeof upgrade.extra_slots === "number") {
+            bonusFromUpgrades += upgrade.extra_slots;
         }
     }
 

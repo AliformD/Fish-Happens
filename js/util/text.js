@@ -38,6 +38,18 @@ function capitaliseFirstLetter(word) {
 }
 
 /**
+ * Puts "a" or "an" in front of a word, whichever sounds right.
+ *
+ * Rarity names get shown in sentences all over the game, and "a Uncommon"
+ * reads as a bug even though nothing is broken.
+ */
+function addArticle(word) {
+    const text = String(word);
+    const startsWithVowelSound = "aeiouAEIOU".indexOf(text.charAt(0)) >= 0;
+    return (startsWithVowelSound ? "an " : "a ") + text;
+}
+
+/**
  * Counts how many single-character changes turn one word into another.
  *
  * Four kinds of change each count as one:

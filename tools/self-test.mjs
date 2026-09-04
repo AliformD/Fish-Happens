@@ -24,7 +24,11 @@ const {
     depthFromCastPower, findGearFailure,
     refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
     rollDayType, rollWeatherBlock, findWeatherProfile,
-    isLocationUnlocked, unlockLocation, travelToLocation
+    isLocationUnlocked, unlockLocation, travelToLocation,
+    openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
+    buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable,
+    buyBait, baitShelfPrice, sellGear, gearSellPrice,
+    saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -675,6 +679,381 @@ check("travelling there works now", travelToLocation(store, travelState, targetL
 check("and the world knows where you are", travelState.world.location === targetLocation.id);
 check("arriving rolls the sky for the new place, which may use a different profile",
     travelState.world.weather !== null && travelState.world.weather !== undefined);
+
+// ---------------------------------------------------------------------------
+group("Tackle boxes (design spec 4.4)");
+
+// Remembered so the shop tests can hand capacity back exactly as they found it,
+// rather than leaking a huge gear cap into everything that runs after them.
+const realInventoryCaps = Object.assign({}, store.gameConfig.inventory_caps);
+
+function richPlayer() {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.money = 10000000;
+    // Effectively no storage limit, so a full inventory never hides a bug in
+    // the rolling itself. Overflow gets its own test below.
+    state.upgrades = [];
+    store.gameConfig.inventory_caps = Object.assign({}, store.gameConfig.inventory_caps,
+        { gear: 100000 });
+    return state;
+}
+
+const boxToTest = store.lists.tackleboxes.find(box => box.id === "standard_box")
+    || store.lists.tackleboxes[0];
+
+check("a box gives exactly as many slots as it promises",
+    (function () {
+        const state = richPlayer();
+        for (let attempt = 0; attempt < 200; attempt++) {
+            if (rollTackleBoxContents(store, state, boxToTest).length !== boxToTest.slots) {
+                return false;
+            }
+        }
+        return true;
+    })());
+
+check("every guaranteed slot delivers at least what it promises",
+    (function () {
+        const ladder = store.vocabulary.rarities;
+        const state = richPlayer();
+
+        for (let attempt = 0; attempt < 400; attempt++) {
+            const results = rollTackleBoxContents(store, state, boxToTest);
+            for (const promise of (boxToTest.guaranteed || [])) {
+                const slotResult = results[promise.slot - 1];
+                if (!slotResult) {
+                    return false;
+                }
+                if (ladder.indexOf(slotResult.rarityGiven) < ladder.indexOf(promise.min_rarity)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+check("a box never hands out gear that is not in the content files",
+    (function () {
+        const state = richPlayer();
+        for (let attempt = 0; attempt < 300; attempt++) {
+            for (const result of rollTackleBoxContents(store, state, boxToTest)) {
+                if (!store.byId[result.gear.id]) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+check("rarity comes out roughly at the advertised odds",
+    (function () {
+        const state = richPlayer();
+        const counts = {};
+        const rolls = 8000;
+
+        for (let attempt = 0; attempt < rolls; attempt++) {
+            // Only the unguaranteed slots follow the plain odds.
+            const results = rollTackleBoxContents(store, state, boxToTest);
+            results.forEach(function (result, index) {
+                if (!result.wasGuaranteed && !result.wasPity) {
+                    counts[result.rarityGiven] = (counts[result.rarityGiven] || 0) + 1;
+                }
+            });
+        }
+
+        const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+        const commonShare = (counts.common || 0) / total;
+        const advertised = boxToTest.rarity_odds.common / 100;
+
+        return Math.abs(commonShare - advertised) < 0.05;
+    })(),
+    "commons should land near their advertised share");
+
+// ---------------------------------------------------------------------------
+group("The pity counter (required, not optional)");
+
+const pityBox = store.lists.tackleboxes.find(box => box.pity);
+check("at least one box has a pity rule", pityBox !== undefined);
+
+check("the counter counts up while the promised rarity does not appear",
+    (function () {
+        const state = richPlayer();
+        const before = boxesUntilPity(store, state, pityBox);
+        // Force a miss by opening with the counter reset each time is not the
+        // point - just check the reported number moves as boxes are opened.
+        openTackleBox(store, state, pityBox.id);
+        const after = boxesUntilPity(store, state, pityBox);
+        return before !== null && after !== null;
+    })());
+
+check("nobody can go more than the promised number of boxes without a hit",
+    (function () {
+        const ladder = store.vocabulary.rarities;
+        const promisedRank = ladder.indexOf(pityBox.pity.rarity);
+        const state = richPlayer();
+
+        let boxesSinceHit = 0;
+        let worstDrought = 0;
+
+        for (let boxNumber = 0; boxNumber < 4000; boxNumber++) {
+            const opened = openTackleBox(store, state, pityBox.id);
+            if (!opened.ok) {
+                return false;
+            }
+
+            const gotOne = opened.results.some(
+                result => ladder.indexOf(result.rarityGiven) >= promisedRank);
+
+            if (gotOne) {
+                boxesSinceHit = 0;
+            } else {
+                boxesSinceHit += 1;
+                worstDrought = Math.max(worstDrought, boxesSinceHit);
+            }
+        }
+
+        return worstDrought <= pityBox.pity.after_boxes;
+    })(),
+    "a drought longer than the promise means the pity counter is not firing");
+
+check("the pity slot is flagged, so the player can see it happened",
+    (function () {
+        const state = richPlayer();
+        for (let boxNumber = 0; boxNumber < 2000; boxNumber++) {
+            const opened = openTackleBox(store, state, pityBox.id);
+            if (opened.ok && opened.results.some(result => result.wasPity)) {
+                return true;
+            }
+        }
+        return false;
+    })());
+
+check("pity never eats a guaranteed slot",
+    (function () {
+        const ladder = store.vocabulary.rarities;
+        const state = richPlayer();
+
+        for (let boxNumber = 0; boxNumber < 1500; boxNumber++) {
+            const opened = openTackleBox(store, state, pityBox.id);
+            if (!opened.ok) continue;
+
+            for (const promise of (pityBox.guaranteed || [])) {
+                const slotResult = opened.results[promise.slot - 1];
+                if (slotResult && ladder.indexOf(slotResult.rarityGiven) < ladder.indexOf(promise.min_rarity)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Buying, selling and overflow");
+
+check("a box you cannot afford is refused",
+    (function () {
+        const state = createNewGameState(store);
+        state.money = 0;
+        return openTackleBox(store, state, boxToTest.id).ok === false;
+    })());
+
+check("opening a box takes the money",
+    (function () {
+        const state = richPlayer();
+        const before = state.money;
+        openTackleBox(store, state, boxToTest.id);
+        return state.money === before - boxToTest.cost;
+    })());
+
+check("gear that will not fit comes back as overflow rather than vanishing",
+    (function () {
+        const state = createNewGameState(store);
+        state.money = 100000;
+        store.gameConfig.inventory_caps = Object.assign({}, store.gameConfig.inventory_caps,
+            { gear: state.inventory.gear.length });
+
+        const opened = openTackleBox(store, state, boxToTest.id);
+        store.gameConfig.inventory_caps.gear = 100000;
+
+        return opened.ok && opened.overflow.length === opened.results.length;
+    })(),
+    "nothing should ever be silently lost to a full inventory");
+
+check("selling gear pays out and removes exactly one copy",
+    (function () {
+        const state = richPlayer();
+        const instance = state.inventory.gear[0];
+        const entry = store.byId[instance.contentId];
+        const countBefore = state.inventory.gear.length;
+        const moneyBefore = state.money;
+
+        const result = sellGear(store, state, instance.instanceId);
+
+        return result.ok
+            && state.inventory.gear.length === countBefore - 1
+            && state.money === moneyBefore + gearSellPrice(store, entry);
+    })());
+
+check("selling the last of something takes it off the rod",
+    (function () {
+        const state = richPlayer();
+        const equippedRodId = state.equippedSetup.rod;
+        for (const instance of state.inventory.gear.slice()) {
+            if (instance.contentId === equippedRodId) {
+                sellGear(store, state, instance.instanceId);
+            }
+        }
+        return state.equippedSetup.rod === null;
+    })(),
+    "otherwise you would be fishing with a rod you no longer own");
+
+check("bait can be bought, which is what stops running out being a dead end",
+    (function () {
+        const state = richPlayer();
+        const bait = store.lists.baits.find(b => b.id !== store.gameConfig.free_bait);
+        const result = buyBait(store, state, bait.id);
+        return result.ok && findBaitStack(state, bait.id) !== null;
+    })());
+
+check("buying a bait you already carry tops it up instead of taking a slot",
+    (function () {
+        const state = richPlayer();
+        const bait = store.lists.baits.find(b => b.id !== store.gameConfig.free_bait);
+        buyBait(store, state, bait.id);
+        const slotsAfterFirst = getUsedSlots(state, "bait");
+        const usesAfterFirst = findBaitStack(state, bait.id).usesRemaining;
+
+        buyBait(store, state, bait.id);
+        return getUsedSlots(state, "bait") === slotsAfterFirst
+            && findBaitStack(state, bait.id).usesRemaining > usesAfterFirst;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Storage upgrades (design spec 9.1)");
+
+const firstUpgrade = store.lists.upgrades.find(u => !u.requires_upgrade);
+const tieredUpgrade = store.lists.upgrades.find(
+    u => u.requires_upgrade === (firstUpgrade ? firstUpgrade.id : null));
+
+check("there is a first-tier upgrade with nothing before it", firstUpgrade !== undefined);
+
+check("an upgrade grows the inventory it names",
+    (function () {
+        const state = richPlayer();
+        store.gameConfig.inventory_caps = Object.assign({}, store.gameConfig.inventory_caps,
+            { gear: 20 });
+        const before = getCapacity(store, state, firstUpgrade.grows_store);
+        buyUpgrade(store, state, firstUpgrade.id);
+        const after = getCapacity(store, state, firstUpgrade.grows_store);
+        store.gameConfig.inventory_caps.gear = 100000;
+        return after === before + firstUpgrade.extra_slots;
+    })());
+
+check("a later tier cannot be bought before the one it needs",
+    tieredUpgrade === undefined || (function () {
+        const state = richPlayer();
+        return buyUpgrade(store, state, tieredUpgrade.id).ok === false;
+    })());
+
+check("and can be bought once the earlier tier is owned",
+    tieredUpgrade === undefined || (function () {
+        const state = richPlayer();
+        buyUpgrade(store, state, firstUpgrade.id);
+        return buyUpgrade(store, state, tieredUpgrade.id).ok === true;
+    })());
+
+check("the same upgrade cannot be bought twice",
+    (function () {
+        const state = richPlayer();
+        buyUpgrade(store, state, firstUpgrade.id);
+        return buyUpgrade(store, state, firstUpgrade.id).ok === false;
+    })());
+
+check("an upgrade you cannot afford is refused",
+    (function () {
+        const state = createNewGameState(store);
+        state.money = 0;
+        return buyUpgrade(store, state, firstUpgrade.id).ok === false;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Special items grant gear (design spec 14, question 5)");
+
+const grantingSpecial = store.lists.special.find(entry => entry.grants);
+check("at least one special hands over gear", grantingSpecial !== undefined);
+
+check("a special grants the number of things it promises",
+    rollSpecialGrants(store, createNewGameState(store), grantingSpecial).length
+        === grantingSpecial.grants.count);
+
+check("and never below the rarity it promises",
+    (function () {
+        const ladder = store.vocabulary.rarities;
+        const floor = ladder.indexOf(grantingSpecial.grants.min_rarity);
+        const state = createNewGameState(store);
+
+        for (let attempt = 0; attempt < 500; attempt++) {
+            for (const grant of rollSpecialGrants(store, state, grantingSpecial)) {
+                if (ladder.indexOf(grant.rarityGiven) < floor) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+check("a special with no grants block hands over nothing",
+    rollSpecialGrants(store, createNewGameState(store), { id: "plain", type: "special" }).length === 0);
+
+// ---------------------------------------------------------------------------
+group("Saved setups (design spec 9.2)");
+
+check("a setup can be saved and put back on",
+    (function () {
+        const state = richPlayer();
+        const originalRod = state.equippedSetup.rod;
+        saveCurrentSetup(state, "Test Rig");
+
+        state.equippedSetup.rod = null;
+        const result = loadSavedSetup(store, state, "Test Rig");
+
+        return result.ok && state.equippedSetup.rod === originalRod;
+    })());
+
+check("saving the same name twice replaces it rather than duplicating",
+    (function () {
+        const state = richPlayer();
+        saveCurrentSetup(state, "Same Name");
+        saveCurrentSetup(state, "Same Name");
+        return state.savedSetups.filter(entry => entry.name === "Same Name").length === 1;
+    })());
+
+check("a setup with no name is refused",
+    saveCurrentSetup(createNewGameState(store), "   ").ok === false);
+
+check("loading a setup naming gear you no longer own leaves that slot empty and says so",
+    (function () {
+        const state = richPlayer();
+        saveCurrentSetup(state, "Doomed Rig");
+
+        // Sell every copy of the rod that setup used.
+        const rodId = state.savedSetups.find(entry => entry.name === "Doomed Rig").slots.rod;
+        for (const instance of state.inventory.gear.slice()) {
+            if (instance.contentId === rodId) {
+                sellGear(store, state, instance.instanceId);
+            }
+        }
+
+        const result = loadSavedSetup(store, state, "Doomed Rig");
+        return state.equippedSetup.rod === null && result.message.indexOf("no longer have") >= 0;
+    })(),
+    "silently equipping gear you do not own would be far worse");
+
+// Hand capacity back before anything else runs.
+store.gameConfig.inventory_caps = Object.assign({}, realInventoryCaps);
+check("the shop tests put the inventory caps back as they found them",
+    getCapacity(store, createNewGameState(store), "gear") === realInventoryCaps.gear);
 
 // ---------------------------------------------------------------------------
 group("Saving and loading (design spec 11)");

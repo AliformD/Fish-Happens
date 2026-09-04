@@ -8,7 +8,7 @@ The rule is that each phase must be playable before the next one starts.
 | 1 — Prove the loop | Done. Gate passed. |
 | 2 — The fishing minigame | **Done.** |
 | 3 — World systems | **Done.** |
-| 4 — The crate loop | Not started |
+| 4 — The crate loop | **Done.** |
 | 5 — Economy depth | Not started |
 | 6 — Discovery polish | Not started |
 | 7 — Content scale-out | Not started |
@@ -213,6 +213,81 @@ power, since depth is chosen by the cast bar rather than by the world.
 - No tackle boxes yet. That is Phase 4.
 - Travel costs no time and no money beyond the unlock price. The spec does not
   ask for either, so neither was invented.
+
+---
+
+## Phase 4 — the crate loop
+
+| Asked for | State |
+|---|---|
+| Tackle boxes with reveal, rarity odds and pity counters | Done |
+| Full setup assembly UI with condition preview | Done |
+| Inventory caps and upgrades | Done |
+
+### The Shop
+
+A new tab, with three sections.
+
+**Tackle boxes.** Three tiers, and each card prints its **real odds** as a bar
+drawn to scale. A crate that hides its odds asks the player to trust it; one
+that prints them lets the player make a decision.
+
+**The pity counter is shown openly too** — *"4 more boxes without an Uncommon
+and the next one is guaranteed."* A counter you can see is fair. A counter you
+cannot see is just a rumour about the game being nice to you.
+
+Opening a box reveals the slots one at a time, and rarer items get a longer
+pause before they land. There is a **Show me everything** button, because
+nobody wants the animation on their fortieth box.
+
+**Bait.** Buyable directly. Buying a bait you already carry tops that stack up
+rather than taking a second slot.
+
+**Storage.** Ten upgrades across the four inventories, in tiers — a bag before
+a case. All of it lives in the new `data/upgrades.js`.
+
+### The open questions from spec section 14
+
+All five are now answered, and every one follows the spec's own
+recommendation. Each is a data change if you want it the other way:
+
+| # | Question | Answered | How to change it |
+|---|---|---|---|
+| 1 | Should gear be sellable? | **Yes**, at 40% of value | `shop.gear_sells_for_fraction` in `game_config.js`. Set it to 0 to turn selling off entirely |
+| 2 | Should bait be purchasable? | **Yes**, at its listed value | `shop.bait_price_multiplier` |
+| 3 | Soft failure state? | **No** — the free bait can never run out | `free_bait` in `game_config.js` |
+| 4 | How many box tiers? | **Three** | Add or remove entries in `tackleboxes.js` |
+| 5 | Do specials grant gear or money? | **Gear** | Remove a special's `grants` block and it just sells for its `base_value` |
+
+### The Gear screen
+
+The setup slots now sit above a live **condition preview** showing exactly what
+the setup presents to the water: which tags, how strong and how visible the
+line is, what depths it reaches, and how many different things bite at each of
+those depths right now. Everything on it is a direct input to the catch
+engine's filter, so a player who reads it can work out *why* a fish is not
+biting.
+
+Setups can be saved under a name and put back on in one tap. Loading a setup
+that names gear you have since sold leaves that slot empty and says which piece
+is missing, rather than silently equipping something you do not own.
+
+### Nothing is ever lost
+
+Two places could have quietly eaten something, and neither does:
+
+- Gear from a box that will not fit comes back as **overflow**, and the reveal
+  screen offers to sell each piece rather than dropping it.
+- Selling the last copy of something that is on the rod **takes it off the
+  rod**, so you can never be fishing with gear you no longer own.
+
+Both have tests.
+
+### One small thing
+
+Six tabs did not fit on a narrow phone — "More" was cut off at 420px wide. The
+tab padding is now tighter below 520px, and all six fit down to 360px, which
+covers every phone in common use.
 
 ## Change: the game no longer needs a web server
 

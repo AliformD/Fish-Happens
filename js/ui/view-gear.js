@@ -2,12 +2,14 @@
 // view-gear.js
 // The Gear screen: what you own, and what is currently on the rod.
 //
-// PHASE 1 SCOPE NOTE: the build order only asks for "basic inventory and a
-// single hardcoded starter setup" here. Simple swapping is included anyway,
-// because the central design idea is that different setups reach different
-// fish - and there is no way to judge whether that is fun without being able
-// to change the setup. The Phase 4 pieces (saved named setups, capacity
-// upgrades, tackle box integration) are deliberately not here yet.
+// The setup is the heart of the game: a rod, a reel, a line, and either a bait
+// or a lure, with an optional tackle slot. Swapping costs nothing, so this
+// screen is meant to be fiddled with constantly.
+//
+// The condition preview under the slots is the important part. It shows what
+// the current setup actually presents to the water - which tags, how strong
+// and how visible the line is, how deep it reaches - because that is the whole
+// mechanism by which gear decides what you can catch. (Design spec 9.2.)
 // ---------------------------------------------------------------------------
 
 /**
@@ -133,7 +135,7 @@ function describeGearStats(entry) {
     return rows;
 }
 
-function makeGearCard(app, entry, countOwned, extraLabel) {
+function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
     const card = makeElement("div", "gear-card");
 
     const heading = makeElement("div", "gear-heading");
@@ -155,7 +157,156 @@ function makeGearCard(app, entry, countOwned, extraLabel) {
         card.appendChild(makeBox("div", "stat-list", statRows));
     }
 
+    // Gear is sellable, at a fraction of its value. (Design spec section 14,
+    // question 1.) That is what keeps a full inventory from becoming a dead
+    // end. Set shop.gear_sells_for_fraction to 0 in game_config to turn this
+    // off entirely.
+    if (sellableInstanceId && gearCanBeSold(app.store)) {
+        const price = gearSellPrice(app.store, entry);
+
+        card.appendChild(makeButton("Sell one for " + formatMoney(price),
+            "secondary-button", function () {
+                const confirmed = window.confirm(
+                    "Sell one " + entry.name + " for " + formatMoney(price) + "?");
+                if (!confirmed) {
+                    return;
+                }
+                const result = sellGear(app.store, app.gameState, sellableInstanceId);
+                if (!result.ok) {
+                    window.alert(result.message);
+                }
+                app.save();
+                app.refresh();
+            }));
+    }
+
     return card;
+}
+
+/**
+ * What this setup actually presents to the water.
+ *
+ * This is the live preview the spec asks for. Everything on it is a direct
+ * input to the catch engine's filter, so a player who reads this can work out
+ * why a fish is or is not biting.
+ */
+function makeConditionPreview(app) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const gear = resolveSetupGear(store, gameState.equippedSetup);
+    const problems = findSetupProblems(gear);
+
+    if (problems.length > 0) {
+        const lines = problems.map(problem => makeElement("p", "warn-line", problem));
+        lines.push(makeElement("p", "hint",
+            "Fill those slots and this panel will show what the setup can reach."));
+        return makePanel("What this setup presents", lines);
+    }
+
+    const location = findById(store, gameState.world.location);
+    const reachableDepths = findReachableDepths(store, gear, location);
+    const lineStrength = computeEffectiveLineStrength(gear);
+
+    // Every tag the setup shows the water, from bait, lure and tackle together.
+    const tags = [];
+    for (const source of listModifierSources(gear)) {
+        for (const tag of (source.tags || [])) {
+            if (!tags.includes(tag)) {
+                tags.push(tag);
+            }
+        }
+    }
+
+    const rows = [
+        makeStatRow("Presents tags", tags.length > 0 ? tags.join(", ") : "nothing - fish need a reason to bite"),
+        makeStatRow("Line strength", lineStrength + " lb"),
+        makeStatRow("Line visibility", (gear.line ? gear.line.visibility : "?") + " of 5"),
+        makeStatRow("Can reach", reachableDepths.length > 0
+            ? reachableDepths.map(capitaliseFirstLetter).join(", ")
+            : "nowhere at this location")
+    ];
+
+    // How many different things this setup can actually reach, per depth.
+    const children = [makeBox("div", "stat-list", rows)];
+
+    for (const depthName of reachableDepths) {
+        const previewWorld = Object.assign({}, gameState.world, { depth: depthName });
+        const pool = previewPool(store, gear, previewWorld, false);
+
+        children.push(makeStatRow(
+            "In " + depthName + " water",
+            pool.weighted.length + (pool.weighted.length === 1 ? " thing bites" : " things bite")));
+    }
+
+    children.push(makeElement("p", "hint",
+        "Counts are for right now, at " + (location ? location.name : "this spot")
+        + ". Change the time, the sky or the season and they change with it."));
+
+    return makePanel("What this setup presents", children);
+}
+
+/**
+ * Saving and reloading named setups. (Design spec 9.2.)
+ */
+function makeSavedSetupsPanel(app) {
+    const gameState = app.gameState;
+    const children = [];
+
+    const nameField = makeElement("input", "field-input");
+    nameField.type = "text";
+    nameField.placeholder = "Name this setup, e.g. Deep Night Rig";
+    nameField.maxLength = 40;
+
+    const nameWrapper = makeElement("label", "field");
+    nameWrapper.appendChild(makeElement("span", "field-label", "Save the current setup"));
+    nameWrapper.appendChild(nameField);
+    children.push(nameWrapper);
+
+    children.push(makeButton("Save", "secondary-button", function () {
+        const result = saveCurrentSetup(gameState, nameField.value);
+        if (!result.ok) {
+            window.alert(result.message);
+            return;
+        }
+        nameField.value = "";
+        app.save();
+        app.refresh();
+    }));
+
+    const saved = gameState.savedSetups || [];
+
+    if (saved.length === 0) {
+        children.push(makeElement("p", "hint",
+            "Nothing saved yet. Once you have a rig that works for night fishing, save it"
+            + " here and you can put it back on in one tap."));
+        return makePanel("Saved setups", children);
+    }
+
+    for (const entry of saved) {
+        const row = makeElement("div", "saved-setup");
+        row.appendChild(makeElement("span", "saved-name", entry.name));
+
+        const buttons = makeElement("div", "button-row");
+        buttons.appendChild(makeButton("Load", "secondary-button", function () {
+            const result = loadSavedSetup(app.store, gameState, entry.name);
+            if (result.message.indexOf("no longer have") >= 0) {
+                window.alert(result.message);
+            }
+            app.save();
+            app.refresh();
+        }));
+        buttons.appendChild(makeButton("Delete", "secondary-button", function () {
+            deleteSavedSetup(gameState, entry.name);
+            app.save();
+            app.refresh();
+        }));
+
+        row.appendChild(buttons);
+        children.push(row);
+    }
+
+    return makePanel("Saved setups", children);
 }
 
 /**
@@ -177,21 +328,31 @@ function renderGearScreen(app, container) {
             + " Tackle is optional. Swapping costs nothing.")
     ]));
 
+    container.appendChild(makeConditionPreview(app));
+    container.appendChild(makeSavedSetupsPanel(app));
+
     // --- Gear inventory ---------------------------------------------------
     const gearUsed = getUsedSlots(gameState, "gear");
     const gearCap = getCapacity(store, gameState, "gear");
 
-    // Group identical gear so owning three of the same line reads as one row.
+    // Group identical gear so owning three of the same line reads as one row,
+    // remembering one instance id per group so a card knows which copy to sell.
     const countsByContentId = {};
+    const oneInstancePerContentId = {};
+
     for (const instance of gameState.inventory.gear) {
         countsByContentId[instance.contentId] = (countsByContentId[instance.contentId] || 0) + 1;
+        if (!oneInstancePerContentId[instance.contentId]) {
+            oneInstancePerContentId[instance.contentId] = instance.instanceId;
+        }
     }
 
     const gearCards = [];
     for (const contentId of Object.keys(countsByContentId)) {
         const entry = store.byId[contentId];
         if (entry) {
-            gearCards.push(makeGearCard(app, entry, countsByContentId[contentId], null));
+            gearCards.push(makeGearCard(app, entry, countsByContentId[contentId], null,
+                oneInstancePerContentId[contentId]));
         }
     }
 
@@ -225,10 +386,8 @@ function renderGearScreen(app, container) {
             : [makeElement("p", "hint", "You have no bait.")]
     ));
 
-    container.appendChild(makePanel("Coming in Phase 4", [
+    container.appendChild(makePanel("Need more of it?", [
         makeElement("p", "hint",
-            "Tackle boxes, saved named setups and capacity upgrades all live on this screen"
-            + " once the crate loop is built. You currently have "
-            + formatMoney(gameState.money) + " and nothing to spend it on but bait.")
+            "Tackle boxes, bait and more storage are all on the Shop screen.")
     ]));
 }
