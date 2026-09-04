@@ -298,7 +298,8 @@ function startMinigame(app, whenFinished) {
         closeAndReport({
             kind: "missed",
             catchResult: castSession.catchResult,
-            baitMessage: castSession.baitMessage
+            baitMessage: castSession.baitMessage,
+            worldChanges: castSession.worldChanges
         });
     }
 

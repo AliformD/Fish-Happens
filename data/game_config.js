@@ -40,12 +40,28 @@ defineContent("game_config.js", {
     "display": 6
   },
 
-  "_comment_world_defaults": "PHASE 1 ONLY. Time, weather and seasons are not simulated yet (that is Phase 3). Until then the world sits at these fixed values, and the Conditions panel on the Fish screen lets you change them by hand for testing.",
+  "_comment_world_defaults": "Where a brand new game starts. After that the world runs itself - see the world block below.",
   "world_defaults": {
     "time": "day",
     "weather": "clear",
     "season": "summer",
     "depth": "mid"
+  },
+
+  "_comment_world": "The clock, the calendar, and how the sky is divided up.",
+  "world": {
+    "_comment_minutes_per_cast": "Every cast pushes the clock forward by a random amount in this range. Keeping it irregular stops the day feeling countable. At 12-25 minutes a full day is roughly 80 casts.",
+    "minutes_per_cast": { "min": 12, "max": 25 },
+
+    "days_per_season": 15,
+
+    "_comment_time_bands": "Which hours count as which band. Night wraps past midnight, which is why its from_hour is bigger than its to_hour. The names here must match the time_bands list in the vocabulary at the bottom of this file.",
+    "time_bands": [
+      { "name": "dawn",  "from_hour": 5,  "to_hour": 8 },
+      { "name": "day",   "from_hour": 8,  "to_hour": 17 },
+      { "name": "dusk",  "from_hour": 17, "to_hour": 20 },
+      { "name": "night", "from_hour": 20, "to_hour": 5 }
+    ]
   },
 
   "economy": {

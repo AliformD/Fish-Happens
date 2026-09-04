@@ -1,0 +1,477 @@
+// ---------------------------------------------------------------------------
+// world.js
+// The clock, the calendar and the sky. (Design spec section 7.)
+//
+// This file keeps three plain words up to date on the world state - time,
+// weather and season - because those three are what the catch engine filters
+// on. The engine itself did not change one line for any of this: it still just
+// reads gameState.world.time and compares it to a fish's requires block.
+//
+// That is the whole point of the code/content split. Weather became a real
+// system, and the thing that consumes weather never noticed.
+// ---------------------------------------------------------------------------
+
+const MINUTES_IN_A_DAY = 24 * 60;
+
+/**
+ * Reads the world tuning block, with fallbacks so a half-written config never
+ * stops the clock.
+ */
+function getWorldConfig(store) {
+    const config = store.gameConfig.world || {};
+
+    const minutesPerCast = config.minutes_per_cast || {};
+
+    return {
+        minutesPerCastMinimum: typeof minutesPerCast.min === "number" ? minutesPerCast.min : 12,
+        minutesPerCastMaximum: typeof minutesPerCast.max === "number" ? minutesPerCast.max : 25,
+        daysPerSeason: typeof config.days_per_season === "number" ? config.days_per_season : 15,
+        timeBands: Array.isArray(config.time_bands) ? config.time_bands : []
+    };
+}
+
+/**
+ * Turns minutes-past-midnight into "14:35".
+ */
+function formatClock(clockMinutes) {
+    const wrapped = ((clockMinutes % MINUTES_IN_A_DAY) + MINUTES_IN_A_DAY) % MINUTES_IN_A_DAY;
+    const hours = Math.floor(wrapped / 60);
+    const minutes = Math.floor(wrapped % 60);
+
+    const paddedMinutes = minutes < 10 ? "0" + minutes : String(minutes);
+    const paddedHours = hours < 10 ? "0" + hours : String(hours);
+
+    return paddedHours + ":" + paddedMinutes;
+}
+
+/**
+ * Which time band an hour falls in.
+ *
+ * Night wraps past midnight - it runs from 20:00 to 05:00 - so a band whose
+ * from_hour is bigger than its to_hour is treated as wrapping.
+ */
+function findTimeBandForHour(store, hour) {
+    const worldConfig = getWorldConfig(store);
+
+    for (const band of worldConfig.timeBands) {
+        const from = band.from_hour;
+        const to = band.to_hour;
+
+        const wrapsPastMidnight = from > to;
+
+        if (wrapsPastMidnight) {
+            if (hour >= from || hour < to) {
+                return band.name;
+            }
+        } else if (hour >= from && hour < to) {
+            return band.name;
+        }
+    }
+
+    // Nothing matched, which the validator will already have complained about.
+    // Return the first band rather than leaving the world with no time at all.
+    return worldConfig.timeBands.length > 0 ? worldConfig.timeBands[0].name : null;
+}
+
+/**
+ * The weather profile the current location uses.
+ */
+function findWeatherProfile(store, gameState) {
+    const location = findById(store, gameState.world.location);
+
+    if (location && location.weather_profile) {
+        const profile = findById(store, location.weather_profile);
+        if (profile) {
+            return profile;
+        }
+    }
+
+    // No profile named, or it does not exist. Fall back to the first one so the
+    // sky still does something. The validator reports the missing reference.
+    const allProfiles = store.lists.weatherProfiles;
+    return allProfiles.length > 0 ? allProfiles[0] : null;
+}
+
+/**
+ * Picks one key out of an odds block like { "clear": 70, "cloudy": 30 }.
+ * The numbers are relative weights, exactly like a fish's weight field.
+ */
+function pickFromOdds(oddsBlock, weightAdjustments) {
+    const names = Object.keys(oddsBlock || {});
+    if (names.length === 0) {
+        return null;
+    }
+
+    let total = 0;
+    const weights = [];
+
+    for (const name of names) {
+        let weight = typeof oddsBlock[name] === "number" ? oddsBlock[name] : 0;
+
+        if (weightAdjustments && typeof weightAdjustments[name] === "number") {
+            weight = weight * weightAdjustments[name];
+        }
+
+        if (weight < 0) {
+            weight = 0;
+        }
+        weights.push(weight);
+        total += weight;
+    }
+
+    if (total <= 0) {
+        return names[0];
+    }
+
+    let roll = randomFraction() * total;
+    for (let index = 0; index < names.length; index++) {
+        roll -= weights[index];
+        if (roll < 0) {
+            return names[index];
+        }
+    }
+
+    return names[names.length - 1];
+}
+
+/**
+ * LAYER 1 - what kind of day is this?
+ * Rolled once, at the start of each day. (Design spec 7.2.)
+ */
+function rollDayType(profile) {
+    if (!profile) {
+        return null;
+    }
+    return pickFromOdds(profile.day_type_odds);
+}
+
+/**
+ * Is an hour inside a window like "23:00 to 08:00"?
+ *
+ * A window whose start is later than its end wraps past midnight, the same way
+ * the night time band does. Overnight fog needs this: it starts forming in the
+ * late evening and burns off after sunrise, so its window straddles midnight.
+ */
+function isHourInsideWindow(hour, fromHour, toHour) {
+    if (typeof fromHour !== "number" || typeof toHour !== "number") {
+        return false;
+    }
+    if (fromHour <= toHour) {
+        return hour >= fromHour && hour < toHour;
+    }
+    return hour >= fromHour || hour < toHour;
+}
+
+/**
+ * LAYER 2 - what is the sky doing in this block of hours?
+ *
+ * Showers spike through the middle of the afternoon on anything but a clear
+ * day, and fog only forms overnight.
+ */
+function rollWeatherBlock(profile, dayType, hour) {
+    if (!profile) {
+        return { state: null, intensity: 0 };
+    }
+
+    // Fog first, because it overrides whatever else the day was doing.
+    const fogRule = profile.night_fog;
+    if (fogRule && typeof fogRule.chance === "number") {
+        if (isHourInsideWindow(hour, fogRule.from, fogRule.to) && chanceSucceeds(fogRule.chance)) {
+            return { state: "fog", intensity: rollIntensity(profile, "fog") };
+        }
+    }
+
+    const dayTypeBlock = (profile.day_types || {})[dayType];
+    if (!dayTypeBlock || !dayTypeBlock.states) {
+        return { state: null, intensity: 0 };
+    }
+
+    // Through the afternoon, wet states get a thumb on the scale.
+    let adjustments = null;
+    const afternoon = profile.afternoon_hours;
+    const boost = dayTypeBlock.afternoon_rain_boost;
+
+    if (afternoon && typeof boost === "number" && hour >= afternoon.from && hour < afternoon.to) {
+        adjustments = { rain: boost, storm: boost };
+    }
+
+    const state = pickFromOdds(dayTypeBlock.states, adjustments);
+
+    return { state: state, intensity: rollIntensity(profile, state) };
+}
+
+/**
+ * How heavy the weather is, 0 to 3. Only used for flavour and for the readout -
+ * fish filter on the state, not the intensity.
+ */
+function rollIntensity(profile, state) {
+    const range = (profile.intensity || {})[state];
+
+    if (!range || typeof range.min !== "number" || typeof range.max !== "number") {
+        return 0;
+    }
+    return randomWholeNumber(range.min, range.max);
+}
+
+/**
+ * Rolls a fresh weather block and records when it runs out.
+ */
+function startNewWeatherBlock(store, gameState) {
+    const profile = findWeatherProfile(store, gameState);
+    const world = gameState.world;
+
+    const hour = Math.floor(world.clockMinutes / 60);
+    const rolled = rollWeatherBlock(profile, world.dayType, hour);
+
+    world.weather = rolled.state;
+    world.weatherIntensity = rolled.intensity;
+
+    const blockHours = (profile && typeof profile.block_hours === "number") ? profile.block_hours : 3;
+    const blockLengthMinutes = blockHours * 60;
+
+    // Blocks line up with the clock rather than with when you happened to cast,
+    // so "the afternoon storm" lands at the same time every day.
+    const blockNumber = Math.floor(world.clockMinutes / blockLengthMinutes);
+    world.blockEndsAtMinutes = (blockNumber + 1) * blockLengthMinutes;
+}
+
+/**
+ * Which season a given day falls in. (Design spec 7.3.)
+ *
+ * The calendar starts at whatever world_defaults.season says, so a game that
+ * opens in summer runs summer, autumn, winter, spring. Deriving it from the day
+ * number rather than counting it separately means the season can never drift
+ * out of step with the calendar, however the save was made.
+ */
+function computeSeasonForDay(store, dayNumber) {
+    const seasonNames = store.vocabulary.seasons || [];
+    const worldConfig = getWorldConfig(store);
+
+    if (seasonNames.length === 0 || worldConfig.daysPerSeason <= 0) {
+        return null;
+    }
+
+    const startingSeason = (store.gameConfig.world_defaults || {}).season;
+    let startingOffset = seasonNames.indexOf(startingSeason);
+    if (startingOffset < 0) {
+        startingOffset = 0;
+    }
+
+    const seasonsElapsed = Math.floor((dayNumber - 1) / worldConfig.daysPerSeason);
+    return seasonNames[(startingOffset + seasonsElapsed) % seasonNames.length];
+}
+
+/**
+ * Starts a brand new day: new day type, new weather, and possibly a new season.
+ */
+function startNewDay(store, gameState) {
+    const world = gameState.world;
+    const worldConfig = getWorldConfig(store);
+
+    world.day += 1;
+
+    const profile = findWeatherProfile(store, gameState);
+    world.dayType = rollDayType(profile);
+
+    world.season = computeSeasonForDay(store, world.day);
+
+    startNewWeatherBlock(store, gameState);
+}
+
+/**
+ * Makes sure the world state is current before anything reads it.
+ *
+ * Safe to call at any time. It is what fills in the weather for a save written
+ * before Phase 3 existed, and what rolls a new block when one runs out.
+ */
+function refreshWorld(store, gameState) {
+    const world = gameState.world;
+
+    if (world.dayType === undefined || world.dayType === null) {
+        const profile = findWeatherProfile(store, gameState);
+        world.dayType = rollDayType(profile);
+    }
+
+    if (world.weather === null || world.weather === undefined
+        || world.blockEndsAtMinutes === undefined || world.blockEndsAtMinutes === null
+        || world.clockMinutes >= world.blockEndsAtMinutes) {
+        startNewWeatherBlock(store, gameState);
+    }
+
+    world.time = findTimeBandForHour(store, Math.floor(world.clockMinutes / 60));
+
+    const seasonForToday = computeSeasonForDay(store, world.day);
+    if (seasonForToday !== null) {
+        world.season = seasonForToday;
+    }
+
+    applyContentTestingOverrides(gameState);
+}
+
+/**
+ * Holds time, weather or season at a chosen value.
+ *
+ * These are set from More > Content testing and exist so that checking a fish
+ * that only bites on foggy summer nights does not mean waiting for one. When
+ * nothing is frozen this does nothing at all.
+ */
+function applyContentTestingOverrides(gameState) {
+    if (gameState.frozenTime)    { gameState.world.time = gameState.frozenTime; }
+    if (gameState.frozenWeather) { gameState.world.weather = gameState.frozenWeather; }
+    if (gameState.frozenSeason)  { gameState.world.season = gameState.frozenSeason; }
+}
+
+/**
+ * Pushes the clock forward after a cast, and rolls anything that has expired.
+ *
+ * Returns a short list of things worth telling the player about, so the Fish
+ * screen can mention that the weather turned or a new season started.
+ * (Design spec 7.1.)
+ */
+function advanceTimeAfterCast(store, gameState) {
+    const worldConfig = getWorldConfig(store);
+    const world = gameState.world;
+
+    const seasonBefore = world.season;
+    const weatherBefore = world.weather;
+    const bandBefore = world.time;
+
+    const minutesPassed = randomWholeNumber(
+        worldConfig.minutesPerCastMinimum, worldConfig.minutesPerCastMaximum);
+
+    world.clockMinutes += minutesPassed;
+
+    // Roll over as many days as the clock passed. It should only ever be one,
+    // but a loop means a huge minutes_per_cast cannot break the calendar.
+    while (world.clockMinutes >= MINUTES_IN_A_DAY) {
+        world.clockMinutes -= MINUTES_IN_A_DAY;
+        world.blockEndsAtMinutes = 0;
+        startNewDay(store, gameState);
+    }
+
+    refreshWorld(store, gameState);
+
+    const changes = [];
+
+    if (world.season !== seasonBefore) {
+        changes.push({ kind: "season", text: capitaliseFirstLetter(world.season) + " has arrived." });
+    }
+    if (world.time !== bandBefore) {
+        changes.push({ kind: "time", text: "It is " + world.time + " now." });
+    }
+    if (world.weather !== weatherBefore) {
+        changes.push({ kind: "weather", text: describeWeather(store, gameState) + "." });
+    }
+
+    return changes;
+}
+
+/**
+ * A readable sentence about the sky, for the Fish screen.
+ */
+function describeWeather(store, gameState) {
+    const world = gameState.world;
+
+    const intensityWords = {
+        clear:  ["Clear", "Bright and clear", "Hazy sun", "Glaring"],
+        cloudy: ["Overcast", "Grey", "Heavy cloud", "Black cloud"],
+        rain:   ["Spitting", "Light rain", "Steady rain", "Torrential"],
+        storm:  ["Thunder somewhere", "A storm coming", "Storming", "Violent storm"],
+        fog:    ["Misty", "Fog on the water", "Thick fog", "You cannot see the far bank"]
+    };
+
+    const words = intensityWords[world.weather];
+    if (!words) {
+        return capitaliseFirstLetter(world.weather || "unknown weather");
+    }
+
+    const level = Math.max(0, Math.min(words.length - 1, world.weatherIntensity || 0));
+    return words[level];
+}
+
+/**
+ * Which day of the current season this is, for the readout.
+ */
+function describeSeasonProgress(store, gameState) {
+    const worldConfig = getWorldConfig(store);
+    if (worldConfig.daysPerSeason <= 0) {
+        return "";
+    }
+    const dayOfSeason = ((gameState.world.day - 1) % worldConfig.daysPerSeason) + 1;
+    return "day " + dayOfSeason + " of " + worldConfig.daysPerSeason;
+}
+
+// ---------------------------------------------------------------------------
+// Locations
+// ---------------------------------------------------------------------------
+
+/**
+ * Has this location been paid for? Anything free is always open.
+ */
+function isLocationUnlocked(store, gameState, locationId) {
+    const location = findById(store, locationId);
+    if (!location) {
+        return false;
+    }
+    if (typeof location.unlock_cost === "number" && location.unlock_cost <= 0) {
+        return true;
+    }
+    return (gameState.unlockedLocations || []).includes(locationId);
+}
+
+/**
+ * Buys a location. Returns a short message saying what happened.
+ */
+function unlockLocation(store, gameState, locationId) {
+    const location = findById(store, locationId);
+
+    if (!location) {
+        return { ok: false, message: "There is no such place." };
+    }
+    if (isLocationUnlocked(store, gameState, locationId)) {
+        return { ok: false, message: "You can already fish there." };
+    }
+
+    const cost = typeof location.unlock_cost === "number" ? location.unlock_cost : 0;
+    if (gameState.money < cost) {
+        return {
+            ok: false,
+            message: "You need " + formatMoney(cost - gameState.money) + " more."
+        };
+    }
+
+    gameState.money -= cost;
+
+    if (!Array.isArray(gameState.unlockedLocations)) {
+        gameState.unlockedLocations = [];
+    }
+    gameState.unlockedLocations.push(locationId);
+
+    recordEvent(gameState, "Opened up " + location.name + ".", "great");
+
+    return { ok: true, message: location.name + " is now yours to fish." };
+}
+
+/**
+ * Moves to another location and re-rolls the sky, since a different place can
+ * be under a completely different weather profile.
+ */
+function travelToLocation(store, gameState, locationId) {
+    if (!isLocationUnlocked(store, gameState, locationId)) {
+        return false;
+    }
+
+    gameState.world.location = locationId;
+
+    // The new place has its own weather profile, so the current block no longer
+    // describes the sky above the player.
+    gameState.world.blockEndsAtMinutes = 0;
+    const profile = findWeatherProfile(store, gameState);
+    gameState.world.dayType = rollDayType(profile);
+    refreshWorld(store, gameState);
+
+    const location = findById(store, locationId);
+    recordEvent(gameState, "Travelled to " + (location ? location.name : locationId) + ".", "neutral");
+
+    return true;
+}

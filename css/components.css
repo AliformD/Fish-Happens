@@ -849,3 +849,51 @@
     flex-direction: column;
     gap: 12px;
 }
+
+/* ---------------------------------------------------------------------------
+   THE WORLD: travel, and notes about what changed while you fished
+   --------------------------------------------------------------------------- */
+
+.travel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.travel-card {
+    background-color: var(--colour-raised);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    padding: 12px;
+}
+
+.travel-here {
+    border-color: var(--colour-accent);
+}
+
+.tag-here {
+    color: var(--colour-accent);
+    border-color: var(--colour-accent);
+}
+
+.world-change-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.world-change {
+    padding: 7px 12px;
+    border-radius: var(--corner);
+    border-left: 3px solid var(--colour-line);
+    background-color: var(--colour-panel);
+
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--colour-text-quiet);
+}
+
+.world-change-weather { border-left-color: var(--colour-accent); }
+.world-change-time    { border-left-color: var(--colour-text-faint); }
+.world-change-season  { border-left-color: var(--colour-warn); color: var(--colour-text); }

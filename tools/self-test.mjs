@@ -21,7 +21,10 @@ const {
     createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord,
     planFightStages, computeHooksetWindows, judgeHookset,
     createFightSession, advanceFight, describeFightLoss,
-    depthFromCastPower, findGearFailure
+    depthFromCastPower, findGearFailure,
+    refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
+    rollDayType, rollWeatherBlock, findWeatherProfile,
+    isLocationUnlocked, unlockLocation, travelToLocation
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -467,6 +470,213 @@ check("a cast cannot reach past what the rod can do",
     "this rod only reaches shallow and mid");
 
 // ---------------------------------------------------------------------------
+group("The clock and the calendar (design spec 7.1 and 7.3)");
+
+check("midnight reads as 00:00", formatClock(0) === "00:00");
+check("half past two in the afternoon reads as 14:30", formatClock(14 * 60 + 30) === "14:30");
+
+check("6am is dawn",   findTimeBandForHour(store, 6) === "dawn");
+check("noon is day",   findTimeBandForHour(store, 12) === "day");
+check("6pm is dusk",   findTimeBandForHour(store, 18) === "dusk");
+check("10pm is night", findTimeBandForHour(store, 22) === "night");
+check("2am is still night - the band wraps past midnight",
+    findTimeBandForHour(store, 2) === "night");
+check("every hour of the day belongs to exactly one band",
+    Array.from({ length: 24 }, (unused, hour) => findTimeBandForHour(store, hour))
+        .every(band => typeof band === "string" && band.length > 0));
+
+const clockState = createNewGameState(store);
+refreshWorld(store, clockState);
+
+const minutesBefore = clockState.world.clockMinutes;
+advanceTimeAfterCast(store, clockState);
+const minutesMoved = clockState.world.clockMinutes - minutesBefore;
+check("a cast pushes the clock forward 12 to 25 minutes",
+    minutesMoved >= 12 && minutesMoved <= 25, "moved " + minutesMoved + " minutes");
+
+// Fish a whole year and check the calendar holds together.
+const yearState = createNewGameState(store);
+refreshWorld(store, yearState);
+
+const seasonsSeen = {};
+const bandsSeen = {};
+const skiesSeen = {};
+let clockEverOutOfRange = false;
+
+for (let cast = 0; cast < 6000; cast++) {
+    advanceTimeAfterCast(store, yearState);
+
+    if (yearState.world.clockMinutes < 0 || yearState.world.clockMinutes >= 24 * 60) {
+        clockEverOutOfRange = true;
+    }
+    seasonsSeen[yearState.world.season] = true;
+    bandsSeen[yearState.world.time] = true;
+    skiesSeen[yearState.world.weather] = true;
+}
+
+check("the clock never leaves the day", !clockEverOutOfRange);
+check("6000 casts covers a good many days", yearState.world.day > 60,
+    "reached day " + yearState.world.day);
+check("every season comes round",
+    store.vocabulary.seasons.every(season => seasonsSeen[season] === true),
+    "saw: " + Object.keys(seasonsSeen).join(", "));
+check("every time band happens",
+    store.vocabulary.time_bands.every(band => bandsSeen[band] === true),
+    "saw: " + Object.keys(bandsSeen).join(", "));
+check("a new game starts in the season the config names",
+    (function () {
+        const fresh = createNewGameState(store);
+        refreshWorld(store, fresh);
+        return fresh.world.season === store.gameConfig.world_defaults.season;
+    })(),
+    "otherwise day 1 and day 2 would be in different seasons");
+
+check("seasons change on the configured number of days",
+    (function () {
+        const walker = createNewGameState(store);
+        refreshWorld(store, walker);
+        const perSeason = store.gameConfig.world.days_per_season;
+        const firstSeason = walker.world.season;
+        while (walker.world.day <= perSeason) {
+            advanceTimeAfterCast(store, walker);
+        }
+        return walker.world.season !== firstSeason;
+    })(),
+    "season should turn over after " + store.gameConfig.world.days_per_season + " days");
+
+// ---------------------------------------------------------------------------
+group("Weather (design spec 7.2)");
+
+const testProfile = findWeatherProfile(store, createNewGameState(store));
+check("the starting location has a weather profile", testProfile !== null);
+
+check("a rolled day type is one the profile describes",
+    Object.keys(testProfile.day_types).includes(rollDayType(testProfile)));
+
+check("every sky the weather can roll is one a fish could require",
+    (function () {
+        for (let attempt = 0; attempt < 4000; attempt++) {
+            const hour = attempt % 24;
+            for (const dayType of Object.keys(testProfile.day_types)) {
+                const block = rollWeatherBlock(testProfile, dayType, hour);
+                if (!store.vocabulary.weather_states.includes(block.state)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })(),
+    "a sky no fish can require would be invisible to the whole game");
+
+check("a clear day never rains",
+    (function () {
+        for (let attempt = 0; attempt < 2000; attempt++) {
+            const block = rollWeatherBlock(testProfile, "clear_day", 15);
+            if (block.state === "rain" || block.state === "storm") {
+                return false;
+            }
+        }
+        return true;
+    })(),
+    "fog can still roll overnight, but not rain");
+
+check("showers are commoner in the afternoon than at breakfast",
+    (function () {
+        let afternoon = 0, morning = 0;
+        for (let attempt = 0; attempt < 4000; attempt++) {
+            if (["rain", "storm"].includes(rollWeatherBlock(testProfile, "scattered", 15).state)) afternoon++;
+            if (["rain", "storm"].includes(rollWeatherBlock(testProfile, "scattered", 10).state)) morning++;
+        }
+        return afternoon > morning * 1.5;
+    })());
+
+check("fog only forms overnight, never in the afternoon",
+    (function () {
+        for (let attempt = 0; attempt < 3000; attempt++) {
+            if (rollWeatherBlock(testProfile, "clear_day", 15).state === "fog") {
+                return false;
+            }
+        }
+        return true;
+    })());
+
+check("fog does happen at night",
+    (function () {
+        for (let attempt = 0; attempt < 3000; attempt++) {
+            if (rollWeatherBlock(testProfile, "clear_day", 4).state === "fog") {
+                return true;
+            }
+        }
+        return false;
+    })(),
+    "the mythic fish needs this to exist at all");
+
+check("weather intensity stays in the range the profile allows",
+    (function () {
+        for (let attempt = 0; attempt < 2000; attempt++) {
+            const block = rollWeatherBlock(testProfile, "stormy", attempt % 24);
+            const range = testProfile.intensity[block.state];
+            if (range && (block.intensity < range.min || block.intensity > range.max)) {
+                return false;
+            }
+        }
+        return true;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Content testing holds (More > Content testing)");
+
+const frozenState = createNewGameState(store);
+frozenState.frozenWeather = "fog";
+frozenState.frozenTime = "night";
+refreshWorld(store, frozenState);
+
+let heldThrough = true;
+for (let cast = 0; cast < 300; cast++) {
+    advanceTimeAfterCast(store, frozenState);
+    if (frozenState.world.weather !== "fog" || frozenState.world.time !== "night") {
+        heldThrough = false;
+    }
+}
+check("a held sky and time stay put across hundreds of casts", heldThrough);
+check("but the clock still runs underneath", frozenState.world.day > 1);
+
+// ---------------------------------------------------------------------------
+group("Locations and unlocking (design spec 9.3)");
+
+const travelState = createNewGameState(store);
+refreshWorld(store, travelState);
+
+const freeLocations = store.lists.locations.filter(place => place.unlock_cost === 0);
+const paidLocations = store.lists.locations.filter(place => place.unlock_cost > 0);
+
+check("there is somewhere free to start", freeLocations.length > 0);
+check("free locations are open from the start",
+    freeLocations.every(place => isLocationUnlocked(store, travelState, place.id)));
+check("paid locations start locked",
+    paidLocations.every(place => !isLocationUnlocked(store, travelState, place.id)));
+
+const targetLocation = paidLocations[0];
+travelState.money = 0;
+check("you cannot unlock a place you cannot afford",
+    unlockLocation(store, travelState, targetLocation.id).ok === false);
+check("and travelling there is refused too",
+    travelToLocation(store, travelState, targetLocation.id) === false);
+
+travelState.money = targetLocation.unlock_cost + 50;
+const unlockResult = unlockLocation(store, travelState, targetLocation.id);
+check("unlocking works once you can afford it", unlockResult.ok === true);
+check("and it takes the money", travelState.money === 50);
+check("the place is now open", isLocationUnlocked(store, travelState, targetLocation.id));
+check("unlocking the same place twice is refused",
+    unlockLocation(store, travelState, targetLocation.id).ok === false);
+
+check("travelling there works now", travelToLocation(store, travelState, targetLocation.id) === true);
+check("and the world knows where you are", travelState.world.location === targetLocation.id);
+check("arriving rolls the sky for the new place, which may use a different profile",
+    travelState.world.weather !== null && travelState.world.weather !== undefined);
+
+// ---------------------------------------------------------------------------
 group("Saving and loading (design spec 11)");
 
 const freshGame = createNewGameState(store);
@@ -535,7 +745,7 @@ const badLocation = validateFakeContent({
     "fish.js": [{ id: "bad_loc", name: "Bad Loc", type: "fish", rarity: "common", weight: 10, base_value: 1,
         requires: { locations: ["lake_peir"] } }]
 });
-check("a misspelled location reference is an error", hasProblemMentioning(badLocation, "error", "there is no locations with the id"));
+check("a misspelled location reference is an error", hasProblemMentioning(badLocation, "error", "there is no location with the id"));
 check("and it suggests the real location", hasProblemMentioning(badLocation, "error", 'did you mean "lake_pier"'));
 
 const quotedNumber = validateFakeContent({

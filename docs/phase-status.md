@@ -7,7 +7,7 @@ The rule is that each phase must be playable before the next one starts.
 |---|---|
 | 1 — Prove the loop | Done. Gate passed. |
 | 2 — The fishing minigame | **Done.** |
-| 3 — World systems | Not started |
+| 3 — World systems | **Done.** |
 | 4 — The crate loop | Not started |
 | 5 — Economy depth | Not started |
 | 6 — Discovery polish | Not started |
@@ -141,6 +141,78 @@ that control this are in `game_config.js` and commented.
 - Depth is no longer set by hand in that panel, because the cast bar owns it
   now. The "what's out there" panel gained a depth selector instead, so you can
   still see what each depth holds.
+
+---
+
+## Phase 3 — world systems
+
+| Asked for | State |
+|---|---|
+| Time advancement | Done. Every cast moves the clock 12–25 minutes |
+| Weather blocks | Done. Two layers, per location, from `weather_profiles.js` |
+| Seasons | Done. 15 days each, derived from the day number |
+| Multiple locations with unlocks | Done. Travel and unlock from the Fish screen |
+| Junk and special items in the pool | Already done in Phase 1 |
+
+### What actually runs now
+
+The clock moves 12–25 minutes per cast, so a day is roughly 78 casts and never
+feels countable. Days roll into seasons at 15 days each. The sky rolls in two
+layers exactly as the spec describes: a **day type** at the start of each day
+(clear, scattered or stormy), then a **state per block of hours** drawn from
+that day type. Showers spike through the afternoon; fog forms overnight and
+burns off after sunrise.
+
+The three locations are travelled between from the Fish screen, and the two
+paid ones unlock with money. Each location names its own weather profile, so
+the coast genuinely has different weather from the lake.
+
+**The catch engine did not change by a single line.** It still reads
+`world.time` and `world.weather` as plain words and compares them to a fish's
+`requires` block. Weather became a real system and the thing that consumes
+weather never noticed — which is the code/content split doing its job.
+
+### Content testing
+
+The world running itself is right for playing and awkward for writing content:
+waiting for a foggy summer night to check one fish is not a workflow. So
+**More → Content testing** can hold the time, the sky or the season still while
+the clock keeps running underneath. `tools/simulate.mjs` uses the same holds.
+
+### The mythic fish was unreachable, and the simulator proved it
+
+`tools/simulate.mjs --days=360` runs the world exactly as the game does.
+Running it turned up something no amount of reading would have:
+
+**The Pier Ghost worked out at one sighting every 7.3 in-game years.** Not a
+chase — a rumour. It needs night *and* fog, but fog only formed between 01:00
+and 08:00, and the night band ends at 05:00. Only four of those seven hours
+overlapped, and the fish's weight was 0.08 on top of that.
+
+Two fixes, both data:
+
+- Fog windows can now **wrap past midnight**, and inland fog runs 23:00–08:00.
+  That is also more truthful — fog forms over warm water in the late evening.
+- The Pier Ghost's `weight` went from 0.08 to **0.4**, which is the lever the
+  spec designed for exactly this.
+
+Now: about one sighting per in-game year fishing normally, and 1 in 1,163 casts
+for somebody who deliberately hunts foggy nights. Measured over three separate
+720-day runs. There is a note on the entry in `fish.js` if you want it rarer.
+
+### A tooling bug this phase caused
+
+`--time` and `--weather` on the simulator silently stopped working the moment
+the world started running, because every cast now calls `refreshWorld()` and
+recomputes them from the clock. They set the content-testing holds instead now,
+which is the supported way to pin a condition. `--depth` became a fixed cast
+power, since depth is chosen by the cast bar rather than by the world.
+
+### Deliberately not done
+
+- No tackle boxes yet. That is Phase 4.
+- Travel costs no time and no money beyond the unlock price. The spec does not
+  ask for either, so neither was invented.
 
 ## Change: the game no longer needs a web server
 

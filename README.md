@@ -76,12 +76,15 @@ if it is happy, the game will be too.
 
 ## Status
 
-**Phases 1 and 2 of 7 are complete.** The loop is playable end to end: cast on
-a power bar, wait for the bite, set the hook, fight what is on the line, land
-it, sell it, and watch the journal fill up.
+**Phases 1, 2 and 3 of 7 are complete.** The loop is playable end to end: cast
+on a power bar, wait for the bite, set the hook, fight what is on the line,
+land it, sell it, and watch the journal fill up.
 
-Time and weather do not move yet (Phase 3), and tackle boxes are not openable
-yet (Phase 4).
+The world runs itself — the clock moves with every cast, the sky changes
+through the day, seasons turn every 15 days, and there are three locations to
+unlock and travel between.
+
+Tackle boxes are not openable yet (Phase 4).
 
 There is a **Simplified Fights** setting under **More → Settings** for anyone
 who wants the collection without the reflex test.

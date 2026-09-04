@@ -90,7 +90,10 @@ const NAMES_THE_TOOLS_USE = [
     "createFightSession", "advanceFight", "describeFightLoss",
     "depthFromCastPower", "rollWaitMilliseconds",
     "beginCast", "finishCastLanded", "finishCastLost", "findGearFailure",
-    "findReachableDepths", "getFightSettings"
+    "findReachableDepths", "getFightSettings",
+    "refreshWorld", "advanceTimeAfterCast", "findTimeBandForHour", "formatClock",
+    "rollDayType", "rollWeatherBlock", "findWeatherProfile", "describeWeather",
+    "isLocationUnlocked", "unlockLocation", "travelToLocation", "describeSeasonProgress"
 ];
 
 /**

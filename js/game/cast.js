@@ -97,6 +97,11 @@ function beginCast(store, gameState, castPowerFraction) {
         return { ok: false, setupProblems: setupProblems };
     }
 
+    // Make sure the sky and the clock are current before the pool is worked
+    // out, so a cast is always judged against the weather it actually happened
+    // in rather than whatever was left over from last time.
+    refreshWorld(store, gameState);
+
     // How hard you cast decides how deep the bait sits, which decides what can
     // reach it. Everything else about the world comes from the world state.
     const location = findById(store, gameState.world.location);
@@ -118,11 +123,17 @@ function beginCast(store, gameState, castPowerFraction) {
     // Bait is spent on every cast, whatever happens next.
     const baitMessage = consumeOneBaitUse(store, gameState);
 
+    // A cast takes time. The clock moves AFTER the pool was decided, so what
+    // you hooked belongs to the moment you cast, not the moment you landed it.
+    // (Design spec 7.1.)
+    const worldChanges = advanceTimeAfterCast(store, gameState);
+
     return {
         ok: true,
         gear: gear,
         castDepth: castDepth,
         catchResult: catchResult,
+        worldChanges: worldChanges,
         waitMs: rollWaitMilliseconds(store, gear),
         windows: computeHooksetWindows(store, catchResult.catchable, gear),
         plan: planFightStages(store, gameState, catchResult, gear),
@@ -144,7 +155,8 @@ function finishCastLost(store, gameState, castSession, failure) {
         kind: "lost",
         catchResult: castSession.catchResult,
         failure: failure,
-        baitMessage: castSession.baitMessage
+        baitMessage: castSession.baitMessage,
+        worldChanges: castSession.worldChanges
     };
 }
 
@@ -167,7 +179,8 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
             kind: "released",
             catchResult: catchResult,
             isFirstEver: isFirstEver,
-            baitMessage: castSession.baitMessage
+            baitMessage: castSession.baitMessage,
+            worldChanges: castSession.worldChanges
         };
     }
 
@@ -190,7 +203,8 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
         catchResult: catchResult,
         storedItem: storedItem,
         isFirstEver: isFirstEver,
-        baitMessage: castSession.baitMessage
+        baitMessage: castSession.baitMessage,
+        worldChanges: castSession.worldChanges
     };
 }
 
@@ -201,8 +215,9 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
  * minigame, because the tools are there to measure what the catch engine
  * produces, not how good somebody is at the tension meter.
  */
-function performCast(store, gameState) {
-    const castSession = beginCast(store, gameState, randomFraction());
+function performCast(store, gameState, castPowerFraction) {
+    const power = typeof castPowerFraction === "number" ? castPowerFraction : randomFraction();
+    const castSession = beginCast(store, gameState, power);
 
     if (!castSession.ok) {
         return { kind: "invalid_setup", setupProblems: castSession.setupProblems };

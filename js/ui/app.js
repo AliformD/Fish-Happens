@@ -71,9 +71,10 @@ function drawHeader(app) {
 
     addStatus("Money", formatMoney(app.gameState.money));
     addStatus("Day", String(app.gameState.world.day));
+    addStatus("Clock", formatClock(app.gameState.world.clockMinutes)
+        + "  " + capitaliseFirstLetter(app.gameState.world.time || "?"));
     addStatus("Where", location ? location.name : "nowhere");
-    addStatus("When", capitaliseFirstLetter(app.gameState.world.time || "?")
-        + ", " + (app.gameState.world.weather || "?"));
+    addStatus("Sky", describeWeather(app.store, app.gameState));
 
     header.appendChild(statusStrip);
 }
@@ -153,6 +154,47 @@ function drawMoreScreen(app, container) {
         "ON", "OFF"));
 
     container.appendChild(settingsPanel);
+
+    // --- Content testing --------------------------------------------------
+    // The world runs itself now, which is right for playing and awkward for
+    // writing content: waiting for a foggy summer night to check one fish is
+    // not a workflow. These put the clock and the sky back under your hand
+    // without taking the simulation out of the game.
+    const testingPanel = makeElement("section", "panel");
+    testingPanel.appendChild(makeElement("h2", "panel-title", "Content testing"));
+    testingPanel.appendChild(makeElement("p", "hint",
+        "For checking your own content. Setting one of these holds it there until"
+        + " you set it back to Let it run."));
+
+    const world = app.gameState.world;
+
+    function makeOverrideDropdown(labelText, worldField, allowedWords) {
+        const options = [{ value: null, label: "Let it run" }];
+        for (const word of allowedWords) {
+            options.push({ value: word, label: capitaliseFirstLetter(readableId(word)) });
+        }
+
+        const frozenField = "frozen" + worldField.charAt(0).toUpperCase() + worldField.slice(1);
+
+        return makeDropdown(labelText, options, app.gameState[frozenField] || null, function (newValue) {
+            app.gameState[frozenField] = newValue;
+
+            if (newValue !== null) {
+                world[worldField] = newValue;
+            }
+            app.save();
+            app.refresh();
+        });
+    }
+
+    const vocabulary = app.store.vocabulary;
+    testingPanel.appendChild(makeBox("div", "field-grid", [
+        makeOverrideDropdown("Time",    "time",    vocabulary.time_bands || []),
+        makeOverrideDropdown("Weather", "weather", vocabulary.weather_states || []),
+        makeOverrideDropdown("Season",  "season",  vocabulary.seasons || [])
+    ]));
+
+    container.appendChild(testingPanel);
 
     // The report clears whatever container it is given, so it gets its own
     // box to clear rather than wiping the settings panel above it.
