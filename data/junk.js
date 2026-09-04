@@ -76,7 +76,10 @@ defineContent("junk.js", [
     "base_value": 3,
     "description": "Heavy enough to feel like the fish of a lifetime for about four seconds.",
     "requires": {
-      "depth": ["mid", "deep"]
+      "depth": [
+        "mid",
+        "deep"
+      ]
     }
   },
   {
@@ -89,7 +92,9 @@ defineContent("junk.js", [
     "base_value": 2,
     "description": "Empty. Not the interesting kind of bottle.",
     "requires": {
-      "locations": ["salt_jetty"]
+      "locations": [
+        "salt_jetty"
+      ]
     }
   },
   {
@@ -102,8 +107,74 @@ defineContent("junk.js", [
     "base_value": 8,
     "description": "How. How did it get out this far.",
     "requires": {
-      "depth": ["mid", "deep"],
+      "depth": [
+        "mid",
+        "deep"
+      ],
       "min_line_lb": 15
     }
+  },
+  {
+    "id": "crab_trap",
+    "name": "Derelict Crab Trap",
+    "type": "junk",
+    "family": "debris",
+    "rarity": "common",
+    "weight": 16,
+    "base_value": 4,
+    "description": "Still fishing, years after anybody stopped checking it.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ]
+    }
+  },
+  {
+    "id": "rusted_hull_plate",
+    "name": "Rusted Hull Plate",
+    "type": "junk",
+    "family": "debris",
+    "rarity": "common",
+    "weight": 22,
+    "base_value": 2,
+    "description": "A piece of the wreck itself, come loose at last.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ]
+    }
+  },
+  {
+    "id": "tangled_net",
+    "name": "Tangled Net",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 18,
+    "base_value": 3,
+    "description": "Half a mile of monofilament that somebody cut loose rather than deal with.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "waterlogged_boot_sole",
+    "name": "Sole of a Boot",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 20,
+    "base_value": 0,
+    "description": "Just the sole. You find yourself wondering about the rest.",
+    "requires": {}
   }
 ]);

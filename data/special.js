@@ -32,7 +32,10 @@ defineContent("special.js", [
     "base_value": 70,
     "description": "The cash dried out better than the photographs did.",
     "requires": {
-      "depth": ["mid", "deep"]
+      "depth": [
+        "mid",
+        "deep"
+      ]
     }
   },
   {
@@ -44,9 +47,16 @@ defineContent("special.js", [
     "weight": 2,
     "base_value": 150,
     "description": "Somebody's whole afternoon, dropped off the end of the pier and never recovered.",
-    "grants": { "pool": "any_gear", "count": 2, "min_rarity": "common" },
+    "grants": {
+      "pool": "any_gear",
+      "count": 2,
+      "min_rarity": "common"
+    },
     "requires": {
-      "depth": ["mid", "deep"],
+      "depth": [
+        "mid",
+        "deep"
+      ],
       "min_line_lb": 12
     }
   },
@@ -59,10 +69,53 @@ defineContent("special.js", [
     "weight": 0.7,
     "base_value": 600,
     "description": "Iron banded and swollen shut. Whatever is inside has been waiting.",
-    "grants": { "pool": "any_gear", "count": 3, "min_rarity": "rare" },
+    "grants": {
+      "pool": "any_gear",
+      "count": 3,
+      "min_rarity": "rare"
+    },
     "requires": {
-      "depth": ["deep"],
+      "depth": [
+        "deep"
+      ],
       "min_line_lb": 25
+    }
+  },
+  {
+    "id": "ships_bell",
+    "name": "Ship's Bell",
+    "type": "special",
+    "family": "curiosity",
+    "rarity": "rare",
+    "weight": 1.6,
+    "base_value": 320,
+    "description": "Green with verdigris, and the name still readable if you rub at it.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "purser_strongbox",
+    "name": "Purser's Strongbox",
+    "type": "special",
+    "family": "cache",
+    "rarity": "legendary",
+    "weight": 0.3,
+    "base_value": 1500,
+    "grants": {
+      "pool": "any_gear",
+      "count": 4,
+      "min_rarity": "epic"
+    },
+    "description": "Sixty years underwater and the lock still holds. The hinges do not.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ],
+      "min_line_lb": 40
     }
   }
 ]);

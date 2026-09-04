@@ -457,6 +457,33 @@ three in-game days without selling one, it wins a step back. Raise
 
 ---
 
+## Seeing what is missing
+
+`check-content.mjs` finds what is **broken**. This finds what is **thin**:
+
+```
+node tools/coverage.mjs
+```
+
+It counts your fish by rarity, by family, and by every condition they can
+require, and draws each as a bar so gaps stand out by shape rather than by
+comparing numbers. The questions it answers:
+
+- **Is there anything to catch at each time of day, in each sky, each season?**
+  A band with nothing in it means an hour of the game where the water is dead.
+- **Does every location have enough?** A place the player pays to unlock and
+  then finds nearly empty is a bad trade.
+- **Does every bait tag have fish that want it?** A tag no fish wants is a bait
+  nobody has a reason to buy — the gear is there and does nothing.
+- **Is a family thin?** Families are what the sale bonuses target, so a family
+  with one fish makes a thin afternoon when the market asks for it.
+- **Can a brand new player reach enough?** They need variety in the first
+  twenty casts to believe the game has depth.
+
+Nothing it prints is an error. Every line is a question worth asking.
+
+---
+
 ## Checking your work
 
 After every batch of new content, run:

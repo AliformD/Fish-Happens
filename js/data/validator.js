@@ -846,6 +846,7 @@ function checkForUnreachableContent(report, context, acceptedByFile) {
     const catchableFiles = CONTENT_FILES.filter(f => f.mergeInto === "catchables");
     const knownLocationIds = context.idsByStore.locations || [];
     const lineOptions = collectLineOptions(acceptedByFile);
+    const strongestRod = findStrongestRod(acceptedByFile);
 
     for (const fileEntry of catchableFiles) {
         const entries = acceptedByFile[fileEntry.fileName] || [];
@@ -891,6 +892,7 @@ function checkForUnreachableContent(report, context, acceptedByFile) {
             }
 
             checkLineDemandsCanBeMet(report, fileEntry.fileName, entry, lineOptions);
+            checkSomeRodCanHoldIt(report, fileEntry.fileName, entry, strongestRod);
         }
     }
 }
@@ -936,6 +938,52 @@ function collectLineOptions(acceptedByFile) {
     }
 
     return options;
+}
+
+/**
+ * Checks that some rod in the game could actually hold this fish.
+ *
+ * The line check below catches a fish that demands line nobody has. This
+ * catches the other half of the same mistake: a fish whose SMALLEST possible
+ * size is heavier than the strongest rod, which means every single one hooked
+ * snaps the rod and it can never be landed at all.
+ *
+ * Only the minimum is checked. A fish that can grow past what your rods hold
+ * is good design - that is the whole point of the gear axis - but one whose
+ * smallest example already breaks everything is a typo.
+ */
+function checkSomeRodCanHoldIt(report, fileName, entry, strongestRod) {
+    const sizeRange = entry.size_lb;
+
+    if (!sizeRange || typeof sizeRange.min !== "number" || strongestRod === null) {
+        return;
+    }
+
+    if (sizeRange.min > strongestRod.maximumPounds) {
+        report.warning(fileName, entry.id, "size_lb.min",
+            "Even the smallest of these weighs " + sizeRange.min + "lb, and the strongest rod in"
+            + " the game (" + strongestRod.name + ") holds " + strongestRod.maximumPounds + "lb."
+            + " Every single one hooked would break the rod, so it could never be landed.",
+            "Lower size_lb.min, or add a stronger rod to rods.js.");
+    }
+}
+
+/**
+ * The most a rod can hold, across every rod in the game.
+ */
+function findStrongestRod(acceptedByFile) {
+    const rods = Array.isArray(acceptedByFile["rods.js"]) ? acceptedByFile["rods.js"] : [];
+
+    let strongest = null;
+    for (const rod of rods) {
+        if (typeof rod.max_fish_lb !== "number") {
+            continue;
+        }
+        if (strongest === null || rod.max_fish_lb > strongest.maximumPounds) {
+            strongest = { name: rod.name || rod.id, maximumPounds: rod.max_fish_lb };
+        }
+    }
+    return strongest;
 }
 
 /**

@@ -50,5 +50,15 @@ defineContent("reels.js", [
     "tension_forgiveness_mod": 0.2,
     "value": 480,
     "description": "Milled from one block of aluminium. Weighs as much as the rod."
+  },
+  {
+    "id": "two_speed_offshore_reel",
+    "name": "Two Speed Offshore Reel",
+    "rarity": "legendary",
+    "retrieve_speed": 1.5,
+    "drag_lb": 90,
+    "tension_forgiveness_mod": 0.28,
+    "value": 2400,
+    "description": "Low gear for lifting, high gear for line you have to win back. Weighs as much as a brick."
   }
 ]);

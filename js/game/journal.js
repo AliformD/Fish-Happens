@@ -124,14 +124,39 @@ function computeCompletion(store, gameState) {
     const familyRows = Object.keys(byFamily).map(name => byFamily[name]);
     familyRows.sort((first, second) => first.familyName.localeCompare(second.familyName));
 
+    const exactPercent = allCatchables.length === 0
+        ? 0
+        : (caughtCount / allCatchables.length) * 100;
+
     return {
         totalCatchables: allCatchables.length,
         caughtCount: caughtCount,
-        percentComplete: allCatchables.length === 0
-            ? 0
-            : Math.round((caughtCount / allCatchables.length) * 100),
+
+        // The exact figure, unrounded. Rounding here was fine at 37 catchables
+        // and quietly wrong at 500: one catch out of 512 rounds to zero, so a
+        // new player's first few fish would show 0% and read as broken.
+        percentComplete: exactPercent,
+        percentLabel: describePercent(caughtCount, exactPercent),
+
         byFamily: familyRows
     };
+}
+
+/**
+ * The completion figure as the player should read it.
+ *
+ * Never says 0% when something HAS been caught - at a few hundred entries the
+ * honest number is below half a percent for a while, and "under 1%" tells the
+ * truth without looking like nothing happened.
+ */
+function describePercent(caughtCount, exactPercent) {
+    if (caughtCount === 0) {
+        return "0%";
+    }
+    if (exactPercent < 1) {
+        return "under 1%";
+    }
+    return Math.round(exactPercent) + "%";
 }
 
 // ---------------------------------------------------------------------------

@@ -139,7 +139,15 @@ function filterCatchables(allCatchables, conditions, collectReasons) {
             const requiredValue = requires[requirementName];
             if (!checkFunction(requiredValue, conditions)) {
                 everyRequirementMet = false;
-                firstFailureReason = describeFailure(requirementName, requiredValue, conditions);
+
+                // Only build the sentence if somebody is going to read it.
+                // describeFailure writes English, which means joining strings,
+                // and at a few hundred catchables most of them are rejected on
+                // every single cast. Writing an explanation for all of them and
+                // then throwing it away was almost the entire cost of a cast.
+                if (collectReasons) {
+                    firstFailureReason = describeFailure(requirementName, requiredValue, conditions);
+                }
                 break;
             }
         }

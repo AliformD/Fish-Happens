@@ -98,9 +98,16 @@ what would they actually see?* It is how the Pier Ghost was found to be
 uncatchable.
 
 ```
+node tools/coverage.mjs
+```
+Shows what your content is **missing** rather than what is broken — the time
+band nothing bites in, the family with one fish, the location that is thin.
+Run it after adding a batch of content.
+
+```
 node tools/self-test.mjs
 ```
-61 checks that the code still obeys the design spec. Only matters after someone
-edits the `js` folder.
+223 checks that the code still obeys the design spec. Only matters after
+someone edits the `js` folder.
 
 These run from any folder, so you don't have to be in the right directory.

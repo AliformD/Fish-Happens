@@ -71,9 +71,29 @@ function check(description, condition, extraDetail) {
 console.log("");
 console.log(paint("1", "Fish Happens - self test"));
 
+
+
 const loadResult = loadAllContentFiles();
 const validationResult = validateAllContent(loadResult.rawFiles, loadResult.loadProblems);
 const store = buildContentStore(validationResult.acceptedByFile, validationResult.vocabulary);
+
+// ---------------------------------------------------------------------------
+// Content the tests borrow.
+//
+// These are CHOSEN from whatever is loaded rather than named outright. The
+// code is forbidden from hardcoding a content id (spec 3, rule 1) and the
+// tests should hold themselves to the same rule - otherwise renaming one fish
+// during Phase 7 breaks a suite that has nothing to do with that fish.
+// ---------------------------------------------------------------------------
+
+/** A fish with a size range, so price and trophy maths have something to chew on. */
+const A_FISH = store.lists.fish.find(fish => fish.size_lb && fish.family) || store.lists.fish[0];
+
+/** Wherever the game starts. */
+const A_PLACE = store.gameConfig.starting_location || store.lists.locations[0].id;
+
+/** A tackle box with a pity rule, which is the interesting kind. */
+const A_BOX = store.lists.tackleboxes.find(box => box.pity) || store.lists.tackleboxes[0];
 
 // ---------------------------------------------------------------------------
 group("Typo suggestions");
@@ -89,7 +109,7 @@ check("suggests nothing for a genuinely unrelated word",
 group("The filter (design spec 5.1 step 2)");
 
 const testConditions = {
-    location: "lake_pier",
+    location: A_PLACE,
     depth: "mid",
     time: "day",
     weather: "clear",
@@ -101,7 +121,7 @@ const testConditions = {
 
 const noRestrictions = { id: "test_open", type: "fish", weight: 10, requires: {} };
 const wrongLocation  = { id: "test_loc", type: "fish", weight: 10, requires: { locations: ["nowhere"] } };
-const rightLocation  = { id: "test_loc2", type: "fish", weight: 10, requires: { locations: ["lake_pier"] } };
+const rightLocation  = { id: "test_loc2", type: "fish", weight: 10, requires: { locations: [A_PLACE] } };
 const wrongTags      = { id: "test_tags", type: "fish", weight: 10, requires: { bait_tags: ["shrimp"] } };
 const rightTags      = { id: "test_tags2", type: "fish", weight: 10, requires: { bait_tags: ["shrimp", "worm"] } };
 const tooVisible     = { id: "test_vis", type: "fish", weight: 10, requires: { max_line_visibility: 2 } };
@@ -205,7 +225,7 @@ check("an entry with no size range rolls a null size, not a crash",
 group("The fallback rule (design spec 5.2)");
 
 const impossibleWorld = {
-    location: "lake_pier",
+    location: A_PLACE,
     depth: "mid",
     time: "day",
     weather: "clear",
@@ -710,8 +730,7 @@ function richPlayer() {
     return state;
 }
 
-const boxToTest = store.lists.tackleboxes.find(box => box.id === "standard_box")
-    || store.lists.tackleboxes[0];
+const boxToTest = A_BOX;
 
 check("a box gives exactly as many slots as it promises",
     (function () {
@@ -1082,49 +1101,49 @@ function playerWhoSold(contentId, howManyTimes, onDay) {
 
 check("a species just sold counts every sale against it",
     (function () {
-        const state = playerWhoSold("largemouth_bass", 5, 10);
-        return effectiveTimesSold(store, state, "largemouth_bass") === 5;
+        const state = playerWhoSold(A_FISH.id, 5, 10);
+        return effectiveTimesSold(store, state, A_FISH.id) === 5;
     })());
 
 check("the market forgets one sale per recovery period",
     (function () {
-        const state = playerWhoSold("largemouth_bass", 5, 10);
+        const state = playerWhoSold(A_FISH.id, 5, 10);
         state.world.day = 10 + recoveryDays;
-        return effectiveTimesSold(store, state, "largemouth_bass") === 4;
+        return effectiveTimesSold(store, state, A_FISH.id) === 4;
     })(),
     "after " + recoveryDays + " days it should be down to 4");
 
 check("and keeps forgetting as more time passes",
     (function () {
-        const state = playerWhoSold("largemouth_bass", 5, 10);
+        const state = playerWhoSold(A_FISH.id, 5, 10);
         state.world.day = 10 + (recoveryDays * 3);
-        return effectiveTimesSold(store, state, "largemouth_bass") === 2;
+        return effectiveTimesSold(store, state, A_FISH.id) === 2;
     })());
 
 check("it never recovers past zero",
     (function () {
-        const state = playerWhoSold("largemouth_bass", 5, 10);
+        const state = playerWhoSold(A_FISH.id, 5, 10);
         state.world.day = 10 + (recoveryDays * 50);
-        return effectiveTimesSold(store, state, "largemouth_bass") === 0;
+        return effectiveTimesSold(store, state, A_FISH.id) === 0;
     })());
 
 check("a species never sold counts as zero",
-    effectiveTimesSold(store, createNewGameState(store), "largemouth_bass") === 0);
+    effectiveTimesSold(store, createNewGameState(store), A_FISH.id) === 0);
 
 check("selling again keeps the value already won back, rather than springing back",
     (function () {
-        const state = playerWhoSold("largemouth_bass", 6, 10);
+        const state = playerWhoSold(A_FISH.id, 6, 10);
         // Three recovery periods later it is effectively down to 3.
         state.world.day = 10 + (recoveryDays * 3);
-        recordSale(store, state, "largemouth_bass");
-        return effectiveTimesSold(store, state, "largemouth_bass") === 4;
+        recordSale(store, state, A_FISH.id);
+        return effectiveTimesSold(store, state, A_FISH.id) === 4;
     })(),
     "3 recovered, plus the one just sold, is 4 - not back to 7");
 
 check("the price genuinely rises again as the market forgets",
     (function () {
-        const state = playerWhoSold("largemouth_bass", 8, 10);
-        const item = { contentId: "largemouth_bass", sizeInPounds: 4 };
+        const state = playerWhoSold(A_FISH.id, 8, 10);
+        const item = { contentId: A_FISH.id, sizeInPounds: 4 };
 
         const pricedNow = computeSellPrice(store, state, item).finalPrice;
         state.world.day = 10 + (recoveryDays * 6);
@@ -1135,8 +1154,8 @@ check("the price genuinely rises again as the market forgets",
 
 check("the player is told how long until the next step comes back",
     (function () {
-        const state = playerWhoSold("largemouth_bass", 3, 10);
-        const days = daysUntilNextRecovery(store, state, "largemouth_bass");
+        const state = playerWhoSold(A_FISH.id, 3, 10);
+        const days = daysUntilNextRecovery(store, state, A_FISH.id);
         return typeof days === "number" && days > 0 && days <= recoveryDays;
     })());
 
@@ -1298,11 +1317,11 @@ check("bonuses actually multiply the sale price",
         refreshWorld(store, state);
         state.activeBonuses = [];
 
-        const item = { contentId: "largemouth_bass", sizeInPounds: 4 };
+        const item = { contentId: A_FISH.id, sizeInPounds: 4 };
         const plain = computeSellPrice(store, state, item).finalPrice;
 
-        state.activeBonuses = [{ kind: "family", targetValue: "bass", multiplier: 3, label: "test",
-            endsAtMinute: 999999 }];
+        state.activeBonuses = [{ kind: "family", targetValue: A_FISH.family, multiplier: 3,
+            label: "test", endsAtMinute: 999999 }];
         const boosted = computeSellPrice(store, state, item).finalPrice;
 
         return Math.abs(boosted - (plain * 3)) < 0.001;
@@ -1312,12 +1331,12 @@ check("the sell screen can name which bonuses are paying out",
     (function () {
         const state = createNewGameState(store);
         refreshWorld(store, state);
-        state.activeBonuses = [{ kind: "family", targetValue: "bass", multiplier: 2,
-            label: "Bass are in demand", endsAtMinute: 999999 }];
+        state.activeBonuses = [{ kind: "family", targetValue: A_FISH.family, multiplier: 2,
+            label: "That family is in demand", endsAtMinute: 999999 }];
 
-        const details = computeSellPrice(store, state, { contentId: "largemouth_bass", sizeInPounds: 4 });
+        const details = computeSellPrice(store, state, { contentId: A_FISH.id, sizeInPounds: 4 });
         return details.bonusesApplying.length === 1
-            && details.bonusesApplying[0].label === "Bass are in demand";
+            && details.bonusesApplying[0].label === "That family is in demand";
     })());
 
 check("the countdown reads as time, not a raw number",
@@ -1335,7 +1354,7 @@ function playerWithACatch() {
     const state = createNewGameState(store);
     refreshWorld(store, state);
     addToLivewell(store, state, {
-        catchable: store.byId.largemouth_bass,
+        catchable: A_FISH,
         sizeInPounds: 4,
         isTrophy: false
     });
@@ -1374,7 +1393,7 @@ check("the display case respects its capacity",
         for (let index = 0; index < capacity + 3; index++) {
             state.inventory.livewell = [];
             addToLivewell(store, state, {
-                catchable: store.byId.largemouth_bass, sizeInPounds: 4, isTrophy: false });
+                catchable: A_FISH, sizeInPounds: 4, isTrophy: false });
             moveToDisplayCase(store, state, state.inventory.livewell[0].instanceId);
         }
 
@@ -1403,7 +1422,8 @@ check("a version 1 save loads, and its sale history survives",
         const oldSave = createNewGameState(store);
         oldSave.saveVersion = 1;
         oldSave.world.day = 12;
-        oldSave.soldCounts = { largemouth_bass: 4, bluegill: 2 };
+        oldSave.soldCounts = {};
+        oldSave.soldCounts[A_FISH.id] = 4;
         delete oldSave.activeBonuses;
         delete oldSave.nextBonusRollMinute;
 
@@ -1412,8 +1432,8 @@ check("a version 1 save loads, and its sale history survives",
         const upgraded = loaded.gameState;
 
         return upgraded.saveVersion === 2
-            && upgraded.soldCounts.largemouth_bass.count === 4
-            && upgraded.soldCounts.largemouth_bass.lastSoldDay === 12
+            && upgraded.soldCounts[A_FISH.id].count === 4
+            && upgraded.soldCounts[A_FISH.id].lastSoldDay === 12
             && Array.isArray(upgraded.activeBonuses);
     })(),
     "an old save must be upgraded, never thrown away");
@@ -1423,23 +1443,25 @@ check("and the upgraded save prices things correctly straight away",
         const oldSave = createNewGameState(store);
         oldSave.saveVersion = 1;
         oldSave.world.day = 12;
-        oldSave.soldCounts = { largemouth_bass: 4 };
+        oldSave.soldCounts = {};
+        oldSave.soldCounts[A_FISH.id] = 4;
         saveGame(oldSave);
 
         const upgraded = loadGameOrStartNew(store).gameState;
-        return effectiveTimesSold(store, upgraded, "largemouth_bass") === 4;
+        return effectiveTimesSold(store, upgraded, A_FISH.id) === 4;
     })());
 
 check("a save already on the current version is left alone",
     (function () {
         const current = createNewGameState(store);
         current.world.day = 5;
-        current.soldCounts = { bluegill: { count: 3, lastSoldDay: 5 } };
+        current.soldCounts = {};
+        current.soldCounts[A_FISH.id] = { count: 3, lastSoldDay: 5 };
         saveGame(current);
 
         const loaded = loadGameOrStartNew(store).gameState;
-        return loaded.soldCounts.bluegill.count === 3
-            && loaded.soldCounts.bluegill.lastSoldDay === 5;
+        return loaded.soldCounts[A_FISH.id].count === 3
+            && loaded.soldCounts[A_FISH.id].lastSoldDay === 5;
     })());
 
 // ---------------------------------------------------------------------------
@@ -1652,7 +1674,7 @@ check("the same fish always produces the same shape",
             }
             return total;
         };
-        return hashOf("largemouth_bass") === hashOf("largemouth_bass");
+        return hashOf(A_FISH.id) === hashOf(A_FISH.id);
     })());
 
 check("similar names still produce different shapes",
@@ -1664,7 +1686,7 @@ check("similar names still produce different shapes",
             }
             return total;
         };
-        return hashOf("largemouth_bass") !== hashOf("smallmouth_bass");
+        return hashOf(A_FISH.id) !== hashOf("smallmouth_bass");
     })());
 
 check("every fish in the content produces a distinct shape",
@@ -1701,15 +1723,18 @@ check("catching something moves the count and the percentage",
         refreshWorld(store, state);
 
         recordCatch(state, {
-            catchable: store.byId.largemouth_bass,
+            catchable: A_FISH,
             sizeInPounds: 4,
-            conditions: { location: "lake_pier", depth: "mid", time: "day",
+            conditions: { location: A_PLACE, depth: "mid", time: "day",
                           weather: "clear", season: "summer", tags: ["worm"] }
         });
 
         const completion = computeCompletion(store, state);
-        return completion.caughtCount === 1 && completion.percentComplete > 0;
-    })());
+        return completion.caughtCount === 1
+            && completion.percentComplete > 0
+            && completion.percentLabel !== "0%";
+    })(),
+    "at a few hundred entries one catch is under half a percent - it must not read as zero");
 
 check("families are read from the content, not a list in the code",
     (function () {
@@ -1727,15 +1752,15 @@ check("the same fish caught twice counts once in the collection",
         const state = createNewGameState(store);
         refreshWorld(store, state);
         const catchResult = {
-            catchable: store.byId.largemouth_bass, sizeInPounds: 4,
-            conditions: { location: "lake_pier", depth: "mid", time: "day",
+            catchable: A_FISH, sizeInPounds: 4,
+            conditions: { location: A_PLACE, depth: "mid", time: "day",
                           weather: "clear", season: "summer", tags: ["worm"] }
         };
         recordCatch(state, catchResult);
         recordCatch(state, catchResult);
 
         return computeCompletion(store, state).caughtCount === 1
-            && state.journal.largemouth_bass.count === 2;
+            && state.journal[A_FISH.id].count === 2;
     })());
 
 check("joinWithOr reads like English",
@@ -1748,12 +1773,16 @@ group("Saving and loading (design spec 11)");
 
 const freshGame = createNewGameState(store);
 freshGame.money = 4321;
-freshGame.journal.some_fish = { count: 3, biggestLb: 5.5, firstCaughtDay: 2, conditionsSeen: [] };
+// Deliberately an id no content file has, to prove the journal keeps a
+// record even for something that has since been renamed away.
+freshGame.journal.a_fish_that_does_not_exist =
+    { count: 3, biggestLb: 5.5, firstCaughtDay: 2, conditionsSeen: [] };
 saveGame(freshGame);
 
 const reloaded = loadGameOrStartNew(store);
 check("money survives a save and load", reloaded.gameState.money === 4321);
-check("the journal survives a save and load", reloaded.gameState.journal.some_fish.count === 3);
+check("the journal survives a save and load",
+    reloaded.gameState.journal.a_fish_that_does_not_exist.count === 3);
 check("the save is not treated as a new game", reloaded.isNewGame === false);
 
 // A save that refers to content which no longer exists must not crash.
@@ -1808,12 +1837,21 @@ const missingField = validateFakeContent({
 });
 check("a missing required field is an error", hasProblemMentioning(missingField, "error", "required and it is missing"));
 
+// Build a believable typo of whatever the starting location is actually
+// called, by swapping its last two letters round. That is the commonest kind
+// of slip, and it keeps this test working whatever the place is named.
+const misspelledPlace = A_PLACE.slice(0, -2)
+    + A_PLACE.charAt(A_PLACE.length - 1)
+    + A_PLACE.charAt(A_PLACE.length - 2);
+
 const badLocation = validateFakeContent({
     "fish.js": [{ id: "bad_loc", name: "Bad Loc", type: "fish", rarity: "common", weight: 10, base_value: 1,
-        requires: { locations: ["lake_peir"] } }]
+        requires: { locations: [misspelledPlace] } }]
 });
 check("a misspelled location reference is an error", hasProblemMentioning(badLocation, "error", "there is no location with the id"));
-check("and it suggests the real location", hasProblemMentioning(badLocation, "error", 'did you mean "lake_pier"'));
+check("and it suggests the real location",
+    hasProblemMentioning(badLocation, "error", 'did you mean "' + A_PLACE + '"'),
+    "typed " + misspelledPlace + ", should be offered " + A_PLACE);
 
 const quotedNumber = validateFakeContent({
     "fish.js": [{ id: "quoted", name: "Quoted", type: "fish", rarity: "common", weight: "10", base_value: 1 }]
@@ -1849,6 +1887,24 @@ const impossibleLine = validateFakeContent({
 });
 check("a fish demanding line that does not exist is a warning",
     hasProblemMentioning(impossibleLine, "warning", "no line in lines.js"));
+
+const tooHeavyForAnyRod = validateFakeContent({
+    "fish.js": [{ id: "unliftable", name: "Unliftable", type: "fish", rarity: "common",
+        weight: 10, base_value: 1, size_lb: { min: 5000, max: 9000 } }]
+});
+check("a fish too heavy for any rod even at its smallest is a warning",
+    hasProblemMentioning(tooHeavyForAnyRod, "warning", "strongest rod in the game"),
+    "every one hooked would break the rod, so it could never be landed");
+
+check("a fish that merely CAN outgrow the rods is fine",
+    (function () {
+        const canOutgrow = validateFakeContent({
+            "fish.js": [{ id: "sometimes_big", name: "Sometimes Big", type: "fish", rarity: "common",
+                weight: 10, base_value: 1, size_lb: { min: 1, max: 9000 } }]
+        });
+        return !hasProblemMentioning(canOutgrow, "warning", "strongest rod in the game");
+    })(),
+    "outgrowing your gear is the whole point of the gear axis");
 
 const backwardsRange = validateFakeContent({
     "fish.js": [{ id: "backwards", name: "Backwards", type: "fish", rarity: "common", weight: 10, base_value: 1,
