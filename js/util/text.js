@@ -38,6 +38,26 @@ function capitaliseFirstLetter(word) {
 }
 
 /**
+ * Joins a list into readable English: "worm", "worm or minnow",
+ * "worm, minnow or shrimp".
+ *
+ * Used by the filter's explanations and by the journal's hints - both of which
+ * exist to tell the player something in words they would actually say.
+ */
+function joinWithOr(items) {
+    if (items.length === 0) {
+        return "nothing";
+    }
+    if (items.length === 1) {
+        return String(items[0]);
+    }
+
+    const allButLast = items.slice(0, items.length - 1);
+    const last = items[items.length - 1];
+    return allButLast.join(", ") + " or " + last;
+}
+
+/**
  * Puts "a" or "an" in front of a word, whichever sounds right.
  *
  * Rarity names get shown in sentences all over the game, and "a Uncommon"

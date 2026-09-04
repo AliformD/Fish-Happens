@@ -68,22 +68,6 @@ const REQUIREMENT_CHECKS = {
 };
 
 /**
- * Joins a list into readable English: "worm", "worm or minnow",
- * "worm, minnow or shrimp". Used only for the explanation messages.
- */
-function joinWithOr(items) {
-    if (items.length === 0) {
-        return "nothing";
-    }
-    if (items.length === 1) {
-        return String(items[0]);
-    }
-    const allButLast = items.slice(0, items.length - 1);
-    const last = items[items.length - 1];
-    return allButLast.join(", ") + " or " + last;
-}
-
-/**
  * Explains in plain words why one requirement was not met.
  * Used by the debug panel so you can see why a fish is missing from the pool.
  */

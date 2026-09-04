@@ -123,6 +123,10 @@ function beginCast(store, gameState, castPowerFraction) {
     // Bait is spent on every cast, whatever happens next.
     const baitMessage = consumeOneBaitUse(store, gameState);
 
+    // Fishing a place over and over is what earns the free journal hints for
+    // the things that live there. (Design spec 10.)
+    recordCastAtLocation(gameState, gameState.world.location);
+
     // A cast takes time. The clock moves AFTER the pool was decided, so what
     // you hooked belongs to the moment you cast, not the moment you landed it.
     // (Design spec 7.1.)

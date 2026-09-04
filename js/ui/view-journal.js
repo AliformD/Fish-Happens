@@ -1,16 +1,19 @@
 // ---------------------------------------------------------------------------
 // view-journal.js
-// The Journal screen: what has been discovered, and what has not.
+// The Journal: what has been found, and what is still out there.
 //
-// PHASE 1 SCOPE: caught or not caught, plus completion counts. The condition
-// history is already being recorded by journal.js, and it is shown here for
-// caught entries because it costs nothing and it is the single most useful
-// thing on the screen. Phase 6 adds silhouettes, purchasable hints and the
-// "catchable with my current setup" filter.
+// The spec is blunt about this screen: without it, the random rolls read as
+// noise and the loop collapses into a slot machine. It is what turns "I caught
+// a thing" into "I worked out how to catch that thing".
+//
+// The important part is the condition history on a caught entry. It records
+// where, when and on what every single catch happened, and shows it back
+// plainly. After three catches of the same fish the player can see the pattern
+// themselves - the game never explains it to them. (Design spec 10.)
 // ---------------------------------------------------------------------------
 
-// Which type of catchable is being shown. Null means all of them.
-let activeTypeFilter = null;
+// Screen state. None of this belongs in the save file.
+let journalFilter = "all";
 let expandedEntryId = null;
 
 /**
@@ -37,24 +40,68 @@ function describeConditionRow(conditionRow) {
     return sentence;
 }
 
+/**
+ * Everything the player can currently reach, across every depth their rod can
+ * manage. Used by the "catchable now" filter, which is what closes the loop
+ * between this screen and the Gear screen. (Design spec 10.)
+ */
+function findCatchableRightNow(app) {
+    const store = app.store;
+    const gear = resolveSetupGear(store, app.gameState.equippedSetup);
+
+    if (findSetupProblems(gear).length > 0) {
+        return null;
+    }
+
+    const location = findById(store, app.gameState.world.location);
+    const reachableDepths = findReachableDepths(store, gear, location);
+
+    const reachableIds = [];
+
+    for (const depthName of reachableDepths) {
+        const previewWorld = Object.assign({}, app.gameState.world, { depth: depthName });
+        for (const item of previewPool(store, gear, previewWorld, false).weighted) {
+            if (!reachableIds.includes(item.catchable.id)) {
+                reachableIds.push(item.catchable.id);
+            }
+        }
+    }
+
+    return reachableIds;
+}
+
+/**
+ * A card for something already caught.
+ */
 function makeCaughtCard(app, catchable) {
     const journalEntry = getJournalEntry(app.gameState, catchable.id);
     const isExpanded = expandedEntryId === catchable.id;
 
     const card = makeElement("div", "journal-card journal-caught");
 
+    const top = makeElement("div", "journal-top");
+    top.appendChild(makeSilhouette(catchable, true, 76));
+
+    const titleBlock = makeElement("div", "journal-title");
+
     const heading = makeElement("div", "gear-heading");
     heading.appendChild(makeElement("span", "gear-name", catchable.name));
     heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
-    card.appendChild(heading);
+    titleBlock.appendChild(heading);
 
-    card.appendChild(makeBox("div", "stat-list", [
-        makeStatRow("Caught", journalEntry.count + (journalEntry.count === 1 ? " time" : " times")),
-        makeStatRow("Biggest", journalEntry.biggestLb === null
-            ? "not recorded"
-            : formatWeightInPounds(journalEntry.biggestLb)),
-        makeStatRow("First found", "day " + journalEntry.firstCaughtDay)
-    ]));
+    if (catchable.family) {
+        titleBlock.appendChild(makeElement("div", "journal-family",
+            capitaliseFirstLetter(readableId(catchable.family))));
+    }
+
+    titleBlock.appendChild(makeElement("div", "journal-quickstats",
+        journalEntry.count + (journalEntry.count === 1 ? " catch" : " catches")
+        + (journalEntry.biggestLb === null
+            ? ""
+            : "  ·  best " + formatWeightInPounds(journalEntry.biggestLb))));
+
+    top.appendChild(titleBlock);
+    card.appendChild(top);
 
     card.appendChild(makeButton(
         isExpanded ? "Hide where you found it" : "Where you found it (" + journalEntry.conditionsSeen.length + ")",
@@ -70,6 +117,17 @@ function makeCaughtCard(app, catchable) {
             card.appendChild(makeElement("p", "gear-flavour", catchable.description));
         }
 
+        card.appendChild(makeBox("div", "stat-list", [
+            makeStatRow("Caught", journalEntry.count + (journalEntry.count === 1 ? " time" : " times")),
+            makeStatRow("Biggest", journalEntry.biggestLb === null
+                ? "not recorded"
+                : formatWeightInPounds(journalEntry.biggestLb)),
+            makeStatRow("First found", "day " + journalEntry.firstCaughtDay)
+        ]));
+
+        card.appendChild(makeElement("p", "hint",
+            "Every catch, exactly as it happened. The pattern is yours to spot."));
+
         const conditionRows = journalEntry.conditionsSeen.map(function (conditionRow) {
             return makeElement("div", "condition-row", describeConditionRow(conditionRow));
         });
@@ -79,14 +137,71 @@ function makeCaughtCard(app, catchable) {
     return card;
 }
 
-function makeUncaughtCard(catchable) {
+/**
+ * A card for something still unknown: a silhouette, a locked name, and
+ * whatever hints have been uncovered.
+ */
+function makeUnknownCard(app, catchable) {
+    const store = app.store;
+    const gameState = app.gameState;
+    const isExpanded = expandedEntryId === catchable.id;
+
     const card = makeElement("div", "journal-card journal-unknown");
+
+    const top = makeElement("div", "journal-top");
+    top.appendChild(makeSilhouette(catchable, false, 76));
+
+    const titleBlock = makeElement("div", "journal-title");
 
     const heading = makeElement("div", "gear-heading");
     heading.appendChild(makeElement("span", "gear-name gear-name-unknown", "?????"));
-    card.appendChild(heading);
+    titleBlock.appendChild(heading);
 
-    card.appendChild(makeElement("p", "hint", "Not caught yet."));
+    const revealed = revealedHintsFor(store, gameState, catchable);
+    const totalHints = listHintsFor(store, catchable).length;
+
+    titleBlock.appendChild(makeElement("div", "journal-quickstats",
+        revealed.length === 0
+            ? "Nothing known"
+            : revealed.length + " of " + totalHints + " known"));
+
+    top.appendChild(titleBlock);
+    card.appendChild(top);
+
+    // Whatever has been worked out so far.
+    for (const hintText of revealed) {
+        card.appendChild(makeElement("div", "hint-row", hintText));
+    }
+
+    const cost = nextHintCost(store, gameState, catchable);
+
+    if (cost === null) {
+        card.appendChild(makeElement("p", "hint",
+            revealed.length >= totalHints && totalHints > 0
+                ? "That is everything the rumours have. The rest is up to you."
+                : "Fish where this one lives for a while and somebody might mention it."));
+        return card;
+    }
+
+    const canAfford = gameState.money >= cost;
+
+    card.appendChild(makeButton(
+        cost === 0 ? "Ask around (free)" : "Ask around (" + formatMoney(cost) + ")",
+        canAfford ? "secondary-button" : "secondary-button",
+        function () {
+            const result = revealNextHint(store, gameState, catchable.id);
+            if (!result.ok) {
+                window.alert(result.message);
+            }
+            app.save();
+            app.refresh();
+        }));
+
+    if (!canAfford) {
+        card.appendChild(makeElement("p", "hint",
+            "You need " + formatMoney(cost - gameState.money) + " more."));
+    }
+
     return card;
 }
 
@@ -120,33 +235,65 @@ function renderJournalScreen(app, container) {
         makeBox("div", "stat-list", familyRows)
     ]));
 
-    // --- Type filter ------------------------------------------------------
-    // The type names come from the vocabulary, not from a list written here,
-    // so a new type added to game_config gets a button automatically.
-    const typeNames = store.vocabulary.types || [];
-    const filterButtons = [
-        makeButton("All", activeTypeFilter === null ? "chip chip-on" : "chip", function () {
-            activeTypeFilter = null;
-            app.refresh();
-        })
-    ];
+    // --- Filters ----------------------------------------------------------
+    // The type names come from the vocabulary rather than a list written here,
+    // so a new type added to game_config gets a button on its own.
+    const filters = [{ name: "all", label: "All" }];
 
-    for (const typeName of typeNames) {
-        filterButtons.push(makeButton(
-            capitaliseFirstLetter(typeName),
-            activeTypeFilter === typeName ? "chip chip-on" : "chip",
-            function () {
-                activeTypeFilter = typeName;
-                app.refresh();
-            }
-        ));
+    for (const typeName of (store.vocabulary.types || [])) {
+        filters.push({ name: typeName, label: capitaliseFirstLetter(typeName) });
     }
+    filters.push({ name: "missing", label: "Still missing" });
+    filters.push({ name: "reachable", label: "Catchable now" });
+
+    const filterButtons = filters.map(function (filter) {
+        return makeButton(filter.label,
+            journalFilter === filter.name ? "chip chip-on" : "chip",
+            function () {
+                journalFilter = filter.name;
+                app.refresh();
+            });
+    });
 
     container.appendChild(makeBox("div", "chip-row", filterButtons));
 
-    // --- The entries ------------------------------------------------------
+    // --- Which entries to show -------------------------------------------
+    let reachableIds = null;
+
+    if (journalFilter === "reachable") {
+        reachableIds = findCatchableRightNow(app);
+
+        if (reachableIds === null) {
+            container.appendChild(makePanel("Catchable now", [
+                makeElement("p", "warn-line",
+                    "Your setup is not finished, so nothing can be caught at all."),
+                makeButton("Go and fix it", "secondary-button", function () {
+                    app.showScreen("gear");
+                })
+            ]));
+            return;
+        }
+
+        container.appendChild(makePanel("Catchable now", [
+            makeElement("p", "hint",
+                "Everything the rod in your hands can reach at " 
+                + (findById(store, app.gameState.world.location) || { name: "here" }).name
+                + ", right now, at this time of day and in this weather."
+                + " Change any of those and this list changes with it.")
+        ]));
+    }
+
     const entriesToShow = store.lists.catchables.filter(function (catchable) {
-        return activeTypeFilter === null || catchable.type === activeTypeFilter;
+        if (journalFilter === "all") {
+            return true;
+        }
+        if (journalFilter === "missing") {
+            return !hasBeenCaught(app.gameState, catchable.id);
+        }
+        if (journalFilter === "reachable") {
+            return reachableIds.includes(catchable.id);
+        }
+        return catchable.type === journalFilter;
     });
 
     // Caught entries first, then unknowns, each group alphabetical.
@@ -160,18 +307,19 @@ function renderJournalScreen(app, container) {
         return first.name.localeCompare(second.name);
     });
 
+    if (entriesToShow.length === 0) {
+        container.appendChild(makeElement("p", "display-empty",
+            journalFilter === "reachable"
+                ? "Nothing at all can bite on this setup right now."
+                : "Nothing to show under this filter."));
+        return;
+    }
+
     const cards = entriesToShow.map(function (catchable) {
         return hasBeenCaught(app.gameState, catchable.id)
             ? makeCaughtCard(app, catchable)
-            : makeUncaughtCard(catchable);
+            : makeUnknownCard(app, catchable);
     });
 
     container.appendChild(makeBox("div", "journal-list", cards));
-
-    container.appendChild(makePanel("Coming in Phase 6", [
-        makeElement("p", "hint",
-            "Silhouettes, one free condition hint per species, purchasable hints, and a"
-            + " \"catchable with my current setup\" filter. The condition history above is"
-            + " already being recorded on every catch, so none of it will start from scratch.")
-    ]));
 }
