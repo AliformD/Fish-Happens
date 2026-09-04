@@ -1,4 +1,16 @@
-[
+// ---------------------------------------------------------------------------
+// special.js
+// Bottles, caches and other odd finds.
+//
+// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
+// The defineContent(...) line at the top and the matching ); at the very
+// bottom are how the game picks this file up. Leave those two alone and
+// change anything you like in between.
+//
+// The content itself is written in JSON, exactly as before.
+// ---------------------------------------------------------------------------
+
+defineContent("special.js", [
   {
     "id": "message_bottle",
     "name": "Message in a Bottle",
@@ -53,4 +65,4 @@
       "min_line_lb": 25
     }
   }
-]
+]);

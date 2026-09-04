@@ -7,14 +7,12 @@
 // keeps the filter simple - it never has to reach back into gear objects.
 // ---------------------------------------------------------------------------
 
-import { findById } from "../data/content.js";
-
 /**
  * Collects the gear objects for a setup. Any empty slot comes back as null.
  * The setup itself only ever stores ids, never whole objects, so that saving
  * it to local storage stays small and survives content changes.
  */
-export function resolveSetupGear(store, setup) {
+function resolveSetupGear(store, setup) {
     return {
         rod:    findById(store, setup.rod),
         reel:   findById(store, setup.reel),
@@ -32,7 +30,7 @@ export function resolveSetupGear(store, setup) {
  * Returns a list of plain sentences describing what is missing. An empty list
  * means the setup is good to fish with.
  */
-export function findSetupProblems(gear) {
+function findSetupProblems(gear) {
     const problems = [];
 
     if (!gear.rod)  { problems.push("You need a rod."); }
@@ -50,7 +48,7 @@ export function findSetupProblems(gear) {
  * Everything that can carry tags or weight modifiers. Kept in one place so
  * that adding a seventh slot later means changing one line, not six files.
  */
-export function listModifierSources(gear) {
+function listModifierSources(gear) {
     const sources = [];
     if (gear.bait)   { sources.push(gear.bait); }
     if (gear.lure)   { sources.push(gear.lure); }
@@ -84,7 +82,7 @@ function collectTags(gear) {
  * Lures and tackle with a depth_bonus can add a depth the rod could not reach
  * on its own, and a depth_lock (like a float) pins you to the shallows.
  */
-export function findReachableDepths(store, gear, location) {
+function findReachableDepths(store, gear, location) {
     const locationDepths = (location && Array.isArray(location.available_depths))
         ? location.available_depths
         : (store.vocabulary.depths || []);
@@ -142,7 +140,7 @@ export function findReachableDepths(store, gear, location) {
  * directly and we honour it when it is reachable.
  * PHASE 2: the cast power bar will choose an index into the reachable list.
  */
-export function chooseDepth(store, gear, location, wantedDepth) {
+function chooseDepth(store, gear, location, wantedDepth) {
     const reachable = findReachableDepths(store, gear, location);
 
     if (reachable.length === 0) {
@@ -159,7 +157,7 @@ export function chooseDepth(store, gear, location, wantedDepth) {
  * How strong the line effectively is, once tackle is taken into account.
  * A steel leader, for example, adds to what the line alone could hold.
  */
-export function computeEffectiveLineStrength(gear) {
+function computeEffectiveLineStrength(gear) {
     let strength = (gear.line && typeof gear.line.strength_lb === "number")
         ? gear.line.strength_lb
         : 0;
@@ -177,7 +175,7 @@ export function computeEffectiveLineStrength(gear) {
  * STEP 1 OF THE CATCH ENGINE.
  * Builds the flat condition set described in design spec section 5.1.
  */
-export function buildConditionSet(store, gear, worldState) {
+function buildConditionSet(store, gear, worldState) {
     const location = findById(store, worldState.location);
     const depth = chooseDepth(store, gear, location, worldState.depth);
 

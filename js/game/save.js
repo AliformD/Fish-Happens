@@ -10,9 +10,6 @@
 //      skipped with a warning. Never crash on load.
 // ---------------------------------------------------------------------------
 
-import { CURRENT_SAVE_VERSION, createNewGameState } from "./state.js";
-import { ensureFreeBaitAvailable } from "./inventory.js";
-
 const STORAGE_KEY = "fish_happens_save_v1";
 
 /**
@@ -20,7 +17,7 @@ const STORAGE_KEY = "fish_happens_save_v1";
  * Returns true when it worked, false when the browser refused (private mode,
  * storage full, or storage disabled entirely).
  */
-export function saveGame(gameState) {
+function saveGame(gameState) {
     try {
         const asText = JSON.stringify(gameState, replaceInfinityForSaving);
         window.localStorage.setItem(STORAGE_KEY, asText);
@@ -49,7 +46,7 @@ function restoreInfinityAfterLoading(keyName, value) {
     return value;
 }
 
-export function hasSavedGame() {
+function hasSavedGame() {
     try {
         return window.localStorage.getItem(STORAGE_KEY) !== null;
     } catch (storageError) {
@@ -57,7 +54,7 @@ export function hasSavedGame() {
     }
 }
 
-export function deleteSavedGame() {
+function deleteSavedGame() {
     try {
         window.localStorage.removeItem(STORAGE_KEY);
         return true;
@@ -206,7 +203,7 @@ function fillInMissingFields(gameState, freshState) {
  *
  * Returns { gameState, isNewGame, warnings }.
  */
-export function loadGameOrStartNew(store) {
+function loadGameOrStartNew(store) {
     const warnings = [];
     let savedText = null;
 

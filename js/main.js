@@ -14,14 +14,6 @@
 // file and which line to fix.
 // ---------------------------------------------------------------------------
 
-import { loadAllContentFiles } from "./data/loader.js";
-import { validateAllContent } from "./data/validator.js";
-import { buildContentStore } from "./data/content.js";
-import { loadGameOrStartNew } from "./game/save.js";
-import { createApp, startApp } from "./ui/app.js";
-import { renderProblemReport } from "./ui/view-errors.js";
-import { makeElement, byId, clearChildren } from "./ui/dom.js";
-
 /**
  * Shows the problem report on its own, for when the game cannot start at all.
  */
@@ -53,10 +45,10 @@ function showStartupFailure(problems, headlineText, explanationText) {
 /**
  * Everything, in order.
  */
-async function start() {
+function start() {
 
     // ---- 1. Load ---------------------------------------------------------
-    const loadResult = await loadAllContentFiles();
+    const loadResult = loadAllContentFiles();
 
     // ---- 2. Validate -----------------------------------------------------
     const validationResult = validateAllContent(loadResult.rawFiles, loadResult.loadProblems);
@@ -69,7 +61,7 @@ async function start() {
         showStartupFailure(
             validationResult.problems,
             "The game could not start.",
-            "game_config.json did not load, and everything else depends on it."
+            "game_config.js did not load, and everything else depends on it."
             + " Fix the problem listed below and refresh the page."
         );
         return;
@@ -79,7 +71,7 @@ async function start() {
         showStartupFailure(
             validationResult.problems,
             "The game could not start.",
-            "There is nothing in the water. fish.json, junk.json and special.json between them"
+            "There is nothing in the water. fish.js, junk.js and special.js between them"
             + " produced no usable entries. Fix the problems listed below and refresh the page."
         );
         return;

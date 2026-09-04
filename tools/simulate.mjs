@@ -14,16 +14,14 @@
 // will do.
 // ---------------------------------------------------------------------------
 
-import "./node-environment.mjs";
+import { loadGameForTools } from "./node-environment.mjs";
 
-const { loadAllContentFiles } = await import("../js/data/loader.js");
-const { validateAllContent } = await import("../js/data/validator.js");
-const { buildContentStore } = await import("../js/data/content.js");
-const { createNewGameState } = await import("../js/game/state.js");
-const { ensureFreeBaitAvailable } = await import("../js/game/inventory.js");
-const { performCast } = await import("../js/game/cast.js");
-const { previewPool } = await import("../js/engine/catch-engine.js");
-const { resolveSetupGear } = await import("../js/engine/conditions.js");
+const { api, dataFileProblems } = await loadGameForTools();
+const {
+    loadAllContentFiles, validateAllContent, buildContentStore,
+    createNewGameState, ensureFreeBaitAvailable, performCast,
+    previewPool, resolveSetupGear
+} = api;
 
 const ESCAPE = String.fromCharCode(27);
 const useColour = process.stdout.isTTY;
@@ -57,8 +55,9 @@ const castCount = Number(options.casts || 5000);
 
 // ---- Set the game up ------------------------------------------------------
 
-const loadResult = await loadAllContentFiles();
-const validationResult = validateAllContent(loadResult.rawFiles, loadResult.loadProblems);
+const loadResult = loadAllContentFiles();
+const validationResult = validateAllContent(
+    loadResult.rawFiles, dataFileProblems.concat(loadResult.loadProblems));
 const store = buildContentStore(validationResult.acceptedByFile, validationResult.vocabulary);
 
 const errorCount = validationResult.problems.filter(p => p.severity === "error").length;

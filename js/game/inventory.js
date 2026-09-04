@@ -7,12 +7,10 @@
 // (Design spec section 9.1.)
 // ---------------------------------------------------------------------------
 
-import { takeNextInstanceId } from "./state.js";
-
 /**
- * The cap for one store, read from game_config.json plus any bought upgrades.
+ * The cap for one store, read from game_config.js plus any bought upgrades.
  */
-export function getCapacity(store, gameState, storeName) {
+function getCapacity(store, gameState, storeName) {
     const caps = store.gameConfig.inventory_caps || {};
     const baseCap = typeof caps[storeName] === "number" ? caps[storeName] : 0;
 
@@ -28,12 +26,12 @@ export function getCapacity(store, gameState, storeName) {
     return baseCap + bonusFromUpgrades;
 }
 
-export function getUsedSlots(gameState, storeName) {
+function getUsedSlots(gameState, storeName) {
     const list = gameState.inventory[storeName];
     return Array.isArray(list) ? list.length : 0;
 }
 
-export function hasRoomIn(store, gameState, storeName) {
+function hasRoomIn(store, gameState, storeName) {
     return getUsedSlots(gameState, storeName) < getCapacity(store, gameState, storeName);
 }
 
@@ -45,7 +43,7 @@ export function hasRoomIn(store, gameState, storeName) {
  * Puts one piece of gear in the gear inventory.
  * Returns the new instance, or null when there was no room.
  */
-export function addGear(store, gameState, contentId) {
+function addGear(store, gameState, contentId) {
     if (!hasRoomIn(store, gameState, "gear")) {
         return null;
     }
@@ -64,7 +62,7 @@ export function addGear(store, gameState, contentId) {
 /**
  * Finds the bait stack the player is currently fishing with.
  */
-export function findBaitStack(gameState, baitContentId) {
+function findBaitStack(gameState, baitContentId) {
     for (const stack of gameState.inventory.bait) {
         if (stack.contentId === baitContentId) {
             return stack;
@@ -82,7 +80,7 @@ export function findBaitStack(gameState, baitContentId) {
  *
  * Returns a short message when a stack ran out, otherwise null.
  */
-export function consumeOneBaitUse(store, gameState) {
+function consumeOneBaitUse(store, gameState) {
     const equippedBaitId = gameState.equippedSetup.bait;
     if (!equippedBaitId) {
         return null;
@@ -124,7 +122,7 @@ function removeBaitStack(gameState, stackToRemove) {
  * Makes sure the free bait is always somewhere the player can reach it, so
  * the game can never reach a dead end with no bait and no money.
  */
-export function ensureFreeBaitAvailable(store, gameState) {
+function ensureFreeBaitAvailable(store, gameState) {
     const freeBaitId = store.gameConfig.free_bait;
     if (!freeBaitId || !store.byId[freeBaitId]) {
         return;
@@ -149,7 +147,7 @@ export function ensureFreeBaitAvailable(store, gameState) {
  * Puts a landed catch in the livewell.
  * Returns the stored item, or null when the livewell is full.
  */
-export function addToLivewell(store, gameState, catchResult) {
+function addToLivewell(store, gameState, catchResult) {
     if (!hasRoomIn(store, gameState, "livewell")) {
         return null;
     }
@@ -166,7 +164,7 @@ export function addToLivewell(store, gameState, catchResult) {
     return storedItem;
 }
 
-export function removeFromLivewell(gameState, instanceId) {
+function removeFromLivewell(gameState, instanceId) {
     const livewell = gameState.inventory.livewell;
     for (let index = 0; index < livewell.length; index++) {
         if (livewell[index].instanceId === instanceId) {
@@ -176,7 +174,7 @@ export function removeFromLivewell(gameState, instanceId) {
     return null;
 }
 
-export function findInLivewell(gameState, instanceId) {
+function findInLivewell(gameState, instanceId) {
     for (const item of gameState.inventory.livewell) {
         if (item.instanceId === instanceId) {
             return item;

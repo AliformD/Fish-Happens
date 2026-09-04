@@ -1,4 +1,16 @@
-[
+// ---------------------------------------------------------------------------
+// tackleboxes.js
+// The loot crates and their odds.
+//
+// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
+// The defineContent(...) line at the top and the matching ); at the very
+// bottom are how the game picks this file up. Leave those two alone and
+// change anything you like in between.
+//
+// The content itself is written in JSON, exactly as before.
+// ---------------------------------------------------------------------------
+
+defineContent("tackleboxes.js", [
   {
     "id": "starter_box",
     "name": "Starter Tackle Box",
@@ -43,4 +55,4 @@
     "pity": { "rarity": "epic", "after_boxes": 10 },
     "description": "Sealed hard case. A guaranteed rare in the last slot, and the only box that can hold a mythic."
   }
-]
+]);

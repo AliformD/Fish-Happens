@@ -15,13 +15,14 @@ key that opens a different pool of possible catches.
 
 ## Running it
 
-You need a local web server, because browsers will not let a page read data
-files off your hard drive. It is one command.
+**Double-click `index.html`.** That's the whole thing.
 
-**[Full instructions are in START-HERE.md](START-HERE.md)** — start there.
+No server, no command prompt, no localhost, no ports opened, nothing touching
+your network. The game is plain files in this folder and your save lives in
+your browser.
 
-The short version: run `serve.bat` (Windows) or `./serve.sh` (Mac/Linux), then
-open <http://localhost:8000>.
+[START-HERE.md](START-HERE.md) has the detail, including how to open it from
+Visual Studio.
 
 ---
 
@@ -29,7 +30,7 @@ open <http://localhost:8000>.
 
 **All the content is data. None of it is code.**
 
-Every fish, every rod, every location lives in a JSON file in `data/`. The code
+Every fish, every rod, every location lives in a file in `data/`. The code
 never mentions a single one of them by name. That means the game works the same
 with 12 fish or 5,000, and adding content never requires a programmer.
 
@@ -45,7 +46,7 @@ been built wrong.
 ## Layout
 
 ```
-index.html            the page
+index.html            double-click this to play
 data/                 all content: fish, gear, locations, tuning
 js/
   data/               loading, validating and storing content
@@ -60,10 +61,10 @@ docs/                 spec, content guide, phase status
 
 ## Tools
 
-Run these in a terminal in this folder. They need [Node.js](https://nodejs.org).
+**Optional.** The game does not need these. They need [Node.js](https://nodejs.org).
 
 ```
-node tools/check-content.mjs     check your JSON for mistakes
+node tools/check-content.mjs     check your content for mistakes
 node tools/simulate.mjs          cast 5,000 times and see what comes up
 node tools/self-test.mjs         check the code still obeys the design spec
 ```

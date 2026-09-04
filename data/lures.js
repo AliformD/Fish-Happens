@@ -1,4 +1,16 @@
-[
+// ---------------------------------------------------------------------------
+// lures.js
+// Every lure. Lures are reusable and carry tags, like baits do.
+//
+// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
+// The defineContent(...) line at the top and the matching ); at the very
+// bottom are how the game picks this file up. Leave those two alone and
+// change anything you like in between.
+//
+// The content itself is written in JSON, exactly as before.
+// ---------------------------------------------------------------------------
+
+defineContent("lures.js", [
   {
     "id": "inline_spinner",
     "name": "Inline Spinner",
@@ -47,4 +59,4 @@
     "value": 140,
     "description": "Charge it in the light and it burns green for a quarter of an hour. Night gear."
   }
-]
+]);

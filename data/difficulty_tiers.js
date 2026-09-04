@@ -1,4 +1,16 @@
-{
+// ---------------------------------------------------------------------------
+// difficulty_tiers.js
+// How hard a fight is, by rarity. One place to retune the whole game.
+//
+// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
+// The defineContent(...) line at the top and the matching ); at the very
+// bottom are how the game picks this file up. Leave those two alone and
+// change anything you like in between.
+//
+// The content itself is written in JSON, exactly as before.
+// ---------------------------------------------------------------------------
+
+defineContent("difficulty_tiers.js", {
   "common": {
     "hookset_window_ms": 900,
     "perfect_window_ms": 320,
@@ -59,4 +71,4 @@
     "direction_change_ms": 400,
     "stamina_recovery_rate": 2.5
   }
-}
+});

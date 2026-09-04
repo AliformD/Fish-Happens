@@ -10,21 +10,21 @@
  * A random decimal from 0 (included) up to 1 (not included).
  * This is the one place Math.random is actually called.
  */
-export function randomFraction() {
+function randomFraction() {
     return Math.random();
 }
 
 /**
  * A random decimal between minimum and maximum.
  */
-export function randomBetween(minimum, maximum) {
+function randomBetween(minimum, maximum) {
     return minimum + (randomFraction() * (maximum - minimum));
 }
 
 /**
  * A random whole number from minimum up to and including maximum.
  */
-export function randomWholeNumber(minimum, maximum) {
+function randomWholeNumber(minimum, maximum) {
     const span = (maximum - minimum) + 1;
     return minimum + Math.floor(randomFraction() * span);
 }
@@ -33,14 +33,14 @@ export function randomWholeNumber(minimum, maximum) {
  * Returns true with the given probability.
  * A chance of 0.03 means "true about 3 times in 100".
  */
-export function chanceSucceeds(chance) {
+function chanceSucceeds(chance) {
     return randomFraction() < chance;
 }
 
 /**
  * Picks one item out of a plain list. Returns null for an empty list.
  */
-export function pickOneFrom(list) {
+function pickOneFrom(list) {
     if (!list || list.length === 0) {
         return null;
     }

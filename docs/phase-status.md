@@ -68,6 +68,48 @@ content is actually doing.
 
 ---
 
+---
+
+## Change: the game no longer needs a web server
+
+**What changed.** The game used to load its content with `fetch()` and use ES
+modules. Browsers block both of those when a page is opened straight off your
+hard drive, so it needed a little local web server running on a port, started
+from a command prompt.
+
+That was several points of failure for no benefit, and on at least one Windows
+machine the server process was being killed on startup by local security
+software, which made the game impossible to run at all.
+
+**Now:** double-click `index.html`. Nothing else. No server, no port, no
+terminal, nothing listening on the network.
+
+**How.** Plain `<script>` tags are *not* blocked from `file://` — only
+`fetch()` and modules are. So:
+
+- Content files went from `fish.json` to `fish.js`. The content inside is
+  identical JSON; it just has a `defineContent("fish.js", ` wrapper on the
+  first line and a `);` on the last.
+- The code went from ES modules to plain scripts, loaded in order by
+  `index.html`. Every `import`/`export` line is gone.
+- `js/boot.js` is new. It creates the one object the content files pour into.
+- `serve.sh` and `serve.bat` are deleted.
+
+**What did not change.** The engine, the validator, the economy, the save
+system, the schemas and all the content are untouched. The code/content split
+in spec section 3 still holds, and no content id appears in code.
+
+**What got better.** A typo in one content file now costs you only that file
+instead of the whole load, and the browser reports it with a real line number.
+The command line tools now read the script list straight out of `index.html`,
+so they load exactly what the browser loads and cannot drift out of step
+with it.
+
+**One trade-off worth knowing.** Editors give slightly less help with a `.js`
+file than a `.json` one — you lose JSON-specific autocomplete. You still get
+syntax checking, and `node tools/check-content.mjs` plus the in-game Data tab
+do the real checking either way.
+
 ## The gate
 
 > **Is "one more cast" fun with 12 fish and no minigame?**

@@ -6,12 +6,6 @@
 // price decay only teaches the player anything if they can see it happening.
 // ---------------------------------------------------------------------------
 
-import { makeElement, makeBox, makeButton, makePanel, makeStatRow, makeTag, clearChildren } from "./dom.js";
-import { computeSellPrice, recordSale } from "../game/economy.js";
-import { removeFromLivewell, getCapacity, getUsedSlots } from "../game/inventory.js";
-import { recordEvent } from "../game/state.js";
-import { formatMoney, formatWeightInPounds, capitaliseFirstLetter } from "../util/text.js";
-
 /**
  * Sells one item and adds the money.
  */
@@ -113,7 +107,7 @@ function makeLivewellCard(app, storedItem) {
 /**
  * Draws the whole Livewell screen.
  */
-export function renderLivewellScreen(app, container) {
+function renderLivewellScreen(app, container) {
     clearChildren(container);
 
     const gameState = app.gameState;

@@ -9,7 +9,7 @@
 //               x decay_multiplier
 //               x active_bonus_multiplier
 //
-// Every number that shapes it lives in game_config.json under "economy".
+// Every number that shapes it lives in game_config.js under "economy".
 // ---------------------------------------------------------------------------
 
 /**
@@ -21,7 +21,7 @@
  *
  * Anything with no size range at all - junk, mostly - sells at exactly 1.0.
  */
-export function computeSizeMultiplier(catchable, sizeInPounds, economyConfig) {
+function computeSizeMultiplier(catchable, sizeInPounds, economyConfig) {
     const sizeRange = catchable.size_lb;
 
     const hasUsableSize = sizeRange
@@ -61,7 +61,7 @@ export function computeSizeMultiplier(catchable, sizeInPounds, economyConfig) {
  * below the floor (25% by default). This is what stops the player finding one
  * profitable fish and farming it forever. (Design spec section 8.1.)
  */
-export function computeDecayMultiplier(timesSold, economyConfig) {
+function computeDecayMultiplier(timesSold, economyConfig) {
     const stepPerSale = typeof economyConfig.decay_step_per_sale === "number"
         ? economyConfig.decay_step_per_sale : 0.05;
     const floor = typeof economyConfig.decay_floor === "number"
@@ -76,7 +76,7 @@ export function computeDecayMultiplier(timesSold, economyConfig) {
  * Phase 5 will fill this in with the rotating sale bonuses.
  * Until then it always returns 1, which leaves the formula unchanged.
  */
-export function computeBonusMultiplier(gameState, catchable) {
+function computeBonusMultiplier(gameState, catchable) {
     let multiplier = 1;
 
     for (const bonus of (gameState.activeBonuses || [])) {
@@ -114,7 +114,7 @@ function bonusApplies(bonus, catchable) {
  *
  * caughtItem looks like { contentId, sizeInPounds, isTrophy, ... }.
  */
-export function computeSellPrice(store, gameState, caughtItem) {
+function computeSellPrice(store, gameState, caughtItem) {
     const catchable = store.byId[caughtItem.contentId];
 
     // The save refers to something that no longer exists in the JSON.
@@ -155,7 +155,7 @@ export function computeSellPrice(store, gameState, caughtItem) {
 /**
  * Records that a species was sold, which pushes its price down for next time.
  */
-export function recordSale(gameState, contentId) {
+function recordSale(gameState, contentId) {
     const current = gameState.soldCounts[contentId] || 0;
     gameState.soldCounts[contentId] = current + 1;
 }

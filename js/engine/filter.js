@@ -120,7 +120,7 @@ function describeFailure(requirementName, requiredValue, conditions) {
  *     rejected: [ { catchable, reason }, ... ]   <- only used by the debug panel
  *   }
  */
-export function filterCatchables(allCatchables, conditions, collectReasons) {
+function filterCatchables(allCatchables, conditions, collectReasons) {
     const possible = [];
     const rejected = [];
 
