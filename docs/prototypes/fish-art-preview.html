@@ -1,0 +1,58 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Fish art</title>
+<style>
+body{background:#10161c;color:#e6edf3;font-family:"Segoe UI",system-ui,sans-serif;margin:0;padding:18px}
+h1{font-size:1.1rem;color:#93a4b3;font-weight:600;margin:0 0 4px}
+p.sub{color:#5f7181;font-size:.85rem;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px}
+.card{background:#18212a;border:1px solid #2b3a47;border-radius:10px;padding:12px;display:flex;align-items:center;gap:12px}
+.meta{min-width:0}
+.name{font-weight:700;font-size:.95rem}
+.fam{font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:#5f7181}
+.fishart{flex:0 0 auto}
+.old{opacity:.9}
+h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#5f7181;margin:22px 0 8px}
+</style></head><body>
+<h1>What a catfish could look like</h1>
+<p class="sub">Every shape below is drawn by code. No image files. Family decides the anatomy.</p>
+<h2>Now — one generic shape, stretched</h2>
+<div class="grid" id="old"></div>
+<h2>Proposed — the shape tells you what it is</h2>
+<div class="grid" id="new"></div>
+<script src="fishart.js"></script>
+<script>
+const FISH = [
+  {id:"channel_catfish", name:"Channel Catfish", family:"catfish", back:"#4a5a52", side:"#8b9a86", belly:"#e8e2d0", fin:"#3d4a44", mark:"#2f3a35", pattern:"spots"},
+  {id:"largemouth_bass", name:"Largemouth Bass", family:"bass",    back:"#2f4a2c", side:"#7d9b58", belly:"#eae6c8", fin:"#283d26", mark:"#1f3020", pattern:"mottle"},
+  {id:"longnose_gar",    name:"Longnose Gar",    family:"gar",     back:"#4a4636", side:"#9a8f66", belly:"#e0d9b8", fin:"#3a3628", mark:"#2b2a1e", pattern:"spots"},
+  {id:"american_eel",    name:"American Eel",    family:"eel",     back:"#3a3a2e", side:"#6f6b52", belly:"#cfc7a4", fin:"#2e2e24", mark:"#242419", pattern:null},
+  {id:"southern_flounder",name:"Southern Flounder",family:"flatfish",back:"#5a5040", side:"#98876a", belly:"#ded3b6", fin:"#4a4234", mark:"#383126", pattern:"mottle"},
+  {id:"common_carp",     name:"Common Carp",     family:"carp",    back:"#57452c", side:"#b08a4e", belly:"#e8d9ae", fin:"#46381f", mark:"#3a2d1a", pattern:null},
+  {id:"northern_pike",   name:"Northern Pike",   family:"pike",    back:"#2c4433", side:"#6e8f5a", belly:"#e2e4c4", fin:"#25382a", mark:"#d8e0b0", pattern:"spots"},
+  {id:"bluegill",        name:"Bluegill",        family:"panfish", back:"#26414a", side:"#5f8f86", belly:"#e6b45c", fin:"#1e3339", mark:"#20343a", pattern:"stripes"}
+];
+
+// The current generic silhouette, for comparison.
+function hash(t){let n=0;for(let i=0;i<t.length;i++)n=((n*31)+t.charCodeAt(i))%1000000007;return n;}
+function v(h,s,a,b){return a+((Math.floor(h/Math.pow(7,s))%1000)/1000)*(b-a);}
+function oldSil(f,size){
+  const h=hash(f.id), L=v(h,1,46,70),D=v(h,2,13,26),TS=v(h,3,8,18),TL=v(h,4,10,20),DH=v(h,5,4,12),NS=v(h,6,0,10);
+  const cy=40,nx=92,tx=nx-L;
+  const body=`M${nx},${cy} C${nx-NS},${cy-D} ${tx+14},${cy-D} ${tx},${cy-D*0.45} L${tx},${cy+D*0.45} C${tx+14},${cy+D} ${nx-NS},${cy+D} ${nx},${cy} Z`;
+  const tail=`M${tx+2},${cy} L${tx-TL},${cy-TS} L${tx-TL*0.55},${cy} L${tx-TL},${cy+TS} Z`;
+  const fm=tx+L*0.45;
+  const dor=`M${fm-12},${cy-D*0.8} L${fm},${cy-D*0.8-DH} L${fm+13},${cy-D*0.72} Z`;
+  const s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  s.setAttribute("viewBox","0 0 100 80");s.setAttribute("width",size);s.setAttribute("height",size*0.8);s.setAttribute("class","fishart old");
+  for(const d of [tail,dor,body]){const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);p.setAttribute("fill","#8b9aa8");p.setAttribute("opacity","0.9");s.appendChild(p);}
+  return s;
+}
+function card(fish, node){
+  const c=document.createElement("div");c.className="card";
+  c.appendChild(node);
+  const m=document.createElement("div");m.className="meta";
+  m.innerHTML='<div class="name">'+fish.name+'</div><div class="fam">'+fish.family+'</div>';
+  c.appendChild(m);return c;
+}
+for(const f of FISH){document.getElementById("old").appendChild(card(f, oldSil(f,86)));}
+for(const f of FISH){document.getElementById("new").appendChild(card(f, drawFish(f,150)));}
+</script></body></html>

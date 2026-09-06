@@ -40,6 +40,7 @@ been built wrong.
 - [How to add content](docs/adding-content.md)
 - [The full design spec](docs/design-spec.md)
 - [What is built so far](docs/phase-status.md)
+- [What is planned next](docs/roadmap.md)
 
 ---
 
