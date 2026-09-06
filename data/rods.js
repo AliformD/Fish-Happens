@@ -98,6 +98,23 @@ defineContent("rods.js", [
     "description": "Rated for things that are not supposed to be in a lake."
   },
   {
+    "id": "loaner_rod",
+    "name": "Borrowed Rod",
+    "rarity": "common",
+    "cast_power": {
+      "min": 8,
+      "max": 25
+    },
+    "depth_reach": [
+      "shallow"
+    ],
+    "hookset_window_mod": -30,
+    "max_fish_lb": 5,
+    "value": 0,
+    "excluded_from_boxes": true,
+    "description": "Somebody's forgotten garage-sale rod. It will get a hook in the water, and that is the whole job."
+  },
+  {
     "id": "offshore_standup_rod",
     "name": "Offshore Stand-Up Rod",
     "rarity": "mythic",

@@ -32,6 +32,17 @@ defineContent("lines.js", [
     "description": "The same forgiving stretch, with more to lean on."
   },
   {
+    "id": "loaner_line",
+    "name": "Borrowed Line",
+    "rarity": "common",
+    "strength_lb": 5,
+    "visibility": 5,
+    "tension_forgiveness": 0.6,
+    "value": 0,
+    "excluded_from_boxes": true,
+    "description": "Old mono off somebody's garage spool. It holds. Mostly."
+  },
+  {
     "id": "fluoro_15",
     "name": "15lb Fluorocarbon",
     "rarity": "rare",

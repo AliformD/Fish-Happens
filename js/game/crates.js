@@ -26,13 +26,17 @@ function rarityRank(store, rarityName) {
  * "pool" is a name from the box's guaranteed list. Right now the only pool is
  * every piece of gear there is, but naming it means a box could later be
  * restricted to, say, only lines without changing how any of this works.
+ *
+ * Anything marked excluded_from_boxes never turns up here - that is how the
+ * emergency loaner gear from Phase 10 stays a deliberate rescue rather than
+ * a chance at a free (if terrible) prize. (Design spec 14, question 8.)
  */
 function findGearOfRarity(store, poolName, rarityName) {
     const wholePool = store.lists.allGear;
 
     const matching = [];
     for (const gearItem of wholePool) {
-        if (gearItem.rarity === rarityName) {
+        if (gearItem.rarity === rarityName && gearItem.excluded_from_boxes !== true) {
             matching.push(gearItem);
         }
     }
