@@ -5,23 +5,40 @@
    Written mobile-first. The plain rules are the phone layout; the media query
    at the bottom only adds breathing room on bigger screens. There is one
    layout, not two. (Design spec section 2.)
+
+   Structural values here (sticky positions, z-index) are untouched from the
+   layout that has been tested across every phase - Phase 8 only adds depth,
+   colour and motion on top of it.
    --------------------------------------------------------------------------- */
+
+body {
+    /* A quiet suggestion of deep water behind everything, fixed so it never
+       scrolls with the page. Fully solid at the bottom so nothing behind a
+       panel ever looks like it is floating in space. */
+    background-image: radial-gradient(120% 60% at 50% 0%, #0d2830 0%, var(--colour-page) 62%);
+    background-attachment: fixed;
+    background-color: var(--colour-page);
+}
 
 #app-header {
     position: sticky;
     top: 0;
     z-index: 20;
 
-    background-color: var(--colour-panel);
+    background-color: rgba(9, 26, 31, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--colour-line);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
     padding: 10px 14px 8px 14px;
 }
 
 .app-title {
+    font-family: var(--font-display);
     font-size: 1.05rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--colour-text-quiet);
+    font-weight: 700;
+    letter-spacing: var(--display-track);
+    color: var(--colour-accent);
     margin-bottom: 6px;
 }
 
@@ -45,11 +62,17 @@
 }
 
 .status-value {
+    font-family: var(--font-display);
     font-size: 0.95rem;
-    font-weight: 600;
+    font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    transition: color var(--motion-base) var(--ease-out);
+}
+
+.status-value.money {
+    color: var(--colour-gold);
 }
 
 #app-tabs {
@@ -58,7 +81,9 @@
     z-index: 19;
 
     display: flex;
-    background-color: var(--colour-page);
+    background-color: rgba(7, 19, 22, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--colour-line);
     overflow-x: auto;
 }
@@ -77,6 +102,16 @@
     white-space: nowrap;
 
     border-bottom: 3px solid transparent;
+    transition: color var(--motion-fast) var(--ease-out),
+                border-color var(--motion-fast) var(--ease-out),
+                background-color var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tab:hover {
+        color: var(--colour-text);
+        background-color: rgba(49, 182, 166, 0.07);
+    }
 }
 
 @media (min-width: 520px) {
@@ -106,6 +141,15 @@
 
     max-width: 720px;
     margin: 0 auto;
+
+    /* The screen settles into place rather than snapping in, which is most
+       of what makes switching tabs feel like the game responded to you. */
+    animation: screen-settle var(--motion-slow) var(--ease-out);
+}
+
+@keyframes screen-settle {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
 }
 
 /* Anything wider than a phone just gets more room around the same layout. */
