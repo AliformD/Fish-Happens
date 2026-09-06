@@ -50,7 +50,9 @@ function getBonusConfig(store) {
         durationHours: range("duration_hours", 8, 24),
         kinds: Array.isArray(config.kinds) ? config.kinds : ["family", "rarity"],
         trophyMinimumFraction: typeof config.trophy_min_fraction === "number"
-            ? config.trophy_min_fraction : 0.75
+            ? config.trophy_min_fraction : 0.75,
+        urgentBelowHours: typeof config.urgent_below_hours === "number"
+            ? config.urgent_below_hours : 5
     };
 }
 
@@ -288,6 +290,17 @@ function minutesLeftOnBonus(gameState, bonus) {
     const now = worldMinutesSinceStart(gameState.world);
     const left = bonus.endsAtMinute - now;
     return left > 0 ? left : 0;
+}
+
+/**
+ * True once a bonus has fewer hours left than urgent_below_hours - the cue
+ * that a good deal is about to disappear, worth acting on now rather than
+ * remembering for "next time".
+ */
+function isBonusUrgent(store, gameState, bonus) {
+    const config = getBonusConfig(store);
+    const minutesLeft = minutesLeftOnBonus(gameState, bonus);
+    return minutesLeft > 0 && minutesLeft <= (config.urgentBelowHours * 60);
 }
 
 /**

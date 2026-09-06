@@ -107,7 +107,10 @@ defineContent("game_config.js", {
     "kinds": ["family", "rarity", "water_type", "trophy"],
 
     "_comment_trophy": "A trophy bonus pays out on anything caught at or above this fraction of its size range.",
-    "trophy_min_fraction": 0.75
+    "trophy_min_fraction": 0.75,
+
+    "_comment_urgent": "A bonus with this many hours or fewer left is highlighted, so a good deal about to expire is hard to miss.",
+    "urgent_below_hours": 5
   },
 
   "_comment_fight": "Every number that controls how the fishing minigame FEELS. Tension and stamina are measured 0 to 1 and in stamina points per second. If fights feel too twitchy or too slow, this is the block to edit.",
@@ -116,6 +119,9 @@ defineContent("game_config.js", {
 
     "wait_minimum_ms": 2000,
     "wait_maximum_ms": 15000,
+
+    "_comment_stage_pause": "A short settling beat before every new stage of a cast goes live - long enough to read what the stage is asking for before it starts timing you, short enough that it never feels like waiting.",
+    "stage_pause_ms": 300,
 
     "hookset_minimum_window_ms": 150,
     "set_the_hook_taps": 3,

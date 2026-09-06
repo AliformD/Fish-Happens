@@ -75,6 +75,10 @@ body {
     color: var(--colour-gold);
 }
 
+.status-value.livewell-full {
+    color: var(--colour-warn);
+}
+
 #app-tabs {
     position: sticky;
     top: 0;

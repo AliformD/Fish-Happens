@@ -262,6 +262,47 @@ bar will start scrolling on small phones.
 
 ---
 
+## Phase 9 — built
+
+All four shipped as planned, no scope changes.
+
+- **The settling beat.** `stage_pause_ms` (300, in `game_config.js`) now holds
+  every one of the five minigame stages (cast, wait, hookset, drive-it-home,
+  fight/land) for a beat before it starts timing you or accepting an input.
+  The stage's label and headline are already on screen during that beat, and
+  the buttons dim and stop responding to a click or tap until it is over -
+  Enter and a rebound key still cannot jump the gun either, since the elapsed
+  time every stage checks reads as zero (never negative) until the beat ends.
+  Verified with a scripted playthrough that pressed the action key the moment
+  each stage appeared: nothing registered early, nothing hung, no fight or
+  land stage froze once live.
+
+- **Rebindable keys.** A new Controls panel under More lets you rebind the
+  main action (cast lock / hookset / drive it home) and the two pull
+  directions, one at a time: press the button, then press the key you want.
+  Trying to bind a key already in use (including `Enter`, which always works
+  as a fallback for the main action no matter what) is rejected with a
+  message naming the conflict, and a "Reset to Space and arrow keys" button
+  is there if a rebind goes wrong. Bindings live in
+  `settings.keyBindings` and default in for any save from before this phase.
+  Clicking or tapping is never affected either way.
+
+- **The bonus countdown, highlighted.** A rotating sale bonus with under
+  `urgent_below_hours` (5, in config) left gets a warm warning colour and a
+  slow pulse on its countdown, plus a matching border on the row. This uses
+  `--colour-warn`, not `--colour-gold`, on purpose - the bonus itself is good
+  news, but "about to disappear" is the caution, and Phase 8 built the whole
+  palette around keeping those two apart. The pulse collapses to a still
+  colour under reduced motion, same as everything else in the game.
+
+- **Livewell occupancy in the header.** "Livewell 7/10" now sits in the
+  status strip next to Money, Day, Clock, Where and Sky, and turns the same
+  warning colour once it is full - a real, at-a-glance nudge to sell or
+  release something before your next catch has nowhere to go. It did not go
+  on the tab, for the 360px-width reason already written up above.
+
+---
+
 # Phase 10 — No dead ends (your item 8)
 
 **You were right, and I checked.** Sell every piece of gear, spend the proceeds

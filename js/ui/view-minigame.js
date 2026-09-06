@@ -17,6 +17,78 @@
 // second.
 // ---------------------------------------------------------------------------
 
+const DEFAULT_KEY_BINDINGS = { primary: "Space", pullLeft: "ArrowLeft", pullRight: "ArrowRight" };
+
+/**
+ * The key bindings to use right now: whatever is saved, with any binding a
+ * save does not have (or has emptied out) falling back to the default.
+ */
+function getKeyBindings(gameState) {
+    const saved = (gameState.settings && gameState.settings.keyBindings) || {};
+    return {
+        primary: saved.primary || DEFAULT_KEY_BINDINGS.primary,
+        pullLeft: saved.pullLeft || DEFAULT_KEY_BINDINGS.pullLeft,
+        pullRight: saved.pullRight || DEFAULT_KEY_BINDINGS.pullRight
+    };
+}
+
+const KEY_CODE_LABELS = {
+    Space: "Space",
+    Enter: "Enter",
+    ArrowLeft: "Left Arrow",
+    ArrowRight: "Right Arrow",
+    ArrowUp: "Up Arrow",
+    ArrowDown: "Down Arrow",
+    ShiftLeft: "Left Shift",
+    ShiftRight: "Right Shift",
+    ControlLeft: "Left Ctrl",
+    ControlRight: "Right Ctrl"
+};
+
+/**
+ * A short, readable name for a keyboard event code, for the Controls screen.
+ * "KeyF" becomes "F", "Digit1" becomes "1", anything already plain-English
+ * (from the table above) is used as-is.
+ */
+function describeKeyCode(code) {
+    if (!code) {
+        return "Not set";
+    }
+    if (KEY_CODE_LABELS[code]) {
+        return KEY_CODE_LABELS[code];
+    }
+    if (code.indexOf("Key") === 0) {
+        return code.slice(3);
+    }
+    if (code.indexOf("Digit") === 0) {
+        return code.slice(5);
+    }
+    return code;
+}
+
+/**
+ * Which action (if any) already uses this key, other than the one being set.
+ * Enter is reserved for the main action no matter what is bound to it, since
+ * the minigame always accepts Enter as a fallback.
+ *
+ * Returns a short label for a message, or null when the key is free to use.
+ */
+function findKeyBindingConflict(gameState, bindingBeingSet, candidateCode) {
+    if (bindingBeingSet !== "primary" && candidateCode === "Enter") {
+        return "the main action";
+    }
+
+    const bindings = getKeyBindings(gameState);
+    const bindingLabels = { primary: "the main action", pullLeft: "pull left", pullRight: "pull right" };
+
+    for (const name of Object.keys(bindings)) {
+        if (name !== bindingBeingSet && bindings[name] === candidateCode) {
+            return bindingLabels[name] || name;
+        }
+    }
+    return null;
+}
+
 /**
  * Runs a whole cast, start to finish, then hands the outcome back.
  *
@@ -28,6 +100,9 @@ function startMinigame(app, whenFinished) {
 
     const store = app.store;
     const gameState = app.gameState;
+
+    const stagePauseMs = typeof (store.gameConfig.fight || {}).stage_pause_ms === "number"
+        ? store.gameConfig.fight.stage_pause_ms : 300;
 
     // ---- Build the overlay once ------------------------------------------
     const overlay = makeElement("div", "minigame");
@@ -83,12 +158,27 @@ function startMinigame(app, whenFinished) {
 
     function setStage(stageName, labelText, headlineText, subtitleText) {
         currentStage = stageName;
-        stageStartedAt = performance.now();
+
+        // Stamped into the future rather than now: every elapsed-time check
+        // below reads negative until that moment passes, which is what gives
+        // each stage its settling beat without needing a separate timer.
+        stageStartedAt = performance.now() + stagePauseMs;
+
         stageLabel.textContent = labelText;
         headline.textContent = headlineText;
         subtitle.textContent = subtitleText || "";
         clearChildren(graphics);
         clearChildren(controls);
+        controls.classList.add("stage-settling");
+    }
+
+    /**
+     * False for the first stagePauseMs of a stage. Used to hold off both
+     * scoring an input and starting a stage's own clock, so a reflex you had
+     * left over from the previous stage can never fire into this one.
+     */
+    function isStageLive() {
+        return performance.now() >= stageStartedAt;
     }
 
     /**
@@ -145,21 +235,26 @@ function startMinigame(app, whenFinished) {
         return button;
     }
 
-    // Keyboard is a convenience on a desktop, never the only way in.
+    // Keyboard is a convenience on a desktop, never the only way in. Enter
+    // always works for the main action too, on top of whatever is bound to
+    // it, so a rebinding mistake can never lock a player out of playing.
     function onKeyDown(event) {
         if (event.repeat) {
             return;
         }
-        if (event.code === "Space" || event.code === "Enter") {
+        const bindings = getKeyBindings(gameState);
+
+        if (event.code === bindings.primary || event.code === "Enter") {
             event.preventDefault();
             handlePrimaryAction();
         }
-        if (event.code === "ArrowLeft")  { playerInput.pulling = true; playerInput.direction = -1; }
-        if (event.code === "ArrowRight") { playerInput.pulling = true; playerInput.direction = 1; }
+        if (event.code === bindings.pullLeft)  { playerInput.pulling = true; playerInput.direction = -1; }
+        if (event.code === bindings.pullRight) { playerInput.pulling = true; playerInput.direction = 1; }
     }
 
     function onKeyUp(event) {
-        if (event.code === "ArrowLeft" || event.code === "ArrowRight") {
+        const bindings = getKeyBindings(gameState);
+        if (event.code === bindings.pullLeft || event.code === bindings.pullRight) {
             playerInput.pulling = false;
             playerInput.direction = 0;
         }
@@ -199,7 +294,9 @@ function startMinigame(app, whenFinished) {
         const sweepMs = typeof fightConfig.cast_bar_sweep_ms === "number"
             ? fightConfig.cast_bar_sweep_ms : 1400;
 
-        const elapsed = performance.now() - stageStartedAt;
+        // Clamped so the settling beat at the start of the stage holds the
+        // bar at zero rather than the sweep having already run during it.
+        const elapsed = Math.max(0, performance.now() - stageStartedAt);
         const position = (elapsed % (sweepMs * 2)) / sweepMs;
 
         // 0 to 1 on the way out, 1 back to 0 on the way back.
@@ -207,7 +304,7 @@ function startMinigame(app, whenFinished) {
     }
 
     function lockInTheCast() {
-        if (currentStage !== "cast") {
+        if (currentStage !== "cast" || !isStageLive()) {
             return;
         }
 
@@ -272,7 +369,7 @@ function startMinigame(app, whenFinished) {
     }
 
     function takeTheHookset() {
-        if (currentStage !== "hookset" || hooksetTaken) {
+        if (currentStage !== "hookset" || hooksetTaken || !isStageLive()) {
             return;
         }
         hooksetTaken = true;
@@ -332,7 +429,7 @@ function startMinigame(app, whenFinished) {
     }
 
     function takeOneSettingTap() {
-        if (currentStage !== "setting") {
+        if (currentStage !== "setting" || !isStageLive()) {
             return;
         }
 
@@ -466,6 +563,11 @@ function startMinigame(app, whenFinished) {
         const deltaSeconds = Math.min(0.05, (now - lastFrameAt) / 1000);
         lastFrameAt = now;
 
+        const stageIsLive = isStageLive();
+        if (stageIsLive) {
+            controls.classList.remove("stage-settling");
+        }
+
         if (currentStage === "cast") {
             const power = currentCastPower();
             castBarFill.style.width = (power * 100) + "%";
@@ -479,7 +581,7 @@ function startMinigame(app, whenFinished) {
                 : "nowhere to cast";
 
         } else if (currentStage === "wait") {
-            const elapsed = now - stageStartedAt;
+            const elapsed = Math.max(0, now - stageStartedAt);
             const tellStartsAt = castSession.waitMs - 700;
 
             if (elapsed > tellStartsAt) {
@@ -493,7 +595,7 @@ function startMinigame(app, whenFinished) {
             }
 
         } else if (currentStage === "hookset") {
-            const elapsed = now - stageStartedAt;
+            const elapsed = Math.max(0, now - stageStartedAt);
             hooksetFill.style.width = Math.min(100, (elapsed / castSession.windows.windowMs) * 100) + "%";
 
             if (elapsed > castSession.windows.windowMs && !hooksetTaken) {
@@ -503,7 +605,7 @@ function startMinigame(app, whenFinished) {
             }
 
         } else if (currentStage === "setting") {
-            const elapsed = now - stageStartedAt;
+            const elapsed = Math.max(0, now - stageStartedAt);
             if (elapsed >= setTheHookWindowMs) {
                 // No failure here - a slow set just means no bonus.
                 beginFightOrFinish("normal", tapsTaken / tapsWanted);
@@ -511,22 +613,28 @@ function startMinigame(app, whenFinished) {
             }
 
         } else if (currentStage === "fight" || currentStage === "land") {
-            const stageNow = advanceFight(fightSession, deltaSeconds, playerInput);
-            drawFightMeters();
+            // While settling, just show the fight as it started - holding a
+            // button early should not spend stamina before the stage is live.
+            if (stageIsLive) {
+                const stageNow = advanceFight(fightSession, deltaSeconds, playerInput);
+                drawFightMeters();
 
-            if (stageNow === "lost") {
-                const failure = describeFightLoss(fightSession, castSession.catchResult.catchable);
-                closeAndReport(finishCastLost(store, gameState, castSession, failure));
-                return;
-            }
+                if (stageNow === "lost") {
+                    const failure = describeFightLoss(fightSession, castSession.catchResult.catchable);
+                    closeAndReport(finishCastLost(store, gameState, castSession, failure));
+                    return;
+                }
 
-            if (stageNow === "land" && currentStage === "fight") {
-                beginLandStage();
-            }
+                if (stageNow === "land" && currentStage === "fight") {
+                    beginLandStage();
+                }
 
-            if (stageNow === "won") {
-                closeAndReport(finishCastLanded(store, gameState, castSession, fightSession.valueBonus));
-                return;
+                if (stageNow === "won") {
+                    closeAndReport(finishCastLanded(store, gameState, castSession, fightSession.valueBonus));
+                    return;
+                }
+            } else {
+                drawFightMeters();
             }
         }
 
