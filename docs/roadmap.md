@@ -12,40 +12,82 @@ touches, and anything I need you to decide first. Nothing here is built yet.
 
 ---
 
-## Two decisions I need from you
+## Two decisions — both now settled
 
-Everything else I can make a sensible call on. These two change what gets
-built, so they are worth deciding before their phases come up.
+### Decision A — fish art: **detailed, family-specific art drawn in code**
 
-### Decision A — fish images (affects Phase 15)
+You said it right: *"I want to feel like I caught a catfish."* A single stretched
+blob with a name under it does not do that, and you were correct to push back.
 
-You asked for "images of the fish in place of the generic fish icon". The
-design spec's first section lists **no art dependency** as a pillar, and the
-target is 500+ fish, so this needs a real answer.
+**What I got wrong in the first draft:** I offered "better procedural art" as
+though it meant slightly nicer icons. It does not have to. The current
+silhouette is one generic fish shape stretched by a number — that is the thing
+you are unhappy with, and rightly.
 
-| Option | What it means | Cost |
+**What is actually being built.** The *family* decides the anatomy:
+
+- a **catfish** has a broad flat head, four barbels, an adipose fin, no scales
+- a **gar** has a long needle beak and rear-set fins
+- an **eel** is a ribbon with one continuous fin
+- a **flounder** is an oval with **both eyes on the same side**
+- a **carp** has heavy scales and two short barbels
+- a **pike** has a duckbill snout and fins set far back
+- a **bass** has a spiny front dorsal and a huge mouth
+
+On top of the body plan, each species gets its own colouring — back, flank and
+belly — plus a pattern where it has one: stripes, spots or mottling.
+
+**There is a working prototype**, in `docs/prototypes/fish-art-preview.html`.
+Open it and compare the two halves. That is a real render, not a mockup.
+
+**Why drawn in code rather than image files:**
+
+| | Drawn in code | Image files |
 |---|---|---|
-| **A1. Better procedural art** *(my recommendation)* | Keep drawing shapes in code, but far better: body plans per family, real fin shapes, colours and patterns pulled from the fish's own data. A catfish looks like a catfish. | Zero assets. Scales to 500 fish for free. |
-| **A2. Real images** | Source, license or draw an image per species. | ~500 files. Every new fish needs new art before it can ship. |
-| **A3. Hybrid** | Hand-drawn art for the twenty or thirty headline fish, procedural for the rest. | Art only where it earns its place. |
+| A new fish you write | Looks right immediately | Cannot ship until art exists |
+| 500 species | Free | 500 files to source and license |
+| Size on disk | A few kilobytes total | Megabytes |
+| Sharpness | Perfect at any size | Fixed resolution |
+| Recolouring for rarity, night, trophy | Trivial | Needs new files |
 
-**A1 and A3 are not exclusive.** If I build A1 with an optional `artwork`
-field, you can drop in hand-drawn art later for any fish, one at a time,
-without redoing anything. That is what I would do unless you say otherwise.
+**And you are not locked in.** Every fish gets an optional `artwork` field. Drop
+in a hand-drawn SVG or a photo for any species and it overrides the generated
+art for that one fish only. So the headline species can get bespoke treatment
+whenever you want, without holding up the other 490.
 
-### Decision B — where sounds come from (affects Phases 12 and 13)
+### Decision B — sound: **real audio files, and yes it works**
 
-| Option | What it means | Cost |
-|---|---|---|
-| **B1. Synthesised in code** *(my recommendation)* | The browser generates the sounds. Reel clicks, splashes, whooshes and chimes all synthesise well. | Zero files. Works by double-clicking `index.html`, same as now. Every sound tunable from config. |
-| **B2. Audio files** | Source or record real recordings. | Better fidelity on a few things. Megabytes of files, licensing to track, and each file is another thing that can fail to load. |
-| **B3. Hybrid** | Synth for the mechanical sounds, a handful of files for the big moments. | Best of both, more moving parts. |
+**I explained this badly and I am sorry — I gave you the wrong impression.**
+I was never saying the project is too simple for sound. The game is getting
+full audio either way. My question was only about where the waveforms come
+from, and I made it sound like a limitation. It is not.
 
-I would build B1 with the engine written so individual sounds can be swapped
-for a file later. That keeps the double-click-to-play promise intact and lets
-you upgrade any single sound whenever you want.
+**I tested it properly rather than guessing.** In a real browser, opened by
+double-clicking a file:
 
----
+| Approach | Works from `file://`? |
+|---|---|
+| `<audio>` playing a real `.wav` or `.mp3` | **Yes** |
+| Sound synthesised by the browser | Yes |
+| Web Audio loading a file via `fetch` | No — blocked |
+
+**So real recorded sound works, and you still just double-click to play.** The
+only blocked route is one specific loading technique, and it is not the one we
+need.
+
+**What is being built:** real audio files for everything organic — the splash,
+the reel drag, water, the fish thrashing, the crate latch. Those are exactly
+the sounds that synthesis does *worst*, and this is a fishing game, so they
+matter most.
+
+Synthesis stays available for small interface sounds — a tick, a soft chime —
+where a file would be overkill. Every sound is named in a data file, so
+swapping one for a better recording later never touches code.
+
+**Sourcing.** Sound files need to come from somewhere with a licence that
+allows it. That is a real task, and I will bring you a shortlist of
+freely-licensed sources when Phase 12 comes up rather than guessing what you
+are comfortable with.
 
 ## One thing already done
 
@@ -210,7 +252,8 @@ Both sound requests need the same machinery, so it gets built once, properly.
 
 **What goes in:**
 
-- A small audio engine that synthesises sounds on demand (Decision B above).
+- A small audio engine playing real sound files, with synthesis available
+  for tiny interface sounds (Decision B above).
 - A **sound registry in data** — each sound described by name, so you can
   retune the splash without touching code.
 - Master, effects and music volume, each saved.
@@ -261,7 +304,8 @@ than read.
 **What is left.**
 
 - **Better cards.** More room, clearer hierarchy, the fish as the hero.
-- **Fish artwork.** Per Decision A.
+- **Fish artwork.** Family-specific anatomy per Decision A, with the
+  optional `artwork` override for anything you want hand-drawn.
 - **Emphasise the biggest one you have caught.** Currently one line among
   several. I would make it the headline number on the card, with the date and
   place you caught it — and mark it when it is a record you have just beaten.
