@@ -13,7 +13,7 @@ The rule is that each phase must be playable before the next one starts.
 | 6 — Discovery polish | **Done.** |
 | 7 — Content scale-out | **Underway. The engine is proven; the content is yours.** |
 
-**The seven spec phases are done.** What comes next is planned in
+**The seven spec phases are done, and Phase 8 (the look) from the roadmap is built.** What comes next is planned in
 [roadmap.md](roadmap.md) — fourteen requested changes across Phases 8 to 18,
 with two decisions flagged that need your answer before their phases come up.
 

@@ -105,7 +105,7 @@ Three of these are foundations that others sit on top of. Building them in the
 wrong order means doing the same work twice.
 
 ```
-Phase 8   The look                  <- everything visual depends on this
+Phase 8   The look                  <- DONE. Deep Water, chosen and built.
 Phase 9   Feel and fairness          (four small wins, no dependencies)
 Phase 10  No dead ends
 Phase 11  More tackle boxes
@@ -158,6 +158,64 @@ a preview page you can look at side by side and pick from, rather than
 committing to one and hoping.
 
 ---
+
+---
+
+## Phase 8 - built: Deep Water
+
+The designer picked **Deep Water** from the three previewed directions. It is
+now the whole game's look, built into `css/base.css`, `css/layout.css` and
+`css/components.css` - not a preview any more.
+
+### What actually changed
+
+**A real token system**, not a colour swap. `base.css` now separates two warm
+colours that used to be one, doing two unrelated jobs:
+
+- `--colour-warn` - a genuine caution (a line about to snap, a validation
+  error, a decayed price)
+- `--colour-gold` - a reward (money, a trophy, "new discovery", a pity slot
+  finally paying out, a bonus multiplier)
+
+Splitting them was a real correctness fix hiding inside a reskin: before this,
+"your line is about to snap" and "you just found something legendary" were
+the same colour.
+
+**Depth.** Every panel and card now has a real shadow. Panels sit above the
+page; cards lift further on hover, in the accent teal, with a soft glow.
+
+**Type.** A serif (`Georgia`) for anything that should feel like a heading or
+a big number - the CAST button, headlines, stat values, money - over a plain
+system sans for everything read quickly. Both are already on every device;
+nothing is downloaded.
+
+**Motion as one system**, from three timing tokens (`--motion-fast/base/slow`)
+and two easing curves, rather than each element inventing its own numbers:
+
+- the CAST button lifts and a sheen sweeps across it on hover
+- every card lifts and its border turns teal
+- the fight minigame's tap-pips pop when hit
+- pool bars, the completion bar and tackle-box odds bars grow in from the left
+- a new catch card arrives with a spring, not a snap
+- the whole screen settles into place on every tab switch
+
+**All of it is gated by `@media (hover: hover) and (pointer: fine)`**, so a
+phone never gets stuck showing a hover state after a tap - touch gets an
+`:active` press instead, on every single interactive element.
+`prefers-reduced-motion` is handled once, globally, and verified: animation
+and transition durations measured at effectively zero under it.
+
+### What did not change
+
+No game logic, no HTML structure, no class names removed - checked
+mechanically against the previous file, not just by eye. The tab bar still
+fits a 360px phone with nothing to spare, re-verified after the change. The
+save system was not touched; round-tripped a real save to confirm.
+
+Two later roadmap items appeared in the original three-option preview for
+context (the livewell count, the "ending soon" countdown) but were **not**
+built now - they still belong to Phase 9 and Phase 13 respectively. Phase 8
+is the look only.
 
 # Phase 9 — Feel and fairness (your items 4, 5, 13, 7)
 

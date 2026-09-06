@@ -63,14 +63,16 @@ function drawHeader(app) {
 
     const statusStrip = makeElement("div", "status-strip");
 
-    function addStatus(labelText, valueText) {
+    function addStatus(labelText, valueText, extraClassName) {
         const block = makeElement("div", "status-block");
         block.appendChild(makeElement("span", "status-label", labelText));
-        block.appendChild(makeElement("span", "status-value", valueText));
+        block.appendChild(makeElement("span",
+            extraClassName ? "status-value " + extraClassName : "status-value",
+            valueText));
         statusStrip.appendChild(block);
     }
 
-    addStatus("Money", formatMoney(app.gameState.money));
+    addStatus("Money", formatMoney(app.gameState.money), "money");
     addStatus("Day", String(app.gameState.world.day));
     addStatus("Clock", formatClock(app.gameState.world.clockMinutes)
         + "  " + capitaliseFirstLetter(app.gameState.world.time || "?"));

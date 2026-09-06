@@ -1,6 +1,15 @@
 /* ---------------------------------------------------------------------------
    components.css
    The reusable pieces: panels, buttons, cards, tags, bars.
+
+   PHASE 8 - "Deep Water" look. Every interactive element gets a hover state,
+   an active (pressed) state, and a transition tying them together, all built
+   from the timing tokens in base.css so the whole game moves as one system.
+
+   Hover lifts and sheens are wrapped in "@media (hover: hover) and
+   (pointer: fine)" so a phone never gets stuck showing a hover state after a
+   tap - touch gets an :active press instead, which every element also has.
+   Reduced motion is handled once, globally, in base.css.
    --------------------------------------------------------------------------- */
 
 /* --- Panels ------------------------------------------------------------- */
@@ -10,14 +19,17 @@
     border: 1px solid var(--colour-line);
     border-radius: var(--corner);
     padding: 14px;
+    box-shadow: var(--shadow-panel);
 }
 
 .panel-title {
+    font-family: var(--font-display);
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--colour-text-faint);
     margin-bottom: 10px;
+    font-weight: 700;
 }
 
 .hint {
@@ -36,8 +48,10 @@
 }
 
 .big-number {
-    font-size: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
     font-weight: 700;
+    letter-spacing: var(--display-track);
 }
 
 /* --- Buttons ------------------------------------------------------------ */
@@ -52,13 +66,18 @@
     margin-top: 8px;
 
     border-radius: var(--corner);
-    font-weight: 600;
+    font-weight: 700;
     text-align: center;
+
+    transition: transform var(--motion-fast) var(--ease-out),
+                filter var(--motion-fast) var(--ease-out),
+                border-color var(--motion-fast) var(--ease-out),
+                background-color var(--motion-fast) var(--ease-out);
 }
 
 .primary-button {
     background-color: var(--colour-accent);
-    color: #08131c;
+    color: var(--colour-accent-on);
 }
 
 .secondary-button {
@@ -73,6 +92,28 @@
     border: 1px solid var(--colour-bad);
 }
 
+@media (hover: hover) and (pointer: fine) {
+    .primary-button:hover   { transform: translateY(-2px); filter: brightness(1.08); }
+    .secondary-button:hover { transform: translateY(-2px); border-color: var(--colour-accent); }
+    .danger-button:hover    { transform: translateY(-2px); background-color: rgba(224, 96, 76, 0.12); }
+}
+
+.primary-button:active,
+.secondary-button:active,
+.danger-button:active {
+    transform: translateY(0) scale(0.98);
+    filter: brightness(0.96);
+}
+
+.primary-button:disabled,
+.secondary-button:disabled,
+.danger-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+    transform: none;
+    filter: none;
+}
+
 .link-button {
     /* Block, so two of these in the same panel stack instead of running
        together on one line. */
@@ -83,8 +124,16 @@
     padding: 8px 0;
     color: var(--colour-accent);
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 700;
     text-align: left;
+    transition: color var(--motion-fast) var(--ease-out), letter-spacing var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .link-button:hover {
+        color: #5cd6c6;
+        letter-spacing: 0.01em;
+    }
 }
 
 .button-row {
@@ -106,18 +155,50 @@
 .cast-button {
     width: 100%;
     min-height: 76px;
+    position: relative;
+    overflow: hidden;
 
-    background: linear-gradient(180deg, #2f7fb8, #1d5c8c);
-    color: #f2f8fc;
+    background: linear-gradient(170deg, #2fae9f, #146b68 60%, #0d4c50);
+    color: var(--colour-accent-on);
     border-radius: var(--corner);
+    box-shadow: var(--shadow-cast);
 
+    font-family: var(--font-display);
     font-size: 1.4rem;
     font-weight: 800;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
+
+    transition: transform var(--motion-fast) var(--ease-spring),
+                box-shadow var(--motion-fast) var(--ease-out),
+                filter var(--motion-fast) var(--ease-out);
+}
+
+/* A sheen that sweeps across on hover - the one flourish this button earns by
+   being the most-pressed thing in the whole game. */
+.cast-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+    transform: translateX(-120%);
+    transition: transform 620ms ease;
+    pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cast-button:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-cast-hi);
+        filter: brightness(1.06);
+    }
+    .cast-button:hover::after {
+        transform: translateX(120%);
+    }
 }
 
 .cast-button:active {
-    background: linear-gradient(180deg, #1d5c8c, #164a70);
+    transform: translateY(1px) scale(0.99);
+    background: linear-gradient(170deg, #24998c, #0f5a57 60%, #0a3f42);
 }
 
 /* --- Chips (filter buttons) --------------------------------------------- */
@@ -138,13 +219,37 @@
 
     color: var(--colour-text-quiet);
     font-size: 0.86rem;
-    font-weight: 600;
+    font-weight: 700;
+
+    transition: background-color var(--motion-fast) var(--ease-out),
+                border-color var(--motion-fast) var(--ease-out),
+                color var(--motion-fast) var(--ease-out),
+                transform var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .chip:hover {
+        border-color: var(--colour-accent);
+        color: var(--colour-text);
+    }
+}
+
+.chip:active {
+    transform: scale(0.96);
 }
 
 .chip-on {
     background-color: var(--colour-accent);
     border-color: var(--colour-accent);
-    color: #08131c;
+    color: var(--colour-accent-on);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .chip-on:hover {
+        border-color: var(--colour-accent);
+        color: var(--colour-accent-on);
+        filter: brightness(1.08);
+    }
 }
 
 /* --- Form fields -------------------------------------------------------- */
@@ -181,7 +286,12 @@
     background-color: var(--colour-raised);
     color: var(--colour-text);
     border: 1px solid var(--colour-line);
-    border-radius: 8px;
+    border-radius: var(--corner-small);
+    transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+.field-input:focus {
+    border-color: var(--colour-accent);
 }
 
 .field-empty {
@@ -218,13 +328,15 @@
 }
 
 .stat-value {
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-weight: 700;
     text-align: right;
 }
 
 .stat-empty .stat-value {
     color: var(--colour-text-faint);
     font-weight: 400;
+    font-family: var(--font-body);
 }
 
 .stat-decay .stat-value {
@@ -234,6 +346,11 @@
 .stat-total .stat-value {
     color: var(--colour-good);
     font-size: 1.05rem;
+}
+
+/* A bonus paying out on this fish is good news - gold, not amber. */
+.stat-bonus .stat-value {
+    color: var(--colour-gold);
 }
 
 /* --- Tags --------------------------------------------------------------- */
@@ -266,7 +383,8 @@
 .tag-epic       { color: var(--rarity-epic);       border-color: var(--rarity-epic); }
 .tag-legendary  { color: var(--rarity-legendary);  border-color: var(--rarity-legendary); }
 .tag-mythic     { color: var(--rarity-mythic);     border-color: var(--rarity-mythic); }
-.tag-trophy     { color: var(--colour-warn);       border-color: var(--colour-warn); }
+.tag-trophy     { color: var(--colour-gold);       border-color: var(--colour-gold); }
+.tag-here       { color: var(--colour-accent);     border-color: var(--colour-accent); }
 
 /* --- The outcome card --------------------------------------------------- */
 
@@ -276,24 +394,33 @@
     border-radius: var(--corner);
     background-color: var(--colour-panel);
     padding: 14px;
+    box-shadow: var(--shadow-panel);
+
+    animation: outcome-arrive var(--motion-slow) var(--ease-spring);
+}
+
+@keyframes outcome-arrive {
+    from { opacity: 0; transform: translateY(12px) scale(0.98); }
+    to   { opacity: 1; transform: none; }
 }
 
 .outcome-idle {
     color: var(--colour-text-faint);
     text-align: center;
+    animation: none;
 }
 
 .outcome-good { border-left-color: var(--colour-good); }
 .outcome-bad  { border-left-color: var(--colour-bad); }
-.outcome-new  { border-left-color: var(--colour-warn); }
+.outcome-new  { border-left-color: var(--colour-gold); }
 
 .outcome-flag {
     display: inline-block;
     margin-bottom: 6px;
     padding: 2px 9px;
 
-    background-color: var(--colour-warn);
-    color: #1a1206;
+    background-color: var(--colour-gold);
+    color: var(--colour-gold-on);
     border-radius: 999px;
 
     font-size: 0.7rem;
@@ -303,13 +430,16 @@
 }
 
 .outcome-headline {
-    font-size: 1.3rem;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: var(--display-track);
 }
 
 .outcome-size {
-    font-size: 1.1rem;
-    font-weight: 700;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 800;
     color: var(--colour-accent);
 }
 
@@ -320,9 +450,9 @@
 }
 
 .outcome-odds {
-    color: var(--colour-warn);
+    color: var(--colour-gold);
     font-size: 0.86rem;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .outcome-line {
@@ -372,6 +502,13 @@
 .pool-bar-fill {
     height: 100%;
     background-color: var(--colour-accent);
+    transform-origin: left;
+    animation: bar-grow var(--motion-slow) var(--ease-out) both;
+}
+
+@keyframes bar-grow {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
 }
 
 .missing-row {
@@ -401,11 +538,11 @@
 }
 
 .log-good  { border-left-color: var(--colour-good); }
-.log-great { border-left-color: var(--colour-warn); color: var(--colour-text); }
+.log-great { border-left-color: var(--colour-gold); color: var(--colour-text); }
 .log-bad   { border-left-color: var(--colour-bad); }
 .log-warn  { border-left-color: var(--colour-warn); }
 
-/* --- Cards (gear, catches, journal) ------------------------------------- */
+/* --- Cards (gear, catches, journal, shop, travel, reveal) ---------------- */
 
 .gear-list,
 .catch-list,
@@ -417,11 +554,31 @@
 
 .gear-card,
 .catch-card,
-.journal-card {
+.journal-card,
+.shop-card,
+.travel-card,
+.reveal-card {
     background-color: var(--colour-panel);
     border: 1px solid var(--colour-line);
     border-radius: var(--corner);
     padding: 12px;
+    box-shadow: var(--shadow-panel);
+
+    transition: transform var(--motion-base) var(--ease-out),
+                border-color var(--motion-base) var(--ease-out),
+                box-shadow var(--motion-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .gear-card:hover,
+    .catch-card:hover,
+    .journal-card:hover,
+    .shop-card:hover,
+    .travel-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--colour-accent);
+        box-shadow: var(--shadow-raised);
+    }
 }
 
 .gear-heading {
@@ -433,8 +590,9 @@
 }
 
 .gear-name {
+    font-family: var(--font-display);
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 1.02rem;
 }
 
 .gear-name-unknown {
@@ -445,7 +603,7 @@
 .gear-extra {
     font-size: 0.82rem;
     color: var(--colour-accent);
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .gear-flavour {
@@ -455,13 +613,15 @@
 }
 
 .catch-size {
-    font-size: 1.1rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
     font-weight: 700;
     color: var(--colour-accent);
 }
 
 .journal-unknown {
-    opacity: 0.6;
+    opacity: 1;
+    border-style: dashed;
 }
 
 .condition-row {
@@ -472,7 +632,7 @@
     margin-top: 4px;
 }
 
-/* --- Progress bar ------------------------------------------------------- */
+/* --- Progress bar --------------------------------------------------------*/
 
 .progress-track {
     height: 10px;
@@ -485,9 +645,11 @@
 .progress-fill {
     height: 100%;
     background-color: var(--colour-good);
+    transform-origin: left;
+    animation: bar-grow var(--motion-slow) var(--ease-out) both;
 }
 
-/* --- Banners and the problem report ------------------------------------- */
+/* --- Banners and the problem report --------------------------------------*/
 
 .banner {
     display: flex;
@@ -508,18 +670,18 @@
 
 .banner-bad {
     border-color: var(--colour-bad);
-    background-color: rgba(229, 113, 95, 0.1);
+    background-color: rgba(224, 96, 76, 0.12);
     color: var(--colour-bad);
 }
 
 .banner-warn {
     border-color: var(--colour-warn);
-    background-color: rgba(224, 177, 84, 0.1);
+    background-color: rgba(226, 146, 74, 0.12);
     color: var(--colour-warn);
 }
 
 .banner-text {
-    font-weight: 600;
+    font-weight: 700;
     font-size: 0.9rem;
 }
 
@@ -533,7 +695,7 @@
     padding: 10px 12px;
     border-left: 3px solid var(--colour-line);
     background-color: var(--colour-raised);
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 var(--corner-small) var(--corner-small) 0;
 }
 
 .problem-error   { border-left-color: var(--colour-bad); }
@@ -584,7 +746,15 @@
     justify-content: center;
     padding: 12px;
 
-    background-color: rgba(8, 12, 16, 0.94);
+    background-color: rgba(3, 9, 11, 0.94);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    animation: minigame-fade-in var(--motion-fast) var(--ease-out);
+}
+
+@keyframes minigame-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
 }
 
 .minigame-panel {
@@ -595,8 +765,15 @@
     border: 1px solid var(--colour-line);
     border-radius: var(--corner);
     padding: 18px 16px 16px 16px;
+    box-shadow: var(--shadow-raised);
 
     transition: border-color 120ms linear;
+    animation: minigame-panel-in var(--motion-base) var(--ease-spring);
+}
+
+@keyframes minigame-panel-in {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to   { opacity: 1; transform: none; }
 }
 
 /* The tell, just before the bite. */
@@ -612,9 +789,11 @@
 }
 
 .minigame-headline {
+    font-family: var(--font-display);
     font-size: 1.5rem;
     font-weight: 800;
     margin: 2px 0 4px 0;
+    letter-spacing: var(--display-track);
 }
 
 .minigame-subtitle {
@@ -636,13 +815,17 @@
     flex: 1;
     min-height: 72px;
 
-    background: linear-gradient(180deg, #2f7fb8, #1d5c8c);
-    color: #f2f8fc;
+    background: linear-gradient(170deg, #2fae9f, #146b68 60%, #0d4c50);
+    color: var(--colour-accent-on);
     border-radius: var(--corner);
+    box-shadow: var(--shadow-cast);
 
+    font-family: var(--font-display);
     font-size: 1.05rem;
     font-weight: 800;
     letter-spacing: 0.06em;
+
+    transition: transform var(--motion-fast) var(--ease-out), filter var(--motion-fast) var(--ease-out);
 
     /* Stops a long press selecting text or firing the phone's context menu. */
     user-select: none;
@@ -650,15 +833,34 @@
     -webkit-touch-callout: none;
 }
 
-.minigame-button.held {
-    background: linear-gradient(180deg, #4ec9a5, #2f9c7c);
-    color: #06231b;
+@media (hover: hover) and (pointer: fine) {
+    .minigame-button:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.08);
+    }
 }
 
-.pull-left  { background: linear-gradient(180deg, #4a7fb8, #2c5580); }
-.pull-right { background: linear-gradient(180deg, #4a7fb8, #2c5580); }
+.minigame-button:active {
+    transform: translateY(1px) scale(0.98);
+}
 
-/* --- Bars ---------------------------------------------------------------- */
+.minigame-button.held {
+    background: linear-gradient(170deg, #5ed9b6, #2f9c7c);
+    color: #06231b;
+    box-shadow: 0 0 0 2px rgba(84, 201, 141, 0.4), var(--shadow-cast);
+}
+
+.pull-left,
+.pull-right {
+    background: linear-gradient(170deg, #3a8fc4, #1d4e78);
+}
+
+.pull-left.held,
+.pull-right.held {
+    background: linear-gradient(170deg, #5ed9b6, #2f9c7c);
+}
+
+/* --- Bars ----------------------------------------------------------------*/
 
 .bar-track {
     position: relative;
@@ -667,7 +869,7 @@
 
     background-color: var(--colour-raised);
     border: 1px solid var(--colour-line);
-    border-radius: 6px;
+    border-radius: var(--corner-small);
     overflow: hidden;
 }
 
@@ -677,7 +879,7 @@
     background-color: var(--colour-accent);
 }
 
-.cast-bar .bar-fill    { background: linear-gradient(90deg, #4aa3df, #e0a33f); }
+.cast-bar .bar-fill    { background: linear-gradient(90deg, var(--colour-accent), var(--colour-gold)); }
 .hookset-bar .bar-fill { background-color: var(--colour-text-faint); }
 .stamina-bar .bar-fill { background-color: var(--colour-bad); }
 .danger-bar            { height: 10px; }
@@ -699,19 +901,19 @@
     margin-top: -4px;
 }
 
-/* --- The hookset window -------------------------------------------------- */
+/* --- The hookset window --------------------------------------------------*/
 
 .perfect-zone {
     position: absolute;
     top: 0;
     bottom: 0;
 
-    background-color: rgba(224, 163, 63, 0.5);
-    border-left: 2px solid var(--colour-warn);
-    border-right: 2px solid var(--colour-warn);
+    background-color: rgba(215, 165, 68, 0.45);
+    border-left: 2px solid var(--colour-gold);
+    border-right: 2px solid var(--colour-gold);
 }
 
-/* --- The tension meter --------------------------------------------------- */
+/* --- The tension meter -----------------------------------------------------*/
 
 .tension-bar {
     height: 34px;
@@ -721,7 +923,7 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    background-color: rgba(78, 201, 165, 0.28);
+    background-color: rgba(84, 201, 141, 0.28);
     border-left: 2px solid var(--colour-good);
     border-right: 2px solid var(--colour-good);
 }
@@ -735,6 +937,7 @@
 
     background-color: var(--colour-text);
     border-radius: 3px;
+    transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .tension-marker.marker-danger {
@@ -749,12 +952,12 @@
     color: var(--colour-warn);
 }
 
-/* --- The wait ------------------------------------------------------------ */
+/* --- The wait ------------------------------------------------------------*/
 
 .water-line {
     height: 60px;
-    border-radius: 8px;
-    background: linear-gradient(180deg, #14202b, #0d1720);
+    border-radius: var(--corner-small);
+    background: linear-gradient(180deg, #103038, #081b20);
     border: 1px solid var(--colour-line);
 
     display: flex;
@@ -774,7 +977,7 @@
     color: var(--colour-warn);
 }
 
-/* --- Tap-to-set pips ----------------------------------------------------- */
+/* --- Tap-to-set pips -------------------------------------------------------*/
 
 .tap-pips {
     display: flex;
@@ -789,14 +992,18 @@
     border-radius: 50%;
     border: 2px solid var(--colour-line);
     background-color: var(--colour-raised);
+    transition: transform var(--motion-fast) var(--ease-spring),
+                background-color var(--motion-fast) var(--ease-out),
+                border-color var(--motion-fast) var(--ease-out);
 }
 
 .tap-pip-done {
     background-color: var(--colour-good);
     border-color: var(--colour-good);
+    transform: scale(1.12);
 }
 
-/* --- Settings rows ------------------------------------------------------- */
+/* --- Settings rows ---------------------------------------------------------*/
 
 .setting-row {
     display: flex;
@@ -815,7 +1022,7 @@
 }
 
 .setting-name {
-    font-weight: 600;
+    font-weight: 700;
     display: block;
 }
 
@@ -834,6 +1041,20 @@
     border-radius: var(--corner);
     color: var(--colour-text-quiet);
     font-weight: 700;
+
+    transition: transform var(--motion-fast) var(--ease-out),
+                background-color var(--motion-fast) var(--ease-out),
+                border-color var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .setting-toggle:hover {
+        border-color: var(--colour-accent);
+    }
+}
+
+.setting-toggle:active {
+    transform: scale(0.96);
 }
 
 .setting-toggle.setting-on {
@@ -861,19 +1082,13 @@
     margin-top: 10px;
 }
 
+/* Raised rather than panel, same as before - it sits a shade lighter than the
+   panel around it, which is what tells you it is a nested card. */
 .travel-card {
     background-color: var(--colour-raised);
-    border: 1px solid var(--colour-line);
-    border-radius: var(--corner);
-    padding: 12px;
 }
 
 .travel-here {
-    border-color: var(--colour-accent);
-}
-
-.tag-here {
-    color: var(--colour-accent);
     border-color: var(--colour-accent);
 }
 
@@ -892,11 +1107,13 @@
     font-size: 0.88rem;
     font-weight: 600;
     color: var(--colour-text-quiet);
+
+    animation: outcome-arrive var(--motion-base) var(--ease-out);
 }
 
 .world-change-weather { border-left-color: var(--colour-accent); }
 .world-change-time    { border-left-color: var(--colour-text-faint); }
-.world-change-season  { border-left-color: var(--colour-warn); color: var(--colour-text); }
+.world-change-season  { border-left-color: var(--colour-gold); color: var(--colour-text); }
 
 /* ---------------------------------------------------------------------------
    THE TACKLE BOX REVEAL
@@ -913,7 +1130,10 @@
     padding: 16px 12px;
     overflow-y: auto;
 
-    background-color: rgba(8, 12, 16, 0.95);
+    background-color: rgba(3, 9, 11, 0.95);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    animation: minigame-fade-in var(--motion-fast) var(--ease-out);
 }
 
 .reveal-panel {
@@ -924,11 +1144,14 @@
     border: 1px solid var(--colour-line);
     border-radius: var(--corner);
     padding: 18px 16px;
+    box-shadow: var(--shadow-raised);
 }
 
 .reveal-headline {
-    font-size: 1.4rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
     font-weight: 800;
+    letter-spacing: var(--display-track);
 }
 
 .reveal-subtitle {
@@ -946,24 +1169,16 @@
 
 .reveal-card {
     background-color: var(--colour-raised);
-    border: 1px solid var(--colour-line);
     border-left-width: 4px;
-    border-radius: var(--corner);
-    padding: 12px;
 
     /* Each card drops in rather than appearing, which is most of what makes
        the reveal feel like an event instead of a list. */
-    animation: reveal-drop 260ms ease-out;
+    animation: reveal-drop 320ms var(--ease-spring);
 }
 
 @keyframes reveal-drop {
-    from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    from { opacity: 0; transform: translateY(-12px) scale(0.96); }
     to   { opacity: 1; transform: none; }
-}
-
-/* Anyone who has asked their system not to animate things gets a still list. */
-@media (prefers-reduced-motion: reduce) {
-    .reveal-card { animation: none; }
 }
 
 .reveal-common     { border-left-color: var(--rarity-common); }
@@ -985,8 +1200,8 @@
     margin-top: 6px;
     padding: 2px 9px;
 
-    background-color: var(--colour-warn);
-    color: #1a1206;
+    background-color: var(--colour-gold);
+    color: var(--colour-gold-on);
     border-radius: 999px;
 
     font-size: 0.68rem;
@@ -1010,9 +1225,6 @@
 }
 
 .shop-card {
-    background-color: var(--colour-panel);
-    border: 1px solid var(--colour-line);
-    border-radius: var(--corner);
     padding: 14px;
 }
 
@@ -1029,13 +1241,15 @@
 .odds-bar {
     display: flex;
     height: 12px;
-    border-radius: 6px;
+    border-radius: var(--corner-small);
     overflow: hidden;
     background-color: var(--colour-raised);
 }
 
 .odds-segment {
     height: 100%;
+    transform-origin: left;
+    animation: bar-grow var(--motion-slow) var(--ease-out) both;
 }
 
 .odds-common    { background-color: var(--rarity-common); }
@@ -1054,7 +1268,7 @@
 
 .odds-label {
     font-size: 0.72rem;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .odds-text-common    { color: var(--rarity-common); }
@@ -1066,12 +1280,12 @@
 
 .pity-line {
     font-size: 0.84rem;
-    color: var(--colour-warn);
-    font-weight: 600;
+    color: var(--colour-gold);
+    font-weight: 700;
     margin-top: 8px;
 }
 
-/* --- Saved setups -------------------------------------------------------- */
+/* --- Saved setups ----------------------------------------------------------*/
 
 .saved-setup {
     padding: 10px 0;
@@ -1084,6 +1298,7 @@
 
 .saved-name {
     display: block;
+    font-family: var(--font-display);
     font-weight: 700;
     margin-bottom: 6px;
 }
@@ -1114,7 +1329,7 @@ input.field-input::placeholder {
 
     padding: 10px 12px;
     border-radius: var(--corner);
-    border-left: 3px solid var(--colour-warn);
+    border-left: 3px solid var(--colour-gold);
     background-color: var(--colour-raised);
 }
 
@@ -1136,21 +1351,17 @@ input.field-input::placeholder {
 }
 
 .bonus-multiplier {
-    font-size: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
     font-weight: 800;
-    color: var(--colour-warn);
+    color: var(--colour-gold);
     white-space: nowrap;
-}
-
-/* A bonus that is paying out on the fish you are looking at. */
-.stat-bonus .stat-value {
-    color: var(--colour-warn);
 }
 
 .bonus-note {
     font-size: 0.82rem;
-    color: var(--colour-warn);
-    font-weight: 600;
+    color: var(--colour-gold);
+    font-weight: 700;
 }
 
 .recovery-note {
@@ -1158,10 +1369,10 @@ input.field-input::placeholder {
     color: var(--colour-text-faint);
 }
 
-/* --- The display case ---------------------------------------------------- */
+/* --- The display case -------------------------------------------------------*/
 
 .display-card {
-    border-color: var(--colour-warn);
+    border-color: var(--colour-gold);
 }
 
 .display-empty {
@@ -1204,6 +1415,13 @@ input.field-input::placeholder {
 .silhouette {
     flex: 0 0 auto;
     display: block;
+    transition: transform var(--motion-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .journal-card:hover .silhouette {
+        transform: scale(1.06);
+    }
 }
 
 /* An uncaught fish is a flat shape and nothing more. */
@@ -1241,9 +1459,9 @@ input.field-input::placeholder {
     padding: 7px 10px;
     margin-top: 6px;
 
-    border-left: 3px solid var(--colour-warn);
+    border-left: 3px solid var(--colour-gold);
     background-color: var(--colour-raised);
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 var(--corner-small) var(--corner-small) 0;
 
     font-size: 0.88rem;
     color: var(--colour-text);
