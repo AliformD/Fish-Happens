@@ -25,11 +25,15 @@ function makeBonusBoard(app, compact) {
     }
 
     const rows = bonuses.map(function (bonus) {
-        const row = makeElement("div", "bonus-row");
+        const urgent = isBonusUrgent(app.store, gameState, bonus);
+
+        const row = makeElement("div", urgent ? "bonus-row bonus-urgent" : "bonus-row");
 
         const left = makeElement("div", "bonus-text");
         left.appendChild(makeElement("span", "bonus-label", bonus.label));
-        left.appendChild(makeElement("span", "bonus-countdown", describeTimeLeft(gameState, bonus)));
+        left.appendChild(makeElement("span",
+            urgent ? "bonus-countdown bonus-countdown-urgent" : "bonus-countdown",
+            describeTimeLeft(gameState, bonus)));
         row.appendChild(left);
 
         row.appendChild(makeElement("span", "bonus-multiplier", bonus.multiplier + "x"));

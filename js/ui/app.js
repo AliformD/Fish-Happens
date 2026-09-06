@@ -79,6 +79,11 @@ function drawHeader(app) {
     addStatus("Where", location ? location.name : "nowhere");
     addStatus("Sky", describeWeather(app.store, app.gameState));
 
+    const livewellUsed = getUsedSlots(app.gameState, "livewell");
+    const livewellCapacity = getCapacity(app.store, app.gameState, "livewell");
+    addStatus("Livewell", livewellUsed + "/" + livewellCapacity,
+        livewellUsed >= livewellCapacity ? "livewell-full" : null);
+
     header.appendChild(statusStrip);
 }
 
@@ -139,6 +144,57 @@ function makeSettingRow(app, settingName, title, explanation, onLabel, offLabel)
 }
 
 /**
+ * One rebindable key, drawn as a row with a "press a key" button on the
+ * right. Clicking the button listens for the next keypress and, so long as
+ * nothing else already uses that key, saves it.
+ *
+ * bindingName is one of the fields on gameState.settings.keyBindings:
+ * "primary", "pullLeft" or "pullRight". Clicking always works in the
+ * minigame too - this only adds an optional keyboard shortcut on top of it.
+ */
+function makeKeyBindingRow(app, bindingName, title, explanation) {
+    const row = makeElement("div", "setting-row");
+
+    const textBlock = makeElement("div", "setting-text");
+    textBlock.appendChild(makeElement("span", "setting-name", title));
+    textBlock.appendChild(makeElement("span", "setting-explanation", explanation));
+    row.appendChild(textBlock);
+
+    const currentCode = getKeyBindings(app.gameState)[bindingName];
+
+    const rebindButton = makeButton(describeKeyCode(currentCode), "setting-toggle", function () {
+        rebindButton.textContent = "Press a key... (Esc cancels)";
+        rebindButton.classList.add("setting-on");
+
+        function captureKey(event) {
+            event.preventDefault();
+            window.removeEventListener("keydown", captureKey, true);
+
+            if (event.code === "Escape") {
+                app.refresh();
+                return;
+            }
+
+            const conflict = findKeyBindingConflict(app.gameState, bindingName, event.code);
+            if (conflict) {
+                window.alert("That key is already used for " + conflict + ". Pick a different one.");
+                app.refresh();
+                return;
+            }
+
+            app.gameState.settings.keyBindings[bindingName] = event.code;
+            app.save();
+            app.refresh();
+        }
+
+        window.addEventListener("keydown", captureKey, true);
+    });
+
+    row.appendChild(rebindButton);
+    return row;
+}
+
+/**
  * The More screen: settings, the content report, and the save controls.
  */
 function drawMoreScreen(app, container) {
@@ -157,6 +213,34 @@ function drawMoreScreen(app, container) {
         "ON", "OFF"));
 
     container.appendChild(settingsPanel);
+
+    // --- Controls -----------------------------------------------------------
+    const controlsPanel = makeElement("section", "panel");
+    controlsPanel.appendChild(makeElement("h2", "panel-title", "Controls"));
+    controlsPanel.appendChild(makeElement("p", "hint",
+        "Clicking or tapping always works in the minigame. These are optional"
+        + " keyboard shortcuts for it, and you can set them to whatever feels"
+        + " natural to reach for."));
+
+    controlsPanel.appendChild(makeKeyBindingRow(app, "primary", "Main action",
+        "Stops the cast bar, sets the hook, and drives it home."));
+    controlsPanel.appendChild(makeKeyBindingRow(app, "pullLeft", "Pull left",
+        "During a full fight, pulls the rod to the left."));
+    controlsPanel.appendChild(makeKeyBindingRow(app, "pullRight", "Pull right",
+        "During a full fight, pulls the rod to the right. Also reels when a"
+        + " fight only asks you to hold one direction."));
+
+    controlsPanel.appendChild(makeButton("Reset to Space and arrow keys", "link-button", function () {
+        app.gameState.settings.keyBindings = {
+            primary: "Space",
+            pullLeft: "ArrowLeft",
+            pullRight: "ArrowRight"
+        };
+        app.save();
+        app.refresh();
+    }));
+
+    container.appendChild(controlsPanel);
 
     // --- Content testing --------------------------------------------------
     // The world runs itself now, which is right for playing and awkward for

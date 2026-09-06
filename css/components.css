@@ -809,6 +809,15 @@
 .minigame-controls {
     display: flex;
     gap: 10px;
+    transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+/* The settling beat before a stage goes live - present so you can read what
+   it is asking for, dimmed and inert so mashing the button too early does
+   nothing rather than something that just doesn't look like it worked. */
+.minigame-controls.stage-settling {
+    opacity: 0.45;
+    pointer-events: none;
 }
 
 .minigame-button {
@@ -1348,6 +1357,23 @@ input.field-input::placeholder {
     font-size: 0.78rem;
     color: var(--colour-text-faint);
     font-variant-numeric: tabular-nums;
+}
+
+/* Running out soon - a real caution, so this reads as warn rather than gold
+   even though a bonus itself is good news. */
+.bonus-row.bonus-urgent {
+    border-left-color: var(--colour-warn);
+}
+
+.bonus-countdown.bonus-countdown-urgent {
+    color: var(--colour-warn);
+    font-weight: 700;
+    animation: bonus-countdown-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes bonus-countdown-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.5; }
 }
 
 .bonus-multiplier {

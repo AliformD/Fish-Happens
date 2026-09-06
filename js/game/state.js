@@ -152,7 +152,17 @@ function createNewGameState(store) {
         nextBonusRollMinute: 0,
 
         settings: {
-            simplifiedFights: false
+            simplifiedFights: false,
+
+            // Which key does what in the minigame. Click always works too -
+            // these are an optional shortcut, not the only way to play.
+            // See getKeyBindings() in view-minigame.js for the fallback used
+            // when a save predates this setting or a binding is missing.
+            keyBindings: {
+                primary: "Space",
+                pullLeft: "ArrowLeft",
+                pullRight: "ArrowRight"
+            }
         },
 
         // Content testing holds. Null means "let the world run". See the
