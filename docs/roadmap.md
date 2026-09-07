@@ -494,15 +494,16 @@ you have picked where the real recordings come from.
 **On the sourcing question I put off until now.** You need real recordings
 for anything organic (splash, reel, water, the crate latch) - synthesis is
 only ever going to sound right for a UI tick. I looked into where those
-could come from without a licensing problem down the line, and I am putting
-the actual choice to you rather than picking for you, exactly as promised.
-The short version: [Freesound](https://freesound.org) and
-[Kenney](https://kenney.nl/assets/impact-sounds) both host CC0
-(public-domain, no attribution needed) audio directly, and the
-[Sonniss GDC bundle](https://gdc.sonniss.com/) is a large royalty-free pack
-released free every year with no attribution required either. I will bring
-you the specific choice (and, if you want, a first pass at picking actual
-clips) when Phase 13 starts.
+could come from without a licensing problem down the line, and put the
+actual choice to you rather than picking for you, exactly as promised.
+
+**Decision C — settled.** [Freesound](https://freesound.org) (CC0-filtered)
+first, for anything that needs to sound organic - the splash, the reel, the
+water. [Kenney](https://kenney.nl/assets/impact-sounds) (already fully CC0,
+no filtering needed) as the fallback for generic mechanical or interface
+sounds - the crate latch, that kind of thing - where "organic" is not really
+the point. Both are public domain, so nothing here ever needs an attribution
+line in the game. This is what Phase 13 sources against.
 
 **Verified** by patching `Audio.prototype.play` and
 `AudioContext.prototype.createOscillator` in a real browser and confirming
