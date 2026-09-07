@@ -829,6 +829,60 @@ filling rather than a short list.
 
 ---
 
+## Phase 17 — built
+
+Every bullet above shipped.
+
+- **A wall rather than a list.** `renderDisplaySection` in
+  `js/ui/view-livewell.js` now builds a CSS grid (`.trophy-wall`, 2 columns,
+  3 at 560px and up) instead of the old single-column `.catch-card` list.
+- **Mounted fish, each on a plaque.** `makeTrophySlot` draws the fish itself
+  (real fish art via `js/ui/fishart.js`, or the plain silhouette for
+  non-fish types, same rule Phase 15's journal cards already use) above a
+  gold-topped plaque carrying its name, rarity, an optional Trophy tag, its
+  weight where one was recorded, and the day and location it was caught -
+  plus a "Take it down" link that calls the same `takeOffDisplay` the old
+  list already used.
+- **Room to fill.** Every empty slot up to the case's capacity renders too,
+  as a dashed-border mount with a small drawn wall-peg icon
+  (`makeTrophyHookIcon`, the same "no art dependency" SVG-in-code approach
+  as every other icon in the game) and an "Empty" label, so a half-full wall
+  reads as something being filled in rather than a short list that happens
+  to have room left.
+- **Placing one is a real moment.** "Keep it for the display case" now
+  jumps straight to the wall (rather than leaving the fish to just vanish
+  from the livewell list) and flags the slot it landed in via a one-shot
+  `app.justMountedInstanceId`, set right before the redraw and cleared the
+  moment the wall reads it. That one slot gets a staggered entrance - the
+  fish rises into place first (`trophy-fish-rise`), the plaque settles in
+  280ms behind it (`trophy-plaque-settle`) - while every other slot on the
+  same wall renders with no animation at all.
+
+**A mistake caught before it was ever tested:** an early draft of the
+"unknown catchable" branch in `makeTrophySlot` (a save referring to content
+that has since been removed or renamed) left in nonsensical leftover code
+from an edit - a `makeElement` call misusing its own signature and a dead
+ternary that could never run either branch. Caught on a re-read of the file
+right after writing it, before any test touched it; fixed to a plain
+"Unknown catch" line with no "Take it down" button, matching what the old
+list already did for the same case.
+
+**Verified** with 223/223 passing in `tools/self-test.mjs`, a clean
+`tools/check-content.mjs`, and a 2,323-cast/30-day `tools/simulate.mjs` run
+with no errors; in a real browser, force-populating the case with three fish
+and one junk item plus two open slots confirmed the panel title
+("Trophy wall (4 of 6)"), all 6 slots rendering (4 filled, 2 empty), and the
+junk item correctly drawing a plain silhouette with a working "Take it down"
+button; clicking the real "Keep it for the display case" button confirmed
+the auto-switch to the wall, exactly one slot carrying the "just placed"
+entrance class, and that class being gone again on a later, unrelated visit
+to the same screen - the one-shot flag not replaying; a 360px width check
+found no overflow; and `prefers-reduced-motion` was confirmed to collapse
+both new animations to effectively nothing while the wall still renders
+correctly.
+
+---
+
 # Phase 18 — Settings and save files (your item 11)
 
 Two parts. The second is the larger.

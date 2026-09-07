@@ -1571,16 +1571,145 @@ input.field-input::placeholder {
     color: var(--colour-text-faint);
 }
 
-/* --- The display case -------------------------------------------------------*/
-
-.display-card {
-    border-color: var(--colour-gold);
-}
-
 .display-empty {
     color: var(--colour-text-faint);
     text-align: center;
     padding: 18px 0;
+}
+
+/* ---------------------------------------------------------------------------
+   THE TROPHY WALL
+   A wall rather than a list - each catch mounted on its own plaque, plus an
+   open mount for every slot not yet filled, so it reads as something being
+   filled in rather than a short list with gaps. (Design spec 14, item 12.)
+   --------------------------------------------------------------------------- */
+
+.trophy-wall {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+@media (min-width: 560px) {
+    .trophy-wall {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.trophy-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    border-radius: var(--corner);
+    padding: 14px 10px 12px 10px;
+}
+
+.trophy-slot-filled {
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    box-shadow: var(--shadow-panel);
+
+    transition: transform var(--motion-base) var(--ease-out),
+                border-color var(--motion-base) var(--ease-out),
+                box-shadow var(--motion-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .trophy-slot-filled:hover {
+        transform: translateY(-2px);
+        border-color: var(--colour-gold);
+        box-shadow: var(--shadow-raised);
+    }
+}
+
+.trophy-slot-empty {
+    border: 1px dashed var(--colour-line);
+    color: var(--colour-text-faint);
+    justify-content: center;
+    min-height: 132px;
+}
+
+.trophy-fish-mount {
+    display: flex;
+    justify-content: center;
+    min-height: 56px;
+    margin-bottom: 4px;
+}
+
+.trophy-plaque {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+
+    padding-top: 8px;
+    border-top: 2px solid var(--colour-gold);
+}
+
+.trophy-plaque-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.trophy-plaque-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.trophy-plaque-weight {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--colour-gold);
+}
+
+.trophy-plaque-when {
+    font-size: 0.76rem;
+    color: var(--colour-text-quiet);
+}
+
+.trophy-plaque-empty {
+    margin-top: 6px;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.trophy-hook-icon {
+    opacity: 0.45;
+}
+
+.trophy-hook-part {
+    fill: var(--colour-text-faint);
+    stroke: var(--colour-text-faint);
+}
+
+/* "The fish going up, the plaque settling" - the fish rises into place
+   first, then the plaque settles in just behind it, only on the one slot
+   that was just placed. (Design spec 14, item 12.) */
+
+.trophy-slot-new .trophy-fish-mount {
+    animation: trophy-fish-rise 520ms var(--ease-spring);
+}
+
+.trophy-slot-new .trophy-plaque {
+    animation: trophy-plaque-settle 420ms var(--ease-out) 280ms both;
+}
+
+@keyframes trophy-fish-rise {
+    from { opacity: 0; transform: translateY(28px) scale(0.85); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes trophy-plaque-settle {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
 }
 
 /* ---------------------------------------------------------------------------

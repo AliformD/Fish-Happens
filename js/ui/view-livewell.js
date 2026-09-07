@@ -126,7 +126,17 @@ function makeLivewellCard(app, storedItem) {
         const result = moveToDisplayCase(app.store, app.gameState, storedItem.instanceId);
         if (!result.ok) {
             window.alert(result.message);
+            return;
         }
+
+        // Jump straight to the wall so placing one is a real moment rather
+        // than the fish just vanishing from this list - and flag which slot
+        // it landed in, so that one card (and only that one) gets the
+        // "going up" entrance instead of every card replaying it on every
+        // redraw. (Design spec 14, item 12.)
+        livewellSection = "display";
+        app.justMountedInstanceId = storedItem.instanceId;
+
         app.save();
         app.refresh();
     }));
@@ -135,38 +145,79 @@ function makeLivewellCard(app, storedItem) {
 }
 
 /**
- * One fish on display. These cannot be sold - that is the whole point.
+ * A simple wall mount for an empty slot - a plate and a peg, nothing more
+ * elaborate than that. The point is "something could hang here", not a
+ * detailed drawing. Drawn in code rather than loaded from a file, the same
+ * as every other icon in the game.
  */
-function makeDisplayCard(app, storedItem) {
-    const catchable = app.store.byId[storedItem.contentId];
+function makeTrophyHookIcon(sizeInPixels) {
+    const svg = makeSvgNode("svg", {
+        viewBox: "0 0 40 40",
+        width: sizeInPixels,
+        height: sizeInPixels,
+        class: "trophy-hook-icon",
+        "aria-hidden": "true"
+    });
 
-    const card = makeElement("div", "catch-card display-card");
+    svg.appendChild(makeSvgNode("rect", { x: 16, y: 4, width: 8, height: 6, rx: 2, class: "trophy-hook-part" }));
+    svg.appendChild(makeSvgNode("path",
+        { d: "M20,10 L20,30", class: "trophy-hook-part", "stroke-width": 3, "stroke-linecap": "round" }));
+    svg.appendChild(makeSvgNode("circle", { cx: 20, cy: 10, r: 4.5, class: "trophy-hook-part" }));
 
-    if (!catchable) {
-        card.appendChild(makeElement("div", "gear-heading",
-            "Unknown catch (\"" + storedItem.contentId + "\")"));
-        return card;
+    return svg;
+}
+
+/**
+ * One mounted fish, or one open spot waiting for one. A wall rather than a
+ * list: each catch sits on its own plaque with its weight, and where and
+ * when it happened. (Design spec 14, item 12.)
+ */
+function makeTrophySlot(app, storedItem) {
+    if (!storedItem) {
+        const emptySlot = makeElement("div", "trophy-slot trophy-slot-empty");
+        emptySlot.appendChild(makeTrophyHookIcon(32));
+        emptySlot.appendChild(makeElement("div", "trophy-plaque-empty", "Empty"));
+        return emptySlot;
     }
 
-    const heading = makeElement("div", "gear-heading");
-    heading.appendChild(makeElement("span", "gear-name", catchable.name));
+    const catchable = app.store.byId[storedItem.contentId];
+
+    const isNew = app.justMountedInstanceId === storedItem.instanceId;
+    const slot = makeElement("div", "trophy-slot trophy-slot-filled" + (isNew ? " trophy-slot-new" : ""));
+
+    // The save refers to content that has been removed or renamed.
+    if (!catchable) {
+        slot.appendChild(makeElement("div", "trophy-plaque-name",
+            "Unknown catch (\"" + storedItem.contentId + "\")"));
+        return slot;
+    }
+
+    const mount = makeElement("div", "trophy-fish-mount");
+    mount.appendChild(catchable.type === "fish"
+        ? makeFishArt(catchable, 110)
+        : makeSilhouette(catchable, true, 76));
+    slot.appendChild(mount);
+
+    const plaque = makeElement("div", "trophy-plaque");
+
+    const heading = makeElement("div", "trophy-plaque-heading");
+    heading.appendChild(makeElement("span", "trophy-plaque-name", catchable.name));
     heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
     if (storedItem.isTrophy) {
         heading.appendChild(makeTag("Trophy", "trophy"));
     }
-    card.appendChild(heading);
+    plaque.appendChild(heading);
 
     if (typeof storedItem.sizeInPounds === "number") {
-        card.appendChild(makeElement("div", "catch-size", formatWeightInPounds(storedItem.sizeInPounds)));
+        plaque.appendChild(makeElement("div", "trophy-plaque-weight",
+            formatWeightInPounds(storedItem.sizeInPounds)));
     }
 
     const location = findById(app.store, storedItem.caughtAtLocation);
-    card.appendChild(makeBox("div", "stat-list", [
-        makeStatRow("Caught", "day " + storedItem.caughtOnDay),
-        makeStatRow("At", location ? location.name : "somewhere")
-    ]));
+    plaque.appendChild(makeElement("div", "trophy-plaque-when",
+        "Day " + storedItem.caughtOnDay + (location ? " at " + location.name : "")));
 
-    card.appendChild(makeButton("Take it down", "secondary-button", function () {
+    plaque.appendChild(makeButton("Take it down", "link-button", function () {
         const result = takeOffDisplay(app.store, app.gameState, storedItem.instanceId);
         if (!result.ok) {
             window.alert(result.message);
@@ -175,7 +226,8 @@ function makeDisplayCard(app, storedItem) {
         app.refresh();
     }));
 
-    return card;
+    slot.appendChild(plaque);
+    return slot;
 }
 
 /**
@@ -226,7 +278,9 @@ function renderLivewellSection(app, container) {
 }
 
 /**
- * Draws the display case half of the screen.
+ * Draws the trophy wall: a slot for everything on display, plus an empty
+ * mount for every slot not yet filled, so it reads as something you are
+ * filling in rather than a short list. (Design spec 14, item 12.)
  */
 function renderDisplaySection(app, container) {
     const gameState = app.gameState;
@@ -235,20 +289,23 @@ function renderDisplaySection(app, container) {
     const used = getUsedSlots(gameState, "display");
     const capacity = getCapacity(app.store, gameState, "display");
 
-    container.appendChild(makePanel("Display case (" + used + " of " + capacity + ")", [
+    container.appendChild(makePanel("Trophy wall (" + used + " of " + capacity + ")", [
         makeElement("p", "hint",
             "Fish kept here are never sold. Keeping one costs you exactly what it was"
             + " worth, which is what makes choosing to keep it mean something.")
     ]));
 
-    if (displayCase.length === 0) {
-        container.appendChild(makeElement("p", "display-empty",
-            "Nothing on display yet. Land something worth keeping."));
-        return;
+    const slots = displayCase.map(storedItem => makeTrophySlot(app, storedItem));
+    for (let index = displayCase.length; index < capacity; index++) {
+        slots.push(makeTrophySlot(app, null));
     }
 
-    const cards = displayCase.map(storedItem => makeDisplayCard(app, storedItem));
-    container.appendChild(makeBox("div", "catch-list", cards));
+    container.appendChild(makeBox("div", "trophy-wall", slots));
+
+    // The "just placed" flag is one-shot - consumed the moment it has been
+    // read, so the entrance animation never replays on some later,
+    // unrelated redraw of this same wall.
+    app.justMountedInstanceId = null;
 }
 
 /**
