@@ -201,7 +201,7 @@ console.log("");
 console.log(bold("What a brand new player can reach"));
 const starterState = createNewGameState(store);
 refreshWorld(store, starterState);
-const starterGear = resolveSetupGear(store, starterState.equippedSetup);
+const starterGear = resolveSetupGear(store, starterState);
 const starterPlace = findById(store, starterState.world.location);
 
 const reachableIds = [];

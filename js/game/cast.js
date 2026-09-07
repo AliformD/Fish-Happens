@@ -90,7 +90,7 @@ function findGearFailure(store, gear, catchResult) {
  */
 function beginCast(store, gameState, castPowerFraction) {
 
-    const gear = resolveSetupGear(store, gameState.equippedSetup);
+    const gear = resolveSetupGear(store, gameState);
     const setupProblems = findSetupProblems(gear);
 
     if (setupProblems.length > 0) {

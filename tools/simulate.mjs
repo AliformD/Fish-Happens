@@ -106,19 +106,31 @@ if (options.weather) { gameState.frozenWeather = options.weather; }
 if (options.season)  { gameState.frozenSeason = options.season; }
 
 refreshWorld(store, gameState);
-for (const slotName of ["rod", "reel", "line", "bait", "lure", "tackle"]) {
-    if (options[slotName]) {
-        gameState.equippedSetup[slotName] = options[slotName] === "none" ? null : options[slotName];
+
+// equippedSetup stores an INSTANCE id for everything except bait (see
+// js/engine/conditions.js's contentIdForEquippedSlot) - so a --rod=x override
+// has to find or create an owned instance of x and equip THAT, not write the
+// content id straight into the slot.
+if (options.bait) {
+    gameState.equippedSetup.bait = options.bait === "none" ? null : options.bait;
+}
+for (const slotName of ["rod", "reel", "line", "lure", "tackle"]) {
+    if (!options[slotName]) {
+        continue;
     }
+    if (options[slotName] === "none") {
+        gameState.equippedSetup[slotName] = null;
+        continue;
+    }
+    const contentId = options[slotName];
+    let instance = gameState.inventory.gear.find(item => item.contentId === contentId);
+    if (!instance) {
+        instance = { instanceId: "sim_" + slotName, contentId: contentId };
+        gameState.inventory.gear.push(instance);
+    }
+    gameState.equippedSetup[slotName] = instance.instanceId;
 }
 
-// Make sure the simulated player owns whatever gear was asked for.
-for (const slotName of ["rod", "reel", "line", "lure", "tackle"]) {
-    const contentId = gameState.equippedSetup[slotName];
-    if (contentId && !gameState.inventory.gear.some(item => item.contentId === contentId)) {
-        gameState.inventory.gear.push({ instanceId: "sim_" + slotName, contentId: contentId });
-    }
-}
 if (gameState.equippedSetup.bait) {
     const baitId = gameState.equippedSetup.bait;
     if (!gameState.inventory.bait.some(stack => stack.contentId === baitId)) {
@@ -132,7 +144,7 @@ if (gameState.equippedSetup.bait) {
 
 // ---- Show what is being simulated ----------------------------------------
 
-const gear = resolveSetupGear(store, gameState.equippedSetup);
+const gear = resolveSetupGear(store, gameState);
 
 // Depth is chosen by how hard you cast now, so --depth becomes a fixed cast
 // power rather than a world setting.

@@ -8,18 +8,45 @@
 // ---------------------------------------------------------------------------
 
 /**
+ * What content id is actually on this setup slot right now.
+ *
+ * Bait is stored as a content id directly - it lives as stacks with
+ * usesRemaining, not as instances - so it passes straight through. Every
+ * other slot stores an INSTANCE id in gameState.equippedSetup (so that two
+ * identical rods, one worn and one fresh, can be told apart for durability).
+ * This looks that instance up in the gear inventory and returns what it
+ * actually is, or null when the instance is gone - sold, or its content
+ * deleted by the designer.
+ */
+function contentIdForEquippedSlot(gameState, slotName) {
+    const storedValue = gameState.equippedSetup[slotName];
+    if (!storedValue) {
+        return null;
+    }
+    if (slotName === "bait") {
+        return storedValue;
+    }
+    for (const instance of gameState.inventory.gear) {
+        if (instance.instanceId === storedValue) {
+            return instance.contentId;
+        }
+    }
+    return null;
+}
+
+/**
  * Collects the gear objects for a setup. Any empty slot comes back as null.
  * The setup itself only ever stores ids, never whole objects, so that saving
  * it to local storage stays small and survives content changes.
  */
-function resolveSetupGear(store, setup) {
+function resolveSetupGear(store, gameState) {
     return {
-        rod:    findById(store, setup.rod),
-        reel:   findById(store, setup.reel),
-        line:   findById(store, setup.line),
-        bait:   findById(store, setup.bait),
-        lure:   findById(store, setup.lure),
-        tackle: findById(store, setup.tackle)
+        rod:    findById(store, contentIdForEquippedSlot(gameState, "rod")),
+        reel:   findById(store, contentIdForEquippedSlot(gameState, "reel")),
+        line:   findById(store, contentIdForEquippedSlot(gameState, "line")),
+        bait:   findById(store, contentIdForEquippedSlot(gameState, "bait")),
+        lure:   findById(store, contentIdForEquippedSlot(gameState, "lure")),
+        tackle: findById(store, contentIdForEquippedSlot(gameState, "tackle"))
     };
 }
 

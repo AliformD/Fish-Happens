@@ -41,19 +41,22 @@ function createNewGameState(store) {
     const starterSetup = config.starter_setup || {};
 
     // Give the player the gear their starting setup uses, then equip it.
+    // Bait stays a content id (it is tracked separately, as consumable
+    // stacks); every other slot stores the INSTANCE id addGear hands back,
+    // not the content id, so durability has something specific to live on
+    // even when two starting pieces are identical.
     const equippedSetup = {
-        rod:    starterSetup.rod    || null,
-        reel:   starterSetup.reel   || null,
-        line:   starterSetup.line   || null,
-        bait:   starterSetup.bait   || null,
-        lure:   starterSetup.lure   || null,
-        tackle: starterSetup.tackle || null
+        rod:    null,
+        reel:   null,
+        line:   null,
+        bait:   starterSetup.bait || null,
+        lure:   null,
+        tackle: null
     };
 
     for (const slotName of Object.keys(equippedSetup)) {
-        // Bait is tracked separately because it is consumable and stacks.
-        if (slotName !== "bait" && equippedSetup[slotName]) {
-            addGear(equippedSetup[slotName]);
+        if (slotName !== "bait" && starterSetup[slotName]) {
+            equippedSetup[slotName] = addGear(starterSetup[slotName]);
         }
     }
 

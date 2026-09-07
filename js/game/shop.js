@@ -228,11 +228,9 @@ function claimEmergencyGear(store, gameState, slotName) {
         return { ok: false, message: "You already own a " + slotName + " - this is only for when you have none." };
     }
 
-    gameState.inventory.gear.push({
-        instanceId: takeNextInstanceId(gameState, "g"),
-        contentId: gearId
-    });
-    gameState.equippedSetup[slotName] = gearId;
+    const instanceId = takeNextInstanceId(gameState, "g");
+    gameState.inventory.gear.push({ instanceId: instanceId, contentId: gearId });
+    gameState.equippedSetup[slotName] = instanceId;
 
     recordEvent(gameState, "Picked up a loaner " + gearEntry.name + ".", "neutral");
 
@@ -297,13 +295,12 @@ function sellGear(store, gameState, instanceId) {
     inventory.splice(foundIndex, 1);
     gameState.money += price;
 
-    // If that was the last one of its kind and it was on the rod, take it off.
-    const stillOwnOne = inventory.some(other => other.contentId === instance.contentId);
-    if (!stillOwnOne) {
-        for (const slotName of Object.keys(gameState.equippedSetup)) {
-            if (gameState.equippedSetup[slotName] === instance.contentId) {
-                gameState.equippedSetup[slotName] = null;
-            }
+    // If the exact instance sold was the one on the rod, take it off. A spare
+    // of the same gear stays equipped - equippedSetup names an instance now,
+    // not just a kind of gear.
+    for (const slotName of Object.keys(gameState.equippedSetup)) {
+        if (gameState.equippedSetup[slotName] === instance.instanceId) {
+            gameState.equippedSetup[slotName] = null;
         }
     }
 
@@ -319,7 +316,10 @@ function sellGear(store, gameState, instanceId) {
 /**
  * Saves the current rod setup under a name. (Design spec 9.2.)
  *
- * Only the ids are stored, never the gear objects, so a saved setup survives
+ * Stores CONTENT ids, not the instance ids equippedSetup actually holds - a
+ * saved setup is meant to be portable to whatever matching gear you own
+ * later, not tied to the exact physical rod that was equipped when you saved
+ * it. Only ids are stored, never the gear objects, so a saved setup survives
  * content changes and stays small in the save file.
  */
 function saveCurrentSetup(gameState, name) {
@@ -333,7 +333,10 @@ function saveCurrentSetup(gameState, name) {
         gameState.savedSetups = [];
     }
 
-    const slots = Object.assign({}, gameState.equippedSetup);
+    const slots = {};
+    for (const slotName of Object.keys(gameState.equippedSetup)) {
+        slots[slotName] = contentIdForEquippedSlot(gameState, slotName);
+    }
 
     // Saving over a name that already exists replaces it, which is what
     // somebody means when they save "Deep Night Rig" a second time.
@@ -364,23 +367,34 @@ function loadSavedSetup(store, gameState, name) {
     const missing = [];
 
     for (const slotName of Object.keys(gameState.equippedSetup)) {
-        const wantedId = saved.slots[slotName] || null;
+        const wantedContentId = saved.slots[slotName] || null;
 
-        if (wantedId === null) {
+        if (wantedContentId === null) {
             gameState.equippedSetup[slotName] = null;
             continue;
         }
 
-        const stillOwned = slotName === "bait"
-            ? findBaitStack(gameState, wantedId) !== null
-            : gameState.inventory.gear.some(item => item.contentId === wantedId);
+        // Bait stays a content id. Every other slot needs an owned INSTANCE
+        // of the wanted content id - the saved setup only remembers what kind
+        // of gear it was, not which specific one, so any matching copy will do.
+        if (slotName === "bait") {
+            if (findBaitStack(gameState, wantedContentId) !== null) {
+                gameState.equippedSetup[slotName] = wantedContentId;
+            } else {
+                gameState.equippedSetup[slotName] = null;
+                const entry = findById(store, wantedContentId);
+                missing.push(entry ? entry.name : wantedContentId);
+            }
+            continue;
+        }
 
-        if (stillOwned) {
-            gameState.equippedSetup[slotName] = wantedId;
+        const matchingInstance = gameState.inventory.gear.find(item => item.contentId === wantedContentId);
+        if (matchingInstance) {
+            gameState.equippedSetup[slotName] = matchingInstance.instanceId;
         } else {
             gameState.equippedSetup[slotName] = null;
-            const entry = findById(store, wantedId);
-            missing.push(entry ? entry.name : wantedId);
+            const entry = findById(store, wantedContentId);
+            missing.push(entry ? entry.name : wantedContentId);
         }
     }
 

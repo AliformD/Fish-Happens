@@ -57,7 +57,22 @@ function headlineStatFor(entry) {
 function isEquippedGear(gameState, entry) {
     for (const slotDefinition of SETUP_SLOTS) {
         if (slotDefinition.storeName === entry._storeName
-            && gameState.equippedSetup[slotDefinition.slotName] === entry.id) {
+            && contentIdForEquippedSlot(gameState, slotDefinition.slotName) === entry.id) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Is this exact physical instance the one on the rod - not just "do I own an
+ * equipped one of this kind", but this specific copy. Used when picking which
+ * instance a "Sell one" button should target: selling should reach for a
+ * spare first, never the one you are actually fishing with.
+ */
+function isEquippedInstance(gameState, instanceId) {
+    for (const slotName of Object.keys(gameState.equippedSetup)) {
+        if (gameState.equippedSetup[slotName] === instanceId) {
             return true;
         }
     }
@@ -139,9 +154,21 @@ function makeSlotDropdown(app, slotDefinition) {
     return makeDropdown(
         slotDefinition.label,
         options,
-        gameState.equippedSetup[slotDefinition.slotName],
-        function (newValue) {
-            gameState.equippedSetup[slotDefinition.slotName] = newValue;
+        contentIdForEquippedSlot(gameState, slotDefinition.slotName),
+        function (newContentId) {
+            // The dropdown deals in content ids (there is only ever one
+            // option per kind of gear owned), but bait aside, equippedSetup
+            // stores an instance id. Pick any owned instance of the chosen
+            // content id - which physical copy does not matter here, only
+            // which one is currently equipped does (see isEquippedInstance).
+            if (slotDefinition.slotName === "bait" || newContentId === null) {
+                gameState.equippedSetup[slotDefinition.slotName] = newContentId;
+            } else {
+                const matchingInstance = gameState.inventory.gear.find(
+                    item => item.contentId === newContentId);
+                gameState.equippedSetup[slotDefinition.slotName] =
+                    matchingInstance ? matchingInstance.instanceId : null;
+            }
             app.save();
             app.refresh();
         }
@@ -285,7 +312,7 @@ function makeConditionPreview(app) {
     const store = app.store;
     const gameState = app.gameState;
 
-    const gear = resolveSetupGear(store, gameState.equippedSetup);
+    const gear = resolveSetupGear(store, gameState);
     const problems = findSetupProblems(gear);
 
     if (problems.length > 0) {
@@ -529,13 +556,21 @@ function makeCompartment(app, storeName) {
     const countsByContentId = {};
     const oneInstancePerContentId = {};
 
+    // Which instance a "Sell one" card targets when several identical copies
+    // are owned: prefer a spare over the one actually on the rod, so selling
+    // a duplicate never yanks equipped gear out from under the player. Falls
+    // back to the equipped copy only when it is the sole one owned.
     for (const instance of gameState.inventory.gear) {
         const entry = store.byId[instance.contentId];
         if (!entry || entry._storeName !== storeName) {
             continue;
         }
         countsByContentId[instance.contentId] = (countsByContentId[instance.contentId] || 0) + 1;
-        if (!oneInstancePerContentId[instance.contentId]) {
+
+        const chosenSoFar = oneInstancePerContentId[instance.contentId];
+        if (!chosenSoFar) {
+            oneInstancePerContentId[instance.contentId] = instance.instanceId;
+        } else if (isEquippedInstance(gameState, chosenSoFar) && !isEquippedInstance(gameState, instance.instanceId)) {
             oneInstancePerContentId[instance.contentId] = instance.instanceId;
         }
     }

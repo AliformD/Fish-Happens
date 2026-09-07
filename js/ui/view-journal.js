@@ -47,7 +47,7 @@ function describeConditionRow(conditionRow) {
  */
 function findCatchableRightNow(app) {
     const store = app.store;
-    const gear = resolveSetupGear(store, app.gameState.equippedSetup);
+    const gear = resolveSetupGear(store, app.gameState);
 
     if (findSetupProblems(gear).length > 0) {
         return null;

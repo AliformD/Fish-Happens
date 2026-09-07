@@ -591,7 +591,7 @@ function startMinigame(app, whenFinished) {
 
             // Show which depth this cast would reach, so the bar means something.
             const location = findById(store, gameState.world.location);
-            const gear = resolveSetupGear(store, gameState.equippedSetup);
+            const gear = resolveSetupGear(store, gameState);
             const depth = depthFromCastPower(store, gear, location, power);
             castBarFill.depthReadout.textContent = depth
                 ? capitaliseFirstLetter(depth) + " water"
