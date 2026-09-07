@@ -27,6 +27,80 @@ function playerOwnsUpgrade(gameState, upgradeId) {
 }
 
 /**
+ * Walks one upgrade family's tier chain from its root, so the shop can show
+ * only the next tier worth buying instead of every tier at once. Tier order
+ * is derived from requires_upgrade rather than authored a second time.
+ *
+ * Returns { tiers, ownedCount, nextUpgrade }:
+ *   tiers        - every upgrade in this family, in tier order
+ *   ownedCount   - how many of them the player already owns
+ *   nextUpgrade  - the next one to buy, or null once every tier is owned
+ *
+ * Defensive against bad content, since this reads straight from a data file: a
+ * step limit stops a requires_upgrade cycle from hanging the walk (the
+ * validator's upgradeCannotRequireItself only catches direct self-reference,
+ * not a longer loop), and any upgrade in the family the walk never reaches -
+ * an orphan, or the second half of a fork where two tiers both require the
+ * same one - is appended at the end rather than silently dropped from the shop.
+ */
+function describeUpgradeChain(store, gameState, storeName) {
+    const family = store.lists.upgrades.filter(function (upgrade) {
+        return upgrade.grows_store === storeName;
+    });
+    const familyIds = family.map(function (upgrade) { return upgrade.id; });
+
+    // One child per parent. If two tiers both require the same upgrade, the
+    // later one in file order loses the link here and falls through to the
+    // "never reached" pass below rather than being lost.
+    const childByParentId = {};
+    for (const upgrade of family) {
+        if (upgrade.requires_upgrade && familyIds.includes(upgrade.requires_upgrade)) {
+            childByParentId[upgrade.requires_upgrade] = upgrade;
+        }
+    }
+
+    const tiers = [];
+    const visited = {};
+
+    function walkFrom(startUpgrade) {
+        let current = startUpgrade;
+        let steps = 0;
+        while (current && !visited[current.id] && steps <= family.length) {
+            tiers.push(current);
+            visited[current.id] = true;
+            current = childByParentId[current.id] || null;
+            steps += 1;
+        }
+    }
+
+    // Roots first, in the order they were authored - a root being any tier
+    // whose requires_upgrade is empty or points outside this family.
+    for (const upgrade of family) {
+        if (!upgrade.requires_upgrade || !familyIds.includes(upgrade.requires_upgrade)) {
+            walkFrom(upgrade);
+        }
+    }
+
+    // Whatever the walk above never reached still belongs in the shop.
+    for (const upgrade of family) {
+        if (!visited[upgrade.id]) {
+            tiers.push(upgrade);
+            visited[upgrade.id] = true;
+        }
+    }
+
+    const ownedCount = tiers.filter(function (upgrade) {
+        return playerOwnsUpgrade(gameState, upgrade.id);
+    }).length;
+
+    const nextUpgrade = tiers.find(function (upgrade) {
+        return !playerOwnsUpgrade(gameState, upgrade.id);
+    }) || null;
+
+    return { tiers: tiers, ownedCount: ownedCount, nextUpgrade: nextUpgrade };
+}
+
+/**
  * Buys one upgrade.
  */
 function buyUpgrade(store, gameState, upgradeId) {

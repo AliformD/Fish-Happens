@@ -98,7 +98,7 @@ const NAMES_THE_TOOLS_USE = [
     "rollDayType", "rollWeatherBlock", "findWeatherProfile", "describeWeather",
     "isLocationUnlocked", "unlockLocation", "travelToLocation", "describeSeasonProgress",
     "openTackleBox", "rollTackleBoxContents", "boxesUntilPity", "rollSpecialGrants",
-    "buyUpgrade", "playerOwnsUpgrade", "upgradeIsAvailable",
+    "buyUpgrade", "playerOwnsUpgrade", "upgradeIsAvailable", "describeUpgradeChain",
     "buyBait", "baitShelfPrice", "sellGear", "gearSellPrice", "gearCanBeSold",
     "saveCurrentSetup", "loadSavedSetup", "deleteSavedSetup",
     "getCapacity", "getUsedSlots", "addGear", "findBaitStack",

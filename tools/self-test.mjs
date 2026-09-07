@@ -29,7 +29,7 @@ const {
     rollDayType, rollWeatherBlock, findWeatherProfile,
     isLocationUnlocked, unlockLocation, travelToLocation,
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
-    buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable,
+    buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
     saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack,
     refreshBonuses, bonusAppliesTo, describeTimeLeft, worldMinutesSinceStart,
@@ -1008,6 +1008,100 @@ check("an upgrade you cannot afford is refused",
         const state = createNewGameState(store);
         state.money = 0;
         return buyUpgrade(store, state, firstUpgrade.id).ok === false;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Upgrade chains, collapsed to the next tier (roadmap 2, phase 20)");
+
+// The family with the longest chain in the real content, found rather than
+// named, so this keeps working if the chain grows or moves.
+const chainFamilyCounts = {};
+for (const upgrade of store.lists.upgrades) {
+    chainFamilyCounts[upgrade.grows_store] = (chainFamilyCounts[upgrade.grows_store] || 0) + 1;
+}
+const longestChainFamily = Object.keys(chainFamilyCounts)
+    .sort((a, b) => chainFamilyCounts[b] - chainFamilyCounts[a])[0];
+
+check("there is a family with more than one tier to walk",
+    chainFamilyCounts[longestChainFamily] > 1);
+
+check("the walk visits every upgrade in the family, and only that family",
+    (function () {
+        const chain = describeUpgradeChain(store, createNewGameState(store), longestChainFamily);
+        return chain.tiers.length === chainFamilyCounts[longestChainFamily]
+            && chain.tiers.every(u => u.grows_store === longestChainFamily);
+    })());
+
+check("tier order matches the requires_upgrade chain, root first",
+    (function () {
+        const chain = describeUpgradeChain(store, createNewGameState(store), longestChainFamily);
+        for (let index = 1; index < chain.tiers.length; index++) {
+            if (chain.tiers[index].requires_upgrade !== chain.tiers[index - 1].id) {
+                return false;
+            }
+        }
+        return true;
+    })());
+
+check("a fresh save owns none of the chain, and the next tier is the root",
+    (function () {
+        const chain = describeUpgradeChain(store, createNewGameState(store), longestChainFamily);
+        return chain.ownedCount === 0 && chain.nextUpgrade === chain.tiers[0];
+    })());
+
+check("buying the root tier moves nextUpgrade to the second",
+    (function () {
+        const state = richPlayer();
+        const before = describeUpgradeChain(store, state, longestChainFamily);
+        buyUpgrade(store, state, before.tiers[0].id);
+        const after = describeUpgradeChain(store, state, longestChainFamily);
+        return after.ownedCount === 1 && after.nextUpgrade === after.tiers[1];
+    })());
+
+check("owning every tier leaves nextUpgrade null",
+    (function () {
+        const state = richPlayer();
+        const chain = describeUpgradeChain(store, state, longestChainFamily);
+        for (const upgrade of chain.tiers) {
+            buyUpgrade(store, state, upgrade.id);
+        }
+        const finished = describeUpgradeChain(store, state, longestChainFamily);
+        return finished.ownedCount === finished.tiers.length && finished.nextUpgrade === null;
+    })());
+
+check("a family nobody has written yet returns an empty chain, not a crash",
+    describeUpgradeChain(store, createNewGameState(store), "no_such_family").tiers.length === 0);
+
+// Defensive behaviour, exercised against synthetic content rather than the
+// real game - a requires_upgrade cycle and a fork are both things a typo in
+// upgrades.js could produce, and the walk has to survive them.
+const cyclicalStore = {
+    lists: { upgrades: [
+        { id: "a", grows_store: "gear", requires_upgrade: "b" },
+        { id: "b", grows_store: "gear", requires_upgrade: "a" }
+    ] }
+};
+
+check("a requires_upgrade cycle does not hang the walk",
+    (function () {
+        const chain = describeUpgradeChain(cyclicalStore, createNewGameState(store), "gear");
+        return chain.tiers.length === 2;
+    })());
+
+const forkedStore = {
+    lists: { upgrades: [
+        { id: "root", grows_store: "gear" },
+        { id: "left", grows_store: "gear", requires_upgrade: "root" },
+        { id: "right", grows_store: "gear", requires_upgrade: "root" }
+    ] }
+};
+
+check("a fork - two tiers requiring the same one - keeps both, none dropped",
+    (function () {
+        const chain = describeUpgradeChain(forkedStore, createNewGameState(store), "gear");
+        return chain.tiers.length === 3
+            && chain.tiers.some(u => u.id === "left")
+            && chain.tiers.some(u => u.id === "right");
     })());
 
 // ---------------------------------------------------------------------------

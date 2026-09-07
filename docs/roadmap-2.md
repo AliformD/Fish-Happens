@@ -136,16 +136,73 @@ sweep that enumerates every element crossing the viewport edge — zero.
 
 ### Phase 20 — The shop, tidied
 
-- Show **only the next unbought tier** in each upgrade family, with a progress line
-  ("Gear space — 2 of 3 bought"). Build it as a generic walk over `requires_upgrade`
-  chains, not a hardcoded family list.
-- Real subsections with clear separation.
-- **Make the section switch data-driven.** It is an `if/else if/else` chain today;
-  turning it into an array means the Boats tab in Phase 28 is one entry rather than
-  a rewrite.
+**The problem, precisely.** The Storage tab rendered all ten upgrades at once,
+with the four families interleaved in file order. Most of those cards were not
+actionable: owned ones dimmed with no button, and locked ones just said "Needs
+the Shoulder Gear Bag first." The four ladders in `data/upgrades.js` are:
 
-Files: `js/ui/view-shop.js`, `js/game/shop.js` (a `findNextTierInChain` helper),
-`css/components.css`.
+| Family | Ladder |
+|---|---|
+| gear | tackle_tray 350 → gear_bag 1200 → rolling_gear_case 4000 |
+| bait | bait_cooler 300 → aerated_bait_tank 1500 |
+| livewell | bucket_and_stringer 450 → portable_livewell 1800 → insulated_hauler 5500 |
+| display | wall_mounts 900 → glass_display_case 3200 |
+
+- `describeUpgradeChain(store, gameState, storeName)` in `js/game/shop.js`
+  returns `{ tiers, ownedCount, nextUpgrade }` by walking the family's
+  `requires_upgrade` links from the root, so tier order is derived rather than
+  authored a second time.
+- The Storage tab becomes four sections, one per family, each a
+  `makeSectionHeader` reading "Gear space — 2 of 3 bought", with a card for
+  only the next unbought tier.
+- The section switch becomes data-driven, so a Boats tab later is one array
+  entry instead of a fourth branch.
+- Boxes and bait get the same section-header treatment for visual consistency;
+  their contents are untouched.
+
+Files: `js/game/shop.js` (`describeUpgradeChain`), `js/ui/view-shop.js`,
+`tools/node-environment.mjs`, `tools/self-test.mjs`.
+
+## Phase 20 — built
+
+- **`describeUpgradeChain`** walks a family's `requires_upgrade` links from its
+  root rather than trusting file order. Two pieces of defensiveness went in
+  because this reads straight from designer-facing content: a step limit so a
+  `a → b → a` cycle cannot hang the walk (the validator's
+  `upgradeCannotRequireItself` only catches direct self-reference, not a
+  longer loop), and any upgrade the walk never reaches — an orphan, or the
+  second half of a fork where two tiers both require the same one — gets
+  appended at the end instead of silently vanishing from the shop.
+- **The Storage tab is four sections now**, one per family (gear, bait,
+  livewell, display — named "Gear space", "Bait stacks", "Livewell", "Trophy
+  wall" to match the wording already used on the screens that spend those
+  slots), each a header reading "N of M bought" with a card for only the next
+  tier worth buying. A finished family shows "Fully upgraded. Nothing left to
+  buy here." instead of nothing, so the tab still reads as a checklist of four
+  things rather than three sections and a gap.
+- **The section switch is data-driven.** `sections` now carries a `render`
+  function per entry (`renderTackleBoxesSection`, `renderBaitSection`,
+  `renderStorageSection`), replacing the `if / else if / else` chain — a
+  future Boats tab is one array entry away.
+- **Boxes and bait picked up the same section-header treatment** for visual
+  consistency across all three tabs, matching the backpack compartments from
+  Phase 19. Their cards, sorting and logic are untouched.
+- Deliberately not touched: tackle box pricing (Phase 33 rebalances that
+  properly), and no new validator check for broken upgrade chains — the UI's
+  own defensiveness covers it without extending `buildValidationContext` to
+  carry sibling entries.
+
+**Verified** with 9 new tests in `tools/self-test.mjs` (251/251 passing
+overall) — the chain walk against the real content, ownership progressing
+tier by tier, an empty chain for a family that doesn't exist, and two
+synthetic-content edge cases (a `requires_upgrade` cycle, and a fork where two
+tiers require the same parent) proving the walk survives bad data rather than
+hanging or dropping an upgrade. A clean `tools/check-content.mjs` and a 30-day
+simulation. In a real browser: all three tabs screenshotted and reviewed;
+buying a tier through the actual button moved its section's count and card to
+the next tier; finishing a family via `buyUpgrade` in sequence showed the
+"Fully upgraded" line with no card; `prefers-reduced-motion` collapses
+correctly; no overflow at 360px on any of the three tabs.
 
 ### Phase 21 — The journal, by venue
 

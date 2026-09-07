@@ -191,6 +191,22 @@ function makeBaitCard(app, baitEntry) {
     return card;
 }
 
+/**
+ * The name each upgrade family goes by in the shop, matching the wording
+ * already used on the screens that spend these slots: the Gear screen's
+ * "Backpack" panel, and the Livewell screen's "Trophy wall".
+ */
+const UPGRADE_FAMILY_LABELS = {
+    gear: "Gear space",
+    bait: "Bait stacks",
+    livewell: "Livewell",
+    display: "Trophy wall"
+};
+
+function describeUpgradeFamily(storeName) {
+    return UPGRADE_FAMILY_LABELS[storeName] || capitaliseFirstLetter(storeName);
+}
+
 function makeUpgradeCard(app, upgrade) {
     const store = app.store;
     const gameState = app.gameState;
@@ -212,7 +228,7 @@ function makeUpgradeCard(app, upgrade) {
     }
 
     card.appendChild(makeStatRow(
-        capitaliseFirstLetter(upgrade.grows_store) + " space",
+        describeUpgradeFamily(upgrade.grows_store),
         "+" + upgrade.extra_slots + " slots"));
 
     if (owned) {
@@ -292,13 +308,95 @@ function makeRescuePanel(app) {
 }
 
 /**
+ * Tackle boxes: every box, cheapest first, so the spread from impulse buy to
+ * serious purchase reads as a ladder rather than however the boxes happen to
+ * be ordered in tackleboxes.js.
+ */
+function renderTackleBoxesSection(app, container) {
+    const store = app.store;
+
+    const sortedBoxes = store.lists.tackleboxes.slice()
+        .sort((a, b) => (a.cost || 0) - (b.cost || 0));
+
+    container.appendChild(makeSectionHeader("Tackle boxes", String(sortedBoxes.length)));
+    container.appendChild(makeElement("p", "hint",
+        "Gear is not a power number - it is a key. A different rod or a different"
+        + " bait does not make you better at fishing, it puts different fish on the"
+        + " table. The odds below are the real ones."));
+
+    const cards = sortedBoxes.map(box => makeTackleBoxCard(app, box));
+    container.appendChild(makeBox("div", "shop-list",
+        cards.length > 0 ? cards : [makeElement("p", "hint", "No tackle boxes are defined.")]));
+}
+
+/**
+ * Bait: every bait on the shelf.
+ */
+function renderBaitSection(app, container) {
+    const store = app.store;
+    const gameState = app.gameState;
+    const used = getUsedSlots(gameState, "bait");
+    const capacity = getCapacity(store, gameState, "bait");
+
+    container.appendChild(makeSectionHeader("Bait", used + " of " + capacity + " stacks"));
+    container.appendChild(makeElement("p", "hint",
+        "Buying a bait you already carry tops that stack up instead of taking"
+        + " another slot."));
+
+    const cards = store.lists.baits.map(bait => makeBaitCard(app, bait));
+    container.appendChild(makeBox("div", "shop-list", cards));
+}
+
+/**
+ * Storage: what you can currently carry, then one section per upgrade
+ * family, each showing only the next tier worth buying. A family with
+ * nothing left to buy reads as a finished checklist item rather than a wall
+ * of dimmed cards, which is the whole point of this screen - at a glance you
+ * can tell "I upgraded my bag, I have not upgraded my livewell" instead of
+ * scrolling past both.
+ */
+function renderStorageSection(app, container) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const rows = [];
+    for (const storeName of (store.vocabulary.inventory_stores || [])) {
+        rows.push(makeStatRow(capitaliseFirstLetter(storeName),
+            getUsedSlots(gameState, storeName) + " of " + getCapacity(store, gameState, storeName)));
+    }
+
+    container.appendChild(makePanel("What you can carry", [
+        makeBox("div", "stat-list", rows),
+        makeElement("p", "hint",
+            "Scarcity is the point. A full gear inventory forces you to decide what a"
+            + " setup is actually for, which is the real decision in this game.")
+    ]));
+
+    for (const storeName of (store.vocabulary.inventory_stores || [])) {
+        const chain = describeUpgradeChain(store, gameState, storeName);
+        if (chain.tiers.length === 0) {
+            continue;
+        }
+
+        const familyLabel = describeUpgradeFamily(storeName);
+
+        container.appendChild(makeSectionHeader(familyLabel,
+            chain.ownedCount + " of " + chain.tiers.length + " bought"));
+
+        if (chain.nextUpgrade) {
+            container.appendChild(makeBox("div", "shop-list", [makeUpgradeCard(app, chain.nextUpgrade)]));
+        } else {
+            container.appendChild(makeElement("p", "display-empty",
+                "Fully upgraded. Nothing left to buy here."));
+        }
+    }
+}
+
+/**
  * Draws the whole Shop screen.
  */
 function renderShopScreen(app, container) {
     clearChildren(container);
-
-    const store = app.store;
-    const gameState = app.gameState;
 
     const rescuePanel = makeRescuePanel(app);
     if (rescuePanel) {
@@ -306,9 +404,9 @@ function renderShopScreen(app, container) {
     }
 
     const sections = [
-        { name: "boxes",    label: "Tackle boxes" },
-        { name: "bait",     label: "Bait" },
-        { name: "upgrades", label: "Storage" }
+        { name: "boxes",    label: "Tackle boxes", render: renderTackleBoxesSection },
+        { name: "bait",     label: "Bait",         render: renderBaitSection },
+        { name: "upgrades", label: "Storage",      render: renderStorageSection }
     ];
 
     container.appendChild(makeChipRow(sections, shopSection, function (chosenName) {
@@ -316,51 +414,6 @@ function renderShopScreen(app, container) {
         app.refresh();
     }));
 
-    if (shopSection === "boxes") {
-        container.appendChild(makePanel("Tackle boxes", [
-            makeElement("p", "hint",
-                "Gear is not a power number - it is a key. A different rod or a different"
-                + " bait does not make you better at fishing, it puts different fish on the"
-                + " table. The odds below are the real ones.")
-        ]));
-
-        // Cheapest first, so the spread from impulse buy to serious purchase
-        // reads as a ladder rather than however the boxes happen to be
-        // ordered in tackleboxes.js.
-        const sortedBoxes = store.lists.tackleboxes.slice()
-            .sort((a, b) => (a.cost || 0) - (b.cost || 0));
-        const cards = sortedBoxes.map(box => makeTackleBoxCard(app, box));
-        container.appendChild(makeBox("div", "shop-list",
-            cards.length > 0 ? cards : [makeElement("p", "hint", "No tackle boxes are defined.")]));
-
-    } else if (shopSection === "bait") {
-        const used = getUsedSlots(gameState, "bait");
-        const capacity = getCapacity(store, gameState, "bait");
-
-        container.appendChild(makePanel("Bait (" + used + " of " + capacity + " stacks)", [
-            makeElement("p", "hint",
-                "Buying a bait you already carry tops that stack up instead of taking"
-                + " another slot.")
-        ]));
-
-        const cards = store.lists.baits.map(bait => makeBaitCard(app, bait));
-        container.appendChild(makeBox("div", "shop-list", cards));
-
-    } else {
-        const rows = [];
-        for (const storeName of (store.vocabulary.inventory_stores || [])) {
-            rows.push(makeStatRow(capitaliseFirstLetter(storeName),
-                getUsedSlots(gameState, storeName) + " of " + getCapacity(store, gameState, storeName)));
-        }
-
-        container.appendChild(makePanel("What you can carry", [
-            makeBox("div", "stat-list", rows),
-            makeElement("p", "hint",
-                "Scarcity is the point. A full gear inventory forces you to decide what a"
-                + " setup is actually for, which is the real decision in this game.")
-        ]));
-
-        const cards = store.lists.upgrades.map(upgrade => makeUpgradeCard(app, upgrade));
-        container.appendChild(makeBox("div", "shop-list", cards));
-    }
+    const activeSection = sections.find(section => section.name === shopSection) || sections[0];
+    activeSection.render(app, container);
 }
