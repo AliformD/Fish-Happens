@@ -1021,6 +1021,77 @@ and you cannot reveal data that does not exist yet.
 Files: `js/data/schemas.js`, `js/engine/weights.js`, `js/engine/catch-engine.js`,
 `data/fish.js`, `tools/node-environment.mjs`, `tools/self-test.mjs`.
 
+## Phase 29 — built
+
+- **One multiplier per matched field, never a penalty.** For every field
+  present in a catchable's `perfect_setup`, a match multiplies `finalWeight`
+  by a configurable `perfect_setup_bonus_per_field` (starting at `1.15`); a
+  field that is absent is never evaluated, and a field that is present but
+  does not match simply contributes nothing. This reads "matching multiplies
+  above 1; not matching does nothing" literally — a total mismatch leaves the
+  multiplier at exactly 1 — while also rewarding a *partial* match on its
+  own, which Phase 30 needs: it reveals `perfect_setup` facts one field at a
+  time, and each newly-matched field has to visibly help by itself.
+- **`applyWeightModifiers` took a third, optional argument** rather than a
+  parallel function, exactly as the rough sketch predicted — a
+  `perfectSetupContext` built once in `previewPool` from the current gear's
+  ids and the resolved depth. `resolveCatch` needed zero changes: it already
+  calls `previewPool` and picks from `pool.weighted`, so the bonus is baked
+  in before anything is rolled. The two existing 2-argument calls in
+  `tools/self-test.mjs` kept working unchanged.
+- **A new whole-entry validator check, `perfectSetupDepthMustBeReachable`**,
+  mirroring Phase 27's `boatDepthsMustBeOffered`: a `perfect_setup.depth`
+  outside the fish's own `requires.depth` would name a preference that could
+  never actually apply, which is exactly the kind of typo worth catching at
+  authoring time rather than finding out by simulating.
+- **Content**: four fish across rarity and water type got a `perfect_setup`
+  block — `bluegill` (bait + depth), `largemouth_bass` (rod + lure + depth),
+  `channel_catfish` (bait + depth), `tarpon` (rod + line + depth). Full
+  authoring across all 54 fish stays Phase 34+'s job.
+- **A test-isolation bug found and fixed while writing this phase's own
+  verification, not shipped.** The first version of the real-content check
+  built full gear/worldState setups and compared a fish's *share* of the
+  whole pool between a "matching" and a "mismatched" rod. That failed
+  silently in the wrong direction twice: first, a big-game "perfect" rod
+  (Phase 24's `min_fish_lb`) filtered smaller fish out of the mismatched
+  comparison's pool by a different amount than the matching one, shrinking
+  or growing the total pool independently of `perfect_setup` entirely and
+  moving every *share* regardless; second, swapping a lure to create a
+  "mismatch" also swapped that lure's own pre-existing
+  `family_weight_mods` (the Phase-1 bait/lure/tackle bonus), a completely
+  different mechanism that happened to point the same direction. Both
+  confounds were caught only because the test was deliberately run against
+  the mechanism *reverted* (via `git stash`) and kept passing when it should
+  have failed. Fixed by calling `applyWeightModifiers` directly with an
+  empty `modifierSources` list and comparing one fish's own `finalWeight`
+  (never affected by what else is in the pool, and with no other gear-driven
+  bonus in play at all) against the exact expected `bonusPerField ^
+  fieldCount` — confirmed to fail without the mechanism and pass with it,
+  the same discipline PR #29's regression test used.
+
+**Verified** with 357/357 in `tools/self-test.mjs` (15 new checks: matching
+every named field on a synthetic fish compounds the bonus once per field,
+a total mismatch leaves weight exactly unchanged, a partial match lands
+strictly between the two, a catchable with no `perfect_setup` and a call
+with no context are both fully unaffected, a missing `bonusPerField`
+defaults to no bonus, the new validator check catches an unreachable
+`perfect_setup.depth` and passes a consistent one, and the real-content
+group above - proven to fail without the mechanism and pass with it).
+`tools/check-content.mjs` loads clean. `tools/simulate.mjs --days=30`
+completes with no crash.
+
+A targeted `tools/simulate.mjs` comparison at `river_bend, mid` over 50,000
+casts each: Largemouth Bass's rod and lure matched (`medium_spinning_rod` +
+`inline_spinner`, both also matching its `depth: "mid"` preference) landed
+**6.37%** of casts, against **4.12%** with a mismatched rod and lure at the
+same depth - a real, materially higher share measured against the actual
+engine, not just the unit-level multiplier math.
+
+No `js/ui/*` files changed, confirmed against the roadmap's own file list -
+genuinely no player-visible screen changes this phase. The one real
+user-facing signal, the "What's out there" pool panel's existing percentage
+column, is exactly what the simulate.mjs comparison above measures.
+
 ### Phase 30 — Catch familiarity
 
 - Gates at 10, 25, 50, 75, 125, 200, 250, with ranks from Rookie to Mastery — one

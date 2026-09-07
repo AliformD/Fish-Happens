@@ -224,6 +224,59 @@ const zeroed = applyWeightModifiers([bassFish], [{ family_weight_mods: { bass: 0
 check("a zero modifier removes the entry from the pool", zeroed.length === 0);
 
 // ---------------------------------------------------------------------------
+group("Perfect setup (roadmap 2, phase 29)");
+
+const pickyFish = {
+    id: "picky", type: "fish", family: "bass", weight: 100,
+    perfect_setup: { rod: "r1", bait: "b1", depth: "deep" }
+};
+
+check("omitting the third argument entirely still works, unaffected by perfect_setup",
+    applyWeightModifiers([pickyFish], []).find(item => item.catchable.id === "picky").finalWeight === 100);
+
+check("a catchable with no perfect_setup at all is unaffected by a present context",
+    applyWeightModifiers([bassFish], [], { rod: "anything", bonusPerField: 5 })
+        .find(item => item.catchable.id === "b").finalWeight === 100);
+
+check("matching nothing leaves the weight exactly unchanged - a bonus curve, never a penalty",
+    applyWeightModifiers([pickyFish], [], { rod: "wrong", bait: "wrong", depth: "shallow", bonusPerField: 1.15 })
+        .find(item => item.catchable.id === "picky").finalWeight === 100);
+
+check("matching one field out of three multiplies by exactly one bonus",
+    (function () {
+        const result = applyWeightModifiers([pickyFish], [],
+            { rod: "r1", bait: "wrong", depth: "shallow", bonusPerField: 1.15 })
+            .find(item => item.catchable.id === "picky").finalWeight;
+        return Math.abs(result - 100 * 1.15) < 0.0001;
+    })());
+
+check("matching every named field compounds the bonus once per field",
+    (function () {
+        const result = applyWeightModifiers([pickyFish], [],
+            { rod: "r1", bait: "b1", depth: "deep", bonusPerField: 1.15 })
+            .find(item => item.catchable.id === "picky").finalWeight;
+        return Math.abs(result - 100 * Math.pow(1.15, 3)) < 0.0001;
+    })());
+
+check("a partial match lands strictly between no match and a full match",
+    (function () {
+        const none = applyWeightModifiers([pickyFish], [],
+            { rod: "wrong", bait: "wrong", depth: "shallow", bonusPerField: 1.15 })
+            .find(item => item.catchable.id === "picky").finalWeight;
+        const partial = applyWeightModifiers([pickyFish], [],
+            { rod: "r1", bait: "wrong", depth: "shallow", bonusPerField: 1.15 })
+            .find(item => item.catchable.id === "picky").finalWeight;
+        const full = applyWeightModifiers([pickyFish], [],
+            { rod: "r1", bait: "b1", depth: "deep", bonusPerField: 1.15 })
+            .find(item => item.catchable.id === "picky").finalWeight;
+        return none < partial && partial < full;
+    })());
+
+check("a missing bonusPerField on the context defaults to no bonus at all",
+    applyWeightModifiers([pickyFish], [], { rod: "r1", bait: "b1", depth: "deep" })
+        .find(item => item.catchable.id === "picky").finalWeight === 100);
+
+// ---------------------------------------------------------------------------
 group("The weighted roll (design spec 5.1 step 4)");
 
 const rollPool = [
@@ -2906,9 +2959,77 @@ const backwardsRange = validateFakeContent({
 check("a min larger than a max is caught",
     hasProblemMentioning(backwardsRange, "error", "wrong way round"));
 
+const unreachablePerfectDepth = validateFakeContent({
+    "fish.js": [{ id: "shallow_only", name: "Shallow Only", type: "fish", rarity: "common",
+        weight: 10, base_value: 1, requires: { depth: ["shallow"] }, perfect_setup: { depth: "deep" } }]
+});
+check("a perfect_setup depth outside the fish's own requires.depth is caught",
+    hasProblemMentioning(unreachablePerfectDepth, "error", "could never actually apply"));
+
+check("a perfect_setup depth that IS one of requires.depth is fine",
+    (function () {
+        const consistent = validateFakeContent({
+            "fish.js": [{ id: "shallow_perfect", name: "Shallow Perfect", type: "fish", rarity: "common",
+                weight: 10, base_value: 1, requires: { depth: ["shallow", "mid"] },
+                perfect_setup: { depth: "shallow" } }]
+        });
+        return !hasProblemMentioning(consistent, "error", "could never actually apply");
+    })());
+
 const brokenJson = validateAllContent({}, [{ fileName: "fish.js", problem: "This file is not valid JSON." }]).problems;
 check("a file that failed to load is reported as an error",
     hasProblemMentioning(brokenJson, "error", "not valid json"));
+
+// ---------------------------------------------------------------------------
+group("Perfect setup against real content (roadmap 2, phase 29)");
+
+const fishWithPerfectSetup = store.lists.fish.filter(fish => fish.perfect_setup);
+check("at least one real fish has a perfect_setup block", fishWithPerfectSetup.length > 0);
+
+check("every real perfect_setup depth is one of that fish's own requires.depth",
+    fishWithPerfectSetup.every(function (fish) {
+        if (typeof fish.perfect_setup.depth !== "string") {
+            return true;
+        }
+        const requiredDepths = fish.requires && Array.isArray(fish.requires.depth) ? fish.requires.depth : null;
+        return !requiredDepths || requiredDepths.includes(fish.perfect_setup.depth);
+    }));
+
+// Found dynamically rather than named, so this keeps working whichever fish
+// ends up naming the most perfect_setup fields.
+const richestPerfectSetup = fishWithPerfectSetup.slice().sort(
+    (a, b) => Object.keys(b.perfect_setup).length - Object.keys(a.perfect_setup).length)[0];
+
+check("there is a real fish naming more than one perfect_setup field, to test against",
+    Object.keys(richestPerfectSetup.perfect_setup).length > 1);
+
+// Goes straight through applyWeightModifiers with an empty modifierSources
+// list, rather than building a full gear/worldState setup for previewPool.
+// That matters: a real rod or lure that would satisfy one of this fish's
+// perfect_setup fields almost always ALSO carries its own unrelated
+// family_weight_mods/type_weight_mods (the pre-existing, Phase-1 bait/lure/
+// tackle bonus) - swapping gear to create a "mismatch" would swap that too,
+// confounding the comparison with a completely different mechanism. Calling
+// applyWeightModifiers directly holds modifierSources at exactly nothing for
+// both sides, so only perfect_setup's own contribution can move the number.
+const realBonusPerField = store.gameConfig.catch.perfect_setup_bonus_per_field;
+const perfectFieldCount = Object.keys(richestPerfectSetup.perfect_setup).length;
+
+const matchingContext = Object.assign(
+    { bonusPerField: realBonusPerField }, richestPerfectSetup.perfect_setup);
+const noMatchContext = { bonusPerField: realBonusPerField };
+
+const matchingRealWeight = applyWeightModifiers([richestPerfectSetup], [], matchingContext)[0].finalWeight;
+const noMatchRealWeight = applyWeightModifiers([richestPerfectSetup], [], noMatchContext)[0].finalWeight;
+const expectedMatchingWeight = richestPerfectSetup.weight * Math.pow(realBonusPerField, perfectFieldCount);
+
+check("matching every real perfect_setup field multiplies this fish's real weight by the configured bonus, once per field",
+    Math.abs(matchingRealWeight - expectedMatchingWeight) < 0.0001,
+    "got " + matchingRealWeight + ", expected " + expectedMatchingWeight);
+check("matching none of them leaves this fish's real base weight untouched",
+    noMatchRealWeight === richestPerfectSetup.weight);
+check("so the real matching case is noticeably higher than the real no-match case",
+    matchingRealWeight > noMatchRealWeight);
 
 // ---------------------------------------------------------------------------
 group("The real content still loads clean");
