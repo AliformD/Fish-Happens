@@ -64,12 +64,23 @@ function makeTackleBoxCard(app, tackleBox) {
 
     card.appendChild(makeStatRow("Slots", String(tackleBox.slots)));
 
-    // What the box promises, spelled out.
+    // What the box promises, spelled out - a rarity floor, a pool
+    // restriction ("lines only", for a box that solves one specific
+    // problem), or both together.
     const guaranteed = Array.isArray(tackleBox.guaranteed) ? tackleBox.guaranteed : [];
     for (const promise of guaranteed) {
-        if (promise && promise.min_rarity) {
-            card.appendChild(makeStatRow("Slot " + promise.slot,
-                "at least " + capitaliseFirstLetter(promise.min_rarity)));
+        if (!promise) {
+            continue;
+        }
+        const bits = [];
+        if (promise.min_rarity) {
+            bits.push("at least " + capitaliseFirstLetter(promise.min_rarity));
+        }
+        if (promise.pool && promise.pool !== "any_gear") {
+            bits.push(capitaliseFirstLetter(promise.pool) + " only");
+        }
+        if (bits.length > 0) {
+            card.appendChild(makeStatRow("Slot " + promise.slot, bits.join(", ")));
         }
     }
 
@@ -318,7 +329,12 @@ function renderShopScreen(app, container) {
                 + " table. The odds below are the real ones.")
         ]));
 
-        const cards = store.lists.tackleboxes.map(box => makeTackleBoxCard(app, box));
+        // Cheapest first, so the spread from impulse buy to serious purchase
+        // reads as a ladder rather than however the boxes happen to be
+        // ordered in tackleboxes.js.
+        const sortedBoxes = store.lists.tackleboxes.slice()
+            .sort((a, b) => (a.cost || 0) - (b.cost || 0));
+        const cards = sortedBoxes.map(box => makeTackleBoxCard(app, box));
         container.appendChild(makeBox("div", "shop-list",
             cards.length > 0 ? cards : [makeElement("p", "hint", "No tackle boxes are defined.")]));
 

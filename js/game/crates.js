@@ -23,16 +23,22 @@ function rarityRank(store, rarityName) {
 /**
  * Every piece of gear of a given rarity.
  *
- * "pool" is a name from the box's guaranteed list. Right now the only pool is
- * every piece of gear there is, but naming it means a box could later be
- * restricted to, say, only lines without changing how any of this works.
+ * "pool" is a name from the box's guaranteed list - "any_gear" for
+ * everything, or one of GEAR_POOL_NAMES's specific store names (rods, reels,
+ * lines, baits, lures, tackle) to restrict a slot to just that kind. That is
+ * what turns a "Line Spool Box" into a box that only ever holds lines,
+ * rather than a label with no effect. (Design spec 14, item 9.) An
+ * unrecognised pool name falls back to everything rather than turning up
+ * nothing - the validator is what catches the typo.
  *
  * Anything marked excluded_from_boxes never turns up here - that is how the
  * emergency loaner gear from Phase 10 stays a deliberate rescue rather than
  * a chance at a free (if terrible) prize. (Design spec 14, question 8.)
  */
 function findGearOfRarity(store, poolName, rarityName) {
-    const wholePool = store.lists.allGear;
+    const wholePool = (poolName && poolName !== "any_gear" && store.lists[poolName])
+        ? store.lists[poolName]
+        : store.lists.allGear;
 
     const matching = [];
     for (const gearItem of wholePool) {
@@ -148,7 +154,12 @@ function rollTackleBoxContents(store, gameState, tackleBox) {
                 gear: picked.gear,
                 rarityGiven: picked.rarityGiven,
                 wasGuaranteed: minimumRarity !== null,
-                wasPity: false
+                wasPity: false,
+
+                // Remembered so a pity payout (below) replacing this slot
+                // still draws from the same pool it promised, rather than
+                // handing a specialist box's forced hit back from anywhere.
+                poolName: poolName
             });
         }
     }
@@ -187,14 +198,13 @@ function applyPity(store, gameState, tackleBox, results) {
         return results;
     }
 
-    // Owed one. Upgrade a slot rather than adding one, so a four-slot box
-    // stays a four-slot box.
-    const picked = pickGearOfRarity(store, "any_gear", pity.rarity);
-    if (!picked || results.length === 0) {
+    if (results.length === 0) {
         return results;
     }
 
-    // Replace the least interesting slot, so nothing guaranteed is lost.
+    // Owed one. Upgrade a slot rather than adding one, so a four-slot box
+    // stays a four-slot box - and the least interesting slot, so nothing
+    // guaranteed is lost.
     let worstIndex = 0;
     let worstRank = Infinity;
     for (let index = 0; index < results.length; index++) {
@@ -205,11 +215,21 @@ function applyPity(store, gameState, tackleBox, results) {
         }
     }
 
+    // Rolled from that same slot's own pool, so a specialist box's forced
+    // hit still honours what the box promised - a Reel Case's pity payout is
+    // still a reel, never whatever "any_gear" happened to turn up.
+    const worstPool = results[worstIndex].poolName || "any_gear";
+    const picked = pickGearOfRarity(store, worstPool, pity.rarity);
+    if (!picked) {
+        return results;
+    }
+
     results[worstIndex] = {
         gear: picked.gear,
         rarityGiven: picked.rarityGiven,
         wasGuaranteed: false,
-        wasPity: true
+        wasPity: true,
+        poolName: worstPool
     };
 
     return results;
