@@ -182,206 +182,95 @@ function describePercent(caughtCount, exactPercent) {
 }
 
 // ---------------------------------------------------------------------------
-// Hints (design spec 10)
+// By venue (roadmap 2, phase 21)
 // ---------------------------------------------------------------------------
 
 /**
- * The order facts are given away in.
+ * Fish completion at each venue - not junk, not special items, just the
+ * species the place is actually known for. Junk and special items already
+ * scatter everywhere by design; counting them here would make "have you
+ * cleared this venue" meaningless, and that number is what a later phase's
+ * venue-mastery bonus will read.
  *
- * Location first, because knowing WHERE narrows everything else down. Bait
- * next, because that is the thing a player is most likely to have got wrong.
- * The awkward gear requirements come last - by then they have earned it.
+ * A fish with no requires.locations lives everywhere, so it counts toward
+ * every venue's total - the same rule the old free-hint gate used to decide
+ * a fish "lived" somewhere.
  *
- * A fish only ever gives away facts it actually has, so a species with two
- * requirements only has three hints in it (its family, plus those two).
+ * Returns one row per store.lists.locations, in that same order (already an
+ * ascending-cost ladder, so this reads as a progression rather than an
+ * alphabetised list): { locationId, locationName, total, caught }.
  */
-const HINT_ORDER = [
-    "family",
-    "locations",
-    "bait_tags",
-    "time",
-    "depth",
-    "weather",
-    "seasons",
-    "min_line_lb",
-    "max_line_visibility"
-];
+function computeCompletionByLocation(store, gameState) {
+    const rows = store.lists.locations.map(function (location) {
+        return { locationId: location.id, locationName: location.name, total: 0, caught: 0 };
+    });
 
-/**
- * Turns one fact about a fish into a sentence, without naming the fish.
- */
-function describeHint(store, catchable, factName) {
-    const requires = catchable.requires || {};
+    for (const fish of store.lists.fish) {
+        const wantedLocations = (fish.requires && Array.isArray(fish.requires.locations))
+            ? fish.requires.locations
+            : [];
+        const livesEverywhere = wantedLocations.length === 0;
+        const caught = hasBeenCaught(gameState, fish.id);
 
-    if (factName === "family") {
-        if (!catchable.family) {
-            return null;
-        }
-
-        // Some species ARE their family - a walleye's family is "walleye". In
-        // that case the family hint would simply print the name, which is the
-        // one thing a hint must never do. The name is what catching it buys.
-        const familyWords = readableId(catchable.family).toLowerCase();
-        if (familyWords === catchable.name.toLowerCase()) {
-            return null;
-        }
-
-        return "Some kind of " + readableId(catchable.family) + ".";
-    }
-
-    const value = requires[factName];
-    if (value === undefined || value === null) {
-        return null;
-    }
-
-    if (factName === "locations") {
-        const names = value.map(function (locationId) {
-            const location = findById(store, locationId);
-            return location ? location.name : readableId(locationId);
-        });
-        return "Lives at " + joinWithOr(names) + ".";
-    }
-    if (factName === "bait_tags") {
-        return "Wants " + joinWithOr(value) + " on the hook.";
-    }
-    if (factName === "time") {
-        return "Bites at " + joinWithOr(value) + ".";
-    }
-    if (factName === "depth") {
-        return "Holds in " + joinWithOr(value) + " water.";
-    }
-    if (factName === "weather") {
-        return "Comes up in " + joinWithOr(value) + " weather.";
-    }
-    if (factName === "seasons") {
-        return "Only around in " + joinWithOr(value) + ".";
-    }
-    if (factName === "min_line_lb") {
-        return "Will break anything under " + value + "lb line.";
-    }
-    if (factName === "max_line_visibility") {
-        return "Spooks off visible line - needs " + value + " or lower.";
-    }
-
-    return null;
-}
-
-/**
- * Every hint this species has to give, in order.
- */
-function listHintsFor(store, catchable) {
-    const hints = [];
-
-    for (const factName of HINT_ORDER) {
-        const sentence = describeHint(store, catchable, factName);
-        if (sentence !== null) {
-            hints.push(sentence);
+        for (const row of rows) {
+            if (livesEverywhere || wantedLocations.includes(row.locationId)) {
+                row.total += 1;
+                if (caught) {
+                    row.caught += 1;
+                }
+            }
         }
     }
 
-    return hints;
+    return rows;
 }
 
 /**
- * How many hints the player has already uncovered for this species.
- */
-function hintsRevealedFor(gameState, contentId) {
-    return (gameState.journalHints || {})[contentId] || 0;
-}
-
-/**
- * Has the free first hint been earned?
+ * Sorts a list of catchables into which venue each can be found at, for the
+ * Journal's per-venue sections. Unlike computeCompletionByLocation this keeps
+ * every type - the point here is "what is in this list", not "how much of
+ * this venue's fish have I found".
  *
- * The spec asks for one hint "after the player has fished that location a few
- * times" - so it is a reward for persistence somewhere the fish actually
- * lives, not a menu option available on day one.
+ * A catchable good for more than one venue appears in each of those sections -
+ * the same fish really can turn up in both places, so leaving it out of one
+ * would just be wrong. A catchable with no location requirement at all goes
+ * into one trailing "Anywhere" group instead of being repeated into every
+ * single venue, which would only be clutter. Sections nothing matched are
+ * left out entirely.
  */
-function freeHintIsEarned(store, gameState, catchable) {
-    const config = store.gameConfig.journal || {};
-    const castsNeeded = typeof config.casts_at_location_for_free_hint === "number"
-        ? config.casts_at_location_for_free_hint : 15;
+function groupCatchablesByLocation(store, catchables) {
+    const sections = store.lists.locations.map(function (location) {
+        return { locationId: location.id, locationName: location.name, catchables: [] };
+    });
+    const everywhere = [];
 
-    const castsPerLocation = gameState.castsAtLocation || {};
-    const requires = catchable.requires || {};
+    for (const catchable of catchables) {
+        const wantedLocations = (catchable.requires && Array.isArray(catchable.requires.locations))
+            ? catchable.requires.locations
+            : [];
 
-    // A fish with no location requirement lives everywhere, so any fishing
-    // counts toward it.
-    const placesItLives = Array.isArray(requires.locations) && requires.locations.length > 0
-        ? requires.locations
-        : store.lists.locations.map(location => location.id);
+        if (wantedLocations.length === 0) {
+            everywhere.push(catchable);
+            continue;
+        }
 
-    for (const locationId of placesItLives) {
-        if ((castsPerLocation[locationId] || 0) >= castsNeeded) {
-            return true;
+        for (const section of sections) {
+            if (wantedLocations.includes(section.locationId)) {
+                section.catchables.push(catchable);
+            }
         }
     }
 
-    return false;
+    if (everywhere.length > 0) {
+        sections.push({ locationId: null, locationName: "Anywhere", catchables: everywhere });
+    }
+
+    return sections.filter(function (section) { return section.catchables.length > 0; });
 }
 
 /**
- * What the next hint on this species would cost.
- * The free one costs nothing; each one after that costs more than the last.
- * Returns null when there is nothing left to reveal.
- */
-function nextHintCost(store, gameState, catchable) {
-    const totalHints = listHintsFor(store, catchable).length;
-    const alreadyRevealed = hintsRevealedFor(gameState, catchable.id);
-
-    if (alreadyRevealed >= totalHints) {
-        return null;
-    }
-
-    // The first one is the free one, once it has been earned.
-    if (alreadyRevealed === 0) {
-        return freeHintIsEarned(store, gameState, catchable) ? 0 : null;
-    }
-
-    const config = store.gameConfig.journal || {};
-    const baseCost = typeof config.hint_base_cost === "number" ? config.hint_base_cost : 60;
-    const growth = typeof config.hint_cost_growth === "number" ? config.hint_cost_growth : 1.8;
-
-    return Math.round(baseCost * Math.pow(growth, alreadyRevealed - 1));
-}
-
-/**
- * Buys the next hint on a species.
- */
-function revealNextHint(store, gameState, contentId) {
-    const catchable = findById(store, contentId);
-
-    if (!catchable) {
-        return { ok: false, message: "There is nothing to know about that." };
-    }
-
-    const cost = nextHintCost(store, gameState, catchable);
-
-    if (cost === null) {
-        return { ok: false, message: "There is nothing more to learn about this one." };
-    }
-    if (gameState.money < cost) {
-        return { ok: false, message: "You need " + formatMoney(cost - gameState.money) + " more." };
-    }
-
-    gameState.money -= cost;
-
-    if (!gameState.journalHints) {
-        gameState.journalHints = {};
-    }
-    gameState.journalHints[contentId] = hintsRevealedFor(gameState, contentId) + 1;
-
-    return { ok: true, message: "Learned something." };
-}
-
-/**
- * The hints this player has actually uncovered for a species.
- */
-function revealedHintsFor(store, gameState, catchable) {
-    return listHintsFor(store, catchable).slice(0, hintsRevealedFor(gameState, catchable.id));
-}
-
-/**
- * Records that a cast happened somewhere, which is what earns free hints.
+ * Records that a cast happened somewhere. Not read by anything yet - a later
+ * phase's familiarity and venue-mastery systems will draw on this history.
  */
 function recordCastAtLocation(gameState, locationId) {
     if (!locationId) {

@@ -206,27 +206,94 @@ correctly; no overflow at 360px on any of the three tabs.
 
 ### Phase 21 — The journal, by venue
 
-- Journal grouped into venue sections, each with its own count ("Blue Creek — 2 of
-  4 found"). Add `computeCompletionByLocation` beside the existing
-  `computeCompletion`.
-- **Remove the paid hint system entirely** — `HINT_ORDER`, `describeHint`,
-  `listHintsFor`, `freeHintIsEarned`, `nextHintCost`, `revealNextHint`,
-  `revealedHintsFor`, the `journalHints` state and the hint UI.
-- Uncaught fish stay as `?????` plus the family-blind silhouette, inside their
-  venue's section. Grouping by venue is itself the replacement for the old "where
-  does it live" hint.
-- What you learned by catching is not lost: `conditionsSeen` already records where,
-  when and on what bait every catch happened.
-- `castsAtLocation` existed only to gate the free hint; repurpose it as per-venue
-  progress.
-- **Rule that must be right:** venue completion counts `type === "fish"` only, and a
-  fish with no `requires.locations` counts toward every venue (matching what
-  `freeHintIsEarned` already did). Get this wrong and venue mastery in Phase 32 can
-  never fire, because junk exists everywhere.
+**Current facts.** 4 locations exist (`lake_pier`, `river_bend`, `salt_jetty`,
+`offshore_wreck`), in `store.lists.locations` in ascending `unlock_cost` order —
+already a natural ladder, kept as the grouping order rather than alphabetised.
+Of the 54 fish, exactly 2 (`stray_minnow`, `golden_shiner`) have no
+`requires.locations` at all. Junk and special items can be location-bound too —
+4 of 12 junk and 2 of 6 special entries have a `locations` list, so venue-binding
+is not a fish-only concept in the data even though venue *completion* only
+counts fish.
 
-Files: `js/game/journal.js`, `js/game/state.js`, `js/ui/view-journal.js`,
+- `computeCompletionByLocation(store, gameState)` (`js/game/journal.js`) — one
+  row per venue: `{ locationId, locationName, total, caught }`. Walks
+  `store.lists.fish` only — junk and special never count toward a venue's total,
+  or "have you cleared this venue" stops meaning anything. A fish with no
+  `requires.locations` counts toward *every* venue's total, the same rule the
+  old free-hint gate used to earn its hint from any location.
+- `groupCatchablesByLocation(store, catchables)` — for the journal *list*, so it
+  includes every type. A catchable listing 2+ locations appears in each of those
+  sections; a catchable with no location requirement goes into one trailing
+  "Anywhere" section instead of being repeated into every venue.
+- `renderJournalScreen` groups by venue for every filter except "Catchable now",
+  which stays flat — it is already scoped to one venue, so a venue header on a
+  single-venue list would be noise. A new "By venue" panel under "Collection"
+  gives the same numbers up front, before scrolling into any section.
+- **Remove the paid hint system entirely** — `HINT_ORDER`, `describeHint`,
+  `listHintsFor`, `hintsRevealedFor`, `freeHintIsEarned`, `nextHintCost`,
+  `revealNextHint`, `revealedHintsFor`, the `journalHints` state, and the
+  `journal` block in `data/game_config.js`. `makeUnknownCard` shrinks to a
+  silhouette, "?????", and "Not caught yet" — venue grouping is the replacement
+  for "where does it live". The unknown card stays family-blind, now simply
+  because catching is what earns identification everywhere else in the game.
+- `castsAtLocation` / `recordCastAtLocation` are kept exactly as they are —
+  Phase 30/32 will read this history for familiarity and venue mastery.
+
+Files: `js/game/journal.js`, `js/game/state.js`, `data/game_config.js`,
+`js/ui/view-journal.js`, `js/ui/fishart.js` (comment only), `css/components.css`,
 `tools/node-environment.mjs`, `tools/self-test.mjs`.
 **Unblocks Phase 32.**
+
+## Phase 21 — built
+
+- **The journal groups by venue.** `computeCompletionByLocation` and
+  `groupCatchablesByLocation` are the two new functions, both plain data
+  transforms with no DOM, so both are directly reachable from
+  `tools/self-test.mjs`. Every filter except "Catchable now" now renders one
+  `makeSectionHeader` per venue ("Municipal Lake Pier — 1 of 24 found") followed
+  by that venue's cards, instead of one flat list. The header's count always
+  comes from `computeCompletionByLocation` regardless of which filter narrowed
+  the visible cards, so it means the same thing whether you're looking at All or
+  just Junk. "Catchable now" is left exactly as it was — it's already scoped to
+  wherever you're currently standing, so a venue header on a single-venue list
+  would just be noise.
+- **A new "By venue" panel** sits under the existing "Collection" panel, giving
+  the total fish count at every venue at a glance, before scrolling into any
+  section - matching the plain family breakdown "Collection" already gave.
+- **A catchable good for more than one venue shows up in each of those
+  sections** - the same fish really can turn up in both places. A catchable
+  with no location requirement (2 fish, 8 junk, 4 special) goes into one
+  trailing "Anywhere" section instead of being repeated into every venue.
+- **The paid hint system is gone.** `HINT_ORDER`, `describeHint`,
+  `listHintsFor`, `hintsRevealedFor`, `freeHintIsEarned`, `nextHintCost`,
+  `revealNextHint`, `revealedHintsFor`, the `journalHints` save field, and the
+  entire dead `journal` config block in `data/game_config.js` are all deleted.
+  `makeUnknownCard` is now four lines of content: a silhouette, "?????", and
+  "Not caught yet" - venue grouping replaced "where does it live", and
+  everything else was earned by money, which no longer exists as a mechanic
+  here. The card stays family-blind exactly as before; `js/ui/fishart.js`'s
+  comment explaining why was updated to stop citing the hint system that no
+  longer exists.
+- `castsAtLocation` / `recordCastAtLocation` were left untouched - `cast.js`
+  still records a cast at the player's location every time - since a later
+  phase's familiarity and venue-mastery systems will read this history. Only
+  its one consumer, the free-hint gate, went away.
+- The now-orphaned `.hint-row` CSS rule was deleted along with its only caller.
+
+**Verified** with 11 new tests in `tools/self-test.mjs` (246/246 passing overall
+- 251 minus the 16 hint-specific checks removed, plus these 11) covering the
+venue-order and fish-only-total rules for `computeCompletionByLocation`, and for
+`groupCatchablesByLocation`: a multi-venue fish landing in each of its sections,
+a no-venue fish landing in one trailing "Anywhere" group, empty sections being
+left out, and section order matching `store.lists.locations`. A clean
+`tools/check-content.mjs`, a 30-day simulation, and a repo-wide grep confirming
+zero remaining references to any removed hint function. In a real browser: the
+"By venue" panel and per-venue section headers screenshotted and reviewed, the
+unknown card confirmed to show no hint row and no "Ask around" button anywhere,
+the "Still missing" filter confirmed to keep the same venue grouping and the
+same header counts as "All", "Catchable now" confirmed to render its old flat
+single list with zero section headers, no overflow at 360px, and
+`prefers-reduced-motion` rendering correctly (nothing new animates this phase).
 
 ---
 

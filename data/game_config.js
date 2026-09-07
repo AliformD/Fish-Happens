@@ -93,16 +93,6 @@ defineContent("game_config.js", {
     "decay_recovery_days": 3
   },
 
-  "_comment_journal": "The discovery system. Hints are how a player who is stuck gets a nudge without being handed the answer - and buying one is a money sink that directly serves the collection. (Design spec 10.)",
-  "journal": {
-    "_comment_free_hint": "The first hint on a species is free, but only once the player has fished somewhere it actually lives this many times. That way a hint arrives as a reward for persistence rather than as a menu option on day one.",
-    "casts_at_location_for_free_hint": 15,
-
-    "_comment_cost": "Each further hint on the same species costs more than the last: base x growth to the power of how many are already bought.",
-    "hint_base_cost": 60,
-    "hint_cost_growth": 1.8
-  },
-
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
   "bonuses": {
     "roll_every_hours": { "min": 6, "max": 10 },
