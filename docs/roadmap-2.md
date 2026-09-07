@@ -422,18 +422,98 @@ motion` collapses correctly.
 
 ### Phase 23 — Gear instances (no visible change)
 
-**This is a prerequisite for durability that is easy to miss.** `equippedSetup`
-stores **content ids**, not instance ids. If you own two identical rods, one nearly
-broken and one fresh, nothing in the game can tell which is equipped — so durability
-has nowhere to live. Keying wear on contentId instead would mean selling the worn
-rod and buying a fresh one resets nothing, which players notice immediately.
+**The problem, precisely.** `gameState.equippedSetup[slotName]` stores a
+**content id** (e.g. `"medium_spinning_rod"`) for all 6 slots, while
+`gameState.inventory.gear` holds **instances** (`{instanceId, contentId}`). If you
+own two identical rods, one nearly broken and one fresh, nothing can tell which one
+is equipped — durability has nowhere to live. Keying wear on contentId instead would
+mean selling the worn rod and buying a fresh one resets nothing, which players
+notice immediately.
 
-Ships with no player-visible change, which makes it easy to verify and review.
+Ships with **no player-visible change** — the dropdown lists, sell buttons and
+setup summary all look and behave exactly as before. That is what makes this phase
+safe to verify: any observable difference is a bug.
 
-Files: `js/game/state.js`, `js/engine/conditions.js` (`resolveSetupGear`),
-`js/game/shop.js` (`saveCurrentSetup`, `loadSavedSetup`, `sellGear`'s
-unequip-by-contentId loop), `js/ui/view-gear.js` (`makeSlotDropdown`),
-`js/ui/view-fishing.js`, `js/game/save.js` (`removeMissingContent`).
+- A new `contentIdForEquippedSlot(gameState, slotName)` in `js/engine/conditions.js`
+  resolves an equipped slot to what it actually is. Bait passes straight through
+  (it stays a content id); the other 5 slots resolve an instance id against
+  `gameState.inventory.gear`. `resolveSetupGear` now takes `gameState` instead of
+  the raw setup object and uses this resolver internally.
+- Every place that equips a slot — `createNewGameState`, `claimEmergencyGear`, the
+  Gear screen's dropdown — now stores the instance id it was given, not the content
+  id. Every place that checks equip state — `isEquippedGear`, `sellGear` — compares
+  instance ids.
+- The one paired change needed to keep this invisible: which instance a "Sell one"
+  card targets. A new `isEquippedInstance` helper lets the Gear screen prefer a
+  spare over the equipped copy when both exist, so selling a duplicate never
+  disturbs what's actually on the rod.
+- Saved setups still store content ids (a saved rig should apply to *any* matching
+  gear you own later, not one specific physical copy) — `loadSavedSetup` now
+  resolves the saved content id to an owned instance at load time.
+- `removeMissingContent` had to be reordered: the gear-pruning pass now runs
+  *before* the equipped-setup check, so "instance sold" and "instance's content
+  deleted" are both caught by one check reading the already-pruned inventory.
+
+Files: `js/engine/conditions.js` (`resolveSetupGear`, new
+`contentIdForEquippedSlot`), `js/game/state.js`, `js/game/shop.js`
+(`saveCurrentSetup`, `loadSavedSetup`, `sellGear`, `claimEmergencyGear`),
+`js/ui/view-gear.js` (`makeSlotDropdown`, `isEquippedGear`, `makeCompartment`, new
+`isEquippedInstance`), `js/game/save.js` (`removeMissingContent`, reordered), plus
+mechanical call-site updates in `js/game/cast.js`, `js/ui/view-minigame.js`,
+`js/ui/view-fishing.js`, `js/ui/view-journal.js`.
+
+## Phase 23 — built
+
+- **Exactly as sketched, with one bug found and fixed along the way.**
+  `loadSavedSetup` already *checked* ownership by content id before this phase, but
+  it was writing that content id straight back into `equippedSetup[slotName]` —
+  meaning loading a saved setup was quietly re-introducing the very shape this
+  phase exists to remove. Fixed as part of the same edit: it now finds a matching
+  owned instance and stores that instance's id.
+- **`createNewGameState`'s local `addGear` closure** (distinct from the global
+  `addGear(store, gameState, contentId)` in `inventory.js` — the closure exists
+  because the game state object doesn't exist yet for `takeNextInstanceId` to
+  number against) already returned the new instance's id; the only change needed
+  was to stop discarding that return value.
+- **`makeSlotDropdown`** still lists one option per owned *content* id (so the
+  dropdown itself is pixel-identical), but on change it now resolves the chosen
+  content id to any one owned instance of it and stores that instance's id — which
+  specific physical copy doesn't matter for a dropdown pick, only for durability
+  later.
+- **`makeCompartment`'s sell-target logic**: previously picked whichever instance
+  it met first while iterating inventory, arbitrary relative to what was equipped.
+  Now it explicitly prefers a non-equipped instance, falling back to the equipped
+  one only when it's the sole copy — verified by hand against "2 identical, sell
+  one" (spare survives being sold, equipped one untouched) and "1 owned, sell it"
+  (behaves exactly as before, including the "this is your only rod" warning).
+
+**Verified** with 266/266 in `tools/self-test.mjs` (8 new/rewritten checks: a
+fresh game equips instance ids rather than content ids, `contentIdForEquippedSlot`
+resolves correctly and returns null once an instance is gone, bait still resolves
+as a plain content id, `claimEmergencyGear` equips the instance it just created,
+saving/loading survives owning several identical rods, selling a spare leaves the
+equipped instance alone, and both halves of `removeMissingContent`'s dangling-slot
+check — an instance whose content was deleted, and an instance that was simply
+sold — are caught now that gear-pruning runs first).
+
+`tools/check-content.mjs` loads clean. `tools/simulate.mjs --days=30` ran 2,305
+casts with no errors, and its own CLI gear-override flags (`--rod=`, `--reel=`,
+etc.) were restructured the same way — each override now finds-or-creates an
+owned instance and equips that, rather than writing a content id into the slot —
+and re-verified directly, including the `--rod=X --lure=none --bait=none` "setup
+is invalid" path and a full valid override producing a real cast distribution.
+
+In a real browser: confirmed a fresh game's `equippedSetup.rod` is an instance id
+that resolves back to real gear; added a second identical rod directly via
+`page.evaluate`, confirmed the Gear screen shows it as one card ("x2") rather than
+two, sold one via the actual button, and confirmed the equipped instance survived
+while the owned count dropped to 1; sold the last remaining rod through the same
+button and confirmed the slot emptied; swapped rods via the dropdown and confirmed
+`equippedSetup.rod` came out as an instance id, not the selected content id; and
+ran a full `localStorage` save → page reload → confirmed the exact same instance
+id and gear inventory came back. No console errors in any of these. No overflow
+at 360px on Gear, Shop, Fishing, Journal, Livewell or More — expected, since this
+phase adds no new UI text or elements.
 
 ### Phase 24 — Rod minimums
 

@@ -286,7 +286,7 @@ function makeTravelList(app) {
  */
 function makeSetupSummary(app) {
     const store = app.store;
-    const gear = resolveSetupGear(store, app.gameState.equippedSetup);
+    const gear = resolveSetupGear(store, app.gameState);
     const problems = findSetupProblems(gear);
 
     const rows = [];
@@ -338,7 +338,7 @@ function makeSetupSummary(app) {
  */
 function makePoolPanel(app) {
     const store = app.store;
-    const gear = resolveSetupGear(store, app.gameState.equippedSetup);
+    const gear = resolveSetupGear(store, app.gameState);
 
     if (findSetupProblems(gear).length > 0) {
         return makePanel("What's out there", [

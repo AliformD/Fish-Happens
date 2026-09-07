@@ -156,17 +156,10 @@ function removeMissingContent(store, gameState, warnings) {
         return contentId !== null && contentId !== undefined && store.byId[contentId] !== undefined;
     }
 
-    // Equipped setup.
-    for (const slotName of Object.keys(gameState.equippedSetup || {})) {
-        const contentId = gameState.equippedSetup[slotName];
-        if (contentId !== null && !contentExists(contentId)) {
-            warnings.push("Your equipped " + slotName + " (\"" + contentId + "\") is no longer in the"
-                + " content files, so that slot has been emptied.");
-            gameState.equippedSetup[slotName] = null;
-        }
-    }
-
-    // Gear, bait, livewell and display all hold contentIds.
+    // Gear, bait, livewell and display all hold contentIds. This has to run
+    // BEFORE the equipped-setup check below, because that check needs to know
+    // the final, pruned gear inventory to tell "instance sold" apart from
+    // "instance still owned".
     const storesToClean = ["gear", "bait", "livewell", "display"];
     for (const storeName of storesToClean) {
         const list = gameState.inventory[storeName];
@@ -185,6 +178,32 @@ function removeMissingContent(store, gameState, warnings) {
             }
         }
         gameState.inventory[storeName] = kept;
+    }
+
+    // Equipped setup. Bait still stores a content id; every other slot stores
+    // an instance id, which is valid only while that instance is still in the
+    // (now-pruned) gear inventory above.
+    for (const slotName of Object.keys(gameState.equippedSetup || {})) {
+        const storedValue = gameState.equippedSetup[slotName];
+        if (storedValue === null || storedValue === undefined) {
+            continue;
+        }
+
+        if (slotName === "bait") {
+            if (!contentExists(storedValue)) {
+                warnings.push("Your equipped bait (\"" + storedValue + "\") is no longer in the"
+                    + " content files, so that slot has been emptied.");
+                gameState.equippedSetup[slotName] = null;
+            }
+            continue;
+        }
+
+        const stillOwned = gameState.inventory.gear.some(item => item.instanceId === storedValue);
+        if (!stillOwned) {
+            warnings.push("Your equipped " + slotName + " is no longer in your gear, so that slot"
+                + " has been emptied.");
+            gameState.equippedSetup[slotName] = null;
+        }
     }
 
     // Journal and sale history. These are kept even when the content is gone,

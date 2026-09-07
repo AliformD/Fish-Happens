@@ -16,7 +16,7 @@ const { api, dataFileProblems } = await loadGameForTools();
 const {
     loadAllContentFiles, validateAllContent, buildContentStore, getFightSettings,
     filterCatchables, applyWeightModifiers, sumWeights,
-    pickWeightedEntry, rollSize, resolveCatch, resolveSetupGear,
+    pickWeightedEntry, rollSize, resolveCatch, resolveSetupGear, contentIdForEquippedSlot,
     computeSizeMultiplier, computeDecayMultiplier, computeSellPrice,
     createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord,
     slotStorageKey, listSlots, createNewSlot, copySlot, deleteSlot, renameSlot,
@@ -31,6 +31,7 @@ const {
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
+    claimEmergencyGear, takeNextInstanceId,
     saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack,
     refreshBonuses, bonusAppliesTo, describeTimeLeft, worldMinutesSinceStart,
     listFamiliesInContent, listWaterTypesInContent,
@@ -1070,15 +1071,34 @@ check("selling gear pays out and removes exactly one copy",
 check("selling the last of something takes it off the rod",
     (function () {
         const state = richPlayer();
-        const equippedRodId = state.equippedSetup.rod;
+        const equippedRodContentId = contentIdForEquippedSlot(state, "rod");
         for (const instance of state.inventory.gear.slice()) {
-            if (instance.contentId === equippedRodId) {
+            if (instance.contentId === equippedRodContentId) {
                 sellGear(store, state, instance.instanceId);
             }
         }
         return state.equippedSetup.rod === null;
     })(),
     "otherwise you would be fishing with a rod you no longer own");
+
+check("selling a spare leaves the equipped instance alone",
+    (function () {
+        const state = richPlayer();
+        const equippedInstanceId = state.equippedSetup.rod;
+        const equippedContentId = contentIdForEquippedSlot(state, "rod");
+
+        // Give the player a second, identical rod - a genuine spare, not the
+        // one on the setup.
+        const spare = { instanceId: takeNextInstanceId(state, "g"), contentId: equippedContentId };
+        state.inventory.gear.push(spare);
+
+        const result = sellGear(store, state, spare.instanceId);
+
+        return result.ok
+            && state.equippedSetup.rod === equippedInstanceId
+            && contentIdForEquippedSlot(state, "rod") === equippedContentId;
+    })(),
+    "instance-precise selling should never disturb what is actually equipped");
 
 check("bait can be bought, which is what stops running out being a dead end",
     (function () {
@@ -1321,6 +1341,70 @@ store.gameConfig.inventory_caps = Object.assign({}, realInventoryCaps);
 check("the shop tests put the inventory caps back as they found them",
     getCapacity(store, createNewGameState(store), "gear") === realInventoryCaps.gear);
 
+// ---------------------------------------------------------------------------
+group("Gear instances (roadmap 2, phase 23)");
+
+check("a fresh game equips instance ids, not content ids",
+    (function () {
+        const state = createNewGameState(store);
+        const rodInstanceId = state.equippedSetup.rod;
+        const matchingInstance = state.inventory.gear.find(item => item.instanceId === rodInstanceId);
+        return matchingInstance !== undefined && store.byId[rodInstanceId] === undefined;
+    })(),
+    "equippedSetup should hold an id you look up in inventory.gear, not a content id you look up in the content store");
+
+check("contentIdForEquippedSlot resolves the equipped instance back to real content",
+    (function () {
+        const state = createNewGameState(store);
+        const rodInstanceId = state.equippedSetup.rod;
+        const expectedContentId = state.inventory.gear.find(item => item.instanceId === rodInstanceId).contentId;
+        return contentIdForEquippedSlot(state, "rod") === expectedContentId;
+    })());
+
+check("contentIdForEquippedSlot returns null once the instance is gone",
+    (function () {
+        const state = createNewGameState(store);
+        state.equippedSetup.rod = "an_instance_id_that_does_not_exist";
+        return contentIdForEquippedSlot(state, "rod") === null;
+    })());
+
+check("bait still resolves as a plain content id, unlike the other five slots",
+    (function () {
+        const state = createNewGameState(store);
+        return contentIdForEquippedSlot(state, "bait") === state.equippedSetup.bait;
+    })());
+
+check("claimEmergencyGear equips the instance it just created, not a content id",
+    (function () {
+        const state = createNewGameState(store);
+        for (const instance of state.inventory.gear.slice()) {
+            const entry = store.byId[instance.contentId];
+            if (entry && entry._storeName === "rods") {
+                sellGear(store, state, instance.instanceId);
+            }
+        }
+        const result = claimEmergencyGear(store, state, "rod");
+        const equippedInstanceId = state.equippedSetup.rod;
+        const matchingInstance = state.inventory.gear.find(item => item.instanceId === equippedInstanceId);
+        return result.ok && matchingInstance !== undefined
+            && matchingInstance.contentId === store.gameConfig.emergency_gear.rod;
+    })());
+
+check("saving and loading a setup survives owning several identical rods",
+    (function () {
+        const state = richPlayer();
+        const originalContentId = contentIdForEquippedSlot(state, "rod");
+
+        // A spare of the exact same rod, so loading has more than one
+        // matching instance to choose from.
+        state.inventory.gear.push({ instanceId: takeNextInstanceId(state, "g"), contentId: originalContentId });
+
+        saveCurrentSetup(state, "Twin Rods");
+        state.equippedSetup.rod = null;
+        const result = loadSavedSetup(store, state, "Twin Rods");
+
+        return result.ok && contentIdForEquippedSlot(state, "rod") === originalContentId;
+    })());
 
 // ---------------------------------------------------------------------------
 group("Price decay recovers over time (design spec 8.1)");
@@ -2077,10 +2161,14 @@ check("the journal survives a save and load",
 check("the save is not treated as a new game", reloaded.isNewGame === false);
 
 // A save that refers to content which no longer exists must not crash.
+// equippedSetup.rod is equipped to the exact instance whose content is
+// being deleted, so this also proves the gear-pruning pass runs BEFORE the
+// equipped-setup cleanup: the instance has to already be gone from
+// inventory.gear for the dangling-slot check to catch it.
 const brokenSave = createNewGameState(store);
 brokenSave.inventory.gear.push({ instanceId: "gX", contentId: "a_rod_that_was_deleted" });
 brokenSave.inventory.livewell.push({ instanceId: "cX", contentId: "a_fish_that_was_deleted", sizeInPounds: 3 });
-brokenSave.equippedSetup.rod = "a_rod_that_was_deleted";
+brokenSave.equippedSetup.rod = "gX";
 brokenSave.world.location = "a_lake_that_was_deleted";
 saveGame(brokenSave);
 
@@ -2089,12 +2177,23 @@ check("missing gear is dropped rather than crashing",
     !cleaned.gameState.inventory.gear.some(item => item.contentId === "a_rod_that_was_deleted"));
 check("a missing catch is dropped from the livewell",
     cleaned.gameState.inventory.livewell.length === 0);
-check("an equipped slot pointing at missing content is emptied",
+check("an equipped slot pointing at a since-pruned instance is emptied",
     cleaned.gameState.equippedSetup.rod === null);
 check("a missing location falls back to the starting location",
     cleaned.gameState.world.location === store.gameConfig.starting_location);
 check("the player is told what was dropped", cleaned.warnings.length >= 4,
     "got " + cleaned.warnings.length + " warnings");
+
+// A dangling instance id that was simply sold - its content still exists,
+// only the specific instance is gone - must be caught too, not just the
+// "content was deleted by the designer" case above.
+const soldSave = createNewGameState(store);
+soldSave.equippedSetup.rod = "an_instance_id_that_was_sold";
+saveGame(soldSave);
+
+const cleanedAfterSale = loadGameOrStartNew(store);
+check("an equipped slot pointing at a sold instance is emptied",
+    cleanedAfterSale.gameState.equippedSetup.rod === null);
 
 // Clear the fake save so it does not affect later runs.
 api.GameContent, void 0; // (the sandbox holds its own storage)
@@ -2217,7 +2316,7 @@ check("no errors in the data folder", realErrors.length === 0,
 check("there is something to catch", store.lists.catchables.length > 0);
 check("there is a starter setup that resolves to real gear", (function () {
     const startState = createNewGameState(store);
-    const gear = resolveSetupGear(store, startState.equippedSetup);
+    const gear = resolveSetupGear(store, startState);
     return gear.rod !== null && gear.reel !== null && gear.line !== null && gear.bait !== null;
 })());
 
