@@ -5,14 +5,6 @@
 // nothing to fail to load. (Design spec section 14, item 2.)
 // ---------------------------------------------------------------------------
 
-function makeSvgNode(tagName, attributes) {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", tagName);
-    for (const attributeName of Object.keys(attributes)) {
-        node.setAttribute(attributeName, String(attributes[attributeName]));
-    }
-    return node;
-}
-
 /**
  * A ring of short rays around a centre point, from radius to a bit further
  * out. Shared by the day sun and the dawn/dusk half-sun.

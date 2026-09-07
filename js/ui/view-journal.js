@@ -71,6 +71,67 @@ function findCatchableRightNow(app) {
 }
 
 /**
+ * The headline block: the biggest one you have ever landed, with the date
+ * and place, a size bar against what the species can grow to, and a flag
+ * when the record was set on today's date. Only fish art gets this - junk
+ * and special items have no "biggest" worth making a fuss over the same
+ * way. Returns null when there is nothing recorded yet to show.
+ */
+function makeBiggestCatchBlock(app, catchable, journalEntry) {
+    if (journalEntry.biggestLb === null) {
+        return null;
+    }
+
+    const children = [];
+
+    const headline = makeElement("div", "journal-biggest");
+    headline.appendChild(makeElement("span", "journal-biggest-label", "Biggest"));
+    headline.appendChild(makeElement("span", "big-number journal-biggest-value",
+        formatWeightInPounds(journalEntry.biggestLb)));
+
+    // A repeat catch that just beat the old number, the same day it happened -
+    // a first-ever catch is not "beating" anything, so it does not qualify.
+    const isRecentRecord = journalEntry.count > 1
+        && journalEntry.biggestCaughtDay === app.gameState.world.day;
+    if (isRecentRecord) {
+        headline.appendChild(makeElement("span", "journal-record-flag", "New record today"));
+    }
+    children.push(headline);
+
+    // The date and place, when known. An entry from before this was tracked
+    // has biggestCaughtDay as undefined rather than null - fillInMissingFields
+    // only backfills top-level and one-level-deep fields, not into a journal
+    // entry that already existed - so this checks the type rather than
+    // comparing against null, and simply omits the line either way rather
+    // than showing a made-up answer.
+    if (typeof journalEntry.biggestCaughtDay === "number") {
+        const location = journalEntry.biggestCaughtLocation
+            ? findById(app.store, journalEntry.biggestCaughtLocation)
+            : null;
+        children.push(makeElement("p", "journal-biggest-when",
+            "Day " + journalEntry.biggestCaughtDay + (location ? " at " + location.name : "")));
+    }
+
+    // "6.2 lb, and they get to 8" - the size bar is what turns a number into
+    // a reason to go back out. Only drawn when the species actually has a
+    // known maximum to compare against.
+    if (catchable.size_lb && typeof catchable.size_lb.max === "number" && catchable.size_lb.max > 0) {
+        const fraction = Math.max(0, Math.min(1, journalEntry.biggestLb / catchable.size_lb.max));
+
+        const track = makeElement("div", "pool-bar-track journal-size-bar-track");
+        const fill = makeElement("div", "pool-bar-fill journal-size-bar-fill");
+        fill.style.width = (fraction * 100) + "%";
+        track.appendChild(fill);
+        children.push(track);
+
+        children.push(makeElement("p", "journal-size-context",
+            "They get up to " + formatWeightInPounds(catchable.size_lb.max) + "."));
+    }
+
+    return makeBox("div", "journal-biggest-block", children);
+}
+
+/**
  * A card for something already caught.
  */
 function makeCaughtCard(app, catchable) {
@@ -79,29 +140,33 @@ function makeCaughtCard(app, catchable) {
 
     const card = makeElement("div", "journal-card journal-caught");
 
-    const top = makeElement("div", "journal-top");
-    top.appendChild(makeSilhouette(catchable, true, 76));
+    // The fish is the hero here - real art and real room for it, not a
+    // thumbnail squeezed beside the title. Family-specific anatomy is only
+    // for actual fish; junk and special items keep the plain silhouette,
+    // since "a boot" has no anatomy to draw. (Design spec 14, item 6b.)
+    const hero = makeElement("div", "journal-hero");
+    hero.appendChild(catchable.type === "fish"
+        ? makeFishArt(catchable, 160)
+        : makeSilhouette(catchable, true, 96));
+    card.appendChild(hero);
 
-    const titleBlock = makeElement("div", "journal-title");
-
-    const heading = makeElement("div", "gear-heading");
+    const heading = makeElement("div", "gear-heading journal-heading-centred");
     heading.appendChild(makeElement("span", "gear-name", catchable.name));
     heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
-    titleBlock.appendChild(heading);
+    card.appendChild(heading);
 
     if (catchable.family) {
-        titleBlock.appendChild(makeElement("div", "journal-family",
+        card.appendChild(makeElement("div", "journal-family journal-family-centred",
             capitaliseFirstLetter(readableId(catchable.family))));
     }
 
-    titleBlock.appendChild(makeElement("div", "journal-quickstats",
-        journalEntry.count + (journalEntry.count === 1 ? " catch" : " catches")
-        + (journalEntry.biggestLb === null
-            ? ""
-            : "  ·  best " + formatWeightInPounds(journalEntry.biggestLb))));
+    const biggestBlock = makeBiggestCatchBlock(app, catchable, journalEntry);
+    if (biggestBlock) {
+        card.appendChild(biggestBlock);
+    }
 
-    top.appendChild(titleBlock);
-    card.appendChild(top);
+    card.appendChild(makeElement("div", "journal-quickstats",
+        journalEntry.count + (journalEntry.count === 1 ? " catch" : " catches")));
 
     card.appendChild(makeButton(
         isExpanded ? "Hide where you found it" : "Where you found it (" + journalEntry.conditionsSeen.length + ")",
@@ -119,9 +184,6 @@ function makeCaughtCard(app, catchable) {
 
         card.appendChild(makeBox("div", "stat-list", [
             makeStatRow("Caught", journalEntry.count + (journalEntry.count === 1 ? " time" : " times")),
-            makeStatRow("Biggest", journalEntry.biggestLb === null
-                ? "not recorded"
-                : formatWeightInPounds(journalEntry.biggestLb)),
             makeStatRow("First found", "day " + journalEntry.firstCaughtDay)
         ]));
 

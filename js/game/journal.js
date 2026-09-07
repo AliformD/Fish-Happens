@@ -57,6 +57,14 @@ function recordCatch(gameState, catchResult) {
         gameState.journal[contentId] = {
             count: 0,
             biggestLb: null,
+
+            // Where and when the biggest one happened, for the Journal's
+            // headline stat - not just the number, but the story behind it.
+            // Both stay null until a size is actually recorded, same as
+            // biggestLb itself, so an old save never shows a made-up date.
+            biggestCaughtDay: null,
+            biggestCaughtLocation: null,
+
             firstCaughtDay: gameState.world.day,
             conditionsSeen: []
         };
@@ -69,8 +77,12 @@ function recordCatch(gameState, catchResult) {
     if (typeof catchResult.sizeInPounds === "number") {
         if (entry.biggestLb === null) {
             entry.biggestLb = catchResult.sizeInPounds;
+            entry.biggestCaughtDay = gameState.world.day;
+            entry.biggestCaughtLocation = catchResult.conditions.location;
         } else if (catchResult.sizeInPounds > entry.biggestLb) {
             entry.biggestLb = catchResult.sizeInPounds;
+            entry.biggestCaughtDay = gameState.world.day;
+            entry.biggestCaughtLocation = catchResult.conditions.location;
             isPersonalBest = true;
         }
     }

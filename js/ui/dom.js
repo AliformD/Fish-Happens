@@ -13,6 +13,23 @@
  *   makeElement("p", "hint", "Nothing's biting.")
  * gives you <p class="hint">Nothing's biting.</p>
  */
+/**
+ * Creates one SVG element and sets its attributes in one go.
+ *   makeSvgNode("circle", { cx: 20, cy: 20, r: 8 })
+ * SVG elements need their own namespaced creation call, which is the only
+ * reason this is not just makeElement - everything else about it is the
+ * same idea. Shared by every screen that draws its own art in code rather
+ * than loading an image file: js/ui/silhouette.js, js/ui/time-icon.js,
+ * js/ui/fishart.js.
+ */
+function makeSvgNode(tagName, attributes) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tagName);
+    for (const attributeName of Object.keys(attributes)) {
+        node.setAttribute(attributeName, String(attributes[attributeName]));
+    }
+    return node;
+}
+
 function makeElement(tagName, className, textContent) {
     const element = document.createElement(tagName);
 
