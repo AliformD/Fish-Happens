@@ -606,6 +606,55 @@ than read.
 
 ---
 
+## Phase 14 — built
+
+- **Four icons, drawn in code** (`js/ui/time-icon.js`) - a rising sun on the
+  horizon for dawn, a full sun for day, a setting sun for dusk, a crescent
+  moon with stars for night. Same philosophy as `silhouette.js`: geometry in
+  JS, colour in CSS, nothing to fail to load. Sits in the header next to the
+  title, always showing the current band.
+
+- **The page-wide tint.** A fixed, full-viewport `#time-tint` div washes
+  everything in a soft colour keyed to `world.time` - warm peach at dawn,
+  barely-there at day, deep orange at dusk, cool blue at night - transitioning
+  smoothly whenever the band changes. `pointer-events: none` and a negative
+  z-index keep it out of the way of every click and every panel.
+
+- **The "unmistakable" transition.** The moment `advanceTimeAfterCast`
+  reports a "time" world change - the same signal that already drove the
+  small inline note on the outcome card - now also does two more things: the
+  header's icon gets a one-shot spring-in entrance the next time it redraws,
+  and a banner (the new icon plus the same text) appears near the top of the
+  screen for a few seconds before clearing itself.
+
+  The banner's visible time is a plain `setTimeout`, deliberately not tied to
+  a CSS animation's duration - `prefers-reduced-motion` turns off the motion,
+  not the reading time, so a reduced-motion player still gets the full few
+  seconds to read it before it goes, confirmed by checking the text is still
+  on screen at 350ms while every animation-duration on the page collapses to
+  near zero.
+
+**A bug caught before it shipped:** the first crescent-moon draft used a
+hand-derived SVG arc path and came out as a near-full circle with a stray
+dark gash through it, with the "stars" partly swallowed by the shape - easy
+to miss without actually looking at a rendered image. Rebuilt using an SVG
+`<mask>` (a plain circle punched out of a plain circle) instead of guessing
+arc-command flags, verified by rendering all four icons at a large size and
+reviewing them directly.
+
+**Verified** with Playwright: rendered and visually reviewed all four icons;
+forced a real time-band crossing during an actual cast (parking the clock
+one bite away from the dusk boundary) and confirmed the tint, the banner
+text, and the header's one-shot entrance class all fire together, with the
+banner present the instant the overlay closes; confirmed no banner and no
+entrance class appear on a fresh page load or on ordinary tab switches, only
+on a genuine band change; confirmed the 360px header still fits with the new
+icon; confirmed reduced motion collapses every new animation to near-zero
+while the banner text stays readable for its full visible window.
+`tools/self-test.mjs`: 223/223 passing.
+
+---
+
 # Phase 15 — The journal (your item 6b)
 
 **Item 6a is already done** — see above.

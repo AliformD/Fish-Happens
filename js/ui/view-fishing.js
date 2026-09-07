@@ -523,6 +523,30 @@ function playCatchSounds(app, outcome) {
 }
 
 /**
+ * Gives a time-band change (dawn turning into day, and so on) the
+ * "unmistakable" treatment the roadmap asks for: a banner near the top of
+ * the screen, and a one-shot entrance on the header's icon the moment it
+ * redraws with the new band. (Design spec section 14, item 2.)
+ *
+ * outcome.worldChanges already carries a "time" entry when the band just
+ * changed - this is the same list the outcome card's own inline note reads,
+ * just given a bigger stage here.
+ */
+function announceTimeBandChange(app, outcome) {
+    if (!outcome || !Array.isArray(outcome.worldChanges)) {
+        return;
+    }
+
+    const timeChange = outcome.worldChanges.find(change => change.kind === "time");
+    if (!timeChange) {
+        return;
+    }
+
+    app.timeJustChanged = true;
+    showTimeBandBanner(app, app.gameState.world.time, timeChange.text);
+}
+
+/**
  * Draws the whole Fish screen.
  */
 function renderFishingScreen(app, container) {
@@ -533,6 +557,7 @@ function renderFishingScreen(app, container) {
         // the cast is finished, one way or another. (Design spec section 6.)
         startMinigame(app, function (outcome) {
             playCatchSounds(app, outcome);
+            announceTimeBandChange(app, outcome);
             lastOutcome = outcome;
             app.save();
             app.refresh();
