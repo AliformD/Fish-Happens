@@ -397,10 +397,17 @@ function startMinigame(app, whenFinished) {
     function missTheHookset() {
         playSound(app, "hookset_miss");
         recordEvent(gameState, "Missed the hookset. Whatever it was, it's gone.", "warn");
+
+        // The one loss route that never reaches finishCastLost, so it needs
+        // its own roll for the equipped lure/tackle - never a line-snap here,
+        // since nothing was ever hooked to snap the line against.
+        const lossMessages = rollLureTackleLossOnFailure(store, gameState, false);
+
         closeAndReport({
             kind: "missed",
             catchResult: castSession.catchResult,
             baitMessage: castSession.baitMessage,
+            gearMessages: (castSession.gearMessages || []).concat(lossMessages),
             worldChanges: castSession.worldChanges
         });
     }

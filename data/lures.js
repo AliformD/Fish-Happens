@@ -19,9 +19,8 @@ defineContent("lures.js", [
     "depth_bonus": [],
     "family_weight_mods": { "bass": 1.4, "panfish": 1.2, "pike": 1.3 },
     "type_weight_mods": { "junk": 0.6 },
-    "consumable": false,
     "value": 45,
-    "description": "A blade that thumps and flashes. Never needs replacing, never runs out."
+    "description": "A blade that thumps and flashes. Cheap enough to lose one and shrug it off."
   },
   {
     "id": "silver_spoon",
@@ -31,7 +30,6 @@ defineContent("lures.js", [
     "depth_bonus": ["mid"],
     "family_weight_mods": { "pike": 2.2, "walleye": 1.6, "bass": 1.1 },
     "type_weight_mods": { "junk": 0.5 },
-    "consumable": false,
     "value": 80,
     "description": "A wobbling scrap of polished metal that predators cannot leave alone."
   },
@@ -43,7 +41,6 @@ defineContent("lures.js", [
     "depth_bonus": ["deep"],
     "family_weight_mods": { "bass": 2.0, "pike": 1.5, "walleye": 1.4 },
     "type_weight_mods": { "junk": 0.7 },
-    "consumable": false,
     "value": 120,
     "description": "Digs for the bottom on the retrieve and drags your line down with it."
   },
@@ -55,7 +52,6 @@ defineContent("lures.js", [
     "depth_bonus": ["deep"],
     "family_weight_mods": { "walleye": 2.4, "panfish": 1.3 },
     "type_weight_mods": { "junk": 0.5, "special": 1.2 },
-    "consumable": false,
     "value": 140,
     "description": "Charge it in the light and it burns green for a quarter of an hour. Night gear."
   }

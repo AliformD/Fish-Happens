@@ -28,7 +28,7 @@ const {
     loadAllContentFiles, validateAllContent, buildContentStore,
     createNewGameState, ensureFreeBaitAvailable, performCast,
     previewPool, resolveSetupGear, refreshWorld, advanceTimeAfterCast,
-    findById, findReachableDepths
+    findById, findReachableDepths, GEAR_STORE_FOR_SLOT
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -146,6 +146,41 @@ if (gameState.equippedSetup.bait) {
 
 const gear = resolveSetupGear(store, gameState);
 
+// ---- Gear wear tracking (roadmap 2, phase 25) ------------------------------
+//
+// Once gear can break or get lost mid-run, a long --days=N simulation has to
+// survive it the same way a real player would - by putting on another one of
+// the same kind - or every run past a couple hundred casts would just stop
+// dead the first time a common line wore through, and a lure or tackle could
+// only ever be observed lost once per run (not enough samples to say whether
+// the configured chance is actually behaving). Replenishing lets the report
+// below measure a real rate against a real sample size.
+const startingContentIdBySlot = {
+    rod: gear.rod ? gear.rod.id : null,
+    reel: gear.reel ? gear.reel.id : null,
+    line: gear.line ? gear.line.id : null,
+    lure: gear.lure ? gear.lure.id : null,
+    tackle: gear.tackle ? gear.tackle.id : null
+};
+const wearBreakCounts = { rod: 0, reel: 0, line: 0 };
+const wearCastsAtLastSupply = { rod: 0, reel: 0, line: 0 };
+const wearCastSamples = { rod: [], reel: [], line: [] };
+const lossOpportunities = { lure: 0, tackle: 0 };
+const lossEvents = { lure: 0, tackle: 0 };
+
+// Puts a fresh copy of whatever this slot started with back on, the same
+// "buy another one" move a real player makes - used below both for a
+// wearable slot that just broke and for a lure/tackle that just got lost.
+function replenish(slotName, uniqueSuffix) {
+    const contentId = startingContentIdBySlot[slotName];
+    let freshInstance = gameState.inventory.gear.find(item => item.contentId === contentId);
+    if (!freshInstance) {
+        freshInstance = { instanceId: "sim_replacement_" + slotName + "_" + uniqueSuffix, contentId: contentId };
+        gameState.inventory.gear.push(freshInstance);
+    }
+    gameState.equippedSetup[slotName] = freshInstance.instanceId;
+}
+
 // Depth is chosen by how hard you cast now, so --depth becomes a fixed cast
 // power rather than a world setting.
 let fixedCastPower = null;
@@ -230,6 +265,10 @@ for (let castNumber = 0; castNumber < castCount; castNumber++) {
     }
 
     actualCasts += 1;
+
+    const lureWasEquipped = gameState.equippedSetup.lure !== null;
+    const tackleWasEquipped = gameState.equippedSetup.tackle !== null;
+
     const outcome = performCast(store, gameState, fixedCastPower === null ? undefined : fixedCastPower);
 
     outcomeCounts[outcome.kind] = (outcomeCounts[outcome.kind] || 0) + 1;
@@ -237,6 +276,38 @@ for (let castNumber = 0; castNumber < castCount; castNumber++) {
     if (outcome.kind === "invalid_setup") {
         console.log("The setup is not valid: " + outcome.setupProblems.join(" "));
         process.exit(1);
+    }
+
+    // Gear wear bookkeeping: a wearable slot that just went empty broke this
+    // cast.
+    for (const slotName of ["rod", "reel", "line"]) {
+        if (gameState.equippedSetup[slotName] !== null || !startingContentIdBySlot[slotName]) {
+            continue;
+        }
+        wearBreakCounts[slotName] += 1;
+        wearCastSamples[slotName].push(actualCasts - wearCastsAtLastSupply[slotName]);
+        replenish(slotName, wearBreakCounts[slotName]);
+        wearCastsAtLastSupply[slotName] = actualCasts;
+    }
+
+    // Lure/tackle loss bookkeeping: only a "lost" outcome ever rolls this, so
+    // only a "lost" outcome counts as a real opportunity - a landed catch was
+    // never at risk, and should not water down the measured rate.
+    if (outcome.kind === "lost") {
+        if (lureWasEquipped) {
+            lossOpportunities.lure += 1;
+            if (gameState.equippedSetup.lure === null) {
+                lossEvents.lure += 1;
+                if (startingContentIdBySlot.lure) { replenish("lure", lossEvents.lure); }
+            }
+        }
+        if (tackleWasEquipped) {
+            lossOpportunities.tackle += 1;
+            if (gameState.equippedSetup.tackle === null) {
+                lossEvents.tackle += 1;
+                if (startingContentIdBySlot.tackle) { replenish("tackle", lossEvents.tackle); }
+            }
+        }
     }
 
     const catchResult = outcome.catchResult;
@@ -344,6 +415,56 @@ if (biggestWorldRecord) {
     console.log("  best record     " + cyan(biggestWorldRecord.name + " at "
         + biggestWorldRecord.sizeInPounds.toFixed(2) + " lb, known max was "
         + biggestWorldRecord.maxKnown.toFixed(2) + " lb"));
+}
+
+// How the durability.js wear/loss tuning in game_config.js actually plays out
+// over real casts, next to what the config alone predicts (max_by_rarity /
+// wear_per_cast) - the same "measure it, don't guess" treatment phase 22 gave
+// the size bands. Only prints a slot that actually broke or lost something
+// during this run. (Roadmap 2, phase 25.)
+const durabilityConfig = store.gameConfig.durability || {};
+const anyWear = ["rod", "reel", "line"].some(slot => wearBreakCounts[slot] > 0);
+const anyLoss = lossOpportunities.lure > 0 || lossOpportunities.tackle > 0;
+
+if (anyWear || anyLoss) {
+    console.log("");
+    console.log(bold("Gear wear"));
+
+    for (const slotName of ["rod", "reel", "line"]) {
+        if (wearBreakCounts[slotName] === 0) {
+            continue;
+        }
+        const contentEntry = findById(store, startingContentIdBySlot[slotName]);
+        const storeName = GEAR_STORE_FOR_SLOT[slotName];
+        const samples = wearCastSamples[slotName];
+        const averageCasts = samples.reduce((total, n) => total + n, 0) / samples.length;
+
+        const configuredMax = contentEntry ? durabilityConfig.max_by_rarity[contentEntry.rarity] : undefined;
+        const configuredWear = durabilityConfig.wear_per_cast ? durabilityConfig.wear_per_cast[storeName] : undefined;
+        const configuredCasts = (typeof configuredMax === "number" && configuredWear > 0)
+            ? (configuredMax / configuredWear).toFixed(1)
+            : "?";
+
+        console.log("  " + slotName.padEnd(6) + String(wearBreakCounts[slotName]).padStart(4) + " broke"
+            + grey("  avg " + averageCasts.toFixed(1) + " casts/break (config predicts " + configuredCasts + ")"));
+    }
+    for (const slotName of ["lure", "tackle"]) {
+        if (lossOpportunities[slotName] === 0) {
+            continue;
+        }
+        const contentEntry = findById(store, startingContentIdBySlot[slotName]);
+        const measuredRate = (lossEvents[slotName] / lossOpportunities[slotName]) * 100;
+        const configuredChance = contentEntry && durabilityConfig.lure_tackle_loss_chance_by_rarity
+            ? durabilityConfig.lure_tackle_loss_chance_by_rarity[contentEntry.rarity]
+            : undefined;
+        const configuredText = typeof configuredChance === "number"
+            ? (configuredChance * 100).toFixed(0) + "%"
+            : "?";
+
+        console.log("  " + slotName.padEnd(6) + String(lossEvents[slotName]).padStart(4) + " lost of "
+            + lossOpportunities[slotName] + " failed casts"
+            + grey("  " + measuredRate.toFixed(1) + "% (config predicts " + configuredText + ")"));
+    }
 }
 
 // The realised size-band distribution - the actual ground truth for how the

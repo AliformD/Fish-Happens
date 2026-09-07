@@ -86,7 +86,8 @@ function findGearFailure(store, gear, catchResult) {
  * Returns either:
  *   { ok: false, setupProblems: [ ... ] }
  * or a cast session:
- *   { ok: true, gear, catchResult, waitMs, windows, plan, gearFailure, baitMessage }
+ *   { ok: true, gear, catchResult, waitMs, windows, plan, gearFailure,
+ *     baitMessage, gearMessages }
  */
 function beginCast(store, gameState, castPowerFraction) {
 
@@ -123,6 +124,10 @@ function beginCast(store, gameState, castPowerFraction) {
     // Bait is spent on every cast, whatever happens next.
     const baitMessage = consumeOneBaitUse(store, gameState);
 
+    // The rod, reel and line wear a little on every cast too, whatever
+    // happens next - the same "spent regardless of outcome" rule as bait.
+    const gearMessages = tickWearForCast(store, gameState);
+
     // Fishing a place over and over is what earns the free journal hints for
     // the things that live there. (Design spec 10.)
     recordCastAtLocation(gameState, gameState.world.location);
@@ -142,7 +147,8 @@ function beginCast(store, gameState, castPowerFraction) {
         windows: computeHooksetWindows(store, catchResult.catchable, gear),
         plan: planFightStages(store, gameState, catchResult, gear),
         gearFailure: findGearFailure(store, gear, catchResult),
-        baitMessage: baitMessage
+        baitMessage: baitMessage,
+        gearMessages: gearMessages
     };
 }
 
@@ -155,11 +161,19 @@ function beginCast(store, gameState, castPowerFraction) {
 function finishCastLost(store, gameState, castSession, failure) {
     recordEvent(gameState, failure.headline + " " + failure.explanation, "bad");
 
+    // A snapped line takes the lure/tackle with it, guaranteed - anything else
+    // that lost the fish only risks them. failure.failureKind is only ever set
+    // on the two line_snapped/rod_failed objects findGearFailure returns; an
+    // in-fight loss (describeFightLoss's "snapped"/"slack" cases) has no
+    // failureKind at all, so it correctly falls through to the roll instead.
+    const lossMessages = rollLureTackleLossOnFailure(store, gameState, failure.failureKind === "line_snapped");
+
     return {
         kind: "lost",
         catchResult: castSession.catchResult,
         failure: failure,
         baitMessage: castSession.baitMessage,
+        gearMessages: (castSession.gearMessages || []).concat(lossMessages),
         worldChanges: castSession.worldChanges
     };
 }
@@ -203,6 +217,7 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
             granted: granted,
             grantOverflow: grantOverflow,
             baitMessage: castSession.baitMessage,
+            gearMessages: castSession.gearMessages,
             worldChanges: castSession.worldChanges
         };
     }
@@ -230,6 +245,7 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
         granted: granted,
         grantOverflow: grantOverflow,
         baitMessage: castSession.baitMessage,
+        gearMessages: castSession.gearMessages,
         worldChanges: castSession.worldChanges
     };
 }
