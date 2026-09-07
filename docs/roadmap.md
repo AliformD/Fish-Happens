@@ -755,6 +755,66 @@ Needs Phase 8 (the look) and Phase 12 (sound) first.
 
 ---
 
+## Phase 16 — built
+
+Every bullet above shipped. In order:
+
+- **A real build-up.** `js/ui/crate-icon.js` draws the box in code - body,
+  a domed lid, two latch clasps, all their own SVG groups - the same "no
+  art dependency" approach as every other icon in the game. Opening a box
+  now shakes it, the latches pop off, a held beat of nothing while the glow
+  builds, then the lid swings open and fades - all before a single card
+  appears.
+- **The rarity is felt before it is read.** The glow behind the box is
+  colour-matched to the best rarity anywhere in that specific box's actual
+  roll - not a fixed colour per box, since a Starter Box can still roll
+  something good - and both its opacity and the length of the held beat
+  scale up for a better box.
+- **A held breath on rare items**, now on both ends: the existing per-card
+  pause (rarer means longer) is joined by a pulsing glow on epic, legendary
+  and mythic cards - one shared keyframe, coloured per rarity through a CSS
+  custom property, escalating from a steady glow on epic to a faster pulse
+  on legendary and mythic.
+- **Sound doing the heavy lifting.** Ten new placeholder sounds
+  (`tools/generate-placeholder-sounds.mjs`, same DSP toolkit as Phase 13):
+  a shake, a latch, a hinge-plus-rising-tone for the open, one reveal chime
+  per rarity tier (richer and longer for the better ones, the biggest
+  reusing `trophy`'s ascending-run-into-a-held-chord trick), and a separate
+  steadier chord for the pity slot.
+- **Never punish the fortieth box.** The "Show me everything" skip button
+  is on screen from the very first frame - shake, latch, glow, it does not
+  matter which - and every stage of the build-up runs through the same
+  `pendingTimer` the skip already knew how to cancel, so skipping mid-shake
+  cancels cleanly with no extra code path to keep in sync. Skipping also
+  deliberately does not fire the per-card reveal sounds - dumping five
+  overlapping chimes at once on a skip would be a worse experience than
+  the ceremony it is replacing, not a faster one.
+- **The pity slot gets its own treatment.** It keeps its rarity's glow (it
+  is still whatever rarity it actually is) but trades the bouncy spring
+  entrance every other card gets for a plain, steady settle - no surprise,
+  because there was not supposed to be one. `crate_pity` plays instead of
+  the rarity chime: two notes together with a slow attack rather than an
+  ascending run, so it *sounds* settled too.
+
+**Verified** in a real browser with `Audio.prototype.play` patched to log
+every sound: confirmed the full build-up sequence in order (shake, latch,
+open, then one reveal chime per card, matching each card's actual rarity)
+with the DOM state checked at each stage (shaking class, latches-open
+class, glow-lit class, lid gone, stage removed); confirmed skipping barely
+20ms into the shake - long before any card would normally appear - clears
+everything instantly and shows every card with no error; confirmed the
+pity slot correctly does *not* fire when a box's natural roll already met
+its own promise (crates.js already got this right; forcing an all-common
+roll via a stubbed `Math.random` was needed to actually make pity kick in,
+which then confirmed both the `reveal-settle` animation and the
+`crate_pity` sound land on the right card); confirmed the escalating glow
+by forcing an all-mythic roll and reviewing the result directly; confirmed
+`prefers-reduced-motion` collapses every new animation while the ceremony
+still completes correctly; confirmed the 360px overlay still fits with no
+overflow during the build-up. `tools/self-test.mjs`: 223/223 passing.
+
+---
+
 # Phase 17 — The trophy wall (your item 12)
 
 The display case is currently a list, which is a shame for the fish you chose

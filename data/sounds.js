@@ -145,5 +145,98 @@ defineContent("sounds.js", [
     "file": "assets/sounds/trophy.wav",
     "base_volume": 0.75,
     "description": "Layered ON TOP of catch_landed, never instead of it, for a catch large enough to count as a trophy."
+  },
+
+  // Phase 16 - opening a tackle box. Three build-up sounds, then one reveal
+  // chime per rarity plus a separate steadier one for the pity slot.
+  {
+    "id": "crate_shake",
+    "name": "Crate shake",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_shake.wav",
+    "base_volume": 0.55,
+    "description": "The box rattling, the moment the reveal starts."
+  },
+  {
+    "id": "crate_latch",
+    "name": "Crate latch",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_latch.wav",
+    "base_volume": 0.6,
+    "description": "The latches letting go."
+  },
+  {
+    "id": "crate_open",
+    "name": "Crate open",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_open.wav",
+    "base_volume": 0.65,
+    "description": "The hinge, plus a rising tone as the lid comes open."
+  },
+  {
+    "id": "crate_reveal_common",
+    "name": "Reveal - common",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_common.wav",
+    "base_volume": 0.5,
+    "description": "A common item landing - the plainest of the six reveal chimes."
+  },
+  {
+    "id": "crate_reveal_uncommon",
+    "name": "Reveal - uncommon",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_uncommon.wav",
+    "base_volume": 0.5,
+    "description": "An uncommon item landing."
+  },
+  {
+    "id": "crate_reveal_rare",
+    "name": "Reveal - rare",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_rare.wav",
+    "base_volume": 0.55,
+    "description": "A rare item landing."
+  },
+  {
+    "id": "crate_reveal_epic",
+    "name": "Reveal - epic",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_epic.wav",
+    "base_volume": 0.6,
+    "description": "An epic item landing."
+  },
+  {
+    "id": "crate_reveal_legendary",
+    "name": "Reveal - legendary",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_legendary.wav",
+    "base_volume": 0.65,
+    "description": "A legendary item landing."
+  },
+  {
+    "id": "crate_reveal_mythic",
+    "name": "Reveal - mythic",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_mythic.wav",
+    "base_volume": 0.75,
+    "description": "The biggest of the six reveal chimes, for the rarest tier in the game."
+  },
+  {
+    "id": "crate_pity",
+    "name": "Reveal - owed",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_pity.wav",
+    "base_volume": 0.6,
+    "description": "The pity slot landing. Deliberately calmer and steadier than the rarity chimes above - it was always coming, so it should not sound like luck."
   }
 ]);

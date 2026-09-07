@@ -1153,6 +1153,117 @@
    THE TACKLE BOX REVEAL
    --------------------------------------------------------------------------- */
 
+/* --- The build-up: the crate, before anything is revealed --------------- */
+
+.crate-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 150px;
+    margin: 6px 0 2px 0;
+    overflow: visible;
+    transition: opacity 380ms var(--ease-out), height 380ms var(--ease-out), margin 380ms var(--ease-out);
+}
+
+.crate-stage-done {
+    opacity: 0;
+    height: 0;
+    margin: 0;
+}
+
+.crate-glow {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    filter: blur(26px);
+    opacity: 0;
+    transition: opacity var(--motion-slow) var(--ease-out);
+}
+
+.crate-glow-common     { background-color: var(--rarity-common); }
+.crate-glow-uncommon   { background-color: var(--rarity-uncommon); }
+.crate-glow-rare       { background-color: var(--rarity-rare); }
+.crate-glow-epic       { background-color: var(--rarity-epic); }
+.crate-glow-legendary  { background-color: var(--rarity-legendary); }
+.crate-glow-mythic     { background-color: var(--rarity-mythic); }
+
+/* Lit once the latches let go, so the glow builds during the held breath
+   rather than being there from the first frame. Escalates for the good
+   ones - a rare-or-better box pulses harder and faster. */
+.crate-glow-lit {
+    opacity: 0.5;
+    animation: crate-glow-pulse 1.1s ease-in-out infinite;
+}
+
+.crate-glow-lit.crate-glow-epic,
+.crate-glow-lit.crate-glow-rare {
+    opacity: 0.6;
+    animation-duration: 0.9s;
+}
+
+.crate-glow-lit.crate-glow-legendary,
+.crate-glow-lit.crate-glow-mythic {
+    opacity: 0.75;
+    animation-duration: 0.7s;
+}
+
+@keyframes crate-glow-pulse {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.18); }
+}
+
+.crate-icon-wrap {
+    position: relative;
+    z-index: 1;
+}
+
+.crate-shaking {
+    animation: crate-shake 500ms ease-in-out;
+}
+
+@keyframes crate-shake {
+    0%, 100% { transform: translateX(0) rotate(0); }
+    15%      { transform: translateX(-3px) rotate(-2deg); }
+    30%      { transform: translateX(3px) rotate(2deg); }
+    45%      { transform: translateX(-3px) rotate(-2deg); }
+    60%      { transform: translateX(3px) rotate(2deg); }
+    75%      { transform: translateX(-2px) rotate(-1deg); }
+    90%      { transform: translateX(2px) rotate(1deg); }
+}
+
+.crate-body       { fill: var(--colour-raised); }
+.crate-band       { fill: var(--colour-line); }
+.crate-lid-shape  { fill: var(--colour-raised); stroke: var(--colour-line); stroke-width: 1; }
+.crate-latch      { fill: var(--colour-gold); }
+
+/* The latches pop off first, before the lid ever moves - a little offset
+   between the two so they read as two separate catches letting go. */
+.crate-latches-open .crate-latch {
+    animation: crate-latch-pop 300ms var(--ease-out) forwards;
+}
+
+.crate-latches-open .crate-latch:last-child {
+    animation-delay: 120ms;
+}
+
+@keyframes crate-latch-pop {
+    to { opacity: 0; transform: translateY(-6px) scale(0.6); }
+}
+
+/* The lid swings open on the seam at the back, then fades with it - reading
+   as "flew open in a burst of light" rather than a careful hinge. */
+.crate-lid-open {
+    transform-origin: 50px 42px;
+    animation: crate-lid-open 550ms var(--ease-spring) forwards;
+}
+
+@keyframes crate-lid-open {
+    from { transform: rotate(0deg); opacity: 1; }
+    to   { transform: rotate(-100deg) translateY(-6px); opacity: 0; }
+}
+
 .reveal {
     position: fixed;
     inset: 0;
@@ -1221,6 +1332,46 @@
 .reveal-epic       { border-left-color: var(--rarity-epic); }
 .reveal-legendary  { border-left-color: var(--rarity-legendary); }
 .reveal-mythic     { border-left-color: var(--rarity-mythic); }
+
+/* A held breath on the rare ones: a glow that stays lit rather than the
+   card just dropping in and sitting still. One shared keyframe, coloured
+   per rarity through a custom property, escalating from a steady glow on
+   epic to a faster pulse on legendary and mythic. (Design spec 14, item 10
+   - "the animation slows and lingers where a common one snaps past.") */
+@keyframes reveal-card-glow-pulse {
+    0%, 100% { box-shadow: 0 0 16px var(--glow-colour), var(--shadow-panel); }
+    50%      { box-shadow: 0 0 28px var(--glow-colour), var(--shadow-panel); }
+}
+
+.reveal-epic {
+    --glow-colour: rgba(165, 131, 221, 0.4);
+    box-shadow: 0 0 16px var(--glow-colour), var(--shadow-panel);
+}
+
+.reveal-legendary {
+    --glow-colour: rgba(215, 165, 68, 0.45);
+    box-shadow: 0 0 16px var(--glow-colour), var(--shadow-panel);
+    animation: reveal-drop 320ms var(--ease-spring), reveal-card-glow-pulse 1.5s ease-in-out infinite 320ms;
+}
+
+.reveal-mythic {
+    --glow-colour: rgba(224, 105, 155, 0.5);
+    box-shadow: 0 0 16px var(--glow-colour), var(--shadow-panel);
+    animation: reveal-drop 320ms var(--ease-spring), reveal-card-glow-pulse 1.2s ease-in-out infinite 320ms;
+}
+
+/* The pity slot: it was owed, not lucky, so it does not get the same
+   bouncy surprise entrance every other card gets - a plain, steady settle
+   instead. Placed after every rarity rule above so it always wins on
+   whichever one also applies. (Design spec 14, item 10.) */
+.reveal-card-pity {
+    animation: reveal-settle 420ms var(--ease-out);
+}
+
+@keyframes reveal-settle {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: none; }
+}
 
 .reveal-kind {
     font-size: 0.72rem;
