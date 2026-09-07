@@ -109,13 +109,14 @@ function beginCast(store, gameState, castPowerFraction) {
     const fishableDepths = listFishableDepths(gameState.world, location);
     const castDepth = depthFromCastPower(store, gear, fishableDepths, castPowerFraction);
 
-    const castWorld = {
-        location: gameState.world.location,
-        depth: castDepth,
-        time: gameState.world.time,
-        weather: gameState.world.weather,
-        season: gameState.world.season
-    };
+    // A full copy of the world, not a hand-picked list of fields - so that
+    // buildConditionSet's own internal depth check (which re-derives
+    // fishableDepths from whatever worldState it is handed) sees the real
+    // boatRental and day, not just location/time/weather/season. Missing
+    // those silently defeats an active boat rental: without them,
+    // listFishableDepths treats every boat-only depth as unreachable no
+    // matter what beginCast itself already decided.
+    const castWorld = Object.assign({}, gameState.world, { depth: castDepth });
 
     // The catch is decided at the START of the wait, not the end, so every
     // stage after this can be scaled to what is actually on the line.

@@ -500,13 +500,10 @@ function makePoolPanel(app) {
         previewDepth = reachableDepths[reachableDepths.length - 1];
     }
 
-    const previewWorld = {
-        location: app.gameState.world.location,
-        depth: previewDepth,
-        time: app.gameState.world.time,
-        weather: app.gameState.world.weather,
-        season: app.gameState.world.season
-    };
+    // A full copy of the world (see the same fix in cast.js's beginCast) so
+    // buildConditionSet's own depth re-check still sees boatRental and day,
+    // rather than silently treating an active rental as if it did not exist.
+    const previewWorld = Object.assign({}, app.gameState.world, { depth: previewDepth });
 
     const pool = previewPool(store, gear, previewWorld, true);
     const children = [];
