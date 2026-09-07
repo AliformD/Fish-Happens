@@ -311,15 +311,10 @@ function renderShopScreen(app, container) {
         { name: "upgrades", label: "Storage" }
     ];
 
-    const chips = sections.map(function (section) {
-        return makeButton(section.label,
-            shopSection === section.name ? "chip chip-on" : "chip",
-            function () {
-                shopSection = section.name;
-                app.refresh();
-            });
-    });
-    container.appendChild(makeBox("div", "chip-row", chips));
+    container.appendChild(makeChipRow(sections, shopSection, function (chosenName) {
+        shopSection = chosenName;
+        app.refresh();
+    }));
 
     if (shopSection === "boxes") {
         container.appendChild(makePanel("Tackle boxes", [

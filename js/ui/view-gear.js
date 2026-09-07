@@ -10,7 +10,59 @@
 // the current setup actually presents to the water - which tags, how strong
 // and how visible the line is, how deep it reaches - because that is the whole
 // mechanism by which gear decides what you can catch. (Design spec 9.2.)
+//
+// What you own is sorted into labelled compartments, one per gear type, with
+// a chip row to jump straight to one. A backpack, not a pile: rods live with
+// rods, and finding a particular line never means scrolling past every lure
+// you have ever picked up. (Roadmap 2, Phase 19.)
 // ---------------------------------------------------------------------------
+
+// Which compartment of the backpack is showing. "all" stacks every one of
+// them. Screen-local, like every other chip state in the game - it is a view
+// preference, not progress, so it never goes in the save.
+let gearSection = "all";
+
+/**
+ * The one number that matters most about a piece of gear, short enough to sit
+ * in a dropdown next to its name.
+ *
+ * This is what makes a dropdown a comparison rather than a list of names: the
+ * whole reason to pick one rod over another is the number, so the number has
+ * to be visible at the moment you choose. Fields are duck-typed in the same
+ * order describeGearStats uses, so a gear type with none of them just gets no
+ * suffix rather than a wrong one.
+ */
+function headlineStatFor(entry) {
+    if (typeof entry.max_fish_lb === "number") {
+        return "holds " + entry.max_fish_lb + " lb";
+    }
+    if (typeof entry.strength_lb === "number") {
+        return entry.strength_lb + " lb, visibility " + entry.visibility;
+    }
+    if (typeof entry.drag_lb === "number") {
+        return "drag " + entry.drag_lb + " lb";
+    }
+    if (Array.isArray(entry.tags) && entry.tags.length > 0) {
+        return entry.tags.join(", ");
+    }
+    return null;
+}
+
+/**
+ * Is this exact piece of gear the one currently on the rod?
+ *
+ * Read through SETUP_SLOTS rather than a hardcoded slot list, so a new gear
+ * type added later needs no change here.
+ */
+function isEquippedGear(gameState, entry) {
+    for (const slotDefinition of SETUP_SLOTS) {
+        if (slotDefinition.storeName === entry._storeName
+            && gameState.equippedSetup[slotDefinition.slotName] === entry.id) {
+            return true;
+        }
+    }
+    return false;
+}
 
 /**
  * Builds the dropdown for one setup slot.
@@ -56,6 +108,9 @@ function makeSlotDropdown(app, slotDefinition) {
         let label = entry.name;
 
         // Show how much bait is left, since that is the thing that runs out.
+        // Everything else shows the number you would actually compare two of
+        // them on, so choosing between two rods does not mean closing this
+        // dropdown and going to read their cards.
         if (slotDefinition.slotName === "bait") {
             for (const stack of gameState.inventory.bait) {
                 if (stack.contentId === contentId) {
@@ -63,6 +118,11 @@ function makeSlotDropdown(app, slotDefinition) {
                         ? " (unlimited)"
                         : " (" + stack.usesRemaining + " left)";
                 }
+            }
+        } else {
+            const headline = headlineStatFor(entry);
+            if (headline) {
+                label += " (" + headline + ")";
             }
         }
 
@@ -136,12 +196,21 @@ function describeGearStats(entry) {
 }
 
 function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
-    const card = makeElement("div", "gear-card");
+    const isOnTheRod = isEquippedGear(app.gameState, entry);
+
+    const card = makeElement("div", "gear-card" + (isOnTheRod ? " gear-card-equipped" : ""));
 
     const heading = makeElement("div", "gear-heading");
     heading.appendChild(makeElement("span", "gear-name", entry.name
         + (countOwned > 1 ? " x" + countOwned : "")));
     heading.appendChild(makeTag(capitaliseFirstLetter(entry.rarity), entry.rarity));
+
+    // Which of these is actually on the rod was only visible in the dropdowns
+    // at the top of the screen before. Marking the card means you can scroll
+    // the compartment and see it without scrolling back up.
+    if (isOnTheRod) {
+        heading.appendChild(makeTag("Equipped", "here"));
+    }
     card.appendChild(heading);
 
     if (extraLabel) {
@@ -353,63 +422,150 @@ function renderGearScreen(app, container) {
     container.appendChild(makeConditionPreview(app));
     container.appendChild(makeSavedSetupsPanel(app));
 
-    // --- Gear inventory ---------------------------------------------------
+    // --- The backpack -----------------------------------------------------
     const gearUsed = getUsedSlots(gameState, "gear");
     const gearCap = getCapacity(store, gameState, "gear");
+    const baitUsed = getUsedSlots(gameState, "bait");
+    const baitCap = getCapacity(store, gameState, "bait");
 
-    // Group identical gear so owning three of the same line reads as one row,
-    // remembering one instance id per group so a card knows which copy to sell.
+    container.appendChild(makePanel("Backpack", [
+        makeBox("div", "stat-list", [
+            makeStatRow("Gear space", gearUsed + " of " + gearCap),
+            makeStatRow("Bait stacks", baitUsed + " of " + baitCap)
+        ]),
+        makeElement("p", "hint",
+            "Rods, reels, lines, lures and tackle all share the same gear space."
+            + " Bait is counted separately, in stacks.")
+    ]));
+
+    // Bait sits alongside the gear compartments here even though it is a
+    // different inventory store underneath, because to the player it is just
+    // another thing in the bag.
+    // Plurals rather than describeStoreName's singular, because these label a
+    // shelf rather than one item. "Tackle" and "Bait" have no plural worth
+    // printing, so they stay as they are.
+    const compartmentLabels = {
+        rods: "Rods", reels: "Reels", lines: "Lines",
+        baits: "Bait", lures: "Lures", tackle: "Tackle"
+    };
+
+    const compartments = SETUP_SLOTS.map(function (slotDefinition) {
+        return {
+            name: slotDefinition.storeName,
+            label: compartmentLabels[slotDefinition.storeName]
+                || describeStoreName(slotDefinition.storeName)
+        };
+    });
+
+    container.appendChild(makeChipRow(
+        [{ name: "all", label: "All" }].concat(compartments),
+        gearSection,
+        function (chosenName) {
+            gearSection = chosenName;
+            app.refresh();
+        }
+    ));
+
+    for (const compartment of compartments) {
+        if (gearSection !== "all" && gearSection !== compartment.name) {
+            continue;
+        }
+        container.appendChild(makeSectionHeader(compartment.label,
+            String(countInCompartment(app, compartment.name))));
+        container.appendChild(makeCompartment(app, compartment.name));
+    }
+
+    container.appendChild(makePanel("Need more of it?", [
+        makeElement("p", "hint",
+            "Tackle boxes, bait and more storage are all on the Shop screen.")
+    ]));
+}
+
+/**
+ * How many things are in one compartment. Counts every copy, so owning three
+ * of the same line reads as three - the header is answering "how much of this
+ * am I carrying", not "how many different kinds".
+ */
+function countInCompartment(app, storeName) {
+    if (storeName === "baits") {
+        return app.gameState.inventory.bait.length;
+    }
+
+    return app.gameState.inventory.gear.filter(function (instance) {
+        const entry = app.store.byId[instance.contentId];
+        return entry && entry._storeName === storeName;
+    }).length;
+}
+
+/**
+ * One compartment of the backpack: every card of a single gear type.
+ *
+ * Identical gear is grouped so owning three of the same line reads as one row,
+ * remembering one instance id per group so a card knows which copy to sell.
+ * Within a compartment the order is deliberate rather than whatever order
+ * things happened to be picked up in: what is on the rod first, then the best
+ * of what is spare, then alphabetically.
+ */
+function makeCompartment(app, storeName) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    if (storeName === "baits") {
+        const baitCards = gameState.inventory.bait.map(function (stack) {
+            const entry = store.byId[stack.contentId];
+            if (!entry) {
+                return null;
+            }
+            return makeGearCard(app, entry, 1, stack.usesRemaining === Infinity
+                ? "Never runs out"
+                : stack.usesRemaining + " casts left");
+        }).filter(card => card !== null);
+
+        return baitCards.length > 0
+            ? makeBox("div", "gear-list", baitCards)
+            : makeElement("p", "display-empty", "No bait in here.");
+    }
+
     const countsByContentId = {};
     const oneInstancePerContentId = {};
 
     for (const instance of gameState.inventory.gear) {
+        const entry = store.byId[instance.contentId];
+        if (!entry || entry._storeName !== storeName) {
+            continue;
+        }
         countsByContentId[instance.contentId] = (countsByContentId[instance.contentId] || 0) + 1;
         if (!oneInstancePerContentId[instance.contentId]) {
             oneInstancePerContentId[instance.contentId] = instance.instanceId;
         }
     }
 
-    const gearCards = [];
-    for (const contentId of Object.keys(countsByContentId)) {
-        const entry = store.byId[contentId];
-        if (entry) {
-            gearCards.push(makeGearCard(app, entry, countsByContentId[contentId], null,
-                oneInstancePerContentId[contentId]));
+    const rarityLadder = store.vocabulary.rarities || [];
+
+    const sortedIds = Object.keys(countsByContentId).sort(function (leftId, rightId) {
+        const left = store.byId[leftId];
+        const right = store.byId[rightId];
+
+        const leftEquipped = isEquippedGear(gameState, left) ? 0 : 1;
+        const rightEquipped = isEquippedGear(gameState, right) ? 0 : 1;
+        if (leftEquipped !== rightEquipped) {
+            return leftEquipped - rightEquipped;
         }
-    }
 
-    container.appendChild(makePanel(
-        "Gear (" + gearUsed + " of " + gearCap + ")",
-        gearCards.length > 0
-            ? [makeBox("div", "gear-list", gearCards)]
-            : [makeElement("p", "hint", "You own no gear.")]
-    ));
-
-    // --- Bait inventory ---------------------------------------------------
-    const baitCards = [];
-    for (const stack of gameState.inventory.bait) {
-        const entry = store.byId[stack.contentId];
-        if (!entry) {
-            continue;
+        const rarityGap = rarityLadder.indexOf(right.rarity) - rarityLadder.indexOf(left.rarity);
+        if (rarityGap !== 0) {
+            return rarityGap;
         }
-        const remainingLabel = stack.usesRemaining === Infinity
-            ? "Never runs out"
-            : stack.usesRemaining + " casts left";
-        baitCards.push(makeGearCard(app, entry, 1, remainingLabel));
-    }
 
-    const baitUsed = getUsedSlots(gameState, "bait");
-    const baitCap = getCapacity(store, gameState, "bait");
+        return left.name.localeCompare(right.name);
+    });
 
-    container.appendChild(makePanel(
-        "Bait (" + baitUsed + " of " + baitCap + " stacks)",
-        baitCards.length > 0
-            ? [makeBox("div", "gear-list", baitCards)]
-            : [makeElement("p", "hint", "You have no bait.")]
-    ));
+    const cards = sortedIds.map(function (contentId) {
+        return makeGearCard(app, store.byId[contentId], countsByContentId[contentId], null,
+            oneInstancePerContentId[contentId]);
+    });
 
-    container.appendChild(makePanel("Need more of it?", [
-        makeElement("p", "hint",
-            "Tackle boxes, bait and more storage are all on the Shop screen.")
-    ]));
+    return cards.length > 0
+        ? makeBox("div", "gear-list", cards)
+        : makeElement("p", "display-empty", "Nothing in here yet.");
 }

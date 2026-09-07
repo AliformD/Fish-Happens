@@ -310,16 +310,10 @@ function renderJournalScreen(app, container) {
     filters.push({ name: "missing", label: "Still missing" });
     filters.push({ name: "reachable", label: "Catchable now" });
 
-    const filterButtons = filters.map(function (filter) {
-        return makeButton(filter.label,
-            journalFilter === filter.name ? "chip chip-on" : "chip",
-            function () {
-                journalFilter = filter.name;
-                app.refresh();
-            });
-    });
-
-    container.appendChild(makeBox("div", "chip-row", filterButtons));
+    container.appendChild(makeChipRow(filters, journalFilter, function (chosenName) {
+        journalFilter = chosenName;
+        app.refresh();
+    }));
 
     // --- Which entries to show -------------------------------------------
     let reachableIds = null;

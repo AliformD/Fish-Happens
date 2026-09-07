@@ -54,17 +54,36 @@ function makeLivewellCard(app, storedItem) {
     const priceDetails = computeSellPrice(store, app.gameState, storedItem);
     const roundedPrice = Math.round(priceDetails.finalPrice);
 
+    // The fish itself, drawn the same way the journal and the trophy wall
+    // draw it, so one fish looks like one fish everywhere in the game rather
+    // than being a picture in two places and a line of text here. Safe by
+    // construction: fishart.js may only ever draw a caught fish, and
+    // everything in the livewell has by definition just been caught.
+    const top = makeElement("div", "catch-card-top");
+
+    const art = makeElement("div", "catch-art");
+    art.appendChild(catchable.type === "fish"
+        ? makeFishArt(catchable, 96)
+        : makeSilhouette(catchable, true, 64));
+    top.appendChild(art);
+
+    const titleBlock = makeElement("div", "catch-title");
+
     const heading = makeElement("div", "gear-heading");
     heading.appendChild(makeElement("span", "gear-name", catchable.name));
     heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
     if (storedItem.isTrophy) {
         heading.appendChild(makeTag("Trophy", "trophy"));
     }
-    card.appendChild(heading);
+    titleBlock.appendChild(heading);
 
     if (typeof storedItem.sizeInPounds === "number") {
-        card.appendChild(makeElement("div", "catch-size", formatWeightInPounds(storedItem.sizeInPounds)));
+        titleBlock.appendChild(makeElement("div", "catch-size",
+            formatWeightInPounds(storedItem.sizeInPounds)));
     }
+
+    top.appendChild(titleBlock);
+    card.appendChild(top);
 
     // The breakdown. Each line is one multiplier from design spec section 8.1.
     const breakdownRows = [
@@ -319,15 +338,10 @@ function renderLivewellScreen(app, container) {
         { name: "display",  label: "Display case" }
     ];
 
-    const chips = sections.map(function (section) {
-        return makeButton(section.label,
-            livewellSection === section.name ? "chip chip-on" : "chip",
-            function () {
-                livewellSection = section.name;
-                app.refresh();
-            });
-    });
-    container.appendChild(makeBox("div", "chip-row", chips));
+    container.appendChild(makeChipRow(sections, livewellSection, function (chosenName) {
+        livewellSection = chosenName;
+        app.refresh();
+    }));
 
     // The board matters most here - this is where the player decides what to
     // sell and what to hold on to.

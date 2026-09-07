@@ -1,0 +1,439 @@
+# Fish Happens — Roadmap 2: the backpack, the world, and the catch
+
+## Context
+
+The 18 phases in `docs/roadmap.md` are finished and merged. Playing the result
+exposed two separate problems.
+
+**The screens got clunky as the game grew.** The Gear screen is one flat list in
+acquisition order — rods, reels, lines and lures all interleaved — so finding a
+particular rod means scrolling past everything else. It does not feel like a
+backpack. The Shop shows every upgrade tier at once, including ones already bought
+and ones still locked, so you cannot tell at a glance what you have upgraded. The
+Livewell shows fish as plain text while the Journal and Trophy wall both show real
+fish art, so the same fish looks like two different things depending which screen
+you are on.
+
+**The game has no long arc.** Everything is available almost immediately, size is a
+flat three-line formula that ignores which species it is, gear never wears out,
+travel is free, and catching a fish for the 200th time plays exactly like the
+first. There is nothing to master and nowhere to go.
+
+This roadmap fixes the screens first, then builds the missing arc: a world of four
+tiers you climb, gear that wears out and has to be re-earned, a size system where a
+genuinely huge fish is a once-in-a-lifetime event, and a familiarity system that
+rewards fishing the same water until you know it cold.
+
+**Deliverable:** a new `docs/roadmap-2.md` written into the repo in Phase 19, then
+the phases below built one at a time — each its own branch, PR and merge, exactly
+as Phases 8–18 were.
+
+## Decisions already settled
+
+| Decision | Choice |
+|---|---|
+| Build order | Screens first, then mechanics, then world content |
+| Saves | Fresh starts acceptable — **no migration steps needed** |
+| Final world size | 300–500 fish eventually: ~4 per creek, ~9 per river, ~20 per lake, the bulk in the oceans |
+| Durability | Rods/reels wear slowly, lines faster, scaled by gear rarity. Lures/tackle can be lost on a failed fight. A snapped line takes its terminal tackle with it |
+| Size band names | Their own vocabulary — **never** the rarity words, not even in config |
+| Hints | The paid hint system is **removed**. Everything is earned by catching |
+| Trophy wall | Per tier: creek 1, river 2, lake 5 (→8), ocean 10 (→20). Each extra slot dearer than the last |
+| Rod minimum | A fish whose maximum weight is under the rod's minimum simply does not bite |
+| Tackle boxes | Sold at every venue. **Price is the only gate** — no hard tier lock |
+
+---
+
+## Two shared channels, built once
+
+Four features want to push the size roll up (world record on the wall, familiarity,
+venue mastery, mounted-fish bonuses) and four want to permanently raise one
+species' sale price. Built as they arrive, that means editing `roll.js` and
+`economy.js` four times each. Instead:
+
+- **`rollModifiers`** — one argument threaded from `resolveCatch` into `rollSize`,
+  added in Phase 22. Later features add a term, not a rewrite.
+- **`computeSpeciesBonus(store, gameState, catchable)`** — one permanent
+  `speciesBonusMultiplier` in `computeSellPrice` (one local, one product term, one
+  returned field, one `makeStatRow`), added in Phase 30. Later features add a line
+  inside that one function.
+
+---
+
+# Group A — the screens
+
+No new mechanics. These land first so everything after is built on organized
+screens rather than retrofitted onto messy ones.
+
+### Phase 19 — The backpack
+
+- Group owned gear by type using `entry._storeName` (already set on every entry in
+  `js/data/content.js`), ordered by `SETUP_SLOTS` (`js/data/manifest.js`). Section
+  header per type with a count — **counts, not caps**, because `inventory.gear` is
+  one shared pool for rods/reels/lines/lures/tackle.
+- Chip row to jump to a type, reusing the existing `.chip` / `.chip-on` CSS.
+- "Equipped" tag on cards, reusing the existing `.tag-here` style.
+- Bait grouped the same way, kept in its own block (it is stored as stacks with
+  `usesRemaining`, not as instances).
+- **Livewell cards get fish art** — copy the `catchable.type === "fish" ?
+  makeFishArt(...) : makeSilhouette(...)` line the Journal and Trophy wall already
+  use. Safe by construction: art is only ever drawn for caught fish.
+- **Gear stats surfaced** on the setup summary and slot dropdowns. Everything
+  needed is already printed by `describeGearStats`; this is presentation only.
+- Add `makeChipRow` and a section-header helper to `js/ui/dom.js` — the chip
+  pattern is currently copy-pasted across three screens.
+
+Files: `js/ui/view-gear.js`, `js/ui/view-livewell.js`, `js/ui/view-fishing.js`
+(`makeSetupSummary`), `js/ui/dom.js`, `css/components.css`, plus `docs/roadmap-2.md`.
+
+## Phase 19 — built
+
+- **The backpack.** The Gear screen sorts what you own into one labelled
+  compartment per gear type — Rods, Reels, Lines, Bait, Lures, Tackle — each
+  with a header and a count, and a chip row to jump straight to one. Within a
+  compartment the order is deliberate: what is on the rod first, then the best
+  of what is spare, then alphabetically, instead of the acquisition order it
+  used before. A compartment you own nothing of says so rather than vanishing,
+  because an empty pocket is still information.
+- **Bait sits with everything else**, even though it is a different inventory
+  store underneath, because to the player it is just another thing in the bag.
+  The two capacities are shown together at the top instead of being buried in
+  two separate panel titles.
+- **"Equipped" on the card.** Which rod is actually on the rod was previously
+  only visible in the dropdowns at the top of the screen; now the card carries
+  a tag and an accent border, so you can see it without scrolling back up.
+- **The dropdowns compare rather than just list.** Each option carries the one
+  number you would actually choose on — `Medium Spinning Rod (holds 15 lb)`,
+  `8lb Monofilament (8 lb, visibility 4)`, `Plastic Spincast Reel (drag 8 lb)`.
+  Picking between two rods no longer means closing the dropdown to go and read
+  their cards.
+- **The livewell shows the fish.** Livewell cards now draw the same art the
+  journal and trophy wall use, so one fish looks like one fish everywhere
+  instead of being a picture in two places and a line of text in the third.
+  Junk keeps its plain silhouette, matching what the trophy wall already did.
+- **`makeChipRow` and `makeSectionHeader` moved into `js/ui/dom.js`**, and the
+  Shop, Journal and Livewell were switched over to them. The chip-building
+  pattern had been copy-pasted into three screens; it is now written once.
+
+**A bug caught by the 360px check, not by reading the code:** putting stats
+into the dropdown labels made the longest option wider than a phone screen, and
+`.field-grid` was a bare `1fr` grid. A grid track's minimum is its content's
+minimum by default, and a `<select>` is as wide as its widest option — so the
+longer labels pushed the entire screen sideways by 8px. Fixed properly, at the
+layout rather than by shortening the labels: `minmax(0, 1fr)` tracks,
+`min-width: 0` on the field, and a real `width`/`max-width` on `.field-input`,
+which also let a now-redundant duplicate width rule be deleted. The closed
+dropdown truncates a long option; opening it still shows the whole thing.
+
+**Verified** with 242/242 in `tools/self-test.mjs`, a clean
+`tools/check-content.mjs`, and a real-browser pass: every compartment rendering
+with the right count, duplicate gear still grouping as `x3`, the equipped item
+sorted first and tagged in each compartment, chip filtering down to a single
+compartment, an owned-nothing compartment showing its empty line, fish art and
+junk silhouettes both drawing correctly in the livewell, the Shop and Journal
+chips still switching after being moved onto the shared helper, and a 360px
+sweep that enumerates every element crossing the viewport edge — zero.
+
+### Phase 20 — The shop, tidied
+
+- Show **only the next unbought tier** in each upgrade family, with a progress line
+  ("Gear space — 2 of 3 bought"). Build it as a generic walk over `requires_upgrade`
+  chains, not a hardcoded family list.
+- Real subsections with clear separation.
+- **Make the section switch data-driven.** It is an `if/else if/else` chain today;
+  turning it into an array means the Boats tab in Phase 28 is one entry rather than
+  a rewrite.
+
+Files: `js/ui/view-shop.js`, `js/game/shop.js` (a `findNextTierInChain` helper),
+`css/components.css`.
+
+### Phase 21 — The journal, by venue
+
+- Journal grouped into venue sections, each with its own count ("Blue Creek — 2 of
+  4 found"). Add `computeCompletionByLocation` beside the existing
+  `computeCompletion`.
+- **Remove the paid hint system entirely** — `HINT_ORDER`, `describeHint`,
+  `listHintsFor`, `freeHintIsEarned`, `nextHintCost`, `revealNextHint`,
+  `revealedHintsFor`, the `journalHints` state and the hint UI.
+- Uncaught fish stay as `?????` plus the family-blind silhouette, inside their
+  venue's section. Grouping by venue is itself the replacement for the old "where
+  does it live" hint.
+- What you learned by catching is not lost: `conditionsSeen` already records where,
+  when and on what bait every catch happened.
+- `castsAtLocation` existed only to gate the free hint; repurpose it as per-venue
+  progress.
+- **Rule that must be right:** venue completion counts `type === "fish"` only, and a
+  fish with no `requires.locations` counts toward every venue (matching what
+  `freeHintIsEarned` already did). Get this wrong and venue mastery in Phase 32 can
+  never fire, because junk exists everywhere.
+
+Files: `js/game/journal.js`, `js/game/state.js`, `js/ui/view-journal.js`,
+`tools/node-environment.mjs`, `tools/self-test.mjs`.
+**Unblocks Phase 32.**
+
+---
+
+# Group B — the catch foundation
+
+### Phase 22 — How big is it
+
+The heart of the redesign, and the riskiest phase in this plan.
+
+- `size_lb.max` becomes the **reference maximum**, and bands are **fractions of the
+  min..max span**. Your 12 lb example is exactly a fish with `min: 5, max: 12`:
+  ordinary 0–0.43, then progressively rarer bands, top normal band 0.97–1.0, world
+  record above 1.0. **This needs zero changes to any of the 54 existing fish.**
+- **Roll band-first**: pick the band from weighted odds, then roll uniformly inside
+  it. Do not try to hit five band targets by tuning one exponent — it cannot be done
+  reliably, and band-first makes the escalation rule trivial and testable.
+- Bands are named **by fraction in config**, translated to display words only in the
+  UI. If the config literally says `"legendary"`, someone will eventually index
+  `difficultyTiers` with it — that field already carries six live meanings.
+- A top-band roll triggers a second dice; chaining pushes higher; chaining again
+  goes past the reference maximum. **The streak is per species**, stored on that
+  fish's journal entry and reset by any non-top roll of that species — a global
+  streak would let you farm minnows and cash it on a marlin.
+- **Delete the flat 3% trophy roll** (`catch.trophy_chance` /
+  `catch.trophy_min_fraction`) in the same commit. It currently decides "trophy"
+  *before* the size is known and has **zero economic effect** — it only prints a tag.
+  Keep `bonuses.trophy_min_fraction`, which is a real market threshold.
+- **Uncap `computeSizeMultiplier`**, which clamps at fraction 1 today. Without this,
+  a 12.3 lb world record sells for exactly what a 12.0 lb fish does and the headline
+  feature pays nothing. Also handle >100% in the journal size bar.
+- Add the `rollModifiers` channel.
+- **Extend `tools/simulate.mjs`** to print the realised band distribution. It
+  already tracks trophy rate and biggest catch. Tune against ~100k measured casts,
+  not intuition — this is the one phase where passing tests means nothing.
+
+Files: `js/engine/roll.js`, `js/engine/catch-engine.js`, `js/game/economy.js`,
+`js/game/journal.js`, `data/game_config.js`, `js/ui/view-journal.js`,
+`js/ui/view-fishing.js`, `js/ui/view-livewell.js`, `tools/simulate.mjs`,
+`tools/self-test.mjs`.
+
+### Phase 23 — Gear instances (no visible change)
+
+**This is a prerequisite for durability that is easy to miss.** `equippedSetup`
+stores **content ids**, not instance ids. If you own two identical rods, one nearly
+broken and one fresh, nothing in the game can tell which is equipped — so durability
+has nowhere to live. Keying wear on contentId instead would mean selling the worn
+rod and buying a fresh one resets nothing, which players notice immediately.
+
+Ships with no player-visible change, which makes it easy to verify and review.
+
+Files: `js/game/state.js`, `js/engine/conditions.js` (`resolveSetupGear`),
+`js/game/shop.js` (`saveCurrentSetup`, `loadSavedSetup`, `sellGear`'s
+unequip-by-contentId loop), `js/ui/view-gear.js` (`makeSlotDropdown`),
+`js/ui/view-fishing.js`, `js/game/save.js` (`removeMissingContent`).
+
+### Phase 24 — Rod minimums
+
+- `min_fish_lb` on rods; a fish whose `size_lb.max` is below it does not bite.
+- **Implementation detail that matters:** this cannot be a `REQUIREMENT_CHECKS`
+  entry. `filterCatchables` skips the requirement loop entirely for a fish with an
+  empty `requires` block — and `stray_minnow` ships exactly that. It needs a
+  **separate top-level pass** in `filterCatchables`.
+- Document the deliberate asymmetry with `min_line_lb`, which never filters:
+  `min_line_lb` is a property of the *species*, unknowable until you try, so the
+  fish stays in the pool and snaps you. `min_fish_lb` is printed on the *rod in your
+  hand*, so hiding it would be arbitrary punishment rather than discovery.
+- Add a `describeFailure` case so the "what you're missing" panel explains it.
+
+Files: `js/data/schemas.js`, `js/engine/conditions.js`, `js/engine/filter.js`,
+`data/rods.js`, `js/ui/view-gear.js`.
+
+### Phase 25 — Durability and break-offs
+
+- Maximum durability scales with gear **rarity**; rods and reels wear slowly, lines
+  fastest. Wear ticks in `beginCast`.
+- Lures and tackle can be lost when you lose a fight. **`missTheHookset` in
+  `view-minigame.js` is the one loss route that bypasses `cast.js` entirely** — it
+  must be handled there too or the most common failure never costs anything.
+- A snapped line takes its lure/bait/tackle with it, riding the existing
+  `findGearFailure` path which already knows when and why a line snapped.
+- Condition bar on gear cards and a clear warning before something goes.
+- `consumable` / `uses` already exist on the lure and tackle schemas and are **dead
+  code** — reuse or delete them, do not add a third mechanism.
+
+Files: `js/game/cast.js`, `js/ui/view-minigame.js`, `js/game/inventory.js`,
+`js/data/schemas.js`, the gear `data/*.js` files, `data/game_config.js`,
+`js/ui/view-gear.js`, `css/components.css`. **Depends on Phase 23.**
+
+---
+
+# Group C — the world
+
+### Phase 26 — Tiers and travel fees
+
+- `tier`, `travel_fee_same_tier`, `travel_fee_up_tier` on locations.
+- Set every `unlock_cost` to **0** but keep the field and `isLocationUnlocked` — it
+  costs nothing, keeps the tests and `removeMissingContent` honest, and leaves room
+  for exactly one gated venue later. Nothing hard-blocks a tier.
+- `travelToLocation` returns `{ok, message}` like every other action — it can now
+  fail on money. It returns a bare boolean today and **is in the tools allow-list
+  with self-test coverage**, so sweep the tests.
+- Travel UI grouped by tier, showing each fee.
+- Restructure locations into the real ladder and add the two creeks, so a new player
+  starts in a creek rather than at a lake.
+
+Files: `js/data/schemas.js`, `data/locations.js`, `data/fish.js`,
+`data/game_config.js`, `js/game/world.js`, `js/ui/view-fishing.js`,
+`tools/self-test.mjs`, `tools/node-environment.mjs`.
+
+### Phase 27 — Shore versus boat
+
+- Locations split depths into shore-reachable and boat-only. Lake shores are
+  limited; ocean shores very limited.
+- Rental costs money up front, is only available while the time band is `dawn` or
+  `day`, and lasts until night. Held as `{locationId, day}` in world state.
+  **Travelling ends the rental** — a boat hired at one lake should not work at
+  another.
+- The awkward bit: `findReachableDepths` takes no game state and has six callers.
+  Cleanest fix is a `listFishableDepths(store, gameState, location)` in `world.js`,
+  with `findReachableDepths` taking a depth **list** rather than a location.
+
+Files: `js/data/schemas.js`, `data/locations.js`, `js/game/world.js`,
+`js/engine/conditions.js`, `js/game/state.js`, `js/game/save.js`,
+`js/ui/view-fishing.js`.
+
+### Phase 28 — Boats you own
+
+- A **Boats** tab that appears once you have reached an ocean venue — one array
+  entry, thanks to Phase 20.
+- Several boats, each with its own livewell and storage capacity. Owning one removes
+  the rental fee: the long-run payoff and the main end-game purchase.
+- **A new `data/boats.js` content type, not an upgrade.** `upgrade.extra_slots` is
+  required with a minimum of 1 and cannot express "grants boat access", and the
+  upgrade card unconditionally prints a slot count.
+
+Files: new `data/boats.js`, `js/data/manifest.js`, `js/data/schemas.js`,
+`js/data/content.js`, `index.html`, `js/game/inventory.js`, `js/game/shop.js`,
+`js/game/state.js`, `js/ui/view-shop.js`, `tools/node-environment.mjs`.
+
+---
+
+# Group D — mastery
+
+### Phase 29 — The perfect setup
+
+**Must land before familiarity** — the familiarity gates reveal perfect-setup facts,
+and you cannot reveal data that does not exist yet.
+
+- A `perfect_setup` block on catchables: preferred rod, line, bait, lure, tackle,
+  depth.
+- Matching it **multiplies the hook chance above 1; not matching does nothing.** A
+  bonus and a penalty are the same curve with the baseline moved — one code path
+  keeps `previewPool` working unchanged for the "what's out there" panel.
+- This is the first weight modifier driven by the *fish* rather than the gear, so
+  `applyWeightModifiers` needs a third argument.
+
+Files: `js/data/schemas.js`, `js/engine/weights.js`, `js/engine/catch-engine.js`,
+`data/fish.js`, `tools/node-environment.mjs`, `tools/self-test.mjs`.
+
+### Phase 30 — Catch familiarity
+
+- Gates at 10, 25, 50, 75, 125, 200, 250, with ranks from Rookie to Mastery — one
+  config-driven ladder, reading the `count` that `recordCatch` already stores.
+- Each gate reveals one perfect-setup field. A fish only ever gives away facts it
+  actually has (the same rule the old hint order used); a fish with four facts runs
+  out at gate four but still earns the remaining ranks and multipliers.
+- Landing one with the full perfect setup by luck is a **perfect catch** and unlocks
+  everything at once.
+- Familiarity raises the size roll (via Phase 22's `rollModifiers`) up to +25%, and
+  raises sale price via the new `speciesBonusMultiplier`. Stacks on the rotating
+  bonuses.
+
+Files: `js/game/journal.js`, `js/game/economy.js`, `js/game/cast.js`,
+`js/ui/view-journal.js`, `js/ui/view-livewell.js`, `data/game_config.js`.
+**Depends on Phases 22 and 29.**
+
+### Phase 31 — Trophy walls, one per tier
+
+- Four walls: creek 1, river 2, lake 5, ocean 10. Lake upgrades to 8 and ocean to
+  20, one slot at a time, each dearer than the last — a chain of +1 upgrades with
+  rising prices, which the existing `requires_upgrade` machinery already expresses
+  with no new code.
+- Implemented as four inventory stores replacing today's single `display`.
+  `getCapacity` and `grows_store` work purely from data, and `display` is referenced
+  in only six places, so this is well bounded.
+- Relax `extra_slots` to `minimum: 0` while here.
+- A mounted fish pays a permanent bonus on its whole species, scaled by size band:
+  ordinary fish pay nothing, rarer bands pay progressively more, and a mounted
+  **world record** pays +15% on sales and +2% on the size roll. Both flow through
+  the two shared channels.
+
+Files: `data/game_config.js`, `data/upgrades.js`, `js/data/schemas.js`,
+`js/game/state.js`, `js/game/inventory.js`, `js/game/economy.js`,
+`js/game/save.js`, `js/data/validator.js`, `js/ui/view-livewell.js`.
+
+### Phase 32 — Venue mastery
+
+The anti-rush mechanic, and the reason to stay and farm.
+
+- Catch every fish species at a venue for a permanent bonus toward bigger fish there.
+- More importantly: **gear stops wearing out at that venue.** Rushing to the ocean
+  with creek gear means paying full durability costs on water you have not mastered
+  — exactly the economic wall you described.
+
+Files: `js/game/journal.js`, `js/game/cast.js`, `js/engine/roll.js`,
+`js/ui/view-journal.js`, `js/ui/view-fishing.js`.
+**Depends on Phases 21, 22 and 25.**
+
+---
+
+# Group E — economy and content
+
+### Phase 33 — Storage and prices
+
+Storage upgrades made substantially more expensive so each is a real purchase, and a
+pass over tackle box pricing so cost alone forms the tier ladder. Also the moment to
+simulate the full multiplier stack — familiarity ×1.25, world record ×1.15, mounted
+bonus, a rotating bonus up to ×3 and size up to ×2.5 compounds to roughly ×10 base,
+which wants checking before content authoring locks base values in.
+
+### Phase 34+ — The world, filled in
+
+Content authoring, paced by feel rather than a fish count. Creeks and rivers first
+(largely redistributing the existing 54 fish), then the four lakes, then the six
+ocean venues — Cabo San Lucas, New Zealand, the Florida Keys, Norway, Mozambique and
+Japan — where the bulk of the 300–500 fish live. Expect one phase per venue or pair
+of venues.
+
+---
+
+## How each phase gets verified
+
+The same standard that kept Phases 8–18 working:
+
+1. `node tools/self-test.mjs` — every phase adds tests; 242 passing today.
+2. `node tools/check-content.mjs` — content must load clean.
+3. `node tools/simulate.mjs --days=30` — thousands of casts, no errors.
+4. Real-browser Playwright checks driving the actual UI, including forced edge cases
+   (stubbing `Math.random` to force a world record, forcing gear to near-breaking).
+5. A 360px width check and a `prefers-reduced-motion` check on anything new.
+
+**Two checklist items for every single phase**, both of which fail confusingly when
+forgotten:
+
+- Any new global function must be added to `NAMES_THE_TOOLS_USE` in
+  `tools/node-environment.mjs`, or the test harness reports
+  `undefined is not a function` rather than anything useful.
+- New **top-level** state fields are auto-backfilled, but new **nested** blocks must
+  be added to the hardcoded `nestedBlocks` array in `js/game/save.js`. The symptom of
+  forgetting is an `undefined` deep inside a render function.
+
+## Risks worth naming now
+
+- **Phase 22 is the riskiest, and it fails silently.** Durability touches more files
+  but fails loudly — a broken setup means you cannot cast and you find out on the
+  first click. The size roll changes the meaning of existing content, feeds four
+  consumers that all currently clamp at the maximum, and produces output that is now
+  unbounded. A curve that makes top-band rolls a hundred times too common will not
+  fail a single assertion. The simulation extension is not optional.
+- **Removing paid hints leaves an unfound fish with no help at all.** Grouping the
+  journal by venue softens it — you can see something is missing and where. If it
+  reads as guesswork once there are 300+ fish, the fix is a per-venue nudge rather
+  than bringing the shop back.
+- **Phase 31 changes the shape of saved inventory** by splitting one display store
+  into four. Fresh saves are acceptable, so this is a rebuild, not a migration.
+- **Group F is genuinely open-ended.** Everything in Groups A–E is bounded and
+  finishable; the content should be paced by how the game feels.
