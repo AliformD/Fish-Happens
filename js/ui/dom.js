@@ -131,6 +131,41 @@ function makePanel(titleText, children) {
 }
 
 /**
+ * A row of chips - the game's standard way of switching between the parts of
+ * one screen. Every screen with sections builds its chips this way, so they
+ * all behave the same and there is one place to change how a chip works.
+ *
+ * sections is a list of { name, label }. whenChosen is handed the name.
+ */
+function makeChipRow(sections, activeName, whenChosen) {
+    const chips = sections.map(function (section) {
+        return makeButton(section.label,
+            section.name === activeName ? "chip chip-on" : "chip",
+            function () {
+                whenChosen(section.name);
+            });
+    });
+
+    return makeBox("div", "chip-row", chips);
+}
+
+/**
+ * A heading for one group inside a list, for screens that sort what they show
+ * into labelled compartments rather than one long run of cards. The count sits
+ * on the right, the way a stat row's value does.
+ */
+function makeSectionHeader(titleText, countText) {
+    const header = makeElement("div", "section-header");
+    header.appendChild(makeElement("span", "section-header-title", titleText));
+
+    if (countText) {
+        header.appendChild(makeElement("span", "section-header-count", countText));
+    }
+
+    return header;
+}
+
+/**
  * A "name on the left, value on the right" row.
  */
 function makeStatRow(labelText, valueText, extraClassName) {

@@ -252,17 +252,49 @@
     }
 }
 
+/* --- Section headers (a labelled compartment inside a screen) ------------ */
+
+.section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.section-header-title {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--colour-text-faint);
+}
+
+.section-header-count {
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--colour-text-quiet);
+}
+
 /* --- Form fields -------------------------------------------------------- */
 
+/* minmax(0, 1fr) rather than a bare 1fr: a grid track's minimum is its
+   content's minimum by default, and a <select> is as wide as its longest
+   option. Now that those options carry a stat as well as a name, a bare 1fr
+   pushed the whole screen sideways on a phone. */
 .field-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
 }
 
 @media (min-width: 520px) {
     .field-grid {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
 }
 
@@ -270,6 +302,9 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+
+    /* Lets the field shrink inside its track instead of forcing it wider. */
+    min-width: 0;
 }
 
 .field-label {
@@ -282,6 +317,11 @@
 .field-input {
     min-height: var(--tap-target);
     padding: 8px 10px;
+
+    /* Fill the field, never exceed it. The closed dropdown truncates a long
+       option; opening it still shows the whole thing. */
+    width: 100%;
+    max-width: 100%;
 
     background-color: var(--colour-raised);
     color: var(--colour-text);
@@ -584,6 +624,12 @@
     }
 }
 
+/* What is on the rod right now, marked so it can be picked out of a
+   compartment without scrolling back up to the dropdowns. */
+.gear-card-equipped {
+    border-color: var(--colour-accent);
+}
+
 .gear-heading {
     display: flex;
     flex-wrap: wrap;
@@ -620,6 +666,28 @@
     font-size: 1.15rem;
     font-weight: 700;
     color: var(--colour-accent);
+}
+
+/* The fish, then its name and weight beside it, above the price breakdown.
+   Same art the journal and trophy wall use. (Roadmap 2, Phase 19.) */
+
+.catch-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.catch-art {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.catch-title {
+    flex: 1 1 auto;
+    min-width: 0;
 }
 
 .journal-unknown {
@@ -1491,10 +1559,8 @@
     margin-bottom: 6px;
 }
 
-input.field-input {
-    width: 100%;
-}
-
+/* The width that used to live here is now on .field-input itself, for the
+   dropdowns as well as the text inputs. */
 input.field-input::placeholder {
     color: var(--colour-text-faint);
 }
