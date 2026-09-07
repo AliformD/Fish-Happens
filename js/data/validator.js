@@ -560,6 +560,18 @@ const WHOLE_ENTRY_CHECKS = {
                     suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
             }
         }
+    },
+
+    soundNeedsFileOrSynth: function (report, context, fileName, entryLabel, entry) {
+        if (entry.kind === "file" && (typeof entry.file !== "string" || entry.file.trim().length === 0)) {
+            report.error(fileName, entryLabel, "file",
+                "A \"file\" sound needs a file path, or there is nothing for it to play.");
+        }
+        if (entry.kind === "synth" && !isPlainObject(entry.synth)) {
+            report.error(fileName, entryLabel, "synth",
+                "A \"synth\" sound needs a synth block describing the tone to generate"
+                + " - for example { \"wave\": \"sine\", \"frequency\": 440, \"duration_ms\": 60 }.");
+        }
     }
 };
 

@@ -195,6 +195,46 @@ function makeKeyBindingRow(app, bindingName, title, explanation) {
 }
 
 /**
+ * One volume slider, drawn as a row with a 0-100% range input on the right.
+ *
+ * sliderName is one of the fields on gameState.settings.sound: "master",
+ * "effects" or "music". Updates as you drag, but only saves once you let go
+ * (or press an arrow key) - saving on every pixel of a drag would mean a lot
+ * of writes to local storage for no benefit.
+ */
+function makeVolumeSliderRow(app, sliderName, title, explanation) {
+    const row = makeElement("div", "setting-row");
+
+    const textBlock = makeElement("div", "setting-text");
+    textBlock.appendChild(makeElement("span", "setting-name", title));
+    textBlock.appendChild(makeElement("span", "setting-explanation", explanation));
+    row.appendChild(textBlock);
+
+    const sound = app.gameState.settings.sound || {};
+    const currentPercent = Math.round((typeof sound[sliderName] === "number" ? sound[sliderName] : 1) * 100);
+
+    const slider = makeElement("input", "volume-slider");
+    slider.type = "range";
+    slider.min = "0";
+    slider.max = "100";
+    slider.step = "5";
+    slider.value = String(currentPercent);
+
+    const readout = makeElement("span", "volume-readout", currentPercent + "%");
+
+    slider.addEventListener("input", function () {
+        readout.textContent = slider.value + "%";
+    });
+    slider.addEventListener("change", function () {
+        app.gameState.settings.sound[sliderName] = Number(slider.value) / 100;
+        app.save();
+    });
+
+    row.appendChild(makeBox("div", "volume-slider-wrap", [slider, readout]));
+    return row;
+}
+
+/**
  * The More screen: settings, the content report, and the save controls.
  */
 function drawMoreScreen(app, container) {
@@ -213,6 +253,29 @@ function drawMoreScreen(app, container) {
         "ON", "OFF"));
 
     container.appendChild(settingsPanel);
+
+    // --- Sound --------------------------------------------------------------
+    const soundPanel = makeElement("section", "panel");
+    soundPanel.appendChild(makeElement("h2", "panel-title", "Sound"));
+
+    soundPanel.appendChild(makeVolumeSliderRow(app, "master", "Master",
+        "Turns everything below down (or up) at once."));
+    soundPanel.appendChild(makeVolumeSliderRow(app, "effects", "Effects",
+        "Casting, reeling, catching - anything the game does in response to you."));
+    soundPanel.appendChild(makeVolumeSliderRow(app, "music", "Music",
+        "Nothing uses this yet. It is here so adding music later needs no change"
+        + " to this screen."));
+
+    const testButtons = makeElement("div", "button-row");
+    testButtons.appendChild(makeButton("Play a test sound", "secondary-button", function () {
+        playSound(app, "ui_confirm");
+    }));
+    testButtons.appendChild(makeButton("Play a synthesized tone", "secondary-button", function () {
+        playSound(app, "ui_tick");
+    }));
+    soundPanel.appendChild(testButtons);
+
+    container.appendChild(soundPanel);
 
     // --- Controls -----------------------------------------------------------
     const controlsPanel = makeElement("section", "panel");

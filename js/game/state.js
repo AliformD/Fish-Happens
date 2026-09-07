@@ -162,6 +162,16 @@ function createNewGameState(store) {
                 primary: "Space",
                 pullLeft: "ArrowLeft",
                 pullRight: "ArrowRight"
+            },
+
+            // Master, effects and music volume, each 0 to 1. Read by
+            // js/ui/sound-engine.js. Music has nothing to control yet -
+            // it is here so adding music later needs no Settings screen
+            // change.
+            sound: {
+                master: 1,
+                effects: 1,
+                music: 1
             }
         },
 
