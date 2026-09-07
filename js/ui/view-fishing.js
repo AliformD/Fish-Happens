@@ -122,6 +122,9 @@ function makeOutcomeCard(app, outcome) {
     if (catchResult.isTrophy) {
         tagRow.appendChild(makeTag("Trophy", "trophy"));
     }
+    if (catchResult.isWorldRecord) {
+        tagRow.appendChild(makeTag("World Record", "trophy"));
+    }
     card.appendChild(tagRow);
 
     if (typeof catchResult.sizeInPounds === "number") {

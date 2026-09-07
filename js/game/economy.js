@@ -47,10 +47,12 @@ function computeSizeMultiplier(catchable, sizeInPounds, economyConfig) {
 
     let fractionOfRange = (sizeInPounds - sizeRange.min) / span;
 
-    // A saved fish from older content could sit outside the current range.
+    // A saved fish from older content could sit below the current range.
     if (fractionOfRange < 0) { fractionOfRange = 0; }
-    if (fractionOfRange > 1) { fractionOfRange = 1; }
 
+    // No upper clamp any more - a world record, one that beat its species'
+    // known maximum, should sell for more than a fish that merely reached
+    // it. (Roadmap 2, phase 22.)
     return lowMultiplier + (fractionOfRange * (highMultiplier - lowMultiplier));
 }
 

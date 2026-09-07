@@ -184,8 +184,17 @@ const countsById = {};
 const outcomeCounts = { landed: 0, released: 0, lost: 0, invalid_setup: 0 };
 const failureCounts = {};
 let trophyCount = 0;
+let worldRecordCount = 0;
 let fallbackCount = 0;
 let biggestCatch = null;
+let biggestWorldRecord = null;
+
+// Which size band each sized catch landed in, in config order - the ground
+// truth for whether the roadmap 2 phase 22 tuning actually behaves the way
+// the numbers in game_config.js's catch.size_bands suggest it should. Read
+// this after any change to size_bands or size_escalation_chance.
+const sizeBandCounts = {};
+let sizedCatchCount = 0;
 
 const startedAt = Date.now();
 
@@ -230,14 +239,34 @@ for (let castNumber = 0; castNumber < castCount; castNumber++) {
     countsById[contentId] = (countsById[contentId] || 0) + 1;
 
     if (catchResult.isTrophy)  { trophyCount += 1; }
+    if (catchResult.isWorldRecord) { worldRecordCount += 1; }
     if (catchResult.wasFallback) { fallbackCount += 1; }
 
     if (typeof catchResult.sizeInPounds === "number") {
+        sizedCatchCount += 1;
+
+        if (catchResult.sizeBandId) {
+            sizeBandCounts[catchResult.sizeBandId] = (sizeBandCounts[catchResult.sizeBandId] || 0) + 1;
+        }
+
         if (biggestCatch === null || catchResult.sizeInPounds > biggestCatch.sizeInPounds) {
             biggestCatch = {
                 name: catchResult.catchable.name,
                 sizeInPounds: catchResult.sizeInPounds
             };
+        }
+        if (catchResult.isWorldRecord) {
+            const overBy = catchResult.catchable.size_lb
+                ? catchResult.sizeInPounds - catchResult.catchable.size_lb.max
+                : 0;
+            if (biggestWorldRecord === null || overBy > biggestWorldRecord.overBy) {
+                biggestWorldRecord = {
+                    name: catchResult.catchable.name,
+                    sizeInPounds: catchResult.sizeInPounds,
+                    maxKnown: catchResult.catchable.size_lb ? catchResult.catchable.size_lb.max : null,
+                    overBy: overBy
+                };
+            }
         }
     }
 
@@ -292,10 +321,41 @@ for (const failureKind of Object.keys(failureCounts)) {
 console.log("");
 console.log("  trophies        " + String(trophyCount).padStart(6)
     + grey("  (" + ((trophyCount / totalCasts) * 100).toFixed(2) + "%)"));
+console.log("  world records   " + String(worldRecordCount).padStart(6)
+    + grey("  (" + ((worldRecordCount / totalCasts) * 100).toFixed(4) + "%)"));
 console.log("  empty-pool junk " + String(fallbackCount).padStart(6));
 
 if (biggestCatch) {
     console.log("  biggest         " + cyan(biggestCatch.name + " at " + biggestCatch.sizeInPounds.toFixed(2) + " lb"));
+}
+if (biggestWorldRecord) {
+    console.log("  best record     " + cyan(biggestWorldRecord.name + " at "
+        + biggestWorldRecord.sizeInPounds.toFixed(2) + " lb, known max was "
+        + biggestWorldRecord.maxKnown.toFixed(2) + " lb"));
+}
+
+// The realised size-band distribution - the actual ground truth for how the
+// catch.size_bands and size_escalation_chance tuning in game_config.js
+// behaves, since the odds_weight numbers alone do not say how a legendary
+// hookset frequency or a full day of fishing actually feels. (Roadmap 2,
+// phase 22.)
+if (sizedCatchCount > 0) {
+    console.log("");
+    console.log(bold("Size bands (" + sizedCatchCount.toLocaleString("en-US") + " sized catches)"));
+
+    const configuredBands = store.gameConfig.catch && Array.isArray(store.gameConfig.catch.size_bands)
+        ? store.gameConfig.catch.size_bands
+        : [];
+    const bandOrder = configuredBands.length > 0
+        ? configuredBands.map(band => band.id)
+        : Object.keys(sizeBandCounts);
+
+    for (const bandId of bandOrder) {
+        const count = sizeBandCounts[bandId] || 0;
+        const percent = (count / sizedCatchCount) * 100;
+        const percentText = percent >= 0.1 ? percent.toFixed(2) + "%" : "1 in " + Math.round(sizedCatchCount / Math.max(1, count));
+        console.log("  " + bandId.padEnd(10) + String(count).padStart(7) + "  " + grey(percentText));
+    }
 }
 
 if (simulatedDays !== null) {

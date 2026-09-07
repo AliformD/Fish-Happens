@@ -198,6 +198,7 @@ function addToLivewell(store, gameState, catchResult) {
         contentId: catchResult.catchable.id,
         sizeInPounds: catchResult.sizeInPounds,
         isTrophy: catchResult.isTrophy,
+        isWorldRecord: catchResult.isWorldRecord,
         caughtOnDay: gameState.world.day,
 
         // Where it came from, because a bonus on saltwater catches has no
