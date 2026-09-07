@@ -51,7 +51,13 @@ const CATCHABLE_SCHEMA = {
         fight_override: { required: false, kind: "objectOrNull" },
         description:    { required: false, kind: "text" },
         grants:         { required: false, kind: "object" },
-        requires:       { required: false, kind: "nested", nestedFields: REQUIRES_FIELDS }
+        requires:       { required: false, kind: "nested", nestedFields: REQUIRES_FIELDS },
+
+        // An escape hatch for hand-drawn art. When set, the Journal shows
+        // this image instead of drawing the family's procedural shape - see
+        // js/ui/fishart.js. A path from index.html, the same way a sound's
+        // "file" field works.
+        artwork:        { required: false, kind: "text" }
     },
     // Rules that need to look at more than one field at once.
     wholeEntryChecks: ["fishNeedsSizeRange"]

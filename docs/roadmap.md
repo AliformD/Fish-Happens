@@ -674,6 +674,65 @@ bigger one out there. That is the journal doing its actual job.
 
 ---
 
+## Phase 15 — built
+
+- **`js/ui/fishart.js`.** The design prototype's body plans, ported as-is -
+  a catfish still has whiskers and a flat head, a gar still has a beak, an
+  eel is still a ribbon. Colour and pattern, which the prototype hand-picked
+  per demo fish, are now derived from each fish's own id the same way
+  `silhouette.js` already derives body proportions - a different hash seed,
+  so a species' colour and its shape vary independently - which is what
+  makes it work for every fish in `fish.js` rather than only the eight the
+  prototype happened to name. `catchable.artwork` is the escape hatch for
+  hand-drawn art later, checked before anything procedural runs.
+
+  **Only shown for a caught fish, and only for the "fish" type.** Both are
+  deliberate: the journal's hint system sells "family" as its cheapest hint
+  (see `HINT_ORDER` in `journal.js`), so drawing real anatomy for an
+  uncaught species would hand that out for free - an uncaught entry keeps
+  the old family-blind silhouette. And junk keeps the old silhouette too,
+  always - an "Old Boot" has no anatomy to draw, confirmed by actually
+  catching one and checking its card still shows the plain shape.
+
+- **The journal card, rebuilt.** The fish now sits large and centred at the
+  top of its own card, with the name, rarity and family below it rather
+  than squeezed in beside a thumbnail. The biggest one you have landed is
+  now the headline stat - a large gold number, the day and place it
+  happened (when known), and a size bar against the species' known maximum.
+  A repeat catch that beats the old number, the same day, gets a "New
+  record today" flag.
+
+- **`recordCatch` now tracks *when* and *where* the biggest catch
+  happened**, not just the number - `biggestCaughtDay` and
+  `biggestCaughtLocation`, alongside the existing `biggestLb`. Both stay
+  `null` until a size is actually recorded, same as `biggestLb` always has.
+
+**A real bug caught by testing an old save, not by reading the code:**
+`biggestCaughtDay` on a save that already had a journal entry before this
+phase is `undefined`, not `null` - `fillInMissingFields` only patches
+top-level and one-level-deep fields, never into a journal entry that
+already exists. The first draft checked `!== null`, which is true for
+`undefined` too, and rendered the literal line "Day undefined" on any
+already-caught species from an old save. Fixed by checking
+`typeof ... === "number"` instead, the same defensive pattern used
+everywhere else in this codebase, and caught specifically by simulating an
+old-shaped journal entry and reading what actually rendered - not
+something a code read alone would have caught, since the healthy path
+never string-interpolates the missing value at all.
+
+**Verified** by forcing a catch in every family the content actually has
+(25 families; only 8 have a dedicated body plan, so this also confirms the
+panfish fallback draws cleanly for the other 17) with zero errors;
+confirming a junk item still renders the plain silhouette; confirming the
+"new record today" flag appears only for a repeat catch that beats its old
+best on the current day, not for a first-ever catch or a catch from an
+earlier day; confirming the old-save bug and its fix directly; confirming
+`catchable.artwork` renders a real `<img>` in place of the procedural
+SVG; the 360px card still fits; and a 20-day, 1,540-cast simulation with
+no errors. `tools/self-test.mjs`: 223/223 passing.
+
+---
+
 # Phase 16 — The crate opening (your item 10, marked VERY IMPORTANT)
 
 Today: cards appear one at a time with a pause. Functional, not exciting.
