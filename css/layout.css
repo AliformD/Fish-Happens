@@ -20,6 +20,24 @@ body {
     background-color: var(--colour-page);
 }
 
+/* A soft colour wash for the current time of day, fixed behind every other
+   element on the page (z-index -1 puts it behind normal document flow, not
+   just behind the header) so it never intercepts a click or sits above a
+   panel. (Design spec 14, item 2 - "let the whole page carry the time of
+   day.") The colour itself is set by js/ui/app.js swapping the class. */
+#time-tint {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    transition: background-color var(--motion-slow) var(--ease-out);
+}
+
+.time-tint-dawn  { background-color: rgba(255, 176, 130, 0.07); }
+.time-tint-day   { background-color: rgba(255, 232, 190, 0.025); }
+.time-tint-dusk  { background-color: rgba(255, 110, 60, 0.08); }
+.time-tint-night { background-color: rgba(40, 90, 190, 0.11); }
+
 #app-header {
     position: sticky;
     top: 0;
@@ -33,14 +51,74 @@ body {
     padding: 10px 14px 8px 14px;
 }
 
+.app-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
 .app-title {
     font-family: var(--font-display);
     font-size: 1.05rem;
     font-weight: 700;
     letter-spacing: var(--display-track);
     color: var(--colour-accent);
-    margin-bottom: 6px;
 }
+
+.time-icon-wrap {
+    display: flex;
+    flex: none;
+}
+
+/* The one-shot "the band just changed" entrance - a small arrival rather
+   than a swap, which is as close to a crossfade as a header that rebuilds
+   from scratch on every redraw can get without keeping two copies around. */
+.time-icon-changed {
+    animation: time-icon-arrive var(--motion-slow) var(--ease-spring);
+}
+
+@keyframes time-icon-arrive {
+    from { opacity: 0; transform: scale(0.5) rotate(-25deg); }
+    to   { opacity: 1; transform: none; }
+}
+
+.time-icon-rays line {
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+
+.time-icon-body {
+    stroke: none;
+}
+
+.time-icon-horizon {
+    stroke-width: 1.5;
+    opacity: 0.5;
+}
+
+.time-icon-chevron {
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.time-icon-day .time-icon-body        { fill: #ffcf6b; }
+.time-icon-day .time-icon-rays line   { stroke: #ffcf6b; }
+
+.time-icon-night .time-icon-body      { fill: #cfe0ff; }
+.time-icon-night .time-icon-star      { fill: #cfe0ff; }
+
+.time-icon-dawn .time-icon-body       { fill: #ffb27e; }
+.time-icon-dawn .time-icon-rays line  { stroke: #ffb27e; }
+.time-icon-dawn .time-icon-horizon    { stroke: #ffb27e; }
+.time-icon-dawn .time-icon-chevron    { stroke: #ffb27e; }
+
+.time-icon-dusk .time-icon-body       { fill: #ff7a52; }
+.time-icon-dusk .time-icon-rays line  { stroke: #ff7a52; }
+.time-icon-dusk .time-icon-horizon    { stroke: #ff7a52; }
+.time-icon-dusk .time-icon-chevron    { stroke: #ff7a52; }
 
 .status-strip {
     display: flex;

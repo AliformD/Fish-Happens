@@ -50,14 +50,83 @@ function createApp(store, gameState, problems, loadWarnings) {
 }
 
 /**
+ * Washes the whole page in a soft colour for the current time of day - warm
+ * at dawn and dusk, cool at night, next to nothing at midday. Runs on every
+ * redraw, which is cheap and idempotent: setting the same class twice does
+ * nothing the browser has to repaint for. (Design spec section 14, item 2 -
+ * "let the whole page carry the time of day.")
+ */
+function updateTimeTint(app) {
+    const tint = byId("time-tint");
+    if (!tint) {
+        return;
+    }
+    tint.className = "time-tint-" + (app.gameState.world.time || "day");
+}
+
+let activeTimeBandBanner = null;
+
+/**
+ * The "unmistakable" part of a time-band change: a small banner that
+ * appears near the top of the screen, carries the same icon the header just
+ * picked up, and clears itself after a few seconds. Lives outside the
+ * header's own redraw cycle (appended straight to the body, like the
+ * minigame overlay) so it survives however many unrelated refreshes happen
+ * while it is showing.
+ *
+ * The visible time is a plain setTimeout, not a CSS animation duration, on
+ * purpose - prefers-reduced-motion turns off the motion, not the reading
+ * time, so a reduced-motion player still gets the same few seconds to read
+ * the banner before it goes.
+ */
+function showTimeBandBanner(app, bandName, text) {
+    if (activeTimeBandBanner && activeTimeBandBanner.parentNode) {
+        activeTimeBandBanner.parentNode.removeChild(activeTimeBandBanner);
+    }
+
+    const banner = makeElement("div", "time-band-banner");
+    banner.appendChild(makeTimeIcon(bandName, 22));
+    banner.appendChild(makeElement("span", "time-band-banner-text", text));
+    document.body.appendChild(banner);
+    activeTimeBandBanner = banner;
+
+    window.setTimeout(function () {
+        if (!banner.parentNode) {
+            return;
+        }
+        banner.classList.add("time-band-banner-out");
+
+        window.setTimeout(function () {
+            if (banner.parentNode) {
+                banner.parentNode.removeChild(banner);
+            }
+            if (activeTimeBandBanner === banner) {
+                activeTimeBandBanner = null;
+            }
+        }, 600);
+    }, 3200);
+}
+
+/**
  * The bar across the top: money, day, and where you are.
  */
 function drawHeader(app) {
     const header = byId("app-header");
     clearChildren(header);
 
-    const title = makeElement("div", "app-title", "Fish Happens");
-    header.appendChild(title);
+    const titleRow = makeElement("div", "app-title-row");
+    titleRow.appendChild(makeElement("div", "app-title", "Fish Happens"));
+
+    // Carries a one-shot entrance whenever the time band has just changed -
+    // set by showTimeBandBanner right before this redraw, consumed here so
+    // it never replays on an unrelated refresh. (Design spec 14, item 2.)
+    const iconWrap = makeElement("div",
+        app.timeJustChanged ? "time-icon-wrap time-icon-changed" : "time-icon-wrap");
+    app.timeJustChanged = false;
+    iconWrap.appendChild(makeTimeIcon(app.gameState.world.time, 26));
+    titleRow.appendChild(iconWrap);
+
+    header.appendChild(titleRow);
 
     const location = findById(app.store, app.gameState.world.location);
 
@@ -384,6 +453,7 @@ function drawMoreScreen(app, container) {
  * Redraws the header, the tabs and whichever screen is showing.
  */
 function drawEverything(app) {
+    updateTimeTint(app);
     drawHeader(app);
     drawTabs(app);
 

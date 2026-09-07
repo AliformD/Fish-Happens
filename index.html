@@ -15,6 +15,11 @@
 </head>
 <body>
 
+    <!-- A soft, page-wide colour wash for the current time of day - warm at
+         dawn and dusk, cool at night. Fixed behind everything, never blocks
+         a click. See js/ui/app.js for what sets its class. -->
+    <div id="time-tint" aria-hidden="true"></div>
+
     <!-- The three areas the code draws into. Everything else is built by
          JavaScript, so there is no HTML to keep in step with the game. -->
     <header id="app-header"></header>
@@ -92,6 +97,7 @@
     <!-- 7. The screens. -->
     <script src="js/ui/dom.js"></script>
     <script src="js/ui/sound-engine.js"></script>
+    <script src="js/ui/time-icon.js"></script>
     <script src="js/ui/silhouette.js"></script>
     <script src="js/ui/view-errors.js"></script>
     <script src="js/ui/view-minigame.js"></script>

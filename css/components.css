@@ -1517,3 +1517,53 @@ input.field-input::placeholder {
     font-size: 0.88rem;
     color: var(--colour-text);
 }
+
+/* ---------------------------------------------------------------------------
+   TIME BAND CHANGE BANNER
+   The "unmistakable" half of a time-of-day change - see js/ui/app.js's
+   showTimeBandBanner. Sits above the header, outside the normal document
+   flow, and clears itself after a few seconds. (Design spec 14, item 2.)
+   --------------------------------------------------------------------------- */
+
+.time-band-banner {
+    position: fixed;
+    left: 50%;
+    top: 10px;
+    z-index: 90;
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 8px 16px 8px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--colour-line);
+    background-color: rgba(14, 32, 39, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: var(--shadow-raised);
+
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out);
+    animation: time-band-banner-in var(--motion-slow) var(--ease-spring);
+}
+
+.time-band-banner-out {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px);
+}
+
+@keyframes time-band-banner-in {
+    from { opacity: 0; transform: translateX(-50%) translateY(-14px); }
+    to   { opacity: 1; transform: translateX(-50%); }
+}
+
+.time-band-banner-text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--colour-text);
+    white-space: nowrap;
+}
