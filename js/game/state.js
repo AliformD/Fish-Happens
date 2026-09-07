@@ -115,7 +115,11 @@ function createNewGameState(store) {
             // Which kind of day this is, and how heavy the current sky is.
             dayType: null,
             weatherIntensity: 0,
-            blockEndsAtMinutes: 0
+            blockEndsAtMinutes: 0,
+
+            // A rented boat, or null. See rentBoat/isBoatRentalActive in
+            // world.js. Roadmap 2, phase 27.
+            boatRental: null
         },
 
         // Places that have been paid for. Anything with unlock_cost 0 is always

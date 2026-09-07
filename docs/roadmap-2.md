@@ -819,6 +819,94 @@ Files: `js/data/schemas.js`, `data/locations.js`, `js/game/world.js`,
 `js/engine/conditions.js`, `js/game/state.js`, `js/game/save.js`,
 `js/ui/view-fishing.js`.
 
+## Phase 27 — built
+
+- **`findReachableDepths` turned out to have 8 real callers, not 6** — the
+  rough sketch above only tallied production `js/` sites and missed the two
+  tooling scripts (`tools/coverage.mjs`, `tools/simulate.mjs`). All 8 got the
+  same mechanical fix.
+- **`listFishableDepths` ended up taking `(worldState, location)`, not
+  `(store, gameState, location)`** as the sketch guessed — `store` was never
+  actually needed (no content lookups happen inside it, only field reads), and
+  `buildConditionSet` — the most important caller — only ever has `worldState`
+  in scope, never a full `gameState`. Confirmed by reading the exact call site
+  before finalising the signature.
+- **`findReachableDepths`, `chooseDepth` and `depthFromCastPower` now take a
+  plain depth array**, not a location, and stay entirely unaware that boats or
+  rentals exist. `listFishableDepths` in `js/game/world.js` is the one
+  function in the whole game that knows about boats — it decides which of a
+  location's `available_depths` are actually fishable right now and hands
+  back a plain array, so every downstream function keeps working exactly as
+  it did before Phase 26.
+- **Travelling ends a rental with zero new code in `travelToLocation`.** That
+  function already reassigns `world.location` before calling `refreshWorld`,
+  and `refreshBoatRental` (called as the last line of `refreshWorld`, after
+  `applyContentTestingOverrides`) clears any rental whose location no longer
+  matches — so the location-mismatch check does the work travelling would
+  otherwise have needed a special case for.
+- **Content**: `lake_pier` gates `mid` behind a $25 rental (its `shallow` stays
+  free), `salt_jetty` gates `deep` behind $80 (its `mid` stays free), and
+  `offshore_wreck` — whose only depth is `deep` — is entirely boat-gated,
+  making it the one location in the game genuinely unreachable on foot. New
+  `boatDepthsMustBeOffered` validator check catches a `boat_only_depths` entry
+  that was never actually offered in `available_depths` to begin with.
+- **UI**: a new "Boat" panel next to "Where and when" on the Fish screen,
+  shown only at a location with `boat_only_depths` at all, in exactly one of
+  three states — rented (names which depth, "until nightfall"), rentable (a
+  priced button), or closed for the hour (an explanation, no button). The pool
+  panel gained two new messages: "Nothing here is reachable without a boat"
+  when every depth a location offers is boat-gated and none is currently
+  reachable (today, only at `offshore_wreck`), and a hint naming which depths
+  are gone without a boat when only some are.
+- One addition beyond the sketch's own file list: `advanceTimeAfterCast`
+  (`js/game/world.js`) now pushes a `{kind: "boat", text: "Your boat rental
+  ran out with the light."}` change when a cast's clock advance crosses into
+  night while a rental was active going in — the same "tell the player what
+  happened" treatment a season or weather change already gets on the same
+  line.
+
+**Verified** with 319/319 in `tools/self-test.mjs` (16 new checks: shore
+depths always present regardless of rental state, a boat-only depth excluded
+with no rental and included with a matching one, correctly excluded when the
+rental is for a different location/an earlier day/after night has fallen,
+`isBoatRentalActive` agreeing with `listFishableDepths`'s own read of the same
+state, `rentBoat` refusing on each of its four failure modes — nothing to
+rent here, the dock closed for the hour, already rented today, unaffordable —
+then succeeding and deducting the exact cost and refusing a second rental the
+same day, and a real-content check that `offshore_wreck` is genuinely
+unreachable with no rental and genuinely reachable with one). The three
+existing `depthFromCastPower` tests were fixed to pass a plain depth array
+(`testLocation.available_depths`) instead of the location object itself, per
+its new signature. `tools/check-content.mjs` loads clean.
+
+`tools/simulate.mjs --location=offshore_wreck --depth=deep` with no rental
+confirms the mechanic bites for real, not just in a unit test: "This setup
+cannot reach deep water at offshore_wreck. It can reach: ." A plain
+`--days=20` run (no `--depth`, sawmill_creek) and a `--days=10
+--location=offshore_wreck` run both complete with no crash and normal outcome
+distributions — species with no depth requirement (junk, the two anywhere-fish)
+keep landing even when the location's own depths are entirely gated, exactly
+as they already did whenever a rod alone couldn't reach anywhere before this
+phase.
+
+In a real browser, at Municipal Lake Pier: confirmed the Boat panel reads
+"Rent a boat to reach Mid here, until nightfall." with a "Rent for 25" button;
+clicking it (a real click, not direct state manipulation) charges exactly $25
+and flips the panel to "Boat rented - reaches Mid until nightfall."; forcing
+the clock into night confirms the rental is cleared automatically
+(`world.boatRental` back to `null`) and the panel switches to "The boat dock
+is closed right now. It opens during Dawn or Day."; the same closed message
+shows correctly at dusk, a rentable time band gap the mechanic needed to get
+right on its own (dusk is time-band-closed despite not being night). At The
+Offshore Wreck with no rental, the pool panel correctly reads "Nothing here is
+reachable without a boat. Rent one below to fish this water." instead of the
+generic "try another rod" message. Driving `advanceTimeAfterCast` directly
+across a dusk-to-night boundary with an active rental confirmed the "Your boat
+rental ran out with the light." notice fires on exactly the cast that crosses
+into night, alongside that cast's own time-change and bonus notices. No
+console errors in any of it. No horizontal overflow at 360px on the Fish
+screen with the Boat panel expanded.
+
 ### Phase 28 — Boats you own
 
 - A **Boats** tab that appears once you have reached an ocean venue — one array

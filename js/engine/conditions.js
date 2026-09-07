@@ -103,15 +103,19 @@ function collectTags(gear) {
 }
 
 /**
- * Works out which depths this setup can actually reach at this location.
+ * Works out which depths this setup can actually reach, out of the depths
+ * that are fishable at all right now.
  *
- * A depth is reachable when the rod can get there AND the location has it.
- * Lures and tackle with a depth_bonus can add a depth the rod could not reach
- * on its own, and a depth_lock (like a float) pins you to the shallows.
+ * A depth is reachable when the rod can get there AND it is in the fishable
+ * list handed in - which is already what listFishableDepths (world.js)
+ * decided, boats included. This function never looks at a location or a
+ * boat itself; it just works from a plain depth array. Lures and tackle with
+ * a depth_bonus can add a depth the rod could not reach on its own, and a
+ * depth_lock (like a float) pins you to the shallows.
  */
-function findReachableDepths(store, gear, location) {
-    const locationDepths = (location && Array.isArray(location.available_depths))
-        ? location.available_depths
+function findReachableDepths(store, gear, fishableDepths) {
+    const locationDepths = Array.isArray(fishableDepths)
+        ? fishableDepths
         : (store.vocabulary.depths || []);
 
     const rodDepths = (gear.rod && Array.isArray(gear.rod.depth_reach))
@@ -167,8 +171,8 @@ function findReachableDepths(store, gear, location) {
  * directly and we honour it when it is reachable.
  * PHASE 2: the cast power bar will choose an index into the reachable list.
  */
-function chooseDepth(store, gear, location, wantedDepth) {
-    const reachable = findReachableDepths(store, gear, location);
+function chooseDepth(store, gear, fishableDepths, wantedDepth) {
+    const reachable = findReachableDepths(store, gear, fishableDepths);
 
     if (reachable.length === 0) {
         return null;
@@ -204,7 +208,8 @@ function computeEffectiveLineStrength(gear) {
  */
 function buildConditionSet(store, gear, worldState) {
     const location = findById(store, worldState.location);
-    const depth = chooseDepth(store, gear, location, worldState.depth);
+    const fishableDepths = listFishableDepths(worldState, location);
+    const depth = chooseDepth(store, gear, fishableDepths, worldState.depth);
 
     return {
         location: worldState.location,

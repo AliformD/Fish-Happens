@@ -214,6 +214,71 @@ function makeWorldPanel(app) {
 }
 
 /**
+ * Boat rental for the current location, when there is one to rent.
+ *
+ * Returns null (rendered as nothing) when this location has no
+ * boat_only_depths at all, so the panel only ever shows up somewhere it's
+ * relevant. Otherwise exactly one of three states: a rental already active
+ * here today, rentable right now with a button, or closed for the hour with
+ * an explanation and no button. (Roadmap 2, phase 27.)
+ */
+function makeBoatPanel(app) {
+    const store = app.store;
+    const gameState = app.gameState;
+    const world = gameState.world;
+
+    const location = findById(store, world.location);
+    if (!location || !Array.isArray(location.boat_only_depths) || location.boat_only_depths.length === 0) {
+        return null;
+    }
+
+    const depthWords = location.boat_only_depths.map(capitaliseFirstLetter).join(", ");
+
+    if (isBoatRentalActive(world, location.id)) {
+        return makePanel("Boat", [
+            makeElement("p", "hint", "Boat rented - reaches " + depthWords + " until nightfall.")
+        ]);
+    }
+
+    const boatConfig = store.gameConfig.boats || {};
+    const rentableBands = Array.isArray(boatConfig.rentable_time_bands) ? boatConfig.rentable_time_bands : [];
+
+    if (!rentableBands.includes(world.time)) {
+        return makePanel("Boat", [
+            makeElement("p", "hint",
+                "The boat dock is closed right now. It opens during "
+                + rentableBands.map(capitaliseFirstLetter).join(" or ") + ".")
+        ]);
+    }
+
+    const cost = typeof location.boat_rental_cost === "number" ? location.boat_rental_cost : 0;
+    const canAfford = gameState.money >= cost;
+
+    const children = [
+        makeElement("p", "hint", "Rent a boat to reach " + depthWords + " here, until nightfall.")
+    ];
+
+    children.push(makeButton(
+        "Rent for " + formatMoney(cost),
+        canAfford ? "primary-button" : "secondary-button",
+        function () {
+            const result = rentBoat(store, gameState);
+            if (!result.ok) {
+                window.alert(result.message);
+                return;
+            }
+            app.save();
+            app.refresh();
+        }));
+
+    if (!canAfford) {
+        children.push(makeElement("p", "hint", "You need " + formatMoney(cost - gameState.money) + " more."));
+    }
+
+    return makePanel("Boat", children);
+}
+
+/**
  * One place on the travel list: its stats, and whatever action is available
  * for it right now - nothing (you are already there), a "Fish here" that now
  * carries a real travel fee, or an unlock purchase.
@@ -370,7 +435,8 @@ function makeSetupSummary(app) {
         }
     } else {
         const location = findById(store, app.gameState.world.location);
-        const reachableDepths = findReachableDepths(store, gear, location);
+        const fishableDepths = listFishableDepths(app.gameState.world, location);
+        const reachableDepths = findReachableDepths(store, gear, fishableDepths);
         const lineStrength = computeEffectiveLineStrength(gear);
 
         const derived = makeBox("div", "stat-list", [
@@ -408,14 +474,27 @@ function makePoolPanel(app) {
     // preview. A cast that lands shallow sees a completely different pool from
     // one that reaches the channel, so showing only one at a time is honest.
     const location = findById(store, app.gameState.world.location);
-    const reachableDepths = findReachableDepths(store, gear, location);
+    const fishableDepths = listFishableDepths(app.gameState.world, location);
+    const reachableDepths = findReachableDepths(store, gear, fishableDepths);
 
     if (reachableDepths.length === 0) {
+        const boatOnly = (location && Array.isArray(location.boat_only_depths)) ? location.boat_only_depths : [];
+        const everythingIsBoatGated = boatOnly.length > 0
+            && Array.isArray(location.available_depths)
+            && location.available_depths.every(depth => boatOnly.includes(depth));
+
+        const message = everythingIsBoatGated
+            ? "Nothing here is reachable without a boat. Rent one below to fish this water."
+            : "This rod cannot reach any of the water here. Try another location or another rod.";
+
         return makePanel("What's out there", [
-            makeElement("p", "warn-line",
-                "This rod cannot reach any of the water here. Try another location or another rod.")
+            makeElement("p", "warn-line", message)
         ]);
     }
+
+    const boatOnlyDepths = (location && Array.isArray(location.boat_only_depths)) ? location.boat_only_depths : [];
+    const goneWithoutBoat = boatOnlyDepths.filter(depth => !reachableDepths.includes(depth)
+        && Array.isArray(location.available_depths) && location.available_depths.includes(depth));
 
     if (previewDepth === null || !reachableDepths.includes(previewDepth)) {
         previewDepth = reachableDepths[reachableDepths.length - 1];
@@ -447,6 +526,12 @@ function makePoolPanel(app) {
         children.push(makeBox("div", "chip-row", depthChips));
         children.push(makeElement("p", "hint",
             "How hard you cast decides which of these you land in."));
+    }
+
+    if (goneWithoutBoat.length > 0) {
+        children.push(makeElement("p", "hint",
+            goneWithoutBoat.map(d => capitaliseFirstLetter(d)).join(" and ")
+            + " water needs a rented boat - see below."));
     }
 
     if (pool.weighted.length === 0) {
@@ -638,6 +723,12 @@ function renderFishingScreen(app, container) {
 
     container.appendChild(makeSetupSummary(app));
     container.appendChild(makeWorldPanel(app));
+
+    const boatPanel = makeBoatPanel(app);
+    if (boatPanel) {
+        container.appendChild(boatPanel);
+    }
+
     container.appendChild(makePoolPanel(app));
 
     const activityPanel = makeActivityPanel(app);

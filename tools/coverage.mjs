@@ -17,7 +17,7 @@ import { loadGameForTools } from "./node-environment.mjs";
 const { api, dataFileProblems } = await loadGameForTools();
 const { loadAllContentFiles, validateAllContent, buildContentStore,
         createNewGameState, refreshWorld, resolveSetupGear, previewPool,
-        findReachableDepths, findById } = api;
+        findReachableDepths, listFishableDepths, findById } = api;
 
 const ESCAPE = String.fromCharCode(27);
 const useColour = process.stdout.isTTY;
@@ -205,7 +205,8 @@ const starterGear = resolveSetupGear(store, starterState);
 const starterPlace = findById(store, starterState.world.location);
 
 const reachableIds = [];
-for (const depth of findReachableDepths(store, starterGear, starterPlace)) {
+const starterFishableDepths = listFishableDepths(starterState.world, starterPlace);
+for (const depth of findReachableDepths(store, starterGear, starterFishableDepths)) {
     const world = Object.assign({}, starterState.world, { depth: depth });
     for (const item of previewPool(store, starterGear, world, false).weighted) {
         if (!reachableIds.includes(item.catchable.id)) {

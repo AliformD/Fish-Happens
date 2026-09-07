@@ -97,6 +97,7 @@ const NAMES_THE_TOOLS_USE = [
     "refreshWorld", "advanceTimeAfterCast", "findTimeBandForHour", "formatClock",
     "rollDayType", "rollWeatherBlock", "findWeatherProfile", "describeWeather",
     "isLocationUnlocked", "unlockLocation", "travelToLocation", "computeTravelFee", "describeSeasonProgress",
+    "isBoatRentalActive", "listFishableDepths", "refreshBoatRental", "rentBoat",
     "openTackleBox", "rollTackleBoxContents", "boxesUntilPity", "rollSpecialGrants",
     "buyUpgrade", "playerOwnsUpgrade", "upgradeIsAvailable", "describeUpgradeChain",
     "buyBait", "baitShelfPrice", "sellGear", "gearSellPrice", "gearCanBeSold",

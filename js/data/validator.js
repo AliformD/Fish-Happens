@@ -452,6 +452,21 @@ const WHOLE_ENTRY_CHECKS = {
         }
     },
 
+    boatDepthsMustBeOffered: function (report, context, fileName, entryLabel, entry) {
+        if (!Array.isArray(entry.boat_only_depths)) {
+            return;
+        }
+        const available = Array.isArray(entry.available_depths) ? entry.available_depths : [];
+        for (const depth of entry.boat_only_depths) {
+            if (!available.includes(depth)) {
+                report.error(fileName, entryLabel, "boat_only_depths",
+                    "\"" + depth + "\" is marked boat-only but this location's available_depths"
+                    + " does not offer it at all.",
+                    "Add it to available_depths, or remove it from boat_only_depths.");
+            }
+        }
+    },
+
     weatherStatesMustBeReal: function (report, context, fileName, entryLabel, entry) {
         const allowedStates = context.vocabulary.weather_states || [];
         const allowedDayTypes = Object.keys(entry.day_types || {});

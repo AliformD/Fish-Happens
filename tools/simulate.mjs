@@ -28,7 +28,7 @@ const {
     loadAllContentFiles, validateAllContent, buildContentStore,
     createNewGameState, ensureFreeBaitAvailable, performCast,
     previewPool, resolveSetupGear, refreshWorld, advanceTimeAfterCast,
-    findById, findReachableDepths, GEAR_STORE_FOR_SLOT
+    findById, findReachableDepths, listFishableDepths, GEAR_STORE_FOR_SLOT
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -186,7 +186,8 @@ function replenish(slotName, uniqueSuffix) {
 let fixedCastPower = null;
 if (options.depth) {
     const location = findById(store, gameState.world.location);
-    const reachable = findReachableDepths(store, gear, location);
+    const fishableDepths = listFishableDepths(gameState.world, location);
+    const reachable = findReachableDepths(store, gear, fishableDepths);
     const wantedIndex = reachable.indexOf(options.depth);
 
     if (wantedIndex < 0) {

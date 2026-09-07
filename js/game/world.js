@@ -306,6 +306,7 @@ function refreshWorld(store, gameState) {
     }
 
     applyContentTestingOverrides(gameState);
+    refreshBoatRental(gameState);
 }
 
 /**
@@ -335,6 +336,7 @@ function advanceTimeAfterCast(store, gameState) {
     const seasonBefore = world.season;
     const weatherBefore = world.weather;
     const bandBefore = world.time;
+    const rentalActiveBefore = isBoatRentalActive(world, world.location);
 
     const minutesPassed = randomWholeNumber(
         worldConfig.minutesPerCastMinimum, worldConfig.minutesPerCastMaximum);
@@ -368,6 +370,9 @@ function advanceTimeAfterCast(store, gameState) {
     }
     if (world.time !== bandBefore) {
         changes.push({ kind: "time", text: "It is " + world.time + " now." });
+    }
+    if (world.time === "night" && bandBefore !== "night" && rentalActiveBefore) {
+        changes.push({ kind: "boat", text: "Your boat rental ran out with the light." });
     }
     if (world.weather !== weatherBefore) {
         changes.push({ kind: "weather", text: describeWeather(store, gameState) + "." });
@@ -530,4 +535,100 @@ function travelToLocation(store, gameState, locationId) {
     recordEvent(gameState, "Travelled to " + destination.name + feeText + ".", "neutral");
 
     return { ok: true, message: destination.name + " it is." };
+}
+
+// ---------------------------------------------------------------------------
+// Boats
+// ---------------------------------------------------------------------------
+
+/**
+ * Is a rented boat still good, right here, right now?
+ *
+ * A rental is scoped to one location, one in-game day, and burns out at
+ * nightfall - it never carries over to a new location, a new day, or into
+ * the night, however much of the day was left when it was bought.
+ * (Roadmap 2, phase 27.)
+ */
+function isBoatRentalActive(worldState, locationId) {
+    const rental = worldState.boatRental;
+    if (!rental) {
+        return false;
+    }
+    return rental.locationId === locationId
+        && rental.day === worldState.day
+        && worldState.time !== "night";
+}
+
+/**
+ * Which depths can actually be fished right now at this location.
+ *
+ * This is the ONE function in the game that knows boats exist. Everything
+ * downstream of it - findReachableDepths, chooseDepth, depthFromCastPower -
+ * takes a plain depth array and stays entirely unaware of boats or rentals.
+ */
+function listFishableDepths(worldState, location) {
+    if (!location || !Array.isArray(location.available_depths)) {
+        return [];
+    }
+
+    const boatOnly = Array.isArray(location.boat_only_depths) ? location.boat_only_depths : [];
+    if (boatOnly.length === 0) {
+        return location.available_depths;
+    }
+
+    const boatActive = isBoatRentalActive(worldState, location.id);
+    return location.available_depths.filter(function (depth) {
+        return boatActive || !boatOnly.includes(depth);
+    });
+}
+
+/**
+ * Clears a rental the moment it stops applying. Called from refreshWorld, so
+ * this is also what makes travelling end a rental for free: travelToLocation
+ * already reassigns world.location before calling refreshWorld, so the
+ * location check below does the rest with no special-casing there.
+ */
+function refreshBoatRental(gameState) {
+    const world = gameState.world;
+    if (world.boatRental && !isBoatRentalActive(world, world.location)) {
+        world.boatRental = null;
+    }
+}
+
+/**
+ * Rents today's boat at the current location. Same validate, cost-check,
+ * deduct, recordEvent, return shape every other spend in the game uses.
+ */
+function rentBoat(store, gameState) {
+    const world = gameState.world;
+    const location = findById(store, world.location);
+
+    if (!location || !Array.isArray(location.boat_only_depths) || location.boat_only_depths.length === 0) {
+        return { ok: false, message: "There is nothing to rent a boat for here." };
+    }
+
+    const boatConfig = store.gameConfig.boats || {};
+    const rentableBands = Array.isArray(boatConfig.rentable_time_bands) ? boatConfig.rentable_time_bands : [];
+    if (!rentableBands.includes(world.time)) {
+        return { ok: false, message: "The boat dock is closed at this hour." };
+    }
+
+    if (isBoatRentalActive(world, location.id)) {
+        return { ok: false, message: "You already have a boat here today." };
+    }
+
+    const cost = typeof location.boat_rental_cost === "number" ? location.boat_rental_cost : 0;
+    if (gameState.money < cost) {
+        return {
+            ok: false,
+            message: "You need " + formatMoney(cost - gameState.money) + " more."
+        };
+    }
+
+    gameState.money -= cost;
+    world.boatRental = { locationId: location.id, day: world.day };
+
+    recordEvent(gameState, "Rented a boat at " + location.name + ".", "great");
+
+    return { ok: true, message: "Boat rented until nightfall." };
 }
