@@ -144,6 +144,58 @@ function makeBiggestCatchBlock(app, catchable, journalEntry) {
 }
 
 /**
+ * Real names for a perfect_setup field, in the order they get revealed.
+ * Matches PERFECT_SETUP_REVEAL_ORDER in js/game/journal.js. (Roadmap 2,
+ * phase 30.)
+ */
+const PERFECT_SETUP_FIELD_LABELS = {
+    rod: "Rod", line: "Line", bait: "Bait", lure: "Lure", tackle: "Tackle", depth: "Depth"
+};
+
+/**
+ * "What it prefers" - the perfect_setup facts revealed so far, in a fixed
+ * reading order. Only for a catchable that has a perfect_setup at all, and
+ * only the fields familiarity has actually revealed - an unrevealed field
+ * is left out entirely rather than shown as a placeholder, the same "the
+ * game never explains it" rule this whole screen already follows. Returns
+ * null when there is nothing to show yet. (Roadmap 2, phase 30.)
+ */
+function makePerfectSetupBlock(app, catchable, journalEntry) {
+    if (!catchable.perfect_setup) {
+        return null;
+    }
+
+    const revealed = Array.isArray(journalEntry.revealedFields) ? journalEntry.revealedFields : [];
+    const rows = [];
+
+    for (const fieldName of PERFECT_SETUP_REVEAL_ORDER) {
+        if (!revealed.includes(fieldName) || catchable.perfect_setup[fieldName] === undefined) {
+            continue;
+        }
+
+        const rawValue = catchable.perfect_setup[fieldName];
+        let displayValue;
+        if (fieldName === "depth") {
+            displayValue = capitaliseFirstLetter(rawValue) + " water";
+        } else {
+            const referenced = findById(app.store, rawValue);
+            displayValue = referenced ? referenced.name : rawValue;
+        }
+
+        rows.push(makeStatRow(PERFECT_SETUP_FIELD_LABELS[fieldName], displayValue));
+    }
+
+    if (rows.length === 0) {
+        return null;
+    }
+
+    return makeBox("div", "journal-preferred-block", [
+        makeElement("p", "hint", "What it prefers, learned from catching it:"),
+        makeBox("div", "stat-list", rows)
+    ]);
+}
+
+/**
  * A card for something already caught.
  */
 function makeCaughtCard(app, catchable) {
@@ -165,6 +217,14 @@ function makeCaughtCard(app, catchable) {
     const heading = makeElement("div", "gear-heading journal-heading-centred");
     heading.appendChild(makeElement("span", "gear-name", catchable.name));
     heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
+
+    // How familiar the player is with this species, purely from how many
+    // times it has been caught. (Roadmap 2, phase 30.)
+    const rank = computeFamiliarityRank(app.store, journalEntry.count);
+    if (rank.name) {
+        heading.appendChild(makeTag(rank.name, "rank"));
+    }
+
     card.appendChild(heading);
 
     if (catchable.family) {
@@ -198,6 +258,11 @@ function makeCaughtCard(app, catchable) {
             makeStatRow("Caught", journalEntry.count + (journalEntry.count === 1 ? " time" : " times")),
             makeStatRow("First found", "day " + journalEntry.firstCaughtDay)
         ]));
+
+        const perfectSetupBlock = makePerfectSetupBlock(app, catchable, journalEntry);
+        if (perfectSetupBlock) {
+            card.appendChild(perfectSetupBlock);
+        }
 
         card.appendChild(makeElement("p", "hint",
             "Every catch, exactly as it happened. The pattern is yours to spot."));

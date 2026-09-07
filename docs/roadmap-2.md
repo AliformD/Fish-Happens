@@ -1109,6 +1109,93 @@ Files: `js/game/journal.js`, `js/game/economy.js`, `js/game/cast.js`,
 `js/ui/view-journal.js`, `js/ui/view-livewell.js`, `data/game_config.js`.
 **Depends on Phases 22 and 29.**
 
+## Phase 30 — built
+
+- **A real timing problem, found before writing any code.** Size is rolled
+  *inside* `resolveCatch`, which only learns which species was hooked partway
+  through its own body - after `pickWeightedEntry`, before `rollSize`.
+  Familiarity is inherently per-species, so no caller of `resolveCatch`
+  could ever have computed the right `rollModifiers` object in advance to
+  hand in, the way Phase 22's original sketch assumed. Fixed by changing
+  `resolveCatch`'s 4th parameter from a flat `rollModifiers` object to
+  `gameState` itself - `resolveCatch` now builds `rollModifiers` internally,
+  right after the hooked species is known, via a new
+  `computeSizeRollModifiers(store, gameState, catchable)` in `journal.js`.
+  `rollSize` itself did not change at all - only *where* its modifiers get
+  built moved, keeping faith with "later features add a term, not a
+  rewrite": Phase 31/32 add another factor inside
+  `computeSizeRollModifiers`, not another parameter to `resolveCatch`.
+- **8 ranks, Rookie through Mastery, exactly the gates named** (0, 10, 25,
+  50, 75, 125, 200, 250). Both the size and sell bonuses scale linearly with
+  rank progress rather than unlocking all at once at Mastery - `0.25` for
+  each, taken directly from the master roadmap's own Phase 33 risk note
+  ("familiarity ×1.25 ... compounds to roughly ×10 base") rather than
+  guessed independently.
+- **One field revealed per rank-up, in a fixed order**
+  (`rod, line, bait, lure, tackle, depth`), capped by how many facts the
+  species actually has - `bluegill` (2 fields) stops revealing after its
+  second rank-up but keeps climbing every rank after that, exactly as
+  specified. A **perfect catch** (every named field matched) reveals
+  everything at once regardless of current rank - confirmed with a single
+  forced catch at the very first rank ("Rookie") revealing both of
+  `bluegill`'s fields immediately.
+- **`js/engine/weights.js` gained two small extracted functions**,
+  `countMatchingPerfectSetupFields` and `perfectSetupFullyMatches` - the
+  per-field match loop Phase 29 wrote inline inside `applyWeightModifiers`
+  is now shared with `resolveCatch`'s own "was this a perfect catch" check,
+  since there are now genuinely two real callers. `applyWeightModifiers`'s
+  own behaviour is unchanged - the extraction was confirmed to keep every
+  Phase 29 test green with zero edits to those tests.
+- **`computeSpeciesBonus(store, gameState, catchable)` landed in
+  `economy.js`** exactly where the master roadmap named it - one new local
+  in `computeSellPrice`, one product term, one returned field
+  (`speciesBonusMultiplier`), one `makeStatRow` in the Livewell's sell
+  breakdown. This phase gives it exactly one term (familiarity); Phase 31's
+  mounted trophy and Phase 32's venue mastery each add one more line inside
+  that same function.
+- **No "you just learned a new fact" toast.** `view-journal.js`'s own header
+  comment states the screen's whole premise - "the game never explains it
+  to them" - so a revealed field is only ever found by opening the Journal.
+  The one moment that does get called out through the existing event log is
+  landing an actual perfect catch itself; `js/ui/view-fishing.js` (the
+  outcome card) was deliberately left untouched, matching the roadmap's own
+  file list for this phase exactly - the same discipline Phase 29 held to.
+
+**Verified** with 380/380 in `tools/self-test.mjs` (23 new checks: the rank
+ladder's threshold-walk and defensive empty-config case, the bonus
+fraction's linear scaling, the extracted `weights.js` functions in
+isolation, a synthetic multi-field species revealing one field per rank-up
+in the fixed order and then correctly running dry while still climbing
+ranks, a perfect catch revealing everything at once regardless of rank, a
+species with no `perfect_setup` at all being fully unaffected,
+`computeSpeciesBonus`/`computeSellPrice`'s new term, and a real-content
+check against `bluegill` confirming its first real rank-up reveals `bait`
+first, matching the fixed order). Confirmed with the same discipline PR #29
+and PR #30 both used: the reveal-logic and perfect-catch checks were
+verified to actually fail (cleanly, by disabling just the reveal call - and
+separately, confirmed the whole mechanism is load-bearing by reverting the
+full set of changed files, which crashes the old 2-argument `recordCatch`
+against calls written for the new 3-argument signature) rather than passing
+by coincidence. `tools/check-content.mjs` loads clean. `tools/simulate.mjs
+--days=30` completes with no crash, and its own size-band printout shows
+the mechanism's real effect without any test asserting for it directly:
+"typical" catches dropped from the ~61% baseline earlier phases measured to
+53.9% over the same 30-day, ~2,300-cast run, with "solid"/"big" both rising
+correspondingly, as species caught repeatedly across the run earn a bigger
+size roll.
+
+In a real browser, all driven through the real `recordCatch` pipeline
+rather than raw state writes: forcing `bluegill` through its first real
+rank-up (10 catches) showed the "Angler" rank badge appear next to its
+rarity tag and exactly one revealed fact ("Bait — Garden Worm") in the
+expanded Journal card; a single forced perfect catch at "Rookie" revealed
+both of its facts at once ("Bait — Garden Worm" and "Depth — Shallow
+water"); setting a caught `bluegill`'s familiarity to Mastery and opening
+its Livewell sell breakdown showed a "Familiarity x1.25" row and a final
+price consistent with every other multiplier already in the formula. No
+console errors in any of it. No horizontal overflow at 360px on the
+Journal's expanded card or the Livewell's sell breakdown.
+
 ### Phase 31 — Trophy walls, one per tier
 
 - Four walls: creek 1, river 2, lake 5, ocean 10. Lake upgrades to 8 and ocean to

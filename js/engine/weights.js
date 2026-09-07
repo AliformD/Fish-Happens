@@ -10,6 +10,38 @@
 // ---------------------------------------------------------------------------
 
 /**
+ * How many of a catchable's own perfect_setup fields match the current
+ * setup. currentSetup is whatever shape perfectSetupContext has - only the
+ * field names perfect_setup itself names are ever read. Shared by the
+ * weight bonus below and by resolveCatch's "was this a perfect catch"
+ * check (js/engine/catch-engine.js). (Roadmap 2, phases 29 and 30.)
+ */
+function countMatchingPerfectSetupFields(perfectSetup, currentSetup) {
+    let matches = 0;
+    for (const fieldName of Object.keys(perfectSetup)) {
+        if (perfectSetup[fieldName] === currentSetup[fieldName]) {
+            matches += 1;
+        }
+    }
+    return matches;
+}
+
+/**
+ * True only when EVERY field a catchable's perfect_setup names matches the
+ * current setup - a perfect catch. False for a catchable with no
+ * perfect_setup at all (there is nothing to fully match). (Roadmap 2,
+ * phase 30.)
+ */
+function perfectSetupFullyMatches(catchable, currentSetup) {
+    if (!catchable.perfect_setup) {
+        return false;
+    }
+    const fieldNames = Object.keys(catchable.perfect_setup);
+    return fieldNames.length > 0
+        && countMatchingPerfectSetupFields(catchable.perfect_setup, currentSetup) === fieldNames.length;
+}
+
+/**
  * STEP 3 OF THE CATCH ENGINE.
  *
  * Starts from each entry's base weight and multiplies it by every matching
@@ -59,12 +91,9 @@ function applyWeightModifiers(possibleCatchables, modifierSources, perfectSetupC
         if (perfectSetupContext && catchable.perfect_setup) {
             const bonusPerField = typeof perfectSetupContext.bonusPerField === "number"
                 ? perfectSetupContext.bonusPerField : 1;
+            const matches = countMatchingPerfectSetupFields(catchable.perfect_setup, perfectSetupContext);
 
-            for (const fieldName of Object.keys(catchable.perfect_setup)) {
-                if (catchable.perfect_setup[fieldName] === perfectSetupContext[fieldName]) {
-                    finalWeight = finalWeight * bonusPerField;
-                }
-            }
+            finalWeight = finalWeight * Math.pow(bonusPerField, matches);
         }
 
         // A modifier can drive something to zero, which means "not on this

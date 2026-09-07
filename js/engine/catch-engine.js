@@ -81,31 +81,43 @@ function previewPool(store, gear, worldState, collectReasons) {
         conditions: conditions,
         weighted: sortedByLikelihood,
         totalWeight: totalWeight,
-        rejected: filterResult.rejected
+        rejected: filterResult.rejected,
+
+        // Handed back so resolveCatch can tell whether the hooked catchable
+        // was a full perfect-setup match, without rebuilding gear ids
+        // itself. (Roadmap 2, phase 30.)
+        perfectSetupContext: perfectSetupContext
     };
 }
 
 /**
  * Runs all five steps and returns what is on the end of the line.
  *
- * rollModifiers is optional and passes straight through to rollSize - see
- * roll.js. Nothing in this phase computes a real one yet; later phases
- * (familiarity, venue mastery, a mounted trophy) will.
+ * gameState is optional (see computeSizeRollModifiers in journal.js - a
+ * missing gameState just means no familiarity bonus applies) and is what
+ * lets this function work out the roll modifiers and the perfect-catch flag
+ * itself, AFTER the hooked catchable is known - both are per-species facts
+ * that no caller of resolveCatch could compute correctly beforehand.
+ * (Roadmap 2, phase 30 - rollModifiers itself, added in Phase 22, is
+ * unchanged: a plain {sizeBandBoost} object handed straight to rollSize.
+ * Only where it gets built moved, not its shape.)
  *
  * Returns:
  *   {
- *     catchable        - the entry that was hooked
- *     sizeInPounds     - a number, or null for things with no size range
- *     isTrophy         - true when the size roll hit the top band or better
- *     isWorldRecord    - true when it beat the species' own known maximum
- *     sizeBandId       - which band the roll landed in, or null with no size
- *     conditions       - the flat condition set this cast used
- *     wasFallback      - true when nothing matched and junk was substituted
- *     poolSize         - how many different things could have been caught
- *     chanceOfThisCatch- the odds of getting exactly this, as a fraction
+ *     catchable          - the entry that was hooked
+ *     sizeInPounds       - a number, or null for things with no size range
+ *     isTrophy           - true when the size roll hit the top band or better
+ *     isWorldRecord      - true when it beat the species' own known maximum
+ *     sizeBandId         - which band the roll landed in, or null with no size
+ *     conditions         - the flat condition set this cast used
+ *     wasFallback        - true when nothing matched and junk was substituted
+ *     poolSize           - how many different things could have been caught
+ *     chanceOfThisCatch  - the odds of getting exactly this, as a fraction
+ *     isPerfectSetupMatch- true when every field the catchable's own
+ *                          perfect_setup names matched the setup used
  *   }
  */
-function resolveCatch(store, gear, worldState, rollModifiers) {
+function resolveCatch(store, gear, worldState, gameState) {
 
     const pool = previewPool(store, gear, worldState, false);
     const catchConfig = store.gameConfig.catch || {};
@@ -122,12 +134,15 @@ function resolveCatch(store, gear, worldState, rollModifiers) {
             conditions: pool.conditions,
             wasFallback: true,
             poolSize: 0,
-            chanceOfThisCatch: 1
+            chanceOfThisCatch: 1,
+            isPerfectSetupMatch: false
         };
     }
 
     const hookedCatchable = pickWeightedEntry(pool.weighted, pool.totalWeight);
+    const rollModifiers = computeSizeRollModifiers(store, gameState, hookedCatchable);
     const sizeResult = rollSize(hookedCatchable, catchConfig, rollModifiers);
+    const isPerfectSetupMatch = perfectSetupFullyMatches(hookedCatchable, pool.perfectSetupContext);
 
     // Work out how likely this particular result was, purely so the UI can
     // say "1 in 340" on something rare. It costs one lookup and it is a large
@@ -148,6 +163,7 @@ function resolveCatch(store, gear, worldState, rollModifiers) {
         conditions: pool.conditions,
         wasFallback: false,
         poolSize: pool.weighted.length,
-        chanceOfThisCatch: chanceOfThisCatch
+        chanceOfThisCatch: chanceOfThisCatch,
+        isPerfectSetupMatch: isPerfectSetupMatch
     };
 }

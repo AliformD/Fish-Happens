@@ -120,8 +120,10 @@ function beginCast(store, gameState, castPowerFraction) {
 
     // The catch is decided at the START of the wait, not the end, so every
     // stage after this can be scaled to what is actually on the line.
-    // (Design spec 6.2.)
-    const catchResult = resolveCatch(store, gear, castWorld);
+    // (Design spec 6.2.) gameState is what lets resolveCatch work out the
+    // familiarity size bonus and the perfect-catch flag for whichever
+    // species turns out to be hooked. (Roadmap 2, phase 30.)
+    const catchResult = resolveCatch(store, gear, castWorld, gameState);
 
     // Bait is spent on every cast, whatever happens next.
     const baitMessage = consumeOneBaitUse(store, gameState);
@@ -188,7 +190,7 @@ function finishCastLost(store, gameState, castSession, failure) {
 function finishCastLanded(store, gameState, castSession, valueBonus) {
     const catchResult = castSession.catchResult;
 
-    const catchRecord = recordCatch(gameState, catchResult);
+    const catchRecord = recordCatch(store, gameState, catchResult);
     const isFirstEver = catchRecord.isFirstEver;
     const isPersonalBest = catchRecord.isPersonalBest;
 
@@ -234,9 +236,15 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
         ? " (" + formatWeightInPounds(catchResult.sizeInPounds) + ")"
         : "";
 
+    // A perfect catch - every one of the species' own perfect_setup fields
+    // matched - is worth calling out same as a first discovery, even though
+    // there is no dedicated UI for it this phase; the Journal is where the
+    // facts it just revealed actually live. (Roadmap 2, phase 30.)
+    const perfectSetupText = catchResult.isPerfectSetupMatch ? " Perfect setup!" : "";
+
     recordEvent(gameState,
-        "Landed a " + catchResult.catchable.name + sizeText + ".",
-        isFirstEver ? "great" : "good");
+        "Landed a " + catchResult.catchable.name + sizeText + "." + perfectSetupText,
+        (isFirstEver || catchResult.isPerfectSetupMatch) ? "great" : "good");
 
     return {
         kind: "landed",

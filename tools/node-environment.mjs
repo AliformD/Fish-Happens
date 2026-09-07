@@ -114,7 +114,10 @@ const NAMES_THE_TOOLS_USE = [
     "CURRENT_SAVE_VERSION",
     "recordCastAtLocation", "joinWithOr", "computeCompletion",
     "computeCompletionByLocation", "groupCatchablesByLocation",
-    "hasBeenCaught", "recordCatch"
+    "hasBeenCaught", "recordCatch",
+    "countMatchingPerfectSetupFields", "perfectSetupFullyMatches",
+    "computeFamiliarityRank", "computeFamiliarityBonusFraction",
+    "computeSizeRollModifiers", "computeSpeciesBonus"
 ];
 
 /**
