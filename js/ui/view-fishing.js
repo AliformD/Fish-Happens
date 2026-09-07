@@ -35,8 +35,25 @@ function makeOutcomeCard(app, outcome) {
         for (const problem of outcome.setupProblems) {
             card.appendChild(makeElement("p", "outcome-line", problem));
         }
-        card.appendChild(makeElement("p", "outcome-hint",
-            "Head to the Gear screen to finish the setup."));
+
+        // Owning nothing at all to fill a slot is a different problem from
+        // just not having equipped what you own - the Gear screen has
+        // nothing to offer in the first case, so send the player past it.
+        const missing = listMissingEssentialGear(app.store, app.gameState);
+        if (missing.length > 0) {
+            card.appendChild(makeElement("p", "outcome-hint",
+                "You don't own a " + joinWithOr(missing) + " at all. The Shop has a free"
+                + " loaner for exactly this."));
+            card.appendChild(makeButton("Go to the Shop", "link-button", function () {
+                app.showScreen("shop");
+            }));
+        } else {
+            card.appendChild(makeElement("p", "outcome-hint",
+                "Head to the Gear screen to finish the setup."));
+            card.appendChild(makeButton("Go to Gear", "link-button", function () {
+                app.showScreen("gear");
+            }));
+        }
         return card;
     }
 

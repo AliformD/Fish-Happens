@@ -325,6 +325,52 @@ or line, since the cheapest fix is not needing rescue in the first place.
 
 ---
 
+## Phase 10 — built
+
+Built as planned, with the trigger read a little more carefully than "you
+have zero money": it is **ownership**, not what happens to be equipped right
+now. Selling every rod and leaving a spare unequipped in the Gear screen is
+not the dead end this exists for - the player can just re-equip it - so the
+rescue only appears once you own *none* of a slot at all.
+
+- **Three new items** - Borrowed Rod, Borrowed Reel, Borrowed Line - added to
+  `rods.js`, `reels.js` and `lines.js`, each deliberately worse than the
+  cheapest starter gear on every stat, and worth `0` to sell so claiming one
+  and immediately selling it back cannot be turned into free money. Marked
+  `excluded_from_boxes: true` (a new, generally useful flag on every gear
+  schema) so none of the three can ever be pulled from a tackle box or a
+  special item's grant - they are reachable only through the rescue itself.
+
+- **`emergency_gear`** in `game_config.js` names which item covers which
+  slot, validated the same way `starter_setup` already is: a typo'd id is
+  caught with a "did you mean" suggestion, tested by deliberately breaking
+  the reference and confirming the validator names it.
+
+- **The Shop.** A "Out of gear?" panel appears above the usual tabs the
+  moment `listMissingEssentialGear` finds a slot with nothing owned in it,
+  with one "Claim a free \_\_\_" button per missing slot - never all three
+  unless all three are actually gone. Claiming equips it immediately and
+  bypasses the gear cap, the same reasoning the free bait already uses for
+  the bait cap: the whole point is that it is always reachable.
+
+- **The Fish screen.** Trying to cast with nothing to fish with now tells
+  the two situations apart - "you own nothing, the Shop has a loaner" versus
+  "you own it, go equip it" - and links straight to the right screen instead
+  of always pointing at Gear, which has nothing to offer in the first case.
+
+- **The sell confirmation.** Selling your last rod, reel or line (counted
+  across every kind you own, not just the one on this card - two different
+  rods is still two rods) now warns before the sale, names the free loaner,
+  and still lets you go through with it.
+
+Verified end to end with Playwright: sold every piece of starter gear,
+confirmed the Fish screen's dead-end message and Shop button, confirmed the
+rescue panel offers only the slot(s) actually missing, claimed all three and
+confirmed casting works again, and confirmed selling a claimed loaner nets
+exactly $0.
+
+---
+
 # Phase 11 — More tackle boxes (your item 9)
 
 Three boxes today: 100, 250, 900. All roll from the same pool of everything.

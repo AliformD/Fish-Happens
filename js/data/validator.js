@@ -746,6 +746,33 @@ function validateGameConfig(report, context, fileData) {
             "A starter_setup block is required, or a new player has nothing to fish with.");
     }
 
+    // The rescue gear offered when the player owns none of a slot at all.
+    // Optional, unlike starter_setup above - a game_config.js without this
+    // block simply never offers the rescue, rather than failing to load.
+    if (isPlainObject(fileData.emergency_gear)) {
+        for (const slotName of Object.keys(fileData.emergency_gear)) {
+            const gearId = fileData.emergency_gear[slotName];
+            if (gearId === null || gearId === undefined) {
+                continue;
+            }
+            const storeName = GEAR_STORE_FOR_SLOT[slotName];
+            if (!storeName) {
+                report.warning(fileName, "emergency_gear", slotName,
+                    "\"" + slotName + "\" is not a setup slot, so this line does nothing.",
+                    "The slots are: " + Object.keys(GEAR_STORE_FOR_SLOT).join(", ") + ".");
+                continue;
+            }
+            const knownIds = context.idsByStore[storeName] || [];
+            if (!knownIds.includes(gearId)) {
+                const suggestion = suggestClosestWord(gearId, knownIds);
+                report.error(fileName, "emergency_gear", slotName,
+                    "There is no " + slotName + " with the id \"" + gearId + "\","
+                    + " so a player who sold every " + slotName + " they own would have no rescue.",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            }
+        }
+    }
+
     // Extra starting gear and bait.
     checkIdListAgainstStores(report, context, fileName, "starter_gear", fileData.starter_gear, "allGear");
     checkIdListAgainstStores(report, context, fileName, "starter_bait", fileData.starter_bait, "baits");

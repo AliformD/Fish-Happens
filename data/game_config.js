@@ -33,6 +33,13 @@ defineContent("game_config.js", {
   "_comment_free_bait": "Bait that can never run out, so the player can never get stuck with no way to fish. See design spec section 14, question 3.",
   "free_bait": "garden_worm",
 
+  "_comment_emergency_gear": "The free rod, reel and line offered in the Shop the moment the player owns none of one of them at all - selling every rod you own, say. These should be worse than the starter gear, so claiming one is a rescue rather than a reason to sell everything. Marked excluded_from_boxes in their own files so they never turn up as loot. See design spec section 14, question 8.",
+  "emergency_gear": {
+    "rod": "loaner_rod",
+    "reel": "loaner_reel",
+    "line": "loaner_line"
+  },
+
   "_comment_shop": "The shop. See design spec section 14 - these are the open questions, answered.",
   "shop": {
     "_comment_gear_sell": "Question 1: gear IS sellable, at a fraction of its value. That is what stops a full inventory becoming a dead end. Set to 0 to make gear unsellable.",

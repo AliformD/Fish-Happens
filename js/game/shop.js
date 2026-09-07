@@ -126,6 +126,46 @@ function buyBait(store, gameState, baitId) {
 }
 
 // ---------------------------------------------------------------------------
+// The emergency loaner rod, reel and line
+// ---------------------------------------------------------------------------
+
+/**
+ * Hands over the free loaner for one essential slot ("rod", "reel" or
+ * "line") named in game_config's emergency_gear block, and puts it straight
+ * on the setup.
+ *
+ * This is the rescue for selling every rod (or reel, or line) you own and
+ * having no money left for a tackle box - a dead end otherwise, since
+ * nothing else in the game hands out gear for free. (Design spec section 14,
+ * question 8.) Bypasses the gear cap for the same reason the free bait
+ * bypasses the bait cap: its whole job is to be there when everything else
+ * has run out.
+ */
+function claimEmergencyGear(store, gameState, slotName) {
+    const gearId = (store.gameConfig.emergency_gear || {})[slotName];
+    const gearEntry = gearId ? store.byId[gearId] : null;
+
+    if (!gearEntry) {
+        return { ok: false, message: "There is no loaner " + slotName + " set up for this game." };
+    }
+
+    const storeName = GEAR_STORE_FOR_SLOT[slotName];
+    if (ownsAnyGearOfStore(store, gameState, storeName)) {
+        return { ok: false, message: "You already own a " + slotName + " - this is only for when you have none." };
+    }
+
+    gameState.inventory.gear.push({
+        instanceId: takeNextInstanceId(gameState, "g"),
+        contentId: gearId
+    });
+    gameState.equippedSetup[slotName] = gearId;
+
+    recordEvent(gameState, "Picked up a loaner " + gearEntry.name + ".", "neutral");
+
+    return { ok: true, message: gearEntry.name + " equipped." };
+}
+
+// ---------------------------------------------------------------------------
 // Selling gear back
 // ---------------------------------------------------------------------------
 

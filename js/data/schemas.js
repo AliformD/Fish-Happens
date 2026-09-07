@@ -65,7 +65,12 @@ const SHARED_GEAR_FIELDS = {
     name:        { required: true,  kind: "text" },
     rarity:      { required: true,  kind: "rarity" },
     value:       { required: true,  kind: "number", minimum: 0 },
-    description: { required: false, kind: "text" }
+    description: { required: false, kind: "text" },
+
+    // For gear that should only ever be handed out by name - a loaner rod
+    // referenced from game_config's emergency_gear, say - never as a random
+    // tackle box pull or special-item grant. See findGearOfRarity in crates.js.
+    excluded_from_boxes: { required: false, kind: "boolean" }
 };
 
 /**

@@ -166,8 +166,30 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
 
         card.appendChild(makeButton("Sell one for " + formatMoney(price),
             "secondary-button", function () {
-                const confirmed = window.confirm(
-                    "Sell one " + entry.name + " for " + formatMoney(price) + "?");
+                // Selling your only rod, reel or line is not like selling a
+                // spare - it can leave you unable to fish at all. The Shop
+                // has a free loaner for exactly that, but the warning belongs
+                // here, before the sale, not after.
+                //
+                // Counted across every rod (or reel, or line) the player
+                // owns, not just this card's stack - owning a Fiberglass
+                // Starter Rod AND a Medium Spinning Rod is two rods, and
+                // selling one of them is not the dead end this warns about.
+                const essentialSingular = { rods: "rod", reels: "reel", lines: "line" };
+                const storeName = entry._storeName;
+                const totalOfThisKind = app.gameState.inventory.gear.filter(function (instance) {
+                    const other = app.store.byId[instance.contentId];
+                    return other && other._storeName === storeName;
+                }).length;
+                const isLastEssential = totalOfThisKind <= 1 && essentialSingular[storeName];
+
+                const question = isLastEssential
+                    ? "This is your only " + essentialSingular[entry._storeName] + ". Selling it means"
+                        + " you can't fish until you get another one - there's a free loaner in the"
+                        + " Shop if you need it. Sell anyway?"
+                    : "Sell one " + entry.name + " for " + formatMoney(price) + "?";
+
+                const confirmed = window.confirm(question);
                 if (!confirmed) {
                     return;
                 }

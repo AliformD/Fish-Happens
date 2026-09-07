@@ -238,6 +238,49 @@ function makeUpgradeCard(app, upgrade) {
 }
 
 /**
+ * The rescue offer: a free rod, reel or line the moment the player owns none
+ * of one at all. Returns null the rest of the time, which is most of the
+ * time - this is meant to be rare and a little embarrassing to see twice.
+ * (Design spec section 14, question 8.)
+ */
+function makeRescuePanel(app) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const missing = listMissingEssentialGear(store, gameState);
+    if (missing.length === 0) {
+        return null;
+    }
+
+    const banner = makeElement("div", "banner banner-warn");
+    banner.appendChild(makeElement("span", "banner-text",
+        "You don't own a " + joinWithOr(missing) + " at all, so you cannot fish."));
+
+    const children = [banner, makeElement("p", "hint",
+        "This is a rescue, not gear worth keeping - deliberately worse than what you"
+        + " started with. Once you can afford better, replace it.")];
+
+    for (const slotName of missing) {
+        const gearId = (store.gameConfig.emergency_gear || {})[slotName];
+        const gearEntry = gearId ? store.byId[gearId] : null;
+
+        children.push(makeButton(
+            "Claim a free " + slotName + (gearEntry ? " (" + gearEntry.name + ")" : ""),
+            "primary-button",
+            function () {
+                const result = claimEmergencyGear(store, gameState, slotName);
+                if (!result.ok) {
+                    window.alert(result.message);
+                }
+                app.save();
+                app.refresh();
+            }));
+    }
+
+    return makePanel("Out of gear?", children);
+}
+
+/**
  * Draws the whole Shop screen.
  */
 function renderShopScreen(app, container) {
@@ -245,6 +288,11 @@ function renderShopScreen(app, container) {
 
     const store = app.store;
     const gameState = app.gameState;
+
+    const rescuePanel = makeRescuePanel(app);
+    if (rescuePanel) {
+        container.appendChild(rescuePanel);
+    }
 
     const sections = [
         { name: "boxes",    label: "Tackle boxes" },

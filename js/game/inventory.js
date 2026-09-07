@@ -37,6 +37,45 @@ function hasRoomIn(store, gameState, storeName) {
     return getUsedSlots(gameState, storeName) < getCapacity(store, gameState, storeName);
 }
 
+/**
+ * The setup slots a cast cannot happen without. Bait and lure are not on this
+ * list because the free bait from game_config always exists, so running out
+ * of those is never an unrecoverable dead end the way owning zero rods is.
+ */
+const ESSENTIAL_SETUP_SLOTS = ["rod", "reel", "line"];
+
+/**
+ * Does the player own at least one piece of gear from this store - "rods",
+ * "reels" or "lines" - anywhere in their inventory? Ownership, not what is
+ * currently equipped: an unequipped rod just needs a trip to the Gear screen,
+ * which is not the dead end Phase 10 exists to prevent.
+ */
+function ownsAnyGearOfStore(store, gameState, storeName) {
+    for (const instance of gameState.inventory.gear) {
+        const entry = store.byId[instance.contentId];
+        if (entry && entry._storeName === storeName) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Which essential slots ("rod", "reel", "line") the player owns nothing for
+ * at all. An empty list means a legal setup is always reachable without
+ * outside help. (Design spec section 14, question 8.)
+ */
+function listMissingEssentialGear(store, gameState) {
+    const missing = [];
+    for (const slotName of ESSENTIAL_SETUP_SLOTS) {
+        const storeName = GEAR_STORE_FOR_SLOT[slotName];
+        if (!ownsAnyGearOfStore(store, gameState, storeName)) {
+            missing.push(slotName);
+        }
+    }
+    return missing;
+}
+
 // ---------------------------------------------------------------------------
 // Gear
 // ---------------------------------------------------------------------------

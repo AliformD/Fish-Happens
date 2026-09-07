@@ -32,6 +32,17 @@ defineContent("reels.js", [
     "description": "Smooth enough. Honest enough."
   },
   {
+    "id": "loaner_reel",
+    "name": "Borrowed Reel",
+    "rarity": "common",
+    "retrieve_speed": 0.8,
+    "drag_lb": 4,
+    "tension_forgiveness_mod": -0.1,
+    "value": 0,
+    "excluded_from_boxes": true,
+    "description": "Grinds a little on every turn. Still turns."
+  },
+  {
     "id": "sealed_baitrunner_reel",
     "name": "Sealed Baitrunner Reel",
     "rarity": "rare",
