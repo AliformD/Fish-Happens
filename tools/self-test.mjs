@@ -197,32 +197,162 @@ check("rolling an empty pool returns null rather than crashing",
     pickWeightedEntry([], 0) === null);
 
 // ---------------------------------------------------------------------------
-group("Size rolls (design spec 5.1 step 5)");
+group("Size rolls (roadmap 2, phase 22)");
 
 const sizedFish = { id: "s", size_lb: { min: 1, max: 11 } };
-const catchConfig = { size_low_skew: 2.2, trophy_chance: 0.03, trophy_min_fraction: 0.9 };
+const realCatchConfig = store.gameConfig.catch;
 
-let sizeTotal = 0;
+check("size_bands are configured with ascending max_fraction, ending at 1.0",
+    (function () {
+        const bands = realCatchConfig.size_bands;
+        if (!Array.isArray(bands) || bands.length === 0) return false;
+        for (let index = 1; index < bands.length; index++) {
+            if (bands[index].max_fraction <= bands[index - 1].max_fraction) return false;
+        }
+        return bands[bands.length - 1].max_fraction === 1;
+    })());
+
+let belowMinimum = 0;
 let belowHalfway = 0;
-let outOfRange = 0;
-const sizeAttempts = 20000;
+let worldRecordCount = 0;
+let trophyCount = 0;
+const sizeAttempts = 40000;
 
 for (let attempt = 0; attempt < sizeAttempts; attempt++) {
-    const result = rollSize(sizedFish, catchConfig);
-    sizeTotal += result.sizeInPounds;
+    const result = rollSize(sizedFish, realCatchConfig);
+    if (result.sizeInPounds < 1) { belowMinimum += 1; }
     if (result.sizeInPounds < 6) { belowHalfway += 1; }
-    if (result.sizeInPounds < 1 || result.sizeInPounds > 11) { outOfRange += 1; }
+    if (result.isWorldRecord) { worldRecordCount += 1; }
+    if (result.isTrophy) { trophyCount += 1; }
 }
 
-check("every rolled size stays inside min and max", outOfRange === 0, outOfRange + " were outside");
-// With a skew of 2.2 the true share under halfway is about 71%, so a
-// threshold of 0.70 sat right on the expected value and tripped roughly one
-// run in thirty. 0.62 still proves the skew is real without being a coin flip.
-check("sizes lean small - most are under the halfway point",
-    (belowHalfway / sizeAttempts) > 0.62,
+check("every rolled size stays at or above the species' own minimum",
+    belowMinimum === 0, belowMinimum + " were below the minimum");
+check("sizes lean small - most land under the halfway point",
+    (belowHalfway / sizeAttempts) > 0.55,
     (100 * belowHalfway / sizeAttempts).toFixed(1) + "% were under halfway");
-check("an entry with no size range rolls a null size, not a crash",
-    rollSize({ id: "nosize" }, catchConfig).sizeInPounds === null);
+check("world records happen, but rarely, with the real tuning",
+    worldRecordCount > 0 && (worldRecordCount / sizeAttempts) < 0.01,
+    worldRecordCount + " of " + sizeAttempts + " (" + (100 * worldRecordCount / sizeAttempts).toFixed(3) + "%)");
+check("a trophy (top band or better) is uncommon but not vanishing",
+    trophyCount > 0 && (trophyCount / sizeAttempts) < 0.05);
+check("an entry with no size range rolls a null size and no trophy, not a crash",
+    (function () {
+        const result = rollSize({ id: "nosize" }, realCatchConfig);
+        return result.sizeInPounds === null && result.isTrophy === false && result.isWorldRecord === false;
+    })());
+
+// --- Mechanical correctness against small synthetic band tables ------------
+// Deterministic checks of the escalation logic itself, isolated from the
+// real tuning above so they keep working exactly however the real odds get
+// balanced later.
+
+const twoBands = [
+    { id: "typical", max_fraction: 0.5, odds_weight: 1000 },
+    { id: "giant",   max_fraction: 1.0, odds_weight: 5 }
+];
+
+check("a non-top band never escalates and stays inside its own slice",
+    (function () {
+        const config = { size_bands: twoBands, size_escalation_chance: 1.0 };
+        for (let attempt = 0; attempt < 300; attempt++) {
+            const result = rollSize(sizedFish, config);
+            if (result.bandId === "typical"
+                && (result.isWorldRecord || result.fractionOfRange < 0 || result.fractionOfRange > 0.5)) {
+                return false;
+            }
+        }
+        return true;
+    })());
+
+check("with escalation forced to always succeed, a giant roll always becomes a world record",
+    (function () {
+        const config = { size_bands: twoBands, size_escalation_chance: 1.0 };
+        for (let attempt = 0; attempt < 100; attempt++) {
+            const result = rollSize(sizedFish, config);
+            if (result.bandId === "giant" && (!result.isWorldRecord || result.fractionOfRange <= 1)) {
+                return false;
+            }
+        }
+        return true;
+    })(),
+    "a giant roll should never fail to escalate when the dice always succeeds");
+
+check("a world record is always tagged as a trophy too",
+    (function () {
+        const config = { size_bands: twoBands, size_escalation_chance: 1.0 };
+        for (let attempt = 0; attempt < 30; attempt++) {
+            const result = rollSize(sizedFish, config);
+            if (result.isWorldRecord && !result.isTrophy) return false;
+        }
+        return true;
+    })());
+
+check("with escalation chance at zero, the top band never becomes a world record",
+    (function () {
+        const config = { size_bands: twoBands, size_escalation_chance: 0 };
+        for (let attempt = 0; attempt < 300; attempt++) {
+            if (rollSize(sizedFish, config).isWorldRecord) return false;
+        }
+        return true;
+    })());
+
+check("but the top band alone is still a trophy even with no escalation",
+    (function () {
+        // A far more common giant band than twoBands uses elsewhere in this
+        // group - that one is deliberately rare, which made 300 trials here
+        // occasionally see it zero times and fail for the wrong reason.
+        const commonGiant = [
+            { id: "typical", max_fraction: 0.5, odds_weight: 3 },
+            { id: "giant",   max_fraction: 1.0, odds_weight: 1 }
+        ];
+        const config = { size_bands: commonGiant, size_escalation_chance: 0 };
+        let sawGiant = false;
+        for (let attempt = 0; attempt < 300; attempt++) {
+            const result = rollSize(sizedFish, config);
+            if (result.bandId === "giant") {
+                sawGiant = true;
+                if (!result.isTrophy) return false;
+            }
+        }
+        return sawGiant;
+    })());
+
+check("an escalation chain terminates rather than looping forever",
+    (function () {
+        // A degenerate config where the top band has zero width - the safety
+        // cap in rollEscalation, not the odds, is what has to stop this.
+        const degenerate = [
+            { id: "typical", max_fraction: 0.5, odds_weight: 1 },
+            { id: "giant",   max_fraction: 0.5, odds_weight: 1 }
+        ];
+        const config = { size_bands: degenerate, size_escalation_chance: 1.0 };
+        const result = rollSize(sizedFish, config);
+        return Number.isFinite(result.sizeInPounds);
+    })());
+
+check("a config with no size_bands at all still rolls a usable size, not a crash",
+    (function () {
+        const result = rollSize(sizedFish, {});
+        return typeof result.sizeInPounds === "number"
+            && result.sizeInPounds >= 1 && result.sizeInPounds <= 11
+            && result.isTrophy === false;
+    })());
+
+check("sizeBandBoost measurably skews the band roll toward the top band",
+    (function () {
+        const config = { size_bands: twoBands, size_escalation_chance: 0 };
+        let giantWithoutBoost = 0;
+        let giantWithBoost = 0;
+        const trials = 4000;
+
+        for (let attempt = 0; attempt < trials; attempt++) {
+            if (rollSize(sizedFish, config).bandId === "giant") giantWithoutBoost += 1;
+            if (rollSize(sizedFish, config, { sizeBandBoost: 6 }).bandId === "giant") giantWithBoost += 1;
+        }
+        return giantWithBoost > giantWithoutBoost * 2;
+    })(),
+    "boosting should make the top band land noticeably more often, not just occasionally");
 
 // ---------------------------------------------------------------------------
 group("The fallback rule (design spec 5.2)");
@@ -271,6 +401,15 @@ check("a mid size fish sells in between",
     Math.abs(computeSizeMultiplier(priceFish, 6, economyConfig) - 1.6) < 0.0001);
 check("something with no size range sells at exactly 1x",
     computeSizeMultiplier({}, null, economyConfig) === 1.0);
+check("a world record - heavier than the species' known maximum - sells for MORE than the high multiplier",
+    (function () {
+        // 13 lb on a 1-11 lb fish: 20% further past the top of the range
+        // than a fish that merely reached the maximum.
+        const worldRecordMultiplier = computeSizeMultiplier(priceFish, 13, economyConfig);
+        return worldRecordMultiplier > 2.5
+            && Math.abs(worldRecordMultiplier - 2.86) < 0.0001;
+    })(),
+    "the old clamp at fraction 1 would have capped this at exactly 2.5, same as a fish at the maximum");
 
 check("price decays 5% per sale", Math.abs(computeDecayMultiplier(4, economyConfig) - 0.8) < 0.0001);
 check("price floors at 25% and never goes lower",

@@ -75,6 +75,9 @@ function makeLivewellCard(app, storedItem) {
     if (storedItem.isTrophy) {
         heading.appendChild(makeTag("Trophy", "trophy"));
     }
+    if (storedItem.isWorldRecord) {
+        heading.appendChild(makeTag("World Record", "trophy"));
+    }
     titleBlock.appendChild(heading);
 
     if (typeof storedItem.sizeInPounds === "number") {
@@ -224,6 +227,9 @@ function makeTrophySlot(app, storedItem) {
     heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
     if (storedItem.isTrophy) {
         heading.appendChild(makeTag("Trophy", "trophy"));
+    }
+    if (storedItem.isWorldRecord) {
+        heading.appendChild(makeTag("World Record", "trophy"));
     }
     plaque.appendChild(heading);
 

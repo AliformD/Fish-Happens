@@ -1917,6 +1917,14 @@ input.field-input::placeholder {
     height: 6px;
 }
 
+/* A biggest-catch bar that beat the species' own known maximum - full width
+   either way, coloured gold instead of the usual teal so a record does not
+   just look like an ordinary catch that happened to max out the bar.
+   (Roadmap 2, phase 22.) */
+.journal-size-bar-record.pool-bar-fill {
+    background-color: var(--colour-gold);
+}
+
 .journal-size-context {
     font-size: 0.78rem;
     color: var(--colour-text-faint);

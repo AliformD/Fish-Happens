@@ -115,17 +115,28 @@ function makeBiggestCatchBlock(app, catchable, journalEntry) {
     // "6.2 lb, and they get to 8" - the size bar is what turns a number into
     // a reason to go back out. Only drawn when the species actually has a
     // known maximum to compare against.
+    //
+    // The bar itself still maxes out at 100% width either way - there is no
+    // sensible way to draw "112% of a bar" - but a catch that actually beat
+    // the species' known maximum gets a different caption and colour, since
+    // "they get up to X" stops being true the moment you land one heavier
+    // than X. (Roadmap 2, phase 22.)
     if (catchable.size_lb && typeof catchable.size_lb.max === "number" && catchable.size_lb.max > 0) {
+        const isWorldRecord = journalEntry.biggestLb > catchable.size_lb.max;
         const fraction = Math.max(0, Math.min(1, journalEntry.biggestLb / catchable.size_lb.max));
 
         const track = makeElement("div", "pool-bar-track journal-size-bar-track");
-        const fill = makeElement("div", "pool-bar-fill journal-size-bar-fill");
+        const fill = makeElement("div", "pool-bar-fill journal-size-bar-fill"
+            + (isWorldRecord ? " journal-size-bar-record" : ""));
         fill.style.width = (fraction * 100) + "%";
         track.appendChild(fill);
         children.push(track);
 
         children.push(makeElement("p", "journal-size-context",
-            "They get up to " + formatWeightInPounds(catchable.size_lb.max) + "."));
+            isWorldRecord
+                ? "A world record for the species - they were only known to get up to "
+                    + formatWeightInPounds(catchable.size_lb.max) + "."
+                : "They get up to " + formatWeightInPounds(catchable.size_lb.max) + "."));
     }
 
     return makeBox("div", "journal-biggest-block", children);

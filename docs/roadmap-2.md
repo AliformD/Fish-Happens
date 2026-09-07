@@ -330,9 +330,95 @@ The heart of the redesign, and the riskiest phase in this plan.
   not intuition — this is the one phase where passing tests means nothing.
 
 Files: `js/engine/roll.js`, `js/engine/catch-engine.js`, `js/game/economy.js`,
-`js/game/journal.js`, `data/game_config.js`, `js/ui/view-journal.js`,
-`js/ui/view-fishing.js`, `js/ui/view-livewell.js`, `tools/simulate.mjs`,
-`tools/self-test.mjs`.
+`data/game_config.js`, `js/ui/view-journal.js`, `js/ui/view-fishing.js`,
+`js/ui/view-livewell.js`, `tools/simulate.mjs`, `tools/self-test.mjs`.
+
+## Phase 22 — built
+
+- **Bands, exactly as sketched.** `size_lb.max` is the reference maximum;
+  `catch.size_bands` in `game_config.js` lists five bands (`typical`, `solid`,
+  `big`, `huge`, `giant`), each a `max_fraction` of the species' own min..max
+  span plus an `odds_weight` for the band-first roll. Zero changes to any of
+  the 54 fish - the same bands apply to every species, only the pounds they
+  translate to differ.
+- **A real correction from the plan sketch, caught while implementing rather
+  than after:** the plan described the escalation streak as "stored on that
+  fish's journal entry, reset by any non-top roll" - persistent, cross-catch
+  state. Re-reading the original request against that design, the escalation
+  is actually one chain of dice flips deciding how big *this one fish* is,
+  entirely within a single `rollSize()` call - not something tracked between
+  catches. Building it that way needed no new journal or save-file state at
+  all, which is why `js/game/journal.js` and `js/game/state.js` never
+  appear in the file list above despite being in the original plan. Simpler,
+  and one whole category of bug (stale streak state surviving between
+  sessions, a streak desyncing from what actually happened) never existed to
+  begin with.
+- **The escalation mechanic** (`rollEscalation` in `roll.js`): a `giant` roll
+  gets one more roll of the dice at `catch.size_escalation_chance` (12%).
+  Usually nothing - the size stands as rolled, somewhere in the giant band.
+  On a success, that same-width window slides one step further out and the
+  dice rolls again. Each extra link is exactly as unlikely as the last, so a
+  chain long enough to beat the reference maximum - a **world record** - is
+  possible but genuinely rare, and a *deep* chain (what makes a record "far
+  above" the max, not just barely over it) is rarer again by the same
+  compounding.
+- **`isTrophy` is redefined, not replaced.** It used to be a flat 3% coin
+  flip decided *before* the size was known, with zero economic effect - it
+  only printed a tag. It's now true whenever the band reached is `giant` or
+  the roll escalated past it, so the existing Trophy tag, the existing
+  `trophy` sound, and every place that already read `isTrophy` kept working
+  with no changes. A new `isWorldRecord` flag rides alongside it (a world
+  record is always also a trophy) and gets its own "World Record" tag next
+  to Trophy wherever a catch is shown - the outcome card, the livewell, the
+  trophy wall.
+- **`computeSizeMultiplier`'s upper clamp is gone.** A world record now
+  genuinely sells for more than a fish that merely reached the old ceiling,
+  instead of both pricing identically.
+- **The journal's biggest-catch bar** still maxes out its width at 100% -
+  there's no sensible way to draw more than a full bar - but a catch that
+  beat the species' known maximum gets a gold fill instead of the usual
+  teal, and the caption changes from "They get up to X" (which would now be
+  a lie) to naming it a world record.
+- **No band label is shown to the player yet.** A band only carries `id`,
+  `max_fraction` and `odds_weight` in config - not a display `label` - since
+  nothing in this phase actually prints a band name anywhere; the Trophy and
+  World Record tags already communicate "this was big" without it. Adding a
+  `describeSizeBand()` translation is one line whenever a later phase
+  actually wants to show "Giant Bluegill!" on screen - no reason to write it
+  before it has a caller.
+- **The `rollModifiers` channel** exists in `rollSize`/`resolveCatch` now
+  (`{ sizeBandBoost: <number above 1> }`, scaling every band's odds except
+  the first) but nothing calls it with a real value yet - familiarity, venue
+  mastery and a mounted trophy wall are later phases. Adding one of them
+  later is a number to compute and hand in, not a rewrite.
+
+**Verified** with 258/258 in `tools/self-test.mjs` (17 new checks: band
+config sanity, the real tuning's statistical shape over 40,000 rolls, and
+deterministic mechanical correctness against small synthetic band tables -
+escalation always/never firing, the safety cap against a degenerate
+zero-width band, `sizeBandBoost` measurably shifting the odds, and the
+uncapped price multiplier). One test was flaky on first pass - "the top band
+is still a trophy with no escalation" used a giant band rare enough that 300
+trials sometimes rolled it zero times, which is a sampling problem in the
+test, not the game - fixed with a dedicated higher-odds table for that one
+check, confirmed clean over 20 consecutive runs afterward.
+
+`tools/simulate.mjs` now reports the realised band distribution and world
+record rate. At 200,000 casts (157,967 sized catches) the measured shares -
+typical 60.93%, solid 25.59%, big 9.79%, huge 3.06%, giant 0.62% - matched
+the configured odds almost to the decimal, and 105 world records appeared
+(0.05% of sized catches, roughly 1 per 24 days of continuous daily play at
+this tuning), with a deep multi-link chain roughly 100x rarer again - the
+"extraordinary once in a lifetime" case the request specifically asked for,
+confirmed against real numbers rather than intuition.
+
+In a real browser: `Math.random` and `rollSize` called directly to force a
+`giant` band and an escalation past the reference maximum, confirmed
+`isTrophy`/`isWorldRecord` both true, and the whole pipeline (recordCatch,
+addToLivewell, the journal, the livewell card, the outcome card) checked
+end to end - both tags present, correct gold bar and caption on the journal
+card. No overflow at 360px on Journal, Livewell or Fish; `prefers-reduced-
+motion` collapses correctly.
 
 ### Phase 23 — Gear instances (no visible change)
 

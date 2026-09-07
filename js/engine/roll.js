@@ -35,43 +35,153 @@ function pickWeightedEntry(weightedList, totalWeight) {
 }
 
 /**
- * STEP 5 OF THE CATCH ENGINE - roll the size.
+ * STEP 5 OF THE CATCH ENGINE - roll the size (roadmap 2, phase 22).
  *
- * Sizes lean small. Raising a number between 0 and 1 to a power above 1 pushes
- * it toward 0, so with a skew of 2.2 most catches land in the bottom third of
- * the range and a genuinely big one feels like an event.
+ * A species' size_lb.max is its reference maximum - the biggest that species
+ * is known to get. It never changes. A roll picks a BAND first (typical,
+ * solid, big, huge, giant - each further from the minimum than the last),
+ * heavily favouring the first one, then rolls a size evenly somewhere inside
+ * whichever band came up. Every fish uses the same bands; only the pounds
+ * they translate to differ, since a band is a fraction of that species' own
+ * min-max span.
  *
- * A trophy roll skips the skew entirely and rolls in the top slice instead.
- *
- * Returns { sizeInPounds, isTrophy, fractionOfRange }.
- * An entry with no size_lb block (junk, usually) comes back with a null size.
+ * Landing in the top band earns one more roll of the dice - see
+ * rollEscalation() below - which is what makes a genuine world record
+ * possible without making it common.
  */
-function rollSize(catchable, catchConfig) {
+
+/**
+ * Picks one size band by weight - the same "dart on a ruler" idea
+ * pickWeightedEntry uses for picking which fish bites, just applied to which
+ * slice of ITS size range this particular catch falls into.
+ *
+ * boostFactor scales every band's odds except the first, so a future bonus
+ * (familiarity, venue mastery, a mounted trophy) can lean a roll toward
+ * something bigger just by handing in a number above 1 - nothing else about
+ * this function has to change for that to work.
+ */
+function pickSizeBand(sizeBands, boostFactor) {
+    const weights = sizeBands.map(function (band, index) {
+        const baseWeight = typeof band.odds_weight === "number" ? band.odds_weight : 0;
+        return index === 0 ? baseWeight : baseWeight * boostFactor;
+    });
+
+    const totalWeight = weights.reduce(function (sum, weight) { return sum + weight; }, 0);
+    if (totalWeight <= 0) {
+        return sizeBands[0];
+    }
+
+    const dartPosition = randomFraction() * totalWeight;
+    let runningTotal = 0;
+    for (let index = 0; index < sizeBands.length; index++) {
+        runningTotal += weights[index];
+        if (dartPosition < runningTotal) {
+            return sizeBands[index];
+        }
+    }
+    return sizeBands[sizeBands.length - 1];
+}
+
+/**
+ * The top band's follow-up roll. Usually nothing - the size stands as
+ * rolled, somewhere in [floorFraction, ceilingFraction]. On a success, that
+ * same-width window slides one step further out and the dice is rolled
+ * again. Each extra link is exactly as unlikely as the last, so a chain long
+ * enough to push the final size past 1.0 - beyond the species' known
+ * maximum, a world record - is possible but genuinely rare, not just "a
+ * slightly bigger roll".
+ *
+ * Returns { fractionOfRange, escalationLinks }. escalationLinks is how many
+ * times the dice came up in the roll's favour - 0 means it never left the
+ * band it started in.
+ */
+function rollEscalation(floorFraction, ceilingFraction, chance) {
+    const windowWidth = ceilingFraction - floorFraction;
+    let windowFloor = floorFraction;
+    let windowCeiling = ceilingFraction;
+    let linkCount = 0;
+
+    // A safety bound, not a gameplay one - at any sane chance this is never
+    // reached in practice. It only stops a broken config from looping forever.
+    const maxLinks = 8;
+
+    while (linkCount < maxLinks && chanceSucceeds(chance)) {
+        linkCount += 1;
+        windowFloor = windowCeiling;
+        windowCeiling = windowFloor + (windowWidth > 0 ? windowWidth : 0.01);
+    }
+
+    return {
+        fractionOfRange: randomBetween(windowFloor, windowCeiling),
+        escalationLinks: linkCount
+    };
+}
+
+/**
+ * Rolls one catch's size.
+ *
+ * rollModifiers is optional - {} or omitted means "no change". Later phases
+ * (familiarity, venue mastery, a mounted trophy) hand in
+ * { sizeBandBoost: <number above 1> } to lean the roll toward a bigger band;
+ * this function does not otherwise need to change for that to work.
+ *
+ * Returns { sizeInPounds, isTrophy, isWorldRecord, fractionOfRange, bandId }.
+ * An entry with no size_lb block (junk, usually) comes back with a null size.
+ * isTrophy is true for the top band or better - a world record is always
+ * also a trophy, which is what lets the existing Trophy tag and sound keep
+ * working unchanged for both.
+ */
+function rollSize(catchable, catchConfig, rollModifiers) {
     const sizeRange = catchable.size_lb;
 
     if (!sizeRange || typeof sizeRange.min !== "number" || typeof sizeRange.max !== "number") {
-        return { sizeInPounds: null, isTrophy: false, fractionOfRange: 0 };
+        return { sizeInPounds: null, isTrophy: false, isWorldRecord: false, fractionOfRange: 0, bandId: null };
     }
 
-    const skew = typeof catchConfig.size_low_skew === "number" ? catchConfig.size_low_skew : 2.2;
-    const trophyChance = typeof catchConfig.trophy_chance === "number" ? catchConfig.trophy_chance : 0.03;
-    const trophyFloor = typeof catchConfig.trophy_min_fraction === "number" ? catchConfig.trophy_min_fraction : 0.9;
-
-    const isTrophy = chanceSucceeds(trophyChance);
+    const sizeBands = (Array.isArray(catchConfig.size_bands) && catchConfig.size_bands.length > 0)
+        ? catchConfig.size_bands
+        : null;
+    const escalationChance = typeof catchConfig.size_escalation_chance === "number"
+        ? catchConfig.size_escalation_chance : 0.12;
+    const boostFactor = (rollModifiers && typeof rollModifiers.sizeBandBoost === "number")
+        ? rollModifiers.sizeBandBoost : 1;
 
     let fractionOfRange;
-    if (isTrophy) {
-        fractionOfRange = randomBetween(trophyFloor, 1.0);
+    let bandId = null;
+    let isWorldRecord = false;
+
+    if (!sizeBands) {
+        // No bands configured at all - a crash-proof fallback, not the real
+        // shape of the roll. A plain, unskewed roll across the whole range.
+        fractionOfRange = randomFraction();
     } else {
-        fractionOfRange = Math.pow(randomFraction(), skew);
+        const chosenBand = pickSizeBand(sizeBands, boostFactor);
+        const bandIndex = sizeBands.indexOf(chosenBand);
+        const bandFloor = bandIndex === 0 ? 0 : sizeBands[bandIndex - 1].max_fraction;
+        const bandCeiling = chosenBand.max_fraction;
+        const isTopBand = bandIndex === sizeBands.length - 1;
+
+        if (isTopBand) {
+            const escalation = rollEscalation(bandFloor, bandCeiling, escalationChance);
+            fractionOfRange = escalation.fractionOfRange;
+            isWorldRecord = escalation.escalationLinks > 0;
+        } else {
+            fractionOfRange = randomBetween(bandFloor, bandCeiling);
+        }
+        bandId = chosenBand.id;
     }
 
     const span = sizeRange.max - sizeRange.min;
     const sizeInPounds = sizeRange.min + (fractionOfRange * span);
 
+    const isTrophy = sizeBands !== null
+        && (bandId === sizeBands[sizeBands.length - 1].id || isWorldRecord);
+
     return {
         sizeInPounds: sizeInPounds,
         isTrophy: isTrophy,
-        fractionOfRange: fractionOfRange
+        isWorldRecord: isWorldRecord,
+        fractionOfRange: fractionOfRange,
+        bandId: bandId
     };
 }

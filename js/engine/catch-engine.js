@@ -73,18 +73,24 @@ function previewPool(store, gear, worldState, collectReasons) {
 /**
  * Runs all five steps and returns what is on the end of the line.
  *
+ * rollModifiers is optional and passes straight through to rollSize - see
+ * roll.js. Nothing in this phase computes a real one yet; later phases
+ * (familiarity, venue mastery, a mounted trophy) will.
+ *
  * Returns:
  *   {
  *     catchable        - the entry that was hooked
  *     sizeInPounds     - a number, or null for things with no size range
- *     isTrophy         - true when the size roll hit the top slice
+ *     isTrophy         - true when the size roll hit the top band or better
+ *     isWorldRecord    - true when it beat the species' own known maximum
+ *     sizeBandId       - which band the roll landed in, or null with no size
  *     conditions       - the flat condition set this cast used
  *     wasFallback      - true when nothing matched and junk was substituted
  *     poolSize         - how many different things could have been caught
  *     chanceOfThisCatch- the odds of getting exactly this, as a fraction
  *   }
  */
-function resolveCatch(store, gear, worldState) {
+function resolveCatch(store, gear, worldState, rollModifiers) {
 
     const pool = previewPool(store, gear, worldState, false);
     const catchConfig = store.gameConfig.catch || {};
@@ -96,6 +102,8 @@ function resolveCatch(store, gear, worldState) {
             catchable: fallbackJunk,
             sizeInPounds: null,
             isTrophy: false,
+            isWorldRecord: false,
+            sizeBandId: null,
             conditions: pool.conditions,
             wasFallback: true,
             poolSize: 0,
@@ -104,7 +112,7 @@ function resolveCatch(store, gear, worldState) {
     }
 
     const hookedCatchable = pickWeightedEntry(pool.weighted, pool.totalWeight);
-    const sizeResult = rollSize(hookedCatchable, catchConfig);
+    const sizeResult = rollSize(hookedCatchable, catchConfig, rollModifiers);
 
     // Work out how likely this particular result was, purely so the UI can
     // say "1 in 340" on something rare. It costs one lookup and it is a large
@@ -120,6 +128,8 @@ function resolveCatch(store, gear, worldState) {
         catchable: hookedCatchable,
         sizeInPounds: sizeResult.sizeInPounds,
         isTrophy: sizeResult.isTrophy,
+        isWorldRecord: sizeResult.isWorldRecord,
+        sizeBandId: sizeResult.bandId,
         conditions: pool.conditions,
         wasFallback: false,
         poolSize: pool.weighted.length,

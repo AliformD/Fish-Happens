@@ -145,11 +145,18 @@ defineContent("game_config.js", {
   },
 
   "catch": {
-    "_comment_size_low_skew": "How strongly a rolled size leans toward the small end. 1 = perfectly even. Higher = more small fish. 2.2 means most catches are noticeably under average.",
-    "size_low_skew": 2.2,
-    "_comment_trophy": "A trophy roll ignores the skew and rolls in the top slice of the size range instead.",
-    "trophy_chance": 0.03,
-    "trophy_min_fraction": 0.9,
+    "_comment_size_bands": "How a rolled size lands inside its species' own min-max range, worked out as a fraction of that span - 0 is the smallest that species gets, 1 is its known maximum. Every fish uses the same bands; only the pounds they translate to differ per species. A band is picked by weight (odds_weight), heavily favouring the first one, then the size is rolled evenly somewhere inside whichever band came up.",
+    "size_bands": [
+      { "id": "typical", "max_fraction": 0.45, "odds_weight": 100 },
+      { "id": "solid",   "max_fraction": 0.70, "odds_weight": 42 },
+      { "id": "big",     "max_fraction": 0.85, "odds_weight": 16 },
+      { "id": "huge",    "max_fraction": 0.97, "odds_weight": 5 },
+      { "id": "giant",   "max_fraction": 1.0,  "odds_weight": 1 }
+    ],
+
+    "_comment_escalation": "Landing in the top band (giant) earns one more roll of the dice: usually nothing, but on a success the size is pushed one band-width further out and the dice is rolled again. Each extra link is exactly as unlikely as the last, so a chain long enough to beat the species' known maximum - a world record - is possible but genuinely rare.",
+    "size_escalation_chance": 0.12,
+
     "_comment_junk_value_share": "Junk sells for this fraction of its base_value. Junk has no size roll.",
     "junk_sells_at": 1.0
   },
