@@ -174,6 +174,8 @@ defineContent("game_config.js", {
     "seasons": ["spring", "summer", "fall", "winter"],
     "water_types": ["freshwater", "saltwater", "brackish"],
     "fight_styles": ["none", "tension", "full"],
-    "inventory_stores": ["gear", "bait", "livewell", "display"]
+    "inventory_stores": ["gear", "bait", "livewell", "display"],
+    "sound_categories": ["effects", "music"],
+    "sound_kinds": ["file", "synth"]
   }
 });

@@ -463,6 +463,58 @@ Both sound requests need the same machinery, so it gets built once, properly.
 
 ---
 
+## Phase 12 — built
+
+Every piece of the engine landed exactly as scoped above, and nothing about
+it depends on the sourcing question below - Phase 13 can start the moment
+you have picked where the real recordings come from.
+
+- **`js/ui/sound-engine.js`** - one `playSound(app, soundId)` call for
+  anything else in the game to use. Looks the sound up in the registry,
+  works out its volume (master × its category × its own base volume), then
+  either plays a real `<audio>` file or generates a tiny synthesized tone,
+  depending on what that sound is. Every failure path - a missing file, a
+  blocked autoplay, no Web Audio support at all - is caught and swallowed;
+  none of it can ever throw, log something the player would see, or
+  interrupt anything else on screen.
+- **`data/sounds.js`** - the registry, in the same `defineContent(...)`
+  format as everything else. Two entries ship with this phase, both proving
+  the plumbing rather than fishing content: `ui_confirm` (a real two-note
+  `.wav` chime) and `ui_tick` (a synthesized square-wave tick). Phase 13
+  adds the actual fishing sound set here with no engine change at all.
+- **Settings.** A new Sound panel: Master, Effects and Music sliders (Music
+  has nothing to control yet - the slider exists so adding music later
+  needs no Settings-screen change), each saved to `settings.sound`, plus two
+  test buttons that prove both code paths actually work.
+- **The validator** now checks a sound's `category`/`kind` against the
+  vocabulary and confirms a `"file"` sound has a file path and a `"synth"`
+  sound has a synth block, the same "did you mean" treatment as everywhere
+  else in the content pipeline.
+
+**On the sourcing question I put off until now.** You need real recordings
+for anything organic (splash, reel, water, the crate latch) - synthesis is
+only ever going to sound right for a UI tick. I looked into where those
+could come from without a licensing problem down the line, and I am putting
+the actual choice to you rather than picking for you, exactly as promised.
+The short version: [Freesound](https://freesound.org) and
+[Kenney](https://kenney.nl/assets/impact-sounds) both host CC0
+(public-domain, no attribution needed) audio directly, and the
+[Sonniss GDC bundle](https://gdc.sonniss.com/) is a large royalty-free pack
+released free every year with no attribution required either. I will bring
+you the specific choice (and, if you want, a first pass at picking actual
+clips) when Phase 13 starts.
+
+**Verified** by patching `Audio.prototype.play` and
+`AudioContext.prototype.createOscillator` in a real browser and confirming
+both test buttons actually invoke them with the right volume; confirming a
+0% Effects slider suppresses playback entirely; confirming a broken file
+path produces no page error, only the browser's own unavoidable
+network-log line; confirming Master volume round-trips through a save and
+reload; and confirming an old save missing `settings.sound` entirely
+backfills to full volume on load. `tools/self-test.mjs`: 223/223 passing.
+
+---
+
 # Phase 13 — Fishing sounds (your item 3)
 
 With the engine in place, this is content: cast whoosh, lure hitting water,

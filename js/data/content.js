@@ -69,7 +69,7 @@ function buildContentStore(acceptedByFile, vocabulary) {
     // Make sure every expected list exists even when its file was empty or
     // broken, so the rest of the code never has to check for undefined.
     const expectedLists = ["fish", "junk", "special", "catchables", "rods", "reels",
-        "lines", "baits", "lures", "tackle", "allGear", "locations", "tackleboxes"];
+        "lines", "baits", "lures", "tackle", "allGear", "locations", "tackleboxes", "sounds"];
     for (const listName of expectedLists) {
         if (!store.lists[listName]) {
             store.lists[listName] = [];
@@ -128,7 +128,8 @@ function describeStoreName(storeName) {
         junk: "Junk",
         special: "Special",
         locations: "Location",
-        tackleboxes: "Tackle Box"
+        tackleboxes: "Tackle Box",
+        sounds: "Sound"
     };
     return friendlyNames[storeName] || storeName;
 }

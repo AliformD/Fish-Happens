@@ -41,7 +41,10 @@ const CONTENT_FILES = [
 
     // Loot crates.
     { fileName: "tackleboxes.js",       shape: "list",   schemaName: "tacklebox",       storeAs: "tackleboxes" },
-    { fileName: "upgrades.js",          shape: "list",   schemaName: "upgrade",         storeAs: "upgrades" }
+    { fileName: "upgrades.js",          shape: "list",   schemaName: "upgrade",         storeAs: "upgrades" },
+
+    // What the game sounds like. See js/ui/sound-engine.js.
+    { fileName: "sounds.js",            shape: "list",   schemaName: "sound",           storeAs: "sounds" }
 ];
 
 /**

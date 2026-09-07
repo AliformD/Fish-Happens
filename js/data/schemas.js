@@ -197,6 +197,25 @@ const SCHEMAS = {
         wholeEntryChecks: ["upgradeCannotRequireItself"]
     },
 
+    sound: {
+        friendlyName: "sound",
+        fields: {
+            id:          { required: true,  kind: "identifier" },
+            name:        { required: true,  kind: "text" },
+            category:    { required: true,  kind: "word", vocabulary: "sound_categories" },
+            kind:        { required: true,  kind: "word", vocabulary: "sound_kinds" },
+
+            // Exactly one of these two applies, depending on "kind" - see
+            // soundNeedsFileOrSynth below.
+            file:        { required: false, kind: "text" },
+            synth:       { required: false, kind: "object" },
+
+            base_volume: { required: false, kind: "number", minimum: 0, maximum: 1 },
+            description: { required: false, kind: "text" }
+        },
+        wholeEntryChecks: ["soundNeedsFileOrSynth"]
+    },
+
     // difficulty_tiers.js and game_config.js are single objects rather than
     // lists, so they get their own hand-written checks in validator.js.
     difficultyTiers: {
