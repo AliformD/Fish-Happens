@@ -1,14 +1,18 @@
 // ---------------------------------------------------------------------------
 // view-reveal.js
-// Opening a tackle box, one slot at a time.
+// Opening a tackle box: a real build-up, then one slot at a time.
 //
 // This is the first of the game's two random pulls, and it is the one that
 // needs drama. Showing four items at once turns a loot crate into a receipt.
-// So the slots come out one at a time, and the rarer the item the longer the
-// pause before it lands.
+// So there is a beat before anything happens at all - the box shakes, the
+// latches let go, a breath of nothing while the rarity bleeds through as
+// light and sound before it is ever read as text, then the lid opens - and
+// only then do the slots come out one at a time, the rarer the item the
+// longer the pause before it lands. (Design spec 14, item 10.)
 //
-// Nothing in here decides anything. crates.js has already rolled the whole box
-// before the first card appears - this only reveals what is already true.
+// Nothing in here decides anything. crates.js has already rolled the whole
+// box before the first card appears - this only reveals what is already
+// true, with the ceremony the moment deserves.
 // ---------------------------------------------------------------------------
 
 /**
@@ -23,6 +27,23 @@ function pauseBeforeRevealing(store, rarityName) {
 }
 
 /**
+ * The best rarity anywhere in the box - what the build-up escalates toward.
+ * Felt before it is read: a box with something rare in it glows harder and
+ * holds the pause longer, before a single card has appeared.
+ */
+function bestRarityInBox(store, results) {
+    const ladder = store.vocabulary.rarities || [];
+    let best = results[0].rarityGiven;
+
+    for (const result of results) {
+        if (ladder.indexOf(result.rarityGiven) > ladder.indexOf(best)) {
+            best = result.rarityGiven;
+        }
+    }
+    return best;
+}
+
+/**
  * Shows the contents of an opened box.
  *
  * results comes from crates.js. overflow lists anything that would not fit in
@@ -31,14 +52,28 @@ function pauseBeforeRevealing(store, rarityName) {
 function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
 
     const store = app.store;
+    const ladder = store.vocabulary.rarities || [];
+    const bestRarity = bestRarityInBox(store, results);
 
     const overlay = makeElement("div", "reveal");
     const panel = makeElement("div", "reveal-panel");
 
     panel.appendChild(makeElement("h2", "reveal-headline", headlineText));
 
-    const subtitle = makeElement("p", "reveal-subtitle", "");
+    const subtitle = makeElement("p", "reveal-subtitle", "Hold on...");
     panel.appendChild(subtitle);
+
+    // --- The crate, before anything is revealed -----------------------------
+    const stage = makeElement("div", "crate-stage");
+    const glow = makeElement("div", "crate-glow crate-glow-" + bestRarity);
+    stage.appendChild(glow);
+
+    const iconWrap = makeElement("div", "crate-icon-wrap");
+    const crate = makeCrateIcon(120);
+    iconWrap.appendChild(crate.svg);
+    stage.appendChild(iconWrap);
+
+    panel.appendChild(stage);
 
     const cardArea = makeElement("div", "reveal-cards");
     panel.appendChild(cardArea);
@@ -68,7 +103,11 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
     function makeRevealCard(result) {
         const gearEntry = result.gear;
 
-        const card = makeElement("div", "reveal-card reveal-" + gearEntry.rarity);
+        // The pity slot gets its own class alongside the usual rarity one,
+        // which css/components.css uses to swap out the bouncy entrance for
+        // something steadier - it was owed, not lucky.
+        const card = makeElement("div", "reveal-card reveal-" + gearEntry.rarity
+            + (result.wasPity ? " reveal-card-pity" : ""));
 
         const heading = makeElement("div", "gear-heading");
         heading.appendChild(makeElement("span", "gear-name", gearEntry.name));
@@ -113,7 +152,11 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
     }
 
     /**
-     * Reveals the next slot, then queues the one after it.
+     * Reveals the next slot, then queues the one after it. The sound is the
+     * same rarity ladder the pause and the card's glow already use - a
+     * plain chime for a common, a bigger one for anything rarer, and a
+     * separate, steadier sound for the pity slot. (Design spec 14, item 10 -
+     * "sound doing the heavy lifting.")
      */
     function revealNext() {
         if (revealedCount >= results.length) {
@@ -126,6 +169,8 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
 
         cardArea.appendChild(makeRevealCard(result));
         subtitle.textContent = revealedCount + " of " + results.length;
+
+        playSound(app, result.wasPity ? "crate_pity" : "crate_reveal_" + result.rarityGiven);
 
         pendingTimer = window.setTimeout(revealNext,
             revealedCount < results.length
@@ -143,20 +188,60 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         footer.appendChild(makeButton("Done", "primary-button", closeOverlay));
     }
 
-    // A way to skip straight to the end, because nobody wants to sit through
-    // the animation on their fortieth box.
-    clearChildren(footer);
-    footer.appendChild(makeButton("Show me everything", "secondary-button", function () {
+    /**
+     * Skips whatever is currently happening - the build-up or the card
+     * reveal, it does not matter which - straight to every card being
+     * shown. Available and instant from the very first frame, because
+     * nobody wants to sit through the ceremony on the fortieth box.
+     * (Design spec 14, item 10 - "never punish the fortieth box.")
+     */
+    function skipToEnd() {
         if (pendingTimer !== null) {
             window.clearTimeout(pendingTimer);
             pendingTimer = null;
+        }
+        if (stage.parentNode) {
+            stage.parentNode.removeChild(stage);
         }
         while (revealedCount < results.length) {
             cardArea.appendChild(makeRevealCard(results[revealedCount]));
             revealedCount += 1;
         }
         finishRevealing();
-    }));
+    }
 
-    pendingTimer = window.setTimeout(revealNext, pauseBeforeRevealing(store, results[0].rarityGiven));
+    clearChildren(footer);
+    footer.appendChild(makeButton("Show me everything", "secondary-button", skipToEnd));
+
+    // --- The build-up --------------------------------------------------------
+    // Shake, then the latches let go, then a beat of nothing while the glow
+    // builds - longer for a better box - then the lid opens. Every step here
+    // is timed through the same pendingTimer skipToEnd already knows how to
+    // cancel, so skipping mid-shake or mid-glow works exactly like skipping
+    // mid-reveal. (Design spec 14, item 10 - "anticipation is most of what
+    // makes a reveal land," and "the rarity is felt before it is read.")
+    playSound(app, "crate_shake");
+    iconWrap.classList.add("crate-shaking");
+
+    pendingTimer = window.setTimeout(function () {
+        playSound(app, "crate_latch");
+        crate.latchesGroup.classList.add("crate-latches-open");
+        glow.classList.add("crate-glow-lit");
+
+        const holdMs = 260 + (Math.max(0, ladder.indexOf(bestRarity)) * 90);
+
+        pendingTimer = window.setTimeout(function () {
+            playSound(app, "crate_open");
+            crate.lidGroup.classList.add("crate-lid-open");
+            stage.classList.add("crate-stage-done");
+
+            pendingTimer = window.setTimeout(function () {
+                if (stage.parentNode) {
+                    stage.parentNode.removeChild(stage);
+                }
+                pendingTimer = window.setTimeout(revealNext, pauseBeforeRevealing(store, results[0].rarityGiven));
+            }, 420);
+
+        }, holdMs);
+    }, 500);
 }

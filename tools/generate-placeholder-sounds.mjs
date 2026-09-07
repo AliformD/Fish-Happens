@@ -255,6 +255,138 @@ const SOUNDS = {
             { type: "tone", wave: "sine", startAt: 0.30, duration: 0.40, attack: 0.008, curve: "exp",
               frequency: 1318.51, gain: 0.35 }
         ]
+    },
+
+    // Phase 16 - the crate opening. Three parts to the build-up (shake,
+    // latch, open), then one reveal chime per rarity - richer and longer
+    // for the good ones - plus a separate, steadier sound for the pity
+    // slot, which should feel owed rather than lucky.
+
+    crate_shake: {
+        duration: 0.42,
+        layers: [
+            { type: "noise", startAt: 0.00, duration: 0.09, attack: 0.005, curve: "exp", lowpass: 0.35, gain: 0.55 },
+            { type: "noise", startAt: 0.14, duration: 0.09, attack: 0.005, curve: "exp", lowpass: 0.35, gain: 0.55 },
+            { type: "noise", startAt: 0.28, duration: 0.09, attack: 0.005, curve: "exp", lowpass: 0.35, gain: 0.55 }
+        ]
+    },
+
+    crate_latch: {
+        duration: 0.16,
+        layers: [
+            { type: "noise", startAt: 0.00, duration: 0.02, attack: 0.001, curve: "exp", lowpass: 0.05, gain: 0.5 },
+            { type: "tone",  wave: "square", startAt: 0.00, duration: 0.03, attack: 0.001, curve: "exp",
+              frequency: 1600, gain: 0.3 },
+            { type: "noise", startAt: 0.08, duration: 0.02, attack: 0.001, curve: "exp", lowpass: 0.05, gain: 0.5 },
+            { type: "tone",  wave: "square", startAt: 0.08, duration: 0.03, attack: 0.001, curve: "exp",
+              frequency: 1600, gain: 0.3 }
+        ]
+    },
+
+    // The hinge, plus the "rising tone" the roadmap asks for - a low noise
+    // sweep under a sine climbing from 220Hz to 660Hz.
+    crate_open: {
+        duration: 0.55,
+        layers: [
+            { type: "noise", startAt: 0.00, duration: 0.30, attack: 0.05, curve: "linear", lowpass: 0.6, gain: 0.4 },
+            { type: "tone",  wave: "sine", startAt: 0.08, duration: 0.47, attack: 0.05, curve: "exp",
+              frequency: 220, frequencyEnd: 660, gain: 0.5 }
+        ]
+    },
+
+    crate_reveal_common: {
+        duration: 0.16,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.16, attack: 0.005, curve: "exp",
+              frequency: 523.25, gain: 0.5 }
+        ]
+    },
+
+    crate_reveal_uncommon: {
+        duration: 0.24,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0.00, duration: 0.14, attack: 0.005, curve: "exp",
+              frequency: 523.25, gain: 0.45 },
+            { type: "tone", wave: "sine", startAt: 0.08, duration: 0.16, attack: 0.005, curve: "exp",
+              frequency: 659.25, gain: 0.5 }
+        ]
+    },
+
+    crate_reveal_rare: {
+        duration: 0.32,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0.00, duration: 0.12, attack: 0.005, curve: "exp",
+              frequency: 523.25, gain: 0.4 },
+            { type: "tone", wave: "sine", startAt: 0.07, duration: 0.14, attack: 0.005, curve: "exp",
+              frequency: 659.25, gain: 0.45 },
+            { type: "tone", wave: "sine", startAt: 0.14, duration: 0.18, attack: 0.005, curve: "exp",
+              frequency: 830.61, gain: 0.5 }
+        ]
+    },
+
+    crate_reveal_epic: {
+        duration: 0.4,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0.00, duration: 0.12, attack: 0.005, curve: "exp",
+              frequency: 523.25, gain: 0.35 },
+            { type: "tone", wave: "sine", startAt: 0.07, duration: 0.13, attack: 0.005, curve: "exp",
+              frequency: 659.25, gain: 0.4 },
+            { type: "tone", wave: "sine", startAt: 0.14, duration: 0.14, attack: 0.005, curve: "exp",
+              frequency: 830.61, gain: 0.45 },
+            { type: "tone", wave: "sine", startAt: 0.21, duration: 0.19, attack: 0.006, curve: "exp",
+              frequency: 1046.50, gain: 0.5 }
+        ]
+    },
+
+    crate_reveal_legendary: {
+        duration: 0.55,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0.00, duration: 0.11, attack: 0.005, curve: "exp",
+              frequency: 523.25, gain: 0.32 },
+            { type: "tone", wave: "sine", startAt: 0.06, duration: 0.12, attack: 0.005, curve: "exp",
+              frequency: 659.25, gain: 0.36 },
+            { type: "tone", wave: "sine", startAt: 0.12, duration: 0.13, attack: 0.005, curve: "exp",
+              frequency: 830.61, gain: 0.4 },
+            { type: "tone", wave: "sine", startAt: 0.18, duration: 0.14, attack: 0.005, curve: "exp",
+              frequency: 1046.50, gain: 0.45 },
+            { type: "tone", wave: "sine", startAt: 0.24, duration: 0.31, attack: 0.008, curve: "exp",
+              frequency: 1318.51, gain: 0.5 }
+        ]
+    },
+
+    // The biggest one - a five-note run into a held two-note chord, the
+    // same layering trick as trophy above.
+    crate_reveal_mythic: {
+        duration: 0.75,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0.000, duration: 0.10, attack: 0.004, curve: "exp",
+              frequency: 523.25, gain: 0.3 },
+            { type: "tone", wave: "sine", startAt: 0.055, duration: 0.11, attack: 0.004, curve: "exp",
+              frequency: 659.25, gain: 0.32 },
+            { type: "tone", wave: "sine", startAt: 0.110, duration: 0.12, attack: 0.004, curve: "exp",
+              frequency: 830.61, gain: 0.35 },
+            { type: "tone", wave: "sine", startAt: 0.165, duration: 0.13, attack: 0.004, curve: "exp",
+              frequency: 1046.50, gain: 0.38 },
+            { type: "tone", wave: "sine", startAt: 0.220, duration: 0.14, attack: 0.004, curve: "exp",
+              frequency: 1318.51, gain: 0.42 },
+            { type: "tone", wave: "sine", startAt: 0.280, duration: 0.47, attack: 0.01, curve: "exp",
+              frequency: 1568.00, gain: 0.55 },
+            { type: "tone", wave: "sine", startAt: 0.280, duration: 0.47, attack: 0.01, curve: "exp",
+              frequency: 2093.00, gain: 0.3 }
+        ]
+    },
+
+    // The pity slot. Deliberately NOT an ascending run like the rarity
+    // chimes above - two notes together, slow attack, settling rather than
+    // surprising. It was always coming; it should not sound like luck.
+    crate_pity: {
+        duration: 0.42,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.42, attack: 0.05, curve: "exp",
+              frequency: 392.00, gain: 0.4 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.42, attack: 0.05, curve: "exp",
+              frequency: 523.25, gain: 0.35 }
+        ]
     }
 };
 
