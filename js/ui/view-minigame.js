@@ -316,6 +316,7 @@ function startMinigame(app, whenFinished) {
             return;
         }
 
+        playSound(app, "cast_whoosh");
         beginWaitStage();
     }
 
@@ -330,6 +331,7 @@ function startMinigame(app, whenFinished) {
 
         setStage("wait", "Stage 2 of 5", "Waiting...",
             "Your bait is in " + depthName.toLowerCase() + " water. Watch the rod tip.");
+        playSound(app, "bait_splash");
 
         const water = makeElement("div", "water-line");
         water.appendChild(makeElement("div", "water-tell", ""));
@@ -382,6 +384,8 @@ function startMinigame(app, whenFinished) {
             return;
         }
 
+        playSound(app, "hookset_snap");
+
         if (quality === "perfect") {
             beginFightOrFinish("perfect", 0);
             return;
@@ -391,6 +395,7 @@ function startMinigame(app, whenFinished) {
     }
 
     function missTheHookset() {
+        playSound(app, "hookset_miss");
         recordEvent(gameState, "Missed the hookset. Whatever it was, it's gone.", "warn");
         closeAndReport({
             kind: "missed",
@@ -458,6 +463,13 @@ function startMinigame(app, whenFinished) {
     let landFill = null;
     let directionArrow = null;
 
+    // Reel clicks repeat while held, so they are throttled rather than tied
+    // to a single input edge. The strain sound only fires on the moment the
+    // marker actually leaves the safe band, not on every frame it stays out.
+    let lastReelClickAt = 0;
+    const REEL_CLICK_INTERVAL_MS = 180;
+    let wasInsideSafeBand = true;
+
     /**
      * Either starts a fight, or skips straight to the result when this catch
      * does not warrant one.
@@ -469,6 +481,7 @@ function startMinigame(app, whenFinished) {
         // Simplified Fights setting.
         if (plan.style === "none") {
             if (castSession.gearFailure) {
+                playSound(app, "catch_lost");
                 closeAndReport(finishCastLost(store, gameState, castSession, castSession.gearFailure));
                 return;
             }
@@ -488,6 +501,10 @@ function startMinigame(app, whenFinished) {
 
     function beginFightStage() {
         const isFullFight = fightSession.style === "full";
+
+        // A fresh fight always starts dead-centre of the safe band (see
+        // createFightSession), so "was inside the band" starts true.
+        wasInsideSafeBand = true;
 
         setStage("fight", "Stage 4 of 5", "Fight",
             isFullFight
@@ -616,10 +633,24 @@ function startMinigame(app, whenFinished) {
             // While settling, just show the fight as it started - holding a
             // button early should not spend stamina before the stage is live.
             if (stageIsLive) {
+                if (playerInput.pulling && (now - lastReelClickAt) > REEL_CLICK_INTERVAL_MS) {
+                    playSound(app, "reel_click");
+                    lastReelClickAt = now;
+                }
+
                 const stageNow = advanceFight(fightSession, deltaSeconds, playerInput);
+
+                const insideSafeBand = fightSession.tension >= fightSession.bandFloor
+                    && fightSession.tension <= fightSession.bandTop;
+                if (!insideSafeBand && wasInsideSafeBand) {
+                    playSound(app, "fight_strain");
+                }
+                wasInsideSafeBand = insideSafeBand;
+
                 drawFightMeters();
 
                 if (stageNow === "lost") {
+                    playSound(app, "catch_lost");
                     const failure = describeFightLoss(fightSession, castSession.catchResult.catchable);
                     closeAndReport(finishCastLost(store, gameState, castSession, failure));
                     return;

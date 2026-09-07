@@ -500,6 +500,29 @@ function makeWorldChangeNotes(outcome) {
 }
 
 /**
+ * The sound for a successful catch: a base sound every landed or released
+ * catch gets, with a personal-best and/or a trophy flourish layered on top
+ * of it - never replacing it. A catch can be both at once, and both play.
+ * (Design spec section 14, item 3.) Every other outcome (a miss, a lost
+ * fight, a gear failure) already has its sound triggered the moment it
+ * happens, inside the minigame itself - this only covers success.
+ */
+function playCatchSounds(app, outcome) {
+    if (outcome.kind !== "landed" && outcome.kind !== "released") {
+        return;
+    }
+
+    playSound(app, "catch_landed");
+
+    if (outcome.isPersonalBest) {
+        playSound(app, "personal_best");
+    }
+    if (outcome.catchResult && outcome.catchResult.isTrophy) {
+        playSound(app, "trophy");
+    }
+}
+
+/**
  * Draws the whole Fish screen.
  */
 function renderFishingScreen(app, container) {
@@ -509,6 +532,7 @@ function renderFishingScreen(app, container) {
         // The minigame takes over the screen and hands the outcome back when
         // the cast is finished, one way or another. (Design spec section 6.)
         startMinigame(app, function (outcome) {
+            playCatchSounds(app, outcome);
             lastOutcome = outcome;
             app.save();
             app.refresh();

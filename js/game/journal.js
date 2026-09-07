@@ -40,8 +40,14 @@ function makeConditionKey(conditions) {
 
 /**
  * Records a successful catch.
- * Returns true when this was the very first one of its kind - the caller uses
- * that to make a fuss about a new discovery.
+ *
+ * Returns { isFirstEver, isPersonalBest }. isFirstEver is true for the very
+ * first one of its kind - the caller uses that to make a fuss about a new
+ * discovery. isPersonalBest is true only when a species already had a
+ * recorded size and this catch beat it - a first-ever catch does not count,
+ * since there was no record yet to beat, and that moment already gets its
+ * own "new discovery" fuss. (Design spec section 14, item 3 - "beat your own
+ * record" is what a personal-best sound is layered onto.)
  */
 function recordCatch(gameState, catchResult) {
     const contentId = catchResult.catchable.id;
@@ -59,9 +65,13 @@ function recordCatch(gameState, catchResult) {
     const entry = gameState.journal[contentId];
     entry.count += 1;
 
+    let isPersonalBest = false;
     if (typeof catchResult.sizeInPounds === "number") {
-        if (entry.biggestLb === null || catchResult.sizeInPounds > entry.biggestLb) {
+        if (entry.biggestLb === null) {
             entry.biggestLb = catchResult.sizeInPounds;
+        } else if (catchResult.sizeInPounds > entry.biggestLb) {
+            entry.biggestLb = catchResult.sizeInPounds;
+            isPersonalBest = true;
         }
     }
 
@@ -91,7 +101,7 @@ function recordCatch(gameState, catchResult) {
         });
     }
 
-    return isFirstEver;
+    return { isFirstEver: isFirstEver, isPersonalBest: isPersonalBest };
 }
 
 /**
