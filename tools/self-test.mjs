@@ -19,6 +19,9 @@ const {
     pickWeightedEntry, rollSize, resolveCatch, resolveSetupGear,
     computeSizeMultiplier, computeDecayMultiplier, computeSellPrice,
     createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord,
+    slotStorageKey, listSlots, createNewSlot, copySlot, deleteSlot, renameSlot,
+    loadSlot, peekSlotSummary, importSlotFromText, decideStartupSlot,
+    requestSlotPickerOnNextLoad,
     planFightStages, computeHooksetWindows, judgeHookset,
     createFightSession, advanceFight, describeFightLoss,
     depthFromCastPower, findGearFailure,
@@ -1463,6 +1466,136 @@ check("a save already on the current version is left alone",
         return loaded.soldCounts[A_FISH.id].count === 3
             && loaded.soldCounts[A_FISH.id].lastSoldDay === 5;
     })());
+
+// ---------------------------------------------------------------------------
+group("Save slots (design spec 11, roadmap Phase 18)");
+
+// Exactly what a save from before slots existed looks like: one save at the
+// single old storage key, nothing in the new slot layer yet.
+const legacySave = createNewGameState(store);
+legacySave.world.day = 7;
+legacySave.money = 555;
+saveGame(legacySave);
+
+check("a save from before slots existed migrates into Slot 1 automatically",
+    (function () {
+        const slots = listSlots();
+        return slots.length === 1 && slots[0].name === "Slot 1";
+    })(),
+    "nobody should lose a game to this feature");
+
+const migratedSlotId = listSlots()[0].slotId;
+
+check("and the migrated slot is really the same save, not a fresh one",
+    (function () {
+        const loaded = loadSlot(store, migratedSlotId).gameState;
+        return loaded.world.day === 7 && loaded.money === 555;
+    })());
+
+check("with exactly one slot, startup goes straight to it - no menu to show",
+    (function () {
+        const decision = decideStartupSlot(store);
+        return decision.mode === "play" && decision.slotId === migratedSlotId;
+    })());
+
+const secondSlotId = createNewSlot(store, "My second file");
+
+check("creating a new slot makes a real, independent new game",
+    (function () {
+        const named = listSlots().some(s => s.slotId === secondSlotId && s.name === "My second file");
+        const loaded = loadSlot(store, secondSlotId).gameState;
+        return named && loaded.world.day === 1 && loaded.saveVersion === CURRENT_SAVE_VERSION;
+    })());
+
+check("with two slots now, startup shows the picker instead of guessing",
+    decideStartupSlot(store).mode === "picker");
+
+const copiedSlotId = copySlot(secondSlotId);
+
+check("copying a slot duplicates its save",
+    (function () {
+        const original = loadSlot(store, secondSlotId).gameState;
+        const copy = loadSlot(store, copiedSlotId).gameState;
+        return copiedSlotId !== null && copiedSlotId !== secondSlotId
+            && copy.world.day === original.world.day;
+    })());
+
+check("...and the copy is independent of the original",
+    (function () {
+        const originalState = loadSlot(store, secondSlotId).gameState;
+        originalState.money = 99999;
+        saveGame(originalState, slotStorageKey(secondSlotId));
+
+        const copyState = loadSlot(store, copiedSlotId).gameState;
+        return copyState.money !== 99999;
+    })());
+
+check("renaming a slot changes its name and nothing else",
+    (function () {
+        const before = loadSlot(store, secondSlotId).gameState;
+        const ok = renameSlot(secondSlotId, "Renamed file");
+        const record = listSlots().find(s => s.slotId === secondSlotId);
+        const after = loadSlot(store, secondSlotId).gameState;
+        return ok && record && record.name === "Renamed file" && after.money === before.money;
+    })());
+
+check("renaming to a blank name does nothing",
+    (function () {
+        const before = listSlots().find(s => s.slotId === secondSlotId).name;
+        const ok = renameSlot(secondSlotId, "   ");
+        const after = listSlots().find(s => s.slotId === secondSlotId).name;
+        return ok === false && after === before;
+    })());
+
+check("peekSlotSummary reads a slot's headline numbers without loading it",
+    (function () {
+        const summary = peekSlotSummary(store, migratedSlotId);
+        return summary !== null && summary.day === 7 && summary.money === 555;
+    })());
+
+check("peekSlotSummary on an unknown slot id returns null, not a crash",
+    peekSlotSummary(store, "slot-does-not-exist") === null);
+
+check("importing unreadable text is rejected",
+    importSlotFromText("not json at all").ok === false);
+
+check("importing JSON that is not a save is rejected",
+    importSlotFromText(JSON.stringify({ hello: "world" })).ok === false);
+
+const importResult = importSlotFromText(
+    JSON.stringify(createNewGameState(store)), "Imported test");
+
+check("importing a real save file creates a new, named slot for it",
+    importResult.ok === true
+        && listSlots().some(s => s.slotId === importResult.slotId && s.name === "Imported test"));
+
+check("deleting a slot removes it and its save together",
+    (function () {
+        const before = listSlots().length;
+        const ok = deleteSlot(copiedSlotId);
+        return ok
+            && listSlots().length === before - 1
+            && !listSlots().some(s => s.slotId === copiedSlotId)
+            && peekSlotSummary(store, copiedSlotId) === null;
+    })());
+
+check("deleting a slot id that does not exist reports nothing happened",
+    deleteSlot("slot-does-not-exist") === false);
+
+// Back down to exactly one slot, to check the forced-picker escape hatch -
+// the way "Switch to another save" reaches the menu even when there is
+// currently only one save to show in it.
+deleteSlot(secondSlotId);
+deleteSlot(importResult.slotId);
+
+check("with one slot again, startup skips the picker as usual",
+    decideStartupSlot(store).mode === "play");
+
+requestSlotPickerOnNextLoad();
+check("...unless the picker was explicitly asked for",
+    decideStartupSlot(store).mode === "picker");
+check("...and that request is used up, not sticky",
+    decideStartupSlot(store).mode === "play");
 
 // ---------------------------------------------------------------------------
 group("Journal hints (design spec 10)");

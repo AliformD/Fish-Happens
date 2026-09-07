@@ -914,6 +914,68 @@ kept. That is the honest answer to "what if I lose my saves", and it is small.
 
 ---
 
+## Phase 18 — built
+
+Both parts shipped.
+
+- **Sound options** were already finished as part of Phase 12 - Master,
+  Effects and Music sliders under More, each saved to
+  `gameState.settings.sound`, each read by `js/ui/sound-engine.js`. Nothing
+  further was needed here.
+
+- **A save-slot layer.** `js/game/save-slots.js` keeps a small index of named
+  slots, each its own independent save at its own storage key -
+  `save.js`'s existing version number and migration steps (Phase 5) run
+  per slot exactly as they always have, since a slot is just a key. Create,
+  copy, rename and delete are all there, plus **export and import**: export
+  downloads a slot's save as a real `.json` file; import reads one back in,
+  checked first for actually looking like a Fish Happens save
+  (`saveVersion`, `world` and `inventory` all present) so a garbled or
+  unrelated file is rejected with a clear reason instead of doing something
+  strange with it.
+- **The existing single save migrates into Slot 1 automatically**, the
+  moment anything first asks the slot layer what exists. The old save is
+  never deleted in the process - only a copy of it moves into the new
+  layer - so a failure partway through the copy still leaves the original
+  sitting exactly where it was.
+- **A menu on first load, but only when there is an actual choice to make.**
+  With zero slots (a brand new browser) or exactly one (everyone who has
+  only ever had the one save, migrated or not), the game boots straight
+  into it - no menu, no click, exactly how it has always worked. The picker
+  only appears once a second save genuinely exists, which is the same
+  "no added friction until there is a real decision" rule the rest of the
+  game already follows (Phase 10's rescue gear, Phase 16's instant skip).
+  A **"Switch to another save"** button under More reaches the picker on
+  demand even in the common one-slot case, via a one-shot flag consumed by
+  the very next load.
+- **Multiple save files under More.** Beyond the picker, the Save panel
+  under More names the save currently being played and can rename or
+  export it, switch to another one, or wipe just this save and start it
+  over - all without touching any other slot.
+
+**Verified** with 19 new logic tests in `tools/self-test.mjs` covering
+legacy migration, create, copy (and that a copy is independent of its
+original), rename (including a blank name being rejected), delete, the
+picker-vs-play decision at zero/one/two slots, the forced-picker flag being
+used up on read, and import validation both rejecting a bad file and
+accepting a real one - 242/242 passing overall. In a real browser: a brand
+new profile boots straight to Day 1 with no menu; planting a save shaped
+exactly like one from before this phase migrates it into Slot 1 with its
+day and money intact and the original key left untouched; forcing the
+picker, creating a second save, and reloading showed the picker appearing
+on its own once two saves existed; rename, copy, export (a real file
+download, checked to be valid save JSON with the right filename), delete
+and import were each exercised through the real UI buttons and file input,
+not just the underlying functions; "Start this save completely over" reset
+only the active slot, in place, while leaving its name and slot id alone;
+and deleting a slot down to zero while sitting on the picker showed the
+"No saves yet" message rather than an empty gap, with "+ New save" still
+working correctly from there. `tools/check-content.mjs` clean; a 30-day
+simulation with no errors; no overflow at 360px on either the picker or the
+More screen's Save panel.
+
+---
+
 ## Rough sizes
 
 | Phase | Item | Size |

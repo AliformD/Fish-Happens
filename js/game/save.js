@@ -16,11 +16,15 @@ const STORAGE_KEY = "fish_happens_save_v1";
  * Writes the game state to local storage.
  * Returns true when it worked, false when the browser refused (private mode,
  * storage full, or storage disabled entirely).
+ *
+ * storageKey defaults to the single legacy save slot, so every call site from
+ * before save-slots.js existed keeps working unchanged. A specific save slot
+ * passes its own key instead - see js/game/save-slots.js.
  */
-function saveGame(gameState) {
+function saveGame(gameState, storageKey) {
     try {
         const asText = JSON.stringify(gameState, replaceInfinityForSaving);
-        window.localStorage.setItem(STORAGE_KEY, asText);
+        window.localStorage.setItem(storageKey || STORAGE_KEY, asText);
         return true;
     } catch (storageError) {
         console.warn("Could not save the game:", storageError);
@@ -46,17 +50,17 @@ function restoreInfinityAfterLoading(keyName, value) {
     return value;
 }
 
-function hasSavedGame() {
+function hasSavedGame(storageKey) {
     try {
-        return window.localStorage.getItem(STORAGE_KEY) !== null;
+        return window.localStorage.getItem(storageKey || STORAGE_KEY) !== null;
     } catch (storageError) {
         return false;
     }
 }
 
-function deleteSavedGame() {
+function deleteSavedGame(storageKey) {
     try {
-        window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(storageKey || STORAGE_KEY);
         return true;
     } catch (storageError) {
         return false;
@@ -231,14 +235,18 @@ function fillInMissingFields(gameState, freshState) {
 /**
  * Loads the saved game, or starts a new one when there is nothing saved.
  *
+ * storageKey defaults to the single legacy save slot; a specific save slot
+ * passes its own key instead - see js/game/save-slots.js.
+ *
  * Returns { gameState, isNewGame, warnings }.
  */
-function loadGameOrStartNew(store) {
+function loadGameOrStartNew(store, storageKey) {
     const warnings = [];
+    const key = storageKey || STORAGE_KEY;
     let savedText = null;
 
     try {
-        savedText = window.localStorage.getItem(STORAGE_KEY);
+        savedText = window.localStorage.getItem(key);
     } catch (storageError) {
         warnings.push("This browser will not let the game use local storage, so your progress"
             + " cannot be saved this session.");
