@@ -180,7 +180,7 @@ const SCHEMAS = {
             pity:        { required: false, kind: "object" },
             description: { required: false, kind: "text" }
         },
-        wholeEntryChecks: ["rarityOddsShouldTotalOneHundred", "pityRarityMustExist"]
+        wholeEntryChecks: ["rarityOddsShouldTotalOneHundred", "pityRarityMustExist", "guaranteedSlotsMustBeValid"]
     },
 
     upgrade: {
@@ -238,3 +238,12 @@ const GEAR_STORE_FOR_SLOT = {
     lure: "lures",
     tackle: "tackle"
 };
+
+/**
+ * The names a tackle box slot's "pool" field can use to restrict what it
+ * rolls from - "any_gear" for everything, or one gear store name to roll
+ * only that kind (a "Line Spool Box" that only ever holds lines, say).
+ * Shared between the validator (which checks a box's pool names are real)
+ * and crates.js (which does the actual filtering). (Design spec 14, item 9.)
+ */
+const GEAR_POOL_NAMES = ["any_gear", "rods", "reels", "lines", "baits", "lures", "tackle"];

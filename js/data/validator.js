@@ -534,6 +534,32 @@ const WHOLE_ENTRY_CHECKS = {
             report.error(fileName, entryLabel, "pity.after_boxes",
                 "This needs to be a plain number - how many boxes without a hit before one is forced.");
         }
+    },
+
+    guaranteedSlotsMustBeValid: function (report, context, fileName, entryLabel, entry) {
+        if (!Array.isArray(entry.guaranteed)) {
+            return;
+        }
+        for (const promise of entry.guaranteed) {
+            if (!isPlainObject(promise)) {
+                continue;
+            }
+            if (typeof promise.pool === "string" && !GEAR_POOL_NAMES.includes(promise.pool)) {
+                const suggestion = suggestClosestWord(promise.pool, GEAR_POOL_NAMES);
+                report.error(fileName, entryLabel, "guaranteed.pool",
+                    "\"" + promise.pool + "\" is not a pool this game knows about."
+                    + " The pools are: " + GEAR_POOL_NAMES.join(", ") + ".",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            }
+            if (typeof promise.min_rarity === "string"
+                && !context.vocabulary.rarities.includes(promise.min_rarity)) {
+                const suggestion = suggestClosestWord(promise.min_rarity, context.vocabulary.rarities);
+                report.error(fileName, entryLabel, "guaranteed.min_rarity",
+                    "\"" + promise.min_rarity + "\" is not a known rarity, so this slot would quietly"
+                    + " promise nothing instead of what you wrote.",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            }
+        }
     }
 };
 

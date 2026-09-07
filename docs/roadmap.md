@@ -391,6 +391,59 @@ small addition to `crates.js`. After that you can write as many as you like.
 
 ---
 
+## Phase 11 — built
+
+`pool` was already plumbed through every box's roll, right down to
+`crates.js`, and simply never filtered anything - every slot rolled from
+every piece of gear regardless of what it said. Making it real was one
+change (`findGearOfRarity` now reads the named store list instead of always
+`allGear`), but it exposed a second spot the pool was being silently
+ignored: a pity payout always redrew from `any_gear`, so a specialist box's
+*forced* hit could hand back gear from a completely different slot than the
+one it was replacing. Fixed the same way - each rolled slot now remembers
+which pool it came from, and a pity replacement draws from that slot's own
+pool rather than everything.
+
+**Ten boxes now, cheapest to most expensive:**
+
+| Box | Cost | Pool |
+|---|---|---|
+| Bait Bucket | 40 | Bait only |
+| Lure Tin | 60 | Lures only |
+| Sinker Satchel | 70 | Tackle only |
+| Line Spool Box | 90 | Lines only |
+| Starter Tackle Box | 100 | Everything |
+| Standard Tackle Box | 250 | Everything |
+| Reel Case | 320 | Reels only |
+| Rod Rack | 380 | Rods only |
+| Pro Series Tackle Box | 900 | Everything |
+| Deep Sea Crate | 2,200 | Everything, better odds throughout |
+
+Each specialist box's odds only ever name rarities that actually exist in
+that pool right now - baits and tackle don't go past rare, lures don't go
+below uncommon, and so on - so the number on the odds bar is always one it
+can actually pay out, never a rarity that would silently step down.
+
+The Shop screen now sorts boxes by cost rather than however they happen to
+be ordered in `tackleboxes.js`, so the ladder from impulse buy to serious
+purchase reads at a glance. Each box's card also spells out any pool
+restriction on the affected slots ("Lines only") alongside the existing
+rarity floor.
+
+The validator now checks a box's `guaranteed.pool` and `guaranteed.min_rarity`
+the same way it already checked `pity.rarity` - a typo'd pool name or rarity
+gets a "did you mean" suggestion instead of silently promising nothing.
+
+Verified by rolling every specialist box 1,000 times each and confirming
+every single item came from the right pool, including forcing a pity hit on
+a Reel Case and confirming the forced item was still a reel. Verified the
+validator catches both a bad pool name and a bad `min_rarity`, and that the
+three original general-purpose boxes are completely unaffected (still pull
+from every store, same odds, same pity behaviour). `tools/self-test.mjs`:
+223/223 passing.
+
+---
+
 # Phase 12 — The sound engine (foundation for your items 3, 10, 11)
 
 Both sound requests need the same machinery, so it gets built once, properly.
