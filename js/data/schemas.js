@@ -160,13 +160,16 @@ const SCHEMAS = {
     location: {
         friendlyName: "location",
         fields: {
-            id:               { required: true,  kind: "identifier" },
-            name:             { required: true,  kind: "text" },
-            water_type:       { required: true,  kind: "word", vocabulary: "water_types" },
-            available_depths: { required: true,  kind: "wordList", vocabulary: "depths" },
-            weather_profile:  { required: false, kind: "id", references: "weatherProfiles" },
-            unlock_cost:      { required: true,  kind: "number", minimum: 0 },
-            description:      { required: false, kind: "text" }
+            id:                    { required: true,  kind: "identifier" },
+            name:                  { required: true,  kind: "text" },
+            water_type:            { required: true,  kind: "word", vocabulary: "water_types" },
+            available_depths:      { required: true,  kind: "wordList", vocabulary: "depths" },
+            weather_profile:       { required: false, kind: "id", references: "weatherProfiles" },
+            unlock_cost:           { required: true,  kind: "number", minimum: 0 },
+            tier:                  { required: true,  kind: "word", vocabulary: "location_tiers" },
+            travel_fee_same_tier:  { required: true,  kind: "number", minimum: 0 },
+            travel_fee_up_tier:    { required: true,  kind: "number", minimum: 0 },
+            description:           { required: false, kind: "text" }
         },
         wholeEntryChecks: []
     },

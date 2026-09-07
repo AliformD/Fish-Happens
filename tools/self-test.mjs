@@ -29,7 +29,7 @@ const {
     tickWearForCast, rollLureTackleLossOnFailure,
     refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
     rollDayType, rollWeatherBlock, findWeatherProfile,
-    isLocationUnlocked, unlockLocation, travelToLocation,
+    isLocationUnlocked, unlockLocation, travelToLocation, computeTravelFee,
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
@@ -875,34 +875,102 @@ group("Locations and unlocking (design spec 9.3)");
 const travelState = createNewGameState(store);
 refreshWorld(store, travelState);
 
-const freeLocations = store.lists.locations.filter(place => place.unlock_cost === 0);
-const paidLocations = store.lists.locations.filter(place => place.unlock_cost > 0);
+check("there is somewhere free to start", store.lists.locations.some(place => place.unlock_cost === 0));
+check("every real location is open from the start (roadmap 2, phase 26 - price alone never hard-blocks a tier)",
+    store.lists.locations.every(place => isLocationUnlocked(store, travelState, place.id)));
 
-check("there is somewhere free to start", freeLocations.length > 0);
-check("free locations are open from the start",
-    freeLocations.every(place => isLocationUnlocked(store, travelState, place.id)));
-check("paid locations start locked",
-    paidLocations.every(place => !isLocationUnlocked(store, travelState, place.id)));
+// The cost-gating mechanism itself (unlock_cost > 0, pay to open it) has no
+// real content exercising it any more - every real location is free - but it
+// stays alive for exactly one gated venue later, per the roadmap. Tested
+// against a synthetic location injected into the real store's byId map for
+// the duration of this block, the same "mutate, then restore" pattern used
+// elsewhere for a synthetic config.
+const syntheticPaidLocation = {
+    id: "test_paid_spot", name: "Test Paid Spot", water_type: "freshwater",
+    available_depths: ["shallow"], unlock_cost: 500, tier: "creek",
+    travel_fee_same_tier: 0, travel_fee_up_tier: 0
+};
+store.byId[syntheticPaidLocation.id] = syntheticPaidLocation;
 
-const targetLocation = paidLocations[0];
+check("a location with a real cost starts locked",
+    !isLocationUnlocked(store, travelState, syntheticPaidLocation.id));
+
 travelState.money = 0;
 check("you cannot unlock a place you cannot afford",
-    unlockLocation(store, travelState, targetLocation.id).ok === false);
+    unlockLocation(store, travelState, syntheticPaidLocation.id).ok === false);
 check("and travelling there is refused too",
-    travelToLocation(store, travelState, targetLocation.id) === false);
+    travelToLocation(store, travelState, syntheticPaidLocation.id).ok === false);
 
-travelState.money = targetLocation.unlock_cost + 50;
-const unlockResult = unlockLocation(store, travelState, targetLocation.id);
+travelState.money = syntheticPaidLocation.unlock_cost + 50;
+const unlockResult = unlockLocation(store, travelState, syntheticPaidLocation.id);
 check("unlocking works once you can afford it", unlockResult.ok === true);
 check("and it takes the money", travelState.money === 50);
-check("the place is now open", isLocationUnlocked(store, travelState, targetLocation.id));
+check("the place is now open", isLocationUnlocked(store, travelState, syntheticPaidLocation.id));
 check("unlocking the same place twice is refused",
-    unlockLocation(store, travelState, targetLocation.id).ok === false);
+    unlockLocation(store, travelState, syntheticPaidLocation.id).ok === false);
 
-check("travelling there works now", travelToLocation(store, travelState, targetLocation.id) === true);
-check("and the world knows where you are", travelState.world.location === targetLocation.id);
+delete store.byId[syntheticPaidLocation.id];
+
+// ---------------------------------------------------------------------------
+group("Tiers and travel fees (roadmap 2, phase 26)");
+
+check("every real location's tier is a real word in the ladder",
+    store.lists.locations.every(place => (store.vocabulary.location_tiers || []).includes(place.tier)));
+
+const tierLadder = store.vocabulary.location_tiers;
+const startingLocation = store.byId[store.gameConfig.starting_location] || null;
+
+check("a new player starts in the easiest (first) tier of the ladder",
+    startingLocation !== null && startingLocation.tier === tierLadder[0]);
+
+const sameTierNeighbour = store.lists.locations.find(
+    place => place.tier === startingLocation.tier && place.id !== startingLocation.id);
+const higherTierPlace = store.lists.locations.find(
+    place => tierLadder.indexOf(place.tier) > tierLadder.indexOf(startingLocation.tier));
+const highestTierPlace = store.lists.locations.slice()
+    .sort((a, b) => tierLadder.indexOf(b.tier) - tierLadder.indexOf(a.tier))[0];
+
+check("there is a same-tier neighbour to test against", sameTierNeighbour !== undefined);
+check("there is a higher-tier place to test against", higherTierPlace !== undefined);
+
+const feeState = createNewGameState(store);
+refreshWorld(store, feeState);
+feeState.unlockedLocations = store.lists.locations.map(place => place.id);
+
+check("travelling to your own current location costs nothing",
+    computeTravelFee(store, feeState, startingLocation) === 0);
+check("moving to a same-tier neighbour costs its configured same-tier fee",
+    computeTravelFee(store, feeState, sameTierNeighbour) === sameTierNeighbour.travel_fee_same_tier);
+check("moving to a strictly higher tier costs its configured up-tier fee",
+    computeTravelFee(store, feeState, higherTierPlace) === higherTierPlace.travel_fee_up_tier);
+check("jumping straight to the highest tier pays only that place's own fee - no compounding across the tiers skipped",
+    computeTravelFee(store, feeState, highestTierPlace) === highestTierPlace.travel_fee_up_tier);
+check("moving back down to a lower tier is always free",
+    (function () {
+        const atHigherTier = Object.assign({}, feeState,
+            { world: Object.assign({}, feeState.world, { location: higherTierPlace.id }) });
+        return computeTravelFee(store, atHigherTier, startingLocation) === 0;
+    })());
+
+check("there is a real fee somewhere worth testing affordability against", higherTierPlace.travel_fee_up_tier > 0);
+
+const travelFeeState = createNewGameState(store);
+refreshWorld(store, travelFeeState);
+travelFeeState.unlockedLocations = store.lists.locations.map(place => place.id);
+
+travelFeeState.money = higherTierPlace.travel_fee_up_tier - 1;
+check("travelling somewhere you cannot afford is refused",
+    travelToLocation(store, travelFeeState, higherTierPlace.id).ok === false);
+check("and the world does not move", travelFeeState.world.location !== higherTierPlace.id);
+
+const moneyBeforeTravel = higherTierPlace.travel_fee_up_tier + 100;
+travelFeeState.money = moneyBeforeTravel;
+const travelResult = travelToLocation(store, travelFeeState, higherTierPlace.id);
+check("travelling somewhere you can afford works and takes exactly the fee",
+    travelResult.ok === true && travelFeeState.money === moneyBeforeTravel - higherTierPlace.travel_fee_up_tier);
+check("and the world knows where you are", travelFeeState.world.location === higherTierPlace.id);
 check("arriving rolls the sky for the new place, which may use a different profile",
-    travelState.world.weather !== null && travelState.world.weather !== undefined);
+    travelFeeState.world.weather !== null && travelFeeState.world.weather !== undefined);
 
 // ---------------------------------------------------------------------------
 group("Tackle boxes (design spec 4.4)");

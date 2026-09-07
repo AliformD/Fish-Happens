@@ -214,84 +214,129 @@ function makeWorldPanel(app) {
 }
 
 /**
- * The list of places, open and locked.
- *
- * A locked place still shows its name and its price, because knowing what you
- * are saving up for is most of the reason to save up.
+ * One place on the travel list: its stats, and whatever action is available
+ * for it right now - nothing (you are already there), a "Fish here" that now
+ * carries a real travel fee, or an unlock purchase.
  */
-function makeTravelList(app) {
+function makeTravelCard(app, location) {
     const store = app.store;
     const gameState = app.gameState;
 
-    const rows = [];
+    const isHere = location.id === gameState.world.location;
+    const isOpen = isLocationUnlocked(store, gameState, location.id);
 
-    for (const location of store.lists.locations) {
-        const isHere = location.id === gameState.world.location;
-        const isOpen = isLocationUnlocked(store, gameState, location.id);
+    const card = makeElement("div", "travel-card" + (isHere ? " travel-here" : ""));
 
-        const card = makeElement("div", "travel-card" + (isHere ? " travel-here" : ""));
+    const heading = makeElement("div", "gear-heading");
+    heading.appendChild(makeElement("span", "gear-name", location.name));
+    if (isHere) {
+        heading.appendChild(makeTag("You are here", "here"));
+    }
+    card.appendChild(heading);
 
-        const heading = makeElement("div", "gear-heading");
-        heading.appendChild(makeElement("span", "gear-name", location.name));
-        if (isHere) {
-            heading.appendChild(makeTag("You are here", "here"));
-        }
-        card.appendChild(heading);
+    if (location.description) {
+        card.appendChild(makeElement("p", "gear-flavour", location.description));
+    }
 
-        if (location.description) {
-            card.appendChild(makeElement("p", "gear-flavour", location.description));
-        }
+    const depths = Array.isArray(location.available_depths)
+        ? location.available_depths.map(capitaliseFirstLetter).join(", ")
+        : "unknown";
+    const statRows = [
+        makeStatRow("Water", capitaliseFirstLetter(readableId(location.water_type || "?"))),
+        makeStatRow("Depths", depths)
+    ];
 
-        const depths = Array.isArray(location.available_depths)
-            ? location.available_depths.map(capitaliseFirstLetter).join(", ")
-            : "unknown";
-        card.appendChild(makeBox("div", "stat-list", [
-            makeStatRow("Water", capitaliseFirstLetter(readableId(location.water_type || "?"))),
-            makeStatRow("Depths", depths)
-        ]));
+    if (isHere) {
+        // Nothing to do - you are already standing on it.
+        card.appendChild(makeBox("div", "stat-list", statRows));
+    } else if (isOpen) {
+        const fee = computeTravelFee(store, gameState, location);
+        const canAfford = gameState.money >= fee;
 
-        if (isHere) {
-            // Nothing to do - you are already standing on it.
-        } else if (isOpen) {
-            card.appendChild(makeButton("Fish here", "primary-button", function () {
-                travelToLocation(store, gameState, location.id);
+        statRows.push(makeStatRow("Travel fee", fee > 0 ? formatMoney(fee) : "Free"));
+        card.appendChild(makeBox("div", "stat-list", statRows));
+
+        card.appendChild(makeButton(
+            fee > 0 ? "Travel here for " + formatMoney(fee) : "Fish here",
+            canAfford ? "primary-button" : "secondary-button",
+            function () {
+                const result = travelToLocation(store, gameState, location.id);
+                if (!result.ok) {
+                    window.alert(result.message);
+                    return;
+                }
                 previewDepth = null;
                 travelIsOpen = false;
                 app.save();
                 app.refresh();
             }));
-        } else {
-            const cost = typeof location.unlock_cost === "number" ? location.unlock_cost : 0;
-            const canAfford = gameState.money >= cost;
 
-            const unlockButton = makeButton(
-                "Unlock for " + formatMoney(cost),
-                canAfford ? "primary-button" : "secondary-button",
-                function () {
-                    const result = unlockLocation(store, gameState, location.id);
-                    if (result.ok) {
-                        travelToLocation(store, gameState, location.id);
+        if (!canAfford) {
+            card.appendChild(makeElement("p", "hint",
+                "You need " + formatMoney(fee - gameState.money) + " more."));
+        }
+    } else {
+        card.appendChild(makeBox("div", "stat-list", statRows));
+
+        const cost = typeof location.unlock_cost === "number" ? location.unlock_cost : 0;
+        const canAfford = gameState.money >= cost;
+
+        const unlockButton = makeButton(
+            "Unlock for " + formatMoney(cost),
+            canAfford ? "primary-button" : "secondary-button",
+            function () {
+                const result = unlockLocation(store, gameState, location.id);
+                if (result.ok) {
+                    const travelResult = travelToLocation(store, gameState, location.id);
+                    if (!travelResult.ok) {
+                        window.alert(travelResult.message);
+                    } else {
                         previewDepth = null;
                         travelIsOpen = false;
-                    } else {
-                        window.alert(result.message);
                     }
-                    app.save();
-                    app.refresh();
-                });
+                } else {
+                    window.alert(result.message);
+                }
+                app.save();
+                app.refresh();
+            });
 
-            card.appendChild(unlockButton);
+        card.appendChild(unlockButton);
 
-            if (!canAfford) {
-                card.appendChild(makeElement("p", "hint",
-                    "You need " + formatMoney(cost - gameState.money) + " more."));
-            }
+        if (!canAfford) {
+            card.appendChild(makeElement("p", "hint",
+                "You need " + formatMoney(cost - gameState.money) + " more."));
         }
-
-        rows.push(card);
     }
 
-    return makeBox("div", "travel-list", rows);
+    return card;
+}
+
+/**
+ * The list of places, open and locked, grouped by tier - creek through ocean.
+ * A locked place still shows its name and its price, because knowing what you
+ * are saving up for is most of the reason to save up.
+ */
+function makeTravelList(app) {
+    const store = app.store;
+    const tierLadder = store.vocabulary.location_tiers || [];
+    const children = [];
+
+    for (const tier of tierLadder) {
+        const locationsInTier = store.lists.locations.filter(place => place.tier === tier);
+        if (locationsInTier.length === 0) {
+            continue;
+        }
+
+        children.push(makeSectionHeader(capitaliseFirstLetter(tier),
+            locationsInTier.length + (locationsInTier.length === 1 ? " spot" : " spots")));
+
+        for (const location of locationsInTier) {
+            children.push(makeTravelCard(app, location));
+        }
+    }
+
+    return makeBox("div", "travel-list", children);
 }
 
 /**
