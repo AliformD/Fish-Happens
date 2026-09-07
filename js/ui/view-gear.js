@@ -34,7 +34,9 @@ let gearSection = "all";
  */
 function headlineStatFor(entry) {
     if (typeof entry.max_fish_lb === "number") {
-        return "holds " + entry.max_fish_lb + " lb";
+        return typeof entry.min_fish_lb === "number"
+            ? entry.min_fish_lb + "-" + entry.max_fish_lb + " lb"
+            : "holds " + entry.max_fish_lb + " lb";
     }
     if (typeof entry.strength_lb === "number") {
         return entry.strength_lb + " lb, visibility " + entry.visibility;
@@ -190,6 +192,7 @@ function describeGearStats(entry) {
     }
 
     addIfPresent("Holds up to", entry.max_fish_lb, " lb");
+    addIfPresent("Needs at least", entry.min_fish_lb, " lb");
     addIfPresent("Strength", entry.strength_lb, " lb");
     addIfPresent("Visibility", entry.visibility, " of 5");
     addIfPresent("Forgiveness", entry.tension_forgiveness, "");

@@ -152,6 +152,54 @@ check("an unknown requires field is ignored, not treated as a failure (spec 3 ru
     survivingIds.includes("test_unknown"));
 check("rejection reasons are recorded for the debug panel", filtered.rejected.length === 3);
 
+// --- min_fish_lb (roadmap 2, phase 24): a hard pool filter living on the ROD,
+// not in the fish's own requires block, so it needs its own conditions/fixtures
+// rather than reusing testConditions (which has no min_fish_lb at all).
+
+const rodMinConditions = Object.assign({}, testConditions, { min_fish_lb: 5 });
+
+const tooSmallForRod  = { id: "test_small", type: "fish", weight: 10, size_lb: { min: 0.1, max: 2 } };
+const bigEnoughForRod = { id: "test_big", type: "fish", weight: 10, size_lb: { min: 3, max: 8 } };
+const noSizeAtAll     = { id: "test_nosize", type: "junk", weight: 10 };
+const emptyRequiresButTooSmall = { id: "test_empty_small", type: "fish", weight: 10,
+    requires: {}, size_lb: { min: 0.1, max: 1 } };
+
+const rodFiltered = filterCatchables(
+    [tooSmallForRod, bigEnoughForRod, noSizeAtAll, emptyRequiresButTooSmall],
+    rodMinConditions, true);
+const rodSurvivingIds = rodFiltered.possible.map(entry => entry.id);
+
+check("a fish whose known max is under the rod's min_fish_lb never bites",
+    !rodSurvivingIds.includes("test_small"));
+check("a fish that clears the rod's min_fish_lb still bites",
+    rodSurvivingIds.includes("test_big"));
+check("a catchable with no size_lb at all is never touched by min_fish_lb",
+    rodSurvivingIds.includes("test_nosize"));
+check("min_fish_lb filters even with an empty requires block - the whole reason it cannot be a REQUIREMENT_CHECKS entry",
+    !rodSurvivingIds.includes("test_empty_small"));
+check("a rod-too-small rejection is recorded with an explanatory reason",
+    (function () {
+        const rejection = rodFiltered.rejected.find(r => r.catchable.id === "test_small");
+        return rejection !== undefined && rejection.reason.indexOf("5lb") >= 0;
+    })());
+check("min_fish_lb defaults to no restriction when the condition set omits it",
+    filterCatchables([tooSmallForRod], testConditions, true).possible.length === 1);
+
+const rodsWithMinFishLb = store.lists.rods.filter(rod => typeof rod.min_fish_lb === "number");
+check("at least one real rod has a min_fish_lb set", rodsWithMinFishLb.length > 0);
+check("a real min_fish_lb rod actually excludes a real, smaller fish from the pool",
+    (function () {
+        const rod = rodsWithMinFishLb[0];
+        const excludedFish = store.lists.fish.find(
+            fish => fish.size_lb && fish.size_lb.max < rod.min_fish_lb);
+        if (!excludedFish) {
+            return false;
+        }
+        const conditionsWithThisRod = Object.assign({}, testConditions, { min_fish_lb: rod.min_fish_lb });
+        const result = filterCatchables(store.lists.fish, conditionsWithThisRod, false);
+        return !result.possible.some(fish => fish.id === excludedFish.id);
+    })());
+
 // ---------------------------------------------------------------------------
 group("Weight modifiers (design spec 5.1 step 3)");
 

@@ -517,19 +517,82 @@ phase adds no new UI text or elements.
 
 ### Phase 24 — Rod minimums
 
-- `min_fish_lb` on rods; a fish whose `size_lb.max` is below it does not bite.
-- **Implementation detail that matters:** this cannot be a `REQUIREMENT_CHECKS`
-  entry. `filterCatchables` skips the requirement loop entirely for a fish with an
-  empty `requires` block — and `stray_minnow` ships exactly that. It needs a
-  **separate top-level pass** in `filterCatchables`.
-- Document the deliberate asymmetry with `min_line_lb`, which never filters:
-  `min_line_lb` is a property of the *species*, unknowable until you try, so the
-  fish stays in the pool and snaps you. `min_fish_lb` is printed on the *rod in your
-  hand*, so hiding it would be arbitrary punishment rather than discovery.
-- Add a `describeFailure` case so the "what you're missing" panel explains it.
+**The problem, precisely.** `min_fish_lb` on rods means "a fish whose known
+maximum (`size_lb.max`) can't clear this bar never bites at all" — a hard pre-bite
+pool filter, not a reduced chance. `filterCatchables` early-continues a catchable
+straight to `possible` whenever its `requires` block is absent or empty
+(`stray_minnow` ships exactly `"requires": {}`), so `min_fish_lb` **cannot** be a
+`REQUIREMENT_CHECKS` entry — that mechanism only ever inspects keys physically
+present in the *fish's own* `requires` block, and this constraint originates on
+the rod, not the fish. It needs an unconditional top-level check in
+`filterCatchables`, independent of the `requires` handling.
+
+**A three-way asymmetry, not a two-way one:**
+- **`min_line_lb`** (a `requires`-block field): the fish stays in the pool, bites,
+  and the line snaps *during the fight* — a species property unknowable until you
+  try, so hiding it up front would rob the game of one of its main discovery
+  moments.
+- **`max_fish_lb`** (an existing rod field): also does not filter the pool. It's a
+  fight-outcome check - `findGearFailure` breaks the rod when the hooked fish
+  turned out bigger than the rod is rated for, and `planFightStages` uses the same
+  field to auto-land a fish well *under* the rod's rating. Both post-bite.
+- **`min_fish_lb`** is the only one of the three that's a pre-bite filter -
+  deliberate, since it's printed on the rod already in your hand, so hiding it
+  would be arbitrary punishment rather than discovery.
 
 Files: `js/data/schemas.js`, `js/engine/conditions.js`, `js/engine/filter.js`,
-`data/rods.js`, `js/ui/view-gear.js`.
+`data/rods.js`, `js/ui/view-gear.js`, `docs/adding-content.md`.
+
+## Phase 24 — built
+
+- **Exactly as sketched.** `buildConditionSet` gained one more gear-derived field
+  (`min_fish_lb`, defaulting to 0 for no rod or a rod with nothing set), and
+  `filterCatchables` gained a new top-level check right before the `requires`-block
+  early return, so it runs for every catchable regardless of whether `requires` is
+  present, empty, or missing.
+- **A dedicated `describeRodTooSmall(sizeCeiling, minFishLb)` helper**, kept next
+  to `describeFailure` but deliberately not routed through its `requirementName`
+  switch, since this rejection isn't a `requires`-block key at all.
+- **Three rods got a real `min_fish_lb`**, chosen to match their own flavour text
+  rather than an arbitrary number: `heavy_surf_rod` ("Built to throw lead over
+  breakers") at 3 lb excludes the panfish/baitfish tier; `deep_channel_broomstick`
+  ("Rated for things that are not supposed to be in a lake") at 8 lb also excludes
+  chain pickerel, black crappie and trout; `offshore_standup_rod` ("you do not
+  cast this so much as deploy it") at 15 lb excludes only the smallest saltwater
+  species. The two starter rods and the finesse rod stay unset - general-purpose
+  and light-bite rods have no business turning away small fish. Every location
+  stays reachable by a min-less rod, so nothing became uncatchable.
+- **UI**: the rod's stat card gained a "Needs at least" row next to the existing
+  "Holds up to" one, and the setup dropdown's headline collapses both numbers into
+  a compact range (`"3-45 lb"`) instead of just the max, since that's exactly
+  where a player compares rods before equipping one. No change was needed in the
+  "what's out there" panel - it already renders whatever `.reason` string
+  `filterCatchables` produces verbatim, so the new rejection sentence appears
+  there automatically.
+
+**Verified** with 274/274 in `tools/self-test.mjs` (8 new checks: a fish under the
+bar is rejected even with an empty `requires` block - the exact scenario that
+rules out a `REQUIREMENT_CHECKS` entry - a fish at/above the bar still passes, a
+catchable with no `size_lb` at all is never touched, the rejection reason names
+the actual pounds, `min_fish_lb` defaults to no restriction when a condition set
+omits it, and a real-content check that at least one authored rod's `min_fish_lb`
+genuinely excludes a real, dynamically-found smaller fish - no hardcoded ids).
+`tools/check-content.mjs` loads clean.
+
+`tools/simulate.mjs` confirmed the filter end to end against real content: the
+default starter rod at `lake_pier` reaches 22 things; switching to
+`heavy_surf_rod` (`min_fish_lb: 3`) with everything else held constant drops that
+to 16, with every panfish/baitfish species (stray minnow, bluegill, pumpkinseed,
+warmouth, yellow perch, redear sunfish, golden shiner, gizzard shad, redfin
+pickerel) gone from the catch list and nothing else changed.
+
+In a real browser: equipped `heavy_surf_rod` directly, confirmed the Gear
+screen's stat card shows "Needs at least: 3 lb" and the dropdown option reads
+"Heavy Surf Rod (3-45 lb)"; on the Fish screen, expanded "what you're missing"
+and confirmed Stray Minnow appears with the reason "your rod won't bother with
+anything under 3lb, and this tops out around 0.4lb". No console errors. No
+overflow at 360px on Gear, Fish, Shop, Journal, Livewell or More, including with
+the missing-list expanded (the longest new text on the page).
 
 ### Phase 25 — Durability and break-offs
 

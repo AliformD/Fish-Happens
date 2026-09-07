@@ -99,7 +99,8 @@ const SCHEMAS = {
         cast_power:         { required: true,  kind: "range" },
         depth_reach:        { required: true,  kind: "wordList", vocabulary: "depths" },
         hookset_window_mod: { required: false, kind: "number" },
-        max_fish_lb:        { required: true,  kind: "number", minimum: 0 }
+        max_fish_lb:        { required: true,  kind: "number", minimum: 0 },
+        min_fish_lb:        { required: false, kind: "number", minimum: 0 }
     }),
 
     reel: buildGearSchema("reel", {

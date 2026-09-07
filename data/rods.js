@@ -77,6 +77,7 @@ defineContent("rods.js", [
     ],
     "hookset_window_mod": -60,
     "max_fish_lb": 45,
+    "min_fish_lb": 3,
     "value": 180,
     "description": "Built to throw lead over breakers. Subtlety is not among its features."
   },
@@ -94,6 +95,7 @@ defineContent("rods.js", [
     ],
     "hookset_window_mod": -40,
     "max_fish_lb": 90,
+    "min_fish_lb": 8,
     "value": 900,
     "description": "Rated for things that are not supposed to be in a lake."
   },
@@ -127,6 +129,7 @@ defineContent("rods.js", [
     ],
     "hookset_window_mod": -80,
     "max_fish_lb": 300,
+    "min_fish_lb": 15,
     "value": 4200,
     "description": "Short, thick and unbending. You do not cast this so much as deploy it."
   }

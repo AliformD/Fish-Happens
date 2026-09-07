@@ -226,7 +226,12 @@ The most useful fields:
 - **Lines** have `strength_lb` (what it can hold) and `visibility` (1 to 5).
   Strong and invisible should not usually be the same line — that tension is
   where interesting choices come from.
-- **Rods** have `depth_reach` and `max_fish_lb`.
+- **Rods** have `depth_reach` and `max_fish_lb`. An optional `min_fish_lb`
+  keeps a rod from ever biting on anything whose known maximum size can't
+  clear that bar — small fry just never show up in the pool, so only give a
+  rod one when "won't bother with small fish" fits its theme (a big-game rod,
+  say). Unlike `max_fish_lb`, this is a hard filter on what can bite at all,
+  not a fight-outcome check.
 
 ---
 
