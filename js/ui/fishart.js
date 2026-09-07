@@ -6,11 +6,11 @@
 // item 6b, "Decision A".)
 //
 // ONLY EVER SHOWN FOR A CAUGHT FISH. This is deliberate, not an oversight:
-// the journal's hint system sells "family" as its very first, cheapest
-// hint (see HINT_ORDER in journal.js). Drawing the real family anatomy for
-// an UNCAUGHT species would hand that hint out for free to anyone looking
-// at the screen. An uncaught entry keeps the old family-blind silhouette
-// from silhouette.js - only a caught one gets real fish art.
+// catching is what earns identification everywhere else in the game too -
+// an uncaught species is "?????" in the Journal, and drawing its real family
+// anatomy before that would give the game away for free. An uncaught entry
+// keeps the old family-blind silhouette from silhouette.js - only a caught
+// one gets real fish art.
 //
 // Body plans came from a design prototype (docs/prototypes/fishart.js),
 // picked in "Decision A" after the designer felt a single generic shape

@@ -37,9 +37,9 @@ const {
     effectiveTimesSold, daysUntilNextRecovery, recordSale,
     moveToDisplayCase, takeOffDisplay, addToLivewell,
     CURRENT_SAVE_VERSION,
-    listHintsFor, hintsRevealedFor, freeHintIsEarned, nextHintCost,
-    revealNextHint, revealedHintsFor, recordCastAtLocation, joinWithOr,
-    computeCompletion, hasBeenCaught, recordCatch
+    recordCastAtLocation, joinWithOr,
+    computeCompletion, computeCompletionByLocation, groupCatchablesByLocation,
+    hasBeenCaught, recordCatch
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -1692,200 +1692,125 @@ check("...and that request is used up, not sticky",
     decideStartupSlot(store).mode === "play");
 
 // ---------------------------------------------------------------------------
-group("Journal hints (design spec 10)");
+group("Journal by venue (roadmap 2, phase 21)");
 
-const journalConfig = store.gameConfig.journal;
-const castsForFreeHint = journalConfig.casts_at_location_for_free_hint;
-
-// A fish with plenty of requirements, so there is something to reveal.
-const secretiveFish = store.lists.fish.find(fish =>
-    fish.requires && Object.keys(fish.requires).length >= 4);
-
-check("there is a fish with enough requirements to hint about",
-    secretiveFish !== undefined);
-
-check("a fish only offers hints about facts it actually has",
+check("recordCastAtLocation counts casts per location, cumulatively",
     (function () {
-        const plainFish = { id: "plain", name: "Plain", type: "fish", rarity: "common", requires: {} };
-        return listHintsFor(store, plainFish).length === 0;
-    })(),
-    "a fish with no family and no requirements has nothing to give away");
+        const state = createNewGameState(store);
+        const somewhere = store.lists.locations[0].id;
 
-check("a fish with requirements has one hint per fact, plus its family",
-    (function () {
-        const factCount = Object.keys(secretiveFish.requires)
-            .filter(name => !name.startsWith("_")).length;
-        const expected = factCount + (secretiveFish.family ? 1 : 0);
-        return listHintsFor(store, secretiveFish).length === expected;
+        recordCastAtLocation(state, somewhere);
+        recordCastAtLocation(state, somewhere);
+        recordCastAtLocation(state, somewhere);
+
+        return state.castsAtLocation[somewhere] === 3;
     })());
 
-check("hints are sentences, not raw data",
+check("computeCompletionByLocation returns one row per venue, in order",
     (function () {
-        for (const hint of listHintsFor(store, secretiveFish)) {
-            if (typeof hint !== "string" || hint.length < 5 || !hint.endsWith(".")) {
+        const rows = computeCompletionByLocation(store, createNewGameState(store));
+        return rows.length === store.lists.locations.length
+            && rows.every((row, index) => row.locationId === store.lists.locations[index].id);
+    })());
+
+// A fish tied to exactly one location, and one with no location requirement
+// at all, found rather than named - this keeps working as the content grows.
+const oneVenueFish = store.lists.fish.find(fish =>
+    fish.requires && Array.isArray(fish.requires.locations) && fish.requires.locations.length === 1);
+const anywhereFish = store.lists.fish.find(fish =>
+    !fish.requires || !Array.isArray(fish.requires.locations) || fish.requires.locations.length === 0);
+const multiVenueFish = store.lists.fish.find(fish =>
+    fish.requires && Array.isArray(fish.requires.locations) && fish.requires.locations.length >= 2);
+
+check("there is a fish tied to exactly one venue, one to none, and one to several",
+    oneVenueFish !== undefined && anywhereFish !== undefined && multiVenueFish !== undefined);
+
+check("a venue's total matches a hand-count of fish that can be found there",
+    (function () {
+        const venueId = oneVenueFish.requires.locations[0];
+
+        const rows = computeCompletionByLocation(store, createNewGameState(store));
+        const homeRow = rows.find(row => row.locationId === venueId);
+
+        const handCounted = store.lists.fish.filter(fish =>
+            !fish.requires || !Array.isArray(fish.requires.locations) || fish.requires.locations.length === 0
+            || fish.requires.locations.includes(venueId)).length;
+
+        return homeRow.total === handCounted;
+    })());
+
+check("a fish with no requires.locations counts toward every venue's total",
+    (function () {
+        const rows = computeCompletionByLocation(store, createNewGameState(store));
+        return rows.every(row => row.total >= 1);
+    })(),
+    "at minimum, the fish with no location requirement should be counted everywhere");
+
+check("catching a fish only moves the venues it actually belongs to",
+    (function () {
+        const state = createNewGameState(store);
+        const before = computeCompletionByLocation(store, state);
+
+        recordCatch(state, {
+            catchable: oneVenueFish,
+            sizeInPounds: 1,
+            conditions: { location: oneVenueFish.requires.locations[0] }
+        });
+
+        const after = computeCompletionByLocation(store, state);
+        const venueId = oneVenueFish.requires.locations[0];
+
+        for (let index = 0; index < before.length; index++) {
+            const grew = after[index].caught - before[index].caught;
+            if (after[index].locationId === venueId) {
+                if (grew !== 1) return false;
+            } else if (grew !== 0) {
                 return false;
             }
         }
         return true;
     })());
 
-check("a hint never gives away the fish's name",
+check("groupCatchablesByLocation puts a multi-venue fish in each of its venues",
     (function () {
-        for (const fish of store.lists.fish) {
-            for (const hint of listHintsFor(store, fish)) {
-                if (hint.toLowerCase().includes(fish.name.toLowerCase())) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    })(),
-    "the name is the reward for catching it");
-
-// --- Earning the free one --------------------------------------------------
-
-check("nothing is free before the player has put the time in",
-    (function () {
-        const state = createNewGameState(store);
-        refreshWorld(store, state);
-        return freeHintIsEarned(store, state, secretiveFish) === false;
+        const sections = groupCatchablesByLocation(store, [multiVenueFish]);
+        const matchingSections = sections.filter(section =>
+            section.catchables.includes(multiVenueFish));
+        return matchingSections.length === multiVenueFish.requires.locations.length;
     })());
 
-check("fishing somewhere it lives earns the first hint",
+check("groupCatchablesByLocation puts a fish with no venue into one trailing group",
     (function () {
-        const state = createNewGameState(store);
-        refreshWorld(store, state);
-
-        const wherever = Array.isArray(secretiveFish.requires.locations)
-            ? secretiveFish.requires.locations[0]
-            : store.lists.locations[0].id;
-
-        for (let cast = 0; cast < castsForFreeHint; cast++) {
-            recordCastAtLocation(state, wherever);
-        }
-        return freeHintIsEarned(store, state, secretiveFish) === true;
+        const sections = groupCatchablesByLocation(store, [anywhereFish]);
+        return sections.length === 1
+            && sections[0].locationId === null
+            && sections[0].locationName === "Anywhere"
+            && sections[0].catchables.includes(anywhereFish);
     })());
 
-check("fishing somewhere it does NOT live earns nothing",
+check("a venue nothing in the list belongs to is left out entirely",
     (function () {
-        const fishWithOneHome = store.lists.fish.find(fish =>
-            fish.requires && Array.isArray(fish.requires.locations)
-            && fish.requires.locations.length === 1);
-        if (!fishWithOneHome) return true;
-
-        const elsewhere = store.lists.locations.find(
-            place => place.id !== fishWithOneHome.requires.locations[0]);
-        if (!elsewhere) return true;
-
-        const state = createNewGameState(store);
-        refreshWorld(store, state);
-        for (let cast = 0; cast < castsForFreeHint * 3; cast++) {
-            recordCastAtLocation(state, elsewhere.id);
-        }
-        return freeHintIsEarned(store, state, fishWithOneHome) === false;
+        const sections = groupCatchablesByLocation(store, [oneVenueFish]);
+        return sections.length === 1
+            && sections[0].locationId === oneVenueFish.requires.locations[0];
     })());
 
-// --- Buying the rest -------------------------------------------------------
-
-function playerWhoHasFished() {
-    const state = createNewGameState(store);
-    refreshWorld(store, state);
-    state.money = 100000;
-    for (const location of store.lists.locations) {
-        for (let cast = 0; cast < castsForFreeHint; cast++) {
-            recordCastAtLocation(state, location.id);
-        }
-    }
-    return state;
-}
-
-check("the first hint costs nothing once earned",
-    nextHintCost(store, playerWhoHasFished(), secretiveFish) === 0);
-
-check("the second one costs money",
+check("venue sections come in the same order as store.lists.locations",
     (function () {
-        const state = playerWhoHasFished();
-        revealNextHint(store, state, secretiveFish.id);
-        return nextHintCost(store, state, secretiveFish) > 0;
+        const sections = groupCatchablesByLocation(store, store.lists.fish);
+        const venueSections = sections.filter(section => section.locationId !== null);
+        const expectedOrder = store.lists.locations
+            .map(location => location.id)
+            .filter(id => venueSections.some(section => section.locationId === id));
+
+        return venueSections.every((section, index) => section.locationId === expectedOrder[index]);
     })());
 
-check("and each one after that costs more than the last",
+check("the Anywhere group, when present, comes last",
     (function () {
-        const state = playerWhoHasFished();
-        const costs = [];
-
-        while (true) {
-            const cost = nextHintCost(store, state, secretiveFish);
-            if (cost === null) break;
-            costs.push(cost);
-            revealNextHint(store, state, secretiveFish.id);
-        }
-
-        for (let index = 2; index < costs.length; index++) {
-            if (costs[index] <= costs[index - 1]) {
-                return false;
-            }
-        }
-        return costs.length >= 3;
+        const sections = groupCatchablesByLocation(store, [oneVenueFish, anywhereFish]);
+        return sections[sections.length - 1].locationId === null;
     })());
-
-check("buying a hint takes the money",
-    (function () {
-        const state = playerWhoHasFished();
-        revealNextHint(store, state, secretiveFish.id);
-        const before = state.money;
-        const cost = nextHintCost(store, state, secretiveFish);
-        revealNextHint(store, state, secretiveFish.id);
-        return state.money === before - cost;
-    })());
-
-check("a hint you cannot afford is refused, and nothing is revealed",
-    (function () {
-        const state = playerWhoHasFished();
-        revealNextHint(store, state, secretiveFish.id);
-        state.money = 0;
-        const revealedBefore = hintsRevealedFor(state, secretiveFish.id);
-        const result = revealNextHint(store, state, secretiveFish.id);
-        return result.ok === false
-            && hintsRevealedFor(state, secretiveFish.id) === revealedBefore;
-    })());
-
-check("hints run out once everything is known",
-    (function () {
-        const state = playerWhoHasFished();
-        const total = listHintsFor(store, secretiveFish).length;
-        for (let index = 0; index < total; index++) {
-            revealNextHint(store, state, secretiveFish.id);
-        }
-        return nextHintCost(store, state, secretiveFish) === null
-            && revealNextHint(store, state, secretiveFish.id).ok === false;
-    })());
-
-check("revealed hints come back in order, and only the ones bought",
-    (function () {
-        const state = playerWhoHasFished();
-        const all = listHintsFor(store, secretiveFish);
-
-        revealNextHint(store, state, secretiveFish.id);
-        revealNextHint(store, state, secretiveFish.id);
-
-        const shown = revealedHintsFor(store, state, secretiveFish);
-        return shown.length === 2 && shown[0] === all[0] && shown[1] === all[1];
-    })());
-
-check("the location hint comes before the fiddly gear ones",
-    (function () {
-        const fishWithBoth = store.lists.fish.find(fish =>
-            fish.requires && fish.requires.locations && fish.requires.min_line_lb);
-        if (!fishWithBoth) return true;
-
-        const hints = listHintsFor(store, fishWithBoth);
-        const locationAt = hints.findIndex(h => h.startsWith("Lives at"));
-        const lineAt = hints.findIndex(h => h.includes("lb line"));
-
-        return locationAt >= 0 && lineAt >= 0 && locationAt < lineAt;
-    })(),
-    "knowing where narrows everything else down, so it is worth the most");
 
 // ---------------------------------------------------------------------------
 group("Silhouettes are generated, not drawn (design pillar: no art)");

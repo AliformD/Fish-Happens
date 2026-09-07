@@ -200,14 +200,13 @@ function makeCaughtCard(app, catchable) {
 }
 
 /**
- * A card for something still unknown: a silhouette, a locked name, and
- * whatever hints have been uncovered.
+ * A card for something still unknown: a silhouette and a locked name. Which
+ * venue's section it sits in is the clue - the rest is up to catching it.
+ * Stays family-blind like every uncaught entry does; only a catch earns
+ * that. (Roadmap 2, phase 21 - the old paid-hint system this replaced is
+ * gone, along with what money could buy about a fish you had not caught.)
  */
 function makeUnknownCard(app, catchable) {
-    const store = app.store;
-    const gameState = app.gameState;
-    const isExpanded = expandedEntryId === catchable.id;
-
     const card = makeElement("div", "journal-card journal-unknown");
 
     const top = makeElement("div", "journal-top");
@@ -219,50 +218,10 @@ function makeUnknownCard(app, catchable) {
     heading.appendChild(makeElement("span", "gear-name gear-name-unknown", "?????"));
     titleBlock.appendChild(heading);
 
-    const revealed = revealedHintsFor(store, gameState, catchable);
-    const totalHints = listHintsFor(store, catchable).length;
-
-    titleBlock.appendChild(makeElement("div", "journal-quickstats",
-        revealed.length === 0
-            ? "Nothing known"
-            : revealed.length + " of " + totalHints + " known"));
+    titleBlock.appendChild(makeElement("div", "journal-quickstats", "Not caught yet"));
 
     top.appendChild(titleBlock);
     card.appendChild(top);
-
-    // Whatever has been worked out so far.
-    for (const hintText of revealed) {
-        card.appendChild(makeElement("div", "hint-row", hintText));
-    }
-
-    const cost = nextHintCost(store, gameState, catchable);
-
-    if (cost === null) {
-        card.appendChild(makeElement("p", "hint",
-            revealed.length >= totalHints && totalHints > 0
-                ? "That is everything the rumours have. The rest is up to you."
-                : "Fish where this one lives for a while and somebody might mention it."));
-        return card;
-    }
-
-    const canAfford = gameState.money >= cost;
-
-    card.appendChild(makeButton(
-        cost === 0 ? "Ask around (free)" : "Ask around (" + formatMoney(cost) + ")",
-        canAfford ? "secondary-button" : "secondary-button",
-        function () {
-            const result = revealNextHint(store, gameState, catchable.id);
-            if (!result.ok) {
-                window.alert(result.message);
-            }
-            app.save();
-            app.refresh();
-        }));
-
-    if (!canAfford) {
-        card.appendChild(makeElement("p", "hint",
-            "You need " + formatMoney(cost - gameState.money) + " more."));
-    }
 
     return card;
 }
@@ -297,6 +256,19 @@ function renderJournalScreen(app, container) {
             + "  (" + completion.percentLabel + ")"),
         progressTrack,
         makeBox("div", "stat-list", familyRows)
+    ]));
+
+    // --- By venue -----------------------------------------------------------
+    // Fish only - the count that will eventually decide whether a venue is
+    // mastered has to mean the same thing here as it does on every section
+    // header below, not a mix of species and whatever junk turned up.
+    const completionByLocation = computeCompletionByLocation(store, app.gameState);
+    const locationRows = completionByLocation.map(function (row) {
+        return makeStatRow(row.locationName, row.caught + " of " + row.total);
+    });
+
+    container.appendChild(makePanel("By venue", [
+        makeBox("div", "stat-list", locationRows)
     ]));
 
     // --- Filters ----------------------------------------------------------
@@ -354,17 +326,6 @@ function renderJournalScreen(app, container) {
         return catchable.type === journalFilter;
     });
 
-    // Caught entries first, then unknowns, each group alphabetical.
-    entriesToShow.sort(function (first, second) {
-        const firstCaught = hasBeenCaught(app.gameState, first.id);
-        const secondCaught = hasBeenCaught(app.gameState, second.id);
-
-        if (firstCaught !== secondCaught) {
-            return firstCaught ? -1 : 1;
-        }
-        return first.name.localeCompare(second.name);
-    });
-
     if (entriesToShow.length === 0) {
         container.appendChild(makeElement("p", "display-empty",
             journalFilter === "reachable"
@@ -373,11 +334,50 @@ function renderJournalScreen(app, container) {
         return;
     }
 
-    const cards = entriesToShow.map(function (catchable) {
-        return hasBeenCaught(app.gameState, catchable.id)
-            ? makeCaughtCard(app, catchable)
-            : makeUnknownCard(app, catchable);
-    });
+    // "Catchable now" is already scoped to one venue - the player's current
+    // one - so a venue header on top of a single-venue list would be noise.
+    // Every other filter gets grouped, including "All", so the whole point of
+    // this screen (which venues have you cleared, and which have not) is
+    // visible no matter what you are filtering for.
+    if (journalFilter === "reachable") {
+        sortCaughtFirst(app.gameState, entriesToShow);
+        const cards = entriesToShow.map(catchable => makeJournalCard(app, catchable));
+        container.appendChild(makeBox("div", "journal-list", cards));
+        return;
+    }
 
-    container.appendChild(makeBox("div", "journal-list", cards));
+    const sections = groupCatchablesByLocation(store, entriesToShow);
+
+    for (const section of sections) {
+        const venueStats = completionByLocation.find(row => row.locationId === section.locationId);
+
+        container.appendChild(makeSectionHeader(section.locationName,
+            venueStats ? venueStats.caught + " of " + venueStats.total + " found" : null));
+
+        sortCaughtFirst(app.gameState, section.catchables);
+        const cards = section.catchables.map(catchable => makeJournalCard(app, catchable));
+        container.appendChild(makeBox("div", "journal-list", cards));
+    }
+}
+
+/**
+ * Caught entries first, then unknowns, each group alphabetical - the order
+ * every list and every venue section on this screen uses. Sorts in place.
+ */
+function sortCaughtFirst(gameState, catchables) {
+    catchables.sort(function (first, second) {
+        const firstCaught = hasBeenCaught(gameState, first.id);
+        const secondCaught = hasBeenCaught(gameState, second.id);
+
+        if (firstCaught !== secondCaught) {
+            return firstCaught ? -1 : 1;
+        }
+        return first.name.localeCompare(second.name);
+    });
+}
+
+function makeJournalCard(app, catchable) {
+    return hasBeenCaught(app.gameState, catchable.id)
+        ? makeCaughtCard(app, catchable)
+        : makeUnknownCard(app, catchable);
 }

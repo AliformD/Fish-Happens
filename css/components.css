@@ -1955,18 +1955,6 @@ input.field-input::placeholder {
     border-style: dashed;
 }
 
-.hint-row {
-    padding: 7px 10px;
-    margin-top: 6px;
-
-    border-left: 3px solid var(--colour-gold);
-    background-color: var(--colour-raised);
-    border-radius: 0 var(--corner-small) var(--corner-small) 0;
-
-    font-size: 0.88rem;
-    color: var(--colour-text);
-}
-
 /* ---------------------------------------------------------------------------
    TIME BAND CHANGE BANNER
    The "unmistakable" half of a time-of-day change - see js/ui/app.js's
