@@ -1051,18 +1051,53 @@ check("renting again the same day at the same place is refused",
 
 delete store.byId[syntheticBoatSpot.id];
 
-// A real-content check that the top of the ladder is genuinely gated - nothing
-// walks to a shipwreck.
-const wreck = store.byId["offshore_wreck"];
-check("offshore_wreck exists and is entirely boat-only, per the roadmap",
-    wreck !== undefined && Array.isArray(wreck.boat_only_depths)
-        && wreck.available_depths.every(d => wreck.boat_only_depths.includes(d)));
-check("offshore_wreck is unreachable with no boat rental",
-    listFishableDepths({ boatRental: null, day: 1, time: "day" }, wreck).length === 0);
-check("offshore_wreck is reachable with a matching boat rental",
+// A real-content check that the top of the ladder is genuinely gated -
+// nothing walks to a shipwreck. Found dynamically (every depth a location
+// offers also boat-only) rather than assumed by name.
+const fullyBoatGatedLocation = store.lists.locations.find(place =>
+    Array.isArray(place.boat_only_depths) && place.boat_only_depths.length > 0
+    && place.available_depths.every(d => place.boat_only_depths.includes(d)));
+
+check("at least one real location is entirely boat-gated, per the roadmap",
+    fullyBoatGatedLocation !== undefined);
+check("that location is unreachable with no boat rental",
+    listFishableDepths({ boatRental: null, day: 1, time: "day" }, fullyBoatGatedLocation).length === 0);
+check("that location is reachable with a matching boat rental",
     listFishableDepths(
-        { boatRental: { locationId: "offshore_wreck", day: 3 }, day: 3, time: "day" }, wreck
+        { boatRental: { locationId: fullyBoatGatedLocation.id, day: 3 }, day: 3, time: "day" },
+        fullyBoatGatedLocation
     ).length > 0);
+
+// Regression check for a bug found while building Phase 28: beginCast builds
+// its own worldState (castWorld) for the catch engine, separate from
+// gameState.world. If that copy drops boatRental/day, buildConditionSet's
+// own internal depth re-check silently treats an active rental as if it were
+// never there - listFishableDepths above says the cast reaches the gated
+// depth, but the fish pool the cast is actually resolved against would go
+// empty regardless. This exercises the real beginCast pipeline against real
+// content, not listFishableDepths in isolation.
+const rodThatReachesGatedDepth = store.lists.rods.find(rod =>
+    Array.isArray(rod.depth_reach)
+    && fullyBoatGatedLocation.boat_only_depths.some(d => rod.depth_reach.includes(d)));
+
+check("there is a rod that can reach the gated depth, to test against",
+    rodThatReachesGatedDepth !== undefined);
+
+const boatCastState = createNewGameState(store);
+refreshWorld(store, boatCastState);
+boatCastState.world.location = fullyBoatGatedLocation.id;
+boatCastState.world.time = "day";
+boatCastState.world.boatRental = { locationId: fullyBoatGatedLocation.id, day: boatCastState.world.day };
+refreshWorld(store, boatCastState);
+boatCastState.inventory.gear.push({
+    instanceId: "boat_cast_test_rod", contentId: rodThatReachesGatedDepth.id, condition: 999
+});
+boatCastState.equippedSetup.rod = "boat_cast_test_rod";
+
+const boatCastSession = beginCast(store, boatCastState, 1.0);
+check("a real cast through beginCast, with an active rental, actually resolves a gated depth",
+    boatCastSession.ok === true
+    && fullyBoatGatedLocation.boat_only_depths.includes(boatCastSession.catchResult.conditions.depth));
 
 // ---------------------------------------------------------------------------
 group("Tackle boxes (design spec 4.4)");
