@@ -307,6 +307,7 @@ function refreshWorld(store, gameState) {
 
     applyContentTestingOverrides(gameState);
     refreshBoatRental(gameState);
+    refreshBoatOwnership(gameState);
 }
 
 /**
@@ -565,6 +566,9 @@ function isBoatRentalActive(worldState, locationId) {
  * This is the ONE function in the game that knows boats exist. Everything
  * downstream of it - findReachableDepths, chooseDepth, depthFromCastPower -
  * takes a plain depth array and stays entirely unaware of boats or rentals.
+ * A boat-only depth opens up either from a same-day rental or from owning a
+ * boat outright (worldState.ownsBoat, kept current by refreshBoatOwnership -
+ * roadmap 2, phase 28), whichever applies.
  */
 function listFishableDepths(worldState, location) {
     if (!location || !Array.isArray(location.available_depths)) {
@@ -576,7 +580,7 @@ function listFishableDepths(worldState, location) {
         return location.available_depths;
     }
 
-    const boatActive = isBoatRentalActive(worldState, location.id);
+    const boatActive = worldState.ownsBoat === true || isBoatRentalActive(worldState, location.id);
     return location.available_depths.filter(function (depth) {
         return boatActive || !boatOnly.includes(depth);
     });
@@ -596,6 +600,18 @@ function refreshBoatRental(gameState) {
 }
 
 /**
+ * Keeps world.ownsBoat current from gameState.boats. Kept on world itself,
+ * not just derived from gameState.boats wherever it is needed, so it rides
+ * along for free everywhere a worldState gets copied for the catch engine
+ * (Object.assign({}, gameState.world, {...}) - the same pattern that fixed
+ * boat rentals not applying inside the catch engine). Called from
+ * refreshWorld. (Roadmap 2, phase 28.)
+ */
+function refreshBoatOwnership(gameState) {
+    gameState.world.ownsBoat = Array.isArray(gameState.boats) && gameState.boats.length > 0;
+}
+
+/**
  * Rents today's boat at the current location. Same validate, cost-check,
  * deduct, recordEvent, return shape every other spend in the game uses.
  */
@@ -605,6 +621,10 @@ function rentBoat(store, gameState) {
 
     if (!location || !Array.isArray(location.boat_only_depths) || location.boat_only_depths.length === 0) {
         return { ok: false, message: "There is nothing to rent a boat for here." };
+    }
+
+    if (Array.isArray(gameState.boats) && gameState.boats.length > 0) {
+        return { ok: false, message: "You already own a boat - no need to rent." };
     }
 
     const boatConfig = store.gameConfig.boats || {};

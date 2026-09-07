@@ -205,6 +205,19 @@ const SCHEMAS = {
         wholeEntryChecks: ["upgradeCannotRequireItself"]
     },
 
+    boat: {
+        friendlyName: "boat",
+        fields: {
+            id:            { required: true,  kind: "identifier" },
+            name:          { required: true,  kind: "text" },
+            description:   { required: false, kind: "text" },
+            cost:          { required: true,  kind: "number", minimum: 0 },
+            grows:         { required: true,  kind: "numberMap", vocabulary: "inventory_stores" },
+            requires_boat: { required: false, kind: "id", references: "boats" }
+        },
+        wholeEntryChecks: ["boatCannotRequireItself"]
+    },
+
     sound: {
         friendlyName: "sound",
         fields: {

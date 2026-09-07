@@ -119,7 +119,14 @@ function createNewGameState(store) {
 
             // A rented boat, or null. See rentBoat/isBoatRentalActive in
             // world.js. Roadmap 2, phase 27.
-            boatRental: null
+            boatRental: null,
+
+            // Kept current by refreshBoatOwnership (world.js), from whether
+            // gameState.boats is non-empty. Lives on world, not just derived
+            // from gameState.boats at read time, so it rides along for free
+            // everywhere a worldState gets copied for the catch engine.
+            // Roadmap 2, phase 28.
+            ownsBoat: false
         },
 
         // Places that have been paid for. Anything with unlock_cost 0 is always
@@ -143,9 +150,10 @@ function createNewGameState(store) {
         // What the player has discovered.
         journal: {},
 
-        // How many casts have been made at each location. Not read by
-        // anything yet - a later phase's familiarity and venue-mastery
-        // systems will draw on this history. See journal.js.
+        // How many casts have been made at each location. Read by
+        // hasReachedOceanTier (shop.js) to gate the Boats tab; a later
+        // phase's familiarity and venue-mastery systems will draw on this
+        // history too. See journal.js.
         castsAtLocation: {},
 
         // How many boxes of each kind have been opened without the promised
@@ -154,6 +162,11 @@ function createNewGameState(store) {
 
         // Upgrade ids the player has bought. See upgrades.js.
         upgrades: [],
+
+        // Boat ids the player has bought. Owning any of these permanently
+        // waives the boat rental fee everywhere - see world.ownsBoat above
+        // and refreshBoatOwnership in world.js. See boats.js.
+        boats: [],
 
         // The rotating sale bonuses currently running, and when the next set
         // is due. See bonuses.js.

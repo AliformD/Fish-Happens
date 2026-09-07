@@ -400,6 +400,33 @@ wasted, and you get an item one tier lower instead of a broken box.
 `grows_store` is one of `gear`, `bait`, `livewell`, `display`.
 `requires_upgrade` makes it a later tier — leave it out for a first tier.
 
+## Adding a boat
+
+`data/boats.js`. Not an upgrade, on purpose: an upgrade only ever grows one
+inventory and cannot say "removes the boat rental fee", and a boat needs both.
+
+```json
+{
+  "id": "flats_skiff",
+  "name": "Flats Skiff",
+  "description": "Draws almost nothing. Goes almost anywhere.",
+  "cost": 12000,
+  "grows": { "gear": 8, "livewell": 8 },
+  "requires_boat": "jon_boat"
+}
+```
+
+`grows` is a small map from inventory name to extra slots — any subset of
+`gear`, `bait`, `livewell`, `display`, not just gear and livewell, though those
+two are what a boat usually carries. `requires_boat` makes it a later tier —
+leave it out for a first tier. Boats form one chain across the whole file
+(not four separate families the way upgrades do), walked the same way.
+
+Owning **any** boat, whichever tier, permanently waives the boat rental fee
+at every location — there is no separate field for this, it is simply what
+owning a boat means. The Boats tab itself only appears in the Shop once the
+player has fished at an ocean-tier location at least once.
+
 **Keep these tighter than feels comfortable.** Scarcity is the point: a full
 gear inventory is what forces the player to decide what a setup is actually
 *for*, which is the real decision in this game.
