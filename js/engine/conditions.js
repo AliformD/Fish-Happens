@@ -216,6 +216,9 @@ function buildConditionSet(store, gear, worldState) {
         line_lb: computeEffectiveLineStrength(gear),
         line_visibility: (gear.line && typeof gear.line.visibility === "number")
             ? gear.line.visibility
-            : 5
+            : 5,
+        min_fish_lb: (gear.rod && typeof gear.rod.min_fish_lb === "number")
+            ? gear.rod.min_fish_lb
+            : 0
     };
 }

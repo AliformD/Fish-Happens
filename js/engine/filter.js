@@ -68,6 +68,19 @@ const REQUIREMENT_CHECKS = {
 };
 
 /**
+ * Explains a rod-too-small rejection.
+ *
+ * Not routed through describeFailure's requirementName switch below - the
+ * comparison is against min_fish_lb, which lives on the ROD in filterCatchables'
+ * own top-level pass, not in the fish's requires block, so it is not a
+ * REQUIREMENT_CHECKS case at all (see the comment on that pass).
+ */
+function describeRodTooSmall(sizeCeiling, minFishLb) {
+    return "your rod won't bother with anything under " + minFishLb
+        + "lb, and this tops out around " + sizeCeiling + "lb";
+}
+
+/**
  * Explains in plain words why one requirement was not met.
  * Used by the debug panel so you can see why a fish is missing from the pool.
  */
@@ -108,7 +121,24 @@ function filterCatchables(allCatchables, conditions, collectReasons) {
     const possible = [];
     const rejected = [];
 
+    const minFishLb = typeof conditions.min_fish_lb === "number" ? conditions.min_fish_lb : 0;
+
     for (const catchable of allCatchables) {
+
+        // A rod that won't bother with small fish rejects a species outright
+        // once its known maximum can't clear the bar - a hard pool filter, not
+        // a reduced chance, and unlike everything in REQUIREMENT_CHECKS this
+        // has to run whether or not "requires" is present at all (a fish with
+        // an empty requires block, like stray_minnow, still owes a rod this
+        // much). A catchable with no size_lb (junk, some special items) is
+        // never touched by it - "absent means no restriction" still holds.
+        const sizeCeiling = catchable.size_lb ? catchable.size_lb.max : null;
+        if (typeof sizeCeiling === "number" && sizeCeiling < minFishLb) {
+            if (collectReasons) {
+                rejected.push({ catchable: catchable, reason: describeRodTooSmall(sizeCeiling, minFishLb) });
+            }
+            continue;
+        }
 
         // No requires block at all means no restrictions at all.
         const requires = catchable.requires;
