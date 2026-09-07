@@ -542,11 +542,12 @@
 .log-bad   { border-left-color: var(--colour-bad); }
 .log-warn  { border-left-color: var(--colour-warn); }
 
-/* --- Cards (gear, catches, journal, shop, travel, reveal) ---------------- */
+/* --- Cards (gear, catches, journal, shop, travel, reveal, save slots) ---- */
 
 .gear-list,
 .catch-list,
-.journal-list {
+.journal-list,
+.slot-list {
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -557,7 +558,8 @@
 .journal-card,
 .shop-card,
 .travel-card,
-.reveal-card {
+.reveal-card,
+.slot-card {
     background-color: var(--colour-panel);
     border: 1px solid var(--colour-line);
     border-radius: var(--corner);
@@ -574,7 +576,8 @@
     .catch-card:hover,
     .journal-card:hover,
     .shop-card:hover,
-    .travel-card:hover {
+    .travel-card:hover,
+    .slot-card:hover {
         transform: translateY(-2px);
         border-color: var(--colour-accent);
         box-shadow: var(--shadow-raised);

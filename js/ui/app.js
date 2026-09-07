@@ -22,8 +22,11 @@ const SCREENS = [
  * The returned "app" object is handed to every screen, and it is the only way
  * a screen is allowed to reach the game: app.store to read content,
  * app.gameState to read and change progress, app.save() and app.refresh().
+ *
+ * activeSlotId is which save file this is - see js/game/save-slots.js. Every
+ * save this running app makes goes to that one slot's own storage key.
  */
-function createApp(store, gameState, problems, loadWarnings) {
+function createApp(store, gameState, problems, loadWarnings, activeSlotId) {
 
     const app = {
         store: store,
@@ -31,9 +34,10 @@ function createApp(store, gameState, problems, loadWarnings) {
         problems: problems,
         loadWarnings: loadWarnings || [],
         currentScreen: "fish",
+        activeSlotId: activeSlotId,
 
         save: function () {
-            saveGame(app.gameState);
+            saveGame(app.gameState, slotStorageKey(app.activeSlotId));
         },
 
         refresh: function () {
@@ -432,15 +436,41 @@ function drawMoreScreen(app, container) {
 
     const savePanel = makeElement("section", "panel");
     savePanel.appendChild(makeElement("h2", "panel-title", "Save"));
-    savePanel.appendChild(makeElement("p", "hint",
-        "The game saves to this browser automatically after every action."
-        + " Starting over cannot be undone."));
 
-    const resetButton = makeButton("Start a completely new game", "danger-button", function () {
+    const activeRecord = listSlots().find(function (record) { return record.slotId === app.activeSlotId; });
+    const activeSlotName = activeRecord ? activeRecord.name : "this save";
+
+    savePanel.appendChild(makeElement("p", "hint",
+        "You are playing \"" + activeSlotName + "\". The game saves to this browser"
+        + " automatically after every action. Saves live in this browser only - they do"
+        + " not follow you to a different computer, which is what Export is for."));
+
+    savePanel.appendChild(makeButton("Rename this save", "secondary-button", function () {
+        const newName = window.prompt("Name this save:", activeSlotName);
+        if (newName === null) {
+            return;
+        }
+        renameSlot(app.activeSlotId, newName);
+        app.refresh();
+    }));
+
+    savePanel.appendChild(makeButton("Export this save to a file", "secondary-button", function () {
+        exportSlotAsFile(app.activeSlotId, activeSlotName);
+    }));
+
+    savePanel.appendChild(makeButton("Switch to another save", "secondary-button", function () {
+        requestSlotPickerOnNextLoad();
+        window.location.reload();
+    }));
+
+    const resetButton = makeButton("Start this save completely over", "danger-button", function () {
         const confirmed = window.confirm(
-            "This deletes your saved game and starts over. There is no way back. Continue?");
+            "This deletes the progress in \"" + activeSlotName + "\" and starts that save"
+            + " over. There is no way back. Continue?");
         if (confirmed) {
-            deleteSavedGame();
+            const freshState = createNewGameState(app.store);
+            ensureFreeBaitAvailable(app.store, freshState);
+            saveGame(freshState, slotStorageKey(app.activeSlotId));
             window.location.reload();
         }
     });

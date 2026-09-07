@@ -6,8 +6,11 @@
 //   1. Load every JSON file in the data folder
 //   2. Check all of it and collect a list of problems
 //   3. Build the content store out of whatever passed
-//   4. Load the saved game, or start a new one
-//   5. Draw the screen
+//   4. Work out which save to play - straight in, or a picker menu first
+//      when there is an actual choice of save (see decideStartupSlot() in
+//      js/game/save-slots.js)
+//   5. Load that save, or start a new one
+//   6. Draw the screen
 //
 // If step 1 or 2 goes badly wrong, the game shows the problem report instead
 // of a blank page. A blank page tells you nothing; the report tells you which
@@ -77,11 +80,28 @@ function start() {
         return;
     }
 
-    // ---- 4. Load the save ------------------------------------------------
-    const saveResult = loadGameOrStartNew(store);
+    // ---- 4. Which save? ----------------------------------------------------
+    const startupDecision = decideStartupSlot(store);
 
-    // ---- 5. Draw ---------------------------------------------------------
-    const app = createApp(store, saveResult.gameState, validationResult.problems, saveResult.warnings);
+    if (startupDecision.mode === "picker") {
+        renderSlotPickerScreen(store, function (chosenSlotId) {
+            bootIntoSlot(store, validationResult.problems, chosenSlotId);
+        });
+        return;
+    }
+
+    bootIntoSlot(store, validationResult.problems, startupDecision.slotId);
+}
+
+/**
+ * Steps 5 and 6: loads one specific save slot and draws the game around it.
+ * Split out of start() so the picker screen (step 4, when it shows at all)
+ * can call back into this once the player has actually chosen a save.
+ */
+function bootIntoSlot(store, problems, slotId) {
+    const saveResult = loadSlot(store, slotId);
+
+    const app = createApp(store, saveResult.gameState, problems, saveResult.warnings, slotId);
 
     // Handy while building content: type "game" in the browser console to poke
     // at the live game state and the loaded content.
