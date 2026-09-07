@@ -248,12 +248,23 @@ place its own sky.
   "available_depths": ["shallow", "mid"],
   "weather_profile": "coastal_storm",
   "unlock_cost": 3500,
+  "tier": "ocean",
+  "travel_fee_same_tier": 60,
+  "travel_fee_up_tier": 150,
   "description": "Tangled roots and tannin water. Everything in here has teeth."
 }
 ```
 
 `unlock_cost` of `0` means it is open from the start. Anything higher has to be
 bought before the player can fish there.
+
+**`tier`** is one word from `vocabulary.location_tiers` (creek, river, lake,
+ocean, low to high) — the ladder the player climbs. **`travel_fee_same_tier`**
+and **`travel_fee_up_tier`** are what this place charges to travel to, per
+trip, depending on whether you're coming from the same tier or a lower one;
+moving to an equal-or-lower tier than the one you're already in is always
+free. Order entries in this file by tier, low to high — the travel screen and
+the journal's venue grouping both read the file order as the ladder.
 
 **`available_depths` matters more than it looks.** A rod can only reach depths
 the location actually has, so a place with only `shallow` quietly locks out

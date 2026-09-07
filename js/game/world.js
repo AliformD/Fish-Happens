@@ -463,14 +463,60 @@ function unlockLocation(store, gameState, locationId) {
 }
 
 /**
+ * What it costs to travel to this destination from wherever the player is
+ * standing right now.
+ *
+ * Moving to your own location, or to a tier at or below your current one, is
+ * always free - easier water you have already reached needs no toll to
+ * revisit. Moving to a strictly higher tier charges that destination's own
+ * travel_fee_up_tier, however many tiers the jump spans (one field, one
+ * situation - creek straight to lake pays lake_pier's up-tier fee, not a sum
+ * of every tier in between). A tier at the same rung pays
+ * travel_fee_same_tier. (Roadmap 2, phase 26.)
+ */
+function computeTravelFee(store, gameState, destination) {
+    const currentLocation = findById(store, gameState.world.location);
+    if (!currentLocation || destination.id === currentLocation.id) {
+        return 0;
+    }
+
+    const tierLadder = store.vocabulary.location_tiers || [];
+    const currentRank = tierLadder.indexOf(currentLocation.tier);
+    const destinationRank = tierLadder.indexOf(destination.tier);
+
+    if (destinationRank > currentRank) {
+        return typeof destination.travel_fee_up_tier === "number" ? destination.travel_fee_up_tier : 0;
+    }
+    if (destinationRank === currentRank) {
+        return typeof destination.travel_fee_same_tier === "number" ? destination.travel_fee_same_tier : 0;
+    }
+    return 0;
+}
+
+/**
  * Moves to another location and re-rolls the sky, since a different place can
- * be under a completely different weather profile.
+ * be under a completely different weather profile. Can now fail on money, the
+ * same way every other spend in the game does.
  */
 function travelToLocation(store, gameState, locationId) {
     if (!isLocationUnlocked(store, gameState, locationId)) {
-        return false;
+        return { ok: false, message: "You have not opened up that place yet." };
     }
 
+    const destination = findById(store, locationId);
+    if (!destination) {
+        return { ok: false, message: "There is no such place." };
+    }
+
+    const fee = computeTravelFee(store, gameState, destination);
+    if (gameState.money < fee) {
+        return {
+            ok: false,
+            message: "You need " + formatMoney(fee - gameState.money) + " more to travel there."
+        };
+    }
+
+    gameState.money -= fee;
     gameState.world.location = locationId;
 
     // The new place has its own weather profile, so the current block no longer
@@ -480,8 +526,8 @@ function travelToLocation(store, gameState, locationId) {
     gameState.world.dayType = rollDayType(profile);
     refreshWorld(store, gameState);
 
-    const location = findById(store, locationId);
-    recordEvent(gameState, "Travelled to " + (location ? location.name : locationId) + ".", "neutral");
+    const feeText = fee > 0 ? " for " + formatMoney(fee) : "";
+    recordEvent(gameState, "Travelled to " + destination.name + feeText + ".", "neutral");
 
-    return true;
+    return { ok: true, message: destination.name + " it is." };
 }

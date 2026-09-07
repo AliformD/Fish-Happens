@@ -714,20 +714,94 @@ elements populated. The reused bar animation correctly collapses under
 
 ### Phase 26 — Tiers and travel fees
 
-- `tier`, `travel_fee_same_tier`, `travel_fee_up_tier` on locations.
-- Set every `unlock_cost` to **0** but keep the field and `isLocationUnlocked` — it
-  costs nothing, keeps the tests and `removeMissingContent` honest, and leaves room
-  for exactly one gated venue later. Nothing hard-blocks a tier.
-- `travelToLocation` returns `{ok, message}` like every other action — it can now
-  fail on money. It returns a bare boolean today and **is in the tools allow-list
-  with self-test coverage**, so sweep the tests.
-- Travel UI grouped by tier, showing each fee.
-- Restructure locations into the real ladder and add the two creeks, so a new player
-  starts in a creek rather than at a lake.
+**Current facts, re-verified.** `unlockLocation` already returned `{ok,
+message}` and already charged money; only `travelToLocation` was still a bare
+boolean with zero fee logic. Both real call sites already discarded that
+return value, so the type change was mechanically safe — the point of this
+phase was to start actually checking it.
 
-Files: `js/data/schemas.js`, `data/locations.js`, `data/fish.js`,
-`data/game_config.js`, `js/game/world.js`, `js/ui/view-fishing.js`,
-`tools/self-test.mjs`, `tools/node-environment.mjs`.
+**`data/fish.js` turned out to be unnecessary**, despite the original rough
+sketch listing it. `stray_minnow` and `golden_shiner` already have no
+`requires.locations` at all — catchable everywhere, including a brand-new
+location, with zero content edits. The same is true for 8 of 12 junk and 4 of
+6 special entries. That was already enough that the two new creeks aren't
+empty on day one; redistributing the rest of the world's content across the
+tier ladder is explicitly Phase 34+'s job, not this one's.
+
+New vocabulary entry `location_tiers: ["creek", "river", "lake", "ocean"]` in
+`data/game_config.js`; three new required fields on the location schema
+(`tier`, `travel_fee_same_tier`, `travel_fee_up_tier`). `data/locations.js`
+restructured into creek → creek → river → lake → ocean → ocean file order
+(two new creeks, `sawmill_creek` and `cattail_creek`; the 4 existing locations
+keep their ids and fish-bindings, `unlock_cost` zeroed on the 3 that still
+charged one). `salt_jetty`/`offshore_wreck` both became tier `ocean` — the
+tier the 6 named venues from Phase 34+ join later, so "ocean" was already a
+multi-venue tier the moment two locations landed in it. `starting_location`
+moved from `lake_pier` to `sawmill_creek`.
+
+New `computeTravelFee(store, gameState, destination)` in `js/game/world.js`:
+free for your own location or a tier at or below your current one (no "down"
+fee field exists because none is needed), the destination's own
+`travel_fee_same_tier` for an equal tier, its `travel_fee_up_tier` for a
+strictly higher one — regardless of how many tiers the jump spans, since one
+field can't express a compounding formula and none was asked for.
+`travelToLocation` now refuses with a message on an unaffordable fee (same
+wording style as `unlockLocation`) and deducts it on success.
+
+`js/ui/view-fishing.js`'s travel list now groups by tier with a
+`makeSectionHeader` per tier, extracted the per-location card into
+`makeTravelCard`, and both the "Fish here" and "Unlock then travel" click
+handlers now check `travelToLocation`'s result and alert on failure instead of
+silently discarding it.
+
+Files: `js/data/schemas.js`, `data/locations.js`, `data/game_config.js`,
+`js/game/world.js` (`travelToLocation`, new `computeTravelFee`),
+`js/ui/view-fishing.js` (`makeTravelList`, new `makeTravelCard`),
+`docs/adding-content.md`, `tools/self-test.mjs`, `tools/node-environment.mjs`.
+
+## Phase 26 — built
+
+- **Exactly as sketched**, with `data/fish.js` dropped from the file list for
+  the reason above — confirmed by simulation, not just by reading the data:
+  a fresh game at the new starting creek reaches exactly 9 things (2 fish, 7
+  junk/special), all with zero content authored for the creeks themselves.
+- **The self-test "Locations and unlocking" group needed real surgery, not
+  just an update.** Its `paidLocations` fixture went empty the moment every
+  real location's `unlock_cost` hit 0 — `targetLocation = paidLocations[0]`
+  became `undefined` and the group crashed outright. The cost-gating
+  *mechanism* still needed testing (it stays alive for "exactly one gated
+  venue later"), so it now runs against a synthetic location injected into
+  the real store's `byId` map for the duration of the block and removed
+  afterward — the same "mutate the store, restore it after" pattern used for
+  synthetic config elsewhere in this suite — while the real-content
+  assertions became "every real location starts unlocked" and "the starting
+  location's tier is the first tier in the ladder." A new, separate "Tiers
+  and travel fees" group tests `computeTravelFee` and the money-charging path
+  against real content instead.
+
+**Verified** with 303/303 in `tools/self-test.mjs` (22 new/rewritten checks:
+the synthetic-location cost-gating mechanism end to end, every real
+location's tier being a real vocabulary word, the starting tier being the
+ladder's first rung, `computeTravelFee` for the current location/a same-tier
+neighbour/a higher tier/a multi-tier jump/moving back down, and
+`travelToLocation` refusing then succeeding on affordability with the exact
+fee deducted). `tools/check-content.mjs` loads clean.
+
+`tools/simulate.mjs` confirmed the new starting point and the tier structure
+against the real engine: `sawmill_creek` (default, no `--location`) reaches
+Stray Minnow, Golden Shiner and 7 junk/special items with nothing else
+catchable there; `cattail_creek` mirrors it; `offshore_wreck` reaches its
+normal 12-item ocean pool unaffected by any of this.
+
+In a real browser: confirmed the travel panel groups into Creek/River/Lake/
+Ocean section headers in that order; confirmed Cattail Creek (same tier, no
+fee configured) shows "Free" and hopping to it costs nothing; confirmed the
+river card shows "Travel here for 40" and that clicking it with $5 in hand is
+refused with "You need 35 more to travel there" while staying put, then
+succeeds and deducts exactly $40 once affordable; confirmed travelling
+ocean-to-ocean (The Offshore Wreck → Inlet Rock Jetty) charges the configured
+same-tier fee of 60. No console errors in any of it. No overflow at 360px on
+Gear, Fish, Shop, Journal, Livewell or More with the travel panel expanded.
 
 ### Phase 27 — Shore versus boat
 
