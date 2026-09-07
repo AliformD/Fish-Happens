@@ -33,6 +33,7 @@ const {
     isBoatRentalActive, listFishableDepths, rentBoat,
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
+    buyBoat, playerOwnsBoat, boatIsAvailable, describeBoatChain, hasReachedOceanTier,
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
     claimEmergencyGear, takeNextInstanceId,
     saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack, addGear,
@@ -1506,6 +1507,206 @@ check("a fork - two tiers requiring the same one - keeps both, none dropped",
         return chain.tiers.length === 3
             && chain.tiers.some(u => u.id === "left")
             && chain.tiers.some(u => u.id === "right");
+    })());
+
+// ---------------------------------------------------------------------------
+group("Boats you own (roadmap 2, phase 28)");
+
+check("there are boats to buy, forming one chain", store.lists.boats.length > 1);
+
+check("the walk visits every boat, root first",
+    (function () {
+        const chain = describeBoatChain(store, createNewGameState(store));
+        if (chain.tiers.length !== store.lists.boats.length) {
+            return false;
+        }
+        for (let index = 1; index < chain.tiers.length; index++) {
+            if (chain.tiers[index].requires_boat !== chain.tiers[index - 1].id) {
+                return false;
+            }
+        }
+        return true;
+    })());
+
+check("a fresh save owns no boats, and the next tier is the root",
+    (function () {
+        const chain = describeBoatChain(store, createNewGameState(store));
+        return chain.ownedCount === 0 && chain.nextBoat === chain.tiers[0];
+    })());
+
+check("buying the root tier moves nextBoat to the second",
+    (function () {
+        const state = richPlayer();
+        const before = describeBoatChain(store, state);
+        buyBoat(store, state, before.tiers[0].id);
+        const after = describeBoatChain(store, state);
+        return after.ownedCount === 1 && after.nextBoat === after.tiers[1];
+    })());
+
+check("owning every boat leaves nextBoat null",
+    (function () {
+        const state = richPlayer();
+        const chain = describeBoatChain(store, state);
+        for (const boat of chain.tiers) {
+            buyBoat(store, state, boat.id);
+        }
+        const finished = describeBoatChain(store, state);
+        return finished.ownedCount === finished.tiers.length && finished.nextBoat === null;
+    })());
+
+check("owning a boat grows every store it names, not just one",
+    (function () {
+        const state = richPlayer();
+        const rootBoat = describeBoatChain(store, state).tiers[0];
+        const storesGrown = Object.keys(rootBoat.grows || {});
+        if (storesGrown.length < 2) {
+            return false;
+        }
+        const before = {};
+        for (const storeName of storesGrown) {
+            before[storeName] = getCapacity(store, state, storeName);
+        }
+        buyBoat(store, state, rootBoat.id);
+        return storesGrown.every(storeName =>
+            getCapacity(store, state, storeName) === before[storeName] + rootBoat.grows[storeName]);
+    })());
+
+check("buyBoat refuses a boat that does not exist",
+    buyBoat(store, richPlayer(), "no_such_boat").ok === false);
+
+check("buyBoat refuses one you already own",
+    (function () {
+        const state = richPlayer();
+        const rootBoat = describeBoatChain(store, state).tiers[0];
+        buyBoat(store, state, rootBoat.id);
+        return buyBoat(store, state, rootBoat.id).ok === false;
+    })());
+
+check("buyBoat refuses a later tier before the one it requires",
+    (function () {
+        const state = richPlayer();
+        const secondTier = describeBoatChain(store, state).tiers[1];
+        return buyBoat(store, state, secondTier.id).ok === false;
+    })());
+
+check("buyBoat refuses one you cannot afford",
+    (function () {
+        const state = richPlayer();
+        state.money = 0;
+        const rootBoat = describeBoatChain(store, state).tiers[0];
+        return buyBoat(store, state, rootBoat.id).ok === false;
+    })());
+
+check("buying a boat you can afford works and deducts the exact cost",
+    (function () {
+        const state = richPlayer();
+        const rootBoat = describeBoatChain(store, state).tiers[0];
+        const moneyBefore = state.money;
+        const result = buyBoat(store, state, rootBoat.id);
+        return result.ok === true
+            && state.money === moneyBefore - rootBoat.cost
+            && playerOwnsBoat(state, rootBoat.id);
+    })());
+
+check("world.ownsBoat is true immediately after buying, with no separate refreshWorld call needed",
+    (function () {
+        const state = richPlayer();
+        const rootBoat = describeBoatChain(store, state).tiers[0];
+        buyBoat(store, state, rootBoat.id);
+        return state.world.ownsBoat === true;
+    })());
+
+// Defensive behaviour against synthetic content, mirroring the same two
+// cases describeUpgradeChain is already tested against above.
+const cyclicalBoatStore = {
+    lists: { boats: [
+        { id: "a", grows: { gear: 1 }, requires_boat: "b" },
+        { id: "b", grows: { gear: 1 }, requires_boat: "a" }
+    ] }
+};
+
+check("a requires_boat cycle does not hang the walk",
+    describeBoatChain(cyclicalBoatStore, createNewGameState(store)).tiers.length === 2);
+
+const forkedBoatStore = {
+    lists: { boats: [
+        { id: "root", grows: { gear: 1 } },
+        { id: "left", grows: { gear: 1 }, requires_boat: "root" },
+        { id: "right", grows: { gear: 1 }, requires_boat: "root" }
+    ] }
+};
+
+check("a fork in the boat chain keeps both branches, none dropped",
+    (function () {
+        const chain = describeBoatChain(forkedBoatStore, createNewGameState(store));
+        return chain.tiers.length === 3
+            && chain.tiers.some(b => b.id === "left")
+            && chain.tiers.some(b => b.id === "right");
+    })());
+
+// hasReachedOceanTier gates the Boats tab - false until a real cast lands at
+// a real ocean-tier location.
+const anyOceanLocation = store.lists.locations.find(place => place.tier === "ocean");
+check("there is a real ocean-tier location to test against", anyOceanLocation !== undefined);
+
+check("hasReachedOceanTier is false on a fresh game",
+    hasReachedOceanTier(store, createNewGameState(store)) === false);
+
+check("hasReachedOceanTier is true once a cast has landed at an ocean-tier location",
+    (function () {
+        const state = createNewGameState(store);
+        recordCastAtLocation(state, anyOceanLocation.id);
+        return hasReachedOceanTier(store, state) === true;
+    })());
+
+// Owning a boat opens a boat-only depth exactly the way an active rental
+// does, with no rental object needed at all.
+check("listFishableDepths reaches a boat-only depth from ownsBoat alone, no rental",
+    listFishableDepths({ boatRental: null, ownsBoat: true, day: 1, time: "day" }, boatLocation)
+        .includes("deep"));
+check("ownsBoat false and no rental still blocks the boat-only depth",
+    !listFishableDepths({ boatRental: null, ownsBoat: false, day: 1, time: "day" }, boatLocation)
+        .includes("deep"));
+
+check("rentBoat refuses once the player already owns a boat",
+    (function () {
+        const state = richPlayer();
+        state.world.location = fullyBoatGatedLocation.id;
+        state.world.time = "day";
+        const rootBoat = describeBoatChain(store, state).tiers[0];
+        buyBoat(store, state, rootBoat.id);
+        return rentBoat(store, state).ok === false;
+    })());
+
+// The same regression style PR #29 added for a rental: a real beginCast call
+// against real content, confirming ownership actually flows through the full
+// catch-resolution pipeline (via the Object.assign world copy), not just
+// listFishableDepths in isolation.
+check("a real cast through beginCast, owning a boat, resolves a gated depth with no rental at all",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.world.location = fullyBoatGatedLocation.id;
+        state.world.time = "day";
+        state.world.boatRental = null;
+        state.money = 10000000;
+
+        const rootBoat = describeBoatChain(store, state).tiers[0];
+        const boughtIt = buyBoat(store, state, rootBoat.id);
+        refreshWorld(store, state);
+
+        if (!boughtIt.ok || !state.world.ownsBoat) {
+            return false;
+        }
+
+        state.inventory.gear.push({
+            instanceId: "boat_owned_cast_test_rod", contentId: rodThatReachesGatedDepth.id, condition: 999
+        });
+        state.equippedSetup.rod = "boat_owned_cast_test_rod";
+
+        const session = beginCast(store, state, 1.0);
+        return session.ok === true
+            && fullyBoatGatedLocation.boat_only_depths.includes(session.catchResult.conditions.depth);
     })());
 
 // ---------------------------------------------------------------------------

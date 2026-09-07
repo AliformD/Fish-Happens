@@ -218,9 +218,10 @@ function makeWorldPanel(app) {
  *
  * Returns null (rendered as nothing) when this location has no
  * boat_only_depths at all, so the panel only ever shows up somewhere it's
- * relevant. Otherwise exactly one of three states: a rental already active
- * here today, rentable right now with a button, or closed for the hour with
- * an explanation and no button. (Roadmap 2, phase 27.)
+ * relevant. Otherwise exactly one of four states: owned outright (roadmap 2,
+ * phase 28 - no button, never expires), a rental already active here today,
+ * rentable right now with a button, or closed for the hour with an
+ * explanation and no button. (Roadmap 2, phase 27.)
  */
 function makeBoatPanel(app) {
     const store = app.store;
@@ -233,6 +234,12 @@ function makeBoatPanel(app) {
     }
 
     const depthWords = location.boat_only_depths.map(capitaliseFirstLetter).join(", ");
+
+    if ((gameState.boats || []).length > 0) {
+        return makePanel("Boat", [
+            makeElement("p", "hint", "You own a boat - reaches " + depthWords + " here, any time.")
+        ]);
+    }
 
     if (isBoatRentalActive(world, location.id)) {
         return makePanel("Boat", [

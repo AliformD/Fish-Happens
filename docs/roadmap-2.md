@@ -921,6 +921,86 @@ Files: new `data/boats.js`, `js/data/manifest.js`, `js/data/schemas.js`,
 `js/data/content.js`, `index.html`, `js/game/inventory.js`, `js/game/shop.js`,
 `js/game/state.js`, `js/ui/view-shop.js`, `tools/node-environment.mjs`.
 
+## Phase 28 — built
+
+- **Boats form one chain across the whole file, not per-store families the
+  way upgrades do.** A single boat can grow more than one inventory at once
+  (its own gear and livewell capacity), so there is no clean way to bucket
+  boats by a single `grows_store` name. Solved with a `grows` field
+  (`kind: "numberMap", vocabulary: "inventory_stores"`, e.g. `{"gear": 5,
+  "livewell": 6}`) instead of the upgrade schema's one name/one number pair
+  — this is also the concrete reason the roadmap sketch was right that a
+  boat needs its own content type rather than reusing `upgrade`.
+  `describeBoatChain` walks `store.lists.boats` with the same cycle/orphan
+  defensiveness `describeUpgradeChain` already has, kept as a separate
+  function rather than a shared abstraction — the two differ enough in
+  field names and grouping that touching Phase 20's already-shipped,
+  tested code for a ~25-line DRY win felt like more risk than it was worth.
+- **Owning any boat grants boat access everywhere, permanently, with no
+  per-boat flag.** A new `world.ownsBoat` boolean, kept current by
+  `refreshBoatOwnership` (called from `refreshWorld`, right after
+  `refreshBoatRental`), is checked by `listFishableDepths` alongside the
+  existing rental check. Because it lives directly on `world`, it rides
+  along for free everywhere `Object.assign({}, gameState.world, {...})` is
+  already used to build a catch-resolution worldState — the exact pattern
+  PR #29 made universal while fixing the Phase 27 rental bug. That fix is
+  what let this feature need zero per-call-site plumbing of its own.
+- **A staleness bug found and fixed during this phase's own verification,
+  not by a subagent or a prior PR.** `buyBoat` originally only pushed the
+  new boat id onto `gameState.boats` - `world.ownsBoat` stayed stale
+  (`false`) until the next `refreshWorld` call (the next cast or travel),
+  so the pool preview panel would still show boat-gated water as
+  unreachable immediately after a purchase, even though the new Boat panel
+  (which checks `gameState.boats` directly, not `world.ownsBoat`) correctly
+  said "You own a boat." Caught by a real-browser check that bought a boat
+  and read the pool panel with no cast or travel in between. Fixed by
+  having `buyBoat` call `refreshBoatOwnership` itself, right after pushing
+  the new boat id - the same "the function that changes the fact keeps the
+  cache current" principle `refreshBoatRental` already follows for
+  rentals. A regression test for this exact gap
+  ("world.ownsBoat is true immediately after buying...") was added
+  alongside the fix.
+- **Content**: three boats forming one ladder - Aluminum Jon Boat ($6,000,
+  +5 gear / +6 livewell), Center Console Bay Boat ($18,000, +10 / +10,
+  requires the jon boat), Offshore Sport Fisher ($45,000, +20 / +16,
+  requires the bay boat). Starting numbers, not final, same as every other
+  phase's first content pass - Phase 33 is explicitly where the whole
+  economy gets simulated and rebalanced together.
+- **`hasReachedOceanTier`** reads `gameState.castsAtLocation` (already
+  written on every real cast since Phase 21, never pruned) rather than
+  adding new state - "reached" means a real cast landed at an ocean-tier
+  location, not merely opening the travel screen.
+
+**Verified** with 342/342 in `tools/self-test.mjs` (21 new checks: the boat
+chain's tier order/ownership/next-tier-null progression mirroring the
+existing upgrade-chain tests almost line for line, a requires_boat cycle and
+fork surviving the walk against synthetic content, `getCapacity` growing
+every store a boat's `grows` map names - not just one - after a purchase,
+`buyBoat` refusing on each of its four failure modes then succeeding and
+deducting the exact cost, `hasReachedOceanTier` false on a fresh game and
+true after a real cast at a real ocean-tier location, `listFishableDepths`
+opening a boat-only depth from `ownsBoat: true` alone with no rental object
+at all, `rentBoat` refusing once a boat is owned, the `world.ownsBoat`
+staleness regression above, and - mirroring PR #29's own regression style -
+a real `beginCast` call with an owned boat at a real, dynamically-found
+fully-boat-gated location confirming `conditions.depth` actually resolves to
+the gated depth). `tools/check-content.mjs` loads clean. `tools/simulate.mjs
+--days=30` completes with no crash.
+
+In a real browser: confirmed the Boats chip is absent from the Shop before
+any ocean-tier cast and appears immediately after one is forced; confirmed
+the tab shows only the next unbought tier with the right stat rows (+5 Gear
+space, +6 Livewell for the first boat); confirmed buying deducts the exact
+cost, immediately raises both the Gear and Livewell capacity numbers, and
+reveals the second tier; confirmed the Fish screen's Boat panel switches
+straight to "You own a boat - reaches Mid here, any time." with no button at
+a boat-gated location; confirmed the pool panel shows the previously
+boat-gated depth as reachable immediately after the purchase, with no
+intervening cast (the staleness fix above, checked directly against the
+regression it fixes). No console errors in any of it. No horizontal overflow
+at 360px on either the Shop's Boats tab or the Fish screen's owned Boat
+panel.
+
 ---
 
 # Group D — mastery

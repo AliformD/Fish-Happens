@@ -25,7 +25,19 @@ function getCapacity(store, gameState, storeName) {
         }
     }
 
-    return baseCap + bonusFromUpgrades;
+    // Boats work the same way, except one boat can grow several inventories
+    // at once (its own gear and livewell capacity), so each boat names a
+    // small map of storeName -> extra slots instead of just one pair. See
+    // boats.js. (Roadmap 2, phase 28.)
+    let bonusFromBoats = 0;
+    for (const boatId of (gameState.boats || [])) {
+        const boat = findById(store, boatId);
+        if (boat && boat.grows && typeof boat.grows[storeName] === "number") {
+            bonusFromBoats += boat.grows[storeName];
+        }
+    }
+
+    return baseCap + bonusFromUpgrades + bonusFromBoats;
 }
 
 function getUsedSlots(gameState, storeName) {

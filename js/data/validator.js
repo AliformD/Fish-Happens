@@ -515,6 +515,13 @@ const WHOLE_ENTRY_CHECKS = {
         }
     },
 
+    boatCannotRequireItself: function (report, context, fileName, entryLabel, entry) {
+        if (entry.requires_boat === entry.id) {
+            report.error(fileName, entryLabel, "requires_boat",
+                "This boat requires itself, so it could never be bought.");
+        }
+    },
+
     rarityOddsShouldTotalOneHundred: function (report, context, fileName, entryLabel, entry) {
         if (!isPlainObject(entry.rarity_odds)) {
             return;

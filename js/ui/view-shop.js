@@ -265,6 +265,69 @@ function makeUpgradeCard(app, upgrade) {
 }
 
 /**
+ * A boat card. Unlike an upgrade, a boat can grow more than one inventory at
+ * once (see boats.js's "grows" map), so it prints one stat row per store it
+ * touches instead of one fixed row - everything else mirrors makeUpgradeCard.
+ * (Roadmap 2, phase 28.)
+ */
+function makeBoatCard(app, boat) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const owned = playerOwnsBoat(gameState, boat.id);
+    const available = boatIsAvailable(store, gameState, boat);
+
+    const card = makeElement("div", "shop-card" + (owned ? " shop-owned" : ""));
+
+    const heading = makeElement("div", "gear-heading");
+    heading.appendChild(makeElement("span", "gear-name", boat.name));
+    if (owned) {
+        heading.appendChild(makeTag("Owned", "here"));
+    }
+    card.appendChild(heading);
+
+    if (boat.description) {
+        card.appendChild(makeElement("p", "gear-flavour", boat.description));
+    }
+
+    for (const storeName of Object.keys(boat.grows || {})) {
+        card.appendChild(makeStatRow(describeUpgradeFamily(storeName), "+" + boat.grows[storeName] + " slots"));
+    }
+
+    if (owned) {
+        return card;
+    }
+
+    if (!available && boat.requires_boat) {
+        const needed = findById(store, boat.requires_boat);
+        card.appendChild(makeElement("p", "hint",
+            "Needs the " + (needed ? needed.name : boat.requires_boat) + " first."));
+        return card;
+    }
+
+    const canAfford = gameState.money >= boat.cost;
+
+    card.appendChild(makeButton(
+        "Buy for " + formatMoney(boat.cost),
+        canAfford ? "primary-button" : "secondary-button",
+        function () {
+            const result = buyBoat(store, gameState, boat.id);
+            if (!result.ok) {
+                window.alert(result.message);
+            }
+            app.save();
+            app.refresh();
+        }));
+
+    if (!canAfford) {
+        card.appendChild(makeElement("p", "hint",
+            "You need " + formatMoney(boat.cost - gameState.money) + " more."));
+    }
+
+    return card;
+}
+
+/**
  * The rescue offer: a free rod, reel or line the moment the player owns none
  * of one at all. Returns null the rest of the time, which is most of the
  * time - this is meant to be rare and a little embarrassing to see twice.
@@ -393,6 +456,31 @@ function renderStorageSection(app, container) {
 }
 
 /**
+ * Boats: the whole chain shown as only-the-next-tier, same shape as
+ * renderStorageSection's per-family treatment, since a boat is really just
+ * a purchase that grows more than one store at once. (Roadmap 2, phase 28.)
+ */
+function renderBoatsSection(app, container) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const chain = describeBoatChain(store, gameState);
+
+    container.appendChild(makeElement("p", "hint",
+        "Owning any boat, whichever one, removes the boat rental fee everywhere from"
+        + " then on - no more paying per visit to reach the water it gates."));
+
+    container.appendChild(makeSectionHeader("Boats", chain.ownedCount + " of " + chain.tiers.length + " bought"));
+
+    if (chain.nextBoat) {
+        container.appendChild(makeBox("div", "shop-list", [makeBoatCard(app, chain.nextBoat)]));
+    } else {
+        container.appendChild(makeElement("p", "display-empty",
+            "Every boat is yours. Nothing left to buy here."));
+    }
+}
+
+/**
  * Draws the whole Shop screen.
  */
 function renderShopScreen(app, container) {
@@ -408,6 +496,13 @@ function renderShopScreen(app, container) {
         { name: "bait",     label: "Bait",         render: renderBaitSection },
         { name: "upgrades", label: "Storage",      render: renderStorageSection }
     ];
+
+    // Boats only show up once there is somewhere to use one - matches "A
+    // Boats tab that appears once you have reached an ocean venue" rather
+    // than selling them from the very first cast. (Roadmap 2, phase 28.)
+    if (hasReachedOceanTier(app.store, app.gameState)) {
+        sections.push({ name: "boats", label: "Boats", render: renderBoatsSection });
+    }
 
     container.appendChild(makeChipRow(sections, shopSection, function (chosenName) {
         shopSection = chosenName;

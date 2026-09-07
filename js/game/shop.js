@@ -138,6 +138,147 @@ function buyUpgrade(store, gameState, upgradeId) {
 }
 
 // ---------------------------------------------------------------------------
+// Boats (roadmap 2, phase 28)
+// ---------------------------------------------------------------------------
+
+function playerOwnsBoat(gameState, boatId) {
+    return (gameState.boats || []).includes(boatId);
+}
+
+/**
+ * Can this boat be bought yet? Boats form one chain (not per-store families
+ * like upgrades, since a single boat can grow more than one store at once) -
+ * requires_boat is how a tier says what has to come first.
+ */
+function boatIsAvailable(store, gameState, boat) {
+    if (playerOwnsBoat(gameState, boat.id)) {
+        return false;
+    }
+    if (!boat.requires_boat) {
+        return true;
+    }
+    return playerOwnsBoat(gameState, boat.requires_boat);
+}
+
+/**
+ * Walks the whole boat chain from its root(s), the same way
+ * describeUpgradeChain walks one upgrade family - roots first, a child map
+ * built from requires_boat, a step limit to guard a cycle the validator's
+ * boatCannotRequireItself would not catch (it only catches direct
+ * self-reference), and anything the walk never reaches appended at the end
+ * rather than silently dropped from the shop.
+ *
+ * Returns { tiers, ownedCount, nextBoat }.
+ */
+function describeBoatChain(store, gameState) {
+    const family = store.lists.boats;
+    const familyIds = family.map(function (boat) { return boat.id; });
+
+    const childByParentId = {};
+    for (const boat of family) {
+        if (boat.requires_boat && familyIds.includes(boat.requires_boat)) {
+            childByParentId[boat.requires_boat] = boat;
+        }
+    }
+
+    const tiers = [];
+    const visited = {};
+
+    function walkFrom(startBoat) {
+        let current = startBoat;
+        let steps = 0;
+        while (current && !visited[current.id] && steps <= family.length) {
+            tiers.push(current);
+            visited[current.id] = true;
+            current = childByParentId[current.id] || null;
+            steps += 1;
+        }
+    }
+
+    for (const boat of family) {
+        if (!boat.requires_boat || !familyIds.includes(boat.requires_boat)) {
+            walkFrom(boat);
+        }
+    }
+
+    for (const boat of family) {
+        if (!visited[boat.id]) {
+            tiers.push(boat);
+            visited[boat.id] = true;
+        }
+    }
+
+    const ownedCount = tiers.filter(function (boat) {
+        return playerOwnsBoat(gameState, boat.id);
+    }).length;
+
+    const nextBoat = tiers.find(function (boat) {
+        return !playerOwnsBoat(gameState, boat.id);
+    }) || null;
+
+    return { tiers: tiers, ownedCount: ownedCount, nextBoat: nextBoat };
+}
+
+/**
+ * Buys one boat. Owning it (any tier) is what waives the boat rental fee
+ * everywhere from now on - see refreshBoatOwnership in world.js.
+ */
+function buyBoat(store, gameState, boatId) {
+    const boat = findById(store, boatId);
+
+    if (!boat) {
+        return { ok: false, message: "There is no such boat." };
+    }
+    if (playerOwnsBoat(gameState, boatId)) {
+        return { ok: false, message: "You already own that." };
+    }
+    if (boat.requires_boat && !playerOwnsBoat(gameState, boat.requires_boat)) {
+        const needed = findById(store, boat.requires_boat);
+        return {
+            ok: false,
+            message: "You need the " + (needed ? needed.name : boat.requires_boat) + " first."
+        };
+    }
+
+    const cost = typeof boat.cost === "number" ? boat.cost : 0;
+    if (gameState.money < cost) {
+        return { ok: false, message: "You need " + formatMoney(cost - gameState.money) + " more." };
+    }
+
+    gameState.money -= cost;
+
+    if (!Array.isArray(gameState.boats)) {
+        gameState.boats = [];
+    }
+    gameState.boats.push(boatId);
+
+    // world.ownsBoat would otherwise stay stale until the next refreshWorld
+    // (the next cast or travel) - refreshed here so anything reading it
+    // right after a purchase (the pool preview panel, in particular) is
+    // never out of step with what was just bought.
+    refreshBoatOwnership(gameState);
+
+    recordEvent(gameState, "Bought the " + boat.name + ". Boat rentals are free from here on.", "great");
+
+    return { ok: true, message: boat.name + " bought." };
+}
+
+/**
+ * Has the player fished at an ocean-tier location at all? Gates the Boats
+ * tab in the shop - matches "A Boats tab that appears once you have reached
+ * an ocean venue" rather than selling boats everywhere from the start.
+ */
+function hasReachedOceanTier(store, gameState) {
+    for (const locationId of Object.keys(gameState.castsAtLocation || {})) {
+        const location = findById(store, locationId);
+        if (location && location.tier === "ocean") {
+            return true;
+        }
+    }
+    return false;
+}
+
+// ---------------------------------------------------------------------------
 // Bait
 // ---------------------------------------------------------------------------
 
