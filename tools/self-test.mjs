@@ -30,6 +30,7 @@ const {
     refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
     rollDayType, rollWeatherBlock, findWeatherProfile,
     isLocationUnlocked, unlockLocation, travelToLocation, computeTravelFee,
+    isBoatRentalActive, listFishableDepths, rentBoat,
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
@@ -690,11 +691,11 @@ const deepRodGear = Object.assign({}, fightTestGear, {
 });
 
 check("a gentle cast lands shallow",
-    depthFromCastPower(store, deepRodGear, testLocation, 0.05) === "shallow");
+    depthFromCastPower(store, deepRodGear, testLocation.available_depths, 0.05) === "shallow");
 check("a full cast reaches deep",
-    depthFromCastPower(store, deepRodGear, testLocation, 1.0) === "deep");
+    depthFromCastPower(store, deepRodGear, testLocation.available_depths, 1.0) === "deep");
 check("a cast cannot reach past what the rod can do",
-    depthFromCastPower(store, fightTestGear, testLocation, 1.0) === "mid",
+    depthFromCastPower(store, fightTestGear, testLocation.available_depths, 1.0) === "mid",
     "this rod only reaches shallow and mid");
 
 // ---------------------------------------------------------------------------
@@ -971,6 +972,97 @@ check("travelling somewhere you can afford works and takes exactly the fee",
 check("and the world knows where you are", travelFeeState.world.location === higherTierPlace.id);
 check("arriving rolls the sky for the new place, which may use a different profile",
     travelFeeState.world.weather !== null && travelFeeState.world.weather !== undefined);
+
+// ---------------------------------------------------------------------------
+group("Shore versus boat (roadmap 2, phase 27)");
+
+const shoreLocation = { id: "shore_test", available_depths: ["shallow", "mid"] };
+check("a location with no boat_only_depths offers everything it has, rental or not",
+    listFishableDepths({ boatRental: null, day: 1, time: "day" }, shoreLocation).length === 2);
+
+const boatLocation = {
+    id: "boat_test", available_depths: ["shallow", "mid", "deep"],
+    boat_only_depths: ["deep"]
+};
+
+check("a boat-only depth is missing with no rental at all",
+    !listFishableDepths({ boatRental: null, day: 1, time: "day" }, boatLocation).includes("deep"));
+check("a boat-only depth appears once a matching rental is active",
+    listFishableDepths(
+        { boatRental: { locationId: "boat_test", day: 1 }, day: 1, time: "day" }, boatLocation
+    ).includes("deep"));
+check("a rental for a different location does not open this one's boat-only water",
+    !listFishableDepths(
+        { boatRental: { locationId: "somewhere_else", day: 1 }, day: 1, time: "day" }, boatLocation
+    ).includes("deep"));
+check("a rental from an earlier day does not carry over",
+    !listFishableDepths(
+        { boatRental: { locationId: "boat_test", day: 1 }, day: 2, time: "day" }, boatLocation
+    ).includes("deep"));
+check("a rental does not survive into the night",
+    !listFishableDepths(
+        { boatRental: { locationId: "boat_test", day: 1 }, day: 1, time: "night" }, boatLocation
+    ).includes("deep"));
+check("isBoatRentalActive agrees with what listFishableDepths does with the same state",
+    isBoatRentalActive({ boatRental: { locationId: "boat_test", day: 1 }, day: 1, time: "dusk" }, "boat_test") === true);
+
+// rentBoat, against a synthetic location injected into the real store, the
+// same "mutate, then restore" pattern used for syntheticPaidLocation above.
+const syntheticBoatSpot = {
+    id: "test_boat_spot", name: "Test Boat Spot", water_type: "freshwater",
+    available_depths: ["shallow", "deep"], unlock_cost: 0, tier: "creek",
+    travel_fee_same_tier: 0, travel_fee_up_tier: 0,
+    boat_only_depths: ["deep"], boat_rental_cost: 40
+};
+store.byId[syntheticBoatSpot.id] = syntheticBoatSpot;
+
+function boatTestState() {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.location = syntheticBoatSpot.id;
+    state.world.time = "day";
+    return state;
+}
+
+const noBoatHereState = boatTestState();
+noBoatHereState.world.location = startingLocation.id;
+check("renting where there is nothing to rent a boat for is refused",
+    rentBoat(store, noBoatHereState).ok === false);
+
+const closedDockState = boatTestState();
+closedDockState.world.time = "night";
+check("renting outside the configured rentable hours is refused",
+    rentBoat(store, closedDockState).ok === false);
+
+const brokeState = boatTestState();
+brokeState.money = syntheticBoatSpot.boat_rental_cost - 1;
+check("renting a boat you cannot afford is refused",
+    rentBoat(store, brokeState).ok === false);
+
+const rentState = boatTestState();
+rentState.money = syntheticBoatSpot.boat_rental_cost + 100;
+const rentResult = rentBoat(store, rentState);
+check("renting a boat you can afford works and takes exactly the cost",
+    rentResult.ok === true && rentState.money === 100);
+check("the rental is now active here",
+    isBoatRentalActive(rentState.world, syntheticBoatSpot.id) === true);
+check("renting again the same day at the same place is refused",
+    rentBoat(store, rentState).ok === false);
+
+delete store.byId[syntheticBoatSpot.id];
+
+// A real-content check that the top of the ladder is genuinely gated - nothing
+// walks to a shipwreck.
+const wreck = store.byId["offshore_wreck"];
+check("offshore_wreck exists and is entirely boat-only, per the roadmap",
+    wreck !== undefined && Array.isArray(wreck.boat_only_depths)
+        && wreck.available_depths.every(d => wreck.boat_only_depths.includes(d)));
+check("offshore_wreck is unreachable with no boat rental",
+    listFishableDepths({ boatRental: null, day: 1, time: "day" }, wreck).length === 0);
+check("offshore_wreck is reachable with a matching boat rental",
+    listFishableDepths(
+        { boatRental: { locationId: "offshore_wreck", day: 3 }, day: 3, time: "day" }, wreck
+    ).length > 0);
 
 // ---------------------------------------------------------------------------
 group("Tackle boxes (design spec 4.4)");

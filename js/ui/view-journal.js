@@ -54,7 +54,8 @@ function findCatchableRightNow(app) {
     }
 
     const location = findById(store, app.gameState.world.location);
-    const reachableDepths = findReachableDepths(store, gear, location);
+    const fishableDepths = listFishableDepths(app.gameState.world, location);
+    const reachableDepths = findReachableDepths(store, gear, fishableDepths);
 
     const reachableIds = [];
 

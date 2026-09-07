@@ -73,6 +73,10 @@ defineContent("locations.js", [
     "tier": "lake",
     "travel_fee_same_tier": 0,
     "travel_fee_up_tier": 90,
+    "boat_only_depths": [
+      "mid"
+    ],
+    "boat_rental_cost": 25,
     "description": "A worn public pier on the town lake."
   },
   {
@@ -88,6 +92,10 @@ defineContent("locations.js", [
     "tier": "ocean",
     "travel_fee_same_tier": 60,
     "travel_fee_up_tier": 150,
+    "boat_only_depths": [
+      "deep"
+    ],
+    "boat_rental_cost": 80,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -102,6 +110,10 @@ defineContent("locations.js", [
     "tier": "ocean",
     "travel_fee_same_tier": 60,
     "travel_fee_up_tier": 220,
+    "boat_only_depths": [
+      "deep"
+    ],
+    "boat_rental_cost": 150,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   }
 ]);

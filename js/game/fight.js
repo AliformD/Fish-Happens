@@ -69,8 +69,8 @@ function getFightConfig(store) {
  *
  * castPowerFraction is 0 to 1.
  */
-function depthFromCastPower(store, gear, location, castPowerFraction) {
-    const reachableDepths = findReachableDepths(store, gear, location);
+function depthFromCastPower(store, gear, fishableDepths, castPowerFraction) {
+    const reachableDepths = findReachableDepths(store, gear, fishableDepths);
 
     if (reachableDepths.length === 0) {
         return null;

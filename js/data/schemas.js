@@ -169,9 +169,11 @@ const SCHEMAS = {
             tier:                  { required: true,  kind: "word", vocabulary: "location_tiers" },
             travel_fee_same_tier:  { required: true,  kind: "number", minimum: 0 },
             travel_fee_up_tier:    { required: true,  kind: "number", minimum: 0 },
+            boat_only_depths:      { required: false, kind: "wordList", vocabulary: "depths" },
+            boat_rental_cost:      { required: false, kind: "number", minimum: 0 },
             description:           { required: false, kind: "text" }
         },
-        wholeEntryChecks: []
+        wholeEntryChecks: ["boatDepthsMustBeOffered"]
     },
 
     tacklebox: {

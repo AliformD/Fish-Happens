@@ -194,6 +194,11 @@ defineContent("game_config.js", {
     }
   },
 
+  "_comment_boats": "A universal, un-owned boat rental (roadmap 2, phase 27) - a boat_rental_cost paid at a location gets you into its boat_only_depths until nightfall. Phase 28 adds real boats you can buy outright, which skip this fee entirely.",
+  "boats": {
+    "rentable_time_bands": ["dawn", "day"]
+  },
+
   "_comment_vocabulary": "The allowed words for each condition field. If you want a new season or a new depth band, add it here first, then the validator will stop complaining about it in your fish files.",
   "vocabulary": {
     "types": ["fish", "junk", "special"],

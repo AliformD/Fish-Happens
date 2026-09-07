@@ -424,7 +424,8 @@ function makeConditionPreview(app) {
     }
 
     const location = findById(store, gameState.world.location);
-    const reachableDepths = findReachableDepths(store, gear, location);
+    const fishableDepths = listFishableDepths(gameState.world, location);
+    const reachableDepths = findReachableDepths(store, gear, fishableDepths);
     const lineStrength = computeEffectiveLineStrength(gear);
 
     // Every tag the setup shows the water, from bait, lure and tackle together.

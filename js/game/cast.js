@@ -106,7 +106,8 @@ function beginCast(store, gameState, castPowerFraction) {
     // How hard you cast decides how deep the bait sits, which decides what can
     // reach it. Everything else about the world comes from the world state.
     const location = findById(store, gameState.world.location);
-    const castDepth = depthFromCastPower(store, gear, location, castPowerFraction);
+    const fishableDepths = listFishableDepths(gameState.world, location);
+    const castDepth = depthFromCastPower(store, gear, fishableDepths, castPowerFraction);
 
     const castWorld = {
         location: gameState.world.location,

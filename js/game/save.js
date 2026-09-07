@@ -223,6 +223,13 @@ function removeMissingContent(store, gameState, warnings) {
             + " Moved you to \"" + fallbackLocation + "\".");
         gameState.world.location = fallbackLocation;
     }
+
+    // A boat rented at a location that has since been deleted from the
+    // content files points nowhere useful. Clear it rather than leave it
+    // dangling.
+    if (gameState.world.boatRental && !contentExists(gameState.world.boatRental.locationId)) {
+        gameState.world.boatRental = null;
+    }
 }
 
 /**

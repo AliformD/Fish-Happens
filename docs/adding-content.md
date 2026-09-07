@@ -271,6 +271,15 @@ the location actually has, so a place with only `shallow` quietly locks out
 every deep-water fish. The content checker warns you when a fish requires a
 depth that none of its allowed locations offer.
 
+**`boat_only_depths`** and **`boat_rental_cost`** (both optional) wall off some
+of a location's `available_depths` behind a rented boat. List the gated depths
+in `boat_only_depths` — they must already appear in `available_depths`, or the
+checker will catch it — and set `boat_rental_cost` to what a day's rental
+costs. A location can be entirely boat-gated (every one of its
+`available_depths` also in `boat_only_depths`), which makes it unreachable on
+foot at all — that's deliberate for somewhere like a wreck offshore. Leave
+both fields out for a place that is fully reachable on foot.
+
 ## Adding weather
 
 `data/weather_profiles.js`. Weather works in two layers:
