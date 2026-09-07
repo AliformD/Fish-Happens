@@ -24,7 +24,9 @@ const {
     requestSlotPickerOnNextLoad,
     planFightStages, computeHooksetWindows, judgeHookset,
     createFightSession, advanceFight, describeFightLoss,
-    depthFromCastPower, findGearFailure,
+    depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
+    computeMaxDurability, startingConditionFor, getGearCondition, describeConditionFraction,
+    tickWearForCast, rollLureTackleLossOnFailure,
     refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
     rollDayType, rollWeatherBlock, findWeatherProfile,
     isLocationUnlocked, unlockLocation, travelToLocation,
@@ -32,7 +34,7 @@ const {
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
     claimEmergencyGear, takeNextInstanceId,
-    saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack,
+    saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack, addGear,
     refreshBonuses, bonusAppliesTo, describeTimeLeft, worldMinutesSinceStart,
     listFamiliesInContent, listWaterTypesInContent,
     effectiveTimesSold, daysUntilNextRecovery, recordSale,
@@ -1453,6 +1455,163 @@ check("saving and loading a setup survives owning several identical rods",
 
         return result.ok && contentIdForEquippedSlot(state, "rod") === originalContentId;
     })());
+
+// ---------------------------------------------------------------------------
+group("Gear durability and break-offs (roadmap 2, phase 25)");
+
+const realDurabilityConfig = store.gameConfig.durability;
+
+function withDurabilityConfig(overrides, testFunction) {
+    store.gameConfig.durability = Object.assign({}, realDurabilityConfig, overrides);
+    try {
+        return testFunction();
+    } finally {
+        store.gameConfig.durability = realDurabilityConfig;
+    }
+}
+
+const anyRod = store.lists.rods.find(rod => rod.id !== store.gameConfig.emergency_gear.rod);
+const anyLure = store.lists.lures[0];
+
+check("computeMaxDurability reads the configured max for this gear's rarity",
+    computeMaxDurability(store, anyRod) === realDurabilityConfig.max_by_rarity[anyRod.rarity]);
+
+check("startingConditionFor gives a rod a real starting number",
+    startingConditionFor(store, anyRod) === computeMaxDurability(store, anyRod));
+check("startingConditionFor gives a lure no condition at all - it does not wear this way",
+    startingConditionFor(store, anyLure) === undefined);
+
+check("getGearCondition reads an instance's own condition when it has one",
+    getGearCondition(store, { condition: 7 }, anyRod) === 7);
+check("getGearCondition defaults to full when the field is missing (a save from before this phase)",
+    getGearCondition(store, {}, anyRod) === computeMaxDurability(store, anyRod));
+
+check("describeConditionFraction computes a plain fraction of current over max",
+    (function () {
+        const halfway = { condition: computeMaxDurability(store, anyRod) / 2 };
+        return Math.abs(describeConditionFraction(store, halfway, anyRod).fraction - 0.5) < 0.0001;
+    })());
+check("describeConditionFraction flags low condition at the configured warning threshold",
+    (function () {
+        const max = computeMaxDurability(store, anyRod);
+        const warningFraction = realDurabilityConfig.warning_fraction;
+        const justAboveWarning = describeConditionFraction(store, { condition: max * warningFraction + 1 }, anyRod);
+        const justAtWarning = describeConditionFraction(store, { condition: max * warningFraction }, anyRod);
+        return !justAboveWarning.isLow && justAtWarning.isLow;
+    })());
+
+check("tickWearForCast wears the equipped rod, reel and line down by their configured rate",
+    (function () {
+        const state = richPlayer();
+        const before = {
+            rod: getGearCondition(store, state.inventory.gear.find(i => i.instanceId === state.equippedSetup.rod), anyRod),
+            reel: state.inventory.gear.find(i => i.instanceId === state.equippedSetup.reel).condition,
+            line: state.inventory.gear.find(i => i.instanceId === state.equippedSetup.line).condition
+        };
+        tickWearForCast(store, state);
+        const after = {
+            rod: state.inventory.gear.find(i => i.instanceId === state.equippedSetup.rod).condition,
+            reel: state.inventory.gear.find(i => i.instanceId === state.equippedSetup.reel).condition,
+            line: state.inventory.gear.find(i => i.instanceId === state.equippedSetup.line).condition
+        };
+        return before.rod - after.rod === realDurabilityConfig.wear_per_cast.rods
+            && before.reel - after.reel === realDurabilityConfig.wear_per_cast.reels
+            && before.line - after.line === realDurabilityConfig.wear_per_cast.lines;
+    })());
+
+check("tickWearForCast breaks an instance once its condition runs out, and reports it",
+    (function () {
+        const state = richPlayer();
+        const rodInstance = state.inventory.gear.find(i => i.instanceId === state.equippedSetup.rod);
+        rodInstance.condition = 1;
+
+        const messages = tickWearForCast(store, state);
+
+        return !state.inventory.gear.some(i => i.instanceId === rodInstance.instanceId)
+            && state.equippedSetup.rod === null
+            && messages.length === 1;
+    })());
+
+check("tickWearForCast does nothing to an empty slot - no crash, no message",
+    (function () {
+        const state = richPlayer();
+        state.equippedSetup.rod = null;
+        return tickWearForCast(store, state).length === 0;
+    })());
+
+check("a line snap takes the equipped lure and tackle for certain, even with a zeroed-out chance table",
+    withDurabilityConfig({ lure_tackle_loss_chance_by_rarity: {} }, function () {
+        const state = richPlayer();
+        state.equippedSetup.lure = addGear(store, state, anyLure.id).instanceId;
+        const anyTackle = store.lists.tackle[0];
+        state.equippedSetup.tackle = addGear(store, state, anyTackle.id).instanceId;
+
+        const messages = rollLureTackleLossOnFailure(store, state, true);
+
+        return state.equippedSetup.lure === null && state.equippedSetup.tackle === null
+            && messages.length === 2;
+    }));
+
+check("a non-line-snap failure with a 100% configured chance always loses the equipped lure",
+    withDurabilityConfig({ lure_tackle_loss_chance_by_rarity: { [anyLure.rarity]: 1 } }, function () {
+        const state = richPlayer();
+        state.equippedSetup.lure = addGear(store, state, anyLure.id).instanceId;
+
+        rollLureTackleLossOnFailure(store, state, false);
+
+        return state.equippedSetup.lure === null;
+    }));
+
+check("a non-line-snap failure with a 0% configured chance never loses the equipped lure",
+    withDurabilityConfig({ lure_tackle_loss_chance_by_rarity: { [anyLure.rarity]: 0 } }, function () {
+        const state = richPlayer();
+        const instanceId = addGear(store, state, anyLure.id).instanceId;
+        state.equippedSetup.lure = instanceId;
+
+        rollLureTackleLossOnFailure(store, state, false);
+
+        return state.equippedSetup.lure === instanceId;
+    }));
+
+check("rollLureTackleLossOnFailure does nothing when neither slot is equipped",
+    (function () {
+        const state = richPlayer();
+        state.equippedSetup.lure = null;
+        state.equippedSetup.tackle = null;
+        return rollLureTackleLossOnFailure(store, state, true).length === 0;
+    })());
+
+check("a fresh game's rod/reel/line instances start with a real condition; lure/tackle instances do not",
+    (function () {
+        const state = createNewGameState(store);
+        return state.inventory.gear.every(function (instance) {
+            const entry = store.byId[instance.contentId];
+            const shouldWear = ["rods", "reels", "lines"].includes(entry._storeName);
+            return shouldWear
+                ? typeof instance.condition === "number"
+                : instance.condition === undefined;
+        });
+    })());
+
+check("beginCast's session carries gearMessages, even when nothing broke",
+    (function () {
+        const state = richPlayer();
+        refreshWorld(store, state);
+        const session = beginCast(store, state, 0.5);
+        return session.ok && Array.isArray(session.gearMessages);
+    })());
+
+check("finishCastLost adds its own lure/tackle-loss messages on top of beginCast's wear messages",
+    withDurabilityConfig({ lure_tackle_loss_chance_by_rarity: { [anyLure.rarity]: 1 } }, function () {
+        const state = richPlayer();
+        refreshWorld(store, state);
+        state.equippedSetup.lure = addGear(store, state, anyLure.id).instanceId;
+
+        const fakeFailure = { headline: "Test failure.", explanation: "For the test.", failureKind: "rod_failed" };
+        const outcome = finishCastLost(store, state, { catchResult: {}, gearMessages: ["a wear message"] }, fakeFailure);
+
+        return outcome.gearMessages.length === 2 && outcome.gearMessages[0] === "a wear message";
+    }));
 
 // ---------------------------------------------------------------------------
 group("Price decay recovers over time (design spec 8.1)");

@@ -228,9 +228,15 @@ function claimEmergencyGear(store, gameState, slotName) {
         return { ok: false, message: "You already own a " + slotName + " - this is only for when you have none." };
     }
 
-    const instanceId = takeNextInstanceId(gameState, "g");
-    gameState.inventory.gear.push({ instanceId: instanceId, contentId: gearId });
-    gameState.equippedSetup[slotName] = instanceId;
+    // Built by hand rather than through addGear, which would refuse this on a
+    // full pack - the whole point of this rescue is to bypass the cap.
+    const instance = { instanceId: takeNextInstanceId(gameState, "g"), contentId: gearId };
+    const startingCondition = startingConditionFor(store, gearEntry);
+    if (startingCondition !== undefined) {
+        instance.condition = startingCondition;
+    }
+    gameState.inventory.gear.push(instance);
+    gameState.equippedSetup[slotName] = instance.instanceId;
 
     recordEvent(gameState, "Picked up a loaner " + gearEntry.name + ".", "neutral");
 

@@ -33,6 +33,10 @@ function createNewGameState(store) {
             return null;
         }
         const instance = { instanceId: "g" + nextInstanceNumber, contentId: gearId };
+        const startingCondition = startingConditionFor(store, store.byId[gearId]);
+        if (startingCondition !== undefined) {
+            instance.condition = startingCondition;
+        }
         nextInstanceNumber += 1;
         gearInventory.push(instance);
         return instance.instanceId;

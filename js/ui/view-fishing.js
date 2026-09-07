@@ -21,6 +21,16 @@ let previewDepth = null;
 let travelIsOpen = false;
 
 /**
+ * Prints whatever the rod/reel/line wear, or a lost lure/tackle, had to say
+ * about this cast - one line per message, same treatment as baitMessage.
+ */
+function appendGearMessages(card, outcome) {
+    for (const message of (outcome.gearMessages || [])) {
+        card.appendChild(makeElement("p", "outcome-hint", message));
+    }
+}
+
+/**
  * The card that shows what just happened on the last cast.
  */
 function makeOutcomeCard(app, outcome) {
@@ -65,6 +75,7 @@ function makeOutcomeCard(app, outcome) {
         card.appendChild(makeElement("p", "outcome-hint",
             "You never saw what it was, so it does not go in the journal."
             + " The bait is gone either way."));
+        appendGearMessages(card, outcome);
         return card;
     }
 
@@ -86,6 +97,7 @@ function makeOutcomeCard(app, outcome) {
             card.appendChild(link);
         }
 
+        appendGearMessages(card, outcome);
         return card;
     }
 
@@ -154,6 +166,7 @@ function makeOutcomeCard(app, outcome) {
     if (outcome.baitMessage) {
         card.appendChild(makeElement("p", "outcome-hint", outcome.baitMessage));
     }
+    appendGearMessages(card, outcome);
 
     return card;
 }

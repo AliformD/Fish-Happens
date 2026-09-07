@@ -129,9 +129,7 @@ const SCHEMAS = {
         depth_bonus:        { required: false, kind: "wordList", vocabulary: "depths" },
         depth_lock:         { required: false, kind: "wordList", vocabulary: "depths" },
         family_weight_mods: { required: false, kind: "numberMap" },
-        type_weight_mods:   { required: false, kind: "numberMap", vocabulary: "types" },
-        consumable:         { required: false, kind: "boolean" },
-        uses:               { required: false, kind: "number", minimum: 0 }
+        type_weight_mods:   { required: false, kind: "numberMap", vocabulary: "types" }
     }),
 
     tackle: buildGearSchema("tackle", {
@@ -140,9 +138,7 @@ const SCHEMAS = {
         depth_lock:              { required: false, kind: "wordList", vocabulary: "depths" },
         line_strength_bonus_lb:  { required: false, kind: "number", minimum: 0 },
         family_weight_mods:      { required: false, kind: "numberMap" },
-        type_weight_mods:        { required: false, kind: "numberMap", vocabulary: "types" },
-        consumable:              { required: false, kind: "boolean" },
-        uses:                    { required: false, kind: "number", minimum: 0 }
+        type_weight_mods:        { required: false, kind: "numberMap", vocabulary: "types" }
     }),
 
     weatherProfile: {

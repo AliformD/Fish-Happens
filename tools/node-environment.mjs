@@ -103,6 +103,8 @@ const NAMES_THE_TOOLS_USE = [
     "claimEmergencyGear", "takeNextInstanceId",
     "saveCurrentSetup", "loadSavedSetup", "deleteSavedSetup",
     "getCapacity", "getUsedSlots", "addGear", "findBaitStack",
+    "computeMaxDurability", "startingConditionFor", "getGearCondition", "describeConditionFraction",
+    "tickWearForCast", "rollLureTackleLossOnFailure", "GEAR_STORE_FOR_SLOT",
     "refreshBonuses", "bonusAppliesTo", "describeTimeLeft", "minutesLeftOnBonus",
     "worldMinutesSinceStart", "listFamiliesInContent", "listWaterTypesInContent",
     "effectiveTimesSold", "daysUntilNextRecovery", "recordSale",

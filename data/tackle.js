@@ -19,7 +19,6 @@ defineContent("tackle.js", [
     "depth_bonus": ["mid"],
     "type_weight_mods": {},
     "family_weight_mods": {},
-    "consumable": false,
     "value": 6,
     "description": "A pinched lead ball. Gets your bait down where it was not getting before."
   },
@@ -31,7 +30,6 @@ defineContent("tackle.js", [
     "depth_lock": ["shallow"],
     "type_weight_mods": { "junk": 0.4 },
     "family_weight_mods": { "panfish": 1.5 },
-    "consumable": false,
     "value": 8,
     "description": "Holds the bait up in the shallows. Keeps it out of the mud and out of the junk."
   },
@@ -42,7 +40,6 @@ defineContent("tackle.js", [
     "tags": [],
     "line_strength_bonus_lb": 10,
     "family_weight_mods": { "pike": 1.6, "gar": 1.8 },
-    "consumable": false,
     "value": 55,
     "description": "A short wire trace between line and hook. Toothy fish stop cutting you off."
   },
@@ -53,7 +50,6 @@ defineContent("tackle.js", [
     "tags": [],
     "type_weight_mods": { "fish": 1.4, "junk": 0.7 },
     "family_weight_mods": {},
-    "consumable": false,
     "value": 190,
     "description": "A mesh bag that leaks scent into the water. Everything nearby comes to look."
   }

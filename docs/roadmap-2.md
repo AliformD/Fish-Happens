@@ -596,20 +596,117 @@ the missing-list expanded (the longest new text on the page).
 
 ### Phase 25 — Durability and break-offs
 
-- Maximum durability scales with gear **rarity**; rods and reels wear slowly, lines
-  fastest. Wear ticks in `beginCast`.
-- Lures and tackle can be lost when you lose a fight. **`missTheHookset` in
-  `view-minigame.js` is the one loss route that bypasses `cast.js` entirely** — it
-  must be handled there too or the most common failure never costs anything.
-- A snapped line takes its lure/bait/tackle with it, riding the existing
-  `findGearFailure` path which already knows when and why a line snapped.
-- Condition bar on gear cards and a clear warning before something goes.
-- `consumable` / `uses` already exist on the lure and tackle schemas and are **dead
-  code** — reuse or delete them, do not add a third mechanism.
+**Two separate mechanics, not one** — matching the original request's own words:
 
-Files: `js/game/cast.js`, `js/ui/view-minigame.js`, `js/game/inventory.js`,
-`js/data/schemas.js`, the gear `data/*.js` files, `data/game_config.js`,
-`js/ui/view-gear.js`, `css/components.css`. **Depends on Phase 23.**
+1. **Gradual wear** (rods, reels, lines): a `condition` number on the instance,
+   ticks down every cast, and the piece is destroyed outright at zero — no
+   repair, matching "gear that wears out and has to be re-earned."
+2. **Binary loss on a failed encounter** (lures, tackle): not gradual — each
+   failed cast rolls a per-rarity chance to lose the equipped one outright. A
+   **line-snap specifically** is deterministic, not a roll — "the lure and bait
+   or tackle are gone with the line" is definite in the original request. Bait
+   needs no special handling — `consumeOneBaitUse` already spends it
+   unconditionally every cast, so "bait gone with the line" is already true.
+
+**On `consumable`/`uses`: confirmed dead code, deliberately NOT reused.** The
+only runtime reader anywhere was `consumeOneBaitUse`, which only ever operates
+on bait; no code read `.consumable`/`.uses` off a lure or tackle entry, and no
+lure/tackle entry set `uses` at all. They describe a flat N-uses countdown
+regardless of outcome (like bait) — a different mechanic than "a chance of loss
+on failure." Deleted from the `lure`/`tackle` schemas and from all 8 content
+entries rather than repurposed to mean something their name doesn't suggest.
+
+New config block in `data/game_config.js` (`durability`): `max_by_rarity`
+(60/90/130/190/260/350 across the six rarities), `wear_per_cast`
+(`{rods: 1, reels: 1, lines: 3}` — lines wear 3x faster), `warning_fraction`
+(0.2), `lure_tackle_loss_chance_by_rarity` (0.35 down to 0.05, rarer survives
+more often). New file `js/game/durability.js`: `computeMaxDurability`,
+`startingConditionFor`, `getGearCondition`, `describeConditionFraction`,
+`tickWearForCast`, `rollLureTackleLossOnFailure`.
+
+Wiring: `beginCast` ticks wear unconditionally, the same way bait is consumed
+unconditionally, into a new `gearMessages` array threaded alongside
+`baitMessage` all the way to the outcome card. `finishCastLost` rolls
+lure/tackle loss, deterministic when `failure.failureKind === "line_snapped"`.
+`missTheHookset` in `view-minigame.js` — the one loss route that bypasses
+`cast.js` entirely — gets its own call, or the most common failure never costs
+anything. Every gear-instance creation site (the closure in `state.js`,
+`addGear` in `inventory.js`, `claimEmergencyGear` in `shop.js`) gets a real
+starting condition via the shared `startingConditionFor` helper.
+
+UI in `js/ui/view-gear.js`: once two identical rods can be worn differently,
+"one card per content id, any matching instance will do" (Phase 23's deliberate
+design) stops being enough for rods/reels/lines specifically. `makeCompartment`
+and `makeSlotDropdown` both go instance-keyed for those three stores only — one
+card and one dropdown option per physical copy, sorted equipped-first then
+worst-condition-first, each with its own condition bar (reusing the journal's
+`pool-bar-track`/`pool-bar-fill` pattern) and its own unambiguous sell button.
+Lures/tackle keep today's content-id grouping (nothing to differentiate between
+two identical ones) and gain a "Loss risk" stat row reading the real config.
+
+Files: `js/game/cast.js`, `js/game/state.js`, `js/game/inventory.js`,
+`js/game/shop.js`, new `js/game/durability.js`, `js/ui/view-minigame.js`,
+`js/ui/view-fishing.js`, `js/ui/view-gear.js`, `js/data/schemas.js`,
+`data/lures.js`, `data/tackle.js`, `data/game_config.js`, `css/components.css`,
+`index.html`, `tools/node-environment.mjs`, `tools/self-test.mjs`,
+`tools/simulate.mjs`. **Depends on Phase 23.**
+
+## Phase 25 — built
+
+- **Exactly as sketched**, with one real design refinement made while
+  implementing: `claimEmergencyGear` (the free-loaner rescue) duplicated the
+  inline `{instanceId, contentId}` object rather than calling the shared
+  `addGear` — but `addGear` enforces the gear cap, which this rescue must
+  deliberately bypass (its whole job is to work when the pack is full). Rather
+  than either keep the duplication or introduce a regression, the durability
+  DEFAULT logic was pulled into its own `startingConditionFor(store,
+  contentEntry)` helper, called from all three creation sites, while each site
+  keeps building its own instance object exactly as it did before.
+- **`tools/simulate.mjs` needed real work to survive the feature it now
+  measures.** Once a rod can wear out mid-run, a `--days=60` simulation would
+  hit "the setup is not valid" the moment the starter line broke and exit(1) —
+  correct behaviour before this phase (an invalid setup was always a
+  misconfiguration), wrong after it (a worn-out line is now a normal outcome).
+  The tool now auto-replenishes a broken wearable slot with a fresh copy of
+  whatever it started with — the same "buy another one" move a real player
+  makes — and does the same for a lost lure/tackle specifically so the
+  probabilistic loss chance can be measured over many events instead of at
+  most one per run. A new "Gear wear" report section prints the measured
+  average against what the config predicts.
+- **The measured numbers matched the config almost exactly.** At the default
+  common-rarity starter setup: rod and reel broke every 60.0 casts (config
+  predicts 60.0), line every 20.0 casts (predicts 20.0) — both deterministic,
+  as expected for a fixed wear-per-cast against a fixed max. Isolating the
+  probabilistic lure/tackle path (a strong line that never snaps, so every
+  loss roll comes from a rod failure instead) over 328 samples: 27.4% measured
+  against a 28% configured chance, and 31.7% against 35% — both within normal
+  sampling noise. The deterministic line-snap path was confirmed separately:
+  with a lure and tackle equipped, the very first line-snap took both, every
+  time, regardless of a zeroed-out chance table in the test.
+
+**Verified** with 291/291 in `tools/self-test.mjs` (17 new checks covering
+`computeMaxDurability`/`startingConditionFor`/`getGearCondition`/
+`describeConditionFraction` in isolation, `tickWearForCast` wearing gear down
+and breaking it at zero, the deterministic-vs-probabilistic split in
+`rollLureTackleLossOnFailure` — including a zeroed-out chance table proving a
+line-snap loss never depends on the roll at all — a fresh game's rod/reel/line
+instances starting with a real condition while lure/tackle instances start
+with none, and `beginCast`/`finishCastLost` correctly threading `gearMessages`
+through). `tools/check-content.mjs` loads clean.
+
+In a real browser: wore the starter rod down to a low condition, added a
+full-health spare of the same rod, and equipped a lure — confirmed the Gear
+screen shows two separate cards (no more "x2" collapsing for rods/reels/lines)
+each with its own condition bar, the worn one in the warning colour; confirmed
+the rod dropdown lists both copies separately by condition percentage,
+letting the fresh one be chosen explicitly; confirmed selling the spare's own
+card leaves the equipped one untouched, while selling the equipped card's own
+button removes it and empties the slot — both now unambiguous since each card
+represents exactly one physical instance. No console errors. No overflow at
+360px on Gear, Fish, Shop, Journal, Livewell or More, including with the new
+elements populated. The reused bar animation correctly collapses under
+`prefers-reduced-motion` (inherited automatically - it is the same CSS rule
+`.pool-bar-fill` already used).
 
 ---
 

@@ -661,6 +661,29 @@
     font-size: 0.86rem;
 }
 
+/* A rod/reel/line's remaining condition - reuses the pool panel's bar (same
+   look, same grow-in animation), a little taller since it stands alone
+   rather than being one row among many. (Roadmap 2, phase 25.) */
+.condition-bar {
+    margin-top: 8px;
+}
+
+.condition-bar-label {
+    font-size: 0.78rem;
+    color: var(--colour-text-quiet);
+    margin-bottom: 3px;
+}
+
+.condition-bar-track.pool-bar-track {
+    height: 6px;
+}
+
+/* Running low - a clear warning before something goes, matching the same
+   token this codebase already uses for "a line about to snap." */
+.condition-bar-fill.condition-bar-low {
+    background-color: var(--colour-warn);
+}
+
 .catch-size {
     font-family: var(--font-display);
     font-size: 1.15rem;

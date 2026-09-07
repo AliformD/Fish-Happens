@@ -161,6 +161,39 @@ defineContent("game_config.js", {
     "junk_sells_at": 1.0
   },
 
+  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and tackle do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
+  "durability": {
+    "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity.",
+    "max_by_rarity": {
+      "common": 60,
+      "uncommon": 90,
+      "rare": 130,
+      "epic": 190,
+      "legendary": 260,
+      "mythic": 350
+    },
+
+    "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, tackle and bait are not listed here - they do not use this mechanic at all.",
+    "wear_per_cast": {
+      "rods": 1,
+      "reels": 1,
+      "lines": 3
+    },
+
+    "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
+    "warning_fraction": 0.2,
+
+    "_comment_lure_tackle_loss_chance": "The chance of losing the equipped lure or tackle outright after a failed cast (a missed hookset or a lost fight), rolled separately for each. Rarer gear survives a failure more often. A snapped line ignores this table entirely and always takes both.",
+    "lure_tackle_loss_chance_by_rarity": {
+      "common": 0.35,
+      "uncommon": 0.28,
+      "rare": 0.20,
+      "epic": 0.14,
+      "legendary": 0.09,
+      "mythic": 0.05
+    }
+  },
+
   "_comment_vocabulary": "The allowed words for each condition field. If you want a new season or a new depth band, add it here first, then the validator will stop complaining about it in your fish files.",
   "vocabulary": {
     "types": ["fish", "junk", "special"],

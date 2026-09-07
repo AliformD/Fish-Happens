@@ -87,8 +87,17 @@ function isEquippedInstance(gameState, instanceId) {
  * The options come from whatever the player owns of that gear type. There is
  * no hardcoded gear list anywhere - SETUP_SLOTS says which store feeds which
  * slot, and the store came from the JSON files.
+ *
+ * Rod, reel and line are keyed by INSTANCE rather than by kind - once two
+ * identical copies can be at different condition, "a" medium spinning rod is
+ * not a real choice any more, and the player has to be able to pick the
+ * fresh one over the nearly-broken one.
  */
 function makeSlotDropdown(app, slotDefinition) {
+    if (WEARABLE_STORES.includes(slotDefinition.storeName)) {
+        return makeWearableSlotDropdown(app, slotDefinition);
+    }
+
     const store = app.store;
     const gameState = app.gameState;
 
@@ -178,6 +187,49 @@ function makeSlotDropdown(app, slotDefinition) {
 }
 
 /**
+ * The rod/reel/line version of makeSlotDropdown - see its comment for why
+ * this one is instance-keyed instead of content-id-keyed.
+ */
+function makeWearableSlotDropdown(app, slotDefinition) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const owned = gameState.inventory.gear.filter(function (instance) {
+        const entry = store.byId[instance.contentId];
+        return entry && entry._storeName === slotDefinition.storeName;
+    });
+
+    const options = [];
+    if (!slotDefinition.required) {
+        options.push({ value: null, label: "- none -" });
+    }
+
+    for (const instance of owned) {
+        const entry = store.byId[instance.contentId];
+        const conditionPercent = Math.round(describeConditionFraction(store, instance, entry).fraction * 100);
+        options.push({ value: instance.instanceId, label: entry.name + " (" + conditionPercent + "% condition)" });
+    }
+
+    if (options.length === 0 || (options.length === 1 && options[0].value === null)) {
+        const emptyRow = makeElement("div", "field");
+        emptyRow.appendChild(makeElement("span", "field-label", slotDefinition.label));
+        emptyRow.appendChild(makeElement("span", "field-empty", "You do not own one yet."));
+        return emptyRow;
+    }
+
+    return makeDropdown(
+        slotDefinition.label,
+        options,
+        gameState.equippedSetup[slotDefinition.slotName],
+        function (newInstanceId) {
+            gameState.equippedSetup[slotDefinition.slotName] = newInstanceId;
+            app.save();
+            app.refresh();
+        }
+    );
+}
+
+/**
  * Shows the interesting numbers on one piece of gear, without needing to know
  * in advance which fields that gear type has.
  */
@@ -225,8 +277,35 @@ function describeGearStats(entry) {
     return rows;
 }
 
+/**
+ * A rod/reel/line's remaining condition, reusing the pool panel's bar - one
+ * fraction, one track, one fill, a warning colour once it is running low.
+ */
+function makeConditionBar(store, instance, contentEntry) {
+    const condition = describeConditionFraction(store, instance, contentEntry);
+
+    const track = makeElement("div", "pool-bar-track condition-bar-track");
+    const fill = makeElement("div", "pool-bar-fill condition-bar-fill"
+        + (condition.isLow ? " condition-bar-low" : ""));
+    fill.style.width = Math.max(1, condition.fraction * 100) + "%";
+    track.appendChild(fill);
+
+    const wrapper = makeElement("div", "condition-bar");
+    wrapper.appendChild(makeElement("div", "condition-bar-label",
+        "Condition - " + Math.round(condition.fraction * 100) + "%"));
+    wrapper.appendChild(track);
+    return wrapper;
+}
+
 function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
-    const isOnTheRod = isEquippedGear(app.gameState, entry);
+    // For a rod, reel or line, sellableInstanceId names the exact physical
+    // copy this card is for (one card per instance - see makeWearableCompartment),
+    // so equip state has to be checked instance-precise rather than "do I own
+    // an equipped one of this kind" - two identical rods can now disagree.
+    const isWearable = WEARABLE_STORES.includes(entry._storeName);
+    const isOnTheRod = isWearable && sellableInstanceId
+        ? isEquippedInstance(app.gameState, sellableInstanceId)
+        : isEquippedGear(app.gameState, entry);
 
     const card = makeElement("div", "gear-card" + (isOnTheRod ? " gear-card-equipped" : ""));
 
@@ -252,8 +331,27 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
     }
 
     const statRows = describeGearStats(entry);
+
+    // Lures and tackle do not wear down - instead a failed cast risks losing
+    // them outright. Naming the real configured number here means the risk
+    // the player sees is the risk actually being used.
+    if (entry._storeName === "lures" || entry._storeName === "tackle") {
+        const lossTable = (app.store.gameConfig.durability || {}).lure_tackle_loss_chance_by_rarity || {};
+        const chance = lossTable[entry.rarity];
+        if (typeof chance === "number") {
+            statRows.push(makeStatRow("Loss risk", Math.round(chance * 100) + "% if you fail to land the catch"));
+        }
+    }
+
     if (statRows.length > 0) {
         card.appendChild(makeBox("div", "stat-list", statRows));
+    }
+
+    if (isWearable && sellableInstanceId) {
+        const instance = app.gameState.inventory.gear.find(item => item.instanceId === sellableInstanceId);
+        if (instance) {
+            card.appendChild(makeConditionBar(app.store, instance, entry));
+        }
     }
 
     // Gear is sellable, at a fraction of its value. (Design spec section 14,
@@ -535,6 +633,8 @@ function countInCompartment(app, storeName) {
  * Within a compartment the order is deliberate rather than whatever order
  * things happened to be picked up in: what is on the rod first, then the best
  * of what is spare, then alphabetically.
+ *
+ * Rods, reels and lines are the exception - see makeWearableCompartment.
  */
 function makeCompartment(app, storeName) {
     const store = app.store;
@@ -554,6 +654,10 @@ function makeCompartment(app, storeName) {
         return baitCards.length > 0
             ? makeBox("div", "gear-list", baitCards)
             : makeElement("p", "display-empty", "No bait in here.");
+    }
+
+    if (WEARABLE_STORES.includes(storeName)) {
+        return makeWearableCompartment(app, storeName);
     }
 
     const countsByContentId = {};
@@ -601,6 +705,59 @@ function makeCompartment(app, storeName) {
     const cards = sortedIds.map(function (contentId) {
         return makeGearCard(app, store.byId[contentId], countsByContentId[contentId], null,
             oneInstancePerContentId[contentId]);
+    });
+
+    return cards.length > 0
+        ? makeBox("div", "gear-list", cards)
+        : makeElement("p", "display-empty", "Nothing in here yet.");
+}
+
+/**
+ * The rod/reel/line compartment: one card per physical instance rather than
+ * grouped by kind. Once two identical copies can be worn to a different
+ * condition, "x3" stops being enough information - the player has to be able
+ * to tell a fresh one from a nearly-broken one apart, and pick between them.
+ *
+ * Order: equipped first, then rarity, then worst condition first within the
+ * same kind (so what needs attention surfaces), then name.
+ */
+function makeWearableCompartment(app, storeName) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const instances = gameState.inventory.gear.filter(function (instance) {
+        const entry = store.byId[instance.contentId];
+        return entry && entry._storeName === storeName;
+    });
+
+    const rarityLadder = store.vocabulary.rarities || [];
+
+    instances.sort(function (left, right) {
+        const leftEquipped = isEquippedInstance(gameState, left.instanceId) ? 0 : 1;
+        const rightEquipped = isEquippedInstance(gameState, right.instanceId) ? 0 : 1;
+        if (leftEquipped !== rightEquipped) {
+            return leftEquipped - rightEquipped;
+        }
+
+        const leftEntry = store.byId[left.contentId];
+        const rightEntry = store.byId[right.contentId];
+
+        const rarityGap = rarityLadder.indexOf(rightEntry.rarity) - rarityLadder.indexOf(leftEntry.rarity);
+        if (rarityGap !== 0) {
+            return rarityGap;
+        }
+
+        const leftFraction = describeConditionFraction(store, left, leftEntry).fraction;
+        const rightFraction = describeConditionFraction(store, right, rightEntry).fraction;
+        if (leftFraction !== rightFraction) {
+            return leftFraction - rightFraction;
+        }
+
+        return leftEntry.name.localeCompare(rightEntry.name);
+    });
+
+    const cards = instances.map(function (instance) {
+        return makeGearCard(app, store.byId[instance.contentId], 1, null, instance.instanceId);
     });
 
     return cards.length > 0

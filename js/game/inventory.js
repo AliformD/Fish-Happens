@@ -92,6 +92,10 @@ function addGear(store, gameState, contentId) {
         instanceId: takeNextInstanceId(gameState, "g"),
         contentId: contentId
     };
+    const startingCondition = startingConditionFor(store, store.byId[contentId]);
+    if (startingCondition !== undefined) {
+        instance.condition = startingCondition;
+    }
     gameState.inventory.gear.push(instance);
     return instance;
 }
