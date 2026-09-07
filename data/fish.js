@@ -53,6 +53,10 @@ defineContent("fish.js", [
         "insect",
         "dough"
       ]
+    },
+    "perfect_setup": {
+      "bait": "garden_worm",
+      "depth": "shallow"
     }
   },
   {
@@ -237,6 +241,11 @@ defineContent("fish.js", [
         "crankbait"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "rod": "medium_spinning_rod",
+      "lure": "inline_spinner",
+      "depth": "mid"
     }
   },
   {
@@ -364,6 +373,10 @@ defineContent("fish.js", [
         "cutbait"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "bait": "stink_bait",
+      "depth": "deep"
     }
   },
   {
@@ -1583,6 +1596,11 @@ defineContent("fish.js", [
         "baitfish"
       ],
       "min_line_lb": 50
+    },
+    "perfect_setup": {
+      "rod": "offshore_standup_rod",
+      "line": "hollow_core_130",
+      "depth": "deep"
     }
   },
   {

@@ -158,7 +158,10 @@ defineContent("game_config.js", {
     "size_escalation_chance": 0.12,
 
     "_comment_junk_value_share": "Junk sells for this fraction of its base_value. Junk has no size roll.",
-    "junk_sells_at": 1.0
+    "junk_sells_at": 1.0,
+
+    "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, tackle, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
+    "perfect_setup_bonus_per_field": 1.15
   },
 
   "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and tackle do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",

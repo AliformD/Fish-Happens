@@ -53,8 +53,23 @@ function previewPool(store, gear, worldState, collectReasons) {
     const conditions = buildConditionSet(store, gear, worldState);
     const modifierSources = listModifierSources(gear);
 
+    // What each fish's own perfect_setup preferences get compared against.
+    // A defensive default of 1 for bonusPerField means a half-written config
+    // never silently boosts anything. (Roadmap 2, phase 29.)
+    const catchConfig = store.gameConfig.catch || {};
+    const perfectSetupContext = {
+        rod:    gear.rod    ? gear.rod.id    : null,
+        line:   gear.line   ? gear.line.id   : null,
+        bait:   gear.bait   ? gear.bait.id   : null,
+        lure:   gear.lure   ? gear.lure.id   : null,
+        tackle: gear.tackle ? gear.tackle.id : null,
+        depth:  conditions.depth,
+        bonusPerField: typeof catchConfig.perfect_setup_bonus_per_field === "number"
+            ? catchConfig.perfect_setup_bonus_per_field : 1
+    };
+
     const filterResult = filterCatchables(store.lists.catchables, conditions, collectReasons === true);
-    const weighted = applyWeightModifiers(filterResult.possible, modifierSources);
+    const weighted = applyWeightModifiers(filterResult.possible, modifierSources, perfectSetupContext);
     const totalWeight = sumWeights(weighted);
 
     // Sort the pool from most to least likely so the preview reads well.

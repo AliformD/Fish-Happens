@@ -34,6 +34,22 @@ const REQUIRES_FIELDS = {
 };
 
 /**
+ * The optional "perfect_setup" block a catchable can carry (roadmap 2,
+ * phase 29). EVERY field is optional, same rule as REQUIRES_FIELDS - a
+ * missing field just means the species has no preference there. Deliberately
+ * no "reel" field: a reel affects the fight, never what bites in the first
+ * place, so it has nothing to be "preferred" about.
+ */
+const PERFECT_SETUP_FIELDS = {
+    rod:    { kind: "id",   references: "rods" },
+    line:   { kind: "id",   references: "lines" },
+    bait:   { kind: "id",   references: "baits" },
+    lure:   { kind: "id",   references: "lures" },
+    tackle: { kind: "id",   references: "tackle" },
+    depth:  { kind: "word", vocabulary: "depths" }
+};
+
+/**
  * Fish, junk and special items all use this one schema.
  * The only thing that differs between them is the "type" field.
  */
@@ -53,6 +69,13 @@ const CATCHABLE_SCHEMA = {
         grants:         { required: false, kind: "object" },
         requires:       { required: false, kind: "nested", nestedFields: REQUIRES_FIELDS },
 
+        // The setup this species likes best, if it has one at all. Matching
+        // a named field raises the odds of hooking it; a field left out
+        // means no preference, and a field that just doesn't match never
+        // hurts. See applyWeightModifiers in js/engine/weights.js.
+        // (Roadmap 2, phase 29.)
+        perfect_setup:  { required: false, kind: "nested", nestedFields: PERFECT_SETUP_FIELDS },
+
         // An escape hatch for hand-drawn art. When set, the Journal shows
         // this image instead of drawing the family's procedural shape - see
         // js/ui/fishart.js. A path from index.html, the same way a sound's
@@ -60,7 +83,7 @@ const CATCHABLE_SCHEMA = {
         artwork:        { required: false, kind: "text" }
     },
     // Rules that need to look at more than one field at once.
-    wholeEntryChecks: ["fishNeedsSizeRange"]
+    wholeEntryChecks: ["fishNeedsSizeRange", "perfectSetupDepthMustBeReachable"]
 };
 
 /**

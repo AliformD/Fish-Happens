@@ -13,11 +13,20 @@
  * STEP 3 OF THE CATCH ENGINE.
  *
  * Starts from each entry's base weight and multiplies it by every matching
- * modifier the equipped bait, lure and tackle provide.
+ * modifier the equipped bait, lure and tackle provide, then by however much
+ * this catchable's own perfect_setup preferences match the current one.
+ *
+ * perfectSetupContext is optional - {rod, line, bait, lure, tackle, depth,
+ * bonusPerField}, built by previewPool (js/engine/catch-engine.js) from the
+ * current gear and conditions. Omitting it (or a catchable having no
+ * perfect_setup at all) applies no bonus, so every existing 2-argument call
+ * keeps working exactly as before. Unlike the bait/lure/tackle modifiers
+ * above, which are the same for every catchable, perfect_setup is the first
+ * modifier driven by the catchable itself. (Roadmap 2, phase 29.)
  *
  * Returns a list of { catchable, finalWeight }.
  */
-function applyWeightModifiers(possibleCatchables, modifierSources) {
+function applyWeightModifiers(possibleCatchables, modifierSources, perfectSetupContext) {
     const weighted = [];
 
     for (const catchable of possibleCatchables) {
@@ -39,6 +48,21 @@ function applyWeightModifiers(possibleCatchables, modifierSources) {
                 const typeMultiplier = source.type_weight_mods[catchable.type];
                 if (typeof typeMultiplier === "number") {
                     finalWeight = finalWeight * typeMultiplier;
+                }
+            }
+        }
+
+        // One multiplier per perfect_setup field that matches the current
+        // setup. A field the fish does not name is never checked; a field it
+        // does name but the setup does not match simply contributes nothing
+        // - there is no penalty curve here, only a bonus one.
+        if (perfectSetupContext && catchable.perfect_setup) {
+            const bonusPerField = typeof perfectSetupContext.bonusPerField === "number"
+                ? perfectSetupContext.bonusPerField : 1;
+
+            for (const fieldName of Object.keys(catchable.perfect_setup)) {
+                if (catchable.perfect_setup[fieldName] === perfectSetupContext[fieldName]) {
+                    finalWeight = finalWeight * bonusPerField;
                 }
             }
         }

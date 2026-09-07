@@ -452,6 +452,20 @@ const WHOLE_ENTRY_CHECKS = {
         }
     },
 
+    perfectSetupDepthMustBeReachable: function (report, context, fileName, entryLabel, entry) {
+        if (!entry.perfect_setup || typeof entry.perfect_setup.depth !== "string") {
+            return;
+        }
+        const requiredDepths = entry.requires && Array.isArray(entry.requires.depth)
+            ? entry.requires.depth : null;
+        if (requiredDepths && !requiredDepths.includes(entry.perfect_setup.depth)) {
+            report.error(fileName, entryLabel, "perfect_setup.depth",
+                "\"" + entry.perfect_setup.depth + "\" is not one of this fish's own requires.depth"
+                + " values, so the perfect setup could never actually apply.",
+                "Pick a depth from requires.depth, or drop this fish's depth restriction.");
+        }
+    },
+
     boatDepthsMustBeOffered: function (report, context, fileName, entryLabel, entry) {
         if (!Array.isArray(entry.boat_only_depths)) {
             return;

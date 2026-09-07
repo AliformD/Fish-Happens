@@ -134,6 +134,44 @@ here, and it is the strongest reason they have to go looking for better gear.
 
 ---
 
+## Making a fish reward the right setup
+
+Add a `perfect_setup` block. Every field inside it is optional, same rule as
+`requires` — a field you leave out just means that species has no preference
+there.
+
+```json
+{
+  "id": "midnight_eel",
+  "perfect_setup": {
+    "rod": "carbon_finesse_rod",
+    "line": "fluoro_15",
+    "bait": "cut_mullet",
+    "lure": "glow_jig",
+    "tackle": "steel_leader",
+    "depth": "deep"
+  }
+}
+```
+
+Fishing with the exact gear a species prefers raises its odds of biting —
+each field that matches multiplies the chance a little further, so matching
+two or three fields already helps, not just matching all of them. A field
+that is present but does not match never hurts; there is no penalty here,
+only a bonus. `perfect_setup.depth` has to be one of the depths the fish's
+own `requires.depth` already allows, or the checker will tell you the
+perfect setup could never actually apply.
+
+There is deliberately no `reel` field — a reel changes how a fight feels,
+never what bites in the first place, so it has nothing to be "preferred"
+about.
+
+This is the foundation a later system builds on: catching a species enough
+times gradually reveals what it prefers, one fact at a time, rather than
+handing you the whole `perfect_setup` block up front.
+
+---
+
 ## How hard a fish is to fight
 
 You do not write that per fish. It comes from `rarity`, through
