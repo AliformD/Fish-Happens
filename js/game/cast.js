@@ -172,7 +172,9 @@ function finishCastLost(store, gameState, castSession, failure) {
 function finishCastLanded(store, gameState, castSession, valueBonus) {
     const catchResult = castSession.catchResult;
 
-    const isFirstEver = recordCatch(gameState, catchResult);
+    const catchRecord = recordCatch(gameState, catchResult);
+    const isFirstEver = catchRecord.isFirstEver;
+    const isPersonalBest = catchRecord.isPersonalBest;
 
     // A special item with a grants block hands over gear rather than money.
     // (Design spec section 14, question 5 - opening something beats being
@@ -197,6 +199,7 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
             kind: "released",
             catchResult: catchResult,
             isFirstEver: isFirstEver,
+            isPersonalBest: isPersonalBest,
             granted: granted,
             grantOverflow: grantOverflow,
             baitMessage: castSession.baitMessage,
@@ -223,6 +226,7 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
         catchResult: catchResult,
         storedItem: storedItem,
         isFirstEver: isFirstEver,
+        isPersonalBest: isPersonalBest,
         granted: granted,
         grantOverflow: grantOverflow,
         baitMessage: castSession.baitMessage,

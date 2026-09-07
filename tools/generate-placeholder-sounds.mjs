@@ -1,0 +1,266 @@
+// ---------------------------------------------------------------------------
+// generate-placeholder-sounds.mjs
+// Regenerates every real-but-synthesized WAV file under assets/sounds/ -
+// layers of tones, noise bursts and frequency sweeps, each with its own
+// envelope, mixed down and written with a standard RIFF/WAVE header. No
+// dependencies, no network, which is exactly why this exists: real
+// recordings need sourcing from somewhere with a licence that allows it
+// (see the roadmap's Decision C), and this is what stands in until then.
+//
+// HOW TO RUN IT:  node tools/generate-placeholder-sounds.mjs
+// Writes into assets/sounds/ by default; pass a different folder as the
+// first argument to write somewhere else.
+//
+// TO CHANGE A SOUND: edit its entry in the SOUNDS table below and re-run.
+// TO ADD ONE: add a new entry - id becomes <id>.wav - then add a matching
+// row to data/sounds.js so the game actually knows to play it.
+//
+// The moment a real recording replaces one of these, delete its entry here
+// (or leave it - an unused generator entry does no harm) and drop the real
+// file in at the same path. Nothing else in the game needs to change.
+// ---------------------------------------------------------------------------
+import { writeFileSync, mkdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const toolsFolder = path.dirname(fileURLToPath(import.meta.url));
+const defaultOutDir = path.resolve(toolsFolder, "..", "assets", "sounds");
+
+const SAMPLE_RATE = 44100;
+
+function envelopeAt(tSinceStart, duration, attack, curve) {
+    curve = curve || "linear";
+    const a = Math.min(attack, duration * 0.4);
+    if (tSinceStart < 0 || tSinceStart > duration) {
+        return 0;
+    }
+    if (tSinceStart < a) {
+        return tSinceStart / a;
+    }
+    const releaseT = (tSinceStart - a) / (duration - a);
+    if (curve === "exp") {
+        return Math.pow(1 - releaseT, 2);
+    }
+    return 1 - releaseT;
+}
+
+// One layer: a tone (optionally sweeping in frequency), or filtered noise.
+function renderLayer(totalSamples, layer) {
+    const out = new Float64Array(totalSamples);
+    const { startAt, duration, attack, curve, gain } = layer;
+    const startSample = Math.floor(startAt * SAMPLE_RATE);
+    const layerSamples = Math.floor(duration * SAMPLE_RATE);
+
+    // Simple one-pole lowpass state, used only for noise layers so a burst
+    // reads as a soft "whoosh" or "splash" rather than harsh static.
+    let lpState = 0;
+    const lpAmount = layer.lowpass || 0;
+
+    for (let i = 0; i < layerSamples; i++) {
+        const sampleIndex = startSample + i;
+        if (sampleIndex < 0 || sampleIndex >= totalSamples) {
+            continue;
+        }
+        const t = i / SAMPLE_RATE;
+        const env = envelopeAt(t, duration, attack !== undefined ? attack : 0.01, curve);
+
+        let value = 0;
+        if (layer.type === "tone") {
+            const f0 = layer.frequency;
+            const f1 = layer.frequencyEnd !== undefined ? layer.frequencyEnd : f0;
+            const frac = duration > 0 ? t / duration : 0;
+            const freq = f0 + (f1 - f0) * frac;
+            // Phase accumulated via the average instantaneous frequency up to
+            // this sample - good enough for a short sweep with no clicks.
+            const phase = 2 * Math.PI * (f0 * t + (f1 - f0) * (t * t) / (2 * duration || 1));
+            if (layer.wave === "square") {
+                value = Math.sin(phase) >= 0 ? 1 : -1;
+            } else if (layer.wave === "saw") {
+                const cyclePos = (phase / (2 * Math.PI)) % 1;
+                value = 2 * (cyclePos - Math.floor(cyclePos + 0.5));
+            } else {
+                value = Math.sin(phase);
+            }
+        } else if (layer.type === "noise") {
+            let raw = Math.random() * 2 - 1;
+            if (lpAmount > 0) {
+                lpState = lpState + (raw - lpState) * (1 - lpAmount);
+                raw = lpState;
+            }
+            value = raw;
+        }
+
+        out[sampleIndex] += value * env * (gain !== undefined ? gain : 1);
+    }
+
+    return out;
+}
+
+function renderSound(durationSeconds, layers) {
+    const totalSamples = Math.ceil(SAMPLE_RATE * durationSeconds);
+    const mix = new Float64Array(totalSamples);
+
+    for (const layer of layers) {
+        const rendered = renderLayer(totalSamples, layer);
+        for (let i = 0; i < totalSamples; i++) {
+            mix[i] += rendered[i];
+        }
+    }
+
+    // Normalize with headroom so layered sounds never clip.
+    let peak = 0;
+    for (let i = 0; i < totalSamples; i++) {
+        peak = Math.max(peak, Math.abs(mix[i]));
+    }
+    const scale = peak > 0 ? Math.min(1, 0.85 / peak) : 1;
+
+    const dataBuffer = Buffer.alloc(totalSamples * 2);
+    for (let i = 0; i < totalSamples; i++) {
+        const clamped = Math.max(-1, Math.min(1, mix[i] * scale));
+        dataBuffer.writeInt16LE(Math.round(clamped * 32767), i * 2);
+    }
+
+    const numChannels = 1;
+    const bitsPerSample = 16;
+    const byteRate = SAMPLE_RATE * numChannels * (bitsPerSample / 8);
+    const blockAlign = numChannels * (bitsPerSample / 8);
+
+    const header = Buffer.alloc(44);
+    header.write("RIFF", 0, "ascii");
+    header.writeUInt32LE(36 + dataBuffer.length, 4);
+    header.write("WAVE", 8, "ascii");
+    header.write("fmt ", 12, "ascii");
+    header.writeUInt32LE(16, 16);
+    header.writeUInt16LE(1, 20);
+    header.writeUInt16LE(numChannels, 22);
+    header.writeUInt32LE(SAMPLE_RATE, 24);
+    header.writeUInt32LE(byteRate, 28);
+    header.writeUInt16LE(blockAlign, 32);
+    header.writeUInt16LE(bitsPerSample, 34);
+    header.write("data", 36, "ascii");
+    header.writeUInt32LE(dataBuffer.length, 40);
+
+    return Buffer.concat([header, dataBuffer]);
+}
+
+const outDir = process.argv[2] || defaultOutDir;
+mkdirSync(outDir, { recursive: true });
+
+const SOUNDS = {
+    // The rod swinging - a rising-then-falling filtered noise sweep.
+    cast_whoosh: {
+        duration: 0.26,
+        layers: [
+            { type: "noise", startAt: 0, duration: 0.26, attack: 0.05, curve: "exp", lowpass: 0.55, gain: 0.9 }
+        ]
+    },
+
+    // The bait landing - a bright impact plus a low, quick thump underneath.
+    bait_splash: {
+        duration: 0.32,
+        layers: [
+            { type: "noise", startAt: 0, duration: 0.10, attack: 0.004, curve: "exp", lowpass: 0.15, gain: 0.8 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.28, attack: 0.006, curve: "exp",
+              frequency: 130, frequencyEnd: 70, gain: 0.7 }
+        ]
+    },
+
+    // One click of the reel under load - a tiny, dry, high tick.
+    reel_click: {
+        duration: 0.045,
+        layers: [
+            { type: "noise", startAt: 0, duration: 0.02, attack: 0.001, curve: "exp", lowpass: 0.05, gain: 0.5 },
+            { type: "tone", wave: "square", startAt: 0, duration: 0.03, attack: 0.001, curve: "exp",
+              frequency: 1400, gain: 0.35 }
+        ]
+    },
+
+    // Setting the hook - a decisive, positive snap.
+    hookset_snap: {
+        duration: 0.14,
+        layers: [
+            { type: "noise", startAt: 0, duration: 0.03, attack: 0.001, curve: "exp", lowpass: 0.1, gain: 0.6 },
+            { type: "tone", wave: "square", startAt: 0, duration: 0.12, attack: 0.002, curve: "exp",
+              frequency: 380, frequencyEnd: 190, gain: 0.55 }
+        ]
+    },
+
+    // Missing the hookset - a soft, dull, anticlimactic thud.
+    hookset_miss: {
+        duration: 0.18,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.18, attack: 0.02, curve: "exp",
+              frequency: 130, frequencyEnd: 90, gain: 0.7 }
+        ]
+    },
+
+    // The line going tight against the fish - a short, tense rising twang.
+    fight_strain: {
+        duration: 0.2,
+        layers: [
+            { type: "tone", wave: "saw", startAt: 0, duration: 0.2, attack: 0.01, curve: "linear",
+              frequency: 180, frequencyEnd: 240, gain: 0.4 }
+        ]
+    },
+
+    // Losing the fish - two descending notes, unmistakably negative.
+    catch_lost: {
+        duration: 0.36,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0.00, duration: 0.16, attack: 0.008, curve: "exp",
+              frequency: 349.23, gain: 0.6 },
+            { type: "tone", wave: "sine", startAt: 0.13, duration: 0.23, attack: 0.008, curve: "exp",
+              frequency: 261.63, gain: 0.6 }
+        ]
+    },
+
+    // A landed catch - the base sound every single catch gets.
+    catch_landed: {
+        duration: 0.42,
+        layers: [
+            { type: "noise", startAt: 0, duration: 0.08, attack: 0.004, curve: "exp", lowpass: 0.2, gain: 0.35 },
+            { type: "tone", wave: "sine", startAt: 0.00, duration: 0.16, attack: 0.006, curve: "exp",
+              frequency: 392.00, gain: 0.5 },
+            { type: "tone", wave: "sine", startAt: 0.10, duration: 0.30, attack: 0.006, curve: "exp",
+              frequency: 523.25, gain: 0.55 }
+        ]
+    },
+
+    // A personal best - layered ON TOP of catch_landed (both play together),
+    // never in place of it. Brighter and a touch longer.
+    personal_best: {
+        duration: 0.5,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0.00, duration: 0.16, attack: 0.005, curve: "exp",
+              frequency: 659.25, gain: 0.45 },
+            { type: "tone", wave: "sine", startAt: 0.10, duration: 0.18, attack: 0.005, curve: "exp",
+              frequency: 783.99, gain: 0.45 },
+            { type: "tone", wave: "sine", startAt: 0.22, duration: 0.28, attack: 0.005, curve: "exp",
+              frequency: 987.77, gain: 0.5 }
+        ]
+    },
+
+    // A trophy catch - also layered on top of catch_landed, bigger again.
+    trophy: {
+        duration: 0.7,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0.00, duration: 0.16, attack: 0.005, curve: "exp",
+              frequency: 523.25, gain: 0.4 },
+            { type: "tone", wave: "sine", startAt: 0.10, duration: 0.16, attack: 0.005, curve: "exp",
+              frequency: 659.25, gain: 0.4 },
+            { type: "tone", wave: "sine", startAt: 0.20, duration: 0.16, attack: 0.005, curve: "exp",
+              frequency: 783.99, gain: 0.4 },
+            { type: "tone", wave: "sine", startAt: 0.30, duration: 0.40, attack: 0.008, curve: "exp",
+              frequency: 1046.50, gain: 0.55 },
+            { type: "tone", wave: "sine", startAt: 0.30, duration: 0.40, attack: 0.008, curve: "exp",
+              frequency: 1318.51, gain: 0.35 }
+        ]
+    }
+};
+
+for (const [name, spec] of Object.entries(SOUNDS)) {
+    const wav = renderSound(spec.duration, spec.layers);
+    const outPath = outDir + "/" + name + ".wav";
+    writeFileSync(outPath, wav);
+    console.log("Wrote", outPath, "(" + wav.length + " bytes, " + spec.duration + "s)");
+}
