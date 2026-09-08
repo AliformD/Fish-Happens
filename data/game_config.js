@@ -230,6 +230,11 @@ defineContent("game_config.js", {
     "world_record_size_bonus": 0.02
   },
 
+  "_comment_venue_mastery": "A venue is mastered once every fish species it offers has been caught at least once - see isVenueMastered in js/game/journal.js, computed straight from the journal, nothing new to save. A mastered venue does two things: every size roll made there leans toward a bigger fish by this flat fraction (folded into computeSizeRollModifiers alongside familiarity and mounted trophy - the three simply add together), and gear stops wearing down there at all (js/game/cast.js's beginCast skips calling tickWearForCast entirely at a mastered venue). Unlike familiarity or a mounted trophy this carries no sell-price term of its own - its economic effect flows through the existing size-multiplier ceiling instead of adding a new one. (Roadmap 2, phase 32.)",
+  "venue_mastery": {
+    "size_boost": 0.35
+  },
+
   "_comment_vocabulary": "The allowed words for each condition field. If you want a new season or a new depth band, add it here first, then the validator will stop complaining about it in your fish files.",
   "vocabulary": {
     "types": ["fish", "junk", "special"],

@@ -336,12 +336,16 @@ function renderJournalScreen(app, container) {
     ]));
 
     // --- By venue -----------------------------------------------------------
-    // Fish only - the count that will eventually decide whether a venue is
-    // mastered has to mean the same thing here as it does on every section
-    // header below, not a mix of species and whatever junk turned up.
+    // Fish only - the count decides whether a venue is mastered
+    // (isVenueMastered, js/game/journal.js) exactly the same way here as on
+    // every section header below, not a mix of species and whatever junk
+    // turned up. (Roadmap 2, phase 32.)
     const completionByLocation = computeCompletionByLocation(store, app.gameState);
     const locationRows = completionByLocation.map(function (row) {
-        return makeStatRow(row.locationName, row.caught + " of " + row.total);
+        const mastered = row.total > 0 && row.caught >= row.total;
+        return makeStatRow(row.locationName,
+            row.caught + " of " + row.total + (mastered ? " — Mastered" : ""),
+            mastered ? "stat-bonus" : undefined);
     });
 
     container.appendChild(makePanel("By venue", [
@@ -427,9 +431,12 @@ function renderJournalScreen(app, container) {
 
     for (const section of sections) {
         const venueStats = completionByLocation.find(row => row.locationId === section.locationId);
+        const venueMastered = venueStats && venueStats.total > 0 && venueStats.caught >= venueStats.total;
 
         container.appendChild(makeSectionHeader(section.locationName,
-            venueStats ? venueStats.caught + " of " + venueStats.total + " found" : null));
+            venueStats
+                ? venueStats.caught + " of " + venueStats.total + " found" + (venueMastered ? " — Mastered" : "")
+                : null));
 
         sortCaughtFirst(app.gameState, section.catchables);
         const cards = section.catchables.map(catchable => makeJournalCard(app, catchable));
