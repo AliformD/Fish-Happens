@@ -2,9 +2,9 @@
 // inventory.js
 // Adding things to and taking things out of the player's storage.
 //
-// There are four separate stores with separate caps, because scarcity is the
-// point - a full gear inventory forces you to decide what a setup is FOR.
-// (Design spec section 9.1.)
+// Every store (gear, bait, livewell, and the four trophy walls) has its own
+// separate cap, because scarcity is the point - a full gear inventory forces
+// you to decide what a setup is FOR. (Design spec section 9.1.)
 // ---------------------------------------------------------------------------
 
 /**
@@ -215,6 +215,11 @@ function addToLivewell(store, gameState, catchResult) {
         sizeInPounds: catchResult.sizeInPounds,
         isTrophy: catchResult.isTrophy,
         isWorldRecord: catchResult.isWorldRecord,
+
+        // Which size band the catch landed in - a mounted fish's own trophy
+        // bonus is scaled by this. (Roadmap 2, phase 31.)
+        sizeBandId: catchResult.sizeBandId,
+
         caughtOnDay: gameState.world.day,
 
         // Where it came from, because a bonus on saltwater catches has no
@@ -247,28 +252,49 @@ function findInLivewell(gameState, instanceId) {
 }
 
 // ---------------------------------------------------------------------------
-// The display case
+// The trophy walls (one per location tier)
+//
+// Four separate display stores instead of one flat "display" - which wall a
+// fish lands on is decided by where it was caught, not chosen by the player.
+// (Roadmap 2, phase 31.)
 // ---------------------------------------------------------------------------
 
+const DISPLAY_STORE_NAMES = ["display_creek", "display_river", "display_lake", "display_ocean"];
+
 /**
- * Moves a fish out of the livewell and into the display case.
+ * Which trophy wall a livewell item belongs on, worked out from the tier of
+ * the location it was caught at. Falls back to "creek" for a location that
+ * no longer exists in the content files, rather than crashing.
+ */
+function displayStoreNameFor(store, item) {
+    const location = findById(store, item.caughtAtLocation);
+    const tier = location && location.tier ? location.tier : "creek";
+    return "display_" + tier;
+}
+
+/**
+ * Moves a fish out of the livewell and onto the trophy wall matching the
+ * tier of the water it was caught in.
  *
  * A displayed fish is kept permanently and can never be sold. That is the
  * whole point of it - it costs you the money the fish was worth, which is what
  * makes choosing to keep one mean something. (Design spec 9.1.)
  */
 function moveToDisplayCase(store, gameState, instanceId) {
-    if (!hasRoomIn(store, gameState, "display")) {
-        return { ok: false, message: "Your display case is full." };
-    }
-
     const item = findInLivewell(gameState, instanceId);
     if (!item) {
         return { ok: false, message: "That is not in your livewell." };
     }
 
+    const storeName = displayStoreNameFor(store, item);
+    const tierName = storeName.slice("display_".length);
+
+    if (!hasRoomIn(store, gameState, storeName)) {
+        return { ok: false, message: "Your " + tierName + " wall is full." };
+    }
+
     removeFromLivewell(gameState, instanceId);
-    gameState.inventory.display.push(item);
+    gameState.inventory[storeName].push(item);
 
     const catchable = findById(store, item.contentId);
     recordEvent(gameState,
@@ -278,28 +304,98 @@ function moveToDisplayCase(store, gameState, instanceId) {
 }
 
 /**
- * Takes a fish back off display and returns it to the livewell, where it can
- * be sold or released like anything else.
+ * Takes a fish back off whichever wall it is on and returns it to the
+ * livewell, where it can be sold or released like anything else. The caller
+ * only has an instanceId, not the tier, so this checks all four.
  */
 function takeOffDisplay(store, gameState, instanceId) {
-    const displayCase = gameState.inventory.display;
+    for (const storeName of DISPLAY_STORE_NAMES) {
+        const displayCase = gameState.inventory[storeName];
 
-    let foundIndex = -1;
-    for (let index = 0; index < displayCase.length; index++) {
-        if (displayCase[index].instanceId === instanceId) {
-            foundIndex = index;
+        let foundIndex = -1;
+        for (let index = 0; index < displayCase.length; index++) {
+            if (displayCase[index].instanceId === instanceId) {
+                foundIndex = index;
+            }
+        }
+
+        if (foundIndex < 0) {
+            continue;
+        }
+        if (!hasRoomIn(store, gameState, "livewell")) {
+            return { ok: false, message: "No room in your livewell to take it down." };
+        }
+
+        const item = displayCase.splice(foundIndex, 1)[0];
+        gameState.inventory.livewell.push(item);
+        return { ok: true, message: "Taken down." };
+    }
+
+    return { ok: false, message: "That is not on display." };
+}
+
+/**
+ * Every currently mounted specimen of one species, across all four walls.
+ * Taking a mount down removes it from this list immediately - the bonus
+ * below is "as long as it stays on the wall", not "once ever caught".
+ */
+function listMountedItemsForSpecies(store, gameState, contentId) {
+    const matches = [];
+    for (const storeName of DISPLAY_STORE_NAMES) {
+        for (const item of (gameState.inventory[storeName] || [])) {
+            if (item.contentId === contentId) {
+                matches.push(item);
+            }
         }
     }
+    return matches;
+}
 
-    if (foundIndex < 0) {
-        return { ok: false, message: "That is not on display." };
+/**
+ * The permanent per-species bonus a mounted fish earns, scaled by the BEST
+ * currently-mounted specimen's own size band - never summed across several
+ * mounts of the same species, which would make mounting ten of the same fish
+ * an obvious way to multiply the bonus. A mounted world record ignores the
+ * band table and pays its own two flat numbers instead, and does not stack
+ * with the band bonus. Both fields feed the two shared channels: the sell
+ * side (js/game/economy.js's listSpeciesBonusesApplying) and the size-roll
+ * side (js/game/journal.js's computeSizeRollModifiers). (Roadmap 2, phase 31.)
+ */
+function computeMountedTrophyBonus(store, gameState, catchable) {
+    const config = store.gameConfig.mounted_trophy || {};
+    const mounted = listMountedItemsForSpecies(store, gameState, catchable.id);
+
+    if (mounted.length === 0) {
+        return { sellBonusFraction: 0, sizeBonusFraction: 0, isWorldRecordBonus: false };
     }
-    if (!hasRoomIn(store, gameState, "livewell")) {
-        return { ok: false, message: "No room in your livewell to take it down." };
+
+    const hasWorldRecord = mounted.some(function (item) { return item.isWorldRecord === true; });
+    if (hasWorldRecord) {
+        return {
+            sellBonusFraction: typeof config.world_record_sell_bonus === "number" ? config.world_record_sell_bonus : 0,
+            sizeBonusFraction: typeof config.world_record_size_bonus === "number" ? config.world_record_size_bonus : 0,
+            isWorldRecordBonus: true
+        };
     }
 
-    const item = displayCase.splice(foundIndex, 1)[0];
-    gameState.inventory.livewell.push(item);
+    const bandOrder = ((store.gameConfig.catch || {}).size_bands || []).map(function (band) { return band.id; });
+    let bestRank = -1;
+    for (const item of mounted) {
+        const rank = bandOrder.indexOf(item.sizeBandId);
+        if (rank > bestRank) {
+            bestRank = rank;
+        }
+    }
+    if (bestRank < 0) {
+        return { sellBonusFraction: 0, sizeBonusFraction: 0, isWorldRecordBonus: false };
+    }
 
-    return { ok: true, message: "Taken down." };
+    const bandId = bandOrder[bestRank];
+    const sellByBand = config.sell_bonus_by_band || {};
+    const sizeByBand = config.size_bonus_by_band || {};
+    return {
+        sellBonusFraction: typeof sellByBand[bandId] === "number" ? sellByBand[bandId] : 0,
+        sizeBonusFraction: typeof sizeByBand[bandId] === "number" ? sizeByBand[bandId] : 0,
+        isWorldRecordBonus: false
+    };
 }

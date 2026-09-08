@@ -140,7 +140,13 @@ function createNewGameState(store) {
             gear: gearInventory,
             bait: baitInventory,
             livewell: [],
-            display: []
+
+            // Four trophy walls, one per location tier, instead of one flat
+            // display store. (Roadmap 2, phase 31.)
+            display_creek: [],
+            display_river: [],
+            display_lake: [],
+            display_ocean: []
         },
         nextInstanceNumber: nextInstanceNumber,
 

@@ -117,7 +117,9 @@ const NAMES_THE_TOOLS_USE = [
     "hasBeenCaught", "recordCatch",
     "countMatchingPerfectSetupFields", "perfectSetupFullyMatches",
     "computeFamiliarityRank", "computeFamiliarityBonusFraction",
-    "computeSizeRollModifiers", "computeSpeciesBonus"
+    "computeSizeRollModifiers", "computeSpeciesBonus",
+    "listMountedItemsForSpecies", "computeMountedTrophyBonus",
+    "listSpeciesBonusesApplying"
 ];
 
 /**

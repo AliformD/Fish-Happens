@@ -47,7 +47,8 @@ const {
     hasBeenCaught, recordCatch,
     countMatchingPerfectSetupFields, perfectSetupFullyMatches,
     computeFamiliarityRank, computeFamiliarityBonusFraction,
-    computeSizeRollModifiers, computeSpeciesBonus
+    computeSizeRollModifiers, computeSpeciesBonus,
+    listMountedItemsForSpecies, computeMountedTrophyBonus, listSpeciesBonusesApplying
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -2327,7 +2328,7 @@ check("the countdown reads as time, not a raw number",
     })());
 
 // ---------------------------------------------------------------------------
-group("The display case (design spec 9.1)");
+group("Trophy walls, one per tier (roadmap 2, phase 31)");
 
 function playerWithACatch() {
     const state = createNewGameState(store);
@@ -2340,34 +2341,78 @@ function playerWithACatch() {
     return state;
 }
 
-check("a fish can be moved from the livewell to the display case",
+function playerWithACatchAt(locationId) {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.location = locationId;
+    addToLivewell(store, state, {
+        catchable: A_FISH,
+        sizeInPounds: 4,
+        isTrophy: false,
+        sizeBandId: "typical"
+    });
+    return state;
+}
+
+const A_LAKE_PLACE = store.lists.locations.find(place => place.tier === "lake");
+
+check("a fish can be moved from the livewell onto its wall",
     (function () {
         const state = playerWithACatch();
         const item = state.inventory.livewell[0];
         const result = moveToDisplayCase(store, state, item.instanceId);
 
-        return result.ok
-            && state.inventory.livewell.length === 0
-            && state.inventory.display.length === 1;
+        return result.ok && state.inventory.livewell.length === 0;
     })());
 
-check("a displayed fish can be taken back down",
+check("a fish caught at the default creek start mounts on the creek wall",
     (function () {
         const state = playerWithACatch();
+        const item = state.inventory.livewell[0];
+        moveToDisplayCase(store, state, item.instanceId);
+
+        return state.inventory.display_creek.length === 1;
+    })());
+
+check("a fish caught at a lake-tier location mounts on the lake wall, not any other",
+    A_LAKE_PLACE === undefined ? false : (function () {
+        const state = playerWithACatchAt(A_LAKE_PLACE.id);
+        const item = state.inventory.livewell[0];
+        moveToDisplayCase(store, state, item.instanceId);
+
+        return state.inventory.display_lake.length === 1
+            && state.inventory.display_creek.length === 0
+            && state.inventory.display_river.length === 0
+            && state.inventory.display_ocean.length === 0;
+    })());
+
+check("a location missing from the content files falls back to the creek wall",
+    (function () {
+        const state = playerWithACatch();
+        const item = state.inventory.livewell[0];
+        item.caughtAtLocation = "__no_such_location__";
+        const result = moveToDisplayCase(store, state, item.instanceId);
+
+        return result.ok && state.inventory.display_creek.length === 1;
+    })());
+
+check("a mounted fish can be taken back down regardless of which wall it is on",
+    A_LAKE_PLACE === undefined ? false : (function () {
+        const state = playerWithACatchAt(A_LAKE_PLACE.id);
         const item = state.inventory.livewell[0];
         moveToDisplayCase(store, state, item.instanceId);
         const result = takeOffDisplay(store, state, item.instanceId);
 
         return result.ok
-            && state.inventory.display.length === 0
+            && state.inventory.display_lake.length === 0
             && state.inventory.livewell.length === 1;
     })());
 
-check("the display case respects its capacity",
+check("each wall respects its own capacity, independently of the others",
     (function () {
         const state = createNewGameState(store);
         refreshWorld(store, state);
-        const capacity = getCapacity(store, state, "display");
+        const capacity = getCapacity(store, state, "display_creek");
 
         for (let index = 0; index < capacity + 3; index++) {
             state.inventory.livewell = [];
@@ -2376,7 +2421,8 @@ check("the display case respects its capacity",
             moveToDisplayCase(store, state, state.inventory.livewell[0].instanceId);
         }
 
-        return state.inventory.display.length === capacity;
+        return state.inventory.display_creek.length === capacity
+            && state.inventory.display_lake.length === 0;
     })());
 
 check("a fish on display remembers where and when it was caught",
@@ -2384,10 +2430,186 @@ check("a fish on display remembers where and when it was caught",
         const state = playerWithACatch();
         const item = state.inventory.livewell[0];
         moveToDisplayCase(store, state, item.instanceId);
-        const displayed = state.inventory.display[0];
+        const displayed = state.inventory.display_creek[0];
 
         return displayed.caughtAtLocation === state.world.location
             && typeof displayed.caughtOnDay === "number";
+    })());
+
+check("a caught fish records which size band it landed in",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const stored = addToLivewell(store, state,
+            { catchable: A_FISH, sizeInPounds: 4, isTrophy: false, sizeBandId: "giant" });
+
+        return stored.sizeBandId === "giant";
+    })());
+
+// ---------------------------------------------------------------------------
+group("The mounted trophy bonus (roadmap 2, phase 31)");
+
+const mountedTestConfig = {
+    catch: {
+        size_bands: [
+            { id: "typical" }, { id: "solid" }, { id: "big" }, { id: "huge" }, { id: "giant" }
+        ]
+    },
+    mounted_trophy: {
+        sell_bonus_by_band: { typical: 0, solid: 0.02, big: 0.04, huge: 0.07, giant: 0.10 },
+        size_bonus_by_band: { typical: 0, solid: 0.005, big: 0.01, huge: 0.015, giant: 0.02 },
+        world_record_sell_bonus: 0.15,
+        world_record_size_bonus: 0.02
+    }
+};
+const mountedTestStore = { gameConfig: mountedTestConfig };
+const TEST_CATCHABLE = { id: "test_species" };
+
+function mountedTestState(items) {
+    return { inventory: { display_creek: items, display_river: [], display_lake: [], display_ocean: [] } };
+}
+
+check("no mounted specimen at all means no bonus",
+    (function () {
+        const bonus = computeMountedTrophyBonus(mountedTestStore, mountedTestState([]), TEST_CATCHABLE);
+        return bonus.sellBonusFraction === 0 && bonus.sizeBonusFraction === 0 && bonus.isWorldRecordBonus === false;
+    })());
+
+check("an ordinary, typical-band mount pays nothing",
+    (function () {
+        const state = mountedTestState([{ contentId: "test_species", sizeBandId: "typical", isWorldRecord: false }]);
+        const bonus = computeMountedTrophyBonus(mountedTestStore, state, TEST_CATCHABLE);
+        return bonus.sellBonusFraction === 0 && bonus.sizeBonusFraction === 0;
+    })());
+
+check("a giant-band mount pays that band's own numbers",
+    (function () {
+        const state = mountedTestState([{ contentId: "test_species", sizeBandId: "giant", isWorldRecord: false }]);
+        const bonus = computeMountedTrophyBonus(mountedTestStore, state, TEST_CATCHABLE);
+        return bonus.sellBonusFraction === 0.10 && bonus.sizeBonusFraction === 0.02 && bonus.isWorldRecordBonus === false;
+    })());
+
+check("the best of several mounts of the same species applies - never their sum",
+    (function () {
+        const state = mountedTestState([
+            { contentId: "test_species", sizeBandId: "solid", isWorldRecord: false },
+            { contentId: "test_species", sizeBandId: "giant", isWorldRecord: false }
+        ]);
+        const bonus = computeMountedTrophyBonus(mountedTestStore, state, TEST_CATCHABLE);
+        return bonus.sellBonusFraction === 0.10;
+    })());
+
+check("a mounted world record overrides the band table with its own flat numbers",
+    (function () {
+        const state = mountedTestState([{ contentId: "test_species", sizeBandId: "giant", isWorldRecord: true }]);
+        const bonus = computeMountedTrophyBonus(mountedTestStore, state, TEST_CATCHABLE);
+        return bonus.sellBonusFraction === 0.15 && bonus.sizeBonusFraction === 0.02 && bonus.isWorldRecordBonus === true;
+    })());
+
+check("a world record does not stack with a separate band-only mount of the same species",
+    (function () {
+        const state = mountedTestState([
+            { contentId: "test_species", sizeBandId: "giant", isWorldRecord: false },
+            { contentId: "test_species", sizeBandId: "giant", isWorldRecord: true }
+        ]);
+        const bonus = computeMountedTrophyBonus(mountedTestStore, state, TEST_CATCHABLE);
+        return bonus.sellBonusFraction === 0.15;
+    })());
+
+check("a mount of a different species is never counted",
+    (function () {
+        const state = mountedTestState([{ contentId: "other_species", sizeBandId: "giant", isWorldRecord: false }]);
+        const bonus = computeMountedTrophyBonus(mountedTestStore, state, TEST_CATCHABLE);
+        return bonus.sellBonusFraction === 0;
+    })());
+
+check("a defensive empty config never crashes and applies no bonus",
+    (function () {
+        const state = mountedTestState([{ contentId: "test_species", sizeBandId: "giant", isWorldRecord: false }]);
+        const bonus = computeMountedTrophyBonus({ gameConfig: {} }, state, TEST_CATCHABLE);
+        return bonus.sellBonusFraction === 0 && bonus.sizeBonusFraction === 0;
+    })());
+
+// Real content and a real journal entry from here on, to prove the mechanism
+// wired all the way through economy.js and journal.js, not just the isolated
+// function above.
+
+function playerWithMaxFamiliarityAndAMount(bandId, isWorldRecord) {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+
+    const ranks = store.gameConfig.familiarity.ranks;
+    state.journal[A_FISH.id] = { count: ranks[ranks.length - 1].count };
+
+    state.inventory.display_creek.push({
+        instanceId: "test_mount", contentId: A_FISH.id, sizeBandId: bandId,
+        isWorldRecord: isWorldRecord === true, caughtOnDay: 1, caughtAtLocation: state.world.location
+    });
+
+    return state;
+}
+
+check("familiarity and a mounted trophy show as two distinct rows when both are active",
+    (function () {
+        const state = playerWithMaxFamiliarityAndAMount("giant", false);
+        const bonuses = listSpeciesBonusesApplying(store, state, A_FISH);
+
+        return bonuses.length === 2
+            && bonuses.some(bonus => bonus.label === "Familiarity")
+            && bonuses.some(bonus => bonus.label === "Mounted trophy");
+    })());
+
+check("a mounted world record labels itself distinctly from an ordinary mount",
+    (function () {
+        const state = playerWithMaxFamiliarityAndAMount("giant", true);
+        const bonuses = listSpeciesBonusesApplying(store, state, A_FISH);
+
+        return bonuses.some(bonus => bonus.label === "Mounted world record");
+    })());
+
+check("computeSpeciesBonus multiplies every active per-species bonus together",
+    (function () {
+        const state = playerWithMaxFamiliarityAndAMount("giant", false);
+        const bonuses = listSpeciesBonusesApplying(store, state, A_FISH);
+        const expected = bonuses.reduce((product, bonus) => product * bonus.multiplier, 1);
+
+        return Math.abs(computeSpeciesBonus(store, state, A_FISH) - expected) < 0.0001
+            && computeSpeciesBonus(store, state, A_FISH) > 1;
+    })());
+
+check("computeSellPrice's speciesBonusesApplying matches listSpeciesBonusesApplying",
+    (function () {
+        const state = playerWithMaxFamiliarityAndAMount("giant", false);
+        const item = { contentId: A_FISH.id, sizeInPounds: 4 };
+        const details = computeSellPrice(store, state, item);
+
+        return details.speciesBonusesApplying.length === 2;
+    })());
+
+check("computeSizeRollModifiers folds a mounted trophy's size term in alongside familiarity",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.inventory.display_creek.push({
+            instanceId: "test_mount2", contentId: A_FISH.id, sizeBandId: "giant",
+            isWorldRecord: false, caughtOnDay: 1, caughtAtLocation: state.world.location
+        });
+
+        // No familiarity yet (a fresh journal), so the whole boost above 1
+        // should be exactly the giant band's own mounted-trophy size fraction.
+        const modifiers = computeSizeRollModifiers(store, state, A_FISH);
+        const expectedBoost = 1 + store.gameConfig.mounted_trophy.size_bonus_by_band.giant;
+
+        return Math.abs(modifiers.sizeBandBoost - expectedBoost) < 0.0001;
+    })());
+
+check("taking a mount down removes its bonus immediately",
+    (function () {
+        const state = playerWithMaxFamiliarityAndAMount("giant", false);
+        takeOffDisplay(store, state, "test_mount");
+        const bonuses = listSpeciesBonusesApplying(store, state, A_FISH);
+
+        return bonuses.length === 1 && bonuses[0].label === "Familiarity";
     })());
 
 // ---------------------------------------------------------------------------

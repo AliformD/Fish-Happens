@@ -222,7 +222,7 @@ const SCHEMAS = {
             description:      { required: false, kind: "text" },
             cost:             { required: true,  kind: "number", minimum: 0 },
             grows_store:      { required: true,  kind: "word", vocabulary: "inventory_stores" },
-            extra_slots:      { required: true,  kind: "number", minimum: 1 },
+            extra_slots:      { required: true,  kind: "number", minimum: 0 },
             requires_upgrade: { required: false, kind: "id", references: "upgrades" }
         },
         wholeEntryChecks: ["upgradeCannotRequireItself"]

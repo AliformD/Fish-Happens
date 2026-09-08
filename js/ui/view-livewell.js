@@ -114,12 +114,13 @@ function makeLivewellCard(app, storedItem) {
             "x" + priceDetails.hooksetBonus.toFixed(2), "stat-bonus"));
     }
 
-    // Familiarity's permanent per-species bonus (roadmap 2, phase 30) - and
-    // the one line every future permanent bonus (a mounted trophy, venue
-    // mastery) adds alongside it, per computeSpeciesBonus in economy.js.
-    if (priceDetails.speciesBonusMultiplier !== 1) {
-        breakdownRows.push(makeStatRow("Familiarity",
-            "x" + priceDetails.speciesBonusMultiplier.toFixed(2), "stat-bonus"));
+    // Every permanent per-species bonus paying out on this catch - familiarity,
+    // a mounted trophy, venue mastery in a later phase - shown as one row
+    // each rather than a single combined number, so two active at once are
+    // both readable. See listSpeciesBonusesApplying in economy.js.
+    // (Roadmap 2, phases 30 and 31.)
+    for (const bonus of (priceDetails.speciesBonusesApplying || [])) {
+        breakdownRows.push(makeStatRow(bonus.label, "x" + bonus.multiplier.toFixed(2), "stat-bonus"));
     }
 
     breakdownRows.push(makeStatRow("Sells for", formatMoney(roundedPrice), "stat-total"));
@@ -311,18 +312,30 @@ function renderLivewellSection(app, container) {
 }
 
 /**
- * Draws the trophy wall: a slot for everything on display, plus an empty
- * mount for every slot not yet filled, so it reads as something you are
- * filling in rather than a short list. (Design spec 14, item 12.)
+ * The four walls, one per location tier - a mounted fish lands on whichever
+ * one matches where it was caught (see moveToDisplayCase, js/game/
+ * inventory.js), not a wall the player picks. (Roadmap 2, phase 31.)
  */
-function renderDisplaySection(app, container) {
+const DISPLAY_TIERS = [
+    { storeName: "display_creek", label: "Creek wall" },
+    { storeName: "display_river", label: "River wall" },
+    { storeName: "display_lake",  label: "Lake wall" },
+    { storeName: "display_ocean", label: "Ocean wall" }
+];
+
+/**
+ * Draws one wall: a slot for everything on display, plus an empty mount for
+ * every slot not yet filled, so it reads as something you are filling in
+ * rather than a short list. (Design spec 14, item 12.)
+ */
+function renderOneTrophyWall(app, container, tier) {
     const gameState = app.gameState;
-    const displayCase = gameState.inventory.display;
+    const displayCase = gameState.inventory[tier.storeName];
 
-    const used = getUsedSlots(gameState, "display");
-    const capacity = getCapacity(app.store, gameState, "display");
+    const used = getUsedSlots(gameState, tier.storeName);
+    const capacity = getCapacity(app.store, gameState, tier.storeName);
 
-    container.appendChild(makePanel("Trophy wall (" + used + " of " + capacity + ")", [
+    container.appendChild(makePanel(tier.label + " (" + used + " of " + capacity + ")", [
         makeElement("p", "hint",
             "Fish kept here are never sold. Keeping one costs you exactly what it was"
             + " worth, which is what makes choosing to keep it mean something.")
@@ -334,6 +347,15 @@ function renderDisplaySection(app, container) {
     }
 
     container.appendChild(makeBox("div", "trophy-wall", slots));
+}
+
+/**
+ * Draws all four walls, creek through ocean.
+ */
+function renderDisplaySection(app, container) {
+    for (const tier of DISPLAY_TIERS) {
+        renderOneTrophyWall(app, container, tier);
+    }
 
     // The "just placed" flag is one-shot - consumed the moment it has been
     // read, so the entrance animation never replays on some later,

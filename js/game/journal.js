@@ -92,6 +92,14 @@ function computeFamiliarityBonusFraction(rank, maxBonusFraction) {
  * this point, so a catch's own size is earned by every catch before it, not
  * by itself. A missing gameState (a tool resolving a catch with no player
  * state at all) degrades to no boost. (Roadmap 2, phase 30.)
+ *
+ * Also folds in a mounted trophy's own size-roll term (Roadmap 2, phase 31)
+ * - a second, independent contributor to the SAME sizeBandBoost number,
+ * computed by js/game/inventory.js's computeMountedTrophyBonus (the display
+ * stores it reads are owned by that file, not this one). This is the "add a
+ * term, not a rewrite" the rollModifiers channel was built for in phase 22:
+ * resolveCatch, rollSize and this function's own signature are all
+ * untouched by adding it.
  */
 function computeSizeRollModifiers(store, gameState, catchable) {
     if (!gameState || !catchable) {
@@ -102,8 +110,11 @@ function computeSizeRollModifiers(store, gameState, catchable) {
     const count = entry ? entry.count : 0;
     const rank = computeFamiliarityRank(store, count);
     const maxBoost = ((store.gameConfig || {}).familiarity || {}).size_boost_at_max_rank;
+    const familiarityFraction = computeFamiliarityBonusFraction(rank, maxBoost);
 
-    return { sizeBandBoost: 1 + computeFamiliarityBonusFraction(rank, maxBoost) };
+    const mountedBonus = computeMountedTrophyBonus(store, gameState, catchable);
+
+    return { sizeBandBoost: 1 + familiarityFraction + mountedBonus.sizeBonusFraction };
 }
 
 /**

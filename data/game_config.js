@@ -51,11 +51,15 @@ defineContent("game_config.js", {
     "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."
   },
 
+  "_comment_display_caps": "Four separate trophy walls, one per location tier, base capacity before any upgrade. See vocabulary.inventory_stores and data/upgrades.js. (Roadmap 2, phase 31.)",
   "inventory_caps": {
     "gear": 20,
     "bait": 8,
     "livewell": 10,
-    "display": 6
+    "display_creek": 1,
+    "display_river": 2,
+    "display_lake": 5,
+    "display_ocean": 10
   },
 
   "_comment_world_defaults": "Where a brand new game starts. After that the world runs itself - see the world block below.",
@@ -218,6 +222,14 @@ defineContent("game_config.js", {
     "sell_bonus_at_max_rank": 0.25
   },
 
+  "_comment_mounted_trophy": "A fish kept on a trophy wall pays a permanent bonus on its whole species - see computeMountedTrophyBonus in js/game/inventory.js. Scaled by the BEST currently-mounted specimen's own size band (catch.size_bands' ids), never summed across several mounts of the same species. An ordinary (typical-band) mount pays nothing; rarer bands pay progressively more. A mounted world record ignores the band table entirely and pays these two flat numbers instead - it does not stack with the band bonus.",
+  "mounted_trophy": {
+    "sell_bonus_by_band": { "typical": 0, "solid": 0.02, "big": 0.04, "huge": 0.07, "giant": 0.10 },
+    "size_bonus_by_band": { "typical": 0, "solid": 0.005, "big": 0.01, "huge": 0.015, "giant": 0.02 },
+    "world_record_sell_bonus": 0.15,
+    "world_record_size_bonus": 0.02
+  },
+
   "_comment_vocabulary": "The allowed words for each condition field. If you want a new season or a new depth band, add it here first, then the validator will stop complaining about it in your fish files.",
   "vocabulary": {
     "types": ["fish", "junk", "special"],
@@ -229,7 +241,7 @@ defineContent("game_config.js", {
     "water_types": ["freshwater", "saltwater", "brackish"],
     "location_tiers": ["creek", "river", "lake", "ocean"],
     "fight_styles": ["none", "tension", "full"],
-    "inventory_stores": ["gear", "bait", "livewell", "display"],
+    "inventory_stores": ["gear", "bait", "livewell", "display_creek", "display_river", "display_lake", "display_ocean"],
     "sound_categories": ["effects", "music"],
     "sound_kinds": ["file", "synth"]
   }

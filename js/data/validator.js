@@ -24,7 +24,7 @@ const FALLBACK_VOCABULARY = {
     seasons: ["spring", "summer", "fall", "winter"],
     water_types: ["freshwater", "saltwater", "brackish"],
     fight_styles: ["none", "tension", "full"],
-    inventory_stores: ["gear", "bait", "livewell", "display"]
+    inventory_stores: ["gear", "bait", "livewell", "display_creek", "display_river", "display_lake", "display_ocean"]
 };
 
 /**

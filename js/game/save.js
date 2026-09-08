@@ -156,11 +156,12 @@ function removeMissingContent(store, gameState, warnings) {
         return contentId !== null && contentId !== undefined && store.byId[contentId] !== undefined;
     }
 
-    // Gear, bait, livewell and display all hold contentIds. This has to run
+    // Gear, bait, livewell and all four trophy walls hold contentIds. This has to run
     // BEFORE the equipped-setup check below, because that check needs to know
     // the final, pruned gear inventory to tell "instance sold" apart from
     // "instance still owned".
-    const storesToClean = ["gear", "bait", "livewell", "display"];
+    const storesToClean = ["gear", "bait", "livewell",
+        "display_creek", "display_river", "display_lake", "display_ocean"];
     for (const storeName of storesToClean) {
         const list = gameState.inventory[storeName];
         if (!Array.isArray(list)) {
