@@ -14,7 +14,7 @@ defineContent("tackleboxes.js", [
   {
     "id": "bait_bucket",
     "name": "Bait Bucket",
-    "cost": 40,
+    "cost": 80,
     "slots": 2,
     "guaranteed": [
       { "slot": 1, "pool": "baits" },
@@ -29,7 +29,7 @@ defineContent("tackleboxes.js", [
   {
     "id": "lure_tin",
     "name": "Lure Tin",
-    "cost": 60,
+    "cost": 120,
     "slots": 2,
     "guaranteed": [
       { "slot": 1, "pool": "lures" },
@@ -44,7 +44,7 @@ defineContent("tackleboxes.js", [
   {
     "id": "sinker_satchel",
     "name": "Sinker Satchel",
-    "cost": 70,
+    "cost": 140,
     "slots": 2,
     "guaranteed": [
       { "slot": 1, "pool": "tackle" },
@@ -59,7 +59,7 @@ defineContent("tackleboxes.js", [
   {
     "id": "line_spool_box",
     "name": "Line Spool Box",
-    "cost": 90,
+    "cost": 180,
     "slots": 2,
     "guaranteed": [
       { "slot": 1, "pool": "lines" },
@@ -74,7 +74,7 @@ defineContent("tackleboxes.js", [
   {
     "id": "starter_box",
     "name": "Starter Tackle Box",
-    "cost": 100,
+    "cost": 200,
     "slots": 3,
     "guaranteed": [
       { "slot": 1, "pool": "any_gear", "min_rarity": "common" }
@@ -88,7 +88,7 @@ defineContent("tackleboxes.js", [
   {
     "id": "standard_box",
     "name": "Standard Tackle Box",
-    "cost": 250,
+    "cost": 500,
     "slots": 4,
     "guaranteed": [
       { "slot": 1, "pool": "any_gear", "min_rarity": "common" },
@@ -103,7 +103,7 @@ defineContent("tackleboxes.js", [
   {
     "id": "pro_box",
     "name": "Pro Series Tackle Box",
-    "cost": 900,
+    "cost": 1800,
     "slots": 5,
     "guaranteed": [
       { "slot": 1, "pool": "any_gear", "min_rarity": "uncommon" },
@@ -118,7 +118,7 @@ defineContent("tackleboxes.js", [
   {
     "id": "reel_case",
     "name": "Reel Case",
-    "cost": 320,
+    "cost": 640,
     "slots": 2,
     "guaranteed": [
       { "slot": 1, "pool": "reels" },
@@ -133,7 +133,7 @@ defineContent("tackleboxes.js", [
   {
     "id": "rod_rack",
     "name": "Rod Rack",
-    "cost": 380,
+    "cost": 760,
     "slots": 2,
     "guaranteed": [
       { "slot": 1, "pool": "rods" },
@@ -148,7 +148,7 @@ defineContent("tackleboxes.js", [
   {
     "id": "deep_sea_crate",
     "name": "Deep Sea Crate",
-    "cost": 2200,
+    "cost": 4400,
     "slots": 6,
     "guaranteed": [
       { "slot": 1, "pool": "any_gear", "min_rarity": "uncommon" },

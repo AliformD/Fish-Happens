@@ -28,7 +28,8 @@ const {
     loadAllContentFiles, validateAllContent, buildContentStore,
     createNewGameState, ensureFreeBaitAvailable, performCast,
     previewPool, resolveSetupGear, refreshWorld, advanceTimeAfterCast,
-    findById, findReachableDepths, listFishableDepths, GEAR_STORE_FOR_SLOT
+    findById, findReachableDepths, listFishableDepths, GEAR_STORE_FOR_SLOT,
+    computeSellPrice, recordSale, removeFromLivewell
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -244,6 +245,15 @@ let biggestWorldRecord = null;
 const sizeBandCounts = {};
 let sizedCatchCount = 0;
 
+// What a player who sells every landed catch immediately would actually
+// earn - the "measure it, don't guess" answer to the roadmap's own worry
+// about how far the familiarity/mounted-trophy/rotating-bonus/size stack
+// compounds in practice. Only tracked in --days mode: a fixed-condition run
+// is testing one setup's catch pool, not economy pacing.
+// (Roadmap 2, phase 33.)
+let totalEarned = 0;
+let soldCount = 0;
+
 const startedAt = Date.now();
 
 // What the sky and the clock actually did, so the report can say how much of
@@ -352,6 +362,18 @@ for (let castNumber = 0; castNumber < castCount; castNumber++) {
                 };
             }
         }
+    }
+
+    // Sell every landed catch immediately - the same assumption a player who
+    // cashes in as they go makes, and the only way to measure a real,
+    // organic money figure rather than a hand-computed one. (Roadmap 2,
+    // phase 33.)
+    if (simulatedDays !== null && outcome.kind === "landed" && outcome.storedItem) {
+        const price = computeSellPrice(store, gameState, outcome.storedItem);
+        totalEarned += price.finalPrice;
+        soldCount += 1;
+        recordSale(store, gameState, outcome.storedItem.contentId);
+        removeFromLivewell(gameState, outcome.storedItem.instanceId);
     }
 
     // Keep the livewell from growing to a million entries in a long run.
@@ -490,6 +512,40 @@ if (sizedCatchCount > 0) {
         const percentText = percent >= 0.1 ? percent.toFixed(2) + "%" : "1 in " + Math.round(sizedCatchCount / Math.max(1, count));
         console.log("  " + bandId.padEnd(10) + String(count).padStart(7) + "  " + grey(percentText));
     }
+}
+
+// What selling everything as it comes in actually earns, plus the
+// theoretical ceiling every one of Group D's mastery bonuses can stack up
+// to at once - computed live from whatever game_config.js currently says,
+// not hand arithmetic, so a later change to any of these four numbers gets
+// an immediate, accurate answer here. This is the roadmap's own "simulate
+// the full multiplier stack... before content authoring locks base values
+// in." (Roadmap 2, phase 33.)
+if (simulatedDays !== null && soldCount > 0) {
+    console.log("");
+    console.log(bold("Money (sold every landed catch immediately)"));
+    console.log("  total earned    " + Math.round(totalEarned).toLocaleString("en-US"));
+    console.log("  per day         " + Math.round(totalEarned / simulatedDays).toLocaleString("en-US"));
+    console.log("  per catch       " + (totalEarned / soldCount).toFixed(2));
+
+    const economyConfig = store.gameConfig.economy || {};
+    const bonusesConfig = store.gameConfig.bonuses || {};
+    const familiarityConfig = store.gameConfig.familiarity || {};
+    const mountedTrophyConfig = store.gameConfig.mounted_trophy || {};
+
+    const sizeMax = typeof economyConfig.size_multiplier_at_max_size === "number"
+        ? economyConfig.size_multiplier_at_max_size : 1;
+    const rotatingMax = typeof (bonusesConfig.multiplier || {}).max === "number"
+        ? bonusesConfig.multiplier.max : 1;
+    const familiarityMax = 1 + (typeof familiarityConfig.sell_bonus_at_max_rank === "number"
+        ? familiarityConfig.sell_bonus_at_max_rank : 0);
+    const mountedRecordMax = 1 + (typeof mountedTrophyConfig.world_record_sell_bonus === "number"
+        ? mountedTrophyConfig.world_record_sell_bonus : 0);
+    const worstCaseMultiplier = sizeMax * rotatingMax * familiarityMax * mountedRecordMax;
+
+    console.log("");
+    console.log("  worst-case stacked multiplier" + grey(" (size x rotating bonus x familiarity x mounted record)")
+        + "  x" + worstCaseMultiplier.toFixed(2));
 }
 
 if (simulatedDays !== null) {

@@ -1433,6 +1433,73 @@ simulate the full multiplier stack — familiarity ×1.25, world record ×1.15, 
 bonus, a rotating bonus up to ×3 and size up to ×2.5 compounds to roughly ×10 base,
 which wants checking before content authoring locks base values in.
 
+## Phase 33 — built
+
+- **The multiplier stack was measured, not just guessed, and it matched the
+  roadmap's own estimate almost exactly.** `tools/simulate.mjs` never sold
+  anything before this phase — confirmed by reading it in full — so there
+  was no tool anywhere that turned "familiarity ×1.25, world record ×1.15…
+  compounds to roughly ×10" into a real number. It now does: computed live
+  from the actual `game_config.js` values (size 2.5 × rotating bonus 3.0 ×
+  familiarity 1.25 × mounted-record 1.15), the worst-case stack is
+  **×10.78** — confirmed twice, once by a scratch calculation this session
+  and again by `tools/simulate.mjs`'s own new "Money" section printing the
+  identical figure independently. A perfect hookset (1.15, real, already
+  stacking in `computeSellPrice`, but not named in the roadmap's own list)
+  pushes the true ceiling further, to ×12.4 — worth knowing even though it
+  needs a skill check on top of everything else to reach. Venue mastery
+  (Phase 32) contributes nothing to this number by design: it has no
+  sell-price term, only a size-roll term, so its only effect here is making
+  the 2.5× size ceiling easier to reach, not a further multiplier.
+- **This confirms the stack is exactly the shape Group D was built for, not
+  a bug** — no change to `familiarity`, `mounted_trophy`, `bonuses`, or
+  `economy`'s existing numbers was warranted or made. The real gap this
+  phase closes is that storage/boat/tackle-box costs were written before
+  this ceiling existed and had not tracked it since.
+- **No genuine tackle-box pricing bug found**, despite `line_spool_box`
+  (cost 90, before this phase) having a richer rarity ceiling than
+  `starter_box` (cost 100) at first glance — explained by the existing,
+  intentional split between narrow specialty-pool boxes (which trade
+  breadth for depth at a lower price, a standard, deliberate pattern) and
+  general any-gear boxes, each of which already formed a clean internal
+  cost-vs-ceiling ladder on its own. Confirmed directly against every entry
+  in `data/tackleboxes.js` before writing anything - no box was reordered
+  or had its odds touched, only its cost scaled.
+- **Every cost this phase touched was a plain content edit** — confirmed
+  `js/game/shop.js`'s `buyUpgrade`/`buyBoat`/`openTackleBox` all read
+  `.cost` straight off the content entry with zero hardcoded assumptions,
+  so no `js/**` runtime file needed changing at all this phase, the first
+  time that has been true since Phase 29.
+- **Storage/boat costs scaled ×1.5–×3 depending on how early-game the tier
+  is** (gear/bait/livewell/lake-wall chains and boats ×2.5–3, the
+  already-steep ocean-wall chain only ×1.5), tackle boxes ×2 across the
+  board to keep the whole shop's price ladder internally coherent once
+  storage inflated well past them. Full before→after numbers are in the
+  commit; the highest single figure in the game is now the Offshore Sport
+  Fisher at 112,500 (from 45,000).
+
+**Verified** with 409/409 in `tools/self-test.mjs` (3 new checks). Unlike
+every phase since the PR #29 bugfix, these are not proofs that a new
+mechanism works — this phase adds no mechanism, only numbers — so the usual
+"revert and confirm it fails" discipline does not apply in its normal form
+(the *old* costs were already internally monotonic too, so reverting this
+phase's content edits would not fail the chain-cost checks; that is a
+property of the checks being regression *guards* against future drift, not
+proofs of this phase's own change). Verified the guards are real guards
+anyway: deliberately broke one upgrade's cost out of order and confirmed
+`tools/self-test.mjs` caught it immediately, then restored it and confirmed
+green again. `tools/check-content.mjs` loads clean. `tools/simulate.mjs
+--days=60` runs its new "Money" section with no crash, printing figures
+consistent with this session's own measurement (≈150–200/day early-game
+selling everything, ×10.78 worst-case) every run.
+
+In a real browser: bought a gear-space upgrade and a boat at their new
+prices and confirmed the exact new amounts were deducted; opened the Shop's
+Tackle boxes, Storage and Boats tabs and confirmed every new price renders
+correctly, including "Buy for 112,500" (the game's highest number) with no
+truncation or wrapping at either desktop or 360px width. No console errors
+in any of it.
+
 ### Phase 34+ — The world, filled in
 
 Content authoring, paced by feel rather than a fish count. Creeks and rivers first
