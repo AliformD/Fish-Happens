@@ -24,7 +24,7 @@ defineContent("boats.js", [
     "id": "jon_boat",
     "name": "Aluminum Jon Boat",
     "description": "Flat-bottomed, a little dented, and no longer at the mercy of the rental dock's hours.",
-    "cost": 6000,
+    "cost": 15000,
     "grows": {
       "gear": 5,
       "livewell": 6
@@ -34,7 +34,7 @@ defineContent("boats.js", [
     "id": "bay_boat",
     "name": "Center Console Bay Boat",
     "description": "Room to move around, and a livewell that actually keeps up with you.",
-    "cost": 18000,
+    "cost": 45000,
     "grows": {
       "gear": 10,
       "livewell": 10
@@ -45,7 +45,7 @@ defineContent("boats.js", [
     "id": "sport_fisher",
     "name": "Offshore Sport Fisher",
     "description": "The kind of boat other people on the dock ask you about.",
-    "cost": 45000,
+    "cost": 112500,
     "grows": {
       "gear": 20,
       "livewell": 16

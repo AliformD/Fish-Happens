@@ -3556,6 +3556,56 @@ check("finishCastLanded flags justMasteredVenue on exactly the catch that comple
     })());
 
 // ---------------------------------------------------------------------------
+group("Storage and prices (roadmap 2, phase 33)");
+
+check("every real upgrade chain costs strictly more at each successive tier",
+    (function () {
+        const state = createNewGameState(store);
+        for (const storeName of (store.vocabulary.inventory_stores || [])) {
+            const chain = describeUpgradeChain(store, state, storeName);
+            for (let index = 1; index < chain.tiers.length; index++) {
+                if (chain.tiers[index].cost <= chain.tiers[index - 1].cost) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+check("the real boat chain costs strictly more at each successive tier",
+    (function () {
+        const state = createNewGameState(store);
+        const chain = describeBoatChain(store, state);
+        for (let index = 1; index < chain.tiers.length; index++) {
+            if (chain.tiers[index].cost <= chain.tiers[index - 1].cost) {
+                return false;
+            }
+        }
+        return chain.tiers.length > 1;
+    })());
+
+check("the worst-case stacked multiplier, computed live from real config, lands within a sane band",
+    (function () {
+        const economyConfig = store.gameConfig.economy || {};
+        const bonusesConfig = store.gameConfig.bonuses || {};
+        const familiarityConfig = store.gameConfig.familiarity || {};
+        const mountedTrophyConfig = store.gameConfig.mounted_trophy || {};
+
+        const sizeMax = economyConfig.size_multiplier_at_max_size;
+        const rotatingMax = (bonusesConfig.multiplier || {}).max;
+        const familiarityMax = 1 + familiarityConfig.sell_bonus_at_max_rank;
+        const mountedRecordMax = 1 + mountedTrophyConfig.world_record_sell_bonus;
+        const worstCase = sizeMax * rotatingMax * familiarityMax * mountedRecordMax;
+
+        // Roadmap 2's own estimate ("roughly x10 base") and this session's
+        // measured x10.78 both sit well inside this band - a future change
+        // to any of these four numbers that pushes far outside it is worth
+        // a deliberate look before Phase 34+ content authoring locks
+        // base_value numbers in against whatever this figure currently is.
+        return worstCase >= 8 && worstCase <= 15;
+    })());
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");

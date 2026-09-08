@@ -27,7 +27,7 @@ defineContent("upgrades.js", [
     "id": "tackle_tray",
     "name": "Extra Tackle Tray",
     "description": "A second tray for the box. Five more places to put things you will never use.",
-    "cost": 350,
+    "cost": 1050,
     "grows_store": "gear",
     "extra_slots": 5
   },
@@ -35,7 +35,7 @@ defineContent("upgrades.js", [
     "id": "gear_bag",
     "name": "Shoulder Gear Bag",
     "description": "Canvas, waterproof, and far heavier than it looks once it is full.",
-    "cost": 1200,
+    "cost": 3600,
     "grows_store": "gear",
     "extra_slots": 6,
     "requires_upgrade": "tackle_tray"
@@ -44,7 +44,7 @@ defineContent("upgrades.js", [
     "id": "rolling_gear_case",
     "name": "Rolling Gear Case",
     "description": "You have become the sort of person who wheels their fishing gear around.",
-    "cost": 4000,
+    "cost": 12000,
     "grows_store": "gear",
     "extra_slots": 8,
     "requires_upgrade": "gear_bag"
@@ -54,7 +54,7 @@ defineContent("upgrades.js", [
     "id": "bait_cooler",
     "name": "Bait Cooler",
     "description": "Keeps live bait alive and cut bait from becoming a problem.",
-    "cost": 300,
+    "cost": 900,
     "grows_store": "bait",
     "extra_slots": 4
   },
@@ -62,7 +62,7 @@ defineContent("upgrades.js", [
     "id": "aerated_bait_tank",
     "name": "Aerated Bait Tank",
     "description": "Bubbles. Somehow this counts as equipment.",
-    "cost": 1500,
+    "cost": 4500,
     "grows_store": "bait",
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"
@@ -72,7 +72,7 @@ defineContent("upgrades.js", [
     "id": "bucket_and_stringer",
     "name": "Bucket and Stringer",
     "description": "Low technology, high capacity. Five more fish before you have to walk back.",
-    "cost": 450,
+    "cost": 1350,
     "grows_store": "livewell",
     "extra_slots": 5
   },
@@ -80,7 +80,7 @@ defineContent("upgrades.js", [
     "id": "portable_livewell",
     "name": "Portable Livewell",
     "description": "A battery, a pump, and a lid that never quite shuts.",
-    "cost": 1800,
+    "cost": 5400,
     "grows_store": "livewell",
     "extra_slots": 6,
     "requires_upgrade": "bucket_and_stringer"
@@ -89,7 +89,7 @@ defineContent("upgrades.js", [
     "id": "insulated_hauler",
     "name": "Insulated Hauler",
     "description": "You can now stay out until the fish run out instead of the space.",
-    "cost": 5500,
+    "cost": 16500,
     "grows_store": "livewell",
     "extra_slots": 8,
     "requires_upgrade": "portable_livewell"
@@ -99,7 +99,7 @@ defineContent("upgrades.js", [
     "id": "lake_wall_shelf",
     "name": "Lake Wall Shelf",
     "description": "A single extra shelf bolted in below the mantel.",
-    "cost": 1500,
+    "cost": 3750,
     "grows_store": "display_lake",
     "extra_slots": 1
   },
@@ -107,7 +107,7 @@ defineContent("upgrades.js", [
     "id": "lake_wall_extension",
     "name": "Lake Wall Extension",
     "description": "The shelf grows into a proper row.",
-    "cost": 2500,
+    "cost": 6250,
     "grows_store": "display_lake",
     "extra_slots": 1,
     "requires_upgrade": "lake_wall_shelf"
@@ -116,7 +116,7 @@ defineContent("upgrades.js", [
     "id": "lake_wall_annex",
     "name": "Lake Wall Annex",
     "description": "The whole wall, finished corner to corner.",
-    "cost": 4000,
+    "cost": 10000,
     "grows_store": "display_lake",
     "extra_slots": 1,
     "requires_upgrade": "lake_wall_extension"
@@ -126,7 +126,7 @@ defineContent("upgrades.js", [
     "id": "ocean_teak_shelf",
     "name": "Teak Shelf",
     "description": "One teak shelf screwed into the cabin wall.",
-    "cost": 3000,
+    "cost": 4500,
     "grows_store": "display_ocean",
     "extra_slots": 1
   },
@@ -134,7 +134,7 @@ defineContent("upgrades.js", [
     "id": "ocean_brass_rail",
     "name": "Brass Trophy Rail",
     "description": "A brass rail along the cabin wall, one more mount than the shelf alone.",
-    "cost": 4200,
+    "cost": 6300,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_teak_shelf"
@@ -143,7 +143,7 @@ defineContent("upgrades.js", [
     "id": "ocean_corner_mount",
     "name": "Corner Mount",
     "description": "The corner nobody was using for anything else.",
-    "cost": 5800,
+    "cost": 8700,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_brass_rail"
@@ -152,7 +152,7 @@ defineContent("upgrades.js", [
     "id": "ocean_second_row",
     "name": "Second Row",
     "description": "A second row above the first, up out of the spray.",
-    "cost": 7800,
+    "cost": 11700,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_corner_mount"
@@ -161,7 +161,7 @@ defineContent("upgrades.js", [
     "id": "ocean_cross_beam",
     "name": "Cabin Cross Beam",
     "description": "A beam run across the cabin ceiling, upside down and proud of it.",
-    "cost": 10500,
+    "cost": 15750,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_second_row"
@@ -170,7 +170,7 @@ defineContent("upgrades.js", [
     "id": "ocean_cabin_extension",
     "name": "Cabin Extension",
     "description": "The cabin wall itself, pushed out another foot.",
-    "cost": 14000,
+    "cost": 21000,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_cross_beam"
@@ -179,7 +179,7 @@ defineContent("upgrades.js", [
     "id": "ocean_stern_gallery",
     "name": "Stern Gallery",
     "description": "A gallery built onto the stern, glass on three sides.",
-    "cost": 18500,
+    "cost": 27750,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_cabin_extension"
@@ -188,7 +188,7 @@ defineContent("upgrades.js", [
     "id": "ocean_flying_bridge_rack",
     "name": "Flying Bridge Rack",
     "description": "A rack up on the flying bridge, where only the captain sees it first.",
-    "cost": 24000,
+    "cost": 36000,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_stern_gallery"
@@ -197,7 +197,7 @@ defineContent("upgrades.js", [
     "id": "ocean_tower_mount",
     "name": "Tuna Tower Mount",
     "description": "The tuna tower, put to a better use than spotting fish.",
-    "cost": 31000,
+    "cost": 46500,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_flying_bridge_rack"
@@ -206,7 +206,7 @@ defineContent("upgrades.js", [
     "id": "ocean_captains_wall",
     "name": "Captain's Wall",
     "description": "The captain's own cabin wall - the last open space left on the boat.",
-    "cost": 40000,
+    "cost": 60000,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_tower_mount"
