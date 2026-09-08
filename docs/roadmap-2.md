@@ -1215,6 +1215,110 @@ Files: `data/game_config.js`, `data/upgrades.js`, `js/data/schemas.js`,
 `js/game/state.js`, `js/game/inventory.js`, `js/game/economy.js`,
 `js/game/save.js`, `js/data/validator.js`, `js/ui/view-livewell.js`.
 
+## Phase 31 — built
+
+- **Exactly as sketched, plus one real gap the forecast missed.** `display`
+  really was referenced in exactly the six places predicted — split cleanly
+  into `display_creek`/`display_river`/`display_lake`/`display_ocean`, base
+  caps 1/2/5/10, `getCapacity`/`grows_store` untouched (already fully
+  data-driven). The gap: `js/ui/view-shop.js`'s Storage tab labelled its
+  capacity summary with `capitaliseFirstLetter(storeName)` instead of the
+  nicer `describeUpgradeFamily` two lines below it — `"display_lake"` would
+  have read "Display_lake" verbatim. Both that line and
+  `UPGRADE_FAMILY_LABELS` needed the four new keys — a real deviation from
+  the forecast file list, found only by reading the actual render code
+  rather than trusting it, the same discipline Phase 27's "8 real callers,
+  not 6" used.
+- **Lake and ocean really are chains of plain +1 upgrades, exactly as
+  written** — 3 tiers for lake (5→8), 10 for ocean (10→20), each its own
+  content entry with its own price and flavour line (nautical-themed for
+  the boat-based ocean chain). `describeUpgradeChain`/`renderStorageSection`
+  turned out to already show only the next tier worth buying, never the
+  whole chain — confirmed by reading the actual render code before writing
+  any of the ten ocean entries, which is why a 10-long chain costs nothing
+  extra on the Storage screen: it renders one card, identical to a 2-long
+  chain. `extra_slots`'s schema minimum relaxed from 1 to 0 exactly as the
+  roadmap asked, even though nothing in this phase's own content uses 0 —
+  documented plainly rather than inventing a fake use for it.
+- **A mounted fish's wall is auto-detected from where it was caught**
+  (`findById(store, item.caughtAtLocation).tier`, falling back to `"creek"`
+  for a location that no longer resolves), never chosen by the player.
+  `takeOffDisplay` now searches all four walls since the caller only has an
+  instance id, not a tier.
+- **The mounted-trophy bonus uses the BEST currently-mounted specimen of a
+  species, never a sum** — summing would have made mounting ten of the same
+  giant fish an obvious way to multiply the bonus ten times over, which the
+  roadmap's own "a mounted fish pays a bonus" (singular) wording does not
+  intend. A mounted world record's two flat numbers (+15% sell, +2% size —
+  the roadmap's own exact figures) replace the band lookup entirely rather
+  than stacking with it. Taking a mount down drops its bonus immediately,
+  confirmed in a real browser.
+- **A real accuracy problem, found by re-reading Phase 30's own code before
+  writing any of this phase's**: `computeSpeciesBonus` already folded every
+  permanent per-species bonus into ONE multiplier, and the Livewell showed
+  it under one hardcoded "Familiarity" label. The moment this phase added a
+  second, independent source, that label would have been actively wrong
+  the instant both were active on the same fish — directly contradicting
+  this same screen's own stated design principle ("shown in full... because
+  price decay only teaches the player anything if they can see it
+  happening"). Fixed with a new `listSpeciesBonusesApplying` in
+  `js/game/economy.js` returning one `{label, multiplier}` per active
+  source; `computeSpeciesBonus` keeps its exact old signature and job as a
+  two-line fold over that list, so every existing caller is untouched.
+  `computeSellPrice` gained one more field, `speciesBonusesApplying`,
+  mirroring the existing `bonusesApplying`/`listBonusesApplyingTo` pattern
+  exactly rather than inventing a new shape. The Livewell's sell breakdown
+  now loops that list instead of showing one hardcoded row — confirmed in a
+  real browser with both "Familiarity x1.25" and "Mounted trophy x1.10"
+  showing as two distinct, correctly-valued rows on the same fish.
+- **`js/game/journal.js` needed touching after all — a real, documented
+  deviation from the forecast file list.** The roadmap's own bullet says the
+  mounted bonus must "flow through the two shared channels," and the
+  size-roll channel (`computeSizeRollModifiers`, built in Phase 30) lives
+  entirely in that file, not anywhere on this phase's forecast list. Its
+  signature needed no change — one more term folded into the same
+  `sizeBandBoost` number, `js/engine/catch-engine.js` and `rollSize` both
+  completely untouched. Exactly "add a term, not a rewrite," the same
+  discipline the `rollModifiers` channel was built for in Phase 22.
+- **No boat needed touching.** A direct check of `data/boats.js` confirmed
+  none of the three boats grow `"display"`, so the store rename touched no
+  boat content at all.
+
+**Verified** with 398/398 in `tools/self-test.mjs` (18 new checks: tier
+routing including the missing-location fallback, each wall's independent
+capacity, the mounted-trophy bonus in isolation against a synthetic
+store — no mount, an ordinary typical-band mount, a giant-band mount, best-
+of-several-not-summed, a world record overriding the band table, a world
+record not stacking with a separate band-only mount, a different species
+never counted, a defensive empty config — and real-content integration
+checks proving familiarity and a mounted trophy show as two distinct,
+correctly-multiplied rows at once, a world record's distinct label, the
+`computeSellPrice`/`listSpeciesBonusesApplying` shapes matching,
+`computeSizeRollModifiers`'s new term, and a mount's bonus disappearing the
+moment it is taken down). Following this window's now-standing discipline,
+confirmed twice: a full revert of every changed implementation file
+crashed the tier-routing tests outright (a fresh save has no `display`
+array left to read); a narrower, single-function disable of
+`computeMountedTrophyBonus` alone left the tier-routing and "no mount"/
+"different species" checks green while failing exactly the checks that
+depend on real band/world-record numbers — proof the coverage tracks the
+actual mechanism, not just the file set around it. `tools/check-content.mjs`
+loads clean with the new 13-entry upgrade content and the unvalidated
+`mounted_trophy` config block. `tools/simulate.mjs --days=30` completes with
+no crash, needing no changes, exactly as forecast.
+
+In a real browser: force-caught one fish at a creek, river, lake and ocean
+location in turn and confirmed each mounted on its own wall and no other;
+bought through the full lake (5→8) and ocean (10→20) chains with the
+Storage tab showing one card at a time throughout, and watched both walls'
+own capacity headers grow to match; mounted a giant-band fish at max
+familiarity and saw the Livewell sell breakdown show "Familiarity x1.25"
+and "Mounted trophy x1.10" as two separate rows; swapped it for a world
+record and saw the flat "x1.15" override in its place; took the mount down
+and watched the row disappear on the next redraw. No console errors in any
+of it. No horizontal overflow at 360px on the four-wall Display case screen
+or the two-row sell breakdown.
+
 ### Phase 32 — Venue mastery
 
 The anti-rush mechanic, and the reason to stay and farm.

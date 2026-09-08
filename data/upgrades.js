@@ -7,10 +7,17 @@
 // these should always feel a little behind what the player wants.
 // (Design spec 9.1.)
 //
-// - grows_store     which inventory gets bigger: gear, bait, livewell, display
+// - grows_store     which inventory gets bigger: gear, bait, livewell, or one
+//                     of the four tiered trophy walls (display_creek,
+//                     display_river, display_lake, display_ocean)
 // - extra_slots     how many more slots it adds
 // - requires_upgrade  the id of an upgrade that must be bought first, so tiers
 //                     have to be climbed in order. Leave it out for tier one.
+//
+// The trophy walls are chains of plain +1 upgrades - lake climbs from its
+// base 5 slots to 8, ocean from 10 to 20, one bracket at a time. Creek and
+// river never get an upgrade at all; their base capacity (see
+// inventory_caps in game_config.js) is the whole story. (Roadmap 2, phase 31.)
 //
 // EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
 // ---------------------------------------------------------------------------
@@ -89,20 +96,119 @@ defineContent("upgrades.js", [
   },
 
   {
-    "id": "wall_mounts",
-    "name": "Wall Mounts",
-    "description": "Four more brackets for the fish you refuse to sell.",
-    "cost": 900,
-    "grows_store": "display",
-    "extra_slots": 4
+    "id": "lake_wall_shelf",
+    "name": "Lake Wall Shelf",
+    "description": "A single extra shelf bolted in below the mantel.",
+    "cost": 1500,
+    "grows_store": "display_lake",
+    "extra_slots": 1
   },
   {
-    "id": "glass_display_case",
-    "name": "Glass Display Case",
-    "description": "Lit from underneath, which is more than most of these fish deserve.",
-    "cost": 3200,
-    "grows_store": "display",
-    "extra_slots": 6,
-    "requires_upgrade": "wall_mounts"
+    "id": "lake_wall_extension",
+    "name": "Lake Wall Extension",
+    "description": "The shelf grows into a proper row.",
+    "cost": 2500,
+    "grows_store": "display_lake",
+    "extra_slots": 1,
+    "requires_upgrade": "lake_wall_shelf"
+  },
+  {
+    "id": "lake_wall_annex",
+    "name": "Lake Wall Annex",
+    "description": "The whole wall, finished corner to corner.",
+    "cost": 4000,
+    "grows_store": "display_lake",
+    "extra_slots": 1,
+    "requires_upgrade": "lake_wall_extension"
+  },
+
+  {
+    "id": "ocean_teak_shelf",
+    "name": "Teak Shelf",
+    "description": "One teak shelf screwed into the cabin wall.",
+    "cost": 3000,
+    "grows_store": "display_ocean",
+    "extra_slots": 1
+  },
+  {
+    "id": "ocean_brass_rail",
+    "name": "Brass Trophy Rail",
+    "description": "A brass rail along the cabin wall, one more mount than the shelf alone.",
+    "cost": 4200,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_teak_shelf"
+  },
+  {
+    "id": "ocean_corner_mount",
+    "name": "Corner Mount",
+    "description": "The corner nobody was using for anything else.",
+    "cost": 5800,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_brass_rail"
+  },
+  {
+    "id": "ocean_second_row",
+    "name": "Second Row",
+    "description": "A second row above the first, up out of the spray.",
+    "cost": 7800,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_corner_mount"
+  },
+  {
+    "id": "ocean_cross_beam",
+    "name": "Cabin Cross Beam",
+    "description": "A beam run across the cabin ceiling, upside down and proud of it.",
+    "cost": 10500,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_second_row"
+  },
+  {
+    "id": "ocean_cabin_extension",
+    "name": "Cabin Extension",
+    "description": "The cabin wall itself, pushed out another foot.",
+    "cost": 14000,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_cross_beam"
+  },
+  {
+    "id": "ocean_stern_gallery",
+    "name": "Stern Gallery",
+    "description": "A gallery built onto the stern, glass on three sides.",
+    "cost": 18500,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_cabin_extension"
+  },
+  {
+    "id": "ocean_flying_bridge_rack",
+    "name": "Flying Bridge Rack",
+    "description": "A rack up on the flying bridge, where only the captain sees it first.",
+    "cost": 24000,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_stern_gallery"
+  },
+  {
+    "id": "ocean_tower_mount",
+    "name": "Tuna Tower Mount",
+    "description": "The tuna tower, put to a better use than spotting fish.",
+    "cost": 31000,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_flying_bridge_rack"
+  },
+  {
+    "id": "ocean_captains_wall",
+    "name": "Captain's Wall",
+    "description": "The captain's own cabin wall - the last open space left on the boat.",
+    "cost": 40000,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_tower_mount"
   }
 ]);

@@ -176,20 +176,49 @@ function listBonusesApplyingTo(store, gameState, catchable, caughtItem) {
 
 /**
  * Every PERMANENT per-species bonus that isn't one of the sale's other,
- * temporary multipliers - familiarity now, a mounted trophy or venue
- * mastery in later phases. One function every future one of those adds a
- * single line to, rather than `computeSellPrice` growing a new term each
- * time. (Roadmap 2, phase 30 - see the roadmap's "Two shared channels.")
+ * temporary multipliers - familiarity, a mounted trophy, venue mastery in a
+ * later phase - named individually rather than folded into one opaque
+ * number, so the Livewell's sell breakdown can show exactly which of them
+ * are paying out on this catch (design spec: "shown in full ... because
+ * price decay only teaches the player anything if they can see it
+ * happening" - the same principle applies to a bonus stacking with another
+ * bonus). One function every future source adds one more `if` block to.
+ * (Roadmap 2, phase 30 names this "Two shared channels"; phase 31 is the
+ * first time two of them are active on the same fish at once, which is what
+ * made a single combined number stop being honest.)
  */
-function computeSpeciesBonus(store, gameState, catchable) {
-    let multiplier = 1;
+function listSpeciesBonusesApplying(store, gameState, catchable) {
+    const applying = [];
 
     const entry = getJournalEntry(gameState, catchable.id);
     const count = entry ? entry.count : 0;
     const rank = computeFamiliarityRank(store, count);
     const maxSellBonus = ((store.gameConfig || {}).familiarity || {}).sell_bonus_at_max_rank;
-    multiplier *= 1 + computeFamiliarityBonusFraction(rank, maxSellBonus);
+    const familiarityFraction = computeFamiliarityBonusFraction(rank, maxSellBonus);
+    if (familiarityFraction > 0) {
+        applying.push({ label: "Familiarity", multiplier: 1 + familiarityFraction });
+    }
 
+    const mountedBonus = computeMountedTrophyBonus(store, gameState, catchable);
+    if (mountedBonus.sellBonusFraction > 0) {
+        applying.push({
+            label: mountedBonus.isWorldRecordBonus ? "Mounted world record" : "Mounted trophy",
+            multiplier: 1 + mountedBonus.sellBonusFraction
+        });
+    }
+
+    return applying;
+}
+
+/**
+ * The single combined multiplier computeSellPrice folds into its formula -
+ * a plain product over listSpeciesBonusesApplying above.
+ */
+function computeSpeciesBonus(store, gameState, catchable) {
+    let multiplier = 1;
+    for (const bonus of listSpeciesBonusesApplying(store, gameState, catchable)) {
+        multiplier *= bonus.multiplier;
+    }
     return multiplier;
 }
 
@@ -219,6 +248,7 @@ function computeSellPrice(store, gameState, caughtItem) {
             bonusMultiplier: 1,
             hooksetBonus: 1,
             speciesBonusMultiplier: 1,
+            speciesBonusesApplying: [],
             timesSold: 0,
             bonusesApplying: [],
             daysUntilRecovery: null
@@ -232,7 +262,11 @@ function computeSellPrice(store, gameState, caughtItem) {
     const sizeMultiplier = computeSizeMultiplier(catchable, caughtItem.sizeInPounds, economyConfig);
     const decayMultiplier = computeDecayMultiplier(timesSold, economyConfig);
     const bonusMultiplier = computeBonusMultiplier(store, gameState, catchable, caughtItem);
-    const speciesBonusMultiplier = computeSpeciesBonus(store, gameState, catchable);
+    const speciesBonusesApplying = listSpeciesBonusesApplying(store, gameState, catchable);
+    let speciesBonusMultiplier = 1;
+    for (const bonus of speciesBonusesApplying) {
+        speciesBonusMultiplier *= bonus.multiplier;
+    }
 
     // A perfect hookset is worth a little more at the counter. Older saves and
     // anything landed on a normal hookset have no bonus recorded, which reads
@@ -253,6 +287,7 @@ function computeSellPrice(store, gameState, caughtItem) {
         bonusMultiplier: bonusMultiplier,
         hooksetBonus: hooksetBonus,
         speciesBonusMultiplier: speciesBonusMultiplier,
+        speciesBonusesApplying: speciesBonusesApplying,
         timesSold: timesSold,
         bonusesApplying: listBonusesApplyingTo(store, gameState, catchable, caughtItem),
         daysUntilRecovery: daysUntilNextRecovery(store, gameState, catchable.id)

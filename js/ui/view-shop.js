@@ -194,13 +194,17 @@ function makeBaitCard(app, baitEntry) {
 /**
  * The name each upgrade family goes by in the shop, matching the wording
  * already used on the screens that spend these slots: the Gear screen's
- * "Backpack" panel, and the Livewell screen's "Trophy wall".
+ * "Backpack" panel, and the Livewell screen's four tiered walls.
+ * (Roadmap 2, phase 31.)
  */
 const UPGRADE_FAMILY_LABELS = {
     gear: "Gear space",
     bait: "Bait stacks",
     livewell: "Livewell",
-    display: "Trophy wall"
+    display_creek: "Creek wall",
+    display_river: "River wall",
+    display_lake: "Lake wall",
+    display_ocean: "Ocean wall"
 };
 
 function describeUpgradeFamily(storeName) {
@@ -424,7 +428,7 @@ function renderStorageSection(app, container) {
 
     const rows = [];
     for (const storeName of (store.vocabulary.inventory_stores || [])) {
-        rows.push(makeStatRow(capitaliseFirstLetter(storeName),
+        rows.push(makeStatRow(describeUpgradeFamily(storeName),
             getUsedSlots(gameState, storeName) + " of " + getCapacity(store, gameState, storeName)));
     }
 
