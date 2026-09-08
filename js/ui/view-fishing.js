@@ -121,6 +121,9 @@ function makeOutcomeCard(app, outcome) {
     if (outcome.isFirstEver) {
         card.appendChild(makeElement("div", "outcome-flag", "New discovery"));
     }
+    if (outcome.justMasteredVenue) {
+        card.appendChild(makeElement("div", "outcome-flag", "Venue mastered!"));
+    }
 
     const heading = makeElement("h3", "outcome-headline", catchable.name);
     card.appendChild(heading);
@@ -184,9 +187,10 @@ function makeWorldPanel(app) {
     const world = gameState.world;
 
     const location = findById(store, world.location);
+    const venueMastered = isVenueMastered(store, gameState, world.location);
 
     const rows = [
-        makeStatRow("Where", location ? location.name : "nowhere"),
+        makeStatRow("Where", location ? location.name : "nowhere", venueMastered ? "stat-bonus" : undefined),
         makeStatRow("Time", formatClock(world.clockMinutes)
             + "  (" + capitaliseFirstLetter(world.time || "?") + ")"),
         makeStatRow("Sky", describeWeather(store, gameState)),
@@ -196,6 +200,14 @@ function makeWorldPanel(app) {
     ];
 
     const children = [makeBox("div", "stat-list", rows)];
+
+    // A mastered venue's payoff is worth explaining before the player ever
+    // casts, not just discovering after the fact. (Roadmap 2, phase 32.)
+    if (venueMastered) {
+        children.push(makeElement("p", "hint",
+            "You've mastered this water. Gear never wears out here, and every catch"
+            + " rolls a little bigger."));
+    }
 
     children.push(makeButton(
         travelIsOpen ? "Close the map" : "Travel somewhere else",

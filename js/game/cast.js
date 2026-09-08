@@ -129,8 +129,16 @@ function beginCast(store, gameState, castPowerFraction) {
     const baitMessage = consumeOneBaitUse(store, gameState);
 
     // The rod, reel and line wear a little on every cast too, whatever
-    // happens next - the same "spent regardless of outcome" rule as bait.
-    const gearMessages = tickWearForCast(store, gameState);
+    // happens next - the same "spent regardless of outcome" rule as bait -
+    // UNLESS this venue is already mastered, in which case gear here never
+    // wears at all: tickWearForCast is simply never called. The separate
+    // probabilistic lure/tackle loss-on-failure mechanic is deliberately
+    // untouched - "gear stops wearing out" is specifically about the
+    // gradual wear this skips, not about bad luck on a failed cast.
+    // (Roadmap 2, phase 32.)
+    const gearMessages = isVenueMastered(store, gameState, gameState.world.location)
+        ? []
+        : tickWearForCast(store, gameState);
 
     // Fishing a place over and over is what earns the free journal hints for
     // the things that live there. (Design spec 10.)
@@ -190,9 +198,18 @@ function finishCastLost(store, gameState, castSession, failure) {
 function finishCastLanded(store, gameState, castSession, valueBonus) {
     const catchResult = castSession.catchResult;
 
+    // Checked immediately either side of recordCatch, since recordCatch is
+    // what can tip this exact venue over from unmastered to mastered - true
+    // only on the one catch that completes it, never before and never again
+    // afterward. (Roadmap 2, phase 32.)
+    const catchLocationId = catchResult.conditions.location;
+    const wasVenueMasteredBefore = isVenueMastered(store, gameState, catchLocationId);
+
     const catchRecord = recordCatch(store, gameState, catchResult);
     const isFirstEver = catchRecord.isFirstEver;
     const isPersonalBest = catchRecord.isPersonalBest;
+
+    const justMasteredVenue = !wasVenueMasteredBefore && isVenueMastered(store, gameState, catchLocationId);
 
     // A special item with a grants block hands over gear rather than money.
     // (Design spec section 14, question 5 - opening something beats being
@@ -218,6 +235,7 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
             catchResult: catchResult,
             isFirstEver: isFirstEver,
             isPersonalBest: isPersonalBest,
+            justMasteredVenue: justMasteredVenue,
             granted: granted,
             grantOverflow: grantOverflow,
             baitMessage: castSession.baitMessage,
@@ -242,14 +260,22 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
     // facts it just revealed actually live. (Roadmap 2, phase 30.)
     const perfectSetupText = catchResult.isPerfectSetupMatch ? " Perfect setup!" : "";
 
+    // The one catch that completes a venue's whole fish list gets its own
+    // callout too, same treatment as a perfect catch - and this phase's
+    // makeOutcomeCard (view-fishing.js) also gives it a visible flag on the
+    // card itself, unlike phase 30's perfect catch which had no outcome-card
+    // space to work with. (Roadmap 2, phase 32.)
+    const venueMasteredText = justMasteredVenue ? " You've mastered this water!" : "";
+
     recordEvent(gameState,
-        "Landed a " + catchResult.catchable.name + sizeText + "." + perfectSetupText,
-        (isFirstEver || catchResult.isPerfectSetupMatch) ? "great" : "good");
+        "Landed a " + catchResult.catchable.name + sizeText + "." + perfectSetupText + venueMasteredText,
+        (isFirstEver || catchResult.isPerfectSetupMatch || justMasteredVenue) ? "great" : "good");
 
     return {
         kind: "landed",
         catchResult: catchResult,
         storedItem: storedItem,
+        justMasteredVenue: justMasteredVenue,
         isFirstEver: isFirstEver,
         isPersonalBest: isPersonalBest,
         granted: granted,

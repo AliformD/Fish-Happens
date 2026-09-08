@@ -48,7 +48,8 @@ const {
     countMatchingPerfectSetupFields, perfectSetupFullyMatches,
     computeFamiliarityRank, computeFamiliarityBonusFraction,
     computeSizeRollModifiers, computeSpeciesBonus,
-    listMountedItemsForSpecies, computeMountedTrophyBonus, listSpeciesBonusesApplying
+    listMountedItemsForSpecies, computeMountedTrophyBonus, listSpeciesBonusesApplying,
+    isVenueMastered
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -3437,6 +3438,121 @@ check("catching the real bluegill up past its first real rank-up reveals bait fi
         }
         const revealed = state.journal[bluegill.id].revealedFields;
         return revealed.length === 1 && revealed[0] === "bait";
+    })());
+
+// ---------------------------------------------------------------------------
+group("Venue mastery (roadmap 2, phase 32)");
+
+const venueTestStore = {
+    lists: {
+        locations: [{ id: "loc_a", name: "Loc A" }, { id: "loc_b", name: "Loc B" }],
+        fish: [
+            { id: "vt_fish_1", requires: { locations: ["loc_a"] } },
+            { id: "vt_fish_2", requires: { locations: ["loc_a"] } },
+            { id: "vt_fish_3", requires: { locations: ["loc_b"] } }
+        ]
+    }
+};
+function venueTestState(caughtIds) {
+    const journal = {};
+    for (const id of caughtIds) { journal[id] = { count: 1 }; }
+    return { journal: journal };
+}
+
+check("isVenueMastered is false below full completion and true once every fish there is caught",
+    isVenueMastered(venueTestStore, venueTestState(["vt_fish_1"]), "loc_a") === false
+        && isVenueMastered(venueTestStore, venueTestState(["vt_fish_1", "vt_fish_2"]), "loc_a") === true);
+
+check("isVenueMastered is never true for an unrecognised location",
+    isVenueMastered(venueTestStore, venueTestState(["vt_fish_1", "vt_fish_2"]), "no_such_place") === false);
+
+check("mastering one venue does not affect another's mastery",
+    (function () {
+        const state = venueTestState(["vt_fish_1", "vt_fish_2"]);
+        return isVenueMastered(venueTestStore, state, "loc_a") === true
+            && isVenueMastered(venueTestStore, state, "loc_b") === false;
+    })());
+
+// Real content and a real beginCast/finishCastLanded pipeline from here on,
+// to prove the mechanism wired all the way through, not just the isolated
+// function above.
+
+const venueFishList = store.lists.fish.filter(function (fish) {
+    const wanted = (fish.requires && Array.isArray(fish.requires.locations)) ? fish.requires.locations : [];
+    return wanted.length === 0 || wanted.includes(A_PLACE);
+});
+
+check("the starting venue has more than one real fish, to test mastery against",
+    venueFishList.length > 1);
+
+check("computeSizeRollModifiers folds in the venue-mastery term once every real fish there is caught",
+    venueFishList.length === 0 ? false : (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.world.location = A_PLACE;
+        for (const fish of venueFishList) {
+            state.journal[fish.id] = { count: 1 };
+        }
+        const modifiers = computeSizeRollModifiers(store, state, venueFishList[0]);
+        const expectedBoost = 1 + store.gameConfig.venue_mastery.size_boost;
+        return Math.abs(modifiers.sizeBandBoost - expectedBoost) < 0.0001;
+    })());
+
+check("computeSizeRollModifiers gives no venue-mastery term with the venue one fish short",
+    venueFishList.length < 2 ? false : (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.world.location = A_PLACE;
+        for (let index = 1; index < venueFishList.length; index++) {
+            state.journal[venueFishList[index].id] = { count: 1 };
+        }
+        // venueFishList[0] is deliberately left uncaught.
+        const modifiers = computeSizeRollModifiers(store, state, venueFishList[0]);
+        return Math.abs(modifiers.sizeBandBoost - 1) < 0.0001;
+    })());
+
+check("beginCast skips gear wear entirely at a mastered venue but wears it normally elsewhere",
+    venueFishList.length === 0 ? false : (function () {
+        const unmasteredState = richPlayer();
+        unmasteredState.world.location = A_PLACE;
+        const beforeUnmastered = unmasteredState.inventory.gear
+            .find(i => i.instanceId === unmasteredState.equippedSetup.rod).condition;
+        beginCast(store, unmasteredState, 0.5);
+        const afterUnmastered = unmasteredState.inventory.gear
+            .find(i => i.instanceId === unmasteredState.equippedSetup.rod).condition;
+
+        const masteredState = richPlayer();
+        masteredState.world.location = A_PLACE;
+        for (const fish of venueFishList) {
+            masteredState.journal[fish.id] = { count: 1 };
+        }
+        const beforeMastered = masteredState.inventory.gear
+            .find(i => i.instanceId === masteredState.equippedSetup.rod).condition;
+        const session = beginCast(store, masteredState, 0.5);
+        const afterMastered = masteredState.inventory.gear
+            .find(i => i.instanceId === masteredState.equippedSetup.rod).condition;
+
+        return afterUnmastered < beforeUnmastered
+            && afterMastered === beforeMastered
+            && session.gearMessages.length === 0;
+    })());
+
+check("finishCastLanded flags justMasteredVenue on exactly the catch that completes a venue",
+    venueFishList.length === 0 ? false : (function () {
+        const state = richPlayer();
+        state.world.location = A_PLACE;
+        for (let index = 0; index < venueFishList.length - 1; index++) {
+            state.journal[venueFishList[index].id] = { count: 1 };
+        }
+        const lastFish = venueFishList[venueFishList.length - 1];
+
+        const firstOutcome = finishCastLanded(store, state,
+            { catchResult: makeLandedCatchResult(lastFish), baitMessage: null, gearMessages: [] }, 1);
+
+        const secondOutcome = finishCastLanded(store, state,
+            { catchResult: makeLandedCatchResult(lastFish), baitMessage: null, gearMessages: [] }, 1);
+
+        return firstOutcome.justMasteredVenue === true && secondOutcome.justMasteredVenue === false;
     })());
 
 // ---------------------------------------------------------------------------

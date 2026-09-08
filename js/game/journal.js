@@ -96,10 +96,14 @@ function computeFamiliarityBonusFraction(rank, maxBonusFraction) {
  * Also folds in a mounted trophy's own size-roll term (Roadmap 2, phase 31)
  * - a second, independent contributor to the SAME sizeBandBoost number,
  * computed by js/game/inventory.js's computeMountedTrophyBonus (the display
- * stores it reads are owned by that file, not this one). This is the "add a
- * term, not a rewrite" the rollModifiers channel was built for in phase 22:
- * resolveCatch, rollSize and this function's own signature are all
- * untouched by adding it.
+ * stores it reads are owned by that file, not this one) - and a third,
+ * venue-mastery term (Roadmap 2, phase 32): a single flat fraction, applied
+ * whenever the CURRENT location (read straight off gameState.world, the same
+ * "no worldState needed" pattern moveToDisplayCase already uses) is
+ * mastered. This is the "add a term, not a rewrite" the rollModifiers
+ * channel was built for in phase 22: resolveCatch, rollSize and this
+ * function's own signature are all untouched by adding it, for a third
+ * phase running.
  */
 function computeSizeRollModifiers(store, gameState, catchable) {
     if (!gameState || !catchable) {
@@ -114,7 +118,27 @@ function computeSizeRollModifiers(store, gameState, catchable) {
 
     const mountedBonus = computeMountedTrophyBonus(store, gameState, catchable);
 
-    return { sizeBandBoost: 1 + familiarityFraction + mountedBonus.sizeBonusFraction };
+    const currentLocationId = gameState.world ? gameState.world.location : null;
+    const venueBoost = isVenueMastered(store, gameState, currentLocationId)
+        ? (typeof ((store.gameConfig || {}).venue_mastery || {}).size_boost === "number"
+            ? store.gameConfig.venue_mastery.size_boost : 0)
+        : 0;
+
+    return { sizeBandBoost: 1 + familiarityFraction + mountedBonus.sizeBonusFraction + venueBoost };
+}
+
+/**
+ * A venue is mastered once every fish species it offers has been caught at
+ * least once - reusing computeCompletionByLocation exactly as it already
+ * counts for the Journal's "By venue" panel and per-venue section headers,
+ * so "mastered" means the same thing everywhere it is shown. A location
+ * with no fish of its own at all (should not happen in real content) is
+ * never mastered - there is nothing to prove there yet. (Roadmap 2, phase 32.)
+ */
+function isVenueMastered(store, gameState, locationId) {
+    const rows = computeCompletionByLocation(store, gameState);
+    const row = rows.find(function (r) { return r.locationId === locationId; });
+    return row !== undefined && row.total > 0 && row.caught >= row.total;
 }
 
 /**

@@ -1332,6 +1332,95 @@ Files: `js/game/journal.js`, `js/game/cast.js`, `js/engine/roll.js`,
 `js/ui/view-journal.js`, `js/ui/view-fishing.js`.
 **Depends on Phases 21, 22 and 25.**
 
+## Phase 32 — built
+
+- **`js/engine/roll.js` needed no code change at all** — its own doc comment
+  already named "venue mastery" by name before this phase existed
+  ("Later phases (familiarity, venue mastery, a mounted trophy) hand in
+  `{ sizeBandBoost }`"), confirmed by reading the file in full before writing
+  anything. A real example of a forecasted file turning out to need nothing,
+  the same kind of finding Phase 30 documented for `tools/simulate.mjs`.
+- **No new persisted state, no schema change, no migration.** "Mastered" is
+  computed entirely from `computeCompletionByLocation` (Phase 21) — `total >
+  0 && caught >= total` — via a new `isVenueMastered(store, gameState,
+  locationId)` in `js/game/journal.js`. `js/data/schemas.js`,
+  `js/data/validator.js`, `js/game/state.js` and `js/game/economy.js` are
+  all untouched; venue mastery carries no sell-price term of its own, unlike
+  familiarity or a mounted trophy — its economic effect flows entirely
+  through the *existing* size-multiplier ceiling by shifting the size roll
+  toward the top of that range more often, exactly as scoped.
+- **The durability exemption is a call-site gate in `beginCast`, not a
+  change inside `tickWearForCast`.** `js/game/durability.js` — not in this
+  phase's own file list — stays completely untouched: `beginCast` simply
+  never calls `tickWearForCast` at a mastered venue, `gearMessages` becomes
+  `[]` instead. Deliberately narrow in scope: only the gradual rod/reel/line
+  wear is exempted — the separate probabilistic lure/tackle
+  loss-on-a-failed-cast mechanic (`rollLureTackleLossOnFailure`) is
+  untouched, since "gear stops wearing out" is specifically about the wear
+  the roadmap's economic-wall framing means, not about bad luck on a failed
+  cast.
+- **The one catch that completes a venue gets a visible moment using two
+  existing precedents together, not a new one.** `finishCastLanded` checks
+  `isVenueMastered` immediately either side of `recordCatch` (which is what
+  can tip it over) and threads `justMasteredVenue` onto the outcome object
+  next to `isFirstEver`. `view-fishing.js`'s `makeOutcomeCard` — in this
+  phase's file list, unlike Phase 30's "Perfect setup!", which had no
+  outcome-card space to work with — gets a second `"outcome-flag"` div
+  ("Venue mastered!") alongside the existing "New discovery" one, and the
+  existing "Landed a X..." `recordEvent` line gains its own appended clause
+  ("You've mastered this water!") and joins the existing tone-bump check,
+  the same mechanism Phase 30 used for its own achievement callout.
+- **A real content fact, found only by testing against it**: the starting
+  venue's own two catchable species (Stray Minnow, Golden Shiner) both have
+  an empty `requires.locations` — universal ("Anywhere") fish that count
+  toward Sawmill Creek's completion total via Phase 21's own
+  `livesEverywhere` rule, but never get their own per-venue section in
+  `groupCatchablesByLocation` (which only sections a catchable that
+  explicitly names a location) — pre-existing, already-documented Phase 21
+  behaviour, not something this phase changes. This meant the Journal's
+  "By venue" panel row for Sawmill Creek shows "Mastered" correctly (and
+  did, confirmed in a real browser) while its own per-venue *section*
+  header never renders at all for this specific starting venue — verifying
+  the section-header wording needed a real venue with its own explicitly-
+  tied fish (Cypress River Bend) instead.
+
+**Verified** with 406/406 in `tools/self-test.mjs` (8 new checks:
+`isVenueMastered` against a synthetic completion state — below full
+completion, at full completion, an unrecognised location, one venue's
+mastery not leaking into another's — and real-content checks proving
+`computeSizeRollModifiers`'s new term appears only once every real fish at
+the starting venue is caught and not with one short, `beginCast` skipping
+`tickWearForCast` entirely at a mastered venue while still wearing gear
+normally elsewhere in the same run, and `finishCastLanded` flagging
+`justMasteredVenue` true on exactly the catch that completes a venue and
+false on every catch after). Following this window's standing discipline,
+confirmed twice: a full revert of every changed implementation file
+crashed the isolated `isVenueMastered` checks outright; a narrower,
+single-line disable of just the `beginCast` wear-gate (leaving
+`isVenueMastered` and the size-roll term intact) failed exactly the one
+check that depends on it and nothing else — proof the coverage tracks the
+actual mechanism, not just the file set around it. `tools/check-content.mjs`
+loads clean. `tools/simulate.mjs --days=30` completes with no crash, needing
+no changes, exactly as forecast.
+
+In a real browser: forced the starting venue one fish short of mastered,
+confirmed gear still wore down normally on a cast there, then landed the
+last species through the real `finishCastLanded` pipeline and saw, on that
+exact catch: both "New discovery" and "Venue mastered!" flags on the
+outcome card, the event log read "Landed a Golden Shiner (1.00 lb). You've
+mastered this water!", the Fish screen's "Where" row highlighted with the
+venue name and a hint line explaining both rewards, and a following cast at
+that same venue produced zero gear-wear messages with the rod's condition
+completely unchanged, while a control cast at an unmastered state wore the
+rod down normally. The Journal's "By venue" panel showed "Sawmill Creek —
+2 of 2 — Mastered" in the same highlighted colour Familiarity/Mounted
+trophy rows already use; mastering a second, larger real venue (Cypress
+River Bend, 30 real tied fish) confirmed its own per-venue section header
+reads "Cypress River Bend — 30 of 30 found — Mastered". No console errors
+in any of it. No horizontal overflow at 360px on the Journal screen or the
+Fish screen with both outcome-card flags and the mastery hint all showing
+at once.
+
 ---
 
 # Group E — economy and content
