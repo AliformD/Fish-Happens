@@ -114,6 +114,14 @@ function makeLivewellCard(app, storedItem) {
             "x" + priceDetails.hooksetBonus.toFixed(2), "stat-bonus"));
     }
 
+    // Familiarity's permanent per-species bonus (roadmap 2, phase 30) - and
+    // the one line every future permanent bonus (a mounted trophy, venue
+    // mastery) adds alongside it, per computeSpeciesBonus in economy.js.
+    if (priceDetails.speciesBonusMultiplier !== 1) {
+        breakdownRows.push(makeStatRow("Familiarity",
+            "x" + priceDetails.speciesBonusMultiplier.toFixed(2), "stat-bonus"));
+    }
+
     breakdownRows.push(makeStatRow("Sells for", formatMoney(roundedPrice), "stat-total"));
 
     card.appendChild(makeBox("div", "stat-list", breakdownRows));

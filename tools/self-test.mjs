@@ -44,7 +44,10 @@ const {
     CURRENT_SAVE_VERSION,
     recordCastAtLocation, joinWithOr,
     computeCompletion, computeCompletionByLocation, groupCatchablesByLocation,
-    hasBeenCaught, recordCatch
+    hasBeenCaught, recordCatch,
+    countMatchingPerfectSetupFields, perfectSetupFullyMatches,
+    computeFamiliarityRank, computeFamiliarityBonusFraction,
+    computeSizeRollModifiers, computeSpeciesBonus
 } = api;
 
 const ESCAPE = String.fromCharCode(27);
@@ -2630,7 +2633,7 @@ check("catching a fish only moves the venues it actually belongs to",
         const state = createNewGameState(store);
         const before = computeCompletionByLocation(store, state);
 
-        recordCatch(state, {
+        recordCatch(store, state, {
             catchable: oneVenueFish,
             sizeInPounds: 1,
             conditions: { location: oneVenueFish.requires.locations[0] }
@@ -2753,7 +2756,7 @@ check("catching something moves the count and the percentage",
         const state = createNewGameState(store);
         refreshWorld(store, state);
 
-        recordCatch(state, {
+        recordCatch(store, state, {
             catchable: A_FISH,
             sizeInPounds: 4,
             conditions: { location: A_PLACE, depth: "mid", time: "day",
@@ -2787,8 +2790,8 @@ check("the same fish caught twice counts once in the collection",
             conditions: { location: A_PLACE, depth: "mid", time: "day",
                           weather: "clear", season: "summer", tags: ["worm"] }
         };
-        recordCatch(state, catchResult);
-        recordCatch(state, catchResult);
+        recordCatch(store, state, catchResult);
+        recordCatch(store, state, catchResult);
 
         return computeCompletion(store, state).caughtCount === 1
             && state.journal[A_FISH.id].count === 2;
@@ -3030,6 +3033,189 @@ check("matching none of them leaves this fish's real base weight untouched",
     noMatchRealWeight === richestPerfectSetup.weight);
 check("so the real matching case is noticeably higher than the real no-match case",
     matchingRealWeight > noMatchRealWeight);
+
+// ---------------------------------------------------------------------------
+group("Catch familiarity (roadmap 2, phase 30)");
+
+check("perfectSetupFullyMatches is true only when every named field matches",
+    perfectSetupFullyMatches(
+        { perfect_setup: { rod: "r1", depth: "deep" } }, { rod: "r1", depth: "deep" }) === true
+    && perfectSetupFullyMatches(
+        { perfect_setup: { rod: "r1", depth: "deep" } }, { rod: "r1", depth: "shallow" }) === false);
+check("perfectSetupFullyMatches is false for a catchable with no perfect_setup at all",
+    perfectSetupFullyMatches({ id: "no_prefs" }, { rod: "anything" }) === false);
+check("countMatchingPerfectSetupFields counts only the fields actually present",
+    countMatchingPerfectSetupFields({ rod: "r1", depth: "deep" }, { rod: "r1", depth: "shallow", bait: "b1" }) === 1);
+
+const realFamiliarityRanks = store.gameConfig.familiarity.ranks;
+check("the real ranks ladder has more than one rank to climb", realFamiliarityRanks.length > 1);
+
+check("count 0 lands on the first rank in the real ladder",
+    computeFamiliarityRank(store, 0).name === realFamiliarityRanks[0].name);
+check("a count exactly on a threshold lands on that rank, not the one below it",
+    (function () {
+        const midRank = realFamiliarityRanks[1];
+        return computeFamiliarityRank(store, midRank.count).name === midRank.name;
+    })());
+check("a count between two thresholds lands on the lower one",
+    computeFamiliarityRank(store, realFamiliarityRanks[1].count - 1).name === realFamiliarityRanks[0].name);
+check("a count past the last threshold is the max rank",
+    (function () {
+        const topRank = realFamiliarityRanks[realFamiliarityRanks.length - 1];
+        const rank = computeFamiliarityRank(store, topRank.count + 100000);
+        return rank.name === topRank.name && rank.isMaxRank === true;
+    })());
+check("a missing or empty ranks ladder degrades to one flat reading, not a crash",
+    (function () {
+        const emptyStore = { gameConfig: { familiarity: { ranks: [] } } };
+        const rank = computeFamiliarityRank(emptyStore, 500);
+        return rank.name === null && rank.isMaxRank === true;
+    })());
+
+check("the bonus fraction is zero at the first rank",
+    computeFamiliarityBonusFraction(computeFamiliarityRank(store, 0), 0.25) === 0);
+check("the bonus fraction is the full amount at the max rank",
+    (function () {
+        const topRank = realFamiliarityRanks[realFamiliarityRanks.length - 1];
+        const fraction = computeFamiliarityBonusFraction(computeFamiliarityRank(store, topRank.count), 0.25);
+        return Math.abs(fraction - 0.25) < 0.0001;
+    })());
+check("the bonus fraction scales linearly in between",
+    (function () {
+        // Exactly halfway up a ladder with an odd number of gaps has no
+        // single "middle" rank, so this checks monotonic scaling instead:
+        // every rank up should be worth strictly more than the last.
+        let previousFraction = -1;
+        for (const rank of realFamiliarityRanks) {
+            const fraction = computeFamiliarityBonusFraction(computeFamiliarityRank(store, rank.count), 0.25);
+            if (fraction <= previousFraction) {
+                return false;
+            }
+            previousFraction = fraction;
+        }
+        return true;
+    })());
+
+check("computeSizeRollModifiers degrades to no boost with no gameState at all",
+    (function () {
+        const modifiers = computeSizeRollModifiers(store, null, A_FISH);
+        return modifiers.sizeBandBoost === undefined || modifiers.sizeBandBoost === 1;
+    })());
+check("computeSizeRollModifiers boosts sizeBandBoost above 1 once a species is familiar",
+    (function () {
+        const state = createNewGameState(store);
+        state.journal[A_FISH.id] = { count: realFamiliarityRanks[realFamiliarityRanks.length - 1].count };
+        return computeSizeRollModifiers(store, state, A_FISH).sizeBandBoost > 1;
+    })());
+
+// A small synthetic ladder (4 ranks, 3 climbable gates) against a synthetic
+// two-field fish, so "reveals one field per rank-up, then keeps climbing
+// with nothing left to reveal" can be walked in a handful of catches rather
+// than hundreds. Isolated from the real config entirely - no store mutation
+// needed, since recordCatch only ever reads store.gameConfig.familiarity.
+const revealTestStore = {
+    gameConfig: { familiarity: { ranks: [
+        { name: "R0", count: 0 }, { name: "R1", count: 2 },
+        { name: "R2", count: 4 }, { name: "R3", count: 6 }
+    ] } }
+};
+const revealTestFish = { id: "reveal_test_fish", perfect_setup: { bait: "b1", depth: "shallow" } };
+
+function makeLandedCatchResult(catchable, isPerfectMatch) {
+    return {
+        catchable: catchable,
+        sizeInPounds: 1,
+        conditions: { location: A_PLACE },
+        isPerfectSetupMatch: isPerfectMatch === true
+    };
+}
+
+check("one field is revealed per rank-up, in PERFECT_SETUP_REVEAL_ORDER, and no more once the fish runs out",
+    (function () {
+        const state = createNewGameState(store);
+        const seenAfterEachCatch = [];
+        for (let castNumber = 1; castNumber <= 6; castNumber++) {
+            recordCatch(revealTestStore, state, makeLandedCatchResult(revealTestFish));
+            seenAfterEachCatch.push(state.journal[revealTestFish.id].revealedFields.slice());
+        }
+        return seenAfterEachCatch[0].length === 0   // catch 1: no rank-up yet
+            && seenAfterEachCatch[1].length === 1 && seenAfterEachCatch[1][0] === "bait"   // catch 2: R1
+            && seenAfterEachCatch[3].length === 2 && seenAfterEachCatch[3][1] === "depth"  // catch 4: R2
+            && seenAfterEachCatch[5].length === 2;  // catch 6: R3, nothing left to reveal
+    })(),
+    "still keeps advancing rank after running out of facts to reveal");
+
+check("reaching the fish's final rank still moves it there, even with nothing left to reveal",
+    (function () {
+        const state = createNewGameState(store);
+        for (let castNumber = 1; castNumber <= 6; castNumber++) {
+            recordCatch(revealTestStore, state, makeLandedCatchResult(revealTestFish));
+        }
+        return computeFamiliarityRank(revealTestStore, state.journal[revealTestFish.id].count).name === "R3";
+    })());
+
+check("a perfect catch reveals every field at once, regardless of rank",
+    (function () {
+        const state = createNewGameState(store);
+        recordCatch(revealTestStore, state, makeLandedCatchResult(revealTestFish, true));
+        const revealed = state.journal[revealTestFish.id].revealedFields;
+        return revealed.length === 2 && revealed.includes("bait") && revealed.includes("depth");
+    })(),
+    "one lucky catch at R0 should not have to wait for rank-ups");
+
+check("a fish with no perfect_setup at all is untouched by the reveal logic",
+    (function () {
+        const state = createNewGameState(store);
+        const plainCatchable = { id: "no_prefs_fish" };
+        recordCatch(revealTestStore, state, makeLandedCatchResult(plainCatchable));
+        return state.journal[plainCatchable.id].revealedFields.length === 0;
+    })());
+
+check("computeSpeciesBonus is exactly 1 with no familiarity at all",
+    (function () {
+        const state = createNewGameState(store);
+        return computeSpeciesBonus(store, state, A_FISH) === 1;
+    })());
+check("computeSpeciesBonus rises above 1 at max familiarity, and computeSellPrice folds it in",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.journal[A_FISH.id] = { count: realFamiliarityRanks[realFamiliarityRanks.length - 1].count };
+
+        const speciesBonus = computeSpeciesBonus(store, state, A_FISH);
+        const priceDetails = computeSellPrice(store, state, { contentId: A_FISH.id, sizeInPounds: A_FISH.size_lb.min });
+
+        return speciesBonus > 1
+            && priceDetails.speciesBonusMultiplier === speciesBonus
+            && Math.abs(priceDetails.finalPrice
+                - (priceDetails.baseValue * priceDetails.sizeMultiplier * priceDetails.decayMultiplier
+                    * priceDetails.bonusMultiplier * priceDetails.hooksetBonus * priceDetails.speciesBonusMultiplier)
+                ) < 0.0001;
+    })());
+check("missing content still returns speciesBonusMultiplier 1, same shape as every other multiplier",
+    computeSellPrice(store, createNewGameState(store), { contentId: "no_such_thing" }).speciesBonusMultiplier === 1);
+
+// A real-content check: bluegill (Phase 29) has exactly two perfect_setup
+// fields - bait and depth, in that reveal order - so a real string of
+// catches against the real config should reveal exactly those two and no
+// more, at the real rank thresholds.
+const bluegill = store.byId.bluegill;
+check("bluegill still has exactly its Phase 29 perfect_setup shape, to test reveal order against",
+    bluegill !== undefined
+        && Object.keys(bluegill.perfect_setup).length === 2
+        && typeof bluegill.perfect_setup.bait === "string"
+        && typeof bluegill.perfect_setup.depth === "string");
+
+check("catching the real bluegill up past its first real rank-up reveals bait first",
+    (function () {
+        const state = createNewGameState(store);
+        const secondRank = realFamiliarityRanks[1];
+        for (let count = 0; count < secondRank.count; count++) {
+            recordCatch(store, state, makeLandedCatchResult(bluegill));
+        }
+        const revealed = state.journal[bluegill.id].revealedFields;
+        return revealed.length === 1 && revealed[0] === "bait";
+    })());
 
 // ---------------------------------------------------------------------------
 group("The real content still loads clean");

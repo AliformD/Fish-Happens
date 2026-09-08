@@ -202,6 +202,22 @@ defineContent("game_config.js", {
     "rentable_time_bands": ["dawn", "day"]
   },
 
+  "_comment_familiarity": "How well the player knows one species, purely from the number of times they have caught it - entry.count in the journal, nothing new to track. Ranks are a ladder read top-down: the highest rank whose count you have reached is the one that applies. size_boost_at_max_rank and sell_bonus_at_max_rank both scale linearly with rank progress, reaching their full amount only at the last rank (Mastery) - a smooth curve, not a single unlock. See computeFamiliarityRank/computeSizeRollModifiers in journal.js and computeSpeciesBonus in economy.js. (Roadmap 2, phase 30.)",
+  "familiarity": {
+    "ranks": [
+      { "name": "Rookie",  "count": 0 },
+      { "name": "Angler",  "count": 10 },
+      { "name": "Regular", "count": 25 },
+      { "name": "Sharp",   "count": 50 },
+      { "name": "Veteran", "count": 75 },
+      { "name": "Expert",  "count": 125 },
+      { "name": "Elite",   "count": 200 },
+      { "name": "Mastery", "count": 250 }
+    ],
+    "size_boost_at_max_rank": 0.25,
+    "sell_bonus_at_max_rank": 0.25
+  },
+
   "_comment_vocabulary": "The allowed words for each condition field. If you want a new season or a new depth band, add it here first, then the validator will stop complaining about it in your fish files.",
   "vocabulary": {
     "types": ["fish", "junk", "special"],

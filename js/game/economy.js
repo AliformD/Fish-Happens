@@ -175,6 +175,25 @@ function listBonusesApplyingTo(store, gameState, catchable, caughtItem) {
 }
 
 /**
+ * Every PERMANENT per-species bonus that isn't one of the sale's other,
+ * temporary multipliers - familiarity now, a mounted trophy or venue
+ * mastery in later phases. One function every future one of those adds a
+ * single line to, rather than `computeSellPrice` growing a new term each
+ * time. (Roadmap 2, phase 30 - see the roadmap's "Two shared channels.")
+ */
+function computeSpeciesBonus(store, gameState, catchable) {
+    let multiplier = 1;
+
+    const entry = getJournalEntry(gameState, catchable.id);
+    const count = entry ? entry.count : 0;
+    const rank = computeFamiliarityRank(store, count);
+    const maxSellBonus = ((store.gameConfig || {}).familiarity || {}).sell_bonus_at_max_rank;
+    multiplier *= 1 + computeFamiliarityBonusFraction(rank, maxSellBonus);
+
+    return multiplier;
+}
+
+/**
  * The full price for one caught thing, plus a breakdown so the sell screen can
  * show the player exactly why it is worth what it is worth.
  *
@@ -199,6 +218,7 @@ function computeSellPrice(store, gameState, caughtItem) {
             decayMultiplier: 1,
             bonusMultiplier: 1,
             hooksetBonus: 1,
+            speciesBonusMultiplier: 1,
             timesSold: 0,
             bonusesApplying: [],
             daysUntilRecovery: null
@@ -212,6 +232,7 @@ function computeSellPrice(store, gameState, caughtItem) {
     const sizeMultiplier = computeSizeMultiplier(catchable, caughtItem.sizeInPounds, economyConfig);
     const decayMultiplier = computeDecayMultiplier(timesSold, economyConfig);
     const bonusMultiplier = computeBonusMultiplier(store, gameState, catchable, caughtItem);
+    const speciesBonusMultiplier = computeSpeciesBonus(store, gameState, catchable);
 
     // A perfect hookset is worth a little more at the counter. Older saves and
     // anything landed on a normal hookset have no bonus recorded, which reads
@@ -220,7 +241,8 @@ function computeSellPrice(store, gameState, caughtItem) {
         ? caughtItem.valueBonus
         : 1;
 
-    const finalPrice = baseValue * sizeMultiplier * decayMultiplier * bonusMultiplier * hooksetBonus;
+    const finalPrice = baseValue * sizeMultiplier * decayMultiplier * bonusMultiplier
+        * hooksetBonus * speciesBonusMultiplier;
 
     return {
         finalPrice: finalPrice,
@@ -230,6 +252,7 @@ function computeSellPrice(store, gameState, caughtItem) {
         decayMultiplier: decayMultiplier,
         bonusMultiplier: bonusMultiplier,
         hooksetBonus: hooksetBonus,
+        speciesBonusMultiplier: speciesBonusMultiplier,
         timesSold: timesSold,
         bonusesApplying: listBonusesApplyingTo(store, gameState, catchable, caughtItem),
         daysUntilRecovery: daysUntilNextRecovery(store, gameState, catchable.id)

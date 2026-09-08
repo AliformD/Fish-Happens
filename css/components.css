@@ -425,6 +425,7 @@
 .tag-mythic     { color: var(--rarity-mythic);     border-color: var(--rarity-mythic); }
 .tag-trophy     { color: var(--colour-gold);       border-color: var(--colour-gold); }
 .tag-here       { color: var(--colour-accent);     border-color: var(--colour-accent); }
+.tag-rank       { color: var(--colour-accent);     border-color: var(--colour-accent); }
 
 /* --- The outcome card --------------------------------------------------- */
 

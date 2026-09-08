@@ -39,6 +39,114 @@ function makeConditionKey(conditions) {
 }
 
 /**
+ * The fixed order perfect_setup fields get revealed in, one per rank-up. A
+ * fish only ever gives away facts it actually has - a field it does not
+ * name is simply skipped, never revealed as a placeholder. (Roadmap 2,
+ * phase 30.)
+ */
+const PERFECT_SETUP_REVEAL_ORDER = ["rod", "line", "bait", "lure", "tackle", "depth"];
+
+/**
+ * Which familiarity rank a catch count has reached - the highest rank in
+ * the ladder (game_config.js's familiarity.ranks) whose own count threshold
+ * has been met or passed. Degrades to one flat "no rank" reading when the
+ * ladder is missing or empty, rather than crashing. (Roadmap 2, phase 30.)
+ */
+function computeFamiliarityRank(store, count) {
+    const ranks = ((store.gameConfig || {}).familiarity || {}).ranks;
+    if (!Array.isArray(ranks) || ranks.length === 0) {
+        return { name: null, rankIndex: 0, maxRankIndex: 0, isMaxRank: true };
+    }
+
+    let rankIndex = 0;
+    for (let index = 0; index < ranks.length; index++) {
+        if (count >= ranks[index].count) {
+            rankIndex = index;
+        }
+    }
+
+    return {
+        name: ranks[rankIndex].name,
+        rankIndex: rankIndex,
+        maxRankIndex: ranks.length - 1,
+        isMaxRank: rankIndex === ranks.length - 1
+    };
+}
+
+/**
+ * How much of a maximum bonus fraction the current rank has earned so far -
+ * a straight line from 0 at the first rank to the full amount at the last
+ * one, not a single cliff-edge unlock. (Roadmap 2, phase 30.)
+ */
+function computeFamiliarityBonusFraction(rank, maxBonusFraction) {
+    if (typeof maxBonusFraction !== "number" || rank.maxRankIndex <= 0) {
+        return 0;
+    }
+    return (rank.rankIndex / rank.maxRankIndex) * maxBonusFraction;
+}
+
+/**
+ * The rollModifiers resolveCatch hands to rollSize for one specific catch
+ * (js/engine/catch-engine.js), built from how familiar the player already
+ * is with this species BEFORE this catch - recordCatch has not run yet at
+ * this point, so a catch's own size is earned by every catch before it, not
+ * by itself. A missing gameState (a tool resolving a catch with no player
+ * state at all) degrades to no boost. (Roadmap 2, phase 30.)
+ */
+function computeSizeRollModifiers(store, gameState, catchable) {
+    if (!gameState || !catchable) {
+        return {};
+    }
+
+    const entry = getJournalEntry(gameState, catchable.id);
+    const count = entry ? entry.count : 0;
+    const rank = computeFamiliarityRank(store, count);
+    const maxBoost = ((store.gameConfig || {}).familiarity || {}).size_boost_at_max_rank;
+
+    return { sizeBandBoost: 1 + computeFamiliarityBonusFraction(rank, maxBoost) };
+}
+
+/**
+ * Reveals perfect_setup facts as familiarity grows. A perfect catch reveals
+ * every field the species names outright, regardless of rank - "landing one
+ * with the full perfect setup by luck." Otherwise, one rank-up reveals
+ * exactly one not-yet-revealed field, in PERFECT_SETUP_REVEAL_ORDER; a
+ * species with fewer facts than ranks simply runs out early while still
+ * climbing the ladder. Does nothing for a catchable with no perfect_setup
+ * at all. (Roadmap 2, phase 30.)
+ */
+function revealPerfectSetupProgress(store, catchResult, entry, countBefore) {
+    const perfectSetup = catchResult.catchable.perfect_setup;
+    if (!perfectSetup) {
+        return;
+    }
+
+    // Self-heals a journal entry written before this phase existed, rather
+    // than requiring a save migration - this whole roadmap's standing rule.
+    if (!Array.isArray(entry.revealedFields)) {
+        entry.revealedFields = [];
+    }
+
+    if (catchResult.isPerfectSetupMatch) {
+        entry.revealedFields = Object.keys(perfectSetup);
+        return;
+    }
+
+    const rankBefore = computeFamiliarityRank(store, countBefore);
+    const rankAfter = computeFamiliarityRank(store, entry.count);
+    if (rankAfter.rankIndex <= rankBefore.rankIndex) {
+        return;
+    }
+
+    for (const fieldName of PERFECT_SETUP_REVEAL_ORDER) {
+        if (perfectSetup[fieldName] !== undefined && !entry.revealedFields.includes(fieldName)) {
+            entry.revealedFields.push(fieldName);
+            return;
+        }
+    }
+}
+
+/**
  * Records a successful catch.
  *
  * Returns { isFirstEver, isPersonalBest }. isFirstEver is true for the very
@@ -49,7 +157,7 @@ function makeConditionKey(conditions) {
  * own "new discovery" fuss. (Design spec section 14, item 3 - "beat your own
  * record" is what a personal-best sound is layered onto.)
  */
-function recordCatch(gameState, catchResult) {
+function recordCatch(store, gameState, catchResult) {
     const contentId = catchResult.catchable.id;
     const isFirstEver = gameState.journal[contentId] === undefined;
 
@@ -66,11 +174,17 @@ function recordCatch(gameState, catchResult) {
             biggestCaughtLocation: null,
 
             firstCaughtDay: gameState.world.day,
-            conditionsSeen: []
+            conditionsSeen: [],
+
+            // Which of this species' own perfect_setup fields the player
+            // has learned. See revealPerfectSetupProgress above. (Roadmap 2,
+            // phase 30.)
+            revealedFields: []
         };
     }
 
     const entry = gameState.journal[contentId];
+    const countBefore = entry.count;
     entry.count += 1;
 
     let isPersonalBest = false;
@@ -112,6 +226,8 @@ function recordCatch(gameState, catchResult) {
             tags: Array.isArray(conditions.tags) ? conditions.tags.slice() : []
         });
     }
+
+    revealPerfectSetupProgress(store, catchResult, entry, countBefore);
 
     return { isFirstEver: isFirstEver, isPersonalBest: isPersonalBest };
 }
