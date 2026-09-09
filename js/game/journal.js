@@ -48,7 +48,7 @@ const PERFECT_SETUP_REVEAL_ORDER = ["rod", "line", "bait", "lure", "tackle", "de
 
 /**
  * Which familiarity rank a catch count has reached - the highest rank in
- * the ladder (game_config.js's familiarity.ranks) whose own count threshold
+ * the ladder (game_config.json's familiarity.ranks) whose own count threshold
  * has been met or passed. Degrades to one flat "no rank" reading when the
  * ladder is missing or empty, rather than crashing. (Roadmap 2, phase 30.)
  */
@@ -271,7 +271,7 @@ function recordCatch(store, gameState, catchResult) {
  * Overall and per-family completion.
  *
  * Note there is no hardcoded list of families anywhere - the families are
- * discovered by reading the content, so adding a new family to fish.js makes
+ * discovered by reading the content, so adding a new family to fish.json makes
  * a new row appear here with no code change.
  */
 function computeCompletion(store, gameState) {

@@ -240,7 +240,7 @@ let biggestWorldRecord = null;
 
 // Which size band each sized catch landed in, in config order - the ground
 // truth for whether the roadmap 2 phase 22 tuning actually behaves the way
-// the numbers in game_config.js's catch.size_bands suggest it should. Read
+// the numbers in game_config.json's catch.size_bands suggest it should. Read
 // this after any change to size_bands or size_escalation_chance.
 const sizeBandCounts = {};
 let sizedCatchCount = 0;
@@ -440,7 +440,7 @@ if (biggestWorldRecord) {
         + biggestWorldRecord.maxKnown.toFixed(2) + " lb"));
 }
 
-// How the durability.js wear/loss tuning in game_config.js actually plays out
+// How the durability.js wear/loss tuning in game_config.json actually plays out
 // over real casts, next to what the config alone predicts (max_by_rarity /
 // wear_per_cast) - the same "measure it, don't guess" treatment phase 22 gave
 // the size bands. Only prints a slot that actually broke or lost something
@@ -491,7 +491,7 @@ if (anyWear || anyLoss) {
 }
 
 // The realised size-band distribution - the actual ground truth for how the
-// catch.size_bands and size_escalation_chance tuning in game_config.js
+// catch.size_bands and size_escalation_chance tuning in game_config.json
 // behaves, since the odds_weight numbers alone do not say how a legendary
 // hookset frequency or a full day of fishing actually feels. (Roadmap 2,
 // phase 22.)
@@ -516,7 +516,7 @@ if (sizedCatchCount > 0) {
 
 // What selling everything as it comes in actually earns, plus the
 // theoretical ceiling every one of Group D's mastery bonuses can stack up
-// to at once - computed live from whatever game_config.js currently says,
+// to at once - computed live from whatever game_config.json currently says,
 // not hand arithmetic, so a later change to any of these four numbers gets
 // an immediate, accurate answer here. This is the roadmap's own "simulate
 // the full multiplier stack... before content authoring locks base values

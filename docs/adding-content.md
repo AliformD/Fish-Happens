@@ -7,6 +7,37 @@ Everything here lives in the `data` folder.
 
 ---
 
+## Saving your changes: one command
+
+The game does not read the `.json` files directly. A browser refuses to read
+files off your hard drive, so the content is packed into one generated script,
+`data/content-bundle.js`, and that is what `index.html` loads.
+
+**After editing any file in `data/`, run:**
+
+```
+node tools/build-content.mjs
+```
+
+Or start it once and forget about it — this rebuilds every time you save:
+
+```
+node tools/build-content.mjs --watch
+```
+
+If you forget, nothing breaks quietly. `node tools/check-content.mjs` compares
+the two and says so in capital letters:
+
+```
+THE GAME IS NOT PLAYING THIS CONTENT
+  data/content-bundle.js is out of date ...
+  Fix it with:  node tools/build-content.mjs
+```
+
+Never edit `data/content-bundle.js` by hand — it is overwritten every build.
+
+---
+
 ## The one rule that makes this work
 
 **A missing field means "no restriction".**
@@ -21,22 +52,24 @@ That is why 500 fish is a realistic goal by hand.
 
 ## Your first fish
 
-Open `data/fish.js`.
+Open `data/fish.json`.
 
-The very first line and the very last line are wrappers that hand the list to
-the game — leave those two alone:
+It is an ordinary JSON list: it starts with `[`, ends with `]`, and every fish
+sits inside `{ }` with a comma between them.
 
-```js
-defineContent("fish.js", [      <-- leave this line alone
-
+```json
+[
     ... your fish go here ...
-
-]);                              <-- and this one
+]
 ```
 
-Between them it is an ordinary list: it starts with `[`, ends with `]`, and
-every fish sits inside `{ }` with a comma between them. That part is written in
-plain JSON exactly as you would expect.
+One thing JSON will not let you do is write a comment. If you want to leave
+yourself a note, add a field whose name starts with an underscore — the game
+skips those on purpose:
+
+```json
+{ "_note": "this one is deliberately rare", "id": "moon_carp", ... }
+```
 
 Here is the smallest fish that will work:
 
@@ -113,7 +146,7 @@ Add a `requires` block. Every field inside it is optional.
 
 | Requirement | Meaning |
 |---|---|
-| `locations` | Only at these places. Ids from `locations.js`. |
+| `locations` | Only at these places. Ids from `locations.json`. |
 | `depth` | `shallow`, `mid`, `deep`. |
 | `time` | `dawn`, `day`, `dusk`, `night`. |
 | `weather` | `clear`, `cloudy`, `rain`, `storm`, `fog`. |
@@ -175,10 +208,10 @@ handing you the whole `perfect_setup` block up front.
 ## How hard a fish is to fight
 
 You do not write that per fish. It comes from `rarity`, through
-`data/difficulty_tiers.js`.
+`data/difficulty_tiers.json`.
 
 A `rare` fish automatically gets rare-tier hookset windows, stamina, and a
-narrow tension band. Change `difficulty_tiers.js` once and you have retuned
+narrow tension band. Change `difficulty_tiers.json` once and you have retuned
 every fish in the game.
 
 If you want **one** fish to break the pattern — a common that fights like a
@@ -218,7 +251,7 @@ be pure collecting, set them all to `none`. Neither needs a code change.
 
 ### If fights feel wrong
 
-The feel numbers are all in `game_config.js` under `"fight"`, and each one is
+The feel numbers are all in `game_config.json` under `"fight"`, and each one is
 commented. The two that matter most:
 
 - `stamina_drain_per_second` — how quickly fights end
@@ -246,8 +279,8 @@ these two ideas, half the design space disappears.
 
 ## Adding gear
 
-Same idea, different files. `rods.js`, `reels.js`, `lines.js`,
-`baits.js`, `lures.js`, `tackle.js`.
+Same idea, different files. `rods.json`, `reels.json`, `lines.json`,
+`baits.json`, `lures.json`, `tackle.json`.
 
 Gear is **a key, not a power number.** A rod does not make you better at
 fishing — it changes which fish are on the table at all.
@@ -275,8 +308,14 @@ The most useful fields:
 
 ## Adding a location
 
-`data/locations.js`. Each one names a weather profile, which is what gives the
+`data/locations.json`. Each one names a weather profile, which is what gives the
 place its own sky.
+
+**Keep the file sorted by tier, low to high** — creek, then river, then lake,
+then ocean. Several screens read the file's own order as the progression
+ladder: the travel list and the Journal's venue grouping both show places in
+the order they appear here. A new venue dropped in the wrong place will still
+work, it will just show up in an odd spot on those screens.
 
 ```json
 {
@@ -320,7 +359,7 @@ both fields out for a place that is fully reachable on foot.
 
 ## Adding weather
 
-`data/weather_profiles.js`. Weather works in two layers:
+`data/weather_profiles.json`. Weather works in two layers:
 
 1. At the start of each day, one **day type** is rolled — `clear_day`,
    `scattered` or `stormy`.
@@ -387,7 +426,7 @@ node tools/simulate.mjs --casts=50000 --time=night --weather=fog
 
 ## Adding a tackle box
 
-`data/tackleboxes.js`.
+`data/tackleboxes.json`.
 
 ```json
 {
@@ -421,7 +460,7 @@ wasted, and you get an item one tier lower instead of a broken box.
 
 ## Adding an upgrade
 
-`data/upgrades.js`. These grow the four inventories.
+`data/upgrades.json`. These grow the four inventories.
 
 ```json
 {
@@ -440,7 +479,7 @@ wasted, and you get an item one tier lower instead of a broken box.
 
 ## Adding a boat
 
-`data/boats.js`. Not an upgrade, on purpose: an upgrade only ever grows one
+`data/boats.json`. Not an upgrade, on purpose: an upgrade only ever grows one
 inventory and cannot say "removes the boat rental fee", and a boat needs both.
 
 ```json
@@ -496,7 +535,7 @@ anything else, so both kinds are fine to write.
 
 There is no content file for sale bonuses — they build themselves from what is
 already in your fish and location files. What a bonus can *be about* is set in
-`game_config.js` under `"bonuses"`:
+`game_config.json` under `"bonuses"`:
 
 ```json
 "bonuses": {
@@ -513,11 +552,11 @@ Every kind reads the content rather than a written list:
 
 - **family** — every `family` you have used on a fish
 - **rarity** — every rarity at least one fish actually is
-- **water_type** — every `water_type` in `locations.js`
+- **water_type** — every `water_type` in `locations.json`
 - **trophy** — anything caught at or above `trophy_min_fraction` of its own
   size range
 
-So **writing a new family into `fish.js` makes bonuses start appearing for it**
+So **writing a new family into `fish.json` makes bonuses start appearing for it**
 with no other change. Remove a kind from `kinds` and that sort of bonus stops
 being rolled.
 
@@ -586,7 +625,7 @@ It will tell you the file, the entry, the field, and what is wrong — and if it
 looks like a spelling slip, it suggests what you probably meant:
 
 ```
-x  fish.js > midnight_eel > requires.bait_tags[0]
+x  fish.json > midnight_eel > requires.bait_tags[0]
      No bait, lure or tackle currently has the tag "cutbat",
      so nothing you own can catch this yet.
      Did you mean "cutbait"?
@@ -611,8 +650,8 @@ node tools/simulate.mjs --time=night --weather=rain --depth=deep
 - **Write a note to yourself.** Any field starting with `_` is skipped
   entirely, e.g. `"_note": "make this rarer once the jetty opens"`.
 - **Add a new family.** No list to update. The journal picks it up.
-- **Add a new rarity.** Add it to `vocabulary.rarities` in `game_config.js`,
-  add a matching block to `difficulty_tiers.js`, and add a colour in
+- **Add a new rarity.** Add it to `vocabulary.rarities` in `game_config.json`,
+  add a matching block to `difficulty_tiers.json`, and add a colour in
   `css/base.css`. Then it works everywhere.
 
 ## Things that will bite you

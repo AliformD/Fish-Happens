@@ -2,15 +2,17 @@
 // loader.js
 // Collects the content that the data files have already handed over.
 //
-// Every file in the data folder is a plain script tag in index.html. By the
-// time this runs, each one has already called defineContent() and dropped its
-// list into GameContent.files. So there is nothing to download here - this
-// just checks that everything expected actually turned up.
+// The content is authored as plain .json files in the data folder, and
+// data/content-bundle.js is those files packed into one script. By the time
+// this runs the bundle has already called defineContent() once per file and
+// dropped each one into GameContent.files. So there is nothing to download
+// here - this just checks that everything expected actually turned up.
 //
-// WHY NOT fetch()? Because browsers block a page from reading files when it is
-// opened straight off your hard drive. Script tags are not blocked. Doing it
-// this way is what lets you double-click index.html and play, with no server
-// and nothing listening on your network.
+// WHY A BUNDLE? Because browsers block a page from reading files - .json very
+// much included - when it is opened straight off your hard drive. Script tags
+// are not blocked. Building the JSON into one script is what lets you
+// double-click index.html and play, with no server and nothing listening on
+// your network. See tools/build-content.mjs.
 // ---------------------------------------------------------------------------
 
 /**
@@ -21,13 +23,12 @@
  */
 function describeMissingFile(fileName) {
     return "This file did not load."
-        + "\n  Either it is missing from the data folder, or there is a typo in it that"
-        + " stops the browser reading it."
-        + "\n  The usual culprits are a missing comma between two entries, one comma too"
-        + " many before the closing bracket, or a curly quote pasted in from a word"
-        + " processor instead of a straight one."
-        + "\n  Press F12 and look at the Console tab - the browser prints the exact line"
-        + " number of the mistake there.";
+        + "\n  The most likely reason by far is that data/content-bundle.js is out of"
+        + " date - the game only ever reads the bundle, not the .json files directly."
+        + "\n  Run:  node tools/build-content.mjs"
+        + "\n  If that does not fix it, the file is either missing from the data folder"
+        + " or not listed in js/data/manifest.js."
+        + "\n  Running \"node tools/check-content.mjs\" will say which.";
 }
 
 /**
@@ -44,11 +45,11 @@ function shapeIsWrong(fileEntry, data) {
 
 function describeWrongShape(fileEntry) {
     if (fileEntry.shape === "list") {
-        return "This file should hold a list, so the content needs to start with [ and"
-            + " end with ] - just inside the defineContent( ... ) wrapper.";
+        return "This file should hold a list, so the .json file needs to start with ["
+            + " and end with ].";
     }
-    return "This file should hold a single block, so the content needs to start with {"
-        + " and end with } - just inside the defineContent( ... ) wrapper.";
+    return "This file should hold a single block, so the .json file needs to start"
+        + " with { and end with }.";
 }
 
 /**
@@ -56,7 +57,7 @@ function describeWrongShape(fileEntry) {
  *
  * Returns:
  *   {
- *     rawFiles: { "fish.js": [ ...entries... ], ... },
+ *     rawFiles: { "fish.json": [ ...entries... ], ... },
  *     loadProblems: [ { fileName, problem }, ... ]
  *   }
  */
@@ -108,8 +109,9 @@ function loadAllContentFiles() {
                 fileName: providedName,
                 problem: "This content was loaded but nothing asked for it, so it is being"
                     + " ignored."
-                    + "\n  Check that the name inside defineContent(\"...\") matches the file's"
-                    + " real name, and that the file is listed in js/data/manifest.js."
+                    + "\n  Add it to CONTENT_FILES in js/data/manifest.js, or delete the file"
+                    + " from the data folder and rebuild with"
+                    + " \"node tools/build-content.mjs\"."
             });
         }
     }

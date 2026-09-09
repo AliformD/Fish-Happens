@@ -13,7 +13,7 @@
 //
 // TO CHANGE A SOUND: edit its entry in the SOUNDS table below and re-run.
 // TO ADD ONE: add a new entry - id becomes <id>.wav - then add a matching
-// row to data/sounds.js so the game actually knows to play it.
+// row to data/sounds.json so the game actually knows to play it.
 //
 // The moment a real recording replaces one of these, delete its entry here
 // (or leave it - an unused generator entry does no harm) and drop the real

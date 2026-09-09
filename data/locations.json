@@ -1,21 +1,4 @@
-// ---------------------------------------------------------------------------
-// locations.js
-// Every place you can fish.
-//
-// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
-// The defineContent(...) line at the top and the matching ); at the very
-// bottom are how the game picks this file up. Leave those two alone and
-// change anything you like in between.
-//
-// The content itself is written in JSON, exactly as before.
-//
-// Locations are ordered creek, creek, river, lake, ocean, ocean - the tier
-// ladder, low to high. Several other systems (the travel screen, the journal's
-// venue grouping) read this file order as the natural ladder, so keep new
-// entries sorted by tier the same way. (Roadmap 2, phase 26.)
-// ---------------------------------------------------------------------------
-
-defineContent("locations.js", [
+[
   {
     "id": "sawmill_creek",
     "name": "Sawmill Creek",
@@ -116,4 +99,4 @@ defineContent("locations.js", [
     "boat_rental_cost": 150,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   }
-]);
+]

@@ -1,28 +1,4 @@
-// ---------------------------------------------------------------------------
-// upgrades.js
-// Things the player can buy that permanently grow their storage.
-//
-// Scarcity is the point. A full gear inventory forces you to decide what a
-// setup is FOR, which is the actual strategic decision in this game - so
-// these should always feel a little behind what the player wants.
-// (Design spec 9.1.)
-//
-// - grows_store     which inventory gets bigger: gear, bait, livewell, or one
-//                     of the four tiered trophy walls (display_creek,
-//                     display_river, display_lake, display_ocean)
-// - extra_slots     how many more slots it adds
-// - requires_upgrade  the id of an upgrade that must be bought first, so tiers
-//                     have to be climbed in order. Leave it out for tier one.
-//
-// The trophy walls are chains of plain +1 upgrades - lake climbs from its
-// base 5 slots to 8, ocean from 10 to 20, one bracket at a time. Creek and
-// river never get an upgrade at all; their base capacity (see
-// inventory_caps in game_config.js) is the whole story. (Roadmap 2, phase 31.)
-//
-// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
-// ---------------------------------------------------------------------------
-
-defineContent("upgrades.js", [
+[
   {
     "id": "tackle_tray",
     "name": "Extra Tackle Tray",
@@ -49,7 +25,6 @@ defineContent("upgrades.js", [
     "extra_slots": 8,
     "requires_upgrade": "gear_bag"
   },
-
   {
     "id": "bait_cooler",
     "name": "Bait Cooler",
@@ -67,7 +42,6 @@ defineContent("upgrades.js", [
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"
   },
-
   {
     "id": "bucket_and_stringer",
     "name": "Bucket and Stringer",
@@ -94,7 +68,6 @@ defineContent("upgrades.js", [
     "extra_slots": 8,
     "requires_upgrade": "portable_livewell"
   },
-
   {
     "id": "lake_wall_shelf",
     "name": "Lake Wall Shelf",
@@ -121,7 +94,6 @@ defineContent("upgrades.js", [
     "extra_slots": 1,
     "requires_upgrade": "lake_wall_extension"
   },
-
   {
     "id": "ocean_teak_shelf",
     "name": "Teak Shelf",
@@ -211,4 +183,4 @@ defineContent("upgrades.js", [
     "extra_slots": 1,
     "requires_upgrade": "ocean_tower_mount"
   }
-]);
+]

@@ -7,7 +7,7 @@
 // why a box is not a power-up - it is a key to a different pool of fish.
 //
 // Nothing here names a single piece of gear. It works from the rarity odds in
-// tackleboxes.js and whatever happens to be in the gear files.
+// tackleboxes.json and whatever happens to be in the gear files.
 // ---------------------------------------------------------------------------
 
 /**

@@ -45,24 +45,18 @@
     <!-- 1. Must be first. Creates the place the data files pour into. -->
     <script src="js/boot.js"></script>
 
-    <!-- 2. All your content. Add new content files here. -->
-    <script src="data/game_config.js"></script>
-    <script src="data/difficulty_tiers.js"></script>
-    <script src="data/weather_profiles.js"></script>
-    <script src="data/locations.js"></script>
-    <script src="data/fish.js"></script>
-    <script src="data/junk.js"></script>
-    <script src="data/special.js"></script>
-    <script src="data/rods.js"></script>
-    <script src="data/reels.js"></script>
-    <script src="data/lines.js"></script>
-    <script src="data/baits.js"></script>
-    <script src="data/lures.js"></script>
-    <script src="data/tackle.js"></script>
-    <script src="data/tackleboxes.js"></script>
-    <script src="data/upgrades.js"></script>
-    <script src="data/boats.js"></script>
-    <script src="data/sounds.js"></script>
+    <!-- 2. All your content, packed into one generated file.
+
+         You edit the .json files in the data folder; this bundle is built
+         from them by:
+
+             node tools/build-content.mjs
+
+         It exists because a browser will not read a .json file straight off
+         your hard drive, but it will read a script. Run the command above
+         after editing content, or run it with --watch and forget about it.
+         "node tools/check-content.mjs" tells you if the bundle is stale. -->
+    <script src="data/content-bundle.js"></script>
 
     <!-- 3. Small shared helpers. -->
     <script src="js/util/random.js"></script>

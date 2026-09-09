@@ -1,40 +1,4 @@
-// ---------------------------------------------------------------------------
-// sounds.js
-// Every sound the game can play, described by name rather than hardcoded
-// into the code that plays it - see js/ui/sound-engine.js.
-//
-// Two kinds of entry:
-//   "file"  - a real audio file, played through an <audio> element. Use this
-//             for anything that should sound organic: a splash, a reel, a
-//             catch. The "file" field is a path from index.html, the same
-//             way a CSS or JS file is referenced.
-//   "synth" - a tiny tone generated on the fly with the Web Audio API, no
-//             file needed. Use this only for small interface feedback - a
-//             tap, a tick - where a whole audio file would be overkill.
-//
-// The two only exist because of what actually works when this game is
-// opened straight off a hard drive rather than through a server: a real
-// <audio> element plays a real file just fine from a file:// page, but the
-// Web Audio API's usual way of loading a file (fetch, then decode) is
-// blocked there. Generating a tone with oscillator nodes never needs to
-// fetch anything, so it is never blocked either. See the roadmap's
-// "Decision B" for how this was worked out.
-//
-// PLACEHOLDERS, NOT FINAL AUDIO. Every "file" sound below except ui_confirm
-// is synthesized rather than recorded - see tools/generate-placeholder-
-// sounds.mjs, which is what wrote the .wav files under assets/sounds/. Real
-// recordings are being sourced per the roadmap's Decision C (Freesound
-// first, Kenney as a fallback). Swapping one in later means replacing the
-// file at the same path and touching nothing else - that is the entire
-// point of naming every sound here instead of in code.
-//
-// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
-// The defineContent(...) line at the top and the matching ); at the very
-// bottom are how the game picks this file up. Leave those two alone and
-// change anything you like in between.
-// ---------------------------------------------------------------------------
-
-defineContent("sounds.js", [
+[
   {
     "id": "ui_confirm",
     "name": "Confirm",
@@ -49,13 +13,14 @@ defineContent("sounds.js", [
     "name": "Tick",
     "category": "effects",
     "kind": "synth",
-    "synth": { "wave": "square", "frequency": 660, "duration_ms": 45 },
+    "synth": {
+      "wave": "square",
+      "frequency": 660,
+      "duration_ms": 45
+    },
     "base_volume": 0.5,
     "description": "A tiny synthesized tick, generated on the fly rather than loaded from a file."
   },
-
-  // Phase 13 - one for every named moment in a cast. All placeholders (see
-  // the file header) until real recordings are sourced.
   {
     "id": "cast_whoosh",
     "name": "Cast",
@@ -146,9 +111,6 @@ defineContent("sounds.js", [
     "base_volume": 0.75,
     "description": "Layered ON TOP of catch_landed, never instead of it, for a catch large enough to count as a trophy."
   },
-
-  // Phase 16 - opening a tackle box. Three build-up sounds, then one reveal
-  // chime per rarity plus a separate steadier one for the pity slot.
   {
     "id": "crate_shake",
     "name": "Crate shake",
@@ -239,4 +201,4 @@ defineContent("sounds.js", [
     "base_volume": 0.6,
     "description": "The pity slot landing. Deliberately calmer and steadier than the rarity chimes above - it was always coming, so it should not sound like luck."
   }
-]);
+]

@@ -64,7 +64,7 @@ function start() {
         showStartupFailure(
             validationResult.problems,
             "The game could not start.",
-            "game_config.js did not load, and everything else depends on it."
+            "game_config.json did not load, and everything else depends on it."
             + " Fix the problem listed below and refresh the page."
         );
         return;
@@ -74,7 +74,7 @@ function start() {
         showStartupFailure(
             validationResult.problems,
             "The game could not start.",
-            "There is nothing in the water. fish.js, junk.js and special.js between them"
+            "There is nothing in the water. fish.json, junk.json and special.json between them"
             + " produced no usable entries. Fix the problems listed below and refresh the page."
         );
         return;

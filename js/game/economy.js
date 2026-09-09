@@ -9,7 +9,7 @@
 //               x decay_multiplier
 //               x active_bonus_multiplier
 //
-// Every number that shapes it lives in game_config.js under "economy".
+// Every number that shapes it lives in game_config.json under "economy".
 // ---------------------------------------------------------------------------
 
 /**

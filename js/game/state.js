@@ -15,7 +15,7 @@
 const CURRENT_SAVE_VERSION = 2;
 
 /**
- * Builds a brand new game from the values in game_config.js.
+ * Builds a brand new game from the values in game_config.json.
  * Every number here comes from content, never from code.
  */
 function createNewGameState(store) {
@@ -166,12 +166,12 @@ function createNewGameState(store) {
         // rarity turning up. See crates.js.
         pityCounters: {},
 
-        // Upgrade ids the player has bought. See upgrades.js.
+        // Upgrade ids the player has bought. See upgrades.json.
         upgrades: [],
 
         // Boat ids the player has bought. Owning any of these permanently
         // waives the boat rental fee everywhere - see world.ownsBoat above
-        // and refreshBoatOwnership in world.js. See boats.js.
+        // and refreshBoatOwnership in world.js. See boats.json.
         boats: [],
 
         // The rotating sale bonuses currently running, and when the next set
