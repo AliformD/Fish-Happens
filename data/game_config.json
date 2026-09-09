@@ -46,12 +46,13 @@
     "display_lake": 5,
     "display_ocean": 10
   },
-  "_comment_world_defaults": "Where a brand new game starts. After that the world runs itself - see the world block below.",
+  "_comment_world_defaults": "Where a brand new game starts. After that the world runs itself - see the world block below. start_clock_minutes is the time of day on day 1, counted in minutes past midnight, so 480 is 8am.",
   "world_defaults": {
     "time": "day",
     "weather": "clear",
     "season": "summer",
-    "depth": "mid"
+    "depth": "mid",
+    "start_clock_minutes": 480
   },
   "_comment_world": "The clock, the calendar, and how the sky is divided up.",
   "world": {
@@ -180,10 +181,19 @@
     ],
     "_comment_escalation": "Landing in the top band (giant) earns one more roll of the dice: usually nothing, but on a success the size is pushed one band-width further out and the dice is rolled again. Each extra link is exactly as unlikely as the last, so a chain long enough to beat the species' known maximum - a world record - is possible but genuinely rare.",
     "size_escalation_chance": 0.12,
+    "_comment_max_escalation_links": "The hard ceiling on that chain, and so on how far past its known maximum the biggest possible fish in the game can go. At 8 links and the chance above it is never reached in practice, but it is what decides the top of the scale, and it also stops a chance of 1 looping forever. Set it to 0 to switch world records off entirely.",
+    "max_escalation_links": 8,
     "_comment_junk_value_share": "Junk sells for this fraction of its base_value. Junk has no size roll.",
     "junk_sells_at": 1,
     "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, tackle, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
     "perfect_setup_bonus_per_field": 1.15
+  },
+  "_comment_ui": "Numbers that only change what the player is shown, never what the game does.",
+  "ui": {
+    "_comment_event_log_length": "How many lines the cast log on the Fish screen remembers. Older lines are dropped, which is what stops a long session growing the save file forever.",
+    "event_log_length": 40,
+    "_comment_rare_catch_mention": "A catch this unlikely or rarer gets an \"About 1 cast in N with this setup\" line. Deliberately low: saying \"1 cast in 12\" about a bluegill would make the line meaningless by the time something genuinely rare turned up. 0.02 is one cast in fifty.",
+    "rare_catch_mention_below": 0.02
   },
   "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and tackle do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
   "durability": {
@@ -283,6 +293,41 @@
   "venue_mastery": {
     "size_boost": 0.35
   },
+  "_comment_gear_categories": "THE GEAR CATEGORY TABLES. A rod, reel or line can describe itself with one word - a rod's \"power\", a rod's \"action\", a reel's \"family\", a line's \"material\" - and the matching table below fills in the numbers that word stands for. Write a rod as { \"power\": \"medium_heavy\" } instead of typing max_fish_lb and min_fish_lb by hand, and every medium_heavy rod in the game moves together when you edit one row here. A number written on the item itself ALWAYS wins over the table, so one odd rod can still break the pattern. The words themselves have to be in the vocabulary at the bottom of this file, and every word there needs a row here. See CATEGORY_TABLES in js/data/manifest.js for how a table is wired to a field. (Roadmap 3, phase 35.)",
+  "_comment_rod_power_table": "POWER is how much fish a rod can lift. It sets the weight range the rod can land: max_fish_lb is the ceiling, min_fish_lb the floor below which a fish is too small to register on it. Heavier is not better - a heavy rod cannot feel a bluegill, and the floor is what makes that true.",
+  "rod_power_table": {
+    "ultralight":    { "max_fish_lb": 5,   "min_fish_lb": 0 },
+    "light":         { "max_fish_lb": 10,  "min_fish_lb": 0 },
+    "medium_light":  { "max_fish_lb": 18,  "min_fish_lb": 0 },
+    "medium":        { "max_fish_lb": 30,  "min_fish_lb": 0 },
+    "medium_heavy":  { "max_fish_lb": 60,  "min_fish_lb": 3 },
+    "heavy":         { "max_fish_lb": 120, "min_fish_lb": 8 },
+    "extra_heavy":   { "max_fish_lb": 300, "min_fish_lb": 15 }
+  },
+  "_comment_rod_action_table": "ACTION is where the rod bends, which is really how much of a bite you feel. A fast tip telegraphs everything and widens the hookset window (hookset_window_mod is in milliseconds, added to the window the fight gives you); a slow rod bends deep and tells you almost nothing until the fish is already going. The trade for a sensitive action is paid in power and price, not here - see the carbon finesse rod, which reads every bite and can still only lift twelve pounds.",
+  "rod_action_table": {
+    "slow":          { "hookset_window_mod": -60 },
+    "moderate":      { "hookset_window_mod": -20 },
+    "moderate_fast": { "hookset_window_mod": 20 },
+    "fast":          { "hookset_window_mod": 70 },
+    "extra_fast":    { "hookset_window_mod": 120 }
+  },
+  "_comment_reel_family_table": "The FAMILY a reel belongs to. retrieve_speed multiplies how fast line comes in, drag_lb is how much pull it can hold before the fish takes line, and tension_forgiveness_mod widens or narrows the safe band in the fight. Read down the list and none of them is simply the best one: a baitcast reel is quick and punishing, a conventional is slow with enormous drag, and an electric does the fighting for you at the cost of any speed at all.",
+  "reel_family_table": {
+    "spincast":     { "retrieve_speed": 0.9,  "drag_lb": 8,   "tension_forgiveness_mod": 0 },
+    "spinning":     { "retrieve_speed": 1.1,  "drag_lb": 15,  "tension_forgiveness_mod": 0.05 },
+    "baitcast":     { "retrieve_speed": 1.3,  "drag_lb": 25,  "tension_forgiveness_mod": -0.05 },
+    "conventional": { "retrieve_speed": 1.15, "drag_lb": 60,  "tension_forgiveness_mod": 0.15 },
+    "electric":     { "retrieve_speed": 0.7,  "drag_lb": 150, "tension_forgiveness_mod": 0.35 }
+  },
+  "_comment_line_material_table": "What a line is MADE OF. visibility is 1 to 5 where 1 is the hardest for a fish to see, and tension_forgiveness is how much the line stretches and so how much slack the fight forgives - above 1 is forgiving, below 1 is unforgiving. A line's strength_lb is deliberately NOT in here: that is the number that separates one spool of mono from the next, so it stays written on the item itself. Braid is the strongest for its thickness and the easiest to see, which is the whole reason a leader exists.",
+  "line_material_table": {
+    "monofilament":  { "visibility": 4, "tension_forgiveness": 1.25 },
+    "copolymer":     { "visibility": 3, "tension_forgiveness": 1.1 },
+    "fluorocarbon":  { "visibility": 1, "tension_forgiveness": 1 },
+    "braid":         { "visibility": 5, "tension_forgiveness": 0.7 },
+    "wire":          { "visibility": 5, "tension_forgiveness": 0.6 }
+  },
   "_comment_vocabulary": "The allowed words for each condition field. If you want a new season or a new depth band, add it here first, then the validator will stop complaining about it in your fish files.",
   "vocabulary": {
     "types": [
@@ -354,6 +399,37 @@
     "sound_kinds": [
       "file",
       "synth"
+    ],
+    "_comment_gear_categories": "The category words a rod, reel or line is allowed to describe itself with. Every word listed here needs a matching row in its table above, or the word would quietly stand for nothing - the content check says so if one is missing.",
+    "rod_powers": [
+      "ultralight",
+      "light",
+      "medium_light",
+      "medium",
+      "medium_heavy",
+      "heavy",
+      "extra_heavy"
+    ],
+    "rod_actions": [
+      "slow",
+      "moderate",
+      "moderate_fast",
+      "fast",
+      "extra_fast"
+    ],
+    "reel_families": [
+      "spincast",
+      "spinning",
+      "baitcast",
+      "conventional",
+      "electric"
+    ],
+    "line_materials": [
+      "monofilament",
+      "copolymer",
+      "fluorocarbon",
+      "braid",
+      "wire"
     ]
   }
 }

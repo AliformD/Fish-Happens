@@ -132,7 +132,7 @@ function buyUpgrade(store, gameState, upgradeId) {
     }
     gameState.upgrades.push(upgradeId);
 
-    recordEvent(gameState, "Bought the " + upgrade.name + ".", "good");
+    recordEvent(store, gameState, "Bought the " + upgrade.name + ".", "good");
 
     return { ok: true, message: upgrade.name + " bought." };
 }
@@ -258,7 +258,7 @@ function buyBoat(store, gameState, boatId) {
     // never out of step with what was just bought.
     refreshBoatOwnership(gameState);
 
-    recordEvent(gameState, "Bought the " + boat.name + ". Boat rentals are free from here on.", "great");
+    recordEvent(store, gameState, "Bought the " + boat.name + ". Boat rentals are free from here on.", "great");
 
     return { ok: true, message: boat.name + " bought." };
 }
@@ -325,7 +325,7 @@ function buyBait(store, gameState, baitId) {
         }
         gameState.money -= price;
         existingStack.usesRemaining += usesPerStack;
-        recordEvent(gameState, "Restocked " + baitEntry.name + ".", "neutral");
+        recordEvent(store, gameState, "Restocked " + baitEntry.name + ".", "neutral");
         return { ok: true, message: "Topped up your " + baitEntry.name + "." };
     }
 
@@ -335,7 +335,7 @@ function buyBait(store, gameState, baitId) {
 
     gameState.money -= price;
     gameState.inventory.bait.push({ contentId: baitId, usesRemaining: usesPerStack });
-    recordEvent(gameState, "Bought " + baitEntry.name + ".", "neutral");
+    recordEvent(store, gameState, "Bought " + baitEntry.name + ".", "neutral");
 
     return { ok: true, message: "Bought " + baitEntry.name + "." };
 }
@@ -379,7 +379,7 @@ function claimEmergencyGear(store, gameState, slotName) {
     gameState.inventory.gear.push(instance);
     gameState.equippedSetup[slotName] = instance.instanceId;
 
-    recordEvent(gameState, "Picked up a loaner " + gearEntry.name + ".", "neutral");
+    recordEvent(store, gameState, "Picked up a loaner " + gearEntry.name + ".", "neutral");
 
     return { ok: true, message: gearEntry.name + " equipped." };
 }
@@ -451,7 +451,7 @@ function sellGear(store, gameState, instanceId) {
         }
     }
 
-    recordEvent(gameState, "Sold a " + gearEntry.name + " for " + formatMoney(price) + ".", "neutral");
+    recordEvent(store, gameState, "Sold a " + gearEntry.name + " for " + formatMoney(price) + ".", "neutral");
 
     return { ok: true, message: "Sold the " + gearEntry.name + ".", earned: price };
 }

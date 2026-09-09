@@ -94,18 +94,22 @@ function pickSizeBand(sizeBands, boostFactor) {
  * Returns { fractionOfRange, escalationLinks }. escalationLinks is how many
  * times the dice came up in the roll's favour - 0 means it never left the
  * band it started in.
+ *
+ * maxLinks is the ceiling on that chain. At any sane chance it is never
+ * reached in practice, but it is the number that decides how far past its
+ * known maximum the biggest possible fish in the game can go - so it lives in
+ * game_config.json as catch.max_escalation_links rather than in here. It also
+ * stops a chance of 1 looping forever. (Roadmap 3, phase 35.)
  */
-function rollEscalation(floorFraction, ceilingFraction, chance) {
+function rollEscalation(floorFraction, ceilingFraction, chance, maxLinks) {
     const windowWidth = ceilingFraction - floorFraction;
     let windowFloor = floorFraction;
     let windowCeiling = ceilingFraction;
     let linkCount = 0;
 
-    // A safety bound, not a gameplay one - at any sane chance this is never
-    // reached in practice. It only stops a broken config from looping forever.
-    const maxLinks = 8;
+    const linkLimit = typeof maxLinks === "number" ? maxLinks : 8;
 
-    while (linkCount < maxLinks && chanceSucceeds(chance)) {
+    while (linkCount < linkLimit && chanceSucceeds(chance)) {
         linkCount += 1;
         windowFloor = windowCeiling;
         windowCeiling = windowFloor + (windowWidth > 0 ? windowWidth : 0.01);
@@ -143,6 +147,8 @@ function rollSize(catchable, catchConfig, rollModifiers) {
         : null;
     const escalationChance = typeof catchConfig.size_escalation_chance === "number"
         ? catchConfig.size_escalation_chance : 0.12;
+    const maxEscalationLinks = typeof catchConfig.max_escalation_links === "number"
+        ? catchConfig.max_escalation_links : 8;
     const boostFactor = (rollModifiers && typeof rollModifiers.sizeBandBoost === "number")
         ? rollModifiers.sizeBandBoost : 1;
 
@@ -162,7 +168,8 @@ function rollSize(catchable, catchConfig, rollModifiers) {
         const isTopBand = bandIndex === sizeBands.length - 1;
 
         if (isTopBand) {
-            const escalation = rollEscalation(bandFloor, bandCeiling, escalationChance);
+            const escalation = rollEscalation(bandFloor, bandCeiling, escalationChance,
+                maxEscalationLinks);
             fractionOfRange = escalation.fractionOfRange;
             isWorldRecord = escalation.escalationLinks > 0;
         } else {

@@ -63,6 +63,34 @@ const SETUP_SLOTS = [
 ];
 
 /**
+ * Gear that describes itself with a category word instead of raw numbers.
+ *
+ * A rod written as { "power": "medium_heavy" } gets max_fish_lb and min_fish_lb
+ * filled in from the rod_power_table block in game_config.json, so forty rods
+ * can share one set of numbers and move together when you edit that one row.
+ * A number the item states itself always wins, so one odd rod can still break
+ * the pattern.
+ *
+ * TO ADD A NEW CATEGORY: add one line here, a matching table and vocabulary
+ * list in game_config.json, and one field rule in schemas.js. The filling-in
+ * itself is done once by applyCategoryTables (js/data/validator.js) and nothing
+ * in the engine ever learns that a table existed.
+ *
+ * - storeName    : which gear store this applies to, matching storeAs above
+ * - field        : the field on the item that holds the category word
+ * - configTable  : the block in game_config.json holding one row per word
+ * - vocabulary   : the list in game_config's vocabulary holding the same words
+ *
+ * (Roadmap 3, phase 35.)
+ */
+const CATEGORY_TABLES = [
+    { storeName: "rods",  field: "power",    configTable: "rod_power_table",     vocabulary: "rod_powers" },
+    { storeName: "rods",  field: "action",   configTable: "rod_action_table",    vocabulary: "rod_actions" },
+    { storeName: "reels", field: "family",   configTable: "reel_family_table",   vocabulary: "reel_families" },
+    { storeName: "lines", field: "material", configTable: "line_material_table", vocabulary: "line_materials" }
+];
+
+/**
  * The folder the JSON files live in, relative to index.html.
  */
 const DATA_FOLDER = "data/";

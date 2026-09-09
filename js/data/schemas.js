@@ -118,7 +118,16 @@ const SCHEMAS = {
 
     catchable: CATCHABLE_SCHEMA,
 
+    // The category words below - power, action, family, material - are
+    // shorthand. Naming one fills in the numbers it stands for from the
+    // matching table in game_config.json, so a rod can be written with a power
+    // word and no weights at all and still satisfy the required fields here.
+    // Anything written on the item itself wins over the table. See
+    // CATEGORY_TABLES in manifest.js. (Roadmap 3, phase 35.)
+
     rod: buildGearSchema("rod", {
+        power:              { required: false, kind: "word", vocabulary: "rod_powers" },
+        action:             { required: false, kind: "word", vocabulary: "rod_actions" },
         cast_power:         { required: true,  kind: "range" },
         depth_reach:        { required: true,  kind: "wordList", vocabulary: "depths" },
         hookset_window_mod: { required: false, kind: "number" },
@@ -127,12 +136,14 @@ const SCHEMAS = {
     }),
 
     reel: buildGearSchema("reel", {
+        family:                   { required: false, kind: "word", vocabulary: "reel_families" },
         retrieve_speed:           { required: false, kind: "number", minimum: 0 },
         drag_lb:                  { required: false, kind: "number", minimum: 0 },
         tension_forgiveness_mod:  { required: false, kind: "number" }
     }),
 
     line: buildGearSchema("line", {
+        material:            { required: false, kind: "word", vocabulary: "line_materials" },
         strength_lb:         { required: true,  kind: "number", minimum: 0 },
         visibility:          { required: true,  kind: "number", minimum: 1, maximum: 5 },
         tension_forgiveness: { required: true,  kind: "number", minimum: 0 }

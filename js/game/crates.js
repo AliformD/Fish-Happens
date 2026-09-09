@@ -320,7 +320,7 @@ function openTackleBox(store, gameState, tackleBoxId) {
         }
     }
 
-    recordEvent(gameState, "Opened a " + tackleBox.name + ".", "good");
+    recordEvent(store, gameState, "Opened a " + tackleBox.name + ".", "good");
 
     return { ok: true, results: results, overflow: overflow, tackleBox: tackleBox };
 }

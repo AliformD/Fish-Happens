@@ -125,3 +125,90 @@ crashes rather than reporting nicely when a content file is broken, because it
 assumes valid content and indexes into empty lists. Confirmed identical at
 HEAD before this phase, so it is not a regression. `check-content.mjs` is the
 tool for broken content and handles it well.
+
+---
+
+## Phase 35 — built
+
+The second and last foundation phase. It builds **the mechanism that turns a
+category word into numbers**, so Phase 36 can write forty rods as
+`"power": "medium_heavy"` rather than hand-typing weights on each — and then
+retune all forty from one row of JSON afterwards, which is §54's actual ask.
+
+- **Four category tables in `game_config.json`.** `rod_power_table` (7 rows,
+  `max_fish_lb` / `min_fish_lb`), `rod_action_table` (5 rows,
+  `hookset_window_mod`), `reel_family_table` (5 rows, `retrieve_speed` /
+  `drag_lb` / `tension_forgiveness_mod`) and `line_material_table` (5 rows,
+  `visibility` / `tension_forgiveness`), with four matching vocabulary lists.
+  Every number is calibrated against what the game already ships: fish run
+  0.4–260 lb, rods span `max_fish_lb` 5–300, `hookset_window_mod` −80 to +120,
+  line `visibility` 1–5 where **1 is least visible**. Two identities are
+  corrected to the design document on the way in: braid is now the *most*
+  visible material (§21), and no reel family is simply the best one — baitcast
+  is quick and punishing, conventional is slow with enormous drag, electric
+  fights for you and has no speed at all.
+- **One generic resolver, declared once.** `CATEGORY_TABLES`
+  (`js/data/manifest.js`) is a four-line table sitting next to `CONTENT_FILES`
+  and `SETUP_SLOTS`; `applyCategoryTables` (`js/data/validator.js`) walks it. A
+  number written on the item itself always wins — the same "inherit from the
+  tier, override per entry" rule `getFightSettings` already uses, and the
+  override is **per field**, so a rod can state its own `max_fish_lb` and still
+  take `min_fish_lb` from the table.
+- **It runs BEFORE validation, not after.** That is the one real deviation
+  from the plan, and it earns its keep: by the time the schema looks at a rod,
+  the numbers are genuinely there, so `max_fish_lb` stays `required: true` and
+  a rod written with nothing but a power word still satisfies it. Resolving
+  afterwards would have meant relaxing the required fields and letting a rod
+  with neither numbers nor a word through. It also means **no engine file
+  changed at all** — `filter.js` and `fight.js` read `rod.max_fish_lb` exactly
+  as they always have — and gear authored the old way keeps working untouched,
+  which is what lets this land before Phase 36 rewrites the catalog.
+- **`hook_table` / `hook_types` / `rig_families` deliberately deferred** to
+  Phases 39–40, where rigs and lures actually gain hooks. The roadmap sketch
+  listed them here; config for a field nothing reads cannot be tested, and
+  would mean guessing at a shape twice.
+- **Two new validator checks.** A word in the vocabulary with no row in its
+  table is an error naming both (mirroring the existing "every rarity needs a
+  `difficulty_tiers` block" check), and the four category fields are now
+  schema-checked words, so a typo gets a *"Did you mean `medium_heavy`?"*. The
+  four lists also went into `FALLBACK_VOCABULARY` — a direct lesson from Phase
+  34, where a vocabulary that came back empty produced 50 spurious errors.
+- **The audit behind §54: the game was already ~95% externally tunable.**
+  Spawn chances, rarity effects and trophy bonuses are all JSON already, and
+  nearly every literal left in code is a config lookup's own fallback, a
+  constant of arithmetic, or a save-format version. Only **four** real knobs
+  were still trapped, and all four moved: `catch.max_escalation_links` (the
+  ceiling on world-record escalation — `roll.js` called it "a safety bound,
+  not a gameplay one", which stopped being true once escalation could reach
+  it), `world_defaults.start_clock_minutes`, `ui.event_log_length` and
+  `ui.rare_catch_mention_below`.
+- **`recordEvent` now takes the store first**, like every other function that
+  needs content (`computeSellPrice`, `recordCatch`). Twenty call sites across
+  nine files, plus `breakGearInstance` alongside it.
+
+**Verified** with 432/432 in `tools/self-test.mjs` — 15 new checks across two
+groups. Every one was confirmed load-bearing by reverting the mechanism and
+watching exactly the right tests go red: commenting out the
+`applyCategoryTables` call fails 6; removing only the "explicit value wins"
+guard fails exactly 1; hardcoding `maxLinks` again fails 2; putting the clock
+and log length back in code fails 2. `check-content.mjs` is clean, and both new
+content errors were provoked and read back — a missing table row, and a
+misspelt `power` with its suggestion.
+
+`simulate.mjs --days=30` is unchanged, and that was checked properly rather
+than eyeballed: the simulation is unseeded, so three runs of *identical* code
+swing the giant band between 0.37% and 0.85% on their own. The stronger proof
+is deterministic — **no shipped rod, reel or line carries a category word yet**,
+so the resolver provably cannot be firing on real content.
+
+In a **real browser opened from `file://`**, the whole round trip was shown end
+to end: the starter rod, rewritten to nothing but `"power": "medium_heavy"` and
+rebuilt, came back as 60 lb / 3 lb straight from the table, cast fine, and
+restored cleanly. Both relocated gameplay knobs were driven from JSON too —
+`start_clock_minutes` 480 → 300 moved the opening clock from 08:00 to 05:00,
+and `max_escalation_links` → 0 made 400 forced top-band rolls produce no world
+record at all, then both restored. All six screens are free of horizontal
+overflow at 360px, and every one of the five UI paths touched by the
+`recordEvent` change was exercised live — per-fish sell, release, sell-all,
+selling gear out of a full tackle box, and a deliberately blown hookset. No
+console errors anywhere.

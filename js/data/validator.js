@@ -24,7 +24,15 @@ const FALLBACK_VOCABULARY = {
     seasons: ["spring", "summer", "fall", "winter"],
     water_types: ["freshwater", "saltwater", "brackish"],
     fight_styles: ["none", "tension", "full"],
-    inventory_stores: ["gear", "bait", "livewell", "display_creek", "display_river", "display_lake", "display_ocean"]
+    inventory_stores: ["gear", "bait", "livewell", "display_creek", "display_river", "display_lake", "display_ocean"],
+
+    // The gear category words. These matter here more than most: gear is
+    // checked against them, so a game_config.json that failed to load would
+    // otherwise turn every rod, reel and line in the game into an error.
+    rod_powers: ["ultralight", "light", "medium_light", "medium", "medium_heavy", "heavy", "extra_heavy"],
+    rod_actions: ["slow", "moderate", "moderate_fast", "fast", "extra_fast"],
+    reel_families: ["spincast", "spinning", "baitcast", "conventional", "electric"],
+    line_materials: ["monofilament", "copolymer", "fluorocarbon", "braid", "wire"]
 };
 
 /**
@@ -1144,6 +1152,92 @@ function findEntryById(entryList, wantedId) {
 }
 
 // ---------------------------------------------------------------------------
+// Gear category words
+// ---------------------------------------------------------------------------
+
+/**
+ * Turns every gear category word into the numbers it stands for.
+ *
+ * A rod written as { "power": "medium_heavy" } comes out of here carrying the
+ * max_fish_lb and min_fish_lb from that row of rod_power_table, exactly as if
+ * you had typed them on the rod yourself. Which field reads which table is
+ * listed once in CATEGORY_TABLES (js/data/manifest.js).
+ *
+ * Two rules, and both matter:
+ *
+ *   A number the item states itself always wins. That is the same
+ *   "inherit from the tier, override per entry" rule getFightSettings uses for
+ *   fight settings, so one odd rod can still break the pattern.
+ *
+ *   This runs BEFORE anything is validated, on the raw entries. So by the time
+ *   the schema looks at a rod, its numbers are really there - which is what
+ *   lets a rod be written with nothing but a power word and still satisfy a
+ *   required field, and what lets every later check work on the numbers the
+ *   game will actually use.
+ *
+ * Nothing in the engine ever learns that a table existed. It reads
+ * rod.max_fish_lb exactly as it always has. (Roadmap 3, phase 35.)
+ */
+function applyCategoryTables(report, context, rawFiles) {
+    const gameConfig = context.gameConfig;
+
+    // A game_config.json that failed to load at all is already reported as its
+    // own error. Filling nothing in is the right thing to do here.
+    if (!isPlainObject(gameConfig)) {
+        return;
+    }
+
+    for (const categoryTable of CATEGORY_TABLES) {
+        const fileEntry = CONTENT_FILES.find(f => f.storeAs === categoryTable.storeName);
+        const tableRows = gameConfig[categoryTable.configTable];
+        const tableIsUsable = isPlainObject(tableRows);
+
+        // Every word in the vocabulary needs a row, or an item using that word
+        // would quietly stand for nothing. The same check difficulty_tiers gets
+        // for its rarities.
+        for (const word of (context.vocabulary[categoryTable.vocabulary] || [])) {
+            if (!tableIsUsable || !isPlainObject(tableRows[word])) {
+                report.error("game_config.json", categoryTable.configTable, word,
+                    "\"" + word + "\" is an allowed " + categoryTable.field + " but there is no row"
+                    + " for it in " + categoryTable.configTable + ", so any "
+                    + describeReferenceTarget(categoryTable.storeName) + " using that word would get"
+                    + " no numbers from it at all.",
+                    "Add a \"" + word + "\" block to " + categoryTable.configTable + ".");
+            }
+        }
+
+        const fileData = fileEntry ? rawFiles[fileEntry.fileName] : undefined;
+        if (!Array.isArray(fileData)) {
+            continue;
+        }
+
+        for (const entry of fileData) {
+            if (!isPlainObject(entry) || typeof entry[categoryTable.field] !== "string") {
+                continue;
+            }
+
+            const row = tableIsUsable ? tableRows[entry[categoryTable.field]] : undefined;
+
+            // An unknown word is left exactly as written rather than guessed
+            // at. The schema reports the word itself; the loop above reports a
+            // missing row. Either way nothing is filled in and nothing crashes.
+            if (!isPlainObject(row)) {
+                continue;
+            }
+
+            for (const fieldName of Object.keys(row)) {
+                if (fieldName.startsWith("_")) {
+                    continue;
+                }
+                if (entry[fieldName] === undefined) {
+                    entry[fieldName] = row[fieldName];
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // The one function the rest of the game calls
 // ---------------------------------------------------------------------------
 
@@ -1167,6 +1261,12 @@ function validateAllContent(rawFiles, loadProblems) {
     }
 
     const context = buildValidationContext(rawFiles);
+
+    // Fill in the numbers behind every gear category word BEFORE anything is
+    // checked, so that from here down a rod written as { "power": "heavy" } is
+    // indistinguishable from one with the numbers typed out by hand.
+    applyCategoryTables(report, context, rawFiles);
+
     const acceptedByFile = {};
 
     for (const fileEntry of CONTENT_FILES) {

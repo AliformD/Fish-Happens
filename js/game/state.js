@@ -110,7 +110,12 @@ function createNewGameState(store) {
             season:   worldDefaults.season   || null,
 
             day: 1,
-            clockMinutes: 8 * 60,
+
+            // What time day 1 starts at, counted in minutes past midnight.
+            // 480 is 8am. (Roadmap 3, phase 35.)
+            clockMinutes: typeof worldDefaults.start_clock_minutes === "number"
+                ? worldDefaults.start_clock_minutes
+                : 8 * 60,
 
             // Which kind of day this is, and how heavy the current sky is.
             dayType: null,
@@ -217,15 +222,23 @@ function createNewGameState(store) {
 /**
  * Adds a line to the on-screen activity log. Keeps only the most recent
  * entries so a long session cannot grow the save file forever.
+ *
+ * How many it keeps is ui.event_log_length in game_config.json. The store is
+ * taken first, the way every other function that needs content takes it.
+ * (Roadmap 3, phase 35.)
  */
-function recordEvent(gameState, text, toneName) {
+function recordEvent(store, gameState, text, toneName) {
     gameState.recentEvents.unshift({
         text: text,
         tone: toneName || "neutral",
         day: gameState.world.day
     });
 
-    const maximumRemembered = 40;
+    const uiConfig = ((store || {}).gameConfig || {}).ui || {};
+    const maximumRemembered = typeof uiConfig.event_log_length === "number"
+        ? uiConfig.event_log_length
+        : 40;
+
     if (gameState.recentEvents.length > maximumRemembered) {
         gameState.recentEvents.length = maximumRemembered;
     }

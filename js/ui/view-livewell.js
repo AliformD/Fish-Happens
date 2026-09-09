@@ -23,7 +23,7 @@ function sellOneItem(app, storedItem) {
     const catchable = app.store.byId[storedItem.contentId];
     const displayName = catchable ? catchable.name : storedItem.contentId;
 
-    recordEvent(app.gameState, "Sold a " + displayName + " for " + formatMoney(roundedPrice) + ".", "good");
+    recordEvent(app.store, app.gameState, "Sold a " + displayName + " for " + formatMoney(roundedPrice) + ".", "good");
 
     return roundedPrice;
 }
@@ -143,7 +143,7 @@ function makeLivewellCard(app, storedItem) {
         }),
         makeButton("Release", "secondary-button", function () {
             removeFromLivewell(app.gameState, storedItem.instanceId);
-            recordEvent(app.gameState, "Released a " + catchable.name + ".", "neutral");
+            recordEvent(app.store, app.gameState, "Released a " + catchable.name + ".", "neutral");
             app.save();
             app.refresh();
         })
@@ -294,7 +294,7 @@ function renderLivewellSection(app, container) {
             for (const storedItem of itemsToSell) {
                 earned += sellOneItem(app, storedItem);
             }
-            recordEvent(gameState, "Sold the whole livewell for " + formatMoney(earned) + ".", "good");
+            recordEvent(app.store, gameState, "Sold the whole livewell for " + formatMoney(earned) + ".", "good");
             app.save();
             app.refresh();
         }

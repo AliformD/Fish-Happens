@@ -48,8 +48,9 @@ async function readScriptListFromIndexHtml() {
  * to the game code, exactly as it is in the browser.
  */
 const NAMES_THE_TOOLS_USE = [
-    "GameContent", "CONTENT_FILES",
+    "GameContent", "CONTENT_FILES", "CATEGORY_TABLES",
     "loadAllContentFiles", "validateAllContent", "buildContentStore",
+    "recordEvent",
     "findById", "getFightSettings",
     "filterCatchables", "applyWeightModifiers", "sumWeights",
     "pickWeightedEntry", "rollSize",

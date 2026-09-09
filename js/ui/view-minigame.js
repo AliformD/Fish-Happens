@@ -396,7 +396,7 @@ function startMinigame(app, whenFinished) {
 
     function missTheHookset() {
         playSound(app, "hookset_miss");
-        recordEvent(gameState, "Missed the hookset. Whatever it was, it's gone.", "warn");
+        recordEvent(app.store, gameState, "Missed the hookset. Whatever it was, it's gone.", "warn");
 
         // The one loss route that never reaches finishCastLost, so it needs
         // its own roll for the equipped lure/tackle - never a line-snap here,
