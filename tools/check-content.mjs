@@ -10,6 +10,7 @@
 // ---------------------------------------------------------------------------
 
 import { loadGameForTools } from "./node-environment.mjs";
+import { buildBundleText, bundleIsUpToDate } from "./build-content.mjs";
 
 const { api, dataFileProblems } = await loadGameForTools();
 const { loadAllContentFiles, validateAllContent, buildContentStore } = api;
@@ -77,10 +78,33 @@ for (const severityName of ["error", "warning", "note"]) {
     }
 }
 
-const errorCount = validationResult.problems.filter(p => p.severity === "error").length;
+let errorCount = validationResult.problems.filter(p => p.severity === "error").length;
 
 if (validationResult.problems.length === 0) {
     console.log(green("No problems found. Everything loaded cleanly."));
+    console.log("");
+}
+
+// THE STALE BUNDLE CHECK.
+//
+// The game only ever reads data/content-bundle.js, never the .json files, so
+// content edited without rebuilding would look correct in every check above
+// and still not be what you actually play. That is the one silent failure
+// this whole arrangement can produce, so it is checked out loud and it counts
+// as an error.
+const expectedBundle = await buildBundleText();
+const bundleIsCurrent = expectedBundle.problems.length > 0
+    ? true
+    : await bundleIsUpToDate(expectedBundle.text);
+
+if (!bundleIsCurrent) {
+    console.log(red(bold("THE GAME IS NOT PLAYING THIS CONTENT")));
+    console.log("");
+    console.log("  data/content-bundle.js is out of date, and that bundle is the only");
+    console.log("  thing the browser reads. Everything checked above came from the");
+    console.log("  .json files, so the game is still playing the older content.");
+    console.log("");
+    console.log("  Fix it with:  " + cyan("node tools/build-content.mjs"));
     console.log("");
 }
 
@@ -100,5 +124,6 @@ console.log("  " + store.lists.locations.length + " locations, "
     + store.lists.tackleboxes.length + " tackle boxes");
 console.log("");
 
-// A non-zero exit code lets this be used in an automated check later.
-process.exit(errorCount > 0 ? 1 : 0);
+// A non-zero exit code lets this be used in an automated check later. A stale
+// bundle counts, because the game really is not playing what the files say.
+process.exit((errorCount > 0 || !bundleIsCurrent) ? 1 : 0);

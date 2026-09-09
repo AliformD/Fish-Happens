@@ -1,16 +1,4 @@
-// ---------------------------------------------------------------------------
-// lines.js
-// Every fishing line.
-//
-// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
-// The defineContent(...) line at the top and the matching ); at the very
-// bottom are how the game picks this file up. Leave those two alone and
-// change anything you like in between.
-//
-// The content itself is written in JSON, exactly as before.
-// ---------------------------------------------------------------------------
-
-defineContent("lines.js", [
+[
   {
     "id": "mono_8",
     "name": "8lb Monofilament",
@@ -48,7 +36,7 @@ defineContent("lines.js", [
     "rarity": "rare",
     "strength_lb": 15,
     "visibility": 1,
-    "tension_forgiveness": 1.0,
+    "tension_forgiveness": 1,
     "value": 95,
     "description": "Nearly invisible underwater. Spooky fish in clear water will not touch anything else."
   },
@@ -102,4 +90,4 @@ defineContent("lines.js", [
     "value": 3200,
     "description": "Spliced rather than knotted. Rated for things that do not care how big your boat is."
   }
-]);
+]

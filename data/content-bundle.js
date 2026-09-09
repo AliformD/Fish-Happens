@@ -1,0 +1,3882 @@
+// -------------------------------------------------------------------------
+// content-bundle.js
+// GENERATED FILE - DO NOT EDIT. Your changes here would be overwritten.
+//
+// Every file in the data folder, packed into one script so that the browser
+// can read it straight off your hard drive. Edit the .json files instead,
+// then run:
+//
+//     node tools/build-content.mjs
+//
+// See docs/adding-content.md.
+// -------------------------------------------------------------------------
+
+defineContent("baits.json", [
+  {
+    "id": "garden_worm",
+    "name": "Garden Worm",
+    "rarity": "common",
+    "tags": [
+      "worm",
+      "insect"
+    ],
+    "bite_speed_mod": 1,
+    "type_weight_mods": {
+      "fish": 1,
+      "junk": 1,
+      "special": 1
+    },
+    "consumable": true,
+    "uses": 25,
+    "value": 5,
+    "description": "Dug out of the yard. Catches everything badly and nothing well."
+  },
+  {
+    "id": "dough_ball",
+    "name": "Dough Ball",
+    "rarity": "common",
+    "tags": [
+      "dough",
+      "corn",
+      "bread"
+    ],
+    "bite_speed_mod": 1.4,
+    "type_weight_mods": {
+      "fish": 1,
+      "junk": 1.2,
+      "special": 0.8
+    },
+    "consumable": true,
+    "uses": 20,
+    "value": 8,
+    "description": "Bread and water pressed into a lump. Bites come fast, but so does garbage."
+  },
+  {
+    "id": "minnow_bucket",
+    "name": "Minnow Bucket",
+    "rarity": "uncommon",
+    "tags": [
+      "minnow",
+      "baitfish"
+    ],
+    "bite_speed_mod": 1.15,
+    "type_weight_mods": {
+      "fish": 1.3,
+      "junk": 0.6,
+      "special": 1
+    },
+    "consumable": true,
+    "uses": 15,
+    "value": 18,
+    "description": "Live and panicking. Predators notice."
+  },
+  {
+    "id": "stink_bait",
+    "name": "Stink Bait",
+    "rarity": "uncommon",
+    "tags": [
+      "stinkbait",
+      "cutbait"
+    ],
+    "bite_speed_mod": 0.8,
+    "type_weight_mods": {
+      "fish": 1.1,
+      "junk": 0.5,
+      "special": 1
+    },
+    "consumable": true,
+    "uses": 12,
+    "value": 14,
+    "description": "You will smell it on your hands for two days. The catfish are worth it."
+  },
+  {
+    "id": "live_shrimp",
+    "name": "Live Shrimp",
+    "rarity": "uncommon",
+    "tags": [
+      "shrimp",
+      "crustacean",
+      "saltwater"
+    ],
+    "bite_speed_mod": 1.3,
+    "type_weight_mods": {
+      "fish": 1.2,
+      "junk": 0.7,
+      "special": 1
+    },
+    "consumable": true,
+    "uses": 15,
+    "value": 25,
+    "description": "Saltwater currency. Almost everything in the inlet eats these."
+  },
+  {
+    "id": "cut_mullet",
+    "name": "Cut Mullet",
+    "rarity": "uncommon",
+    "tags": [
+      "cutbait",
+      "saltwater"
+    ],
+    "bite_speed_mod": 0.9,
+    "type_weight_mods": {
+      "fish": 1.25,
+      "junk": 0.5,
+      "special": 1.1
+    },
+    "consumable": true,
+    "uses": 14,
+    "value": 20,
+    "description": "Oily chunks that lay down a scent trail. Big fish food."
+  }
+]);
+
+defineContent("boats.json", [
+  {
+    "id": "jon_boat",
+    "name": "Aluminum Jon Boat",
+    "description": "Flat-bottomed, a little dented, and no longer at the mercy of the rental dock's hours.",
+    "cost": 15000,
+    "grows": {
+      "gear": 5,
+      "livewell": 6
+    }
+  },
+  {
+    "id": "bay_boat",
+    "name": "Center Console Bay Boat",
+    "description": "Room to move around, and a livewell that actually keeps up with you.",
+    "cost": 45000,
+    "grows": {
+      "gear": 10,
+      "livewell": 10
+    },
+    "requires_boat": "jon_boat"
+  },
+  {
+    "id": "sport_fisher",
+    "name": "Offshore Sport Fisher",
+    "description": "The kind of boat other people on the dock ask you about.",
+    "cost": 112500,
+    "grows": {
+      "gear": 20,
+      "livewell": 16
+    },
+    "requires_boat": "bay_boat"
+  }
+]);
+
+defineContent("difficulty_tiers.json", {
+  "common": {
+    "hookset_window_ms": 900,
+    "perfect_window_ms": 320,
+    "stamina": 3,
+    "tension_band_width": 0.45,
+    "min_tension_floor": 0.1,
+    "erratic": 1,
+    "direction_change_ms": 2200,
+    "stamina_recovery_rate": 0.5,
+    "fight_style": "tension",
+    "skip_fight_under_rod_fraction": 0.3
+  },
+  "uncommon": {
+    "hookset_window_ms": 690,
+    "perfect_window_ms": 220,
+    "stamina": 5,
+    "tension_band_width": 0.34,
+    "min_tension_floor": 0.2,
+    "erratic": 2,
+    "direction_change_ms": 1650,
+    "stamina_recovery_rate": 0.85,
+    "fight_style": "tension",
+    "skip_fight_under_rod_fraction": 0
+  },
+  "rare": {
+    "hookset_window_ms": 480,
+    "perfect_window_ms": 120,
+    "stamina": 7,
+    "tension_band_width": 0.24,
+    "min_tension_floor": 0.3,
+    "erratic": 3,
+    "direction_change_ms": 1100,
+    "stamina_recovery_rate": 1.2,
+    "fight_style": "full",
+    "skip_fight_under_rod_fraction": 0
+  },
+  "epic": {
+    "hookset_window_ms": 370,
+    "perfect_window_ms": 88,
+    "stamina": 10,
+    "tension_band_width": 0.18,
+    "min_tension_floor": 0.39,
+    "erratic": 4,
+    "direction_change_ms": 825,
+    "stamina_recovery_rate": 1.6,
+    "fight_style": "full",
+    "skip_fight_under_rod_fraction": 0
+  },
+  "legendary": {
+    "hookset_window_ms": 260,
+    "perfect_window_ms": 55,
+    "stamina": 14,
+    "tension_band_width": 0.12,
+    "min_tension_floor": 0.48,
+    "erratic": 5,
+    "direction_change_ms": 550,
+    "stamina_recovery_rate": 2,
+    "fight_style": "full",
+    "skip_fight_under_rod_fraction": 0
+  },
+  "mythic": {
+    "hookset_window_ms": 190,
+    "perfect_window_ms": 38,
+    "stamina": 20,
+    "tension_band_width": 0.08,
+    "min_tension_floor": 0.55,
+    "erratic": 6,
+    "direction_change_ms": 400,
+    "stamina_recovery_rate": 2.5,
+    "fight_style": "full",
+    "skip_fight_under_rod_fraction": 0
+  }
+});
+
+defineContent("fish.json", [
+  {
+    "id": "stray_minnow",
+    "name": "Stray Minnow",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 150,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.4
+    },
+    "description": "Barely a mouthful. It bit anyway.",
+    "requires": {}
+  },
+  {
+    "id": "bluegill",
+    "name": "Bluegill",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 120,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.15,
+      "max": 1.6
+    },
+    "description": "Blue-cheeked and fearless. Will attack a hook twice its size.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "dough"
+      ]
+    },
+    "perfect_setup": {
+      "bait": "garden_worm",
+      "depth": "shallow"
+    }
+  },
+  {
+    "id": "pumpkinseed",
+    "name": "Pumpkinseed",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.15,
+      "max": 1.2
+    },
+    "description": "Orange-bellied and painted like a stained glass window.",
+    "requires": {
+      "locations": [
+        "lake_pier"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "warmouth",
+    "name": "Warmouth",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.2,
+      "max": 1.5
+    },
+    "description": "A panfish with the attitude of something much larger.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "yellow_perch",
+    "name": "Yellow Perch",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 90,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.2,
+      "max": 2
+    },
+    "description": "Banded gold. Travels in schools, so where there is one there are forty.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "redear_sunfish",
+    "name": "Redear Sunfish",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 70,
+    "base_value": 7,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3
+    },
+    "description": "The shellcracker. Grinds snails flat with plates in its throat.",
+    "requires": {
+      "locations": [
+        "lake_pier"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "golden_shiner",
+    "name": "Golden Shiner",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 85,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.8
+    },
+    "description": "A flash of brass in the shallows. Worth more as bait than as dinner.",
+    "requires": {
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "dough",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "largemouth_bass",
+    "name": "Largemouth Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 12,
+    "size_lb": {
+      "min": 1,
+      "max": 8
+    },
+    "description": "A broad-mouthed ambush predator common to warm freshwater.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "dawn",
+        "day",
+        "dusk"
+      ],
+      "weather": [
+        "clear",
+        "cloudy",
+        "rain"
+      ],
+      "seasons": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "bait_tags": [
+        "worm",
+        "minnow",
+        "spinner",
+        "crankbait"
+      ],
+      "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "rod": "medium_spinning_rod",
+      "lure": "inline_spinner",
+      "depth": "mid"
+    }
+  },
+  {
+    "id": "black_crappie",
+    "name": "Black Crappie",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "uncommon",
+    "weight": 45,
+    "base_value": 14,
+    "size_lb": {
+      "min": 0.4,
+      "max": 3.5
+    },
+    "description": "Papermouth. Hooks tear free if you pull too hard.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "time": [
+        "dawn",
+        "dusk"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "chain_pickerel",
+    "name": "Chain Pickerel",
+    "type": "fish",
+    "family": "pike",
+    "rarity": "uncommon",
+    "weight": 38,
+    "base_value": 22,
+    "size_lb": {
+      "min": 1,
+      "max": 7
+    },
+    "description": "A green dagger with a chain-link pattern. All teeth, no patience.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner",
+        "spoon"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "common_carp",
+    "name": "Common Carp",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "common",
+    "weight": 65,
+    "base_value": 16,
+    "size_lb": {
+      "min": 2,
+      "max": 30
+    },
+    "description": "Heavy, sullen, and stronger than it has any right to be.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "corn",
+        "bread"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "channel_catfish",
+    "name": "Channel Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 70,
+    "base_value": 15,
+    "size_lb": {
+      "min": 2,
+      "max": 25
+    },
+    "description": "Whiskered and patient. Feeds by smell, which is why it finds the worst bait you own.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "stinkbait",
+        "cutbait"
+      ],
+      "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "bait": "stink_bait",
+      "depth": "deep"
+    }
+  },
+  {
+    "id": "brown_bullhead",
+    "name": "Brown Bullhead",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.4,
+      "max": 3.5
+    },
+    "description": "A small catfish that bites at night and stabs you with a fin while you unhook it.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "stinkbait",
+        "cutbait",
+        "dough"
+      ]
+    }
+  },
+  {
+    "id": "bowfin",
+    "name": "Bowfin",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 28,
+    "size_lb": {
+      "min": 2,
+      "max": 18
+    },
+    "description": "A living fossil that breathes air and holds a grudge.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "minnow",
+        "worm"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "smallmouth_bass",
+    "name": "Smallmouth Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "uncommon",
+    "weight": 40,
+    "base_value": 24,
+    "size_lb": {
+      "min": 1,
+      "max": 6
+    },
+    "description": "Bronze and furious. Pound for pound it out-fights everything in the river.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "weather": [
+        "clear",
+        "cloudy"
+      ],
+      "bait_tags": [
+        "minnow",
+        "crankbait",
+        "spinner",
+        "crustacean"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "northern_pike",
+    "name": "Northern Pike",
+    "type": "fish",
+    "family": "pike",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 40,
+    "size_lb": {
+      "min": 3,
+      "max": 22
+    },
+    "description": "The water wolf. Follows the lure to the rod tip, then decides.",
+    "requires": {
+      "locations": [
+        "river_bend",
+        "lake_pier"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "seasons": [
+        "spring",
+        "fall",
+        "winter"
+      ],
+      "bait_tags": [
+        "minnow",
+        "spoon",
+        "crankbait"
+      ],
+      "min_line_lb": 14
+    }
+  },
+  {
+    "id": "walleye",
+    "name": "Walleye",
+    "type": "fish",
+    "family": "walleye",
+    "rarity": "rare",
+    "weight": 14,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1.5,
+      "max": 12
+    },
+    "description": "Glassy-eyed and light-shy. Feeds in the dark, which is the whole trick.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "minnow",
+        "spinner",
+        "glow",
+        "crankbait"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "longnose_gar",
+    "name": "Longnose Gar",
+    "type": "fish",
+    "family": "gar",
+    "rarity": "rare",
+    "weight": 11,
+    "base_value": 65,
+    "size_lb": {
+      "min": 3,
+      "max": 28
+    },
+    "description": "An armoured tube with a beak full of needles. Hooks do not set easily in bone.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "seasons": [
+        "spring",
+        "summer"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "muskellunge",
+    "name": "Muskellunge",
+    "type": "fish",
+    "family": "pike",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 110,
+    "size_lb": {
+      "min": 8,
+      "max": 45
+    },
+    "description": "The fish of ten thousand casts. It has been following you for a while.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "weather": [
+        "cloudy",
+        "rain",
+        "storm"
+      ],
+      "bait_tags": [
+        "spoon",
+        "crankbait",
+        "minnow"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "golden_koi",
+    "name": "Golden Koi",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "epic",
+    "weight": 3,
+    "base_value": 240,
+    "size_lb": {
+      "min": 3,
+      "max": 18
+    },
+    "description": "Somebody's pond overflowed years ago. It has been eating well ever since.",
+    "requires": {
+      "locations": [
+        "lake_pier"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "day"
+      ],
+      "weather": [
+        "clear"
+      ],
+      "bait_tags": [
+        "dough",
+        "corn",
+        "bread"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "albino_channel_cat",
+    "name": "Albino Channel Cat",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "epic",
+    "weight": 2.5,
+    "base_value": 280,
+    "size_lb": {
+      "min": 10,
+      "max": 45
+    },
+    "description": "A pale shape that comes up out of the channel like a submarine surfacing.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "stinkbait",
+        "cutbait"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "moonlit_gar",
+    "name": "Moonlit Gar",
+    "type": "fish",
+    "family": "gar",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 750,
+    "size_lb": {
+      "min": 6,
+      "max": 35
+    },
+    "fight_override": {
+      "erratic": 6
+    },
+    "description": "It only surfaces on still summer nights, and it does not like being seen.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "clear"
+      ],
+      "seasons": [
+        "summer"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait",
+        "glow"
+      ],
+      "min_line_lb": 30,
+      "max_line_visibility": 2
+    }
+  },
+  {
+    "id": "the_pier_ghost",
+    "name": "The Pier Ghost",
+    "type": "fish",
+    "family": "unknown",
+    "rarity": "mythic",
+    "_note_weight": "At 0.08 this worked out at one sighting every seven in-game years, which is not a chase, it is a rumour. 0.4 puts it at roughly one a year for someone fishing normally, and much sooner for anyone who deliberately hunts foggy nights. Lower it if that feels too generous.",
+    "weight": 0.4,
+    "base_value": 3200,
+    "size_lb": {
+      "min": 1,
+      "max": 60
+    },
+    "description": "Nobody agrees on what it is. Everybody agrees it was there.",
+    "requires": {
+      "locations": [
+        "lake_pier"
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "fog"
+      ],
+      "min_line_lb": 40,
+      "max_line_visibility": 2
+    }
+  },
+  {
+    "id": "black_drum",
+    "name": "Black Drum",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 30,
+    "size_lb": {
+      "min": 3,
+      "max": 40
+    },
+    "description": "You hear it before you land it. A low croak through the hull of the world.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp",
+        "cutbait"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "red_snapper",
+    "name": "Red Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 32,
+    "base_value": 60,
+    "size_lb": {
+      "min": 2,
+      "max": 20
+    },
+    "description": "Rose-coloured and structure-bound. Comes up fighting the whole way.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "minnow",
+        "cutbait",
+        "crustacean"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "gizzard_shad",
+    "name": "Gizzard Shad",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.2,
+      "max": 2.5
+    },
+    "description": "Filter feeder that travels in clouds. Everything with teeth follows them around.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "white_bass",
+    "name": "White Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "common",
+    "weight": 72,
+    "base_value": 11,
+    "size_lb": {
+      "min": 0.5,
+      "max": 4
+    },
+    "description": "Silver and striped. When they push bait to the surface the whole bay boils.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "spinner",
+        "flash"
+      ]
+    }
+  },
+  {
+    "id": "striped_bass",
+    "name": "Striped Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "uncommon",
+    "weight": 34,
+    "base_value": 38,
+    "size_lb": {
+      "min": 3,
+      "max": 30
+    },
+    "description": "Runs bait down in open water and does not stop when hooked.",
+    "requires": {
+      "locations": [
+        "river_bend",
+        "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "spoon",
+        "flash"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "freshwater_drum",
+    "name": "Freshwater Drum",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "common",
+    "weight": 58,
+    "base_value": 9,
+    "size_lb": {
+      "min": 1,
+      "max": 15
+    },
+    "description": "Grunts at you from the bottom of the boat. Nobody is quite sure why.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "cutbait"
+      ]
+    }
+  },
+  {
+    "id": "flathead_catfish",
+    "name": "Flathead Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 55,
+    "size_lb": {
+      "min": 5,
+      "max": 55
+    },
+    "description": "Will not touch anything dead. Wants it alive, wants it big, wants it now.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "brook_trout",
+    "name": "Brook Trout",
+    "type": "fish",
+    "family": "trout",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 26,
+    "size_lb": {
+      "min": 0.3,
+      "max": 4
+    },
+    "description": "Wants cold, clean water and will not forgive a heavy line.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "seasons": [
+        "winter",
+        "spring"
+      ],
+      "weather": [
+        "clear",
+        "cloudy"
+      ],
+      "bait_tags": [
+        "insect",
+        "worm",
+        "spinner"
+      ],
+      "max_line_visibility": 2
+    }
+  },
+  {
+    "id": "rainbow_trout",
+    "name": "Rainbow Trout",
+    "type": "fish",
+    "family": "trout",
+    "rarity": "uncommon",
+    "weight": 36,
+    "base_value": 22,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8
+    },
+    "description": "A stocked fish that has forgotten it was ever stocked.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "seasons": [
+        "winter",
+        "spring",
+        "fall"
+      ],
+      "bait_tags": [
+        "insect",
+        "worm",
+        "spinner",
+        "dough"
+      ]
+    }
+  },
+  {
+    "id": "redfin_pickerel",
+    "name": "Redfin Pickerel",
+    "type": "fish",
+    "family": "pike",
+    "rarity": "common",
+    "weight": 54,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.2,
+      "max": 1.6
+    },
+    "description": "A chain pickerel that never grew up, and just as bad tempered.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "deep_channel_blue",
+    "name": "Blue Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 95,
+    "size_lb": {
+      "min": 8,
+      "max": 70
+    },
+    "description": "Holds in the old river channel where the current has cut deepest.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "deep"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "lake_sturgeon",
+    "name": "Lake Sturgeon",
+    "type": "fish",
+    "family": "sturgeon",
+    "rarity": "epic",
+    "weight": 2.2,
+    "base_value": 420,
+    "size_lb": {
+      "min": 15,
+      "max": 90
+    },
+    "description": "Armour plated and older than the pier. Bottom feeding since before the dinosaurs.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "crustacean"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "american_eel",
+    "name": "American Eel",
+    "type": "fish",
+    "family": "eel",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 80,
+    "size_lb": {
+      "min": 1,
+      "max": 9
+    },
+    "description": "Ties itself and your line into the same knot. Born in the sea, dies in the sea.",
+    "requires": {
+      "locations": [
+        "river_bend",
+        "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait"
+      ]
+    }
+  },
+  {
+    "id": "pinfish",
+    "name": "Pinfish",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "common",
+    "weight": 115,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.8
+    },
+    "description": "Steals bait faster than you can put it on. Better used as bait itself.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "worm"
+      ]
+    }
+  },
+  {
+    "id": "atlantic_croaker",
+    "name": "Atlantic Croaker",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "common",
+    "weight": 88,
+    "base_value": 7,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3
+    },
+    "description": "Croaks in the bucket all the way home.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "worm",
+        "cutbait"
+      ]
+    }
+  },
+  {
+    "id": "gray_snapper",
+    "name": "Gray Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "common",
+    "weight": 64,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8
+    },
+    "description": "Also called the mangrove snapper. Clever enough to be annoying about it.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "minnow",
+        "crustacean"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "black_sea_bass",
+    "name": "Black Sea Bass",
+    "type": "fish",
+    "family": "seabass",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.5,
+      "max": 7
+    },
+    "description": "Structure loving and endlessly curious about anything shiny.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "cutbait",
+        "jig",
+        "crustacean"
+      ]
+    }
+  },
+  {
+    "id": "southern_flounder",
+    "name": "Southern Flounder",
+    "type": "fish",
+    "family": "flatfish",
+    "rarity": "common",
+    "weight": 52,
+    "base_value": 24,
+    "size_lb": {
+      "min": 0.8,
+      "max": 14
+    },
+    "description": "Lies flat in the sand with both eyes on the same side, waiting.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "shrimp",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "sheepshead",
+    "name": "Sheepshead",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "uncommon",
+    "weight": 38,
+    "base_value": 34,
+    "size_lb": {
+      "min": 1,
+      "max": 15
+    },
+    "description": "Has human teeth. Uses them on barnacles, and on your hook before you notice.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "spanish_mackerel",
+    "name": "Spanish Mackerel",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "uncommon",
+    "weight": 33,
+    "base_value": 30,
+    "size_lb": {
+      "min": 1,
+      "max": 9
+    },
+    "description": "Comes through in a fast silver wave and is gone again in a minute.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "minnow",
+        "baitfish"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "bluefish",
+    "name": "Bluefish",
+    "type": "fish",
+    "family": "bluefish",
+    "rarity": "uncommon",
+    "weight": 31,
+    "base_value": 26,
+    "size_lb": {
+      "min": 1,
+      "max": 16
+    },
+    "description": "Bites through line, leader and occasionally the fish it was already eating.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "flash",
+        "spoon",
+        "saltwater"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "red_drum",
+    "name": "Red Drum",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "rare",
+    "weight": 13,
+    "base_value": 85,
+    "size_lb": {
+      "min": 3,
+      "max": 45
+    },
+    "description": "Copper flanked with a black spot on the tail, so the sharks bite the wrong end.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dawn",
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp",
+        "cutbait",
+        "saltwater"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "king_mackerel",
+    "name": "King Mackerel",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 140,
+    "size_lb": {
+      "min": 8,
+      "max": 60
+    },
+    "description": "Takes a bait at forty miles an hour and empties half your spool doing it.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "cobia",
+    "name": "Cobia",
+    "type": "fish",
+    "family": "cobia",
+    "rarity": "rare",
+    "weight": 6,
+    "base_value": 175,
+    "size_lb": {
+      "min": 10,
+      "max": 80
+    },
+    "description": "Follows rays and turtles around, and will happily follow your boat instead.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "weather": [
+        "clear",
+        "cloudy"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "cutbait",
+        "jig"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "permit",
+    "name": "Permit",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "epic",
+    "weight": 1.8,
+    "base_value": 480,
+    "size_lb": {
+      "min": 5,
+      "max": 40
+    },
+    "description": "The most refusals of anything that swims. It has seen your leader and it is not impressed.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "weather": [
+        "clear"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp"
+      ],
+      "min_line_lb": 20,
+      "max_line_visibility": 2
+    }
+  },
+  {
+    "id": "amberjack",
+    "name": "Greater Amberjack",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 29,
+    "base_value": 75,
+    "size_lb": {
+      "min": 10,
+      "max": 70
+    },
+    "description": "Reef donkey. Dives straight back down into the wreck the second it feels the hook.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "cutbait",
+        "flash"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "red_grouper",
+    "name": "Red Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 88,
+    "size_lb": {
+      "min": 4,
+      "max": 40
+    },
+    "description": "Sits in a hole and pulls straight down. Winning is a matter of the first three seconds.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig",
+        "deep"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "almaco_jack",
+    "name": "Almaco Jack",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "rare",
+    "weight": 11,
+    "base_value": 150,
+    "size_lb": {
+      "min": 5,
+      "max": 35
+    },
+    "description": "Comes up out of the blue in a wolf pack and takes whatever is nearest.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ],
+      "bait_tags": [
+        "flash",
+        "jig",
+        "baitfish",
+        "spoon"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "tarpon",
+    "name": "Tarpon",
+    "type": "fish",
+    "family": "tarpon",
+    "rarity": "legendary",
+    "weight": 0.9,
+    "base_value": 900,
+    "size_lb": {
+      "min": 30,
+      "max": 170
+    },
+    "fight_override": {
+      "erratic": 6,
+      "direction_change_ms": 420
+    },
+    "description": "The silver king. Jumps clear of the water, shakes its head, and is gone before the splash lands.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dawn",
+        "dusk",
+        "night"
+      ],
+      "seasons": [
+        "spring",
+        "summer"
+      ],
+      "bait_tags": [
+        "saltwater",
+        "cutbait",
+        "baitfish"
+      ],
+      "min_line_lb": 50
+    },
+    "perfect_setup": {
+      "rod": "offshore_standup_rod",
+      "line": "hollow_core_130",
+      "depth": "deep"
+    }
+  },
+  {
+    "id": "goliath_grouper",
+    "name": "Goliath Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "legendary",
+    "weight": 0.7,
+    "base_value": 1100,
+    "size_lb": {
+      "min": 80,
+      "max": 250
+    },
+    "fight_override": {
+      "stamina": 18,
+      "stamina_recovery_rate": 1.2
+    },
+    "description": "A fish the size of a car door. It does not run. It simply goes down, and you go with it.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 80
+    }
+  },
+  {
+    "id": "swordfish",
+    "name": "Broadbill Swordfish",
+    "type": "fish",
+    "family": "billfish",
+    "rarity": "mythic",
+    "weight": 0.25,
+    "base_value": 4200,
+    "size_lb": {
+      "min": 60,
+      "max": 260
+    },
+    "description": "Comes up from a thousand feet in the dark to feed, and goes back down with your whole rig.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "glow",
+        "baitfish",
+        "deep",
+        "saltwater"
+      ],
+      "min_line_lb": 80,
+      "max_line_visibility": 3
+    }
+  }
+]);
+
+defineContent("game_config.json", {
+  "_comment": "Global tuning numbers. The code reads these instead of hardcoding values, so you can retune the game by editing this one file. Any line starting with an underscore is a note to yourself and is ignored by the game.",
+  "starting_money": 300,
+  "starting_location": "sawmill_creek",
+  "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
+  "starter_setup": {
+    "rod": "fiberglass_starter_rod",
+    "reel": "plastic_spincast_reel",
+    "line": "mono_8",
+    "bait": "garden_worm",
+    "lure": null,
+    "tackle": null
+  },
+  "_comment_starter_gear": "Extra gear the player owns at the start, on top of the starter setup above.",
+  "starter_gear": [
+    "medium_spinning_rod",
+    "mono_12",
+    "inline_spinner"
+  ],
+  "starter_bait": [
+    "dough_ball"
+  ],
+  "_comment_free_bait": "Bait that can never run out, so the player can never get stuck with no way to fish. See design spec section 14, question 3.",
+  "free_bait": "garden_worm",
+  "_comment_emergency_gear": "The free rod, reel and line offered in the Shop the moment the player owns none of one of them at all - selling every rod you own, say. These should be worse than the starter gear, so claiming one is a rescue rather than a reason to sell everything. Marked excluded_from_boxes in their own files so they never turn up as loot. See design spec section 14, question 8.",
+  "emergency_gear": {
+    "rod": "loaner_rod",
+    "reel": "loaner_reel",
+    "line": "loaner_line"
+  },
+  "_comment_shop": "The shop. See design spec section 14 - these are the open questions, answered.",
+  "shop": {
+    "_comment_gear_sell": "Question 1: gear IS sellable, at a fraction of its value. That is what stops a full inventory becoming a dead end. Set to 0 to make gear unsellable.",
+    "gear_sells_for_fraction": 0.4,
+    "_comment_bait": "Question 2: bait IS purchasable directly, so running out is never a dead end. This multiplies the bait's value to get its shelf price.",
+    "bait_price_multiplier": 1,
+    "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."
+  },
+  "_comment_display_caps": "Four separate trophy walls, one per location tier, base capacity before any upgrade. See vocabulary.inventory_stores and data/upgrades.js. (Roadmap 2, phase 31.)",
+  "inventory_caps": {
+    "gear": 20,
+    "bait": 8,
+    "livewell": 10,
+    "display_creek": 1,
+    "display_river": 2,
+    "display_lake": 5,
+    "display_ocean": 10
+  },
+  "_comment_world_defaults": "Where a brand new game starts. After that the world runs itself - see the world block below.",
+  "world_defaults": {
+    "time": "day",
+    "weather": "clear",
+    "season": "summer",
+    "depth": "mid"
+  },
+  "_comment_world": "The clock, the calendar, and how the sky is divided up.",
+  "world": {
+    "_comment_minutes_per_cast": "Every cast pushes the clock forward by a random amount in this range. Keeping it irregular stops the day feeling countable. At 12-25 minutes a full day is roughly 80 casts.",
+    "minutes_per_cast": {
+      "min": 12,
+      "max": 25
+    },
+    "days_per_season": 15,
+    "_comment_time_bands": "Which hours count as which band. Night wraps past midnight, which is why its from_hour is bigger than its to_hour. The names here must match the time_bands list in the vocabulary at the bottom of this file.",
+    "time_bands": [
+      {
+        "name": "dawn",
+        "from_hour": 5,
+        "to_hour": 8
+      },
+      {
+        "name": "day",
+        "from_hour": 8,
+        "to_hour": 17
+      },
+      {
+        "name": "dusk",
+        "from_hour": 17,
+        "to_hour": 20
+      },
+      {
+        "name": "night",
+        "from_hour": 20,
+        "to_hour": 5
+      }
+    ]
+  },
+  "economy": {
+    "_comment": "final_price = base_value x size_multiplier x decay_multiplier x bonus_multiplier",
+    "size_multiplier_at_min_size": 0.7,
+    "size_multiplier_at_max_size": 2.5,
+    "decay_step_per_sale": 0.05,
+    "decay_floor": 0.25,
+    "_comment_recovery": "The market forgets. Every species wins back one 'sold' step after this many in-game days without being sold, so old fish become worth selling again. Without this the player eventually runs out of profitable things to catch.",
+    "decay_recovery_days": 3
+  },
+  "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
+  "bonuses": {
+    "roll_every_hours": {
+      "min": 6,
+      "max": 10
+    },
+    "how_many_at_once": {
+      "min": 1,
+      "max": 3
+    },
+    "multiplier": {
+      "min": 1.5,
+      "max": 3
+    },
+    "duration_hours": {
+      "min": 8,
+      "max": 24
+    },
+    "_comment_kinds": "What a bonus can target. Every one of these reads the content rather than a written list, so a new family or a new rarity gets picked up on its own.",
+    "kinds": [
+      "family",
+      "rarity",
+      "water_type",
+      "trophy"
+    ],
+    "_comment_trophy": "A trophy bonus pays out on anything caught at or above this fraction of its size range.",
+    "trophy_min_fraction": 0.75,
+    "_comment_urgent": "A bonus with this many hours or fewer left is highlighted, so a good deal about to expire is hard to miss.",
+    "urgent_below_hours": 5
+  },
+  "_comment_fight": "Every number that controls how the fishing minigame FEELS. Tension and stamina are measured 0 to 1 and in stamina points per second. If fights feel too twitchy or too slow, this is the block to edit.",
+  "fight": {
+    "cast_bar_sweep_ms": 1400,
+    "wait_minimum_ms": 2000,
+    "wait_maximum_ms": 15000,
+    "_comment_stage_pause": "A short settling beat before every new stage of a cast goes live - long enough to read what the stage is asking for before it starts timing you, short enough that it never feels like waiting.",
+    "stage_pause_ms": 300,
+    "hookset_minimum_window_ms": 150,
+    "set_the_hook_taps": 3,
+    "set_the_hook_window_ms": 2500,
+    "perfect_hookset_stamina_multiplier": 0.7,
+    "perfect_hookset_value_bonus": 1.15,
+    "tension_rise_per_second": 0.9,
+    "tension_fall_per_second": 0.7,
+    "wrong_direction_tension_multiplier": 1.8,
+    "_comment_tension_speed": "A rare fish has a very narrow safe band. If the meter moved at the same speed for everyone, that band would be physically impossible to sit inside. So the meter slows down as the band narrows - but not all the way, which is what makes rare fish demand real precision instead of luck. Reference band is the width that runs at full speed; the exponent decides how much narrower bands slow down. 1 would make every tier equally easy, 0 would make the top tiers impossible.",
+    "tension_speed_reference_band": 0.5,
+    "tension_speed_band_exponent": 0.6,
+    "_comment_stamina": "How fast the fish tires while you keep pressure on. It only recovers when the line actually goes slack, which is what makes min_tension_floor matter.",
+    "stamina_drain_per_second": 3.8,
+    "_comment_danger": "How long you can sit outside the safe band before losing the fish. Filling at 1.0 per second means about one second of slack line, or one second of over-pulling, and it is gone.",
+    "danger_fill_per_second": 1,
+    "danger_drain_per_second": 1.5,
+    "land_seconds": 3
+  },
+  "catch": {
+    "_comment_size_bands": "How a rolled size lands inside its species' own min-max range, worked out as a fraction of that span - 0 is the smallest that species gets, 1 is its known maximum. Every fish uses the same bands; only the pounds they translate to differ per species. A band is picked by weight (odds_weight), heavily favouring the first one, then the size is rolled evenly somewhere inside whichever band came up.",
+    "size_bands": [
+      {
+        "id": "typical",
+        "max_fraction": 0.45,
+        "odds_weight": 100
+      },
+      {
+        "id": "solid",
+        "max_fraction": 0.7,
+        "odds_weight": 42
+      },
+      {
+        "id": "big",
+        "max_fraction": 0.85,
+        "odds_weight": 16
+      },
+      {
+        "id": "huge",
+        "max_fraction": 0.97,
+        "odds_weight": 5
+      },
+      {
+        "id": "giant",
+        "max_fraction": 1,
+        "odds_weight": 1
+      }
+    ],
+    "_comment_escalation": "Landing in the top band (giant) earns one more roll of the dice: usually nothing, but on a success the size is pushed one band-width further out and the dice is rolled again. Each extra link is exactly as unlikely as the last, so a chain long enough to beat the species' known maximum - a world record - is possible but genuinely rare.",
+    "size_escalation_chance": 0.12,
+    "_comment_junk_value_share": "Junk sells for this fraction of its base_value. Junk has no size roll.",
+    "junk_sells_at": 1,
+    "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, tackle, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
+    "perfect_setup_bonus_per_field": 1.15
+  },
+  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and tackle do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
+  "durability": {
+    "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity.",
+    "max_by_rarity": {
+      "common": 60,
+      "uncommon": 90,
+      "rare": 130,
+      "epic": 190,
+      "legendary": 260,
+      "mythic": 350
+    },
+    "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, tackle and bait are not listed here - they do not use this mechanic at all.",
+    "wear_per_cast": {
+      "rods": 1,
+      "reels": 1,
+      "lines": 3
+    },
+    "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
+    "warning_fraction": 0.2,
+    "_comment_lure_tackle_loss_chance": "The chance of losing the equipped lure or tackle outright after a failed cast (a missed hookset or a lost fight), rolled separately for each. Rarer gear survives a failure more often. A snapped line ignores this table entirely and always takes both.",
+    "lure_tackle_loss_chance_by_rarity": {
+      "common": 0.35,
+      "uncommon": 0.28,
+      "rare": 0.2,
+      "epic": 0.14,
+      "legendary": 0.09,
+      "mythic": 0.05
+    }
+  },
+  "_comment_boats": "A universal, un-owned boat rental (roadmap 2, phase 27) - a boat_rental_cost paid at a location gets you into its boat_only_depths until nightfall. Phase 28 adds real boats you can buy outright, which skip this fee entirely.",
+  "boats": {
+    "rentable_time_bands": [
+      "dawn",
+      "day"
+    ]
+  },
+  "_comment_familiarity": "How well the player knows one species, purely from the number of times they have caught it - entry.count in the journal, nothing new to track. Ranks are a ladder read top-down: the highest rank whose count you have reached is the one that applies. size_boost_at_max_rank and sell_bonus_at_max_rank both scale linearly with rank progress, reaching their full amount only at the last rank (Mastery) - a smooth curve, not a single unlock. See computeFamiliarityRank/computeSizeRollModifiers in journal.js and computeSpeciesBonus in economy.js. (Roadmap 2, phase 30.)",
+  "familiarity": {
+    "ranks": [
+      {
+        "name": "Rookie",
+        "count": 0
+      },
+      {
+        "name": "Angler",
+        "count": 10
+      },
+      {
+        "name": "Regular",
+        "count": 25
+      },
+      {
+        "name": "Sharp",
+        "count": 50
+      },
+      {
+        "name": "Veteran",
+        "count": 75
+      },
+      {
+        "name": "Expert",
+        "count": 125
+      },
+      {
+        "name": "Elite",
+        "count": 200
+      },
+      {
+        "name": "Mastery",
+        "count": 250
+      }
+    ],
+    "size_boost_at_max_rank": 0.25,
+    "sell_bonus_at_max_rank": 0.25
+  },
+  "_comment_mounted_trophy": "A fish kept on a trophy wall pays a permanent bonus on its whole species - see computeMountedTrophyBonus in js/game/inventory.js. Scaled by the BEST currently-mounted specimen's own size band (catch.size_bands' ids), never summed across several mounts of the same species. An ordinary (typical-band) mount pays nothing; rarer bands pay progressively more. A mounted world record ignores the band table entirely and pays these two flat numbers instead - it does not stack with the band bonus.",
+  "mounted_trophy": {
+    "sell_bonus_by_band": {
+      "typical": 0,
+      "solid": 0.02,
+      "big": 0.04,
+      "huge": 0.07,
+      "giant": 0.1
+    },
+    "size_bonus_by_band": {
+      "typical": 0,
+      "solid": 0.005,
+      "big": 0.01,
+      "huge": 0.015,
+      "giant": 0.02
+    },
+    "world_record_sell_bonus": 0.15,
+    "world_record_size_bonus": 0.02
+  },
+  "_comment_venue_mastery": "A venue is mastered once every fish species it offers has been caught at least once - see isVenueMastered in js/game/journal.js, computed straight from the journal, nothing new to save. A mastered venue does two things: every size roll made there leans toward a bigger fish by this flat fraction (folded into computeSizeRollModifiers alongside familiarity and mounted trophy - the three simply add together), and gear stops wearing down there at all (js/game/cast.js's beginCast skips calling tickWearForCast entirely at a mastered venue). Unlike familiarity or a mounted trophy this carries no sell-price term of its own - its economic effect flows through the existing size-multiplier ceiling instead of adding a new one. (Roadmap 2, phase 32.)",
+  "venue_mastery": {
+    "size_boost": 0.35
+  },
+  "_comment_vocabulary": "The allowed words for each condition field. If you want a new season or a new depth band, add it here first, then the validator will stop complaining about it in your fish files.",
+  "vocabulary": {
+    "types": [
+      "fish",
+      "junk",
+      "special"
+    ],
+    "rarities": [
+      "common",
+      "uncommon",
+      "rare",
+      "epic",
+      "legendary",
+      "mythic"
+    ],
+    "depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "time_bands": [
+      "dawn",
+      "day",
+      "dusk",
+      "night"
+    ],
+    "weather_states": [
+      "clear",
+      "cloudy",
+      "rain",
+      "storm",
+      "fog"
+    ],
+    "seasons": [
+      "spring",
+      "summer",
+      "fall",
+      "winter"
+    ],
+    "water_types": [
+      "freshwater",
+      "saltwater",
+      "brackish"
+    ],
+    "location_tiers": [
+      "creek",
+      "river",
+      "lake",
+      "ocean"
+    ],
+    "fight_styles": [
+      "none",
+      "tension",
+      "full"
+    ],
+    "inventory_stores": [
+      "gear",
+      "bait",
+      "livewell",
+      "display_creek",
+      "display_river",
+      "display_lake",
+      "display_ocean"
+    ],
+    "sound_categories": [
+      "effects",
+      "music"
+    ],
+    "sound_kinds": [
+      "file",
+      "synth"
+    ]
+  }
+});
+
+defineContent("junk.json", [
+  {
+    "id": "old_boot",
+    "name": "Old Boot",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 28,
+    "base_value": 1,
+    "description": "Size eleven. Still laced.",
+    "requires": {}
+  },
+  {
+    "id": "rusty_can",
+    "name": "Rusty Can",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 32,
+    "base_value": 1,
+    "description": "The label came off decades ago. The rust did not.",
+    "requires": {}
+  },
+  {
+    "id": "waterlogged_branch",
+    "name": "Waterlogged Branch",
+    "type": "junk",
+    "family": "debris",
+    "rarity": "common",
+    "weight": 26,
+    "base_value": 0,
+    "description": "For one glorious second you thought it was fighting back.",
+    "requires": {}
+  },
+  {
+    "id": "plastic_bag",
+    "name": "Plastic Bag",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 24,
+    "base_value": 0,
+    "description": "Drifting like a jellyfish. Fooled you, fooled the fish.",
+    "requires": {}
+  },
+  {
+    "id": "tangled_line",
+    "name": "Someone Else's Tangled Line",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 18,
+    "base_value": 2,
+    "description": "A bird's nest of monofilament with a rusted hook still tied on.",
+    "requires": {}
+  },
+  {
+    "id": "sunken_tire",
+    "name": "Sunken Tire",
+    "type": "junk",
+    "family": "debris",
+    "rarity": "common",
+    "weight": 14,
+    "base_value": 3,
+    "description": "Heavy enough to feel like the fish of a lifetime for about four seconds.",
+    "requires": {
+      "depth": [
+        "mid",
+        "deep"
+      ]
+    }
+  },
+  {
+    "id": "barnacled_bottle",
+    "name": "Barnacled Bottle",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 20,
+    "base_value": 2,
+    "description": "Empty. Not the interesting kind of bottle.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ]
+    }
+  },
+  {
+    "id": "shopping_cart",
+    "name": "Shopping Cart",
+    "type": "junk",
+    "family": "debris",
+    "rarity": "uncommon",
+    "weight": 5,
+    "base_value": 8,
+    "description": "How. How did it get out this far.",
+    "requires": {
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "crab_trap",
+    "name": "Derelict Crab Trap",
+    "type": "junk",
+    "family": "debris",
+    "rarity": "common",
+    "weight": 16,
+    "base_value": 4,
+    "description": "Still fishing, years after anybody stopped checking it.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ]
+    }
+  },
+  {
+    "id": "rusted_hull_plate",
+    "name": "Rusted Hull Plate",
+    "type": "junk",
+    "family": "debris",
+    "rarity": "common",
+    "weight": 22,
+    "base_value": 2,
+    "description": "A piece of the wreck itself, come loose at last.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ]
+    }
+  },
+  {
+    "id": "tangled_net",
+    "name": "Tangled Net",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 18,
+    "base_value": 3,
+    "description": "Half a mile of monofilament that somebody cut loose rather than deal with.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "waterlogged_boot_sole",
+    "name": "Sole of a Boot",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 20,
+    "base_value": 0,
+    "description": "Just the sole. You find yourself wondering about the rest.",
+    "requires": {}
+  }
+]);
+
+defineContent("lines.json", [
+  {
+    "id": "mono_8",
+    "name": "8lb Monofilament",
+    "rarity": "common",
+    "strength_lb": 8,
+    "visibility": 4,
+    "tension_forgiveness": 1.25,
+    "value": 10,
+    "description": "Stretches like a rubber band, which forgives a lot of mistakes and hides none of your line."
+  },
+  {
+    "id": "mono_12",
+    "name": "12lb Monofilament",
+    "rarity": "common",
+    "strength_lb": 12,
+    "visibility": 4,
+    "tension_forgiveness": 1.2,
+    "value": 22,
+    "description": "The same forgiving stretch, with more to lean on."
+  },
+  {
+    "id": "loaner_line",
+    "name": "Borrowed Line",
+    "rarity": "common",
+    "strength_lb": 5,
+    "visibility": 5,
+    "tension_forgiveness": 0.6,
+    "value": 0,
+    "excluded_from_boxes": true,
+    "description": "Old mono off somebody's garage spool. It holds. Mostly."
+  },
+  {
+    "id": "fluoro_15",
+    "name": "15lb Fluorocarbon",
+    "rarity": "rare",
+    "strength_lb": 15,
+    "visibility": 1,
+    "tension_forgiveness": 1,
+    "value": 95,
+    "description": "Nearly invisible underwater. Spooky fish in clear water will not touch anything else."
+  },
+  {
+    "id": "braid_20",
+    "name": "20lb Braided Line",
+    "rarity": "uncommon",
+    "strength_lb": 20,
+    "visibility": 3,
+    "tension_forgiveness": 0.8,
+    "value": 60,
+    "description": "No stretch at all. Every mistake goes straight to the hook."
+  },
+  {
+    "id": "braid_40",
+    "name": "40lb Braided Line",
+    "rarity": "epic",
+    "strength_lb": 40,
+    "visibility": 3,
+    "tension_forgiveness": 0.7,
+    "value": 240,
+    "description": "You will not break this line. You will break something else instead."
+  },
+  {
+    "id": "fluoro_30",
+    "name": "30lb Fluorocarbon",
+    "rarity": "epic",
+    "strength_lb": 30,
+    "visibility": 1,
+    "tension_forgiveness": 0.95,
+    "value": 380,
+    "description": "Heavy and still almost invisible. The only way to put real pressure on a fish that is watching your line."
+  },
+  {
+    "id": "coated_stealth_50",
+    "name": "50lb Coated Stealth Braid",
+    "rarity": "legendary",
+    "strength_lb": 50,
+    "visibility": 2,
+    "tension_forgiveness": 0.75,
+    "value": 1400,
+    "description": "Braid sheathed in a dulled coating. Strong enough for anything, quiet enough for the things that are listening."
+  },
+  {
+    "id": "hollow_core_130",
+    "name": "130lb Hollow Core Braid",
+    "rarity": "mythic",
+    "strength_lb": 130,
+    "visibility": 3,
+    "tension_forgiveness": 0.65,
+    "value": 3200,
+    "description": "Spliced rather than knotted. Rated for things that do not care how big your boat is."
+  }
+]);
+
+defineContent("locations.json", [
+  {
+    "id": "sawmill_creek",
+    "name": "Sawmill Creek",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "creek",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 0,
+    "description": "A skinny creek behind the old sawmill lot. Barely deep enough to get your knees wet, and that suits what lives in it just fine. Where everyone starts."
+  },
+  {
+    "id": "cattail_creek",
+    "name": "Cattail Creek",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "creek",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 0,
+    "description": "Thick with cattails and mosquito hum. The kind of water nobody bothers unlocking a boat for."
+  },
+  {
+    "id": "river_bend",
+    "name": "Cypress River Bend",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "river",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 40,
+    "description": "Slow brown water under old cypress. The current hides deeper channels."
+  },
+  {
+    "id": "lake_pier",
+    "name": "Municipal Lake Pier",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow",
+      "mid"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "lake",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 90,
+    "boat_only_depths": [
+      "mid"
+    ],
+    "boat_rental_cost": 25,
+    "description": "A worn public pier on the town lake."
+  },
+  {
+    "id": "salt_jetty",
+    "name": "Inlet Rock Jetty",
+    "water_type": "saltwater",
+    "available_depths": [
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "coastal_storm",
+    "unlock_cost": 0,
+    "tier": "ocean",
+    "travel_fee_same_tier": 60,
+    "travel_fee_up_tier": 150,
+    "boat_only_depths": [
+      "deep"
+    ],
+    "boat_rental_cost": 80,
+    "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
+  },
+  {
+    "id": "offshore_wreck",
+    "name": "The Offshore Wreck",
+    "water_type": "saltwater",
+    "available_depths": [
+      "deep"
+    ],
+    "weather_profile": "coastal_storm",
+    "unlock_cost": 0,
+    "tier": "ocean",
+    "travel_fee_same_tier": 60,
+    "travel_fee_up_tier": 220,
+    "boat_only_depths": [
+      "deep"
+    ],
+    "boat_rental_cost": 150,
+    "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
+  }
+]);
+
+defineContent("lures.json", [
+  {
+    "id": "inline_spinner",
+    "name": "Inline Spinner",
+    "rarity": "uncommon",
+    "tags": [
+      "spinner",
+      "flash"
+    ],
+    "depth_bonus": [],
+    "family_weight_mods": {
+      "bass": 1.4,
+      "panfish": 1.2,
+      "pike": 1.3
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "value": 45,
+    "description": "A blade that thumps and flashes. Cheap enough to lose one and shrug it off."
+  },
+  {
+    "id": "silver_spoon",
+    "name": "Silver Spoon",
+    "rarity": "uncommon",
+    "tags": [
+      "spoon",
+      "flash",
+      "minnow"
+    ],
+    "depth_bonus": [
+      "mid"
+    ],
+    "family_weight_mods": {
+      "pike": 2.2,
+      "walleye": 1.6,
+      "bass": 1.1
+    },
+    "type_weight_mods": {
+      "junk": 0.5
+    },
+    "value": 80,
+    "description": "A wobbling scrap of polished metal that predators cannot leave alone."
+  },
+  {
+    "id": "deep_diving_crank",
+    "name": "Deep Diving Crankbait",
+    "rarity": "rare",
+    "tags": [
+      "crankbait",
+      "flash",
+      "deep"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "bass": 2,
+      "pike": 1.5,
+      "walleye": 1.4
+    },
+    "type_weight_mods": {
+      "junk": 0.7
+    },
+    "value": 120,
+    "description": "Digs for the bottom on the retrieve and drags your line down with it."
+  },
+  {
+    "id": "glow_jig",
+    "name": "Glow Jig",
+    "rarity": "rare",
+    "tags": [
+      "glow",
+      "minnow",
+      "jig"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "walleye": 2.4,
+      "panfish": 1.3
+    },
+    "type_weight_mods": {
+      "junk": 0.5,
+      "special": 1.2
+    },
+    "value": 140,
+    "description": "Charge it in the light and it burns green for a quarter of an hour. Night gear."
+  }
+]);
+
+defineContent("reels.json", [
+  {
+    "id": "plastic_spincast_reel",
+    "name": "Plastic Spincast Reel",
+    "rarity": "common",
+    "retrieve_speed": 1,
+    "drag_lb": 8,
+    "tension_forgiveness_mod": 0,
+    "value": 12,
+    "description": "Push button, hope. The drag is a suggestion."
+  },
+  {
+    "id": "basic_spinning_reel",
+    "name": "Basic Spinning Reel",
+    "rarity": "common",
+    "retrieve_speed": 1.1,
+    "drag_lb": 12,
+    "tension_forgiveness_mod": 0.05,
+    "value": 30,
+    "description": "Smooth enough. Honest enough."
+  },
+  {
+    "id": "loaner_reel",
+    "name": "Borrowed Reel",
+    "rarity": "common",
+    "retrieve_speed": 0.8,
+    "drag_lb": 4,
+    "tension_forgiveness_mod": -0.1,
+    "value": 0,
+    "excluded_from_boxes": true,
+    "description": "Grinds a little on every turn. Still turns."
+  },
+  {
+    "id": "sealed_baitrunner_reel",
+    "name": "Sealed Baitrunner Reel",
+    "rarity": "rare",
+    "retrieve_speed": 1.25,
+    "drag_lb": 30,
+    "tension_forgiveness_mod": 0.12,
+    "value": 150,
+    "description": "Lets a fish run before it feels you. Sealed against grit and bad weather."
+  },
+  {
+    "id": "machined_offshore_reel",
+    "name": "Machined Offshore Reel",
+    "rarity": "epic",
+    "retrieve_speed": 1.4,
+    "drag_lb": 55,
+    "tension_forgiveness_mod": 0.2,
+    "value": 480,
+    "description": "Milled from one block of aluminium. Weighs as much as the rod."
+  },
+  {
+    "id": "two_speed_offshore_reel",
+    "name": "Two Speed Offshore Reel",
+    "rarity": "legendary",
+    "retrieve_speed": 1.5,
+    "drag_lb": 90,
+    "tension_forgiveness_mod": 0.28,
+    "value": 2400,
+    "description": "Low gear for lifting, high gear for line you have to win back. Weighs as much as a brick."
+  }
+]);
+
+defineContent("rods.json", [
+  {
+    "id": "fiberglass_starter_rod",
+    "name": "Fiberglass Starter Rod",
+    "rarity": "common",
+    "cast_power": {
+      "min": 10,
+      "max": 45
+    },
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "hookset_window_mod": 0,
+    "max_fish_lb": 8,
+    "value": 15,
+    "description": "Heavy, slow, and indestructible in every way that does not matter."
+  },
+  {
+    "id": "medium_spinning_rod",
+    "name": "Medium Spinning Rod",
+    "rarity": "common",
+    "cast_power": {
+      "min": 20,
+      "max": 65
+    },
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "hookset_window_mod": 0,
+    "max_fish_lb": 15,
+    "value": 40,
+    "description": "The rod everyone owns. There is a reason for that."
+  },
+  {
+    "id": "carbon_finesse_rod",
+    "name": "Carbon Finesse Rod",
+    "rarity": "epic",
+    "cast_power": {
+      "min": 15,
+      "max": 70
+    },
+    "depth_reach": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "hookset_window_mod": 120,
+    "max_fish_lb": 12,
+    "value": 220,
+    "description": "Telegraphs every bite straight into your wrist. Snaps if you insult it."
+  },
+  {
+    "id": "heavy_surf_rod",
+    "name": "Heavy Surf Rod",
+    "rarity": "rare",
+    "cast_power": {
+      "min": 40,
+      "max": 100
+    },
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "hookset_window_mod": -60,
+    "max_fish_lb": 45,
+    "min_fish_lb": 3,
+    "value": 180,
+    "description": "Built to throw lead over breakers. Subtlety is not among its features."
+  },
+  {
+    "id": "deep_channel_broomstick",
+    "name": "Deep Channel Broomstick",
+    "rarity": "legendary",
+    "cast_power": {
+      "min": 35,
+      "max": 95
+    },
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "hookset_window_mod": -40,
+    "max_fish_lb": 90,
+    "min_fish_lb": 8,
+    "value": 900,
+    "description": "Rated for things that are not supposed to be in a lake."
+  },
+  {
+    "id": "loaner_rod",
+    "name": "Borrowed Rod",
+    "rarity": "common",
+    "cast_power": {
+      "min": 8,
+      "max": 25
+    },
+    "depth_reach": [
+      "shallow"
+    ],
+    "hookset_window_mod": -30,
+    "max_fish_lb": 5,
+    "value": 0,
+    "excluded_from_boxes": true,
+    "description": "Somebody's forgotten garage-sale rod. It will get a hook in the water, and that is the whole job."
+  },
+  {
+    "id": "offshore_standup_rod",
+    "name": "Offshore Stand-Up Rod",
+    "rarity": "mythic",
+    "cast_power": {
+      "min": 45,
+      "max": 100
+    },
+    "depth_reach": [
+      "deep"
+    ],
+    "hookset_window_mod": -80,
+    "max_fish_lb": 300,
+    "min_fish_lb": 15,
+    "value": 4200,
+    "description": "Short, thick and unbending. You do not cast this so much as deploy it."
+  }
+]);
+
+defineContent("sounds.json", [
+  {
+    "id": "ui_confirm",
+    "name": "Confirm",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/ui_confirm.wav",
+    "base_volume": 0.7,
+    "description": "A short two-note chime. Proves the engine can play a real audio file from this page - try it from the Settings screen."
+  },
+  {
+    "id": "ui_tick",
+    "name": "Tick",
+    "category": "effects",
+    "kind": "synth",
+    "synth": {
+      "wave": "square",
+      "frequency": 660,
+      "duration_ms": 45
+    },
+    "base_volume": 0.5,
+    "description": "A tiny synthesized tick, generated on the fly rather than loaded from a file."
+  },
+  {
+    "id": "cast_whoosh",
+    "name": "Cast",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/cast_whoosh.wav",
+    "base_volume": 0.55,
+    "description": "The rod swinging, right as the cast bar locks in."
+  },
+  {
+    "id": "bait_splash",
+    "name": "Splash",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/bait_splash.wav",
+    "base_volume": 0.6,
+    "description": "The bait hitting the water, as the wait for a bite begins."
+  },
+  {
+    "id": "reel_click",
+    "name": "Reel click",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/reel_click.wav",
+    "base_volume": 0.4,
+    "description": "One click of the reel under load, repeated while holding to reel in a fight."
+  },
+  {
+    "id": "hookset_snap",
+    "name": "Hookset",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/hookset_snap.wav",
+    "base_volume": 0.65,
+    "description": "Setting the hook - a perfect or a normal set, both play this."
+  },
+  {
+    "id": "hookset_miss",
+    "name": "Missed hookset",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/hookset_miss.wav",
+    "base_volume": 0.5,
+    "description": "The window closed before the hook was set. A soft, dull, anticlimactic thud on purpose - it should not feel like a punishment."
+  },
+  {
+    "id": "fight_strain",
+    "name": "Line under strain",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fight_strain.wav",
+    "base_volume": 0.4,
+    "description": "The moment the tension marker leaves the safe band during a fight."
+  },
+  {
+    "id": "catch_lost",
+    "name": "Lost the fish",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/catch_lost.wav",
+    "base_volume": 0.55,
+    "description": "The line snapped, the rod failed, or the fight was lost outright."
+  },
+  {
+    "id": "catch_landed",
+    "name": "Catch landed",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/catch_landed.wav",
+    "base_volume": 0.65,
+    "description": "The base sound every successful catch gets, whatever else plays alongside it."
+  },
+  {
+    "id": "personal_best",
+    "name": "Personal best",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/personal_best.wav",
+    "base_volume": 0.7,
+    "description": "Layered ON TOP of catch_landed, never instead of it, when a catch beats the biggest you have ever landed of that species."
+  },
+  {
+    "id": "trophy",
+    "name": "Trophy",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/trophy.wav",
+    "base_volume": 0.75,
+    "description": "Layered ON TOP of catch_landed, never instead of it, for a catch large enough to count as a trophy."
+  },
+  {
+    "id": "crate_shake",
+    "name": "Crate shake",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_shake.wav",
+    "base_volume": 0.55,
+    "description": "The box rattling, the moment the reveal starts."
+  },
+  {
+    "id": "crate_latch",
+    "name": "Crate latch",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_latch.wav",
+    "base_volume": 0.6,
+    "description": "The latches letting go."
+  },
+  {
+    "id": "crate_open",
+    "name": "Crate open",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_open.wav",
+    "base_volume": 0.65,
+    "description": "The hinge, plus a rising tone as the lid comes open."
+  },
+  {
+    "id": "crate_reveal_common",
+    "name": "Reveal - common",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_common.wav",
+    "base_volume": 0.5,
+    "description": "A common item landing - the plainest of the six reveal chimes."
+  },
+  {
+    "id": "crate_reveal_uncommon",
+    "name": "Reveal - uncommon",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_uncommon.wav",
+    "base_volume": 0.5,
+    "description": "An uncommon item landing."
+  },
+  {
+    "id": "crate_reveal_rare",
+    "name": "Reveal - rare",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_rare.wav",
+    "base_volume": 0.55,
+    "description": "A rare item landing."
+  },
+  {
+    "id": "crate_reveal_epic",
+    "name": "Reveal - epic",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_epic.wav",
+    "base_volume": 0.6,
+    "description": "An epic item landing."
+  },
+  {
+    "id": "crate_reveal_legendary",
+    "name": "Reveal - legendary",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_legendary.wav",
+    "base_volume": 0.65,
+    "description": "A legendary item landing."
+  },
+  {
+    "id": "crate_reveal_mythic",
+    "name": "Reveal - mythic",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_reveal_mythic.wav",
+    "base_volume": 0.75,
+    "description": "The biggest of the six reveal chimes, for the rarest tier in the game."
+  },
+  {
+    "id": "crate_pity",
+    "name": "Reveal - owed",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_pity.wav",
+    "base_volume": 0.6,
+    "description": "The pity slot landing. Deliberately calmer and steadier than the rarity chimes above - it was always coming, so it should not sound like luck."
+  }
+]);
+
+defineContent("special.json", [
+  {
+    "id": "message_bottle",
+    "name": "Message in a Bottle",
+    "type": "special",
+    "family": "curiosity",
+    "rarity": "uncommon",
+    "weight": 6,
+    "base_value": 45,
+    "description": "Corked and dry inside. Somebody had things to say.",
+    "requires": {}
+  },
+  {
+    "id": "waterlogged_wallet",
+    "name": "Waterlogged Wallet",
+    "type": "special",
+    "family": "curiosity",
+    "rarity": "uncommon",
+    "weight": 4,
+    "base_value": 70,
+    "description": "The cash dried out better than the photographs did.",
+    "requires": {
+      "depth": [
+        "mid",
+        "deep"
+      ]
+    }
+  },
+  {
+    "id": "lost_tacklebox",
+    "name": "Lost Tackle Box",
+    "type": "special",
+    "family": "cache",
+    "rarity": "rare",
+    "weight": 2,
+    "base_value": 150,
+    "description": "Somebody's whole afternoon, dropped off the end of the pier and never recovered.",
+    "grants": {
+      "pool": "any_gear",
+      "count": 2,
+      "min_rarity": "common"
+    },
+    "requires": {
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "sunken_strongbox",
+    "name": "Sunken Strongbox",
+    "type": "special",
+    "family": "cache",
+    "rarity": "epic",
+    "weight": 0.7,
+    "base_value": 600,
+    "description": "Iron banded and swollen shut. Whatever is inside has been waiting.",
+    "grants": {
+      "pool": "any_gear",
+      "count": 3,
+      "min_rarity": "rare"
+    },
+    "requires": {
+      "depth": [
+        "deep"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "ships_bell",
+    "name": "Ship's Bell",
+    "type": "special",
+    "family": "curiosity",
+    "rarity": "rare",
+    "weight": 1.6,
+    "base_value": 320,
+    "description": "Green with verdigris, and the name still readable if you rub at it.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "purser_strongbox",
+    "name": "Purser's Strongbox",
+    "type": "special",
+    "family": "cache",
+    "rarity": "legendary",
+    "weight": 0.3,
+    "base_value": 1500,
+    "grants": {
+      "pool": "any_gear",
+      "count": 4,
+      "min_rarity": "epic"
+    },
+    "description": "Sixty years underwater and the lock still holds. The hinges do not.",
+    "requires": {
+      "locations": [
+        "offshore_wreck"
+      ],
+      "min_line_lb": 40
+    }
+  }
+]);
+
+defineContent("tackle.json", [
+  {
+    "id": "split_shot_sinker",
+    "name": "Split Shot Sinker",
+    "rarity": "common",
+    "tags": [],
+    "depth_bonus": [
+      "mid"
+    ],
+    "type_weight_mods": {},
+    "family_weight_mods": {},
+    "value": 6,
+    "description": "A pinched lead ball. Gets your bait down where it was not getting before."
+  },
+  {
+    "id": "bobber_float",
+    "name": "Bobber Float",
+    "rarity": "common",
+    "tags": [],
+    "depth_lock": [
+      "shallow"
+    ],
+    "type_weight_mods": {
+      "junk": 0.4
+    },
+    "family_weight_mods": {
+      "panfish": 1.5
+    },
+    "value": 8,
+    "description": "Holds the bait up in the shallows. Keeps it out of the mud and out of the junk."
+  },
+  {
+    "id": "steel_leader",
+    "name": "Steel Leader",
+    "rarity": "uncommon",
+    "tags": [],
+    "line_strength_bonus_lb": 10,
+    "family_weight_mods": {
+      "pike": 1.6,
+      "gar": 1.8
+    },
+    "value": 55,
+    "description": "A short wire trace between line and hook. Toothy fish stop cutting you off."
+  },
+  {
+    "id": "chum_pouch",
+    "name": "Chum Pouch",
+    "rarity": "rare",
+    "tags": [],
+    "type_weight_mods": {
+      "fish": 1.4,
+      "junk": 0.7
+    },
+    "family_weight_mods": {},
+    "value": 190,
+    "description": "A mesh bag that leaks scent into the water. Everything nearby comes to look."
+  }
+]);
+
+defineContent("tackleboxes.json", [
+  {
+    "id": "bait_bucket",
+    "name": "Bait Bucket",
+    "cost": 80,
+    "slots": 2,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "baits"
+      },
+      {
+        "slot": 2,
+        "pool": "baits"
+      }
+    ],
+    "rarity_odds": {
+      "common": 60,
+      "uncommon": 40
+    },
+    "pity": {
+      "rarity": "uncommon",
+      "after_boxes": 3
+    },
+    "description": "Nothing but bait. The cheapest way to try something your worm and bread never attract."
+  },
+  {
+    "id": "lure_tin",
+    "name": "Lure Tin",
+    "cost": 120,
+    "slots": 2,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "lures"
+      },
+      {
+        "slot": 2,
+        "pool": "lures"
+      }
+    ],
+    "rarity_odds": {
+      "uncommon": 65,
+      "rare": 35
+    },
+    "pity": {
+      "rarity": "rare",
+      "after_boxes": 4
+    },
+    "description": "Reusable, never runs out, never in the bait box you already own. Lures only."
+  },
+  {
+    "id": "sinker_satchel",
+    "name": "Sinker Satchel",
+    "cost": 140,
+    "slots": 2,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "tackle"
+      },
+      {
+        "slot": 2,
+        "pool": "tackle"
+      }
+    ],
+    "rarity_odds": {
+      "common": 55,
+      "uncommon": 30,
+      "rare": 15
+    },
+    "pity": {
+      "rarity": "rare",
+      "after_boxes": 5
+    },
+    "description": "Small extras for the tackle slot. Nothing here casts or reels, everything here changes what bites."
+  },
+  {
+    "id": "line_spool_box",
+    "name": "Line Spool Box",
+    "cost": 180,
+    "slots": 2,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "lines"
+      },
+      {
+        "slot": 2,
+        "pool": "lines",
+        "min_rarity": "uncommon"
+      }
+    ],
+    "rarity_odds": {
+      "common": 45,
+      "uncommon": 20,
+      "rare": 15,
+      "epic": 15,
+      "legendary": 4,
+      "mythic": 1
+    },
+    "pity": {
+      "rarity": "epic",
+      "after_boxes": 6
+    },
+    "description": "Every spool in here is line. Solves one problem - your line isn't strong enough, or isn't quiet enough - without gambling on a rod you don't need."
+  },
+  {
+    "id": "starter_box",
+    "name": "Starter Tackle Box",
+    "cost": 200,
+    "slots": 3,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "any_gear",
+        "min_rarity": "common"
+      }
+    ],
+    "rarity_odds": {
+      "common": 78,
+      "uncommon": 19,
+      "rare": 2.8,
+      "epic": 0.2
+    },
+    "pity": {
+      "rarity": "uncommon",
+      "after_boxes": 4
+    },
+    "description": "Cardboard and hope. Mostly line and sinkers, but everyone starts here."
+  },
+  {
+    "id": "standard_box",
+    "name": "Standard Tackle Box",
+    "cost": 500,
+    "slots": 4,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "any_gear",
+        "min_rarity": "common"
+      },
+      {
+        "slot": 4,
+        "pool": "any_gear",
+        "min_rarity": "uncommon"
+      }
+    ],
+    "rarity_odds": {
+      "common": 60,
+      "uncommon": 27,
+      "rare": 10,
+      "epic": 2.5,
+      "legendary": 0.5
+    },
+    "pity": {
+      "rarity": "rare",
+      "after_boxes": 8
+    },
+    "description": "The workhorse box. A guaranteed uncommon in the last slot."
+  },
+  {
+    "id": "pro_box",
+    "name": "Pro Series Tackle Box",
+    "cost": 1800,
+    "slots": 5,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "any_gear",
+        "min_rarity": "uncommon"
+      },
+      {
+        "slot": 5,
+        "pool": "any_gear",
+        "min_rarity": "rare"
+      }
+    ],
+    "rarity_odds": {
+      "common": 30,
+      "uncommon": 38,
+      "rare": 24,
+      "epic": 6.5,
+      "legendary": 1.4,
+      "mythic": 0.1
+    },
+    "pity": {
+      "rarity": "epic",
+      "after_boxes": 10
+    },
+    "description": "Sealed hard case. A guaranteed rare in the last slot, and the only box that can hold a mythic."
+  },
+  {
+    "id": "reel_case",
+    "name": "Reel Case",
+    "cost": 640,
+    "slots": 2,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "reels"
+      },
+      {
+        "slot": 2,
+        "pool": "reels",
+        "min_rarity": "rare"
+      }
+    ],
+    "rarity_odds": {
+      "common": 35,
+      "rare": 40,
+      "epic": 20,
+      "legendary": 5
+    },
+    "pity": {
+      "rarity": "epic",
+      "after_boxes": 5
+    },
+    "description": "Nothing but reels, with a rare or better guaranteed in the second slot. For when the rod is fine and the reel is holding you back."
+  },
+  {
+    "id": "rod_rack",
+    "name": "Rod Rack",
+    "cost": 760,
+    "slots": 2,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "rods"
+      },
+      {
+        "slot": 2,
+        "pool": "rods",
+        "min_rarity": "rare"
+      }
+    ],
+    "rarity_odds": {
+      "common": 30,
+      "rare": 25,
+      "epic": 20,
+      "legendary": 20,
+      "mythic": 5
+    },
+    "pity": {
+      "rarity": "legendary",
+      "after_boxes": 6
+    },
+    "description": "Nothing but rods, with a rare or better guaranteed in the second slot. Deep water and big fish both start here."
+  },
+  {
+    "id": "deep_sea_crate",
+    "name": "Deep Sea Crate",
+    "cost": 4400,
+    "slots": 6,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "any_gear",
+        "min_rarity": "uncommon"
+      },
+      {
+        "slot": 6,
+        "pool": "any_gear",
+        "min_rarity": "epic"
+      }
+    ],
+    "rarity_odds": {
+      "common": 20,
+      "uncommon": 30,
+      "rare": 25,
+      "epic": 15,
+      "legendary": 8,
+      "mythic": 2
+    },
+    "pity": {
+      "rarity": "legendary",
+      "after_boxes": 6
+    },
+    "description": "The serious purchase. Six slots, a guaranteed epic in the last one, and better odds at every tier than anything cheaper."
+  }
+]);
+
+defineContent("upgrades.json", [
+  {
+    "id": "tackle_tray",
+    "name": "Extra Tackle Tray",
+    "description": "A second tray for the box. Five more places to put things you will never use.",
+    "cost": 1050,
+    "grows_store": "gear",
+    "extra_slots": 5
+  },
+  {
+    "id": "gear_bag",
+    "name": "Shoulder Gear Bag",
+    "description": "Canvas, waterproof, and far heavier than it looks once it is full.",
+    "cost": 3600,
+    "grows_store": "gear",
+    "extra_slots": 6,
+    "requires_upgrade": "tackle_tray"
+  },
+  {
+    "id": "rolling_gear_case",
+    "name": "Rolling Gear Case",
+    "description": "You have become the sort of person who wheels their fishing gear around.",
+    "cost": 12000,
+    "grows_store": "gear",
+    "extra_slots": 8,
+    "requires_upgrade": "gear_bag"
+  },
+  {
+    "id": "bait_cooler",
+    "name": "Bait Cooler",
+    "description": "Keeps live bait alive and cut bait from becoming a problem.",
+    "cost": 900,
+    "grows_store": "bait",
+    "extra_slots": 4
+  },
+  {
+    "id": "aerated_bait_tank",
+    "name": "Aerated Bait Tank",
+    "description": "Bubbles. Somehow this counts as equipment.",
+    "cost": 4500,
+    "grows_store": "bait",
+    "extra_slots": 5,
+    "requires_upgrade": "bait_cooler"
+  },
+  {
+    "id": "bucket_and_stringer",
+    "name": "Bucket and Stringer",
+    "description": "Low technology, high capacity. Five more fish before you have to walk back.",
+    "cost": 1350,
+    "grows_store": "livewell",
+    "extra_slots": 5
+  },
+  {
+    "id": "portable_livewell",
+    "name": "Portable Livewell",
+    "description": "A battery, a pump, and a lid that never quite shuts.",
+    "cost": 5400,
+    "grows_store": "livewell",
+    "extra_slots": 6,
+    "requires_upgrade": "bucket_and_stringer"
+  },
+  {
+    "id": "insulated_hauler",
+    "name": "Insulated Hauler",
+    "description": "You can now stay out until the fish run out instead of the space.",
+    "cost": 16500,
+    "grows_store": "livewell",
+    "extra_slots": 8,
+    "requires_upgrade": "portable_livewell"
+  },
+  {
+    "id": "lake_wall_shelf",
+    "name": "Lake Wall Shelf",
+    "description": "A single extra shelf bolted in below the mantel.",
+    "cost": 3750,
+    "grows_store": "display_lake",
+    "extra_slots": 1
+  },
+  {
+    "id": "lake_wall_extension",
+    "name": "Lake Wall Extension",
+    "description": "The shelf grows into a proper row.",
+    "cost": 6250,
+    "grows_store": "display_lake",
+    "extra_slots": 1,
+    "requires_upgrade": "lake_wall_shelf"
+  },
+  {
+    "id": "lake_wall_annex",
+    "name": "Lake Wall Annex",
+    "description": "The whole wall, finished corner to corner.",
+    "cost": 10000,
+    "grows_store": "display_lake",
+    "extra_slots": 1,
+    "requires_upgrade": "lake_wall_extension"
+  },
+  {
+    "id": "ocean_teak_shelf",
+    "name": "Teak Shelf",
+    "description": "One teak shelf screwed into the cabin wall.",
+    "cost": 4500,
+    "grows_store": "display_ocean",
+    "extra_slots": 1
+  },
+  {
+    "id": "ocean_brass_rail",
+    "name": "Brass Trophy Rail",
+    "description": "A brass rail along the cabin wall, one more mount than the shelf alone.",
+    "cost": 6300,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_teak_shelf"
+  },
+  {
+    "id": "ocean_corner_mount",
+    "name": "Corner Mount",
+    "description": "The corner nobody was using for anything else.",
+    "cost": 8700,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_brass_rail"
+  },
+  {
+    "id": "ocean_second_row",
+    "name": "Second Row",
+    "description": "A second row above the first, up out of the spray.",
+    "cost": 11700,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_corner_mount"
+  },
+  {
+    "id": "ocean_cross_beam",
+    "name": "Cabin Cross Beam",
+    "description": "A beam run across the cabin ceiling, upside down and proud of it.",
+    "cost": 15750,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_second_row"
+  },
+  {
+    "id": "ocean_cabin_extension",
+    "name": "Cabin Extension",
+    "description": "The cabin wall itself, pushed out another foot.",
+    "cost": 21000,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_cross_beam"
+  },
+  {
+    "id": "ocean_stern_gallery",
+    "name": "Stern Gallery",
+    "description": "A gallery built onto the stern, glass on three sides.",
+    "cost": 27750,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_cabin_extension"
+  },
+  {
+    "id": "ocean_flying_bridge_rack",
+    "name": "Flying Bridge Rack",
+    "description": "A rack up on the flying bridge, where only the captain sees it first.",
+    "cost": 36000,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_stern_gallery"
+  },
+  {
+    "id": "ocean_tower_mount",
+    "name": "Tuna Tower Mount",
+    "description": "The tuna tower, put to a better use than spotting fish.",
+    "cost": 46500,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_flying_bridge_rack"
+  },
+  {
+    "id": "ocean_captains_wall",
+    "name": "Captain's Wall",
+    "description": "The captain's own cabin wall - the last open space left on the boat.",
+    "cost": 60000,
+    "grows_store": "display_ocean",
+    "extra_slots": 1,
+    "requires_upgrade": "ocean_tower_mount"
+  }
+]);
+
+defineContent("weather_profiles.json", [
+  {
+    "id": "inland_humid",
+    "name": "Inland Florida",
+    "description": "Hot mornings, afternoon thunderstorms that arrive on a timetable, and fog off the water before dawn.",
+    "block_hours": 3,
+    "day_type_odds": {
+      "clear_day": 42,
+      "scattered": 41,
+      "stormy": 17
+    },
+    "day_types": {
+      "clear_day": {
+        "states": {
+          "clear": 76,
+          "cloudy": 24
+        }
+      },
+      "scattered": {
+        "states": {
+          "clear": 34,
+          "cloudy": 41,
+          "rain": 25
+        },
+        "afternoon_rain_boost": 3
+      },
+      "stormy": {
+        "states": {
+          "cloudy": 30,
+          "rain": 49,
+          "storm": 21
+        },
+        "afternoon_rain_boost": 2
+      }
+    },
+    "_comment_afternoon": "Showers spike sharply through the middle of the afternoon, which is the pattern the whole peninsula runs on.",
+    "afternoon_hours": {
+      "from": 14,
+      "to": 18
+    },
+    "_comment_fog": "Fog forms over still water through the night and burns off after sunrise. The window wraps past midnight, which is why 'from' is a bigger number than 'to'. This is the rarest sky in the game, and some things only come up in it - so how much of this window overlaps the night time band decides whether those things are findable at all.",
+    "night_fog": {
+      "chance": 0.22,
+      "from": 23,
+      "to": 8
+    },
+    "intensity": {
+      "clear": {
+        "min": 0,
+        "max": 0
+      },
+      "cloudy": {
+        "min": 0,
+        "max": 1
+      },
+      "rain": {
+        "min": 1,
+        "max": 2
+      },
+      "storm": {
+        "min": 2,
+        "max": 3
+      },
+      "fog": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  },
+  {
+    "id": "coastal_storm",
+    "name": "Open Coast",
+    "description": "Wind off the water all day, weather that arrives without warning, and far less fog than inland.",
+    "block_hours": 3,
+    "day_type_odds": {
+      "clear_day": 33,
+      "scattered": 42,
+      "stormy": 25
+    },
+    "day_types": {
+      "clear_day": {
+        "states": {
+          "clear": 62,
+          "cloudy": 38
+        }
+      },
+      "scattered": {
+        "states": {
+          "clear": 26,
+          "cloudy": 45,
+          "rain": 29
+        },
+        "afternoon_rain_boost": 1.8
+      },
+      "stormy": {
+        "states": {
+          "cloudy": 24,
+          "rain": 46,
+          "storm": 30
+        },
+        "afternoon_rain_boost": 1.5
+      }
+    },
+    "afternoon_hours": {
+      "from": 13,
+      "to": 19
+    },
+    "night_fog": {
+      "chance": 0.08,
+      "from": 0,
+      "to": 7
+    },
+    "intensity": {
+      "clear": {
+        "min": 0,
+        "max": 1
+      },
+      "cloudy": {
+        "min": 1,
+        "max": 2
+      },
+      "rain": {
+        "min": 1,
+        "max": 3
+      },
+      "storm": {
+        "min": 2,
+        "max": 3
+      },
+      "fog": {
+        "min": 1,
+        "max": 2
+      }
+    }
+  }
+]);

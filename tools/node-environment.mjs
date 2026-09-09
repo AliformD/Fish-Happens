@@ -2,10 +2,15 @@
 // node-environment.mjs
 // Lets the game's own code run outside a browser, for the command line tools.
 //
-// The tools deliberately load THE EXACT SAME FILES the browser loads, in the
+// The tools deliberately load THE EXACT SAME CODE the browser loads, in the
 // same order, taken straight out of index.html. If they had their own copy of
 // the loader or the validator, the two could drift apart, and then the
 // terminal would tell you your content is fine while the game disagreed.
+//
+// The content is the one deliberate difference: the tools read the data/*.json
+// files, while the browser reads the generated data/content-bundle.js built
+// from them. The JSON is the source of truth, so this is what makes a stale
+// bundle impossible to hide - check-content.mjs compares the two and says so.
 //
 // The user interface files are skipped, because there is no screen out here.
 // ---------------------------------------------------------------------------
@@ -14,6 +19,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
+import { buildBundleText } from "./build-content.mjs";
 
 const toolsFolder = path.dirname(fileURLToPath(import.meta.url));
 export const projectFolder = path.resolve(toolsFolder, "..");
@@ -38,44 +44,11 @@ async function readScriptListFromIndexHtml() {
 }
 
 /**
- * Turns a JavaScript syntax error into something worth reading, with the line
- * number and the offending line printed out.
- */
-function describeSyntaxError(error, fileText, fileName) {
-    const stackText = String(error.stack || "");
-
-    // Node puts the offending line and a caret in the stack for syntax errors.
-    const lineMatch = stackText.match(new RegExp(escapeForRegExp(fileName) + ":(\\d+)"));
-    const lineNumber = lineMatch ? Number(lineMatch[1]) : null;
-
-    let description = "This file has a typo in it, so the browser cannot read it."
-        + "\n  " + error.message;
-
-    if (lineNumber !== null) {
-        const allLines = fileText.split("\n");
-        const offendingLine = (allLines[lineNumber - 1] || "").trim();
-
-        description = "This file has a typo in it, so the browser cannot read it."
-            + "\n  The problem is on or just before LINE " + lineNumber + ":"
-            + "\n      " + offendingLine
-            + "\n  The usual causes are a missing comma between two entries, one comma too"
-            + " many before a closing bracket, or a curly quote pasted in from a word"
-            + " processor instead of a straight one.";
-    }
-
-    return description;
-}
-
-function escapeForRegExp(text) {
-    return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
  * Every name the tools need to reach. Anything not listed here stays private
  * to the game code, exactly as it is in the browser.
  */
 const NAMES_THE_TOOLS_USE = [
-    "GameContent",
+    "GameContent", "CONTENT_FILES",
     "loadAllContentFiles", "validateAllContent", "buildContentStore",
     "findById", "getFightSettings",
     "filterCatchables", "applyWeightModifiers", "sumWeights",
@@ -153,24 +126,26 @@ export async function loadGameForTools() {
     const scriptFiles = await readScriptListFromIndexHtml();
     const dataFileProblems = [];
 
-    // The content files are run one at a time, so that a typo in one of them
-    // only loses that one file - exactly like the browser behaves - and so the
-    // mistake can be reported with a line number.
-    const contentFiles = scriptFiles.filter(name => name.startsWith("data/") || name === "js/boot.js");
+    // boot.js first: it creates GameContent and defineContent, which the
+    // content below pours itself into.
+    const bootText = await readFile(path.join(projectFolder, "js/boot.js"), "utf8");
+    vm.runInContext(bootText, sandbox, { filename: "boot.js" });
 
-    for (const relativePath of contentFiles) {
-        const fileText = await readFile(path.join(projectFolder, relativePath), "utf8");
-        const fileName = path.basename(relativePath);
-
-        try {
-            vm.runInContext(fileText, sandbox, { filename: fileName });
-        } catch (loadError) {
-            dataFileProblems.push({
-                fileName: fileName,
-                problem: describeSyntaxError(loadError, fileText, fileName)
-            });
-        }
+    // The tools read the .json files THEMSELVES rather than the generated
+    // data/content-bundle.js the browser reads. That is deliberate: the JSON
+    // is the source of truth, so a stale bundle can never make the tools
+    // report on content the files no longer say. check-content.mjs compares
+    // the two separately and says so out loud.
+    //
+    // It runs as generated script text rather than by handing parsed objects
+    // across the VM boundary, so that what the tools load is built exactly
+    // the way the browser's bundle is built - one shared function, no second
+    // path to drift.
+    const built = await buildBundleText();
+    for (const problem of built.problems) {
+        dataFileProblems.push(problem);
     }
+    vm.runInContext(built.text, sandbox, { filename: "content (from data/*.json)" });
 
     // The game code is run as one piece, because the files share values with
     // each other exactly as they do inside a browser page.

@@ -13,7 +13,7 @@
 //   note    - almost certainly fine, but worth a glance (usually a stray field).
 // ---------------------------------------------------------------------------
 
-// If game_config.js itself is broken we still need words to check against,
+// If game_config.json itself is broken we still need words to check against,
 // so these are the fallbacks. They match the vocabulary block in game_config.
 const FALLBACK_VOCABULARY = {
     types: ["fish", "junk", "special"],
@@ -621,7 +621,7 @@ const WHOLE_ENTRY_CHECKS = {
  * against these.
  */
 function buildValidationContext(rawFiles) {
-    const gameConfig = rawFiles["game_config.js"];
+    const gameConfig = rawFiles["game_config.json"];
 
     let vocabulary = FALLBACK_VOCABULARY;
     if (isPlainObject(gameConfig) && isPlainObject(gameConfig.vocabulary)) {
@@ -656,7 +656,7 @@ function buildValidationContext(rawFiles) {
 
     // Every tag the player could ever present to a fish.
     const allKnownTags = [];
-    for (const tagCarryingFile of ["baits.js", "lures.js", "tackle.js"]) {
+    for (const tagCarryingFile of ["baits.json", "lures.json", "tackle.json"]) {
         const fileData = rawFiles[tagCarryingFile];
         if (!Array.isArray(fileData)) {
             continue;
@@ -742,7 +742,7 @@ function validateListFile(report, context, fileEntry, fileData) {
 }
 
 function validateDifficultyTiers(report, context, fileData) {
-    const fileName = "difficulty_tiers.js";
+    const fileName = "difficulty_tiers.json";
     const schema = SCHEMAS.difficultyTiers;
 
     if (!isPlainObject(fileData)) {
@@ -775,7 +775,7 @@ function validateDifficultyTiers(report, context, fileData) {
             report.error(fileName, rarityName, "",
                 "There is no difficulty tier for the rarity \"" + rarityName + "\","
                 + " but fish are allowed to use that rarity.",
-                "Add a \"" + rarityName + "\" block to difficulty_tiers.js.");
+                "Add a \"" + rarityName + "\" block to difficulty_tiers.json.");
         }
     }
 
@@ -783,7 +783,7 @@ function validateDifficultyTiers(report, context, fileData) {
 }
 
 function validateGameConfig(report, context, fileData) {
-    const fileName = "game_config.js";
+    const fileName = "game_config.json";
 
     if (!isPlainObject(fileData)) {
         report.error(fileName, "the whole file", "",
@@ -821,7 +821,7 @@ function validateGameConfig(report, context, fileData) {
     }
 
     // The rescue gear offered when the player owns none of a slot at all.
-    // Optional, unlike starter_setup above - a game_config.js without this
+    // Optional, unlike starter_setup above - a game_config.json without this
     // block simply never offers the rescue, rather than failing to load.
     if (isPlainObject(fileData.emergency_gear)) {
         for (const slotName of Object.keys(fileData.emergency_gear)) {
@@ -974,7 +974,7 @@ function checkForUnreachableContent(report, context, acceptedByFile) {
 
                 let someLocationOffersTheDepth = false;
                 for (const locationId of locationsToCheck) {
-                    const location = findEntryById(acceptedByFile["locations.js"], locationId);
+                    const location = findEntryById(acceptedByFile["locations.json"], locationId);
                     if (!location || !Array.isArray(location.available_depths)) {
                         continue;
                     }
@@ -988,7 +988,7 @@ function checkForUnreachableContent(report, context, acceptedByFile) {
                     report.warning(fileEntry.fileName, entry.id, "requires.depth",
                         "None of the locations this entry allows have the depth "
                         + requires.depth.join(" or ") + ", so it can never be caught.",
-                        "Either widen requires.depth, or add that depth to a location in locations.js.");
+                        "Either widen requires.depth, or add that depth to a location in locations.json.");
                 }
             }
 
@@ -1004,12 +1004,12 @@ function checkForUnreachableContent(report, context, acceptedByFile) {
  *
  * This exists to catch a mistake that is otherwise completely silent: writing
  * a fish that wants BOTH heavy line AND nearly invisible line, when no line in
- * lines.js is both. The fish looks perfectly correct in the file, passes
+ * lines.json is both. The fish looks perfectly correct in the file, passes
  * every other check, and can never be caught by anybody.
  */
 function collectLineOptions(acceptedByFile) {
-    const lines = Array.isArray(acceptedByFile["lines.js"]) ? acceptedByFile["lines.js"] : [];
-    const tackleList = Array.isArray(acceptedByFile["tackle.js"]) ? acceptedByFile["tackle.js"] : [];
+    const lines = Array.isArray(acceptedByFile["lines.json"]) ? acceptedByFile["lines.json"] : [];
+    const tackleList = Array.isArray(acceptedByFile["tackle.json"]) ? acceptedByFile["tackle.json"] : [];
 
     // The biggest strength bonus any single piece of tackle can add.
     let bestTackleBonus = 0;
@@ -1065,7 +1065,7 @@ function checkSomeRodCanHoldIt(report, fileName, entry, strongestRod) {
             "Even the smallest of these weighs " + sizeRange.min + "lb, and the strongest rod in"
             + " the game (" + strongestRod.name + ") holds " + strongestRod.maximumPounds + "lb."
             + " Every single one hooked would break the rod, so it could never be landed.",
-            "Lower size_lb.min, or add a stronger rod to rods.js.");
+            "Lower size_lb.min, or add a stronger rod to rods.json.");
     }
 }
 
@@ -1073,7 +1073,7 @@ function checkSomeRodCanHoldIt(report, fileName, entry, strongestRod) {
  * The most a rod can hold, across every rod in the game.
  */
 function findStrongestRod(acceptedByFile) {
-    const rods = Array.isArray(acceptedByFile["rods.js"]) ? acceptedByFile["rods.js"] : [];
+    const rods = Array.isArray(acceptedByFile["rods.json"]) ? acceptedByFile["rods.json"] : [];
 
     let strongest = null;
     for (const rod of rods) {
@@ -1126,9 +1126,9 @@ function checkLineDemandsCanBeMet(report, fileName, entry, lineOptions) {
     if (wantsStealth)  { demands.push("visibility " + requires.max_line_visibility + " or lower"); }
 
     report.warning(fileName, entry.id, "requires",
-        "No line in lines.js is " + demands.join(" AND ") + ", even with the best tackle bonus,"
+        "No line in lines.json is " + demands.join(" AND ") + ", even with the best tackle bonus,"
         + " so nothing the player can build will ever catch this.",
-        "Add a line to lines.js that meets both, or relax one of these two numbers.");
+        "Add a line to lines.json that meets both, or relax one of these two numbers.");
 }
 
 function findEntryById(entryList, wantedId) {
@@ -1153,7 +1153,7 @@ function findEntryById(entryList, wantedId) {
  * Returns:
  *   {
  *     problems: [ { severity, fileName, entryLabel, fieldPath, message, suggestion } ],
- *     acceptedByFile: { "fish.js": [ ...entries that passed... ], ... },
+ *     acceptedByFile: { "fish.json": [ ...entries that passed... ], ... },
  *     vocabulary: { ... }
  *   }
  */

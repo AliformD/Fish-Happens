@@ -10,7 +10,10 @@
 // in the js folder.
 // ---------------------------------------------------------------------------
 
-import { loadGameForTools } from "./node-environment.mjs";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { loadGameForTools, projectFolder } from "./node-environment.mjs";
+import { buildBundleText, bundleIsUpToDate, listContentFiles } from "./build-content.mjs";
 
 const { api, dataFileProblems } = await loadGameForTools();
 const {
@@ -49,8 +52,13 @@ const {
     computeFamiliarityRank, computeFamiliarityBonusFraction,
     computeSizeRollModifiers, computeSpeciesBonus,
     listMountedItemsForSpecies, computeMountedTrophyBonus, listSpeciesBonusesApplying,
-    isVenueMastered
+    isVenueMastered, CONTENT_FILES
 } = api;
+
+// Read once, for the "content is JSON" group near the bottom of this file.
+const builtBundle = await buildBundleText();
+const indexHtmlText = await readFile(path.join(projectFolder, "index.html"), "utf8");
+const rawFishJsonText = await readFile(path.join(projectFolder, "data/fish.json"), "utf8");
 
 const ESCAPE = String.fromCharCode(27);
 const useColour = process.stdout.isTTY;
@@ -1537,7 +1545,7 @@ check("a family nobody has written yet returns an empty chain, not a crash",
 
 // Defensive behaviour, exercised against synthetic content rather than the
 // real game - a requires_upgrade cycle and a fork are both things a typo in
-// upgrades.js could produce, and the walk has to survive them.
+// upgrades.json could produce, and the walk has to survive them.
 const cyclicalStore = {
     lists: { upgrades: [
         { id: "a", grows_store: "gear", requires_upgrade: "b" },
@@ -3099,13 +3107,13 @@ function hasProblemMentioning(problems, severity, fragment) {
 }
 
 const misspelledRarity = validateFakeContent({
-    "fish.js": [{ id: "typo_fish", name: "Typo Fish", type: "fish", rarity: "commmon", weight: 10, base_value: 1 }]
+    "fish.json": [{ id: "typo_fish", name: "Typo Fish", type: "fish", rarity: "commmon", weight: 10, base_value: 1 }]
 });
 check("a misspelled rarity is an error", hasProblemMentioning(misspelledRarity, "error", "not one of the allowed words"));
 check("and it suggests the right spelling", hasProblemMentioning(misspelledRarity, "error", 'did you mean "common"'));
 
 const missingField = validateFakeContent({
-    "fish.js": [{ id: "no_weight", name: "No Weight", type: "fish", rarity: "common", base_value: 1 }]
+    "fish.json": [{ id: "no_weight", name: "No Weight", type: "fish", rarity: "common", base_value: 1 }]
 });
 check("a missing required field is an error", hasProblemMentioning(missingField, "error", "required and it is missing"));
 
@@ -3117,7 +3125,7 @@ const misspelledPlace = A_PLACE.slice(0, -2)
     + A_PLACE.charAt(A_PLACE.length - 2);
 
 const badLocation = validateFakeContent({
-    "fish.js": [{ id: "bad_loc", name: "Bad Loc", type: "fish", rarity: "common", weight: 10, base_value: 1,
+    "fish.json": [{ id: "bad_loc", name: "Bad Loc", type: "fish", rarity: "common", weight: 10, base_value: 1,
         requires: { locations: [misspelledPlace] } }]
 });
 check("a misspelled location reference is an error", hasProblemMentioning(badLocation, "error", "there is no location with the id"));
@@ -3126,13 +3134,13 @@ check("and it suggests the real location",
     "typed " + misspelledPlace + ", should be offered " + A_PLACE);
 
 const quotedNumber = validateFakeContent({
-    "fish.js": [{ id: "quoted", name: "Quoted", type: "fish", rarity: "common", weight: "10", base_value: 1 }]
+    "fish.json": [{ id: "quoted", name: "Quoted", type: "fish", rarity: "common", weight: "10", base_value: 1 }]
 });
 check("a number wrapped in quotes is caught and explained",
     hasProblemMentioning(quotedNumber, "error", "remove the quotes"));
 
 const duplicateIds = validateFakeContent({
-    "fish.js": [
+    "fish.json": [
         { id: "twice", name: "One", type: "fish", rarity: "common", weight: 10, base_value: 1 },
         { id: "twice", name: "Two", type: "fish", rarity: "common", weight: 10, base_value: 1 }
     ]
@@ -3140,28 +3148,28 @@ const duplicateIds = validateFakeContent({
 check("a duplicate id in one file is an error", hasProblemMentioning(duplicateIds, "error", "used more than once"));
 
 const strayField = validateFakeContent({
-    "fish.js": [{ id: "stray", name: "Stray", type: "fish", rarity: "common", weight: 10, base_value: 1, raritty: "rare" }]
+    "fish.json": [{ id: "stray", name: "Stray", type: "fish", rarity: "common", weight: 10, base_value: 1, raritty: "rare" }]
 });
 check("a stray field is a note, not an error", hasProblemMentioning(strayField, "note", "does not use a field called"));
 check("and the stray field suggests the field it looks like",
     hasProblemMentioning(strayField, "note", 'did you mean "rarity"'));
 
 const badTag = validateFakeContent({
-    "fish.js": [{ id: "bad_tag", name: "Bad Tag", type: "fish", rarity: "common", weight: 10, base_value: 1,
+    "fish.json": [{ id: "bad_tag", name: "Bad Tag", type: "fish", rarity: "common", weight: 10, base_value: 1,
         requires: { bait_tags: ["wrom"] } }]
 });
 check("a misspelled bait tag is a warning", hasProblemMentioning(badTag, "warning", "no bait, lure or tackle currently has the tag"));
 check("and it suggests the real tag", hasProblemMentioning(badTag, "warning", 'did you mean "worm"'));
 
 const impossibleLine = validateFakeContent({
-    "fish.js": [{ id: "impossible", name: "Impossible", type: "fish", rarity: "legendary", weight: 1, base_value: 1,
+    "fish.json": [{ id: "impossible", name: "Impossible", type: "fish", rarity: "legendary", weight: 1, base_value: 1,
         requires: { min_line_lb: 500, max_line_visibility: 1 } }]
 });
 check("a fish demanding line that does not exist is a warning",
-    hasProblemMentioning(impossibleLine, "warning", "no line in lines.js"));
+    hasProblemMentioning(impossibleLine, "warning", "no line in lines.json"));
 
 const tooHeavyForAnyRod = validateFakeContent({
-    "fish.js": [{ id: "unliftable", name: "Unliftable", type: "fish", rarity: "common",
+    "fish.json": [{ id: "unliftable", name: "Unliftable", type: "fish", rarity: "common",
         weight: 10, base_value: 1, size_lb: { min: 5000, max: 9000 } }]
 });
 check("a fish too heavy for any rod even at its smallest is a warning",
@@ -3171,7 +3179,7 @@ check("a fish too heavy for any rod even at its smallest is a warning",
 check("a fish that merely CAN outgrow the rods is fine",
     (function () {
         const canOutgrow = validateFakeContent({
-            "fish.js": [{ id: "sometimes_big", name: "Sometimes Big", type: "fish", rarity: "common",
+            "fish.json": [{ id: "sometimes_big", name: "Sometimes Big", type: "fish", rarity: "common",
                 weight: 10, base_value: 1, size_lb: { min: 1, max: 9000 } }]
         });
         return !hasProblemMentioning(canOutgrow, "warning", "strongest rod in the game");
@@ -3179,14 +3187,14 @@ check("a fish that merely CAN outgrow the rods is fine",
     "outgrowing your gear is the whole point of the gear axis");
 
 const backwardsRange = validateFakeContent({
-    "fish.js": [{ id: "backwards", name: "Backwards", type: "fish", rarity: "common", weight: 10, base_value: 1,
+    "fish.json": [{ id: "backwards", name: "Backwards", type: "fish", rarity: "common", weight: 10, base_value: 1,
         size_lb: { min: 20, max: 2 } }]
 });
 check("a min larger than a max is caught",
     hasProblemMentioning(backwardsRange, "error", "wrong way round"));
 
 const unreachablePerfectDepth = validateFakeContent({
-    "fish.js": [{ id: "shallow_only", name: "Shallow Only", type: "fish", rarity: "common",
+    "fish.json": [{ id: "shallow_only", name: "Shallow Only", type: "fish", rarity: "common",
         weight: 10, base_value: 1, requires: { depth: ["shallow"] }, perfect_setup: { depth: "deep" } }]
 });
 check("a perfect_setup depth outside the fish's own requires.depth is caught",
@@ -3195,14 +3203,14 @@ check("a perfect_setup depth outside the fish's own requires.depth is caught",
 check("a perfect_setup depth that IS one of requires.depth is fine",
     (function () {
         const consistent = validateFakeContent({
-            "fish.js": [{ id: "shallow_perfect", name: "Shallow Perfect", type: "fish", rarity: "common",
+            "fish.json": [{ id: "shallow_perfect", name: "Shallow Perfect", type: "fish", rarity: "common",
                 weight: 10, base_value: 1, requires: { depth: ["shallow", "mid"] },
                 perfect_setup: { depth: "shallow" } }]
         });
         return !hasProblemMentioning(consistent, "error", "could never actually apply");
     })());
 
-const brokenJson = validateAllContent({}, [{ fileName: "fish.js", problem: "This file is not valid JSON." }]).problems;
+const brokenJson = validateAllContent({}, [{ fileName: "fish.json", problem: "This file is not valid JSON." }]).problems;
 check("a file that failed to load is reported as an error",
     hasProblemMentioning(brokenJson, "error", "not valid json"));
 
@@ -3603,6 +3611,64 @@ check("the worst-case stacked multiplier, computed live from real config, lands 
         // a deliberate look before Phase 34+ content authoring locks
         // base_value numbers in against whatever this figure currently is.
         return worstCase >= 8 && worstCase <= 15;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Content is JSON, and the bundle matches it (roadmap 3, phase 34)");
+
+const contentFileNames = await listContentFiles();
+
+check("every content file in the data folder is a .json file",
+    contentFileNames.length > 0 && contentFileNames.every(name => name.endsWith(".json")));
+
+check("the manifest asks for exactly the .json files that exist",
+    (function () {
+        const askedFor = CONTENT_FILES.map(entry => entry.fileName).sort();
+        const onDisk = contentFileNames.slice().sort();
+        return JSON.stringify(askedFor) === JSON.stringify(onDisk);
+    })());
+
+check("every content file is valid JSON, so the bundle builds with no problems",
+    (function () {
+        return builtBundle.problems.length === 0;
+    })());
+
+check("the committed bundle is up to date with the .json files",
+    await bundleIsUpToDate(builtBundle.text));
+
+check("the bundle defines one entry per content file, under its .json name",
+    (function () {
+        for (const fileName of contentFileNames) {
+            if (!builtBundle.text.includes("defineContent(" + JSON.stringify(fileName) + ",")) {
+                return false;
+            }
+        }
+        return true;
+    })());
+
+check("index.html loads the generated bundle and no loose data scripts",
+    (function () {
+        const loadsBundle = indexHtmlText.includes('src="data/content-bundle.js"');
+        const looseDataScripts = indexHtmlText.match(/src="data\/(?!content-bundle\.js)[^"]+"/g);
+        return loadsBundle && looseDataScripts === null;
+    })());
+
+check("a stale bundle is detected rather than silently played",
+    // The real guard check-content.mjs makes, asked about content that is
+    // deliberately not what the bundle on disk says. It has to answer "no".
+    (await bundleIsUpToDate(
+        builtBundle.text + "\ndefineContent(\"extra.json\", []);\n")) === false);
+
+check("the content the tools load really came from the .json files",
+    (function () {
+        // A value read back through the loaded store has to match the raw JSON
+        // on disk - proof the tools are reading the source, not a stale bundle.
+        const rawFish = JSON.parse(rawFishJsonText);
+        const firstFromDisk = rawFish[0];
+        const firstFromStore = store.byId[firstFromDisk.id];
+        return firstFromStore !== undefined
+            && firstFromStore.name === firstFromDisk.name
+            && firstFromStore.base_value === firstFromDisk.base_value;
     })());
 
 // ---------------------------------------------------------------------------

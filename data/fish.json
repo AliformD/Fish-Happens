@@ -1,16 +1,4 @@
-// ---------------------------------------------------------------------------
-// fish.js
-// Every fish in the game.
-//
-// EDIT THE LIST BETWEEN THE TWO WRAPPER LINES.
-// The defineContent(...) line at the top and the matching ); at the very
-// bottom are how the game picks this file up. Leave those two alone and
-// change anything you like in between.
-//
-// The content itself is written in JSON, exactly as before.
-// ---------------------------------------------------------------------------
-
-defineContent("fish.js", [
+[
   {
     "id": "stray_minnow",
     "name": "Stray Minnow",
@@ -125,7 +113,7 @@ defineContent("fish.js", [
     "base_value": 5,
     "size_lb": {
       "min": 0.2,
-      "max": 2.0
+      "max": 2
     },
     "description": "Banded gold. Travels in schools, so where there is one there are forty.",
     "requires": {
@@ -154,7 +142,7 @@ defineContent("fish.js", [
     "base_value": 7,
     "size_lb": {
       "min": 0.3,
-      "max": 3.0
+      "max": 3
     },
     "description": "The shellcracker. Grinds snails flat with plates in its throat.",
     "requires": {
@@ -206,8 +194,8 @@ defineContent("fish.js", [
     "weight": 100,
     "base_value": 12,
     "size_lb": {
-      "min": 1.0,
-      "max": 8.0
+      "min": 1,
+      "max": 8
     },
     "description": "A broad-mouthed ambush predator common to warm freshwater.",
     "requires": {
@@ -289,8 +277,8 @@ defineContent("fish.js", [
     "weight": 38,
     "base_value": 22,
     "size_lb": {
-      "min": 1.0,
-      "max": 7.0
+      "min": 1,
+      "max": 7
     },
     "description": "A green dagger with a chain-link pattern. All teeth, no patience.",
     "requires": {
@@ -320,8 +308,8 @@ defineContent("fish.js", [
     "weight": 65,
     "base_value": 16,
     "size_lb": {
-      "min": 2.0,
-      "max": 30.0
+      "min": 2,
+      "max": 30
     },
     "description": "Heavy, sullen, and stronger than it has any right to be.",
     "requires": {
@@ -350,8 +338,8 @@ defineContent("fish.js", [
     "weight": 70,
     "base_value": 15,
     "size_lb": {
-      "min": 2.0,
-      "max": 25.0
+      "min": 2,
+      "max": 25
     },
     "description": "Whiskered and patient. Feeds by smell, which is why it finds the worst bait you own.",
     "requires": {
@@ -418,8 +406,8 @@ defineContent("fish.js", [
     "weight": 30,
     "base_value": 28,
     "size_lb": {
-      "min": 2.0,
-      "max": 18.0
+      "min": 2,
+      "max": 18
     },
     "description": "A living fossil that breathes air and holds a grudge.",
     "requires": {
@@ -448,8 +436,8 @@ defineContent("fish.js", [
     "weight": 40,
     "base_value": 24,
     "size_lb": {
-      "min": 1.0,
-      "max": 6.0
+      "min": 1,
+      "max": 6
     },
     "description": "Bronze and furious. Pound for pound it out-fights everything in the river.",
     "requires": {
@@ -482,8 +470,8 @@ defineContent("fish.js", [
     "weight": 26,
     "base_value": 40,
     "size_lb": {
-      "min": 3.0,
-      "max": 22.0
+      "min": 3,
+      "max": 22
     },
     "description": "The water wolf. Follows the lure to the rod tip, then decides.",
     "requires": {
@@ -518,7 +506,7 @@ defineContent("fish.js", [
     "base_value": 55,
     "size_lb": {
       "min": 1.5,
-      "max": 12.0
+      "max": 12
     },
     "description": "Glassy-eyed and light-shy. Feeds in the dark, which is the whole trick.",
     "requires": {
@@ -552,8 +540,8 @@ defineContent("fish.js", [
     "weight": 11,
     "base_value": 65,
     "size_lb": {
-      "min": 3.0,
-      "max": 28.0
+      "min": 3,
+      "max": 28
     },
     "description": "An armoured tube with a beak full of needles. Hooks do not set easily in bone.",
     "requires": {
@@ -585,8 +573,8 @@ defineContent("fish.js", [
     "weight": 7,
     "base_value": 110,
     "size_lb": {
-      "min": 8.0,
-      "max": 45.0
+      "min": 8,
+      "max": 45
     },
     "description": "The fish of ten thousand casts. It has been following you for a while.",
     "requires": {
@@ -618,8 +606,8 @@ defineContent("fish.js", [
     "weight": 3,
     "base_value": 240,
     "size_lb": {
-      "min": 3.0,
-      "max": 18.0
+      "min": 3,
+      "max": 18
     },
     "description": "Somebody's pond overflowed years ago. It has been eating well ever since.",
     "requires": {
@@ -653,8 +641,8 @@ defineContent("fish.js", [
     "weight": 2.5,
     "base_value": 280,
     "size_lb": {
-      "min": 10.0,
-      "max": 45.0
+      "min": 10,
+      "max": 45
     },
     "description": "A pale shape that comes up out of the channel like a submarine surfacing.",
     "requires": {
@@ -684,8 +672,8 @@ defineContent("fish.js", [
     "weight": 0.6,
     "base_value": 750,
     "size_lb": {
-      "min": 6.0,
-      "max": 35.0
+      "min": 6,
+      "max": 35
     },
     "fight_override": {
       "erratic": 6
@@ -728,8 +716,8 @@ defineContent("fish.js", [
     "weight": 0.4,
     "base_value": 3200,
     "size_lb": {
-      "min": 1.0,
-      "max": 60.0
+      "min": 1,
+      "max": 60
     },
     "description": "Nobody agrees on what it is. Everybody agrees it was there.",
     "requires": {
@@ -755,8 +743,8 @@ defineContent("fish.js", [
     "weight": 55,
     "base_value": 30,
     "size_lb": {
-      "min": 3.0,
-      "max": 40.0
+      "min": 3,
+      "max": 40
     },
     "description": "You hear it before you land it. A low croak through the hull of the world.",
     "requires": {
@@ -780,8 +768,8 @@ defineContent("fish.js", [
     "weight": 32,
     "base_value": 60,
     "size_lb": {
-      "min": 2.0,
-      "max": 20.0
+      "min": 2,
+      "max": 20
     },
     "description": "Rose-coloured and structure-bound. Comes up fighting the whole way.",
     "requires": {
@@ -839,7 +827,7 @@ defineContent("fish.js", [
     "base_value": 11,
     "size_lb": {
       "min": 0.5,
-      "max": 4.0
+      "max": 4
     },
     "description": "Silver and striped. When they push bait to the surface the whole bay boils.",
     "requires": {
@@ -867,8 +855,8 @@ defineContent("fish.js", [
     "weight": 34,
     "base_value": 38,
     "size_lb": {
-      "min": 3.0,
-      "max": 30.0
+      "min": 3,
+      "max": 30
     },
     "description": "Runs bait down in open water and does not stop when hooked.",
     "requires": {
@@ -898,8 +886,8 @@ defineContent("fish.js", [
     "weight": 58,
     "base_value": 9,
     "size_lb": {
-      "min": 1.0,
-      "max": 15.0
+      "min": 1,
+      "max": 15
     },
     "description": "Grunts at you from the bottom of the boat. Nobody is quite sure why.",
     "requires": {
@@ -926,8 +914,8 @@ defineContent("fish.js", [
     "weight": 22,
     "base_value": 55,
     "size_lb": {
-      "min": 5.0,
-      "max": 55.0
+      "min": 5,
+      "max": 55
     },
     "description": "Will not touch anything dead. Wants it alive, wants it big, wants it now.",
     "requires": {
@@ -958,7 +946,7 @@ defineContent("fish.js", [
     "base_value": 26,
     "size_lb": {
       "min": 0.3,
-      "max": 4.0
+      "max": 4
     },
     "description": "Wants cold, clean water and will not forgive a heavy line.",
     "requires": {
@@ -995,7 +983,7 @@ defineContent("fish.js", [
     "base_value": 22,
     "size_lb": {
       "min": 0.5,
-      "max": 8.0
+      "max": 8
     },
     "description": "A stocked fish that has forgotten it was ever stocked.",
     "requires": {
@@ -1052,8 +1040,8 @@ defineContent("fish.js", [
     "weight": 10,
     "base_value": 95,
     "size_lb": {
-      "min": 8.0,
-      "max": 70.0
+      "min": 8,
+      "max": 70
     },
     "description": "Holds in the old river channel where the current has cut deepest.",
     "requires": {
@@ -1080,8 +1068,8 @@ defineContent("fish.js", [
     "weight": 2.2,
     "base_value": 420,
     "size_lb": {
-      "min": 15.0,
-      "max": 90.0
+      "min": 15,
+      "max": 90
     },
     "description": "Armour plated and older than the pier. Bottom feeding since before the dinosaurs.",
     "requires": {
@@ -1108,8 +1096,8 @@ defineContent("fish.js", [
     "weight": 9,
     "base_value": 80,
     "size_lb": {
-      "min": 1.0,
-      "max": 9.0
+      "min": 1,
+      "max": 9
     },
     "description": "Ties itself and your line into the same knot. Born in the sea, dies in the sea.",
     "requires": {
@@ -1164,7 +1152,7 @@ defineContent("fish.js", [
     "base_value": 7,
     "size_lb": {
       "min": 0.3,
-      "max": 3.0
+      "max": 3
     },
     "description": "Croaks in the bucket all the way home.",
     "requires": {
@@ -1188,7 +1176,7 @@ defineContent("fish.js", [
     "base_value": 18,
     "size_lb": {
       "min": 0.5,
-      "max": 8.0
+      "max": 8
     },
     "description": "Also called the mangrove snapper. Clever enough to be annoying about it.",
     "requires": {
@@ -1217,7 +1205,7 @@ defineContent("fish.js", [
     "base_value": 20,
     "size_lb": {
       "min": 0.5,
-      "max": 7.0
+      "max": 7
     },
     "description": "Structure loving and endlessly curious about anything shiny.",
     "requires": {
@@ -1246,7 +1234,7 @@ defineContent("fish.js", [
     "base_value": 24,
     "size_lb": {
       "min": 0.8,
-      "max": 14.0
+      "max": 14
     },
     "description": "Lies flat in the sand with both eyes on the same side, waiting.",
     "requires": {
@@ -1274,8 +1262,8 @@ defineContent("fish.js", [
     "weight": 38,
     "base_value": 34,
     "size_lb": {
-      "min": 1.0,
-      "max": 15.0
+      "min": 1,
+      "max": 15
     },
     "description": "Has human teeth. Uses them on barnacles, and on your hook before you notice.",
     "requires": {
@@ -1298,8 +1286,8 @@ defineContent("fish.js", [
     "weight": 33,
     "base_value": 30,
     "size_lb": {
-      "min": 1.0,
-      "max": 9.0
+      "min": 1,
+      "max": 9
     },
     "description": "Comes through in a fast silver wave and is gone again in a minute.",
     "requires": {
@@ -1329,8 +1317,8 @@ defineContent("fish.js", [
     "weight": 31,
     "base_value": 26,
     "size_lb": {
-      "min": 1.0,
-      "max": 16.0
+      "min": 1,
+      "max": 16
     },
     "description": "Bites through line, leader and occasionally the fish it was already eating.",
     "requires": {
@@ -1355,8 +1343,8 @@ defineContent("fish.js", [
     "weight": 13,
     "base_value": 85,
     "size_lb": {
-      "min": 3.0,
-      "max": 45.0
+      "min": 3,
+      "max": 45
     },
     "description": "Copper flanked with a black spot on the tail, so the sharks bite the wrong end.",
     "requires": {
@@ -1390,8 +1378,8 @@ defineContent("fish.js", [
     "weight": 8,
     "base_value": 140,
     "size_lb": {
-      "min": 8.0,
-      "max": 60.0
+      "min": 8,
+      "max": 60
     },
     "description": "Takes a bait at forty miles an hour and empties half your spool doing it.",
     "requires": {
@@ -1420,8 +1408,8 @@ defineContent("fish.js", [
     "weight": 6,
     "base_value": 175,
     "size_lb": {
-      "min": 10.0,
-      "max": 80.0
+      "min": 10,
+      "max": 80
     },
     "description": "Follows rays and turtles around, and will happily follow your boat instead.",
     "requires": {
@@ -1454,8 +1442,8 @@ defineContent("fish.js", [
     "weight": 1.8,
     "base_value": 480,
     "size_lb": {
-      "min": 5.0,
-      "max": 40.0
+      "min": 5,
+      "max": 40
     },
     "description": "The most refusals of anything that swims. It has seen your leader and it is not impressed.",
     "requires": {
@@ -1486,8 +1474,8 @@ defineContent("fish.js", [
     "weight": 29,
     "base_value": 75,
     "size_lb": {
-      "min": 10.0,
-      "max": 70.0
+      "min": 10,
+      "max": 70
     },
     "description": "Reef donkey. Dives straight back down into the wreck the second it feels the hook.",
     "requires": {
@@ -1512,8 +1500,8 @@ defineContent("fish.js", [
     "weight": 26,
     "base_value": 88,
     "size_lb": {
-      "min": 4.0,
-      "max": 40.0
+      "min": 4,
+      "max": 40
     },
     "description": "Sits in a hole and pulls straight down. Winning is a matter of the first three seconds.",
     "requires": {
@@ -1538,8 +1526,8 @@ defineContent("fish.js", [
     "weight": 11,
     "base_value": 150,
     "size_lb": {
-      "min": 5.0,
-      "max": 35.0
+      "min": 5,
+      "max": 35
     },
     "description": "Comes up out of the blue in a wolf pack and takes whatever is nearest.",
     "requires": {
@@ -1564,8 +1552,8 @@ defineContent("fish.js", [
     "weight": 0.9,
     "base_value": 900,
     "size_lb": {
-      "min": 30.0,
-      "max": 170.0
+      "min": 30,
+      "max": 170
     },
     "fight_override": {
       "erratic": 6,
@@ -1612,8 +1600,8 @@ defineContent("fish.js", [
     "weight": 0.7,
     "base_value": 1100,
     "size_lb": {
-      "min": 80.0,
-      "max": 250.0
+      "min": 80,
+      "max": 250
     },
     "fight_override": {
       "stamina": 18,
@@ -1641,8 +1629,8 @@ defineContent("fish.js", [
     "weight": 0.25,
     "base_value": 4200,
     "size_lb": {
-      "min": 60.0,
-      "max": 260.0
+      "min": 60,
+      "max": 260
     },
     "description": "Comes up from a thousand feet in the dark to feed, and goes back down with your whole rig.",
     "requires": {
@@ -1662,4 +1650,4 @@ defineContent("fish.js", [
       "max_line_visibility": 3
     }
   }
-]);
+]

@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // sound-engine.js
 // Plays sound content by id. Two ways to produce a sound (a real audio
-// file, or a tiny synthesized tone - see sounds.js for why both exist), one
+// file, or a tiny synthesized tone - see sounds.json for why both exist), one
 // master volume plus a per-category volume, and total silence as the
 // correct behaviour after any kind of failure.
 //

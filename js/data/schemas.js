@@ -260,7 +260,7 @@ const SCHEMAS = {
         wholeEntryChecks: ["soundNeedsFileOrSynth"]
     },
 
-    // difficulty_tiers.js and game_config.js are single objects rather than
+    // difficulty_tiers.json and game_config.json are single objects rather than
     // lists, so they get their own hand-written checks in validator.js.
     difficultyTiers: {
         friendlyName: "difficulty tier",
@@ -275,7 +275,7 @@ const SCHEMAS = {
             direction_change_ms:   { required: true, kind: "number", minimum: 0 },
             stamina_recovery_rate: { required: true, kind: "number", minimum: 0 },
 
-            // Which stages a fish of this rarity runs. See difficulty_tiers.js.
+            // Which stages a fish of this rarity runs. See difficulty_tiers.json.
             fight_style:                   { required: false, kind: "word", vocabulary: "fight_styles" },
             skip_fight_under_rod_fraction: { required: false, kind: "number", minimum: 0, maximum: 1 }
         },

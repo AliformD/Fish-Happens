@@ -8,13 +8,13 @@
 // ---------------------------------------------------------------------------
 
 /**
- * The cap for one store, read from game_config.js plus any bought upgrades.
+ * The cap for one store, read from game_config.json plus any bought upgrades.
  */
 function getCapacity(store, gameState, storeName) {
     const caps = store.gameConfig.inventory_caps || {};
     const baseCap = typeof caps[storeName] === "number" ? caps[storeName] : 0;
 
-    // Upgrades are stored as a list of ids, and each one says in upgrades.js
+    // Upgrades are stored as a list of ids, and each one says in upgrades.json
     // which inventory it grows and by how much. Adding a new upgrade is a data
     // change - this loop never needs touching.
     let bonusFromUpgrades = 0;
@@ -28,7 +28,7 @@ function getCapacity(store, gameState, storeName) {
     // Boats work the same way, except one boat can grow several inventories
     // at once (its own gear and livewell capacity), so each boat names a
     // small map of storeName -> extra slots instead of just one pair. See
-    // boats.js. (Roadmap 2, phase 28.)
+    // boats.json. (Roadmap 2, phase 28.)
     let bonusFromBoats = 0;
     for (const boatId of (gameState.boats || [])) {
         const boat = findById(store, boatId);

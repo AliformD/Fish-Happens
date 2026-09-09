@@ -270,7 +270,7 @@ function makeUpgradeCard(app, upgrade) {
 
 /**
  * A boat card. Unlike an upgrade, a boat can grow more than one inventory at
- * once (see boats.js's "grows" map), so it prints one stat row per store it
+ * once (see boats.json's "grows" map), so it prints one stat row per store it
  * touches instead of one fixed row - everything else mirrors makeUpgradeCard.
  * (Roadmap 2, phase 28.)
  */
@@ -377,7 +377,7 @@ function makeRescuePanel(app) {
 /**
  * Tackle boxes: every box, cheapest first, so the spread from impulse buy to
  * serious purchase reads as a ladder rather than however the boxes happen to
- * be ordered in tackleboxes.js.
+ * be ordered in tackleboxes.json.
  */
 function renderTackleBoxesSection(app, container) {
     const store = app.store;
