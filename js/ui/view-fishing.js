@@ -151,9 +151,13 @@ function makeOutcomeCard(app, outcome) {
     }
 
     // How unlikely was that? A rare catch lands much harder when the game says so.
-    // The cut-off is deliberately low - saying "1 cast in 12" about a bluegill
-    // makes the line meaningless by the time something genuinely rare turns up.
-    const rareEnoughToMention = 0.02;
+    // The cut-off is ui.rare_catch_mention_below in game_config.json, and it is
+    // deliberately low - saying "1 cast in 12" about a bluegill makes the line
+    // meaningless by the time something genuinely rare turns up.
+    const uiConfig = (app.store.gameConfig || {}).ui || {};
+    const rareEnoughToMention = typeof uiConfig.rare_catch_mention_below === "number"
+        ? uiConfig.rare_catch_mention_below
+        : 0.02;
     if (catchResult.chanceOfThisCatch > 0 && catchResult.chanceOfThisCatch < rareEnoughToMention) {
         const oneIn = Math.round(1 / catchResult.chanceOfThisCatch);
         card.appendChild(makeElement("p", "outcome-odds",

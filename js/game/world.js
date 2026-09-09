@@ -463,7 +463,7 @@ function unlockLocation(store, gameState, locationId) {
     }
     gameState.unlockedLocations.push(locationId);
 
-    recordEvent(gameState, "Opened up " + location.name + ".", "great");
+    recordEvent(store, gameState, "Opened up " + location.name + ".", "great");
 
     return { ok: true, message: location.name + " is now yours to fish." };
 }
@@ -533,7 +533,7 @@ function travelToLocation(store, gameState, locationId) {
     refreshWorld(store, gameState);
 
     const feeText = fee > 0 ? " for " + formatMoney(fee) : "";
-    recordEvent(gameState, "Travelled to " + destination.name + feeText + ".", "neutral");
+    recordEvent(store, gameState, "Travelled to " + destination.name + feeText + ".", "neutral");
 
     return { ok: true, message: destination.name + " it is." };
 }
@@ -648,7 +648,7 @@ function rentBoat(store, gameState) {
     gameState.money -= cost;
     world.boatRental = { locationId: location.id, day: world.day };
 
-    recordEvent(gameState, "Rented a boat at " + location.name + ".", "great");
+    recordEvent(store, gameState, "Rented a boat at " + location.name + ".", "great");
 
     return { ok: true, message: "Boat rented until nightfall." };
 }

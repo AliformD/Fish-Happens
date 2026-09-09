@@ -94,7 +94,7 @@ function describeConditionFraction(store, instance, contentEntry) {
  * Removes a broken or lost gear instance for good: out of the inventory, off
  * whatever slot it was equipped to, with a plain-language reason logged.
  */
-function breakGearInstance(gameState, instanceId, message) {
+function breakGearInstance(store, gameState, instanceId, message) {
     const inventory = gameState.inventory.gear;
     const index = inventory.findIndex(item => item.instanceId === instanceId);
     if (index >= 0) {
@@ -107,7 +107,7 @@ function breakGearInstance(gameState, instanceId, message) {
         }
     }
 
-    recordEvent(gameState, message, "bad");
+    recordEvent(store, gameState, message, "bad");
 }
 
 /**
@@ -141,7 +141,7 @@ function tickWearForCast(store, gameState) {
 
         if (remaining <= 0) {
             const message = "Your " + contentEntry.name + " wore through and is gone.";
-            breakGearInstance(gameState, instanceId, message);
+            breakGearInstance(store, gameState, instanceId, message);
             messages.push(message);
         } else {
             instance.condition = remaining;
@@ -185,7 +185,7 @@ function rollLureTackleLossOnFailure(store, gameState, isLineSnap) {
         const message = isLineSnap
             ? "The line took your " + contentEntry.name + " with it."
             : "Your " + contentEntry.name + " broke off and is gone.";
-        breakGearInstance(gameState, instanceId, message);
+        breakGearInstance(store, gameState, instanceId, message);
         messages.push(message);
     }
 

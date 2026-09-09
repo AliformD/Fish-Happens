@@ -297,7 +297,7 @@ function moveToDisplayCase(store, gameState, instanceId) {
     gameState.inventory[storeName].push(item);
 
     const catchable = findById(store, item.contentId);
-    recordEvent(gameState,
+    recordEvent(store, gameState,
         "Put a " + (catchable ? catchable.name : item.contentId) + " on display.", "great");
 
     return { ok: true, message: "On display." };

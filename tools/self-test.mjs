@@ -52,7 +52,7 @@ const {
     computeFamiliarityRank, computeFamiliarityBonusFraction,
     computeSizeRollModifiers, computeSpeciesBonus,
     listMountedItemsForSpecies, computeMountedTrophyBonus, listSpeciesBonusesApplying,
-    isVenueMastered, CONTENT_FILES
+    isVenueMastered, CONTENT_FILES, CATEGORY_TABLES, recordEvent
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -3670,6 +3670,218 @@ check("the content the tools load really came from the .json files",
             && firstFromStore.name === firstFromDisk.name
             && firstFromStore.base_value === firstFromDisk.base_value;
     })());
+
+// ---------------------------------------------------------------------------
+group("Gear category words stand for numbers (roadmap 3, phase 35)");
+
+/**
+ * Runs the whole validator over a made-up pair of files, and hands back the
+ * rods (or reels, or lines) afterwards. The entries come back CHANGED, because
+ * filling in a category word is something applyCategoryTables does to them on
+ * the way through - which is exactly the behaviour under test.
+ */
+function validateSyntheticGear(configBlock, fileName, entries) {
+    const rawFiles = {};
+    rawFiles["game_config.json"] = configBlock;
+    rawFiles[fileName] = entries;
+    const result = validateAllContent(rawFiles, []);
+    return { entries: entries, problems: result.problems };
+}
+
+const TEST_ROD_CONFIG = {
+    rod_power_table: {
+        heavy: { max_fish_lb: 120, min_fish_lb: 8 }
+    },
+    rod_action_table: {
+        fast: { hookset_window_mod: 70 }
+    },
+    vocabulary: {
+        rod_powers: ["heavy"],
+        rod_actions: ["fast"],
+        reel_families: [],
+        line_materials: []
+    }
+};
+
+function makeTestRod(extraFields) {
+    return Object.assign({
+        id: "test_rod", name: "Test Rod", rarity: "common", value: 1,
+        cast_power: { min: 10, max: 50 }, depth_reach: ["mid"]
+    }, extraFields);
+}
+
+check("a rod written with only a power word gets that power's numbers", (function () {
+    const rod = makeTestRod({ power: "heavy" });
+    validateSyntheticGear(TEST_ROD_CONFIG, "rods.json", [rod]);
+    return rod.max_fish_lb === 120 && rod.min_fish_lb === 8;
+})());
+
+check("two category words on one rod both fill in, without treading on each other", (function () {
+    const rod = makeTestRod({ power: "heavy", action: "fast" });
+    validateSyntheticGear(TEST_ROD_CONFIG, "rods.json", [rod]);
+    return rod.max_fish_lb === 120 && rod.min_fish_lb === 8 && rod.hookset_window_mod === 70;
+})());
+
+check("a number written on the rod itself beats the table's", (function () {
+    const rod = makeTestRod({ power: "heavy", max_fish_lb: 42 });
+    validateSyntheticGear(TEST_ROD_CONFIG, "rods.json", [rod]);
+    // The stated ceiling stands, and the field it said nothing about still
+    // comes from the table - the override is per field, not all or nothing.
+    return rod.max_fish_lb === 42 && rod.min_fish_lb === 8;
+})());
+
+check("a rod with no category word at all is left exactly as written", (function () {
+    const rod = makeTestRod({ max_fish_lb: 7 });
+    validateSyntheticGear(TEST_ROD_CONFIG, "rods.json", [rod]);
+    return rod.max_fish_lb === 7 && rod.min_fish_lb === undefined
+        && rod.hookset_window_mod === undefined;
+})());
+
+check("a power word nobody has heard of fills in nothing, and does not crash", (function () {
+    const rod = makeTestRod({ power: "hevy", max_fish_lb: 9 });
+    const result = validateSyntheticGear(TEST_ROD_CONFIG, "rods.json", [rod]);
+    const saysSo = result.problems.some(problem =>
+        problem.fileName === "rods.json" && problem.fieldPath === "power");
+    return rod.max_fish_lb === 9 && rod.min_fish_lb === undefined && saysSo;
+})());
+
+check("a rod with nothing but a power word still satisfies the required max_fish_lb", (function () {
+    // The point of resolving BEFORE validation: the schema sees real numbers,
+    // so "power" is genuine shorthand rather than a second way to be invalid.
+    const result = validateSyntheticGear(TEST_ROD_CONFIG, "rods.json",
+        [makeTestRod({ power: "heavy" })]);
+    return result.problems.filter(problem =>
+        problem.severity === "error" && problem.fileName === "rods.json").length === 0;
+})());
+
+check("an allowed word with no row in its table is reported", (function () {
+    const config = JSON.parse(JSON.stringify(TEST_ROD_CONFIG));
+    config.vocabulary.rod_powers.push("extra_heavy");
+    const result = validateSyntheticGear(config, "rods.json", []);
+    return result.problems.some(problem =>
+        problem.severity === "error"
+        && problem.fileName === "game_config.json"
+        && problem.entryLabel === "rod_power_table"
+        && problem.fieldPath === "extra_heavy");
+})());
+
+check("reels and lines use the very same mechanism, not a copy of it", (function () {
+    const config = {
+        reel_family_table: { electric: { drag_lb: 150, retrieve_speed: 0.7 } },
+        line_material_table: { braid: { visibility: 5, tension_forgiveness: 0.7 } },
+        vocabulary: {
+            rod_powers: [], rod_actions: [],
+            reel_families: ["electric"], line_materials: ["braid"]
+        }
+    };
+
+    const reel = { id: "test_reel", name: "Test Reel", rarity: "common", value: 1,
+        family: "electric" };
+    validateSyntheticGear(config, "reels.json", [reel]);
+
+    const line = { id: "test_line", name: "Test Line", rarity: "common", value: 1,
+        material: "braid", strength_lb: 40 };
+    validateSyntheticGear(config, "lines.json", [line]);
+
+    return reel.drag_lb === 150 && reel.retrieve_speed === 0.7
+        && line.visibility === 5 && line.tension_forgiveness === 0.7
+        // strength_lb is deliberately NOT in the material table - it is what
+        // separates one spool of braid from the next.
+        && line.strength_lb === 40;
+})());
+
+check("every CATEGORY_TABLES row points at a real store, table and vocabulary", (function () {
+    return CATEGORY_TABLES.length > 0 && CATEGORY_TABLES.every(function (categoryTable) {
+        const storeExists = CONTENT_FILES.some(f => f.storeAs === categoryTable.storeName);
+        const tableExists = store.gameConfig[categoryTable.configTable] !== undefined;
+        const wordsExist = Array.isArray(store.vocabulary[categoryTable.vocabulary]);
+        return storeExists && tableExists && wordsExist;
+    });
+})());
+
+check("every word the real config allows has a row with numbers in it", (function () {
+    return CATEGORY_TABLES.every(function (categoryTable) {
+        const rows = store.gameConfig[categoryTable.configTable] || {};
+        const words = store.vocabulary[categoryTable.vocabulary] || [];
+        return words.length > 0 && words.every(function (word) {
+            const row = rows[word];
+            return row !== undefined && row !== null
+                && Object.keys(row).filter(key => !key.startsWith("_")).length > 0;
+        });
+    });
+})());
+
+// ---------------------------------------------------------------------------
+group("The last numbers left in code now come from config (roadmap 3, phase 35)");
+
+check("the escalation chain stops at catch.max_escalation_links", (function () {
+    // One band means every roll lands in the top band, and a chance of 1 means
+    // the follow-up roll always succeeds - so the only thing that can stop the
+    // chain is the limit itself.
+    const alwaysEscalates = {
+        size_bands: [{ id: "only", max_fraction: 1, odds_weight: 1 }],
+        size_escalation_chance: 1,
+        max_escalation_links: 3
+    };
+    const fish = { size_lb: { min: 0, max: 10 } };
+
+    const rolled = rollSize(fish, alwaysEscalates, {});
+
+    // Three links from a window one wide leaves the size between 3x and 4x the
+    // species' whole range. Any further and the limit was not being read.
+    return rolled.isWorldRecord === true
+        && rolled.fractionOfRange >= 3 && rolled.fractionOfRange <= 4;
+})());
+
+check("a limit of zero switches world records off entirely", (function () {
+    const noRecords = {
+        size_bands: [{ id: "only", max_fraction: 1, odds_weight: 1 }],
+        size_escalation_chance: 1,
+        max_escalation_links: 0
+    };
+    const fish = { size_lb: { min: 0, max: 10 } };
+
+    for (let attempt = 0; attempt < 200; attempt++) {
+        const rolled = rollSize(fish, noRecords, {});
+        if (rolled.isWorldRecord || rolled.fractionOfRange > 1) {
+            return false;
+        }
+    }
+    return true;
+})());
+
+check("a new game starts at world_defaults.start_clock_minutes", (function () {
+    const fakeStore = {
+        byId: {},
+        gameConfig: {
+            world_defaults: { start_clock_minutes: 6 * 60 },
+            starter_setup: {},
+            inventory_caps: {}
+        }
+    };
+    return createNewGameState(fakeStore).world.clockMinutes === 6 * 60;
+})());
+
+check("the cast log is trimmed to ui.event_log_length", (function () {
+    const shortLog = { gameConfig: { ui: { event_log_length: 3 } } };
+    const gameState = createNewGameState(store);
+
+    for (let index = 0; index < 10; index++) {
+        recordEvent(shortLog, gameState, "line " + index, "neutral");
+    }
+
+    // Newest first, so the three kept are the last three written.
+    return gameState.recentEvents.length === 3
+        && gameState.recentEvents[0].text === "line 9";
+})());
+
+check("the real config carries all four of the numbers that used to be in code", (function () {
+    const config = store.gameConfig;
+    return typeof (config.catch || {}).max_escalation_links === "number"
+        && typeof (config.world_defaults || {}).start_clock_minutes === "number"
+        && typeof (config.ui || {}).event_log_length === "number"
+        && typeof (config.ui || {}).rare_catch_mention_below === "number";
+})());
 
 // ---------------------------------------------------------------------------
 group("The real content still loads clean");

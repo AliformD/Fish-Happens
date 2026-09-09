@@ -171,7 +171,7 @@ function beginCast(store, gameState, castPowerFraction) {
  * without knowing what it was is the point.
  */
 function finishCastLost(store, gameState, castSession, failure) {
-    recordEvent(gameState, failure.headline + " " + failure.explanation, "bad");
+    recordEvent(store, gameState, failure.headline + " " + failure.explanation, "bad");
 
     // A snapped line takes the lure/tackle with it, guaranteed - anything else
     // that lost the fish only risks them. failure.failureKind is only ever set
@@ -227,7 +227,7 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
     const livewellHasRoom = hasRoomIn(store, gameState, "livewell");
 
     if (!livewellHasRoom) {
-        recordEvent(gameState,
+        recordEvent(store, gameState,
             "Livewell full - released a " + catchResult.catchable.name + ".", "warn");
 
         return {
@@ -267,7 +267,7 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
     // space to work with. (Roadmap 2, phase 32.)
     const venueMasteredText = justMasteredVenue ? " You've mastered this water!" : "";
 
-    recordEvent(gameState,
+    recordEvent(store, gameState,
         "Landed a " + catchResult.catchable.name + sizeText + "." + perfectSetupText + venueMasteredText,
         (isFirstEver || catchResult.isPerfectSetupMatch || justMasteredVenue) ? "great" : "good");
 

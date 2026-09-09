@@ -304,6 +304,54 @@ The most useful fields:
   say). Unlike `max_fish_lb`, this is a hard filter on what can bite at all,
   not a fight-outcome check.
 
+### Category words: writing a rod without typing its numbers
+
+Rods, reels and lines can describe themselves with **one word** instead of a
+handful of numbers. These four are set up:
+
+| File | Field | Words it accepts |
+|---|---|---|
+| `rods.json` | `power` | `ultralight` … `extra_heavy` |
+| `rods.json` | `action` | `slow` … `extra_fast` |
+| `reels.json` | `family` | `spincast`, `spinning`, `baitcast`, `conventional`, `electric` |
+| `lines.json` | `material` | `monofilament`, `copolymer`, `fluorocarbon`, `braid`, `wire` |
+
+So this rod:
+
+```json
+{
+  "id": "river_stick",
+  "name": "River Stick",
+  "rarity": "uncommon",
+  "value": 120,
+  "power": "medium_heavy",
+  "action": "fast",
+  "cast_power": { "min": 25, "max": 80 },
+  "depth_reach": ["shallow", "mid"]
+}
+```
+
+gets `max_fish_lb`, `min_fish_lb` and `hookset_window_mod` for free, from the
+`rod_power_table` and `rod_action_table` blocks in `game_config.json`. Edit one
+row there and **every** rod of that power moves with it.
+
+Three things worth knowing:
+
+- **A number you write yourself always wins.** Put `"max_fish_lb": 42` on the
+  rod above and it keeps 42, while `min_fish_lb` still comes from the table.
+  The override is per field, not all-or-nothing — so one odd rod can break the
+  pattern without giving up the shorthand for everything else.
+- **The words are not optional decoration.** A word that is not in the
+  vocabulary at the bottom of `game_config.json` is an error, and a word in the
+  vocabulary with no row in its table is an error too. `check-content.mjs` names
+  both.
+- **Not every number belongs in a table.** A line's `strength_lb` stays on the
+  line itself, because that is exactly what separates one spool of braid from
+  the next. Tables are for what a whole category shares.
+
+You never have to use a category word. A rod with its numbers typed out and no
+`power` at all works exactly as it always did.
+
 ---
 
 ## Adding a location
