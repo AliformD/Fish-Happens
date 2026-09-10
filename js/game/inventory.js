@@ -139,6 +139,53 @@ function findBaitStack(gameState, baitContentId) {
 }
 
 /**
+ * Stows a bait a tackle box or special-item grant handed over - the same
+ * restock-or-create move buyBait makes, since a bait pull has no separate
+ * per-copy identity to track the way a rod or lure instance does. Returns
+ * the stack, or null when there was no room for a brand new one.
+ */
+function stowGrantedBait(store, gameState, baitEntry) {
+    const usesPerStack = typeof baitEntry.uses === "number" ? baitEntry.uses : 1;
+    const existingStack = findBaitStack(gameState, baitEntry.id);
+
+    if (existingStack) {
+        if (existingStack.usesRemaining !== Infinity) {
+            existingStack.usesRemaining += usesPerStack;
+        }
+        return existingStack;
+    }
+
+    if (!hasRoomIn(store, gameState, "bait")) {
+        return null;
+    }
+
+    const stack = { contentId: baitEntry.id, usesRemaining: usesPerStack };
+    gameState.inventory.bait.push(stack);
+    return stack;
+}
+
+/**
+ * Stows one piece of gear a tackle box or special-item grant handed over.
+ * Bait never lives in the gear inventory - it is a consumable stack, not a
+ * durability-tracked instance - so a rolled bait routes to stowGrantedBait
+ * instead of addGear. Everything else works exactly as it always has.
+ *
+ * (Roadmap 3, phase 41 - openTackleBox and cast.js's special-grant loop
+ * both called addGear unconditionally before this existed, which meant a
+ * real bait_bucket pull silently vanished into the gear array, since
+ * nothing that reads bait ever looks there.)
+ *
+ * Returns a truthy value on success, or null when there was no room.
+ */
+function stowGrantedGear(store, gameState, contentId, rolledRarity) {
+    const entry = store.byId[contentId];
+    if (entry && entry._storeName === "baits") {
+        return stowGrantedBait(store, gameState, entry);
+    }
+    return addGear(store, gameState, contentId, rolledRarity);
+}
+
+/**
  * Uses up one go of the equipped bait.
  *
  * The bait named in game_config as "free_bait" never runs out, so the player

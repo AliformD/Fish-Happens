@@ -530,11 +530,11 @@ overflow at 360px on Gear or Shop, no console errors.
 Rigs: the sixth setup slot, called `tackle` since Phase 1, is now `rig`
 everywhere — `equippedSetup.rig`, `data/rigs.json`, the `rig` schema,
 `store.lists.rigs`, `GEAR_STORE_FOR_SLOT`, `GEAR_POOL_NAMES`, every place
-the engine reads `gear.rig`. Group B's last equipment phase, and the last
-of the three phases this roadmap group promised (37 rods, 38 reels, 39
-lines, 40 rigs). "Tackle **boxes**" — the unrelated loot-crate mechanic in
-`crates.js`/`data/tackleboxes.json` — was never touched; the two words just
-happened to share a name since Phase 1.
+the engine reads `gear.rig`. *Not* Group B's last equipment phase, it turns
+out — see the correction at the end of this section. "Tackle **boxes**" —
+the unrelated loot-crate mechanic in `crates.js`/`data/tackleboxes.json` —
+was never touched; the two words just happened to share a name since Phase
+1.
 
 - **A systematic rename, not a new mechanism.** Every field a rig can carry
   (`tags`, `depth_bonus`, `depth_lock`, `line_strength_bonus_lb`,
@@ -601,5 +601,155 @@ on against 8 without — exactly its own 10lb bonus. A forced line-snap
 actually took a real equipped Plain Hook rig, with the outcome message
 correctly naming it by its real name rather than a generic "tackle." No
 horizontal overflow at 360px on Gear or Shop with four different real rigs
-equipped in turn, no console errors. Group B — the equipment rewrite — is
-now fully built.
+equipped in turn, no console errors.
+
+*Correction, written during Phase 41*: Group B was not actually fully built
+at this point. The line above called Phase 40 Group B's last equipment
+phase; that was wrong — baits and lures still carried the six placeholder
+items (six baits, four lures) Phase 1 shipped with, unchanged through every
+other equipment phase since. Phase 41 is Group B's real last piece; see
+below.
+
+## Phase 41 — built
+
+Baits and lures: the `BaitLure` sheet became **20 hand-named baits and 50
+hand-named lures**, replacing the six placeholder baits and four placeholder
+lures that had carried the game, untouched, since Phase 1. Group B's real
+last equipment phase (see the correction above on Phase 40). Unlike every
+prior equipment phase, no schema field turned out to be dead - `tags`,
+`bite_speed_mod` (on bait), `consumable`/`uses`, `depth_bonus`/`depth_lock`
+and both weight-modifier maps were all already mechanically live. What this
+phase found instead was one real schema gap and three real, pre-existing
+bugs the new catalog made impossible to miss.
+
+- **The schema gap: `bite_speed_mod` on lures.** `js/game/fight.js`'s
+  `rollWaitMilliseconds` has always read a lure's `bite_speed_mod` as a
+  fallback when the bait has none - but the `lure` schema never defined the
+  field, so the validator flagged any lure that tried to set one as an
+  unrecognised field, silently ignored rather than applied. The sheet's own
+  "Typical Effect" column gave a real per-lure signal (flash/vibration/
+  erratic reads faster, subtle/slow-fall reads slower), so this phase adds
+  the field to the schema for real and uses it across all 50 lures - the
+  same "give the field its promised job" pattern as `cast_reach_bonus`/
+  `retrieve_speed`/`drag_lb` before it. Proven load-bearing by reverting the
+  schema rule and confirming the one self-test check built to catch exactly
+  this fails, and no other.
+- **Bug 1: bait pulled from a box or grant silently vanished.**
+  `openTackleBox` and `cast.js`'s special-grant loop both called `addGear`
+  unconditionally on every pull, which always pushed a durability-tracked
+  row into `inventory.gear` - but bait has never lived there, only in
+  `inventory.bait` as `{contentId, usesRemaining}` stacks. So every real
+  tackle box drawing from the `"baits"` pool (Bait Bucket, from Phase 1
+  onward) has been quietly handing the player gear they could never see,
+  equip or sell. Predates this phase, but shipping a real 20-bait catalog on
+  top of a box that structurally could not deliver it needed the same "fix
+  what you find" treatment Phase 39 gave the swordfish bug. Fixed with one
+  shared dispatcher, `stowGrantedGear` (`js/game/inventory.js`), which
+  routes a bait id to the existing restock-or-create bait logic
+  (`stowGrantedBait`, mirroring `buyBait`) and everything else to `addGear`
+  exactly as before; both call sites now go through it. Proven load-bearing
+  by reverting the dispatcher to plain `addGear` and confirming exactly the
+  three self-test checks built around it fail, nothing else.
+- **Bug 2: a real content bug, caught by `check-content.mjs`, not
+  hypothetically.** Rebuilding the catalog dropped four tags
+  (`dough`/`corn`/`bread`/`glow`) that no real bait or lure still supplied.
+  Checking each affected fish's full `bait_tags` list by hand (the same
+  discipline Phase 39 used) found most still had another working tag - but
+  `common_carp` and `golden_koi` had `["dough", "corn", "bread"]` as their
+  *entire* list, meaning both would have shipped completely uncatchable. The
+  first fix considered - adding those tags to `chicken_liver_bait` - was
+  rejected on sight: it is the single rarest, priciest bait in the whole
+  20-item catalog, and gating a `common`-rarity, early-accessible fish
+  behind it would have been a real progression mismatch (this game's fish
+  are meant to be gated by location/weather/weight, never by rare gear).
+  Landed on `nightcrawler_bait` instead - `common` rarity, and its own
+  sheet-sourced "Best For" text already names carp directly. `glow` was left
+  alone: every fish still naming it keeps at least one other real tag, so
+  nothing is actually broken by its absence, the same "not every warning
+  needs a fix" call Phase 39 made.
+- **Bug 3: the Gear screen's rarity tag and "Loss risk" row were broken for
+  every rarity-less lure or rig, found in the real-browser verification
+  pass below, not by inspection.** `js/ui/view-gear.js`'s `makeGearCard`
+  only ever resolved a card's *rolled* instance (`effectiveGearRarity`) for
+  the three durability-tracked stores (`WEARABLE_STORES` - rods, reels,
+  lines), because the same `isWearable` check gated both "does this need a
+  condition bar" (correctly rods/reels/lines-only) and "does this need its
+  rolled rarity resolved" (wrongly the same three, when rigs have rolled a
+  rarity per copy since Phase 40 and lures now do too). The result: every
+  rarity-less lure or rig showed a blank rarity tag and no "Loss risk" row
+  at all, regardless of what actually rolled onto the copy in hand - a bug
+  that predates this phase, but one Phase 40's small rig catalog barely
+  exposed and this phase's ~49 rarity-less lures made impossible to miss.
+  Fixed by resolving the instance for rarity display off `sellableInstanceId`
+  alone, independent of `isWearable`, while `wearableInstance` (the
+  condition-bar gate) stays exactly as narrow as before. Confirmed in a real
+  browser both before and after: a rarity-rolled Topwater Popper and a
+  rarity-rolled Plain Hook rig each went from a blank tag and no loss-risk
+  line to "Epic"/"Rare" and a correct percentage, with no change to any
+  rod/reel/line condition bar.
+- **Bait stays rarity-explicit; lures go rarity-less, like every other gear
+  catalog since Phase 36.** A lure is an ordinary tracked instance in
+  `inventory.gear`, already fully wired through `effectiveGearRarity`
+  exactly like a rod or rig, and the sheet has no rarity column - the same
+  "no rarity data, so no rarity in the design" reasoning Phase 36 used
+  originally. Bait is different in kind: a bait stack has no per-copy
+  identity to roll a rarity onto at all (`usesRemaining` merges into one
+  pool the moment a second stack of the same bait arrives), which is the
+  same reason bait was already exempt from durability and the lure/rig
+  loss-chance mechanic. So all 20 real baits keep an explicit `rarity`,
+  unlike every other gear file. The one lure named in `starter_gear`
+  (Inline Spinner) is the sole exception among the 50 - it carries an
+  explicit `rarity: "uncommon"`, matching the retired placeholder it
+  replaces, per Phase 36's starter-gear rule.
+- **Five references repointed**, all in `game_config.json` and `fish.json`:
+  `starter_setup.bait` and `free_bait` → Worm (the sheet's own closest
+  equivalent to the retired `garden_worm`), `starter_bait`'s spare → Crickets
+  (a real, common, `insect`-tagged bait distinct from the starter bait's own
+  `worm` tag, so a new game opens with two different tag families rather
+  than two copies of one), `starter_gear`'s lure slot and every fish naming
+  the retired `inline_spinner` → Inline Spinner, and `channel_catfish`'s
+  `perfect_setup.bait` → Chicken/Liver Bait over `check-content.mjs`'s own
+  naive spelling-distance suggestion (Shiner) - Shiner does not even share a
+  tag with channel_catfish's own `bait_tags`, while Chicken/Liver Bait
+  matches `stinkbait` directly and its sheet text ("Catfish and scavengers")
+  is a literal, explicit match.
+
+**Verified** with 506/506 in `tools/self-test.mjs` - 17 new checks across
+"The bait catalog", "The lure catalog", and "A rolled bait routes to the
+bait stack it belongs in" groups: every real bait keeps its own rarity,
+every real reference resolves, a real bait's and a real lure's
+`bite_speed_mod` measurably shortens the average wait over 300 samples, bait
+still wins over a lure when both are equipped, a real depth-locked lure
+(Topwater Popper) actually pins reachable depths to the surface, and a real
+bait-only tackle box now delivers stackable bait with the gear array
+untouched. The schema gap and the bait-routing bug were both confirmed
+load-bearing by reverting them one at a time - each break failed exactly the
+checks built to catch it, nothing else. `check-content.mjs` clean (0
+errors; 3 warnings, all the `glow` tag, all non-fatal) on the full
+rewritten catalog (268 gear across 56 rods, 56 reels, 41 lines, 20 baits, 50
+lures, 45 rigs; 54 fish, 72 catchables total, both back to their full real
+count now that every reference resolves). `tools/coverage.mjs` showed every
+`bait_tags` word with at least one real bait or lure behind it except
+`glow`, and a brand new player reaching 9 of 72 catchables - the same
+reasonable-first-session band as before. `simulate.mjs --days=30` landed
+clean, and for the first time named the real starter bait ("Worm") by name
+in its setup summary rather than a placeholder.
+
+In a **real browser opened from `file://`**: opening a real Bait Bucket
+tackle box handed over two real bait stacks (Shiner and Minnow, on one run)
+with the gear inventory count unchanged before and after, confirmed by
+reading `gameState.inventory.bait`/`.gear` directly, not just trusting a
+green test. Equipping a real Topwater Popper showed a "Depth lock: Shallow"
+row on the Gear screen. Comparing a fast lure (Spoon, `bite_speed_mod`
+1.25) against a slow one (Glide Bait, 0.8) over 200 real
+`rollWaitMilliseconds` calls averaged 7.1s versus 10.3-11.1s across several
+runs - visibly, measurably faster, not just directionally so. This same
+pass is what surfaced Bug 3 above: a rolled-rarity Topwater Popper and Plain
+Hook rig each showed a blank rarity tag and no "Loss risk" line before the
+fix, and the correct tag and percentage after. No horizontal overflow at
+360px on Gear, Shop, or the Shop's own Bait tab; no console errors at any
+point in the pass.
+
+Group B - the equipment rewrite - really is now fully built: rods, reels,
+lines, rigs, baits and lures are all real, hand-built catalogs, and every
+field every one of them carries is mechanically live.

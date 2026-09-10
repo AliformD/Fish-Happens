@@ -342,10 +342,12 @@ function openTackleBox(store, gameState, tackleBoxId) {
     gameState.money -= cost;
     updatePityCounter(store, gameState, tackleBox, results);
 
-    // Try to stow everything. Whatever will not fit is handed back.
+    // Try to stow everything. Whatever will not fit is handed back. A bait
+    // pull routes to a bait stack rather than the gear inventory -
+    // stowGrantedGear (js/game/inventory.js) makes that call.
     const overflow = [];
     for (const result of results) {
-        const stored = addGear(store, gameState, result.gear.id, rarityToStampOnInstance(result));
+        const stored = stowGrantedGear(store, gameState, result.gear.id, rarityToStampOnInstance(result));
         if (stored === null) {
             overflow.push(result);
         }

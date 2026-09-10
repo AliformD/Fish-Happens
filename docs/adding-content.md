@@ -290,6 +290,23 @@ The most useful fields:
 - **Baits and lures** carry `tags`. Those tags are what `bait_tags` on a fish
   is matched against. A lure tagged `minnow` satisfies a fish that wants
   `minnow`, exactly like real minnow bait would.
+- **`bite_speed_mod`** shortens or lengthens the wait before something bites
+  (`rollWaitMilliseconds`, `js/game/fight.js`) — above 1 is faster, below 1
+  is slower. Both baits and lures can write one; when a setup carries both, a
+  bait's own value always wins over the lure's, and the lure's is only ever
+  read as a fallback when the bait has none. This has always been true of
+  bait; lures only got the legal right to set one in roadmap 3 phase 41 —
+  before that the schema had no rule for it at all, so a lure's
+  `bite_speed_mod` was silently ignored as an unrecognised field, not
+  applied. Leave it off and that piece of gear has no opinion on bite speed.
+- **`depth_bonus`/`depth_lock`** open up or pin down which depths a setup can
+  fish. `depth_bonus` (an array of depths, like a rod's own `depth_reach`)
+  adds a depth the rod alone could not reach. `depth_lock` overrides
+  everything else and restricts fishing to only the depths it names — for
+  gear that is physically incapable of anything else, the way a topwater
+  popper or a dry fly can only ever work the surface. Shown on the Gear
+  screen as "Also reaches" and "Depth lock" respectively
+  (`describeGearStats`, `js/ui/view-gear.js`).
 - **`family_weight_mods`** makes a lure favour a family:
   `{ "bass": 2.0 }` means bass are twice as likely on it.
 - **`type_weight_mods`** shifts fish against junk against special:
@@ -421,12 +438,40 @@ anything written on the rod itself.
 Write `rarity` on a rod the way you always did and nothing changes — that
 rod always is that rarity, exactly as before.
 
+This is not the same thing as *wearing down*. Only rods, reels and lines
+have a condition bar (`WEARABLE_STORES`, `js/game/durability.js`) — lures
+and rigs never wear gradually, they risk being lost outright on a failed
+cast instead (`lure_rig_loss_chance_by_rarity`). But **rolled rarity applies
+to all five** — a lure or a rig rolls one exactly like a rod does, it just
+has no condition bar to show alongside it. The Gear screen conflated the
+two for a while: until roadmap 3 phase 41 fixed it, a rarity-less lure or
+rig showed a blank rarity tag and no "Loss risk" line at all, because
+`view-gear.js` only ever resolved a card's rolled instance for the three
+wearable stores. Worth knowing if you are ever reading that code rather
+than just writing content against it.
+
 **One thing this does NOT cover**: `starter_setup`, `emergency_gear` and
 `starter_gear` in `game_config.json` hand a rod straight to the player, with
 no box roll in between — so if one of them names a rarity-less rod, there is
 never a moment a rarity gets rolled, and it would be treated as
 indestructible. `check-content.mjs` warns if you do this. Give that rod an
 explicit `rarity` instead.
+
+**Bait is the one exception to all of this — it keeps writing `rarity`
+directly, on every item, always.** Rods, reels, lines, rigs and lures are
+all tracked as individual *instances* in `inventory.gear`: each copy a
+tackle box hands over gets its own `instanceId` and can have its own rolled
+rarity, independent of every other copy of the same item. Bait is not — it
+lives as a plain
+`{ contentId, usesRemaining }` stack, and a second pull of a bait you
+already carry just tops the same stack up (`stowGrantedBait`,
+`js/game/inventory.js`). There is no separate copy to roll a rarity onto in
+the first place, which is the same reason bait was already exempt from
+durability and from the lure/rig loss-on-failure mechanic. So on
+`baits.json`, `rarity` still means exactly what it always meant: how hard a
+box is to pull, and what colour tag the shop card shows. Leaving it off a
+bait is a mistake, not a design choice — `check-content.mjs` will not catch
+it the way it catches a rarity-less starter rod, so double check by eye.
 
 ---
 

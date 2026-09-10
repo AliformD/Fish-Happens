@@ -184,7 +184,12 @@ const SCHEMAS = {
         depth_bonus:        { required: false, kind: "wordList", vocabulary: "depths" },
         depth_lock:         { required: false, kind: "wordList", vocabulary: "depths" },
         family_weight_mods: { required: false, kind: "numberMap" },
-        type_weight_mods:   { required: false, kind: "numberMap", vocabulary: "types" }
+        type_weight_mods:   { required: false, kind: "numberMap", vocabulary: "types" },
+
+        // rollWaitMilliseconds (js/game/fight.js) has always read this off a
+        // lure as a fallback when the bait has none - the schema just never
+        // let a lure actually set one. (Roadmap 3, phase 41.)
+        bite_speed_mod:     { required: false, kind: "number", minimum: 0 }
     }),
 
     rig: buildGearSchema("rig", {
