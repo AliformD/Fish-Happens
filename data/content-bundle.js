@@ -490,7 +490,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "shallow",
@@ -550,7 +551,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "shallow",
@@ -607,7 +609,8 @@ defineContent("fish.json", [
     "description": "The shellcracker. Grinds snails flat with plates in its throat.",
     "requires": {
       "locations": [
-        "lake_pier"
+        "lake_pier",
+        "cypress_creek_texas"
       ],
       "depth": [
         "shallow",
@@ -661,7 +664,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "shallow",
@@ -712,7 +716,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid"
@@ -805,7 +810,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid",
@@ -873,7 +879,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid",
@@ -902,7 +909,8 @@ defineContent("fish.json", [
     "description": "Bronze and furious. Pound for pound it out-fights everything in the river.",
     "requires": {
       "locations": [
-        "river_bend"
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid",
@@ -1352,7 +1360,8 @@ defineContent("fish.json", [
     "description": "Grunts at you from the bottom of the boat. Nobody is quite sure why.",
     "requires": {
       "locations": [
-        "river_bend"
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid",
@@ -2109,6 +2118,178 @@ defineContent("fish.json", [
       "min_line_lb": 80,
       "max_line_visibility": 3
     }
+  },
+  {
+    "id": "white_crappie",
+    "name": "White Crappie",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "uncommon",
+    "weight": 42,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.3,
+      "max": 5.2
+    },
+    "description": "Silver cousin to the black crappie. Schools deep, scatters at the first splash.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "longear_sunfish",
+    "name": "Longear Sunfish",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "uncommon",
+    "weight": 38,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.05,
+      "max": 1.75
+    },
+    "description": "Small enough to laugh at, colored like it knows better. Every fin's got a reason to be that bright.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "spotted_bass",
+    "name": "Spotted Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "uncommon",
+    "weight": 36,
+    "base_value": 26,
+    "size_lb": {
+      "min": 0.5,
+      "max": 11
+    },
+    "description": "Looks like a smallmouth, fights like a largemouth, settles for neither's reputation.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "crankbait",
+        "spinner",
+        "crustacean"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "rio_grande_cichlid",
+    "name": "Rio Grande Cichlid",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "uncommon",
+    "weight": 34,
+    "base_value": 22,
+    "size_lb": {
+      "min": 0.1,
+      "max": 2.1
+    },
+    "description": "South Texas' own. Territorial enough to charge a bait twice its size out of spite.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "crustacean"
+      ]
+    }
+  },
+  {
+    "id": "alligator_gar",
+    "name": "Alligator Gar",
+    "type": "fish",
+    "family": "gar",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 1050,
+    "size_lb": {
+      "min": 15,
+      "max": 280
+    },
+    "description": "Older than the river it swims in. Armor-plated, ambush-built, and considerably larger than the boat.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "minnow",
+        "stinkbait"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "paddlefish",
+    "name": "Paddlefish",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 900,
+    "size_lb": {
+      "min": 15,
+      "max": 170
+    },
+    "description": "A prehistoric filter-feeder with a paddle for a nose and no interest whatsoever in your lure - until, somehow, it bites anyway.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait"
+      ],
+      "min_line_lb": 30
+    }
   }
 ]);
 
@@ -2856,6 +3037,28 @@ defineContent("junk.json", [
     "base_value": 0,
     "description": "Just the sole. You find yourself wondering about the rest.",
     "requires": {}
+  },
+  {
+    "id": "chip_bag",
+    "name": "Chip Bag",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 24,
+    "base_value": 0,
+    "description": "Silver on the inside, sun-bleached on the outside. Fish investigate everything shiny once.",
+    "requires": {}
+  },
+  {
+    "id": "lost_lure",
+    "name": "Someone Else's Lure",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 16,
+    "base_value": 3,
+    "description": "A bad cast from years ago, still hooked to a foot of abandoned line.",
+    "requires": {}
   }
 ]);
 
@@ -3241,6 +3444,26 @@ defineContent("locations.json", [
     "travel_fee_same_tier": 0,
     "travel_fee_up_tier": 0,
     "description": "Thick with cattails and mosquito hum. The kind of water nobody bothers unlocking a boat for."
+  },
+  {
+    "id": "cypress_creek_texas",
+    "name": "Cypress Creek, Texas",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "creek",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 0,
+    "boat_only_depths": [
+      "deep"
+    ],
+    "boat_rental_cost": 15,
+    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it."
   },
   {
     "id": "river_bend",
