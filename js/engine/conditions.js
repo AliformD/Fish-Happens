@@ -203,6 +203,41 @@ function computeEffectiveLineStrength(gear) {
 }
 
 /**
+ * Whether the equipped reel actually suits the equipped rod.
+ *
+ * A rod names the reel family it is built around (rod.type); a reel names
+ * its own family (reel.family). rod_type_fit_table (game_config.json) says
+ * which reel families count as a fit for each rod type - real-world cousins
+ * included, not just an exact word match. A rod can override the table
+ * entirely for itself with its own fits_reel_families.
+ *
+ * Either field being absent is not a mismatch - there is nothing to compare,
+ * so it reads as a fit, the same rule every other optional gear field in
+ * this game already follows (an absent hookset_window_mod adds nothing
+ * rather than subtracting). js/game/fight.js reads the result to apply
+ * fight.mismatched_reel_penalty - a soft penalty, never a hard gate.
+ * (Roadmap 3, phase 42.)
+ */
+function computeSetupFitness(store, gear) {
+    const rodType = (gear.rod && typeof gear.rod.type === "string") ? gear.rod.type : null;
+    const reelFamily = (gear.reel && typeof gear.reel.family === "string") ? gear.reel.family : null;
+
+    if (rodType === null || reelFamily === null) {
+        return { fits: true, rodType: rodType, reelFamily: reelFamily };
+    }
+
+    const fittingFamilies = Array.isArray(gear.rod.fits_reel_families)
+        ? gear.rod.fits_reel_families
+        : store.gameConfig.rod_type_fit_table[rodType];
+
+    if (!Array.isArray(fittingFamilies)) {
+        return { fits: true, rodType: rodType, reelFamily: reelFamily };
+    }
+
+    return { fits: fittingFamilies.includes(reelFamily), rodType: rodType, reelFamily: reelFamily };
+}
+
+/**
  * STEP 1 OF THE CATCH ENGINE.
  * Builds the flat condition set described in design spec section 5.1.
  */

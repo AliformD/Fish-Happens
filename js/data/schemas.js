@@ -146,9 +146,18 @@ const SCHEMAS = {
         cast_reach_bonus:   { required: false, kind: "number" },
 
         // The family of reel this rod is built around. Shown on the card,
-        // not a table word - nothing fills numbers in from it yet. See
-        // vocabulary.rod_types in game_config.json.
+        // and checked against rod_type_fit_table (game_config.json) at
+        // runtime by computeSetupFitness (js/engine/conditions.js) - a
+        // mismatched reel is a soft penalty, not a wall. See
+        // vocabulary.rod_types in game_config.json. (Roadmap 3, phase 42.)
         type:               { required: false, kind: "word", vocabulary: "rod_types" },
+
+        // Overrides rod_type_fit_table entirely for this one rod - the same
+        // "a word you write yourself always wins" rule every other category
+        // field in this game follows. None of the real rods need this
+        // today; it exists so a future genuine crossover design isn't stuck
+        // fighting the table. (Roadmap 3, phase 42.)
+        fits_reel_families: { required: false, kind: "wordList", vocabulary: "reel_families" },
 
         depth_reach:        { required: true,  kind: "wordList", vocabulary: "depths" },
         hookset_window_mod: { required: false, kind: "number" },

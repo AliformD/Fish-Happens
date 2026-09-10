@@ -469,6 +469,7 @@ function makeConditionPreview(app) {
     const fishableDepths = listFishableDepths(gameState.world, location);
     const reachableDepths = findReachableDepths(store, gear, fishableDepths);
     const lineStrength = computeEffectiveLineStrength(gear);
+    const fitness = computeSetupFitness(store, gear);
 
     // Every tag the setup shows the water, from bait, lure and rig together.
     const tags = [];
@@ -489,8 +490,23 @@ function makeConditionPreview(app) {
             : "nowhere at this location")
     ];
 
+    // Only worth a row once there is an actual pair to judge - a rod or reel
+    // with no type/family at all has nothing to compare. (Roadmap 3, phase 42.)
+    if (fitness.rodType !== null && fitness.reelFamily !== null) {
+        rows.push(makeStatRow("Reel fit", fitness.fits
+            ? "Matched"
+            : "Mismatched (" + capitaliseFirstLetter(readableId(fitness.reelFamily)) + " reel on a "
+                + capitaliseFirstLetter(readableId(fitness.rodType)) + " rod)"));
+    }
+
     // How many different things this setup can actually reach, per depth.
     const children = [makeBox("div", "stat-list", rows)];
+
+    if (fitness.rodType !== null && fitness.reelFamily !== null && !fitness.fits) {
+        children.push(makeElement("p", "hint",
+            "This reel is working less efficiently on this rod - retrieve speed and drag both run at "
+            + Math.round(store.gameConfig.fight.mismatched_reel_penalty * 100) + "% in a fight."));
+    }
 
     for (const depthName of reachableDepths) {
         const previewWorld = Object.assign({}, gameState.world, { depth: depthName });

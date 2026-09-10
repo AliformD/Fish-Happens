@@ -152,7 +152,9 @@
     "_comment_drag": "A reel's own drag_lb sets the PACE of the fight, not whether it is winnable - that is still only ever the rod/line size check in findGearFailure (js/game/cast.js). The reel's drag is compared against drag_reference_lb to make a multiplier, clamped to [drag_multiplier_min, drag_multiplier_max], then applied to BOTH tension_rise_per_second and stamina_drain_per_second. A high-drag reel makes tension climb faster (more pressure on the fish, easier to overshoot into a snap) and tires the fish out faster - a quicker, more aggressive fight either way. (Roadmap 3, phase 38.)",
     "drag_reference_lb": 15,
     "drag_multiplier_min": 0.85,
-    "drag_multiplier_max": 1.4
+    "drag_multiplier_max": 1.4,
+    "_comment_mismatched_reel_penalty": "How wearing the wrong family of reel on a rod shows up in a fight - not whether it is winnable, only how efficiently it runs. Applied to a reel's own retrieve_speed and drag_lb alike, only when computeSetupFitness (js/engine/conditions.js) finds the equipped reel's family is not one this rod's own type accepts. A matched pair is completely unaffected - this multiplier never touches anything when rod_type_fit_table already says yes. (Roadmap 3, phase 42.)",
+    "mismatched_reel_penalty": 0.85
   },
   "catch": {
     "_comment_size_bands": "How a rolled size lands inside its species' own min-max range, worked out as a fraction of that span - 0 is the smallest that species gets, 1 is its known maximum. Every fish uses the same bands; only the pounds they translate to differ per species. A band is picked by weight (odds_weight), heavily favouring the first one, then the size is rolled evenly somewhere inside whichever band came up.",
@@ -339,6 +341,13 @@
     "_comment_fly": "Light, precision gear - the numbers here are the only ones a Fly reel will ever use (see the table's own top comment).",
     "fly":                   { "retrieve_speed": 1,    "drag_lb": 8,   "tension_forgiveness_mod": 0.1 }
   },
+  "_comment_rod_type_fit_table": "Which reel families work well on which rod type - the table computeSetupFitness (js/engine/conditions.js) checks a currently-equipped pair against. Real-world cousins count as a fit, not just an exact word match: a spincast reel is mechanically close enough to a spinning reel to share a rod, and conventional_trolling is just a slower conventional. \"fly\" is deliberately in no list at all - there is no fly-style rod in the game yet, so every fly reel is a soft mismatch on every rod until Fly Fishing (a later, optional phase) gives it something to actually fit. A rod can override this table entirely for itself with its own fits_reel_families.",
+  "rod_type_fit_table": {
+    "spinning":     ["spinning", "spincast"],
+    "baitcast":     ["baitcast"],
+    "conventional": ["conventional", "conventional_trolling"],
+    "electric":     ["electric"]
+  },
   "_comment_line_material_table": "What a line is MADE OF. visibility is 1 to 5 where 1 is the hardest for a fish to see, and tension_forgiveness is how much the line stretches and so how much slack the fight forgives - above 1 is forgiving, below 1 is unforgiving. A line's strength_lb is deliberately NOT in here: that is the number that separates one spool of mono from the next, so it stays written on the item itself. Braid is the strongest for its thickness and the easiest to see, which is the whole reason a leader exists.",
   "line_material_table": {
     "monofilament":  { "visibility": 4, "tension_forgiveness": 1.25 },
@@ -419,7 +428,7 @@
       "file",
       "synth"
     ],
-    "_comment_gear_categories": "The category words a rod, reel or line is allowed to describe itself with. Every word listed here needs a matching row in its table above (rod_types is the one exception - see its own comment), or the word would quietly stand for nothing - the content check says so if one is missing.",
+    "_comment_gear_categories": "The category words a rod, reel or line is allowed to describe itself with. Every word listed here needs a matching row in its table above (rod_types is checked separately, against rod_type_fit_table, by its own validator rule rather than the generic CATEGORY_TABLES one - see js/data/validator.js's validateRodTypeFitTable), or the word would quietly stand for nothing - the content check says so if one is missing.",
     "rod_powers": [
       "ultralight",
       "light",
@@ -445,7 +454,7 @@
       "long",
       "extra_long"
     ],
-    "_comment_rod_types": "The family of reel a rod is built around - shown on the card, not yet enforced. A rod and a mismatched reel work together exactly as well as a matched pair, this phase; phase 42 (setup fitness) is where wearing the wrong reel on a rod becomes a real, soft penalty rather than a label.",
+    "_comment_rod_types": "The family of reel a rod is built around - shown on the card, and enforced since roadmap 3 phase 42: rod_type_fit_table (above) says which reel families work well on which rod type, and computeSetupFitness (js/engine/conditions.js) checks the currently-equipped pair against it. A mismatch is a soft penalty, not a wall - see fight.mismatched_reel_penalty.",
     "rod_types": [
       "spinning",
       "baitcast",

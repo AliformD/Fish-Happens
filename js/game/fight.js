@@ -59,7 +59,13 @@ function getFightConfig(store) {
         // (Roadmap 3, phase 38.)
         dragReferenceLb: numberOr("drag_reference_lb", 15),
         dragMultiplierMin: numberOr("drag_multiplier_min", 0.85),
-        dragMultiplierMax: numberOr("drag_multiplier_max", 1.4)
+        dragMultiplierMax: numberOr("drag_multiplier_max", 1.4),
+
+        // How much a mismatched reel family (computeSetupFitness,
+        // js/engine/conditions.js) scales down the reel's own retrieve_speed
+        // and drag_lb - a fitting pair is completely unaffected.
+        // (Roadmap 3, phase 42.)
+        mismatchedReelPenalty: numberOr("mismatched_reel_penalty", 0.85)
     };
 }
 
@@ -260,6 +266,12 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
     const fightConfig = getFightConfig(store);
     const tier = getFightSettings(store, catchResult.catchable);
 
+    // Whether the equipped reel actually suits the equipped rod - a fitting
+    // pair leaves this whole session identical to before roadmap 3 phase 42.
+    // See computeSetupFitness (js/engine/conditions.js).
+    const fitness = computeSetupFitness(store, gear);
+    const reelPenalty = fitness.fits ? 1 : fightConfig.mismatchedReelPenalty;
+
     // The safe band. The tier decides how narrow it is; better line widens it
     // back out again. This is how the player earns back the margin that rarity
     // took away. (Design spec 6.4.)
@@ -310,9 +322,11 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
     // winnable, that is still only ever the rod/line size check in
     // findGearFailure. Compared against a reference drag and clamped down
     // to a modest range - see the fight block's own comment in
-    // game_config.json for what this multiplier goes on to do.
+    // game_config.json for what this multiplier goes on to do. A reel whose
+    // family does not suit this rod pulls its own drag down first - a soft,
+    // inefficient pairing rather than a wall. (Roadmap 3, phase 42.)
     const dragLb = (gear.reel && typeof gear.reel.drag_lb === "number")
-        ? gear.reel.drag_lb
+        ? gear.reel.drag_lb * reelPenalty
         : fightConfig.dragReferenceLb;
     let dragMultiplier = dragLb / fightConfig.dragReferenceLb;
     if (dragMultiplier < fightConfig.dragMultiplierMin) {
@@ -323,9 +337,11 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
     }
 
     // How much faster (or slower) the reel brings in a beaten fish, once
-    // stamina has run out and the "land" stage begins.
+    // stamina has run out and the "land" stage begins. Same mismatch
+    // penalty as drag_lb above - the wrong reel family works less
+    // efficiently, not less at all. (Roadmap 3, phase 42.)
     const retrieveSpeed = (gear.reel && typeof gear.reel.retrieve_speed === "number")
-        ? gear.reel.retrieve_speed
+        ? gear.reel.retrieve_speed * reelPenalty
         : 1;
     const safeRetrieveSpeed = retrieveSpeed > 0 ? retrieveSpeed : 1;
 

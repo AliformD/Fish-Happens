@@ -753,3 +753,98 @@ point in the pass.
 Group B - the equipment rewrite - really is now fully built: rods, reels,
 lines, rigs, baits and lures are all real, hand-built catalogs, and every
 field every one of them carries is mechanically live.
+
+## Phase 42 — built
+
+Setup fitness: Group C's one phase, and the fulfillment of a promise three
+separate breadcrumb comments have carried since phase 37 - a rod's `type`
+word (spinning/baitcast/conventional/electric) and a reel's `family` word
+(those four plus spincast/conventional_trolling/fly) are compared for real
+now, and a mismatched pair runs a real fight, just a less efficient one.
+Not a hard wall - the roadmap's own framing for this phase, and the
+opposite of `findGearFailure`'s existing rod/line size gate, which this
+phase does not touch at all.
+
+- **The one open design call this phase needed, asked and answered
+  directly:** rods only have 4 `type` words but reels have 7 `family`
+  words, so a strict word-for-word match would leave every spincast (7 of
+  56 real reels) and fly (6 of 56) reel permanently unable to fit any rod
+  in the game. Real-world cousins count as a fit instead: a spincast reel
+  fits a spinning rod, `conventional_trolling` fits `conventional`. `fly`
+  stays in no row at all on purpose - there is no fly-style rod in the
+  catalog yet, and Fly Fishing is already its own future, optional phase
+  (Group F), so a fly reel reading as a soft mismatch everywhere today is
+  the intended state, not a gap to paper over.
+- **`rod_type_fit_table` (`game_config.json`) is a new kind of table for
+  this game** - every other category table (`rod_power_table`,
+  `reel_family_table`, and friends) fills numbers onto the *same* entry
+  that names the word; this one relates a word on a rod to words on a
+  *different*, separately-equipped reel, and only means anything once both
+  are on the setup together at runtime. It sits outside `CATEGORY_TABLES`
+  entirely - `computeSetupFitness` (`js/engine/conditions.js`) is a small,
+  dedicated resolver instead, and `validateRodTypeFitTable`
+  (`js/data/validator.js`) is its own completeness check, run alongside
+  `applyCategoryTables` rather than inside it.
+- **One shared number, not several.** `fight.mismatched_reel_penalty`
+  (0.85) scales a mismatched reel's own `retrieve_speed` and `drag_lb`
+  down together - the two numbers that already control a fight's *pace*
+  (`js/game/fight.js`'s `createFightSession`, unchanged since phase 38),
+  left deliberately apart from `hookset_window_mod`/`tension_forgiveness`,
+  which control whether a fight is *executable* at all. Touching those
+  would read as "harder," not "inefficient" - the wrong axis for what this
+  phase promised. A fitting pair - including a rod or reel with no
+  `type`/`family` at all, nothing to compare - is multiplied by exactly 1,
+  so nothing about today's fights changes for a setup that already fits.
+- **`fits_reel_families` is the same escape hatch every other category
+  field in this game already has** - written on a rod, it replaces the
+  table's own row entirely for that one item. None of the 56 real rods
+  need it today; it exists for whatever genuine crossover design shows up
+  later.
+- **Two now-stale breadcrumb comments got corrected**, not just replaced -
+  `game_config.json`'s `_comment_rod_types` and `_comment_gear_categories`,
+  and the matching paragraph in `docs/adding-content.md`, all said `type`
+  had no table and nothing enforced it. All three now point at
+  `rod_type_fit_table`/`computeSetupFitness` instead.
+
+**Verified** with 520/520 in `tools/self-test.mjs` - 14 new checks in "Setup
+fitness: rod type vs reel family": every cousin equivalence the design call
+above settled on (spincast-on-spinning, conventional_trolling-on-
+conventional), a fly reel confirmed mismatched against every real rod type
+in one loop, both "nothing to compare" cases (rod with no `type`, reel with
+no `family`) read as a fit, and `fits_reel_families` overriding the table.
+The numeric proof that the penalty is real - a mismatched pair's
+`landSeconds` measurably longer and `dragMultiplier` measurably lower than
+a fitting one, by exactly the configured factor - is built from synthetic,
+controlled gear rather than two arbitrary real reels, deliberately: checked
+this phase, the obvious real pairing (Bass All-Rounder rod against Power
+3000 vs. Finesse Caster 70 reels) has a big enough gap in the reels' own
+baseline `drag_lb` that the unpenalized difference alone swamps and even
+inverts the direction of the penalty's own effect, which would have made a
+genuinely misleading test. Confirmed load-bearing by reverting the
+penalty's application in `fight.js` and watching exactly that one check
+fail, nothing else. `validateRodTypeFitTable` confirmed load-bearing the same way against
+real `check-content.mjs` output: a missing row and a typo'd family name
+each produced exactly the intended error, with a correct "Did you mean"
+suggestion on the typo. `check-content.mjs` clean (0 errors; the same 3
+pre-existing, non-fatal `glow`-tag warnings from phase 41, untouched).
+`tools/coverage.mjs` unchanged (9 of 72 catchables on the starter setup - a
+fight-pace mechanic touches nothing about what bites). `simulate.mjs
+--days=30` landed 100% of casts with 0 lost to gear and the same x10.78
+worst-case multiplier as before - both the starter setup (`creek_finesse_rod`
+spinning + `creek_button_50_reel` spincast) and the emergency/loaner setup
+(`loaner_rod` spinning + `loaner_reel` spincast) are cousin-fits, so this
+was a real regression check, not a formality.
+
+In a **real browser opened from `file://`**: the starter setup's Gear
+screen showed "Reel fit: Matched" with no hint line. Equipping a real
+mismatched pair (Bass All-Rounder, a baitcast rod, with Feather 500, a
+spinning reel) showed "Reel fit: Mismatched (Spinning reel on a Baitcast
+rod)" plus "This reel is working less efficiently on this rod - retrieve
+speed and drag both run at 85% in a fight"; swapping to Finesse Caster 70
+(a real baitcast reel) flipped it straight back to "Matched" with the hint
+gone. The effect was real, not just displayed: the same Bass All-Rounder
+rod's land stage measured 3.53 real seconds with the mismatched reel
+against 2.11 seconds with the matched one - a fight that visibly drags on
+longer, never one that refuses to happen. No horizontal overflow at 360px
+on the Gear screen with the "Reel fit" row and its hint both showing, no
+console errors.
