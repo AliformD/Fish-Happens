@@ -243,6 +243,29 @@ function describeGearStats(entry) {
         rows.push(makeStatRow(labelText, String(value) + (suffix || "")));
     }
 
+    // The category words themselves (roadmap 3, phases 35-37) - the numbers
+    // above already say what a "medium_heavy" or "fast" MEANS, but the word
+    // is what lets the player recognise it again on the next rod they pull,
+    // and type has no number at all to stand in for it yet.
+    if (typeof entry.power === "string") {
+        rows.push(makeStatRow("Power", capitaliseFirstLetter(readableId(entry.power))));
+    }
+    if (typeof entry.action === "string") {
+        rows.push(makeStatRow("Action", capitaliseFirstLetter(readableId(entry.action))));
+    }
+    if (typeof entry.length === "string") {
+        rows.push(makeStatRow("Length", capitaliseFirstLetter(readableId(entry.length))));
+    }
+    if (typeof entry.type === "string") {
+        rows.push(makeStatRow("Type", capitaliseFirstLetter(readableId(entry.type))));
+    }
+    if (typeof entry.family === "string") {
+        rows.push(makeStatRow("Family", capitaliseFirstLetter(readableId(entry.family))));
+    }
+    if (typeof entry.material === "string") {
+        rows.push(makeStatRow("Material", capitaliseFirstLetter(readableId(entry.material))));
+    }
+
     addIfPresent("Holds up to", entry.max_fish_lb, " lb");
     addIfPresent("Needs at least", entry.min_fish_lb, " lb");
     addIfPresent("Strength", entry.strength_lb, " lb");

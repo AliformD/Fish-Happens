@@ -473,7 +473,7 @@ defineContent("fish.json", [
       "min_line_lb": 8
     },
     "perfect_setup": {
-      "rod": "medium_spinning_rod",
+      "rod": "finesse_bass_rod",
       "lure": "inline_spinner",
       "depth": "mid"
     }
@@ -1828,7 +1828,7 @@ defineContent("fish.json", [
       "min_line_lb": 50
     },
     "perfect_setup": {
-      "rod": "offshore_standup_rod",
+      "rod": "offshore_stand_up_rod",
       "line": "hollow_core_130",
       "depth": "deep"
     }
@@ -1900,7 +1900,7 @@ defineContent("game_config.json", {
   "starting_location": "sawmill_creek",
   "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
   "starter_setup": {
-    "rod": "fiberglass_starter_rod",
+    "rod": "creek_finesse_rod",
     "reel": "plastic_spincast_reel",
     "line": "mono_8",
     "bait": "garden_worm",
@@ -1909,7 +1909,7 @@ defineContent("game_config.json", {
   },
   "_comment_starter_gear": "Extra gear the player owns at the start, on top of the starter setup above.",
   "starter_gear": [
-    "medium_spinning_rod",
+    "finesse_bass_rod",
     "mono_12",
     "inline_spinner"
   ],
@@ -2189,24 +2189,20 @@ defineContent("game_config.json", {
   "venue_mastery": {
     "size_boost": 0.35
   },
-  "_comment_gear_categories": "THE GEAR CATEGORY TABLES. A rod, reel or line can describe itself with one word - a rod's \"power\", a rod's \"action\", a reel's \"family\", a line's \"material\" - and the matching table below fills in the numbers that word stands for. Write a rod as { \"power\": \"medium_heavy\" } instead of typing max_fish_lb and min_fish_lb by hand, and every medium_heavy rod in the game moves together when you edit one row here. A number written on the item itself ALWAYS wins over the table, so one odd rod can still break the pattern. The words themselves have to be in the vocabulary at the bottom of this file, and every word there needs a row here. See CATEGORY_TABLES in js/data/manifest.js for how a table is wired to a field. (Roadmap 3, phase 35.)",
+  "_comment_gear_categories": "THE GEAR CATEGORY TABLES. A rod, reel or line can describe itself with one word - a rod's \"power\", \"action\" or \"length\", a reel's \"family\", a line's \"material\" - and the matching table below fills in the numbers that word stands for. Write a rod as { \"power\": \"medium_heavy\" } instead of typing max_fish_lb and min_fish_lb by hand, and every medium_heavy rod in the game moves together when you edit one row here. A number written on the item itself ALWAYS wins over the table, so one odd rod can still break the pattern. The words themselves have to be in the vocabulary at the bottom of this file, and every word there needs a row here. See CATEGORY_TABLES in js/data/manifest.js for how a table is wired to a field. (Roadmap 3, phases 35 and 37.)",
   "_comment_rod_power_table": "POWER is how much fish a rod can lift. It sets the weight range the rod can land: max_fish_lb is the ceiling, min_fish_lb the floor below which a fish is too small to register on it. Heavier is not better - a heavy rod cannot feel a bluegill, and the floor is what makes that true.",
   "rod_power_table": {
     "ultralight": {
-      "max_fish_lb": 5,
-      "min_fish_lb": 0
+      "max_fish_lb": 5
     },
     "light": {
-      "max_fish_lb": 10,
-      "min_fish_lb": 0
+      "max_fish_lb": 10
     },
     "medium_light": {
-      "max_fish_lb": 18,
-      "min_fish_lb": 0
+      "max_fish_lb": 18
     },
     "medium": {
-      "max_fish_lb": 30,
-      "min_fish_lb": 0
+      "max_fish_lb": 30
     },
     "medium_heavy": {
       "max_fish_lb": 60,
@@ -2219,6 +2215,33 @@ defineContent("game_config.json", {
     "extra_heavy": {
       "max_fish_lb": 300,
       "min_fish_lb": 15
+    },
+    "_comment_endgame_tiers": "big_game and monster's higher ceiling is pure headroom - every fish in the game today tops out at 260lb, well inside extra_heavy's own 300lb ceiling, so neither tier's max_fish_lb does anything today's content needs. Pulling one early is still a bad beat, not a jackpot: their min_fish_lb is high enough that only the handful of biggest fish in the game register on them at all - a big_game or monster rod cannot feel a panfish. They exist for the bigger fish roadmap 3 has not added yet. (Roadmap 3, phase 37.)",
+    "big_game": {
+      "max_fish_lb": 600,
+      "min_fish_lb": 30
+    },
+    "monster": {
+      "max_fish_lb": 1200,
+      "min_fish_lb": 60
+    }
+  },
+  "_comment_rod_length_table": "LENGTH is how far a cast actually reaches. cast_reach_bonus is added to the player's own cast-power-bar result before it picks a depth band (see depthFromCastPower, js/game/fight.js), so a long rod turns a mediocre cast into one that still reaches deep water, and a short rod makes even a good cast fall short. depth_reach (written on the rod itself, not here) still decides WHICH bands a rod can reach at all - length only decides where within that a given cast lands. (Roadmap 3, phase 37.)",
+  "rod_length_table": {
+    "short": {
+      "cast_reach_bonus": -0.15
+    },
+    "medium_short": {
+      "cast_reach_bonus": -0.05
+    },
+    "medium": {
+      "cast_reach_bonus": 0
+    },
+    "long": {
+      "cast_reach_bonus": 0.1
+    },
+    "extra_long": {
+      "cast_reach_bonus": 0.2
     }
   },
   "_comment_rod_action_table": "ACTION is where the rod bends, which is really how much of a bite you feel. A fast tip telegraphs everything and widens the hookset window (hookset_window_mod is in milliseconds, added to the window the fight gives you); a slow rod bends deep and tells you almost nothing until the fish is already going. The trade for a sensitive action is paid in power and price, not here - see the carbon finesse rod, which reads every bite and can still only lift twelve pounds.",
@@ -2362,7 +2385,7 @@ defineContent("game_config.json", {
       "file",
       "synth"
     ],
-    "_comment_gear_categories": "The category words a rod, reel or line is allowed to describe itself with. Every word listed here needs a matching row in its table above, or the word would quietly stand for nothing - the content check says so if one is missing.",
+    "_comment_gear_categories": "The category words a rod, reel or line is allowed to describe itself with. Every word listed here needs a matching row in its table above (rod_types is the one exception - see its own comment), or the word would quietly stand for nothing - the content check says so if one is missing.",
     "rod_powers": [
       "ultralight",
       "light",
@@ -2370,7 +2393,9 @@ defineContent("game_config.json", {
       "medium",
       "medium_heavy",
       "heavy",
-      "extra_heavy"
+      "extra_heavy",
+      "big_game",
+      "monster"
     ],
     "rod_actions": [
       "slow",
@@ -2378,6 +2403,20 @@ defineContent("game_config.json", {
       "moderate_fast",
       "fast",
       "extra_fast"
+    ],
+    "rod_lengths": [
+      "short",
+      "medium_short",
+      "medium",
+      "long",
+      "extra_long"
+    ],
+    "_comment_rod_types": "The family of reel a rod is built around - shown on the card, not yet enforced. A rod and a mismatched reel work together exactly as well as a matched pair, this phase; phase 42 (setup fitness) is where wearing the wrong reel on a rod becomes a real, soft penalty rather than a label.",
+    "rod_types": [
+      "spinning",
+      "baitcast",
+      "conventional",
+      "electric"
     ],
     "reel_families": [
       "spincast",
@@ -2920,126 +2959,782 @@ defineContent("reels.json", [
 
 defineContent("rods.json", [
   {
-    "id": "fiberglass_starter_rod",
-    "name": "Fiberglass Starter Rod",
+    "id": "creek_finesse_rod",
+    "name": "Creek Finesse",
     "rarity": "common",
-    "cast_power": {
-      "min": 10,
-      "max": 45
-    },
+    "power": "ultralight",
+    "action": "moderate_fast",
+    "length": "short",
+    "type": "spinning",
     "depth_reach": [
-      "shallow",
-      "mid"
+      "shallow"
     ],
-    "hookset_window_mod": 0,
-    "max_fish_lb": 8,
-    "value": 15,
-    "description": "Heavy, slow, and indestructible in every way that does not matter."
+    "value": 20,
+    "description": "Small panfish, creek trout"
   },
   {
-    "id": "medium_spinning_rod",
-    "name": "Medium Spinning Rod",
-    "rarity": "common",
-    "cast_power": {
-      "min": 20,
-      "max": 65
-    },
+    "id": "panfish_feather_rod",
+    "name": "Panfish Feather",
+    "power": "ultralight",
+    "action": "fast",
+    "length": "short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow"
+    ],
+    "value": 20,
+    "description": "Bluegill, crappie, perch"
+  },
+  {
+    "id": "crappie_light_rod",
+    "name": "Crappie Light",
+    "power": "light",
+    "action": "moderate_fast",
+    "length": "medium_short",
+    "type": "spinning",
     "depth_reach": [
       "shallow",
       "mid"
     ],
-    "hookset_window_mod": 0,
-    "max_fish_lb": 15,
     "value": 40,
-    "description": "The rod everyone owns. There is a reason for that."
+    "description": "Crappie, perch, small trout"
   },
   {
-    "id": "carbon_finesse_rod",
-    "name": "Carbon Finesse Rod",
-    "rarity": "epic",
-    "cast_power": {
-      "min": 15,
-      "max": 70
-    },
+    "id": "pond_picker_rod",
+    "name": "Pond Picker",
+    "power": "light",
+    "action": "fast",
+    "length": "medium_short",
+    "type": "spinning",
     "depth_reach": [
       "shallow",
+      "mid"
+    ],
+    "value": 40,
+    "description": "Small bass, panfish"
+  },
+  {
+    "id": "trout_stream_rod",
+    "name": "Trout Stream",
+    "power": "light",
+    "action": "moderate",
+    "length": "medium_short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 40,
+    "description": "Trout, small river fish"
+  },
+  {
+    "id": "ultralight_explorer_rod",
+    "name": "Ultralight Explorer",
+    "power": "ultralight",
+    "action": "fast",
+    "length": "medium_short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow"
+    ],
+    "value": 20,
+    "description": "Light-lure exploration"
+  },
+  {
+    "id": "finesse_creek_rod",
+    "name": "Finesse Creek",
+    "power": "light",
+    "action": "fast",
+    "length": "medium_short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 40,
+    "description": "Trout, panfish, finesse"
+  },
+  {
+    "id": "light_float_rod",
+    "name": "Light Float Rod",
+    "power": "light",
+    "action": "moderate",
+    "length": "medium",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 40,
+    "description": "Float fishing, live bait"
+  },
+  {
+    "id": "walleye_finesse_rod",
+    "name": "Walleye Finesse",
+    "power": "medium_light",
+    "action": "fast",
+    "length": "medium_short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 70,
+    "description": "Walleye jigging"
+  },
+  {
+    "id": "ned_finesse_rod",
+    "name": "Ned Finesse",
+    "power": "medium_light",
+    "action": "extra_fast",
+    "length": "medium_short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 70,
+    "description": "Ned rigs, tiny plastics"
+  },
+  {
+    "id": "drop_shot_specialist_rod",
+    "name": "Drop Shot Specialist",
+    "power": "medium_light",
+    "action": "fast",
+    "length": "medium",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 70,
+    "description": "Deep drop-shot fishing"
+  },
+  {
+    "id": "finesse_bass_rod",
+    "name": "Finesse Bass",
+    "rarity": "common",
+    "power": "medium_light",
+    "action": "fast",
+    "length": "medium_short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 70,
+    "description": "Smallmouth/largemouth"
+  },
+  {
+    "id": "all_around_spinning_rod",
+    "name": "All-Around Spinning",
+    "power": "medium",
+    "action": "fast",
+    "length": "medium_short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "General freshwater"
+  },
+  {
+    "id": "river_walleye_rod",
+    "name": "River Walleye",
+    "power": "medium",
+    "action": "fast",
+    "length": "medium",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "Walleye, river fishing"
+  },
+  {
+    "id": "jerkbait_spinning_rod",
+    "name": "Jerkbait Spinning",
+    "power": "medium",
+    "action": "moderate_fast",
+    "length": "medium_short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "Jerkbaits, small hardbaits"
+  },
+  {
+    "id": "bass_distance_rod",
+    "name": "Bass Distance",
+    "power": "medium",
+    "action": "fast",
+    "length": "medium",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "Long casts, bass"
+  },
+  {
+    "id": "inshore_light_rod",
+    "name": "Inshore Light",
+    "power": "medium",
+    "action": "fast",
+    "length": "medium",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "Speckled trout, small redfish"
+  },
+  {
+    "id": "light_surf_rod",
+    "name": "Light Surf",
+    "power": "medium",
+    "action": "moderate_fast",
+    "length": "long",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "Shore casting"
+  },
+  {
+    "id": "shore_distance_rod",
+    "name": "Shore Distance",
+    "power": "medium_heavy",
+    "action": "moderate",
+    "length": "extra_long",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 220,
+    "description": "Surf/shore fishing"
+  },
+  {
+    "id": "steelhead_drift_rod",
+    "name": "Steelhead Drift",
+    "power": "medium_light",
+    "action": "moderate",
+    "length": "long",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 70,
+    "description": "Steelhead, salmon"
+  },
+  {
+    "id": "steelhead_long_drift_rod",
+    "name": "Steelhead Long Drift",
+    "power": "medium",
+    "action": "moderate",
+    "length": "extra_long",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "Big rivers, float fishing"
+  },
+  {
+    "id": "bass_all_rounder_rod",
+    "name": "Bass All-Rounder",
+    "power": "medium",
+    "action": "fast",
+    "length": "medium_short",
+    "type": "baitcast",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "General bass"
+  },
+  {
+    "id": "jerkbait_caster_rod",
+    "name": "Jerkbait Caster",
+    "power": "medium",
+    "action": "moderate",
+    "length": "medium_short",
+    "type": "baitcast",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "Jerkbaits"
+  },
+  {
+    "id": "crankbait_caster_rod",
+    "name": "Crankbait Caster",
+    "power": "medium",
+    "action": "moderate",
+    "length": "medium",
+    "type": "baitcast",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "Crankbaits"
+  },
+  {
+    "id": "spinnerbait_caster_rod",
+    "name": "Spinnerbait Caster",
+    "power": "medium_heavy",
+    "action": "moderate_fast",
+    "length": "medium",
+    "type": "baitcast",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 220,
+    "description": "Spinnerbaits"
+  },
+  {
+    "id": "texas_rig_caster_rod",
+    "name": "Texas Rig Caster",
+    "power": "medium_heavy",
+    "action": "fast",
+    "length": "medium",
+    "type": "baitcast",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 220,
+    "description": "Texas rigs"
+  },
+  {
+    "id": "bass_jig_caster_rod",
+    "name": "Bass Jig Caster",
+    "power": "medium_heavy",
+    "action": "fast",
+    "length": "medium",
+    "type": "baitcast",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 220,
+    "description": "Jigs"
+  },
+  {
+    "id": "frog_heavy_caster_rod",
+    "name": "Frog Heavy Caster",
+    "power": "heavy",
+    "action": "fast",
+    "length": "medium",
+    "type": "baitcast",
+    "depth_reach": [
       "mid",
       "deep"
     ],
-    "hookset_window_mod": 120,
-    "max_fish_lb": 12,
+    "value": 450,
+    "description": "Frogs, heavy vegetation"
+  },
+  {
+    "id": "flipping_stick_rod",
+    "name": "Flipping Stick",
+    "power": "heavy",
+    "action": "extra_fast",
+    "length": "medium",
+    "type": "baitcast",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 450,
+    "description": "Flipping/pitching"
+  },
+  {
+    "id": "big_swimbait_caster_rod",
+    "name": "Big Swimbait Caster",
+    "power": "heavy",
+    "action": "moderate_fast",
+    "length": "medium",
+    "type": "baitcast",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 450,
+    "description": "Large swimbaits"
+  },
+  {
+    "id": "muskie_hunter_rod",
+    "name": "Muskie Hunter",
+    "power": "extra_heavy",
+    "action": "fast",
+    "length": "medium",
+    "type": "baitcast",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 900,
+    "description": "Muskie, giant pike"
+  },
+  {
+    "id": "river_predator_rod",
+    "name": "River Predator",
+    "power": "heavy",
+    "action": "fast",
+    "length": "medium",
+    "type": "baitcast",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 450,
+    "description": "Pike, catfish, large bass"
+  },
+  {
+    "id": "heavy_swimbait_rod",
+    "name": "Heavy Swimbait",
+    "power": "extra_heavy",
+    "action": "moderate_fast",
+    "length": "medium",
+    "type": "baitcast",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 900,
+    "description": "Trophy predators"
+  },
+  {
+    "id": "catfish_caster_rod",
+    "name": "Catfish Caster",
+    "power": "heavy",
+    "action": "moderate",
+    "length": "medium",
+    "type": "conventional",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 450,
+    "description": "Catfish"
+  },
+  {
+    "id": "big_catfish_rod",
+    "name": "Big Catfish",
+    "power": "heavy",
+    "action": "moderate",
+    "length": "long",
+    "type": "conventional",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 450,
+    "description": "Large catfish"
+  },
+  {
+    "id": "monster_catfish_rod",
+    "name": "Monster Catfish",
+    "power": "extra_heavy",
+    "action": "moderate",
+    "length": "extra_long",
+    "type": "conventional",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 900,
+    "description": "Trophy river catfish"
+  },
+  {
+    "id": "river_monster_rod",
+    "name": "River Monster",
+    "power": "extra_heavy",
+    "action": "fast",
+    "length": "long",
+    "type": "conventional",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 900,
+    "description": "Giant freshwater predators"
+  },
+  {
+    "id": "great_lakes_trolling_rod",
+    "name": "Great Lakes Trolling",
+    "power": "medium_heavy",
+    "action": "moderate",
+    "length": "medium",
+    "type": "conventional",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
     "value": 220,
-    "description": "Telegraphs every bite straight into your wrist. Snaps if you insult it."
+    "description": "Lake Erie trolling"
+  },
+  {
+    "id": "salmon_trolling_rod",
+    "name": "Salmon Trolling",
+    "power": "medium_heavy",
+    "action": "moderate",
+    "length": "long",
+    "type": "conventional",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 220,
+    "description": "Salmon, lake trout"
+  },
+  {
+    "id": "heavy_lake_trolling_rod",
+    "name": "Heavy Lake Trolling",
+    "power": "heavy",
+    "action": "moderate",
+    "length": "long",
+    "type": "conventional",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 450,
+    "description": "Lake trout, salmon"
+  },
+  {
+    "id": "downrigger_heavy_rod",
+    "name": "Downrigger Heavy",
+    "power": "heavy",
+    "action": "moderate",
+    "length": "medium",
+    "type": "conventional",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 450,
+    "description": "Deep trolling"
+  },
+  {
+    "id": "big_lake_rod",
+    "name": "Big Lake Rod",
+    "power": "heavy",
+    "action": "moderate_fast",
+    "length": "long",
+    "type": "conventional",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 450,
+    "description": "Caspian/Lake Erie monsters"
+  },
+  {
+    "id": "surf_predator_rod",
+    "name": "Surf Predator",
+    "power": "heavy",
+    "action": "moderate",
+    "length": "extra_long",
+    "type": "spinning",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 450,
+    "description": "Big shore fish"
   },
   {
     "id": "heavy_surf_rod",
-    "name": "Heavy Surf Rod",
-    "rarity": "rare",
-    "cast_power": {
-      "min": 40,
-      "max": 100
-    },
+    "name": "Heavy Surf",
+    "power": "heavy",
+    "action": "moderate",
+    "length": "extra_long",
+    "type": "spinning",
     "depth_reach": [
       "mid",
       "deep"
     ],
-    "hookset_window_mod": -60,
-    "max_fish_lb": 45,
-    "min_fish_lb": 3,
-    "value": 180,
-    "description": "Built to throw lead over breakers. Subtlety is not among its features."
+    "value": 450,
+    "description": "Long-distance surf casting"
   },
   {
-    "id": "deep_channel_broomstick",
-    "name": "Deep Channel Broomstick",
-    "rarity": "legendary",
-    "cast_power": {
-      "min": 35,
-      "max": 95
-    },
+    "id": "giant_surf_rod",
+    "name": "Giant Surf",
+    "power": "extra_heavy",
+    "action": "moderate",
+    "length": "extra_long",
+    "type": "spinning",
     "depth_reach": [
       "mid",
       "deep"
     ],
-    "hookset_window_mod": -40,
-    "max_fish_lb": 90,
-    "min_fish_lb": 8,
     "value": 900,
-    "description": "Rated for things that are not supposed to be in a lake."
+    "description": "Heavy bait/surf"
+  },
+  {
+    "id": "inshore_heavy_rod",
+    "name": "Inshore Heavy",
+    "power": "medium_heavy",
+    "action": "fast",
+    "length": "medium",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 220,
+    "description": "Redfish, snook, jacks"
+  },
+  {
+    "id": "offshore_jigging_rod",
+    "name": "Offshore Jigging",
+    "power": "heavy",
+    "action": "fast",
+    "length": "medium_short",
+    "type": "conventional",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 450,
+    "description": "Vertical jigging"
+  },
+  {
+    "id": "heavy_jigging_rod",
+    "name": "Heavy Jigging",
+    "power": "extra_heavy",
+    "action": "fast",
+    "length": "short",
+    "type": "conventional",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 900,
+    "description": "Large offshore predators"
+  },
+  {
+    "id": "offshore_stand_up_rod",
+    "name": "Offshore Stand-Up",
+    "power": "extra_heavy",
+    "action": "moderate_fast",
+    "length": "short",
+    "type": "conventional",
+    "depth_reach": [
+      "mid",
+      "deep"
+    ],
+    "value": 900,
+    "description": "Stand-up big game"
+  },
+  {
+    "id": "offshore_stand_up_heavy_rod",
+    "name": "Offshore Stand-Up Heavy",
+    "power": "big_game",
+    "action": "moderate",
+    "length": "short",
+    "type": "conventional",
+    "depth_reach": [
+      "deep"
+    ],
+    "value": 1800,
+    "description": "Tuna-class fish"
+  },
+  {
+    "id": "deep_sea_electric_rod",
+    "name": "Deep Sea Electric",
+    "power": "big_game",
+    "action": "moderate",
+    "length": "short",
+    "type": "electric",
+    "depth_reach": [
+      "deep"
+    ],
+    "value": 1800,
+    "description": "Deep-water electric fishing"
+  },
+  {
+    "id": "deep_drop_electric_rod",
+    "name": "Deep Drop Electric",
+    "power": "big_game",
+    "action": "moderate",
+    "length": "short",
+    "type": "electric",
+    "depth_reach": [
+      "deep"
+    ],
+    "value": 1800,
+    "description": "Deep-drop fishing"
+  },
+  {
+    "id": "monster_electric_rod",
+    "name": "Monster Electric",
+    "power": "monster",
+    "action": "moderate",
+    "length": "medium_short",
+    "type": "electric",
+    "depth_reach": [
+      "deep"
+    ],
+    "value": 3600,
+    "description": "Extreme deep-sea"
+  },
+  {
+    "id": "heavy_boat_rail_rod",
+    "name": "Heavy Boat Rail",
+    "power": "big_game",
+    "action": "moderate",
+    "length": "medium_short",
+    "type": "conventional",
+    "depth_reach": [
+      "deep"
+    ],
+    "value": 1800,
+    "description": "Rail/boat monster fishing"
+  },
+  {
+    "id": "big_game_chair_rod",
+    "name": "Big Game Chair Rod",
+    "power": "monster",
+    "action": "moderate",
+    "length": "short",
+    "type": "conventional",
+    "depth_reach": [
+      "deep"
+    ],
+    "value": 3600,
+    "description": "Extreme offshore fish"
   },
   {
     "id": "loaner_rod",
     "name": "Borrowed Rod",
     "rarity": "common",
-    "cast_power": {
-      "min": 8,
-      "max": 25
-    },
+    "power": "ultralight",
+    "action": "slow",
+    "length": "short",
+    "type": "spinning",
     "depth_reach": [
       "shallow"
     ],
-    "hookset_window_mod": -30,
-    "max_fish_lb": 5,
     "value": 0,
     "excluded_from_boxes": true,
     "description": "Somebody's forgotten garage-sale rod. It will get a hook in the water, and that is the whole job."
-  },
-  {
-    "id": "offshore_standup_rod",
-    "name": "Offshore Stand-Up Rod",
-    "rarity": "mythic",
-    "cast_power": {
-      "min": 45,
-      "max": 100
-    },
-    "depth_reach": [
-      "deep"
-    ],
-    "hookset_window_mod": -80,
-    "max_fish_lb": 300,
-    "min_fish_lb": 15,
-    "value": 4200,
-    "description": "Short, thick and unbending. You do not cast this so much as deploy it."
   }
 ]);
 

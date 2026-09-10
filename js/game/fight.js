@@ -67,7 +67,13 @@ function getFightConfig(store) {
  * in the furthest. Accuracy is never tested - this is a choice, not a skill
  * check. (Design spec 6.1.)
  *
- * castPowerFraction is 0 to 1.
+ * castPowerFraction is 0 to 1. The rod's own cast_reach_bonus - filled in
+ * from rod_length_table by its length word, roadmap 3 phase 37 - is added on
+ * top before that fraction picks a band: a long rod turns a mediocre cast
+ * into one that still reaches deep water, a short rod makes even a good cast
+ * fall short. This never needs its own clamp - the same overflow/underflow
+ * guards below that already exist for a cast_power_fraction of 0 or 1 catch
+ * it just as well.
  */
 function depthFromCastPower(store, gear, fishableDepths, castPowerFraction) {
     const reachableDepths = findReachableDepths(store, gear, fishableDepths);
@@ -76,7 +82,10 @@ function depthFromCastPower(store, gear, fishableDepths, castPowerFraction) {
         return null;
     }
 
-    let index = Math.floor(castPowerFraction * reachableDepths.length);
+    const reachBonus = (gear.rod && typeof gear.rod.cast_reach_bonus === "number")
+        ? gear.rod.cast_reach_bonus : 0;
+
+    let index = Math.floor((castPowerFraction + reachBonus) * reachableDepths.length);
 
     if (index >= reachableDepths.length) {
         index = reachableDepths.length - 1;

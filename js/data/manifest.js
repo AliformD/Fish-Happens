@@ -81,11 +81,12 @@ const SETUP_SLOTS = [
  * - configTable  : the block in game_config.json holding one row per word
  * - vocabulary   : the list in game_config's vocabulary holding the same words
  *
- * (Roadmap 3, phase 35.)
+ * (Roadmap 3, phases 35 and 37.)
  */
 const CATEGORY_TABLES = [
     { storeName: "rods",  field: "power",    configTable: "rod_power_table",     vocabulary: "rod_powers" },
     { storeName: "rods",  field: "action",   configTable: "rod_action_table",    vocabulary: "rod_actions" },
+    { storeName: "rods",  field: "length",   configTable: "rod_length_table",    vocabulary: "rod_lengths" },
     { storeName: "reels", field: "family",   configTable: "reel_family_table",   vocabulary: "reel_families" },
     { storeName: "lines", field: "material", configTable: "line_material_table", vocabulary: "line_materials" }
 ];

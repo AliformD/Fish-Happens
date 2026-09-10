@@ -231,7 +231,7 @@
       "min_line_lb": 8
     },
     "perfect_setup": {
-      "rod": "medium_spinning_rod",
+      "rod": "finesse_bass_rod",
       "lure": "inline_spinner",
       "depth": "mid"
     }
@@ -1586,7 +1586,7 @@
       "min_line_lb": 50
     },
     "perfect_setup": {
-      "rod": "offshore_standup_rod",
+      "rod": "offshore_stand_up_rod",
       "line": "hollow_core_130",
       "depth": "deep"
     }
