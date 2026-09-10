@@ -61,7 +61,7 @@ function createNewGameState(store) {
         line:   null,
         bait:   starterSetup.bait || null,
         lure:   null,
-        tackle: null
+        rig:    null
     };
 
     for (const slotName of Object.keys(equippedSetup)) {

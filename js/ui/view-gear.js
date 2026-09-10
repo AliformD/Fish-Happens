@@ -3,7 +3,7 @@
 // The Gear screen: what you own, and what is currently on the rod.
 //
 // The setup is the heart of the game: a rod, a reel, a line, and either a bait
-// or a lure, with an optional tackle slot. Swapping costs nothing, so this
+// or a lure, with an optional rig slot. Swapping costs nothing, so this
 // screen is meant to be fiddled with constantly.
 //
 // The condition preview under the slots is the important part. It shows what
@@ -365,11 +365,11 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
 
     const statRows = describeGearStats(entry);
 
-    // Lures and tackle do not wear down - instead a failed cast risks losing
+    // Lures and rigs do not wear down - instead a failed cast risks losing
     // them outright. Naming the real configured number here means the risk
     // the player sees is the risk actually being used.
-    if (entry._storeName === "lures" || entry._storeName === "tackle") {
-        const lossTable = (app.store.gameConfig.durability || {}).lure_tackle_loss_chance_by_rarity || {};
+    if (entry._storeName === "lures" || entry._storeName === "rigs") {
+        const lossTable = (app.store.gameConfig.durability || {}).lure_rig_loss_chance_by_rarity || {};
         const chance = lossTable[entry.rarity];
         if (typeof chance === "number") {
             statRows.push(makeStatRow("Loss risk", Math.round(chance * 100) + "% if you fail to land the catch"));
@@ -458,7 +458,7 @@ function makeConditionPreview(app) {
     const reachableDepths = findReachableDepths(store, gear, fishableDepths);
     const lineStrength = computeEffectiveLineStrength(gear);
 
-    // Every tag the setup shows the water, from bait, lure and tackle together.
+    // Every tag the setup shows the water, from bait, lure and rig together.
     const tags = [];
     for (const source of listModifierSources(gear)) {
         for (const tag of (source.tags || [])) {
@@ -575,7 +575,7 @@ function renderGearScreen(app, container) {
         makeBox("div", "field-grid", slotFields),
         makeElement("p", "hint",
             "A setup needs a rod, a reel, a line, and either a bait or a lure."
-            + " Tackle is optional. Swapping costs nothing.")
+            + " A rig is optional. Swapping costs nothing.")
     ]));
 
     container.appendChild(makeConditionPreview(app));
@@ -593,7 +593,7 @@ function renderGearScreen(app, container) {
             makeStatRow("Bait stacks", baitUsed + " of " + baitCap)
         ]),
         makeElement("p", "hint",
-            "Rods, reels, lines, lures and tackle all share the same gear space."
+            "Rods, reels, lines, lures and rigs all share the same gear space."
             + " Bait is counted separately, in stacks.")
     ]));
 
@@ -601,11 +601,11 @@ function renderGearScreen(app, container) {
     // different inventory store underneath, because to the player it is just
     // another thing in the bag.
     // Plurals rather than describeStoreName's singular, because these label a
-    // shelf rather than one item. "Tackle" and "Bait" have no plural worth
-    // printing, so they stay as they are.
+    // shelf rather than one item. "Bait" has no plural worth printing, so it
+    // stays as it is.
     const compartmentLabels = {
         rods: "Rods", reels: "Reels", lines: "Lines",
-        baits: "Bait", lures: "Lures", tackle: "Tackle"
+        baits: "Bait", lures: "Lures", rigs: "Rigs"
     };
 
     const compartments = SETUP_SLOTS.map(function (slotDefinition) {

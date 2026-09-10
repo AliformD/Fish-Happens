@@ -45,7 +45,7 @@ const PERFECT_SETUP_FIELDS = {
     line:   { kind: "id",   references: "lines" },
     bait:   { kind: "id",   references: "baits" },
     lure:   { kind: "id",   references: "lures" },
-    tackle: { kind: "id",   references: "tackle" },
+    rig:    { kind: "id",   references: "rigs" },
     depth:  { kind: "word", vocabulary: "depths" }
 };
 
@@ -187,7 +187,7 @@ const SCHEMAS = {
         type_weight_mods:   { required: false, kind: "numberMap", vocabulary: "types" }
     }),
 
-    tackle: buildGearSchema("tackle", {
+    rig: buildGearSchema("rig", {
         tags:                    { required: false, kind: "textList" },
         depth_bonus:             { required: false, kind: "wordList", vocabulary: "depths" },
         depth_lock:              { required: false, kind: "wordList", vocabulary: "depths" },
@@ -331,7 +331,7 @@ const GEAR_STORE_FOR_SLOT = {
     line: "lines",
     bait: "baits",
     lure: "lures",
-    tackle: "tackle"
+    rig: "rigs"
 };
 
 /**
@@ -341,4 +341,4 @@ const GEAR_STORE_FOR_SLOT = {
  * Shared between the validator (which checks a box's pool names are real)
  * and crates.js (which does the actual filtering). (Design spec 14, item 9.)
  */
-const GEAR_POOL_NAMES = ["any_gear", "rods", "reels", "lines", "baits", "lures", "tackle"];
+const GEAR_POOL_NAMES = ["any_gear", "rods", "reels", "lines", "baits", "lures", "rigs"];

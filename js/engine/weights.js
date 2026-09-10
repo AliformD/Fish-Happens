@@ -45,14 +45,14 @@ function perfectSetupFullyMatches(catchable, currentSetup) {
  * STEP 3 OF THE CATCH ENGINE.
  *
  * Starts from each entry's base weight and multiplies it by every matching
- * modifier the equipped bait, lure and tackle provide, then by however much
+ * modifier the equipped bait, lure and rig provide, then by however much
  * this catchable's own perfect_setup preferences match the current one.
  *
- * perfectSetupContext is optional - {rod, line, bait, lure, tackle, depth,
+ * perfectSetupContext is optional - {rod, line, bait, lure, rig, depth,
  * bonusPerField}, built by previewPool (js/engine/catch-engine.js) from the
  * current gear and conditions. Omitting it (or a catchable having no
  * perfect_setup at all) applies no bonus, so every existing 2-argument call
- * keeps working exactly as before. Unlike the bait/lure/tackle modifiers
+ * keeps working exactly as before. Unlike the bait/lure/rig modifiers
  * above, which are the same for every catchable, perfect_setup is the first
  * modifier driven by the catchable itself. (Roadmap 2, phase 29.)
  *

@@ -54,7 +54,7 @@ function describeReferenceTarget(storeName) {
         lines: "line",
         baits: "bait",
         lures: "lure",
-        tackle: "tackle item",
+        rigs: "rig",
         allGear: "piece of gear",
         catchables: "catchable",
         tackleboxes: "tackle box"
@@ -291,7 +291,7 @@ function checkFieldValue(report, context, fileName, entryLabel, fieldPath, value
                 if (!context.allKnownTags.includes(item)) {
                     const suggestion = suggestClosestWord(item, context.allKnownTags);
                     report.warning(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
-                        "No bait, lure or tackle currently has the tag \"" + item + "\","
+                        "No bait, lure or rig currently has the tag \"" + item + "\","
                         + " so nothing you own can catch this yet.",
                         suggestion
                             ? "Did you mean \"" + suggestion + "\"? If not, add the tag to a bait or lure."
@@ -625,7 +625,7 @@ const WHOLE_ENTRY_CHECKS = {
 
 /**
  * Gathers the vocabulary, the list of valid IDs per content store, and every
- * tag any bait, lure or tackle provides. The per-entry checks then compare
+ * tag any bait, lure or rig provides. The per-entry checks then compare
  * against these.
  */
 function buildValidationContext(rawFiles) {
@@ -664,7 +664,7 @@ function buildValidationContext(rawFiles) {
 
     // Every tag the player could ever present to a fish.
     const allKnownTags = [];
-    for (const tagCarryingFile of ["baits.json", "lures.json", "tackle.json"]) {
+    for (const tagCarryingFile of ["baits.json", "lures.json", "rigs.json"]) {
         const fileData = rawFiles[tagCarryingFile];
         if (!Array.isArray(fileData)) {
             continue;
@@ -1066,7 +1066,7 @@ function checkForUnreachableContent(report, context, acceptedByFile) {
 
 /**
  * Works out every line strength and visibility pairing the player could ever
- * put together, including the boost from the best strength-adding tackle.
+ * put together, including the boost from the best strength-adding rig.
  *
  * This exists to catch a mistake that is otherwise completely silent: writing
  * a fish that wants BOTH heavy line AND nearly invisible line, when no line in
@@ -1075,16 +1075,16 @@ function checkForUnreachableContent(report, context, acceptedByFile) {
  */
 function collectLineOptions(acceptedByFile) {
     const lines = Array.isArray(acceptedByFile["lines.json"]) ? acceptedByFile["lines.json"] : [];
-    const tackleList = Array.isArray(acceptedByFile["tackle.json"]) ? acceptedByFile["tackle.json"] : [];
+    const rigList = Array.isArray(acceptedByFile["rigs.json"]) ? acceptedByFile["rigs.json"] : [];
 
-    // The biggest strength bonus any single piece of tackle can add.
-    let bestTackleBonus = 0;
-    let bestTackleName = null;
-    for (const tackleEntry of tackleList) {
-        if (typeof tackleEntry.line_strength_bonus_lb === "number"
-            && tackleEntry.line_strength_bonus_lb > bestTackleBonus) {
-            bestTackleBonus = tackleEntry.line_strength_bonus_lb;
-            bestTackleName = tackleEntry.name || tackleEntry.id;
+    // The biggest strength bonus any single rig can add.
+    let bestRigBonus = 0;
+    let bestRigName = null;
+    for (const rigEntry of rigList) {
+        if (typeof rigEntry.line_strength_bonus_lb === "number"
+            && rigEntry.line_strength_bonus_lb > bestRigBonus) {
+            bestRigBonus = rigEntry.line_strength_bonus_lb;
+            bestRigName = rigEntry.name || rigEntry.id;
         }
     }
 
@@ -1095,10 +1095,10 @@ function collectLineOptions(acceptedByFile) {
 
         options.push({ name: lineEntry.name || lineEntry.id, strength: strength, visibility: visibility });
 
-        if (bestTackleBonus > 0) {
+        if (bestRigBonus > 0) {
             options.push({
-                name: (lineEntry.name || lineEntry.id) + " plus " + bestTackleName,
-                strength: strength + bestTackleBonus,
+                name: (lineEntry.name || lineEntry.id) + " plus " + bestRigName,
+                strength: strength + bestRigBonus,
                 visibility: visibility
             });
         }
@@ -1192,7 +1192,7 @@ function checkLineDemandsCanBeMet(report, fileName, entry, lineOptions) {
     if (wantsStealth)  { demands.push("visibility " + requires.max_line_visibility + " or lower"); }
 
     report.warning(fileName, entry.id, "requires",
-        "No line in lines.json is " + demands.join(" AND ") + ", even with the best tackle bonus,"
+        "No line in lines.json is " + demands.join(" AND ") + ", even with the best rig bonus,"
         + " so nothing the player can build will ever catch this.",
         "Add a line to lines.json that meets both, or relax one of these two numbers.");
 }

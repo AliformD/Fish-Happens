@@ -82,7 +82,7 @@ const NAMES_THE_TOOLS_USE = [
     "getCapacity", "getUsedSlots", "addGear", "findBaitStack",
     "computeMaxDurability", "startingConditionFor", "getGearCondition", "describeConditionFraction",
     "effectiveGearRarity",
-    "tickWearForCast", "rollLureTackleLossOnFailure", "GEAR_STORE_FOR_SLOT",
+    "tickWearForCast", "rollLureRigLossOnFailure", "GEAR_STORE_FOR_SLOT",
     "refreshBonuses", "bonusAppliesTo", "describeTimeLeft", "minutesLeftOnBonus",
     "worldMinutesSinceStart", "listFamiliesInContent", "listWaterTypesInContent",
     "effectiveTimesSold", "daysUntilNextRecovery", "recordSale",

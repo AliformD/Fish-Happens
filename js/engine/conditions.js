@@ -46,7 +46,7 @@ function resolveSetupGear(store, gameState) {
         line:   findById(store, contentIdForEquippedSlot(gameState, "line")),
         bait:   findById(store, contentIdForEquippedSlot(gameState, "bait")),
         lure:   findById(store, contentIdForEquippedSlot(gameState, "lure")),
-        tackle: findById(store, contentIdForEquippedSlot(gameState, "tackle"))
+        rig:    findById(store, contentIdForEquippedSlot(gameState, "rig"))
     };
 }
 
@@ -78,8 +78,8 @@ function findSetupProblems(gear) {
 function listModifierSources(gear) {
     const sources = [];
     if (gear.bait)   { sources.push(gear.bait); }
-    if (gear.lure)   { sources.push(gear.lure); }
-    if (gear.tackle) { sources.push(gear.tackle); }
+    if (gear.lure) { sources.push(gear.lure); }
+    if (gear.rig)  { sources.push(gear.rig); }
     return sources;
 }
 
@@ -109,7 +109,7 @@ function collectTags(gear) {
  * A depth is reachable when the rod can get there AND it is in the fishable
  * list handed in - which is already what listFishableDepths (world.js)
  * decided, boats included. This function never looks at a location or a
- * boat itself; it just works from a plain depth array. Lures and tackle with
+ * boat itself; it just works from a plain depth array. Lures and rigs with
  * a depth_bonus can add a depth the rod could not reach on its own, and a
  * depth_lock (like a float) pins you to the shallows.
  */
@@ -185,8 +185,8 @@ function chooseDepth(store, gear, fishableDepths, wantedDepth) {
 }
 
 /**
- * How strong the line effectively is, once tackle is taken into account.
- * A steel leader, for example, adds to what the line alone could hold.
+ * How strong the line effectively is, once the rig is taken into account.
+ * A steel leader rig, for example, adds to what the line alone could hold.
  */
 function computeEffectiveLineStrength(gear) {
     let strength = (gear.line && typeof gear.line.strength_lb === "number")

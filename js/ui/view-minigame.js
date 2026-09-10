@@ -399,9 +399,9 @@ function startMinigame(app, whenFinished) {
         recordEvent(app.store, gameState, "Missed the hookset. Whatever it was, it's gone.", "warn");
 
         // The one loss route that never reaches finishCastLost, so it needs
-        // its own roll for the equipped lure/tackle - never a line-snap here,
+        // its own roll for the equipped lure/rig - never a line-snap here,
         // since nothing was ever hooked to snap the line against.
-        const lossMessages = rollLureTackleLossOnFailure(store, gameState, false);
+        const lossMessages = rollLureRigLossOnFailure(store, gameState, false);
 
         closeAndReport({
             kind: "missed",

@@ -524,3 +524,82 @@ overrides (Extreme Braid's visibility read 3, not the family's flat 5)
 showing up correctly side by side on the same screen. The new starter line
 (Finesse Mono) resolved cleanly through a fresh game state. No horizontal
 overflow at 360px on Gear or Shop, no console errors.
+
+## Phase 40 — built
+
+Rigs: the sixth setup slot, called `tackle` since Phase 1, is now `rig`
+everywhere — `equippedSetup.rig`, `data/rigs.json`, the `rig` schema,
+`store.lists.rigs`, `GEAR_STORE_FOR_SLOT`, `GEAR_POOL_NAMES`, every place
+the engine reads `gear.rig`. Group B's last equipment phase, and the last
+of the three phases this roadmap group promised (37 rods, 38 reels, 39
+lines, 40 rigs). "Tackle **boxes**" — the unrelated loot-crate mechanic in
+`crates.js`/`data/tackleboxes.json` — was never touched; the two words just
+happened to share a name since Phase 1.
+
+- **A systematic rename, not a new mechanism.** Every field a rig can carry
+  (`tags`, `depth_bonus`, `depth_lock`, `line_strength_bonus_lb`,
+  `family_weight_mods`, `type_weight_mods`) already existed on the old
+  `tackle` schema — this phase renamed the slot everywhere it appeared
+  (schema, manifest, state, the engine's `gear.tackle` reads, the
+  durability loss mechanic and its config key, every UI label) without
+  touching how any of those fields actually work.
+- **The Terminal Slot sheet gave no numbers at all** — unlike rods, reels
+  and lines, just a name, a "Best For" species list, and a one-line
+  "Typical Effect." The 44-item catalog (replacing the 4 placeholders that
+  had carried the game since Phase 1) was built by a consistent rule
+  applied to that text, not a formula on a numeric column: `family_weight_mods`
+  where "Best For" names a real fish family, `depth_bonus`/`depth_lock`
+  from bottom/suspended/deep keywords in "Typical Effect",
+  `line_strength_bonus_lb` on the four steel-leader-family rigs, `tags`
+  only where a rig's own nature matches a real `bait_tags` word (a Spinner
+  Rig carries `spinner`, most bare-hook presentations carry nothing), and a
+  three-tier value scale (Basic/Standard/Specialty) from the same keywords.
+  No rig needs its own `rarity` — unlike every prior phase's starter item,
+  nothing hands a rig out with no box roll behind it.
+- **The real risk this phase was the rename, not the numbers.** Unlike
+  Phase 39's swordfish bug, nothing in the new catalog's own data turned
+  out to be silently wrong — the sheet's qualitative text doesn't have the
+  kind of table-vs-real-data mismatch a numeric column can. What could
+  still break quietly was the rename itself: a stray `.tackle` left on one
+  code path, unnoticed until a player equipped a rig and a failed cast
+  didn't lose it. So this phase's self-tests deliberately lean on real
+  catalog content (a real steel-leader rig, the real "Sinker Satchel"
+  tackle box) rather than only synthetic fixtures, the same way Phase
+  37-39's catalog-integrity groups did.
+- **No content references needed repointing.** `starter_setup.tackle` was
+  `null` and stays `null` as `rig: null`; `emergency_gear` never had a
+  tackle field at all; no fish's `perfect_setup` named one. The simplest
+  reference situation of any equipment phase so far.
+
+**Verified** with 489/489 in `tools/self-test.mjs` — 5 new checks in "The
+rig catalog" group, all built against real catalog content rather than
+synthetic gear: the catalog spans more than a handful (45, including the
+loaner), `GEAR_STORE_FOR_SLOT.rig` resolves to `"rigs"` with no leftover
+`.tackle` key, a real steel-leader-family rig's `line_strength_bonus_lb` is
+picked up by `computeEffectiveLineStrength`, a real rig from the catalog
+can actually be lost through `rollLureRigLossOnFailure`, and the real
+"Sinker Satchel" tackle box's `"pool": "rigs"` guarantee only ever pulls
+real rigs. Both the plumbing (`GEAR_STORE_FOR_SLOT.rig`) and the mechanism
+(`LOSABLE_SLOTS`) were confirmed load-bearing by breaking them one at a
+time — each break failed exactly the checks built to catch it. A full-repo
+grep for `tackle` afterward turned up nothing outside the tackle-box
+mechanic, which was never in scope. `check-content.mjs` clean on the full
+rewritten catalog (208 gear across 56 rods, 56 reels, 41 lines, 6 baits, 4
+lures, 45 rigs). `tools/coverage.mjs` unchanged. `simulate.mjs --days=30`
+landed in the same sane band as before, expected since the starter setup
+carries no rig by default; a `--rig=` run and the renamed loss-reporting
+(`lossOpportunities.rig`/`lossEvents.rig`) both worked cleanly.
+
+In a **real browser opened from `file://`**: the "On the rod" panel showed
+a "RIG" dropdown (not "TACKLE") offering real catalog rigs, and the
+Backpack's chip row and compartment showed "RIGS" as a real plural, not the
+old single-letter-different "Tackle" label. Equipping the real Steel
+Predator Rig showed its stat card correctly — "Adds line strength 14 lb",
+"Attracts pike 1.7x", "Attracts gar 1.7x." Separately, equipping the Steel
+Leader Rig and reading `computeEffectiveLineStrength` measured 18 with it
+on against 8 without — exactly its own 10lb bonus. A forced line-snap
+actually took a real equipped Plain Hook rig, with the outcome message
+correctly naming it by its real name rather than a generic "tackle." No
+horizontal overflow at 360px on Gear or Shop with four different real rigs
+equipped in turn, no console errors. Group B — the equipment rewrite — is
+now fully built.

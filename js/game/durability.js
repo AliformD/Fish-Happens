@@ -8,7 +8,7 @@
 //   - Rods, reels and lines wear down a little every cast (fastest on lines)
 //     and are destroyed for good once their condition reaches zero. No
 //     repair - that is the whole point (roadmap 2, phase 25).
-//   - Lures and tackle do not wear down. Instead, each FAILED cast rolls a
+//   - Lures and rigs do not wear down. Instead, each FAILED cast rolls a
 //     per-rarity chance to lose the equipped one outright. A snapped line is
 //     the one exception: it always takes both, no roll involved.
 //
@@ -24,9 +24,9 @@ const WEARABLE_STORES = ["rods", "reels", "lines"];
 const WEARABLE_SLOTS = ["rod", "reel", "line"];
 
 /**
- * The lure/tackle slots that can be lost outright on a failed cast.
+ * The lure/rig slots that can be lost outright on a failed cast.
  */
-const LOSABLE_SLOTS = ["lure", "tackle"];
+const LOSABLE_SLOTS = ["lure", "rig"];
 
 /**
  * Which rarity actually governs one gear instance's durability and loss odds.
@@ -63,8 +63,8 @@ function computeMaxDurability(store, contentEntry, instance) {
 
 /**
  * The condition a brand new instance of this gear should start at, or
- * undefined when this gear type does not wear at all - so a lure or a piece
- * of tackle never carries a meaningless condition number.
+ * undefined when this gear type does not wear at all - so a lure or a rig
+ * never carries a meaningless condition number.
  *
  * instance is the shell of the instance being created - already carrying its
  * rolled rarity, if it has one, before condition is added to it - so a
@@ -79,7 +79,7 @@ function startingConditionFor(store, contentEntry, instance) {
 
 /**
  * How much condition one cast costs a given gear store ("rods", "reels" or
- * "lines"). Lures, tackle and bait are never in this table, so they always
+ * "lines"). Lures, rigs and bait are never in this table, so they always
  * read as zero - they simply do not wear this way.
  */
 function wearRatePerCast(store, storeName) {
@@ -178,17 +178,17 @@ function tickWearForCast(store, gameState) {
 }
 
 /**
- * Rolls whether the equipped lure and/or tackle survive a failed cast.
+ * Rolls whether the equipped lure and/or rig survive a failed cast.
  *
  * isLineSnap makes this deterministic rather than a roll - "the lure and bait
- * or tackle are gone with the line" is definite, not a chance, when the line
+ * or rig are gone with the line" is definite, not a chance, when the line
  * itself is what failed.
  *
  * Returns the messages for whatever was lost, for the outcome card.
  */
-function rollLureTackleLossOnFailure(store, gameState, isLineSnap) {
+function rollLureRigLossOnFailure(store, gameState, isLineSnap) {
     const messages = [];
-    const lossTable = (store.gameConfig.durability || {}).lure_tackle_loss_chance_by_rarity || {};
+    const lossTable = (store.gameConfig.durability || {}).lure_rig_loss_chance_by_rarity || {};
 
     for (const slotName of LOSABLE_SLOTS) {
         const instanceId = gameState.equippedSetup[slotName];
