@@ -307,12 +307,21 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
         ? isEquippedInstance(app.gameState, sellableInstanceId)
         : isEquippedGear(app.gameState, entry);
 
+    // The exact physical copy, when this card is precise to one - a rod
+    // whose content entry carries no rarity of its own gets one rolled onto
+    // each instance separately (roadmap 3), so the card has to show what
+    // THIS copy actually is, not just what the content says.
+    const wearableInstance = (isWearable && sellableInstanceId)
+        ? app.gameState.inventory.gear.find(item => item.instanceId === sellableInstanceId)
+        : null;
+    const displayRarity = effectiveGearRarity(entry, wearableInstance);
+
     const card = makeElement("div", "gear-card" + (isOnTheRod ? " gear-card-equipped" : ""));
 
     const heading = makeElement("div", "gear-heading");
     heading.appendChild(makeElement("span", "gear-name", entry.name
         + (countOwned > 1 ? " x" + countOwned : "")));
-    heading.appendChild(makeTag(capitaliseFirstLetter(entry.rarity), entry.rarity));
+    heading.appendChild(makeTag(capitaliseFirstLetter(displayRarity), displayRarity));
 
     // Which of these is actually on the rod was only visible in the dropdowns
     // at the top of the screen before. Marking the card means you can scroll
@@ -347,11 +356,8 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
         card.appendChild(makeBox("div", "stat-list", statRows));
     }
 
-    if (isWearable && sellableInstanceId) {
-        const instance = app.gameState.inventory.gear.find(item => item.instanceId === sellableInstanceId);
-        if (instance) {
-            card.appendChild(makeConditionBar(app.store, instance, entry));
-        }
+    if (wearableInstance) {
+        card.appendChild(makeConditionBar(app.store, wearableInstance, entry));
     }
 
     // Gear is sellable, at a fraction of its value. (Design spec section 14,
@@ -743,7 +749,11 @@ function makeWearableCompartment(app, storeName) {
         const leftEntry = store.byId[left.contentId];
         const rightEntry = store.byId[right.contentId];
 
-        const rarityGap = rarityLadder.indexOf(rightEntry.rarity) - rarityLadder.indexOf(leftEntry.rarity);
+        // Per instance, not per content entry - two copies of the same
+        // rarity-less rod can have rolled two different rarities.
+        const leftRarity = effectiveGearRarity(leftEntry, left);
+        const rightRarity = effectiveGearRarity(rightEntry, right);
+        const rarityGap = rarityLadder.indexOf(rightRarity) - rarityLadder.indexOf(leftRarity);
         if (rarityGap !== 0) {
             return rarityGap;
         }

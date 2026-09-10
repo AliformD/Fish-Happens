@@ -38,17 +38,19 @@ Worth writing down, so none of it gets built twice:
 ## The phases
 
 **Group A — Data foundation.** 34: JSON, for real. 35: every tuning knob in
-the open.
+the open. 36: rarity moves to the copy, not the design — pulled forward from
+Group C once the real rod/reel/line data showed neither has a rarity column
+at all; see Phase 36 below for why.
 
-**Group B — The equipment rewrite.** 36: rods (power, action, length,
-sensitivity). 37: reels (families, baitcasting backlash, the electric-reel
-gate). 38: lines (materials and the real strength ladders). 39: rigs — the
-`tackle` slot becomes `rig`, holding pre-built terminal tackle. 40: baits and
+**Group B — The equipment rewrite.** 37: rods (power, action, length,
+sensitivity). 38: reels (families, baitcasting backlash, the electric-reel
+gate). 39: lines (materials and the real strength ladders). 40: rigs — the
+`tackle` slot becomes `rig`, holding pre-built terminal tackle. 41: baits and
 lures.
 
-**Group C — The fit model.** 41: setup fitness, not hard walls — wrong gear
-becomes inefficient rather than impossible. 42: rarity means durability and
-nothing else.
+**Group C — The fit model.** 42: setup fitness, not hard walls — wrong gear
+becomes inefficient rather than impossible. (Rarity meaning durability and
+nothing else is Phase 36 now, not a separate phase here.)
 
 **Group D — The world.** 43: more depth bands and the full tier ladder
 (pond → deep sea), with the trophy walls decoupled from tier names first.
@@ -212,3 +214,83 @@ overflow at 360px, and every one of the five UI paths touched by the
 `recordEvent` change was exercised live — per-fish sell, release, sell-all,
 selling gear out of a full tackle box, and a deliberately blown hookset. No
 console errors anywhere.
+
+---
+
+## Phase 36 — built
+
+Pulled forward from Group C, out of order, on real evidence rather than a
+guess: the rod/reel/line/rig/bait-lure design (five spreadsheets, 265
+hand-named entries) has **no rarity or price column anywhere**. "Muskie
+Hunter" is always Muskie Hunter — the copy a box hands over decides whether
+it is a common that wears out in a week or a mythic that lasts. Building the
+Rods phase's catalog on the old model would have meant baking one fixed
+rarity into every design, or writing six near-duplicate entries per rod. This
+phase builds the mechanism first, on today's content, so Phase 37 lands the
+catalog on solid ground instead of debugging new engine code and new content
+in the same pass — the same order Phase 35 used for `CATEGORY_TABLES`.
+
+- **One resolver, `effectiveGearRarity(contentEntry, instance)`**
+  (`js/game/durability.js`) — an instance's own rolled rarity when it has
+  one, otherwise the content entry's, exactly as every gear type has always
+  worked. Every rarity-reading function in the file (`computeMaxDurability`,
+  `startingConditionFor`, `getGearCondition`, `describeConditionFraction`,
+  `rollLureTackleLossOnFailure`) now goes through it. A gear file that still
+  writes `"rarity"` on every entry — all of today's content — behaves
+  byte-for-byte identically, because nothing is ever stamped onto an
+  instance and the fallback always wins.
+- **The rarity is stamped at the moment a copy is created.** `addGear`
+  (`js/game/inventory.js`) gained one optional parameter and stamps
+  `instance.rarity` when handed one — no save-version bump, exactly as
+  optional as `instance.condition` already was.
+- **`findGearOfRarity` (`js/game/crates.js`) treats a rarity-less entry as a
+  candidate at every rank**, not just one — that is what lets a box's
+  existing `rollRarity` → `pickGearOfRarity` pipeline keep working
+  completely unmodified; a rarity-less entry never runs out of a rank to be
+  found at, so the ladder never has to step down past it. `rarityGiven` was
+  already exactly the right value to stamp onto a new instance for both
+  models, so `pickGearOfRarity` itself needed no changes at all.
+- **One real bug the change surfaced**: `rollSpecialGrants` built its
+  candidate list by walking the ladder and concatenating — a rarity-less
+  item would have been pushed once per rank and picked far more often than
+  intended. Fixed with a de-duplication pass, plus a rarity rolled uniformly
+  across the same range the candidates came from (there is no single target
+  rank the way a box's own roll has one).
+- **`rarity` is now optional on every gear schema**, not just rods
+  (`SHARED_GEAR_FIELDS`, `js/data/schemas.js`) — one shared field, so the
+  mechanism is available to reels and lines the moment their own phases need
+  it, not rebuilt per gear type.
+- **Starter and emergency gear still needs its own rarity.** There is no box
+  roll behind `starter_setup`, `emergency_gear` or `starter_gear` — a new
+  validator check (`js/data/validator.js`) warns if any of them ever names a
+  rarity-less entry, since durability's existing "unrecognised rarity reads
+  as indestructible" fallback would otherwise apply silently.
+- **Display reads the resolved rarity, not the content entry's.**
+  `view-reveal.js`'s pull card already had the right value sitting in
+  `rarityGiven`; `view-gear.js`'s `makeGearCard` now resolves the *owned
+  instance's* rarity (it already receives the exact instance id, which is
+  what already lets two identical rods show different condition bars), and
+  `makeWearableCompartment`'s sort does the same per instance.
+
+**Verified** with 448/448 in `tools/self-test.mjs` — 16 new checks, every one
+confirmed load-bearing by reverting its mechanism and watching exactly the
+right tests go red: `effectiveGearRarity` ignoring the instance fails 8;
+`addGear` never stamping fails 2; `findGearOfRarity` back to exact-match-only
+fails 3; `rollSpecialGrants`'s de-dupe removed fails 1. `check-content.mjs`
+is clean. `simulate.mjs --days=30` was checked properly rather than
+eyeballed — the simulation is unseeded, so three runs of identical code swing
+the giant band between 0.50% and 1.08% on their own; the deterministic proof
+is that **no shipped rod, reel, line, bait, lure or tackle item is missing
+its own rarity**, so the new resolver provably cannot be firing on real
+content yet.
+
+In a **real browser opened from `file://`**: one real rod
+(`carbon_finesse_rod`) had its `rarity` field stripped and the bundle
+rebuilt. Pulled repeatedly from a rods-pool tackle box, the *same* content
+entry came back with different rolled rarities across pulls — common, epic,
+legendary, mythic — each stowed instance's starting condition matching
+exactly its own rolled rarity's row in `max_by_rarity`. Two owned copies of
+that rod, deliberately given `"common"` and `"mythic"`, showed up on the real
+Gear screen as two visibly different rarity tags and two different condition
+bars, with no horizontal overflow at 360px and no console errors. The content
+was then restored byte-for-byte and reconfirmed clean.

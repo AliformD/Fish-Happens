@@ -29,13 +29,35 @@ const WEARABLE_SLOTS = ["rod", "reel", "line"];
 const LOSABLE_SLOTS = ["lure", "tackle"];
 
 /**
- * The starting - and maximum - condition for a piece of gear, purely from its
- * own rarity. Missing config or an unrecognised rarity reads as indestructible
- * rather than crashing or breaking the instance immediately.
+ * Which rarity actually governs one gear instance's durability and loss odds.
+ *
+ * A box roadmap 3 lets pull from a pool with no rarity written on the content
+ * at all - "Muskie Hunter" is always Muskie Hunter, but the COPY you pull can
+ * be a common that wears out in a week or a mythic that lasts, decided at the
+ * moment it is created. That rolled rarity lives on the instance
+ * (instance.rarity). When there is none - every piece of gear before roadmap
+ * 3, and any of it for a long time yet - this falls back to the rarity
+ * written on the content entry itself, exactly as it has always worked.
  */
-function computeMaxDurability(store, contentEntry) {
+function effectiveGearRarity(contentEntry, instance) {
+    if (instance && typeof instance.rarity === "string") {
+        return instance.rarity;
+    }
+    return contentEntry ? contentEntry.rarity : undefined;
+}
+
+/**
+ * The starting - and maximum - condition for a piece of gear, purely from its
+ * rarity. Missing config or an unrecognised rarity reads as indestructible
+ * rather than crashing or breaking the instance immediately.
+ *
+ * instance is optional - pass it when checking an owned instance so a rolled
+ * per-copy rarity is honoured; omit it (or call before the instance exists)
+ * to fall back to the content entry's own rarity.
+ */
+function computeMaxDurability(store, contentEntry, instance) {
     const table = (store.gameConfig.durability || {}).max_by_rarity || {};
-    const max = table[contentEntry.rarity];
+    const max = table[effectiveGearRarity(contentEntry, instance)];
     return typeof max === "number" ? max : Infinity;
 }
 
@@ -43,12 +65,16 @@ function computeMaxDurability(store, contentEntry) {
  * The condition a brand new instance of this gear should start at, or
  * undefined when this gear type does not wear at all - so a lure or a piece
  * of tackle never carries a meaningless condition number.
+ *
+ * instance is the shell of the instance being created - already carrying its
+ * rolled rarity, if it has one, before condition is added to it - so a
+ * rarity-less content entry still starts at the right maximum for THIS copy.
  */
-function startingConditionFor(store, contentEntry) {
+function startingConditionFor(store, contentEntry, instance) {
     if (!contentEntry || !WEARABLE_STORES.includes(contentEntry._storeName)) {
         return undefined;
     }
-    return computeMaxDurability(store, contentEntry);
+    return computeMaxDurability(store, contentEntry, instance);
 }
 
 /**
@@ -71,7 +97,7 @@ function wearRatePerCast(store, storeName) {
 function getGearCondition(store, instance, contentEntry) {
     return typeof instance.condition === "number"
         ? instance.condition
-        : computeMaxDurability(store, contentEntry);
+        : computeMaxDurability(store, contentEntry, instance);
 }
 
 /**
@@ -79,7 +105,7 @@ function getGearCondition(store, instance, contentEntry) {
  * low enough to warrant a warning colour on its condition bar.
  */
 function describeConditionFraction(store, instance, contentEntry) {
-    const max = computeMaxDurability(store, contentEntry);
+    const max = computeMaxDurability(store, contentEntry, instance);
     const current = getGearCondition(store, instance, contentEntry);
     const fraction = max > 0 && isFinite(max) ? Math.max(0, Math.min(1, current / max)) : 1;
 
@@ -176,7 +202,8 @@ function rollLureTackleLossOnFailure(store, gameState, isLineSnap) {
             continue;
         }
 
-        const chance = typeof lossTable[contentEntry.rarity] === "number" ? lossTable[contentEntry.rarity] : 0;
+        const rarity = effectiveGearRarity(contentEntry, instance);
+        const chance = typeof lossTable[rarity] === "number" ? lossTable[rarity] : 0;
         const lost = isLineSnap || chanceSucceeds(chance);
         if (!lost) {
             continue;

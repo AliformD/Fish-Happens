@@ -29,12 +29,14 @@ const {
     createFightSession, advanceFight, describeFightLoss,
     depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
     computeMaxDurability, startingConditionFor, getGearCondition, describeConditionFraction,
+    effectiveGearRarity,
     tickWearForCast, rollLureTackleLossOnFailure,
     refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
     rollDayType, rollWeatherBlock, findWeatherProfile,
     isLocationUnlocked, unlockLocation, travelToLocation, computeTravelFee,
     isBoatRentalActive, listFishableDepths, rentBoat,
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
+    findGearOfRarity, pickGearOfRarity, rollRarity, rarityToStampOnInstance,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBoat, playerOwnsBoat, boatIsAvailable, describeBoatChain, hasReachedOceanTier,
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
@@ -2074,6 +2076,215 @@ check("finishCastLost adds its own lure/tackle-loss messages on top of beginCast
 
         return outcome.gearMessages.length === 2 && outcome.gearMessages[0] === "a wear message";
     }));
+
+// ---------------------------------------------------------------------------
+group("Rarity moves to the copy (roadmap 3, phase 36)");
+
+// A rarity-less content entry - "Muskie Hunter" is always Muskie Hunter, but
+// the COPY a box hands over decides its own rarity. Built once, reused
+// across every check below rather than mutating the real content.
+const rarityLessRod = Object.assign({}, anyRod, { id: "test_rareless_rod" });
+delete rarityLessRod.rarity;
+
+check("effectiveGearRarity reads the instance's own rarity when it has one",
+    effectiveGearRarity(anyRod, { instanceId: "x", contentId: anyRod.id, rarity: "mythic" }) === "mythic");
+check("effectiveGearRarity falls back to the content entry when the instance has none",
+    effectiveGearRarity(anyRod, { instanceId: "x", contentId: anyRod.id }) === anyRod.rarity);
+check("effectiveGearRarity falls back the same way when there is no instance at all",
+    effectiveGearRarity(anyRod, undefined) === anyRod.rarity);
+
+check("two instances of the SAME rarity-less content can have two different max durabilities",
+    (function () {
+        const commonCopy = { instanceId: "a", contentId: rarityLessRod.id, rarity: "common" };
+        const mythicCopy = { instanceId: "b", contentId: rarityLessRod.id, rarity: "mythic" };
+        const commonMax = computeMaxDurability(store, rarityLessRod, commonCopy);
+        const mythicMax = computeMaxDurability(store, rarityLessRod, mythicCopy);
+        const table = store.gameConfig.durability.max_by_rarity;
+        return commonMax === table.common && mythicMax === table.mythic && commonMax !== mythicMax;
+    })());
+
+check("startingConditionFor honours the rolled rarity on the instance shell it is handed",
+    (function () {
+        const shell = { instanceId: "a", contentId: rarityLessRod.id, rarity: "legendary" };
+        return startingConditionFor(store, rarityLessRod, shell)
+            === store.gameConfig.durability.max_by_rarity.legendary;
+    })());
+
+check("startingConditionFor reads as indestructible for rarity-less content with no rolled rarity at all",
+    startingConditionFor(store, rarityLessRod, { instanceId: "a", contentId: rarityLessRod.id })
+        === Infinity);
+
+check("getGearCondition falls back to the INSTANCE's own max, not the content's",
+    (function () {
+        const commonCopy = { instanceId: "a", contentId: rarityLessRod.id, rarity: "common" };
+        return getGearCondition(store, commonCopy, rarityLessRod)
+            === store.gameConfig.durability.max_by_rarity.common;
+    })());
+
+check("describeConditionFraction reads a rolled rarity's own maximum, not the content's",
+    (function () {
+        const mythicCopy = { instanceId: "a", contentId: rarityLessRod.id, rarity: "mythic", condition: 10 };
+        const fraction = describeConditionFraction(store, mythicCopy, rarityLessRod).fraction;
+        return fraction === 10 / store.gameConfig.durability.max_by_rarity.mythic;
+    })());
+
+check("rollLureTackleLossOnFailure reads a rarity rolled onto the instance, not the content's own",
+    withDurabilityConfig({ lure_tackle_loss_chance_by_rarity: { common: 1, mythic: 0 } }, function () {
+        const rarityLessLure = Object.assign({}, anyLure, { id: "test_rareless_lure" });
+        delete rarityLessLure.rarity;
+
+        // Temporarily add it to the store so findById can resolve it - the
+        // same "borrow real machinery, add one synthetic entry" approach
+        // used by the schema/validator probes elsewhere in this file.
+        store.byId[rarityLessLure.id] = rarityLessLure;
+        try {
+            const state = richPlayer();
+            state.equippedSetup.lure = "g_mythic_copy";
+            state.inventory.gear.push({
+                instanceId: "g_mythic_copy", contentId: rarityLessLure.id, rarity: "mythic"
+            });
+            const survivesAtMythic = rollLureTackleLossOnFailure(store, state, false).length === 0;
+
+            state.equippedSetup.tackle = null;
+            state.equippedSetup.lure = "g_common_copy";
+            state.inventory.gear = state.inventory.gear.filter(i => i.instanceId !== "g_mythic_copy");
+            state.inventory.gear.push({
+                instanceId: "g_common_copy", contentId: rarityLessLure.id, rarity: "common"
+            });
+            const lostAtCommon = rollLureTackleLossOnFailure(store, state, false).length === 1;
+
+            return survivesAtMythic && lostAtCommon;
+        } finally {
+            delete store.byId[rarityLessLure.id];
+        }
+    }));
+
+check("addGear stamps the rolled rarity onto a new instance when one is given",
+    (function () {
+        const state = createNewGameState(store);
+        store.byId[rarityLessRod.id] = rarityLessRod;
+        try {
+            const instance = addGear(store, state, rarityLessRod.id, "epic");
+            return instance !== null && instance.rarity === "epic"
+                && instance.condition === store.gameConfig.durability.max_by_rarity.epic;
+        } finally {
+            delete store.byId[rarityLessRod.id];
+        }
+    })());
+
+check("addGear stamps nothing when no rolled rarity is given - old call sites are unaffected",
+    (function () {
+        const state = createNewGameState(store);
+        const instance = addGear(store, state, anyRod.id);
+        return instance !== null && instance.rarity === undefined;
+    })());
+
+// A tiny store of its own, rather than touching the real gear lists - just
+// enough vocabulary and a mixed pool to prove the crate mechanics.
+const rarityMixStore = {
+    vocabulary: { rarities: ["common", "uncommon", "rare"] },
+    lists: {
+        allGear: [
+            { id: "mix_common", rarity: "common" },
+            { id: "mix_rare", rarity: "rare" },
+            { id: "mix_rareless" }
+        ]
+    }
+};
+
+check("findGearOfRarity matches a rarity-less entry at every rank",
+    (function () {
+        const atCommon = findGearOfRarity(rarityMixStore, "any_gear", "common").map(g => g.id);
+        const atRare = findGearOfRarity(rarityMixStore, "any_gear", "rare").map(g => g.id);
+        return atCommon.includes("mix_common") && atCommon.includes("mix_rareless")
+            && !atCommon.includes("mix_rare")
+            && atRare.includes("mix_rare") && atRare.includes("mix_rareless")
+            && !atRare.includes("mix_common");
+    })());
+
+check("pickGearOfRarity never has to step down the ladder just because the exact rarity is scarce - a rarity-less entry is always there",
+    (function () {
+        for (let attempt = 0; attempt < 30; attempt++) {
+            const picked = pickGearOfRarity(rarityMixStore, "any_gear", "rare");
+            if (!picked || picked.rarityGiven !== "rare") {
+                return false;
+            }
+        }
+        return true;
+    })());
+
+check("rarityToStampOnInstance stamps for a rarity-less pull and stamps nothing for an ordinary one",
+    rarityToStampOnInstance({ gear: { rarity: undefined }, rarityGiven: "rare" }) === "rare"
+    && rarityToStampOnInstance({ gear: { rarity: "common" }, rarityGiven: "common" }) === undefined);
+
+check("rollSpecialGrants no longer over-weights a rarity-less item across every rank it matches",
+    (function () {
+        const grantStore = {
+            vocabulary: { rarities: ["common", "uncommon", "rare"] },
+            lists: {
+                allGear: [
+                    { id: "grant_common", rarity: "common" },
+                    { id: "grant_rareless" }
+                ]
+            }
+        };
+        const catchable = { grants: { count: 1, min_rarity: "common", pool: "any_gear" } };
+
+        let rarelessPicks = 0;
+        const trials = 400;
+        for (let i = 0; i < trials; i++) {
+            const results = rollSpecialGrants(grantStore, {}, catchable);
+            if (results.length === 1 && results[0].gear.id === "grant_rareless") {
+                rarelessPicks += 1;
+            }
+        }
+
+        // Undeduplicated, the rarity-less item would appear 3 times to the
+        // rarity-bearing item's 1 (75%). Deduplicated, it is one candidate
+        // each (50%). A wide band around 50% catches the old bug without
+        // being flaky about one run's exact dice.
+        const share = rarelessPicks / trials;
+        return share > 0.30 && share < 0.70;
+    })());
+
+check("end to end: a rarity-less rod pulled from a box gets its own rolled rarity and matching durability",
+    (function () {
+        const rarelessBoxRod = Object.assign({}, anyRod, { id: "test_box_rareless_rod" });
+        delete rarelessBoxRod.rarity;
+
+        const fakeBox = {
+            id: "test_box_rareless", name: "Test Box", cost: 0, slots: 1,
+            guaranteed: [{ slot: 1, pool: "rods" }],
+            rarity_odds: { mythic: 1 }
+        };
+
+        // Real store, with just this one rod's pool and byId swapped out -
+        // everything else (config, the rest of the content) is the real
+        // thing, exactly what openTackleBox and addGear actually read.
+        const fakeStore = Object.assign({}, store, {
+            lists: Object.assign({}, store.lists, {
+                rods: [rarelessBoxRod],
+                allGear: [rarelessBoxRod]
+            }),
+            byId: Object.assign({}, store.byId, {
+                [rarelessBoxRod.id]: rarelessBoxRod,
+                [fakeBox.id]: fakeBox
+            })
+        });
+
+        const state = createNewGameState(store);
+        state.money = 0;
+
+        const result = openTackleBox(fakeStore, state, fakeBox.id);
+        if (!result.ok || result.results.length !== 1) {
+            return false;
+        }
+
+        const stowedInstance = state.inventory.gear.find(item => item.contentId === rarelessBoxRod.id);
+        return stowedInstance !== undefined
+            && stowedInstance.rarity === "mythic"
+            && stowedInstance.condition === store.gameConfig.durability.max_by_rarity.mythic;
+    })());
 
 // ---------------------------------------------------------------------------
 group("Price decay recovers over time (design spec 8.1)");

@@ -34,6 +34,12 @@ function rarityRank(store, rarityName) {
  * Anything marked excluded_from_boxes never turns up here - that is how the
  * emergency loaner gear from Phase 10 stays a deliberate rescue rather than
  * a chance at a free (if terrible) prize. (Design spec 14, question 8.)
+ *
+ * A gear entry with NO rarity of its own (roadmap 3 - "Muskie Hunter" is
+ * always Muskie Hunter, but the copy you pull decides its own rarity) is a
+ * candidate at EVERY rarity, not just one. That is what lets it be found
+ * however far the ladder is walked, and it is why pickGearOfRarity never
+ * has to step down past it for want of a matching rank.
  */
 function findGearOfRarity(store, poolName, rarityName) {
     const wholePool = (poolName && poolName !== "any_gear" && store.lists[poolName])
@@ -42,7 +48,10 @@ function findGearOfRarity(store, poolName, rarityName) {
 
     const matching = [];
     for (const gearItem of wholePool) {
-        if (gearItem.rarity === rarityName && gearItem.excluded_from_boxes !== true) {
+        if (gearItem.excluded_from_boxes === true) {
+            continue;
+        }
+        if (gearItem.rarity === rarityName || gearItem.rarity === undefined) {
             matching.push(gearItem);
         }
     }
@@ -98,6 +107,13 @@ function rollRarity(store, tackleBox, minimumRarity) {
  * If no gear exists at that rarity - easy to do while writing content - it
  * steps DOWN the ladder rather than handing back nothing, and says so, so the
  * player is never silently short-changed a slot.
+ *
+ * rarityGiven is always the rarity this pick should be TREATED as - for
+ * ordinary content that is just gear.rarity, unchanged; for a rarity-less
+ * entry (roadmap 3) findGearOfRarity makes it a candidate at every rank, so
+ * this never has to step down to find one and rarityGiven always lands on
+ * wantedRarity itself. That is what the caller stamps onto the instance it
+ * creates - see addGear's rolledRarity parameter.
  */
 function pickGearOfRarity(store, poolName, wantedRarity) {
     const ladder = store.vocabulary.rarities || [];
@@ -119,6 +135,21 @@ function pickGearOfRarity(store, poolName, wantedRarity) {
 
     // There is no gear at all. The validator will have said so loudly.
     return null;
+}
+
+/**
+ * The rarity to stamp onto a NEW instance for one pull result, or undefined
+ * when nothing should be stamped at all.
+ *
+ * A rarity-bearing gear entry needs nothing - its instance falls back to the
+ * content's own rarity exactly as it always has. A rarity-less entry
+ * (roadmap 3) needs its rolled rarity written onto the instance being
+ * created, or it would read as indestructible. Shared by every place that
+ * turns a pull result into an owned instance - openTackleBox below, and the
+ * special-grant loop in cast.js's finishCastLanded.
+ */
+function rarityToStampOnInstance(result) {
+    return result.gear.rarity === undefined ? result.rarityGiven : undefined;
 }
 
 /**
@@ -314,7 +345,7 @@ function openTackleBox(store, gameState, tackleBoxId) {
     // Try to stow everything. Whatever will not fit is handed back.
     const overflow = [];
     for (const result of results) {
-        const stored = addGear(store, gameState, result.gear.id);
+        const stored = addGear(store, gameState, result.gear.id, rarityToStampOnInstance(result));
         if (stored === null) {
             overflow.push(result);
         }
@@ -351,16 +382,31 @@ function rollSpecialGrants(store, gameState, catchable) {
         const ladder = store.vocabulary.rarities || [];
         const minimumRank = minimumRarity ? rarityRank(store, minimumRarity) : 0;
 
+        // A rarity-less item (roadmap 3) is a candidate at EVERY rank
+        // findGearOfRarity is asked about, so walking the ladder like this
+        // would otherwise push it in once per rank and pick it far more
+        // often than a rarity-bearing item ever gets picked. De-duplicated,
+        // it is seen exactly once - same odds as everything else here.
         const candidates = [];
         for (let rank = minimumRank; rank < ladder.length; rank++) {
             for (const gearItem of findGearOfRarity(store, poolName, ladder[rank])) {
-                candidates.push(gearItem);
+                if (!candidates.includes(gearItem)) {
+                    candidates.push(gearItem);
+                }
             }
         }
 
         const chosen = pickOneFrom(candidates);
         if (chosen) {
-            results.push({ gear: chosen, rarityGiven: chosen.rarity, wasGuaranteed: false, wasPity: false });
+            // A rarity-bearing item's rarity is simply its own, as always. A
+            // rarity-less item was drawn evenly from every rank at or above
+            // the minimum, so its instance's rarity is rolled the same way -
+            // evenly across that same range - rather than picking one rank
+            // for it out of nowhere.
+            const rarityGiven = chosen.rarity !== undefined
+                ? chosen.rarity
+                : ladder[randomWholeNumber(minimumRank, ladder.length - 1)];
+            results.push({ gear: chosen, rarityGiven: rarityGiven, wasGuaranteed: false, wasPity: false });
         }
     }
 

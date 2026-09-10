@@ -92,7 +92,16 @@ const CATCHABLE_SCHEMA = {
 const SHARED_GEAR_FIELDS = {
     id:          { required: true,  kind: "identifier" },
     name:        { required: true,  kind: "text" },
-    rarity:      { required: true,  kind: "rarity" },
+
+    // Optional, not required - roadmap 3. Gear with no rarity of its own gets
+    // one rolled onto each copy when a tackle box hands it out, rather than
+    // one rarity being baked into the design forever. Content that still
+    // writes its own rarity works exactly as it always has -
+    // effectiveGearRarity (js/game/durability.js) only rolls one when there
+    // is nothing else to fall back to. Fixed, named gear with no box roll
+    // behind it (starter_setup, emergency_gear, starter_gear) still needs an
+    // explicit rarity - the validator warns if one of those omits it.
+    rarity:      { required: false, kind: "rarity" },
     value:       { required: true,  kind: "number", minimum: 0 },
     description: { required: false, kind: "text" },
 

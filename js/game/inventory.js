@@ -94,9 +94,16 @@ function listMissingEssentialGear(store, gameState) {
 
 /**
  * Puts one piece of gear in the gear inventory.
+ *
+ * rolledRarity is optional - hand it in when this instance came from a box
+ * roll of content that has no rarity of its own (roadmap 3), so THIS copy
+ * carries the rarity that was actually rolled rather than reading as
+ * indestructible. Content that still writes its own rarity needs nothing
+ * here at all; effectiveGearRarity falls back to it unchanged.
+ *
  * Returns the new instance, or null when there was no room.
  */
-function addGear(store, gameState, contentId) {
+function addGear(store, gameState, contentId, rolledRarity) {
     if (!hasRoomIn(store, gameState, "gear")) {
         return null;
     }
@@ -104,7 +111,10 @@ function addGear(store, gameState, contentId) {
         instanceId: takeNextInstanceId(gameState, "g"),
         contentId: contentId
     };
-    const startingCondition = startingConditionFor(store, store.byId[contentId]);
+    if (typeof rolledRarity === "string") {
+        instance.rarity = rolledRarity;
+    }
+    const startingCondition = startingConditionFor(store, store.byId[contentId], instance);
     if (startingCondition !== undefined) {
         instance.condition = startingCondition;
     }

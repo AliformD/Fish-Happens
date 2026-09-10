@@ -33,7 +33,13 @@ function createNewGameState(store) {
             return null;
         }
         const instance = { instanceId: "g" + nextInstanceNumber, contentId: gearId };
-        const startingCondition = startingConditionFor(store, store.byId[gearId]);
+
+        // Starter and emergency gear is always fixed, named content with no
+        // box roll behind it - it keeps its own rarity, so nothing is rolled
+        // onto the instance here. The validator warns if one of these ever
+        // points at a rarity-less entry, since that would otherwise read as
+        // indestructible by accident.
+        const startingCondition = startingConditionFor(store, store.byId[gearId], instance);
         if (startingCondition !== undefined) {
             instance.condition = startingCondition;
         }
