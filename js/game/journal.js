@@ -44,7 +44,7 @@ function makeConditionKey(conditions) {
  * name is simply skipped, never revealed as a placeholder. (Roadmap 2,
  * phase 30.)
  */
-const PERFECT_SETUP_REVEAL_ORDER = ["rod", "line", "bait", "lure", "tackle", "depth"];
+const PERFECT_SETUP_REVEAL_ORDER = ["rod", "line", "bait", "lure", "rig", "depth"];
 
 /**
  * Which familiarity rank a catch count has reached - the highest rank in

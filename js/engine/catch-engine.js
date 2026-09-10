@@ -62,7 +62,7 @@ function previewPool(store, gear, worldState, collectReasons) {
         line:   gear.line   ? gear.line.id   : null,
         bait:   gear.bait   ? gear.bait.id   : null,
         lure:   gear.lure   ? gear.lure.id   : null,
-        tackle: gear.tackle ? gear.tackle.id : null,
+        rig:    gear.rig    ? gear.rig.id    : null,
         depth:  conditions.depth,
         bonusPerField: typeof catchConfig.perfect_setup_bonus_per_field === "number"
             ? catchConfig.perfect_setup_bonus_per_field : 1

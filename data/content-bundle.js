@@ -1905,7 +1905,7 @@ defineContent("game_config.json", {
     "line": "finesse_mono_line",
     "bait": "garden_worm",
     "lure": null,
-    "tackle": null
+    "rig": null
   },
   "_comment_starter_gear": "Extra gear the player owns at the start, on top of the starter setup above.",
   "starter_gear": [
@@ -2085,7 +2085,7 @@ defineContent("game_config.json", {
     "max_escalation_links": 8,
     "_comment_junk_value_share": "Junk sells for this fraction of its base_value. Junk has no size roll.",
     "junk_sells_at": 1,
-    "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, tackle, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
+    "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, rig, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
     "perfect_setup_bonus_per_field": 1.15
   },
   "_comment_ui": "Numbers that only change what the player is shown, never what the game does.",
@@ -2095,7 +2095,7 @@ defineContent("game_config.json", {
     "_comment_rare_catch_mention": "A catch this unlikely or rarer gets an \"About 1 cast in N with this setup\" line. Deliberately low: saying \"1 cast in 12\" about a bluegill would make the line meaningless by the time something genuinely rare turned up. 0.02 is one cast in fifty.",
     "rare_catch_mention_below": 0.02
   },
-  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and tackle do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
+  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
   "durability": {
     "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity.",
     "max_by_rarity": {
@@ -2106,7 +2106,7 @@ defineContent("game_config.json", {
       "legendary": 260,
       "mythic": 350
     },
-    "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, tackle and bait are not listed here - they do not use this mechanic at all.",
+    "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, rigs and bait are not listed here - they do not use this mechanic at all.",
     "wear_per_cast": {
       "rods": 1,
       "reels": 1,
@@ -2114,8 +2114,8 @@ defineContent("game_config.json", {
     },
     "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
     "warning_fraction": 0.2,
-    "_comment_lure_tackle_loss_chance": "The chance of losing the equipped lure or tackle outright after a failed cast (a missed hookset or a lost fight), rolled separately for each. Rarer gear survives a failure more often. A snapped line ignores this table entirely and always takes both.",
-    "lure_tackle_loss_chance_by_rarity": {
+    "_comment_lure_rig_loss_chance": "The chance of losing the equipped lure or rig outright after a failed cast (a missed hookset or a lost fight), rolled separately for each. Rarer gear survives a failure more often. A snapped line ignores this table entirely and always takes both.",
+    "lure_rig_loss_chance_by_rarity": {
       "common": 0.35,
       "uncommon": 0.28,
       "rare": 0.2,
@@ -3664,6 +3664,471 @@ defineContent("reels.json", [
   }
 ]);
 
+defineContent("rigs.json", [
+  {
+    "id": "plain_hook_rig",
+    "name": "Plain Hook",
+    "tags": [
+      "worm",
+      "insect"
+    ],
+    "value": 5,
+    "description": "Worms, insects, small bait. Simple bait presentation."
+  },
+  {
+    "id": "weighted_hook_rig",
+    "name": "Weighted Hook",
+    "value": 5,
+    "description": "Live/dead bait. Adds casting weight."
+  },
+  {
+    "id": "split_shot_rig",
+    "name": "Split Shot",
+    "depth_bonus": [
+      "mid"
+    ],
+    "family_weight_mods": {
+      "panfish": 1.3,
+      "trout": 1.3
+    },
+    "value": 5,
+    "description": "Panfish, trout. Light weight, finesse presentation."
+  },
+  {
+    "id": "slip_sinker_rig",
+    "name": "Slip Sinker",
+    "depth_bonus": [
+      "mid"
+    ],
+    "value": 6,
+    "description": "Bottom bait. Lets bait sit on bottom."
+  },
+  {
+    "id": "slip_bobber_rig",
+    "name": "Slip Bobber",
+    "depth_bonus": [
+      "mid"
+    ],
+    "family_weight_mods": {
+      "panfish": 1.3,
+      "walleye": 1.3,
+      "trout": 1.3
+    },
+    "value": 23,
+    "description": "Panfish, walleye, trout. Suspended bait."
+  },
+  {
+    "id": "fixed_bobber_rig",
+    "name": "Fixed Bobber",
+    "depth_lock": [
+      "shallow"
+    ],
+    "family_weight_mods": {
+      "panfish": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.4
+    },
+    "value": 6,
+    "description": "Panfish, beginner fishing. Simple shallow presentation."
+  },
+  {
+    "id": "bottom_rig",
+    "name": "Bottom Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "catfish": 1.6
+    },
+    "value": 24,
+    "description": "Catfish, freshwater. Bait presented on bottom."
+  },
+  {
+    "id": "sliding_sinker_rig",
+    "name": "Sliding Sinker Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "catfish": 1.4
+    },
+    "value": 25,
+    "description": "bottom-feeding fish  live/dead bait;. Keeps bait near the bottom while allowing the fish to take line with relatively little resistance from the sinker."
+  },
+  {
+    "id": "paternoster_rig",
+    "name": "Paternoster Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 26,
+    "description": "Surf, bottom fishing. Keeps bait elevated above bottom."
+  },
+  {
+    "id": "high_low_rig",
+    "name": "High-Low Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 26,
+    "description": "Surf, saltwater. Multiple bait presentations."
+  },
+  {
+    "id": "carolina_rig",
+    "name": "Carolina Rig",
+    "family_weight_mods": {
+      "bass": 1.8
+    },
+    "value": 27,
+    "description": "Bass. Bottom-contact soft plastic."
+  },
+  {
+    "id": "texas_rig",
+    "name": "Texas Rig",
+    "family_weight_mods": {
+      "bass": 1.8
+    },
+    "value": 28,
+    "description": "Bass, vegetation. Weed-resistant soft plastic."
+  },
+  {
+    "id": "drop_shot_rig",
+    "name": "Drop Shot Rig",
+    "family_weight_mods": {
+      "bass": 1.6,
+      "walleye": 1.4
+    },
+    "value": 28,
+    "description": "Bass, walleye. Suspended finesse presentation."
+  },
+  {
+    "id": "ned_rig",
+    "name": "Ned Rig",
+    "family_weight_mods": {
+      "bass": 1.7
+    },
+    "value": 29,
+    "description": "Finesse bass. Small bottom presentation."
+  },
+  {
+    "id": "wacky_rig",
+    "name": "Wacky Rig",
+    "family_weight_mods": {
+      "bass": 1.7
+    },
+    "value": 30,
+    "description": "Finesse bass. Slow soft-plastic action."
+  },
+  {
+    "id": "neko_rig",
+    "name": "Neko Rig",
+    "family_weight_mods": {
+      "bass": 1.7
+    },
+    "value": 30,
+    "description": "Finesse bass. Weighted vertical soft plastic."
+  },
+  {
+    "id": "shaky_head_rig",
+    "name": "Shaky Head",
+    "family_weight_mods": {
+      "bass": 1.7
+    },
+    "value": 31,
+    "description": "Finesse bass. Bottom-dwelling soft plastic."
+  },
+  {
+    "id": "football_jig_rig",
+    "name": "Football Jig",
+    "tags": [
+      "jig"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "bass": 1.6
+    },
+    "value": 32,
+    "description": "Bass. Deep rocky-bottom presentation."
+  },
+  {
+    "id": "swimbait_hook_rig",
+    "name": "Swimbait Hook",
+    "family_weight_mods": {
+      "bass": 1.5
+    },
+    "value": 33,
+    "description": "Bass, predators. Weedless soft swimbait."
+  },
+  {
+    "id": "weighted_swimbait_rig",
+    "name": "Weighted Swimbait",
+    "family_weight_mods": {
+      "bass": 1.5,
+      "pike": 1.4
+    },
+    "value": 33,
+    "description": "Bass, pike. Deeper soft-plastic presentation."
+  },
+  {
+    "id": "spinner_rig",
+    "name": "Spinner Rig",
+    "tags": [
+      "spinner",
+      "flash"
+    ],
+    "family_weight_mods": {
+      "bass": 1.3,
+      "trout": 1.3,
+      "walleye": 1.3
+    },
+    "value": 34,
+    "description": "Bass, trout, walleye. Flash/vibration."
+  },
+  {
+    "id": "crawler_harness_rig",
+    "name": "Crawler Harness",
+    "tags": [
+      "worm",
+      "spinner"
+    ],
+    "depth_bonus": [
+      "mid"
+    ],
+    "family_weight_mods": {
+      "walleye": 1.8
+    },
+    "value": 35,
+    "description": "Walleye. Slow trolling/bottom presentation."
+  },
+  {
+    "id": "three_way_rig",
+    "name": "Three-Way Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 35,
+    "description": "Rivers, catfish. Keeps bait off bottom/current."
+  },
+  {
+    "id": "drift_rig",
+    "name": "Drift Rig",
+    "value": 36,
+    "description": "River fishing. Natural bait drift."
+  },
+  {
+    "id": "live_bait_rig",
+    "name": "Live Bait Rig",
+    "tags": [
+      "minnow"
+    ],
+    "value": 37,
+    "description": "Predators. Large live bait."
+  },
+  {
+    "id": "dead_bait_rig",
+    "name": "Dead Bait Rig",
+    "family_weight_mods": {
+      "pike": 1.5,
+      "catfish": 1.4
+    },
+    "value": 37,
+    "description": "Pike, catfish. Dead bait presentation."
+  },
+  {
+    "id": "steel_leader_rig",
+    "name": "Steel Leader Rig",
+    "line_strength_bonus_lb": 10,
+    "family_weight_mods": {
+      "pike": 1.6,
+      "gar": 1.6
+    },
+    "value": 114,
+    "description": "Pike, muskie. Tooth protection."
+  },
+  {
+    "id": "steel_predator_rig",
+    "name": "Steel Predator Rig",
+    "line_strength_bonus_lb": 14,
+    "family_weight_mods": {
+      "pike": 1.7,
+      "gar": 1.7
+    },
+    "value": 117,
+    "description": "Large pike/muskie. Heavy bait + tooth protection."
+  },
+  {
+    "id": "steel_bobber_rig",
+    "name": "Steel Bobber Rig",
+    "depth_lock": [
+      "shallow"
+    ],
+    "line_strength_bonus_lb": 10,
+    "family_weight_mods": {
+      "pike": 1.5
+    },
+    "value": 119,
+    "description": "Pike, muskie. Suspended bait + tooth protection."
+  },
+  {
+    "id": "steel_bottom_rig",
+    "name": "Steel Bottom Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "line_strength_bonus_lb": 12,
+    "family_weight_mods": {
+      "pike": 1.5
+    },
+    "value": 121,
+    "description": "Pike, large predators. Bottom bait + tooth protection."
+  },
+  {
+    "id": "trolling_rig",
+    "name": "Trolling Rig",
+    "depth_bonus": [
+      "mid"
+    ],
+    "family_weight_mods": {
+      "walleye": 1.6
+    },
+    "value": 123,
+    "description": "Walleye, salmon, lake trout. Controlled boat presentation."
+  },
+  {
+    "id": "downrigger_rig",
+    "name": "Downrigger Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 125,
+    "description": "Great Lakes. Deep trolling."
+  },
+  {
+    "id": "planer_board_rig",
+    "name": "Planer Board Rig",
+    "family_weight_mods": {
+      "walleye": 1.5
+    },
+    "value": 127,
+    "description": "Walleye, salmon. Spreads bait/lures away from boat."
+  },
+  {
+    "id": "leadcore_rig",
+    "name": "Leadcore Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 129,
+    "description": "Deep trolling. Gets lure deep without extreme weight."
+  },
+  {
+    "id": "jigging_rig",
+    "name": "Jigging Rig",
+    "tags": [
+      "jig"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 131,
+    "description": "Offshore, deep lakes. Vertical jig presentation."
+  },
+  {
+    "id": "deep_jigging_rig",
+    "name": "Deep Jigging Rig",
+    "tags": [
+      "jig"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 133,
+    "description": "Large predators. Heavy vertical jigging."
+  },
+  {
+    "id": "heavy_bottom_rig",
+    "name": "Heavy Bottom Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 135,
+    "description": "Offshore. Deep bait fishing."
+  },
+  {
+    "id": "deep_drop_rig",
+    "name": "Deep Drop Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 137,
+    "description": "Offshore. Extreme-depth bait fishing."
+  },
+  {
+    "id": "electric_deep_drop_rig",
+    "name": "Electric Deep Drop",
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 140,
+    "description": "Electric reels. Deep-water automated retrieval."
+  },
+  {
+    "id": "heavy_bait_rig",
+    "name": "Heavy Bait Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 142,
+    "description": "Big game. Large bait + heavy terminal tackle."
+  },
+  {
+    "id": "stand_up_rig",
+    "name": "Stand-Up Rig",
+    "depth_bonus": [
+      "deep"
+    ],
+    "value": 144,
+    "description": "Offshore big game. Designed for stand-up fighting."
+  },
+  {
+    "id": "surf_bait_rig",
+    "name": "Surf Bait Rig",
+    "value": 49,
+    "description": "Shore fishing. Long-distance bait presentation."
+  },
+  {
+    "id": "heavy_surf_rig",
+    "name": "Heavy Surf Rig",
+    "value": 49,
+    "description": "Large shore fish. Heavy bait/rough conditions."
+  },
+  {
+    "id": "sabiki_fish_finder_rig",
+    "name": "Sabiki/Fish-Finder Rig",
+    "tags": [
+      "flash",
+      "baitfish",
+      "saltwater"
+    ],
+    "type_weight_mods": {
+      "junk": 0.5
+    },
+    "value": 50,
+    "description": "Bait gathering. Multiple small hooks for schooling fish."
+  },
+  {
+    "id": "loaner_rig",
+    "name": "Borrowed Rig",
+    "rarity": "common",
+    "value": 0,
+    "excluded_from_boxes": true,
+    "description": "A bent hook and a mismatched split shot, tied on by somebody in a hurry."
+  }
+]);
+
 defineContent("rods.json", [
   {
     "id": "creek_finesse_rod",
@@ -4760,65 +5225,6 @@ defineContent("special.json", [
   }
 ]);
 
-defineContent("tackle.json", [
-  {
-    "id": "split_shot_sinker",
-    "name": "Split Shot Sinker",
-    "rarity": "common",
-    "tags": [],
-    "depth_bonus": [
-      "mid"
-    ],
-    "type_weight_mods": {},
-    "family_weight_mods": {},
-    "value": 6,
-    "description": "A pinched lead ball. Gets your bait down where it was not getting before."
-  },
-  {
-    "id": "bobber_float",
-    "name": "Bobber Float",
-    "rarity": "common",
-    "tags": [],
-    "depth_lock": [
-      "shallow"
-    ],
-    "type_weight_mods": {
-      "junk": 0.4
-    },
-    "family_weight_mods": {
-      "panfish": 1.5
-    },
-    "value": 8,
-    "description": "Holds the bait up in the shallows. Keeps it out of the mud and out of the junk."
-  },
-  {
-    "id": "steel_leader",
-    "name": "Steel Leader",
-    "rarity": "uncommon",
-    "tags": [],
-    "line_strength_bonus_lb": 10,
-    "family_weight_mods": {
-      "pike": 1.6,
-      "gar": 1.8
-    },
-    "value": 55,
-    "description": "A short wire trace between line and hook. Toothy fish stop cutting you off."
-  },
-  {
-    "id": "chum_pouch",
-    "name": "Chum Pouch",
-    "rarity": "rare",
-    "tags": [],
-    "type_weight_mods": {
-      "fish": 1.4,
-      "junk": 0.7
-    },
-    "family_weight_mods": {},
-    "value": 190,
-    "description": "A mesh bag that leaks scent into the water. Everything nearby comes to look."
-  }
-]);
-
 defineContent("tackleboxes.json", [
   {
     "id": "bait_bucket",
@@ -4878,11 +5284,11 @@ defineContent("tackleboxes.json", [
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "tackle"
+        "pool": "rigs"
       },
       {
         "slot": 2,
-        "pool": "tackle"
+        "pool": "rigs"
       }
     ],
     "rarity_odds": {

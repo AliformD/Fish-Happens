@@ -115,7 +115,7 @@ refreshWorld(store, gameState);
 if (options.bait) {
     gameState.equippedSetup.bait = options.bait === "none" ? null : options.bait;
 }
-for (const slotName of ["rod", "reel", "line", "lure", "tackle"]) {
+for (const slotName of ["rod", "reel", "line", "lure", "rig"]) {
     if (!options[slotName]) {
         continue;
     }
@@ -152,7 +152,7 @@ const gear = resolveSetupGear(store, gameState);
 // Once gear can break or get lost mid-run, a long --days=N simulation has to
 // survive it the same way a real player would - by putting on another one of
 // the same kind - or every run past a couple hundred casts would just stop
-// dead the first time a common line wore through, and a lure or tackle could
+// dead the first time a common line wore through, and a lure or rig could
 // only ever be observed lost once per run (not enough samples to say whether
 // the configured chance is actually behaving). Replenishing lets the report
 // below measure a real rate against a real sample size.
@@ -161,17 +161,17 @@ const startingContentIdBySlot = {
     reel: gear.reel ? gear.reel.id : null,
     line: gear.line ? gear.line.id : null,
     lure: gear.lure ? gear.lure.id : null,
-    tackle: gear.tackle ? gear.tackle.id : null
+    rig: gear.rig ? gear.rig.id : null
 };
 const wearBreakCounts = { rod: 0, reel: 0, line: 0 };
 const wearCastsAtLastSupply = { rod: 0, reel: 0, line: 0 };
 const wearCastSamples = { rod: [], reel: [], line: [] };
-const lossOpportunities = { lure: 0, tackle: 0 };
-const lossEvents = { lure: 0, tackle: 0 };
+const lossOpportunities = { lure: 0, rig: 0 };
+const lossEvents = { lure: 0, rig: 0 };
 
 // Puts a fresh copy of whatever this slot started with back on, the same
 // "buy another one" move a real player makes - used below both for a
-// wearable slot that just broke and for a lure/tackle that just got lost.
+// wearable slot that just broke and for a lure/rig that just got lost.
 function replenish(slotName, uniqueSuffix) {
     const contentId = startingContentIdBySlot[slotName];
     let freshInstance = gameState.inventory.gear.find(item => item.contentId === contentId);
@@ -204,7 +204,7 @@ console.log("");
 console.log(bold("Fish Happens - cast simulation"));
 console.log("");
 console.log(bold("Setup"));
-for (const slotName of ["rod", "reel", "line", "bait", "lure", "tackle"]) {
+for (const slotName of ["rod", "reel", "line", "bait", "lure", "rig"]) {
     console.log("  " + slotName.padEnd(8) + (gear[slotName] ? gear[slotName].name : grey("- none -")));
 }
 console.log("");
@@ -278,7 +278,7 @@ for (let castNumber = 0; castNumber < castCount; castNumber++) {
     actualCasts += 1;
 
     const lureWasEquipped = gameState.equippedSetup.lure !== null;
-    const tackleWasEquipped = gameState.equippedSetup.tackle !== null;
+    const rigWasEquipped = gameState.equippedSetup.rig !== null;
 
     const outcome = performCast(store, gameState, fixedCastPower === null ? undefined : fixedCastPower);
 
@@ -301,7 +301,7 @@ for (let castNumber = 0; castNumber < castCount; castNumber++) {
         wearCastsAtLastSupply[slotName] = actualCasts;
     }
 
-    // Lure/tackle loss bookkeeping: only a "lost" outcome ever rolls this, so
+    // Lure/rig loss bookkeeping: only a "lost" outcome ever rolls this, so
     // only a "lost" outcome counts as a real opportunity - a landed catch was
     // never at risk, and should not water down the measured rate.
     if (outcome.kind === "lost") {
@@ -312,11 +312,11 @@ for (let castNumber = 0; castNumber < castCount; castNumber++) {
                 if (startingContentIdBySlot.lure) { replenish("lure", lossEvents.lure); }
             }
         }
-        if (tackleWasEquipped) {
-            lossOpportunities.tackle += 1;
-            if (gameState.equippedSetup.tackle === null) {
-                lossEvents.tackle += 1;
-                if (startingContentIdBySlot.tackle) { replenish("tackle", lossEvents.tackle); }
+        if (rigWasEquipped) {
+            lossOpportunities.rig += 1;
+            if (gameState.equippedSetup.rig === null) {
+                lossEvents.rig += 1;
+                if (startingContentIdBySlot.rig) { replenish("rig", lossEvents.rig); }
             }
         }
     }
@@ -447,7 +447,7 @@ if (biggestWorldRecord) {
 // during this run. (Roadmap 2, phase 25.)
 const durabilityConfig = store.gameConfig.durability || {};
 const anyWear = ["rod", "reel", "line"].some(slot => wearBreakCounts[slot] > 0);
-const anyLoss = lossOpportunities.lure > 0 || lossOpportunities.tackle > 0;
+const anyLoss = lossOpportunities.lure > 0 || lossOpportunities.rig > 0;
 
 if (anyWear || anyLoss) {
     console.log("");
@@ -471,14 +471,14 @@ if (anyWear || anyLoss) {
         console.log("  " + slotName.padEnd(6) + String(wearBreakCounts[slotName]).padStart(4) + " broke"
             + grey("  avg " + averageCasts.toFixed(1) + " casts/break (config predicts " + configuredCasts + ")"));
     }
-    for (const slotName of ["lure", "tackle"]) {
+    for (const slotName of ["lure", "rig"]) {
         if (lossOpportunities[slotName] === 0) {
             continue;
         }
         const contentEntry = findById(store, startingContentIdBySlot[slotName]);
         const measuredRate = (lossEvents[slotName] / lossOpportunities[slotName]) * 100;
-        const configuredChance = contentEntry && durabilityConfig.lure_tackle_loss_chance_by_rarity
-            ? durabilityConfig.lure_tackle_loss_chance_by_rarity[contentEntry.rarity]
+        const configuredChance = contentEntry && durabilityConfig.lure_rig_loss_chance_by_rarity
+            ? durabilityConfig.lure_rig_loss_chance_by_rarity[contentEntry.rarity]
             : undefined;
         const configuredText = typeof configuredChance === "number"
             ? (configuredChance * 100).toFixed(0) + "%"

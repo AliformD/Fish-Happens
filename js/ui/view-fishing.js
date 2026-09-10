@@ -21,7 +21,7 @@ let previewDepth = null;
 let travelIsOpen = false;
 
 /**
- * Prints whatever the rod/reel/line wear, or a lost lure/tackle, had to say
+ * Prints whatever the rod/reel/line wear, or a lost lure/rig, had to say
  * about this cast - one line per message, same treatment as baitMessage.
  */
 function appendGearMessages(card, outcome) {
@@ -439,7 +439,7 @@ function makeSetupSummary(app) {
 
     const slotLabels = [
         ["rod", "Rod"], ["reel", "Reel"], ["line", "Line"],
-        ["bait", "Bait"], ["lure", "Lure"], ["tackle", "Tackle"]
+        ["bait", "Bait"], ["lure", "Lure"], ["rig", "Rig"]
     ];
 
     for (const pair of slotLabels) {

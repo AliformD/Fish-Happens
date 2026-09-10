@@ -9,7 +9,7 @@
     "line": "finesse_mono_line",
     "bait": "garden_worm",
     "lure": null,
-    "tackle": null
+    "rig": null
   },
   "_comment_starter_gear": "Extra gear the player owns at the start, on top of the starter setup above.",
   "starter_gear": [
@@ -189,7 +189,7 @@
     "max_escalation_links": 8,
     "_comment_junk_value_share": "Junk sells for this fraction of its base_value. Junk has no size roll.",
     "junk_sells_at": 1,
-    "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, tackle, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
+    "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, rig, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
     "perfect_setup_bonus_per_field": 1.15
   },
   "_comment_ui": "Numbers that only change what the player is shown, never what the game does.",
@@ -199,7 +199,7 @@
     "_comment_rare_catch_mention": "A catch this unlikely or rarer gets an \"About 1 cast in N with this setup\" line. Deliberately low: saying \"1 cast in 12\" about a bluegill would make the line meaningless by the time something genuinely rare turned up. 0.02 is one cast in fifty.",
     "rare_catch_mention_below": 0.02
   },
-  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and tackle do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
+  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
   "durability": {
     "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity.",
     "max_by_rarity": {
@@ -210,7 +210,7 @@
       "legendary": 260,
       "mythic": 350
     },
-    "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, tackle and bait are not listed here - they do not use this mechanic at all.",
+    "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, rigs and bait are not listed here - they do not use this mechanic at all.",
     "wear_per_cast": {
       "rods": 1,
       "reels": 1,
@@ -218,8 +218,8 @@
     },
     "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
     "warning_fraction": 0.2,
-    "_comment_lure_tackle_loss_chance": "The chance of losing the equipped lure or tackle outright after a failed cast (a missed hookset or a lost fight), rolled separately for each. Rarer gear survives a failure more often. A snapped line ignores this table entirely and always takes both.",
-    "lure_tackle_loss_chance_by_rarity": {
+    "_comment_lure_rig_loss_chance": "The chance of losing the equipped lure or rig outright after a failed cast (a missed hookset or a lost fight), rolled separately for each. Rarer gear survives a failure more often. A snapped line ignores this table entirely and always takes both.",
+    "lure_rig_loss_chance_by_rarity": {
       "common": 0.35,
       "uncommon": 0.28,
       "rare": 0.2,

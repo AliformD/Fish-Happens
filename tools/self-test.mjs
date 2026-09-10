@@ -20,6 +20,7 @@ const {
     loadAllContentFiles, validateAllContent, buildContentStore, getFightSettings,
     filterCatchables, applyWeightModifiers, sumWeights,
     pickWeightedEntry, rollSize, resolveCatch, resolveSetupGear, contentIdForEquippedSlot,
+    computeEffectiveLineStrength,
     computeSizeMultiplier, computeDecayMultiplier, computeSellPrice,
     createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord,
     slotStorageKey, listSlots, createNewSlot, copySlot, deleteSlot, renameSlot,
@@ -30,7 +31,7 @@ const {
     depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
     computeMaxDurability, startingConditionFor, getGearCondition, describeConditionFraction,
     effectiveGearRarity,
-    tickWearForCast, rollLureTackleLossOnFailure,
+    tickWearForCast, rollLureRigLossOnFailure, GEAR_STORE_FOR_SLOT,
     refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
     rollDayType, rollWeatherBlock, findWeatherProfile,
     isLocationUnlocked, unlockLocation, travelToLocation, computeTravelFee,
@@ -493,7 +494,7 @@ const nonsenseGear = {
     line: { id: "l", strength_lb: 100, visibility: 1 },
     bait: { id: "b", tags: ["a_tag_no_fish_wants"], type_weight_mods: { fish: 0, junk: 0, special: 0 } },
     lure: null,
-    tackle: null
+    rig: null
 };
 
 const fallbackResult = resolveCatch(store, nonsenseGear, impossibleWorld);
@@ -566,7 +567,7 @@ const fightTestGear = {
     line: { id: "l", name: "Test Line", strength_lb: 30, visibility: 3, tension_forgiveness: 1.0 },
     bait: { id: "b", name: "Test Bait", tags: ["worm"] },
     lure: null,
-    tackle: null
+    rig: null
 };
 
 function fakeGameState(simplified) {
@@ -2131,49 +2132,49 @@ check("tickWearForCast does nothing to an empty slot - no crash, no message",
         return tickWearForCast(store, state).length === 0;
     })());
 
-check("a line snap takes the equipped lure and tackle for certain, even with a zeroed-out chance table",
-    withDurabilityConfig({ lure_tackle_loss_chance_by_rarity: {} }, function () {
+check("a line snap takes the equipped lure and rig for certain, even with a zeroed-out chance table",
+    withDurabilityConfig({ lure_rig_loss_chance_by_rarity: {} }, function () {
         const state = richPlayer();
         state.equippedSetup.lure = addGear(store, state, anyLure.id).instanceId;
-        const anyTackle = store.lists.tackle[0];
-        state.equippedSetup.tackle = addGear(store, state, anyTackle.id).instanceId;
+        const anyRig = store.lists.rigs[0];
+        state.equippedSetup.rig = addGear(store, state, anyRig.id).instanceId;
 
-        const messages = rollLureTackleLossOnFailure(store, state, true);
+        const messages = rollLureRigLossOnFailure(store, state, true);
 
-        return state.equippedSetup.lure === null && state.equippedSetup.tackle === null
+        return state.equippedSetup.lure === null && state.equippedSetup.rig === null
             && messages.length === 2;
     }));
 
 check("a non-line-snap failure with a 100% configured chance always loses the equipped lure",
-    withDurabilityConfig({ lure_tackle_loss_chance_by_rarity: { [anyLure.rarity]: 1 } }, function () {
+    withDurabilityConfig({ lure_rig_loss_chance_by_rarity: { [anyLure.rarity]: 1 } }, function () {
         const state = richPlayer();
         state.equippedSetup.lure = addGear(store, state, anyLure.id).instanceId;
 
-        rollLureTackleLossOnFailure(store, state, false);
+        rollLureRigLossOnFailure(store, state, false);
 
         return state.equippedSetup.lure === null;
     }));
 
 check("a non-line-snap failure with a 0% configured chance never loses the equipped lure",
-    withDurabilityConfig({ lure_tackle_loss_chance_by_rarity: { [anyLure.rarity]: 0 } }, function () {
+    withDurabilityConfig({ lure_rig_loss_chance_by_rarity: { [anyLure.rarity]: 0 } }, function () {
         const state = richPlayer();
         const instanceId = addGear(store, state, anyLure.id).instanceId;
         state.equippedSetup.lure = instanceId;
 
-        rollLureTackleLossOnFailure(store, state, false);
+        rollLureRigLossOnFailure(store, state, false);
 
         return state.equippedSetup.lure === instanceId;
     }));
 
-check("rollLureTackleLossOnFailure does nothing when neither slot is equipped",
+check("rollLureRigLossOnFailure does nothing when neither slot is equipped",
     (function () {
         const state = richPlayer();
         state.equippedSetup.lure = null;
-        state.equippedSetup.tackle = null;
-        return rollLureTackleLossOnFailure(store, state, true).length === 0;
+        state.equippedSetup.rig = null;
+        return rollLureRigLossOnFailure(store, state, true).length === 0;
     })());
 
-check("a fresh game's rod/reel/line instances start with a real condition; lure/tackle instances do not",
+check("a fresh game's rod/reel/line instances start with a real condition; lure/rig instances do not",
     (function () {
         const state = createNewGameState(store);
         return state.inventory.gear.every(function (instance) {
@@ -2193,8 +2194,8 @@ check("beginCast's session carries gearMessages, even when nothing broke",
         return session.ok && Array.isArray(session.gearMessages);
     })());
 
-check("finishCastLost adds its own lure/tackle-loss messages on top of beginCast's wear messages",
-    withDurabilityConfig({ lure_tackle_loss_chance_by_rarity: { [anyLure.rarity]: 1 } }, function () {
+check("finishCastLost adds its own lure/rig-loss messages on top of beginCast's wear messages",
+    withDurabilityConfig({ lure_rig_loss_chance_by_rarity: { [anyLure.rarity]: 1 } }, function () {
         const state = richPlayer();
         refreshWorld(store, state);
         state.equippedSetup.lure = addGear(store, state, anyLure.id).instanceId;
@@ -2256,8 +2257,8 @@ check("describeConditionFraction reads a rolled rarity's own maximum, not the co
         return fraction === 10 / store.gameConfig.durability.max_by_rarity.mythic;
     })());
 
-check("rollLureTackleLossOnFailure reads a rarity rolled onto the instance, not the content's own",
-    withDurabilityConfig({ lure_tackle_loss_chance_by_rarity: { common: 1, mythic: 0 } }, function () {
+check("rollLureRigLossOnFailure reads a rarity rolled onto the instance, not the content's own",
+    withDurabilityConfig({ lure_rig_loss_chance_by_rarity: { common: 1, mythic: 0 } }, function () {
         const rarityLessLure = Object.assign({}, anyLure, { id: "test_rareless_lure" });
         delete rarityLessLure.rarity;
 
@@ -2271,15 +2272,15 @@ check("rollLureTackleLossOnFailure reads a rarity rolled onto the instance, not 
             state.inventory.gear.push({
                 instanceId: "g_mythic_copy", contentId: rarityLessLure.id, rarity: "mythic"
             });
-            const survivesAtMythic = rollLureTackleLossOnFailure(store, state, false).length === 0;
+            const survivesAtMythic = rollLureRigLossOnFailure(store, state, false).length === 0;
 
-            state.equippedSetup.tackle = null;
+            state.equippedSetup.rig = null;
             state.equippedSetup.lure = "g_common_copy";
             state.inventory.gear = state.inventory.gear.filter(i => i.instanceId !== "g_mythic_copy");
             state.inventory.gear.push({
                 instanceId: "g_common_copy", contentId: rarityLessLure.id, rarity: "common"
             });
-            const lostAtCommon = rollLureTackleLossOnFailure(store, state, false).length === 1;
+            const lostAtCommon = rollLureRigLossOnFailure(store, state, false).length === 1;
 
             return survivesAtMythic && lostAtCommon;
         } finally {
@@ -3497,7 +3498,7 @@ const badTag = validateFakeContent({
     "fish.json": [{ id: "bad_tag", name: "Bad Tag", type: "fish", rarity: "common", weight: 10, base_value: 1,
         requires: { bait_tags: ["wrom"] } }]
 });
-check("a misspelled bait tag is a warning", hasProblemMentioning(badTag, "warning", "no bait, lure or tackle currently has the tag"));
+check("a misspelled bait tag is a warning", hasProblemMentioning(badTag, "warning", "no bait, lure or rig currently has the tag"));
 check("and it suggests the real tag", hasProblemMentioning(badTag, "warning", 'did you mean "worm"'));
 
 const impossibleLine = validateFakeContent({
@@ -3581,7 +3582,7 @@ check("there is a real fish naming more than one perfect_setup field, to test ag
 // That matters: a real rod or lure that would satisfy one of this fish's
 // perfect_setup fields almost always ALSO carries its own unrelated
 // family_weight_mods/type_weight_mods (the pre-existing, Phase-1 bait/lure/
-// tackle bonus) - swapping gear to create a "mismatch" would swap that too,
+// rig bonus) - swapping gear to create a "mismatch" would swap that too,
 // confounding the comparison with a completely different mechanism. Calling
 // applyWeightModifiers directly holds modifierSources at exactly nothing for
 // both sides, so only perfect_setup's own contribution can move the number.
@@ -4382,6 +4383,55 @@ check("heavy braid really is low-visibility, not just the family's flat default 
     return store.lists.lines.some(function (line) {
         return line.material === "braid" && line.strength_lb >= 80 && line.visibility <= 3;
     });
+})());
+
+// ---------------------------------------------------------------------------
+group("The rig catalog (roadmap 3, phase 40)");
+
+// The old "tackle" name is gone from the slot system, replaced end to end by
+// "rig" - proven against the real, renamed plumbing rather than synthetic
+// fixtures, since the rename itself (not new numbers) is this phase's real
+// risk. (Roadmap 3, phase 40.)
+
+check("the catalog spans more than a handful of rigs now", store.lists.rigs.length >= 40,
+    store.lists.rigs.length + " rigs loaded");
+
+check("the rig slot's plumbing resolved to the renamed store, not a leftover \"tackle\"",
+    GEAR_STORE_FOR_SLOT.rig === "rigs" && GEAR_STORE_FOR_SLOT.tackle === undefined);
+
+check("a real steel-leader-family rig's line_strength_bonus_lb is actually picked up by computeEffectiveLineStrength", (function () {
+    const steelRig = store.lists.rigs.find(r => typeof r.line_strength_bonus_lb === "number");
+    if (!steelRig) { return false; }
+    const state = richPlayer();
+    const rigInstance = addGear(store, state, steelRig.id);
+    state.equippedSetup.rig = rigInstance.instanceId;
+    state.equippedSetup.line = addGear(store, state, store.lists.lines[0].id).instanceId;
+
+    const withRig = computeEffectiveLineStrength(resolveSetupGear(store, state));
+
+    state.equippedSetup.rig = null;
+    const withoutRig = computeEffectiveLineStrength(resolveSetupGear(store, state));
+
+    return withRig === withoutRig + steelRig.line_strength_bonus_lb;
+})());
+
+check("a real rig from the catalog can actually be lost through rollLureRigLossOnFailure, not just a synthetic fixture", (function () {
+    const state = richPlayer();
+    const anyRig = store.lists.rigs.find(r => r.excluded_from_boxes !== true);
+    state.equippedSetup.rig = addGear(store, state, anyRig.id).instanceId;
+
+    rollLureRigLossOnFailure(store, state, true); // isLineSnap: always lost
+
+    return state.equippedSetup.rig === null;
+})());
+
+check("a tackle box whose guaranteed pool names \"rigs\" only ever pulls real rigs, not leftover \"tackle\"", (function () {
+    const rigOnlyBox = store.lists.tackleboxes.find(box =>
+        Array.isArray(box.guaranteed) && box.guaranteed.some(g => g.pool === "rigs"));
+    if (!rigOnlyBox) { return false; }
+    const state = richPlayer();
+    const results = rollTackleBoxContents(store, state, rigOnlyBox);
+    return results.length > 0 && results.every(result => result.gear._storeName === "rigs");
 })());
 
 // ---------------------------------------------------------------------------

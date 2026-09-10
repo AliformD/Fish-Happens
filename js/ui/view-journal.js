@@ -149,7 +149,7 @@ function makeBiggestCatchBlock(app, catchable, journalEntry) {
  * phase 30.)
  */
 const PERFECT_SETUP_FIELD_LABELS = {
-    rod: "Rod", line: "Line", bait: "Bait", lure: "Lure", tackle: "Tackle", depth: "Depth"
+    rod: "Rod", line: "Line", bait: "Bait", lure: "Lure", rig: "Rig", depth: "Depth"
 };
 
 /**

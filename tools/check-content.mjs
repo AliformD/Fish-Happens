@@ -119,7 +119,7 @@ console.log("  " + store.lists.allGear.length + " pieces of gear across "
     + store.lists.lines.length + " lines, "
     + store.lists.baits.length + " baits, "
     + store.lists.lures.length + " lures, "
-    + store.lists.tackle.length + " tackle");
+    + store.lists.rigs.length + " rigs");
 console.log("  " + store.lists.locations.length + " locations, "
     + store.lists.tackleboxes.length + " tackle boxes");
 console.log("");

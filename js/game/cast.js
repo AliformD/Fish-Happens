@@ -132,7 +132,7 @@ function beginCast(store, gameState, castPowerFraction) {
     // happens next - the same "spent regardless of outcome" rule as bait -
     // UNLESS this venue is already mastered, in which case gear here never
     // wears at all: tickWearForCast is simply never called. The separate
-    // probabilistic lure/tackle loss-on-failure mechanic is deliberately
+    // probabilistic lure/rig loss-on-failure mechanic is deliberately
     // untouched - "gear stops wearing out" is specifically about the
     // gradual wear this skips, not about bad luck on a failed cast.
     // (Roadmap 2, phase 32.)
@@ -173,12 +173,12 @@ function beginCast(store, gameState, castPowerFraction) {
 function finishCastLost(store, gameState, castSession, failure) {
     recordEvent(store, gameState, failure.headline + " " + failure.explanation, "bad");
 
-    // A snapped line takes the lure/tackle with it, guaranteed - anything else
+    // A snapped line takes the lure/rig with it, guaranteed - anything else
     // that lost the fish only risks them. failure.failureKind is only ever set
     // on the two line_snapped/rod_failed objects findGearFailure returns; an
     // in-fight loss (describeFightLoss's "snapped"/"slack" cases) has no
     // failureKind at all, so it correctly falls through to the roll instead.
-    const lossMessages = rollLureTackleLossOnFailure(store, gameState, failure.failureKind === "line_snapped");
+    const lossMessages = rollLureRigLossOnFailure(store, gameState, failure.failureKind === "line_snapped");
 
     return {
         kind: "lost",

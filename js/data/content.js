@@ -13,7 +13,7 @@
  * The store looks like this:
  *   store.lists.fish          -> [ every fish entry ]
  *   store.lists.catchables    -> [ fish + junk + special, all together ]
- *   store.lists.allGear       -> [ every rod, reel, line, bait, lure, tackle ]
+ *   store.lists.allGear       -> [ every rod, reel, line, bait, lure, rig ]
  *   store.byId.largemouth_bass -> the fish entry itself
  *   store.difficultyTiers     -> the whole tiers object
  *   store.gameConfig          -> the whole config object
@@ -69,7 +69,7 @@ function buildContentStore(acceptedByFile, vocabulary) {
     // Make sure every expected list exists even when its file was empty or
     // broken, so the rest of the code never has to check for undefined.
     const expectedLists = ["fish", "junk", "special", "catchables", "rods", "reels",
-        "lines", "baits", "lures", "tackle", "allGear", "locations", "tackleboxes", "sounds",
+        "lines", "baits", "lures", "rigs", "allGear", "locations", "tackleboxes", "sounds",
         "upgrades", "boats"];
     for (const listName of expectedLists) {
         if (!store.lists[listName]) {
@@ -124,7 +124,7 @@ function describeStoreName(storeName) {
         lines: "Line",
         baits: "Bait",
         lures: "Lure",
-        tackle: "Tackle",
+        rigs: "Rig",
         fish: "Fish",
         junk: "Junk",
         special: "Special",

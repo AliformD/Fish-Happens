@@ -25,7 +25,7 @@ function rarityRank(store, rarityName) {
  *
  * "pool" is a name from the box's guaranteed list - "any_gear" for
  * everything, or one of GEAR_POOL_NAMES's specific store names (rods, reels,
- * lines, baits, lures, tackle) to restrict a slot to just that kind. That is
+ * lines, baits, lures, rigs) to restrict a slot to just that kind. That is
  * what turns a "Line Spool Box" into a box that only ever holds lines,
  * rather than a label with no effect. (Design spec 14, item 9.) An
  * unrecognised pool name falls back to everything rather than turning up

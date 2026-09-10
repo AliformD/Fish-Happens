@@ -57,11 +57,11 @@
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "tackle"
+        "pool": "rigs"
       },
       {
         "slot": 2,
-        "pool": "tackle"
+        "pool": "rigs"
       }
     ],
     "rarity_odds": {

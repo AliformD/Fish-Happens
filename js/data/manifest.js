@@ -37,7 +37,7 @@ const CONTENT_FILES = [
     { fileName: "lines.json",             shape: "list",   schemaName: "line",            storeAs: "lines",  mergeInto: "allGear" },
     { fileName: "baits.json",             shape: "list",   schemaName: "bait",            storeAs: "baits",  mergeInto: "allGear" },
     { fileName: "lures.json",             shape: "list",   schemaName: "lure",            storeAs: "lures",  mergeInto: "allGear" },
-    { fileName: "tackle.json",            shape: "list",   schemaName: "tackle",          storeAs: "tackle", mergeInto: "allGear" },
+    { fileName: "rigs.json",              shape: "list",   schemaName: "rig",             storeAs: "rigs",   mergeInto: "allGear" },
 
     // Loot crates.
     { fileName: "tackleboxes.json",       shape: "list",   schemaName: "tacklebox",       storeAs: "tackleboxes" },
@@ -59,7 +59,7 @@ const SETUP_SLOTS = [
     { slotName: "line",   label: "Line",   storeName: "lines",  required: true },
     { slotName: "bait",   label: "Bait",   storeName: "baits",  required: false },
     { slotName: "lure",   label: "Lure",   storeName: "lures",  required: false },
-    { slotName: "tackle", label: "Tackle", storeName: "tackle", required: false }
+    { slotName: "rig",    label: "Rig",    storeName: "rigs",   required: false }
 ];
 
 /**

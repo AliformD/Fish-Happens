@@ -151,7 +151,7 @@ Add a `requires` block. Every field inside it is optional.
 | `time` | `dawn`, `day`, `dusk`, `night`. |
 | `weather` | `clear`, `cloudy`, `rain`, `storm`, `fog`. |
 | `seasons` | `spring`, `summer`, `fall`, `winter`. |
-| `bait_tags` | Needs **at least one** of these tags on the hook. Tags come from baits, lures and tackle. |
+| `bait_tags` | Needs **at least one** of these tags on the hook. Tags come from baits, lures and rigs. |
 | `max_line_visibility` | Refuses line more visible than this. `1` is nearly invisible line, `5` is very visible. |
 | `min_line_lb` | **The odd one out — read below.** |
 
@@ -181,7 +181,7 @@ there.
     "line": "fluoro_15",
     "bait": "cut_mullet",
     "lure": "glow_jig",
-    "tackle": "steel_leader",
+    "rig": "steel_leader_rig",
     "depth": "deep"
   }
 }
@@ -280,7 +280,7 @@ these two ideas, half the design space disappears.
 ## Adding gear
 
 Same idea, different files. `rods.json`, `reels.json`, `lines.json`,
-`baits.json`, `lures.json`, `tackle.json`.
+`baits.json`, `lures.json`, `rigs.json`.
 
 Gear is **a key, not a power number.** A rod does not make you better at
 fishing — it changes which fish are on the table at all.
@@ -303,6 +303,15 @@ The most useful fields:
   rod one when "won't bother with small fish" fits its theme (a big-game rod,
   say). Unlike `max_fish_lb`, this is a hard filter on what can bite at all,
   not a fight-outcome check.
+- **Rigs** (`rigs.json` — the optional sixth setup slot, renamed from
+  `tackle` in roadmap 3 phase 40) are the most flexible gear type: the same
+  `tags`/`depth_bonus`/`depth_lock`/`family_weight_mods`/`type_weight_mods`
+  a bait or lure can use, plus `line_strength_bonus_lb` (what a steel leader
+  adds to the line's own `strength_lb` — see `computeEffectiveLineStrength`,
+  `js/engine/conditions.js`). Like lures, a rig never wears down gradually;
+  instead a failed cast risks losing it outright, same mechanic, same
+  `durability.lure_rig_loss_chance_by_rarity` table. Nothing requires a rig
+  at all — the slot is optional, and most setups fish just fine without one.
 
 ### Category words: writing a rod without typing its numbers
 
@@ -741,7 +750,7 @@ looks like a spelling slip, it suggests what you probably meant:
 
 ```
 x  fish.json > midnight_eel > requires.bait_tags[0]
-     No bait, lure or tackle currently has the tag "cutbat",
+     No bait, lure or rig currently has the tag "cutbat",
      so nothing you own can catch this yet.
      Did you mean "cutbait"?
 ```
