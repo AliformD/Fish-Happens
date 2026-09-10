@@ -13,120 +13,338 @@
 
 defineContent("baits.json", [
   {
-    "id": "garden_worm",
-    "name": "Garden Worm",
+    "id": "worm_bait",
+    "name": "Worm",
+    "rarity": "common",
+    "tags": [
+      "worm"
+    ],
+    "bite_speed_mod": 1.1,
+    "family_weight_mods": {
+      "panfish": 1.27,
+      "trout": 1.27,
+      "bass": 1.27,
+      "catfish": 1.27
+    },
+    "consumable": true,
+    "uses": 20,
+    "value": 5,
+    "description": "Panfish, trout, bass, catfish. Extremely versatile; strong scent."
+  },
+  {
+    "id": "nightcrawler_bait",
+    "name": "Nightcrawler",
     "rarity": "common",
     "tags": [
       "worm",
-      "insect"
-    ],
-    "bite_speed_mod": 1,
-    "type_weight_mods": {
-      "fish": 1,
-      "junk": 1,
-      "special": 1
-    },
-    "consumable": true,
-    "uses": 25,
-    "value": 5,
-    "description": "Dug out of the yard. Catches everything badly and nothing well."
-  },
-  {
-    "id": "dough_ball",
-    "name": "Dough Ball",
-    "rarity": "common",
-    "tags": [
       "dough",
       "corn",
       "bread"
     ],
-    "bite_speed_mod": 1.4,
-    "type_weight_mods": {
-      "fish": 1,
-      "junk": 1.2,
-      "special": 0.8
+    "bite_speed_mod": 1.05,
+    "family_weight_mods": {
+      "walleye": 1.27,
+      "bass": 1.27,
+      "catfish": 1.27,
+      "carp": 1.27
+    },
+    "consumable": true,
+    "uses": 18,
+    "value": 7,
+    "description": "Walleye, bass, catfish, carp. Large, durable natural bait."
+  },
+  {
+    "id": "maggots_bait",
+    "name": "Maggots",
+    "rarity": "common",
+    "tags": [
+      "insect"
+    ],
+    "bite_speed_mod": 0.9,
+    "family_weight_mods": {
+      "panfish": 1.4,
+      "trout": 1.4
+    },
+    "consumable": true,
+    "uses": 25,
+    "value": 6,
+    "description": "Panfish, trout, small fish. Tiny finesse bait."
+  },
+  {
+    "id": "crickets_bait",
+    "name": "Crickets",
+    "rarity": "common",
+    "tags": [
+      "insect"
+    ],
+    "bite_speed_mod": 1.15,
+    "family_weight_mods": {
+      "panfish": 1.4,
+      "trout": 1.4
+    },
+    "consumable": true,
+    "uses": 22,
+    "value": 6,
+    "description": "Panfish, trout, small predators. Excellent surface/shallow bait."
+  },
+  {
+    "id": "grasshoppers_bait",
+    "name": "Grasshoppers",
+    "rarity": "common",
+    "tags": [
+      "insect"
+    ],
+    "bite_speed_mod": 1.1,
+    "family_weight_mods": {
+      "trout": 1.4,
+      "panfish": 1.4
     },
     "consumable": true,
     "uses": 20,
-    "value": 8,
-    "description": "Bread and water pressed into a lump. Bites come fast, but so does garbage."
+    "value": 7,
+    "description": "Trout, panfish, river fish. Surface/natural presentation."
   },
   {
-    "id": "minnow_bucket",
-    "name": "Minnow Bucket",
+    "id": "leeches_bait",
+    "name": "Leeches",
+    "rarity": "common",
+    "tags": [
+      "baitfish"
+    ],
+    "bite_speed_mod": 1.2,
+    "family_weight_mods": {
+      "walleye": 1.32,
+      "bass": 1.32,
+      "panfish": 1.32
+    },
+    "consumable": true,
+    "uses": 15,
+    "value": 9,
+    "description": "Walleye, bass, perch. Strong movement."
+  },
+  {
+    "id": "minnow_bait",
+    "name": "Minnow",
+    "rarity": "common",
+    "tags": [
+      "minnow"
+    ],
+    "bite_speed_mod": 1.2,
+    "family_weight_mods": {
+      "bass": 1.32,
+      "walleye": 1.32,
+      "panfish": 1.32
+    },
+    "consumable": true,
+    "uses": 15,
+    "value": 10,
+    "description": "Bass, walleye, perch, predators. Universal small baitfish."
+  },
+  {
+    "id": "shiner_bait",
+    "name": "Shiner",
     "rarity": "uncommon",
     "tags": [
       "minnow",
       "baitfish"
     ],
-    "bite_speed_mod": 1.15,
-    "type_weight_mods": {
-      "fish": 1.3,
-      "junk": 0.6,
-      "special": 1
+    "bite_speed_mod": 1.25,
+    "family_weight_mods": {
+      "bass": 1.32,
+      "walleye": 1.32,
+      "pike": 1.32
     },
     "consumable": true,
-    "uses": 15,
-    "value": 18,
-    "description": "Live and panicking. Predators notice."
+    "uses": 14,
+    "value": 12,
+    "description": "Bass, walleye, pike. Larger active baitfish."
   },
   {
-    "id": "stink_bait",
-    "name": "Stink Bait",
+    "id": "small_baitfish_bait",
+    "name": "Small Baitfish",
     "rarity": "uncommon",
     "tags": [
-      "stinkbait",
-      "cutbait"
+      "baitfish"
     ],
-    "bite_speed_mod": 0.8,
-    "type_weight_mods": {
-      "fish": 1.1,
-      "junk": 0.5,
-      "special": 1
+    "bite_speed_mod": 1.15,
+    "consumable": true,
+    "uses": 15,
+    "value": 9,
+    "description": "Freshwater predators. General predator bait."
+  },
+  {
+    "id": "large_baitfish_bait",
+    "name": "Large Baitfish",
+    "rarity": "rare",
+    "tags": [
+      "baitfish"
+    ],
+    "bite_speed_mod": 1,
+    "family_weight_mods": {
+      "pike": 1.4,
+      "catfish": 1.4
     },
     "consumable": true,
     "uses": 12,
-    "value": 14,
-    "description": "You will smell it on your hands for two days. The catfish are worth it."
+    "value": 16,
+    "description": "Pike, catfish, Amazon/Nile predators. Big predator presentation."
   },
   {
-    "id": "live_shrimp",
-    "name": "Live Shrimp",
+    "id": "shrimp_bait",
+    "name": "Shrimp",
     "rarity": "uncommon",
     "tags": [
       "shrimp",
+      "saltwater"
+    ],
+    "bite_speed_mod": 1.25,
+    "consumable": true,
+    "uses": 15,
+    "value": 22,
+    "description": "Coastal, estuary, ocean. Highly attractive natural bait."
+  },
+  {
+    "id": "squid_strip_bait",
+    "name": "Squid Strip",
+    "rarity": "uncommon",
+    "tags": [
+      "saltwater"
+    ],
+    "bite_speed_mod": 0.95,
+    "consumable": true,
+    "uses": 14,
+    "value": 18,
+    "description": "Ocean, bottom fish. Tough saltwater bait."
+  },
+  {
+    "id": "mackerel_strip_bait",
+    "name": "Mackerel Strip",
+    "rarity": "uncommon",
+    "tags": [
+      "saltwater"
+    ],
+    "bite_speed_mod": 1,
+    "consumable": true,
+    "uses": 12,
+    "value": 20,
+    "description": "Large ocean predators. Strong scent/oily bait."
+  },
+  {
+    "id": "sardine_bait",
+    "name": "Sardine",
+    "rarity": "uncommon",
+    "tags": [
+      "saltwater",
+      "baitfish"
+    ],
+    "bite_speed_mod": 1.1,
+    "consumable": true,
+    "uses": 14,
+    "value": 16,
+    "description": "Ocean predators. Oily schooling baitfish."
+  },
+  {
+    "id": "anchovy_bait",
+    "name": "Anchovy",
+    "rarity": "uncommon",
+    "tags": [
+      "saltwater",
+      "baitfish"
+    ],
+    "bite_speed_mod": 1.1,
+    "consumable": true,
+    "uses": 16,
+    "value": 14,
+    "description": "Ocean predators. Small oily baitfish."
+  },
+  {
+    "id": "crab_bait",
+    "name": "Crab",
+    "rarity": "uncommon",
+    "tags": [
       "crustacean",
       "saltwater"
     ],
-    "bite_speed_mod": 1.3,
-    "type_weight_mods": {
-      "fish": 1.2,
-      "junk": 0.7,
-      "special": 1
-    },
+    "bite_speed_mod": 0.9,
     "consumable": true,
-    "uses": 15,
-    "value": 25,
-    "description": "Saltwater currency. Almost everything in the inlet eats these."
+    "uses": 12,
+    "value": 20,
+    "description": "Coastal/bottom fish. Tough shellfish bait."
   },
   {
-    "id": "cut_mullet",
-    "name": "Cut Mullet",
+    "id": "mussel_bait",
+    "name": "Mussel",
+    "rarity": "uncommon",
+    "tags": [
+      "crustacean",
+      "saltwater"
+    ],
+    "bite_speed_mod": 0.85,
+    "consumable": true,
+    "uses": 14,
+    "value": 15,
+    "description": "Bottom feeders. Natural scent/presentation."
+  },
+  {
+    "id": "cut_bait",
+    "name": "Cut Bait",
     "rarity": "uncommon",
     "tags": [
       "cutbait",
       "saltwater"
     ],
     "bite_speed_mod": 0.9,
+    "family_weight_mods": {
+      "catfish": 1.65
+    },
     "type_weight_mods": {
-      "fish": 1.25,
-      "junk": 0.5,
-      "special": 1.1
+      "junk": 0.7
     },
     "consumable": true,
-    "uses": 14,
-    "value": 20,
-    "description": "Oily chunks that lay down a scent trail. Big fish food."
+    "uses": 15,
+    "value": 18,
+    "description": "Catfish, large predators, ocean. Strong scent trail."
+  },
+  {
+    "id": "dead_baitfish_bait",
+    "name": "Dead Baitfish",
+    "rarity": "rare",
+    "tags": [
+      "cutbait",
+      "baitfish"
+    ],
+    "bite_speed_mod": 0.8,
+    "family_weight_mods": {
+      "pike": 1.4,
+      "catfish": 1.4
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "consumable": true,
+    "uses": 12,
+    "value": 17,
+    "description": "Pike, catfish, large predators. Slow/scent-heavy presentation."
+  },
+  {
+    "id": "chicken_liver_bait",
+    "name": "Chicken/Liver Bait",
+    "rarity": "rare",
+    "tags": [
+      "stinkbait"
+    ],
+    "bite_speed_mod": 0.8,
+    "family_weight_mods": {
+      "catfish": 1.65
+    },
+    "type_weight_mods": {
+      "junk": 0.5,
+      "fish": 1.15
+    },
+    "consumable": true,
+    "uses": 18,
+    "value": 24,
+    "description": "Catfish and scavengers. Extremely strong scent."
   }
 ]);
 
@@ -285,7 +503,7 @@ defineContent("fish.json", [
       ]
     },
     "perfect_setup": {
-      "bait": "garden_worm",
+      "bait": "worm_bait",
       "depth": "shallow"
     }
   },
@@ -474,7 +692,7 @@ defineContent("fish.json", [
     },
     "perfect_setup": {
       "rod": "finesse_bass_rod",
-      "lure": "inline_spinner",
+      "lure": "inline_spinner_lure",
       "depth": "mid"
     }
   },
@@ -605,7 +823,7 @@ defineContent("fish.json", [
       "min_line_lb": 10
     },
     "perfect_setup": {
-      "bait": "stink_bait",
+      "bait": "chicken_liver_bait",
       "depth": "deep"
     }
   },
@@ -1903,7 +2121,7 @@ defineContent("game_config.json", {
     "rod": "creek_finesse_rod",
     "reel": "creek_button_50_reel",
     "line": "finesse_mono_line",
-    "bait": "garden_worm",
+    "bait": "worm_bait",
     "lure": null,
     "rig": null
   },
@@ -1911,13 +2129,13 @@ defineContent("game_config.json", {
   "starter_gear": [
     "finesse_bass_rod",
     "bass_mono_line",
-    "inline_spinner"
+    "inline_spinner_lure"
   ],
   "starter_bait": [
-    "dough_ball"
+    "crickets_bait"
   ],
   "_comment_free_bait": "Bait that can never run out, so the player can never get stuck with no way to fish. See design spec section 14, question 3.",
-  "free_bait": "garden_worm",
+  "free_bait": "worm_bait",
   "_comment_emergency_gear": "The free rod, reel and line offered in the Shop the moment the player owns none of one of them at all - selling every rod you own, say. These should be worse than the starter gear, so claiming one is a rescue rather than a reason to sell everything. Marked excluded_from_boxes in their own files so they never turn up as loot. See design spec section 14, question 8.",
   "emergency_gear": {
     "rod": "loaner_rod",
@@ -3081,93 +3299,818 @@ defineContent("locations.json", [
 
 defineContent("lures.json", [
   {
-    "id": "inline_spinner",
+    "id": "spoon_lure",
+    "name": "Spoon",
+    "tags": [
+      "spoon",
+      "flash"
+    ],
+    "family_weight_mods": {
+      "trout": 1.5,
+      "pike": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 55,
+    "description": "Trout, pike, salmon, predators. Flash + wobble."
+  },
+  {
+    "id": "inline_spinner_lure",
     "name": "Inline Spinner",
     "rarity": "uncommon",
     "tags": [
       "spinner",
       "flash"
     ],
-    "depth_bonus": [],
     "family_weight_mods": {
-      "bass": 1.4,
-      "panfish": 1.2,
-      "pike": 1.3
+      "trout": 1.5,
+      "panfish": 1.5
     },
     "type_weight_mods": {
       "junk": 0.6
     },
+    "bite_speed_mod": 1.25,
     "value": 45,
-    "description": "A blade that thumps and flashes. Cheap enough to lose one and shrug it off."
+    "description": "Trout, panfish, river predators. Flash + vibration."
   },
   {
-    "id": "silver_spoon",
-    "name": "Silver Spoon",
-    "rarity": "uncommon",
+    "id": "spinnerbait_lure",
+    "name": "Spinnerbait",
     "tags": [
-      "spoon",
-      "flash",
-      "minnow"
+      "spinner",
+      "flash"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "pike": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 60,
+    "description": "Bass, pike, predators. Flash + vibration."
+  },
+  {
+    "id": "chatterbait_lure",
+    "name": "Chatterbait",
+    "tags": [
+      "flash"
+    ],
+    "family_weight_mods": {
+      "bass": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 65,
+    "description": "Bass, predators. Strong vibration."
+  },
+  {
+    "id": "blade_bait_lure",
+    "name": "Blade Bait",
+    "tags": [
+      "flash"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "walleye": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 58,
+    "description": "Bass, walleye, deep predators. Fast vibrating action."
+  },
+  {
+    "id": "crankbait_shallow_lure",
+    "name": "Crankbait – Shallow",
+    "tags": [
+      "crankbait"
+    ],
+    "family_weight_mods": {
+      "bass": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 50,
+    "description": "Bass, predators. Searches shallow water."
+  },
+  {
+    "id": "crankbait_medium_lure",
+    "name": "Crankbait – Medium",
+    "tags": [
+      "crankbait"
     ],
     "depth_bonus": [
       "mid"
     ],
     "family_weight_mods": {
-      "pike": 2.2,
-      "walleye": 1.6,
-      "bass": 1.1
+      "bass": 1.5,
+      "walleye": 1.5
     },
     "type_weight_mods": {
-      "junk": 0.5
+      "junk": 0.6
     },
-    "value": 80,
-    "description": "A wobbling scrap of polished metal that predators cannot leave alone."
+    "bite_speed_mod": 1,
+    "value": 55,
+    "description": "Bass, walleye. Mid-depth searching."
   },
   {
-    "id": "deep_diving_crank",
-    "name": "Deep Diving Crankbait",
-    "rarity": "rare",
+    "id": "crankbait_deep_lure",
+    "name": "Crankbait – Deep",
     "tags": [
       "crankbait",
-      "flash",
       "deep"
     ],
     "depth_bonus": [
       "deep"
     ],
     "family_weight_mods": {
-      "bass": 2,
-      "pike": 1.5,
-      "walleye": 1.4
+      "bass": 1.5,
+      "walleye": 1.5
     },
     "type_weight_mods": {
-      "junk": 0.7
+      "junk": 0.6
     },
-    "value": 120,
-    "description": "Digs for the bottom on the retrieve and drags your line down with it."
+    "bite_speed_mod": 1,
+    "value": 65,
+    "description": "Bass, walleye, predators. Deep presentation."
   },
   {
-    "id": "glow_jig",
-    "name": "Glow Jig",
-    "rarity": "rare",
+    "id": "lipless_crankbait_lure",
+    "name": "Lipless Crankbait",
     "tags": [
-      "glow",
-      "minnow",
+      "crankbait"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "walleye": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 60,
+    "description": "Bass, walleye, predators. Vibration + long casts."
+  },
+  {
+    "id": "jerkbait_lure",
+    "name": "Jerkbait",
+    "tags": [],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "trout": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 70,
+    "description": "Bass, trout, predators. Erratic wounded-fish action."
+  },
+  {
+    "id": "minnow_plug_lure",
+    "name": "Minnow Plug",
+    "tags": [
+      "minnow"
+    ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 75,
+    "description": "Predators, salmon, ocean. Baitfish imitation."
+  },
+  {
+    "id": "topwater_popper_lure",
+    "name": "Topwater Popper",
+    "tags": [],
+    "depth_lock": [
+      "shallow"
+    ],
+    "family_weight_mods": {
+      "bass": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 60,
+    "description": "Bass, tropical predators. Surface disturbance."
+  },
+  {
+    "id": "topwater_walker_lure",
+    "name": "Topwater Walker",
+    "tags": [],
+    "depth_lock": [
+      "shallow"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "pike": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 65,
+    "description": "Bass, pike, ocean predators. Side-to-side surface action."
+  },
+  {
+    "id": "topwater_prop_bait_lure",
+    "name": "Topwater Prop Bait",
+    "tags": [],
+    "depth_lock": [
+      "shallow"
+    ],
+    "family_weight_mods": {
+      "bass": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 62,
+    "description": "Bass, predators. Surface splash/vibration."
+  },
+  {
+    "id": "frog_lure",
+    "name": "Frog Lure",
+    "tags": [],
+    "depth_lock": [
+      "shallow"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "pike": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 68,
+    "description": "Bass, pike, vegetation predators. Excellent heavy-cover lure."
+  },
+  {
+    "id": "swimbait_hard_lure",
+    "name": "Swimbait – Hard",
+    "tags": [],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "pike": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 95,
+    "description": "Bass, pike, muskie, large predators. Realistic swimming action."
+  },
+  {
+    "id": "glide_bait_lure",
+    "name": "Glide Bait",
+    "tags": [],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "pike": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 0.8,
+    "value": 130,
+    "description": "Trophy bass, pike, predators. Slow wide swimming action."
+  },
+  {
+    "id": "pencil_popper_lure",
+    "name": "Pencil Popper",
+    "tags": [],
+    "depth_lock": [
+      "shallow"
+    ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 72,
+    "description": "Saltwater predators. Long-range surface lure."
+  },
+  {
+    "id": "metal_jig_lure",
+    "name": "Metal Jig",
+    "tags": [
       "jig"
     ],
     "depth_bonus": [
       "deep"
     ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 80,
+    "description": "Ocean, large lakes, predators. Vertical/long-distance jigging."
+  },
+  {
+    "id": "heavy_casting_jig_lure",
+    "name": "Heavy Casting Jig",
+    "tags": [
+      "jig",
+      "deep"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 85,
+    "description": "Offshore/shore predators. Long casts + deep water."
+  },
+  {
+    "id": "bucktail_jig_lure",
+    "name": "Bucktail Jig",
+    "tags": [
+      "jig"
+    ],
+    "depth_bonus": [
+      "mid"
+    ],
     "family_weight_mods": {
-      "walleye": 2.4,
-      "panfish": 1.3
+      "pike": 1.5,
+      "bass": 1.5
     },
     "type_weight_mods": {
-      "junk": 0.5,
-      "special": 1.2
+      "junk": 0.6
     },
-    "value": 140,
-    "description": "Charge it in the light and it burns green for a quarter of an hour. Night gear."
+    "bite_speed_mod": 1,
+    "value": 58,
+    "description": "Ocean, pike, bass, predators. Versatile moving presentation."
+  },
+  {
+    "id": "spoon_heavy_lure",
+    "name": "Spoon – Heavy",
+    "tags": [
+      "spoon",
+      "flash"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "pike": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 90,
+    "description": "Salmon, pike, ocean predators. Heavy flash + distance."
+  },
+  {
+    "id": "soft_plastic_worm_lure",
+    "name": "Soft Plastic Worm",
+    "tags": [
+      "worm"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "walleye": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 15,
+    "description": "Bass, walleye, general. Versatile finesse bait."
+  },
+  {
+    "id": "finesse_worm_lure",
+    "name": "Finesse Worm",
+    "tags": [
+      "worm"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "walleye": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 0.8,
+    "value": 16,
+    "description": "Bass, walleye. Subtle action."
+  },
+  {
+    "id": "stick_bait_lure",
+    "name": "Stick Bait",
+    "tags": [],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "panfish": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 0.8,
+    "value": 18,
+    "description": "Bass, panfish. Slow fall, subtle action."
+  },
+  {
+    "id": "creature_bait_lure",
+    "name": "Creature Bait",
+    "tags": [],
+    "family_weight_mods": {
+      "bass": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 22,
+    "description": "Bass, predators. Strong appendage movement."
+  },
+  {
+    "id": "craw_lure",
+    "name": "Craw",
+    "tags": [
+      "crustacean"
+    ],
+    "family_weight_mods": {
+      "bass": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 18,
+    "description": "Bass, bottom predators. Bottom presentation."
+  },
+  {
+    "id": "tube_lure",
+    "name": "Tube",
+    "tags": [],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "panfish": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 16,
+    "description": "Bass, perch, predators. Erratic falling action."
+  },
+  {
+    "id": "grub_lure",
+    "name": "Grub",
+    "tags": [],
+    "family_weight_mods": {
+      "bass": 1.4,
+      "walleye": 1.4,
+      "panfish": 1.4
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 14,
+    "description": "Bass, walleye, panfish. Simple swimming tail."
+  },
+  {
+    "id": "curly_tail_grub_lure",
+    "name": "Curly-Tail Grub",
+    "tags": [],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 15,
+    "description": "General freshwater. Strong tail vibration."
+  },
+  {
+    "id": "paddle_tail_swimbait_lure",
+    "name": "Paddle-Tail Swimbait",
+    "tags": [
+      "minnow"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "pike": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 0.8,
+    "value": 24,
+    "description": "Bass, pike, predators. Natural swimming action."
+  },
+  {
+    "id": "minnow_plastic_lure",
+    "name": "Minnow Plastic",
+    "tags": [
+      "minnow"
+    ],
+    "family_weight_mods": {
+      "walleye": 1.5,
+      "bass": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 20,
+    "description": "Walleye, bass, predators. Baitfish imitation."
+  },
+  {
+    "id": "fluke_lure",
+    "name": "Fluke",
+    "tags": [
+      "minnow"
+    ],
+    "family_weight_mods": {
+      "bass": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 20,
+    "description": "Bass, predators. Darting baitfish action."
+  },
+  {
+    "id": "jerk_shad_lure",
+    "name": "Jerk Shad",
+    "tags": [
+      "minnow"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "pike": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 24,
+    "description": "Bass, pike, saltwater. Erratic baitfish action."
+  },
+  {
+    "id": "paddle_tail_shad_lure",
+    "name": "Paddle Tail Shad",
+    "tags": [
+      "minnow"
+    ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 22,
+    "description": "Freshwater predators. Strong vibration."
+  },
+  {
+    "id": "soft_frog_lure",
+    "name": "Soft Frog",
+    "tags": [],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "pike": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 26,
+    "description": "Bass, pike. Weedless surface/cover."
+  },
+  {
+    "id": "soft_lizard_lure",
+    "name": "Soft Lizard",
+    "tags": [],
+    "family_weight_mods": {
+      "bass": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 0.8,
+    "value": 16,
+    "description": "Bass. Crawling/slow presentation."
+  },
+  {
+    "id": "soft_crawfish_lure",
+    "name": "Soft Crawfish",
+    "tags": [
+      "crustacean"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "walleye": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 18,
+    "description": "Bass, walleye, predators. Bottom presentation."
+  },
+  {
+    "id": "soft_shrimp_lure",
+    "name": "Soft Shrimp",
+    "tags": [
+      "shrimp"
+    ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 20,
+    "description": "Saltwater, tropical. Shrimp imitation."
+  },
+  {
+    "id": "soft_crab_lure",
+    "name": "Soft Crab",
+    "tags": [
+      "crustacean"
+    ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 20,
+    "description": "Saltwater bottom fish. Crab imitation."
+  },
+  {
+    "id": "soft_squid_lure",
+    "name": "Soft Squid",
+    "tags": [
+      "saltwater"
+    ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 20,
+    "description": "Ocean. Cephalopod imitation."
+  },
+  {
+    "id": "soft_eel_lure",
+    "name": "Soft Eel",
+    "tags": [
+      "saltwater"
+    ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 22,
+    "description": "Ocean predators. Long swimming profile."
+  },
+  {
+    "id": "dry_fly_lure",
+    "name": "Dry Fly",
+    "tags": [
+      "insect"
+    ],
+    "depth_lock": [
+      "shallow"
+    ],
+    "family_weight_mods": {
+      "trout": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 28,
+    "description": "Trout, surface feeders. Floats on surface."
+  },
+  {
+    "id": "nymph_lure",
+    "name": "Nymph",
+    "tags": [
+      "insect"
+    ],
+    "family_weight_mods": {
+      "trout": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 26,
+    "description": "Trout, river fish. Subsurface presentation."
+  },
+  {
+    "id": "wet_fly_lure",
+    "name": "Wet Fly",
+    "tags": [
+      "insect"
+    ],
+    "family_weight_mods": {
+      "trout": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 26,
+    "description": "Trout, river fish. Subsurface movement."
+  },
+  {
+    "id": "streamer_lure",
+    "name": "Streamer",
+    "tags": [
+      "minnow"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "trout": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 34,
+    "description": "Bass, trout, predators. Baitfish imitation."
+  },
+  {
+    "id": "popping_bug_lure",
+    "name": "Popping Bug",
+    "tags": [
+      "insect"
+    ],
+    "family_weight_mods": {
+      "bass": 1.5,
+      "panfish": 1.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 30,
+    "description": "Bass, panfish. Surface disturbance."
+  },
+  {
+    "id": "large_predator_fly_lure",
+    "name": "Large Predator Fly",
+    "tags": [
+      "saltwater"
+    ],
+    "family_weight_mods": {
+      "pike": 1.8
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 48,
+    "description": "Pike, tropical predators. Large baitfish imitation."
+  },
+  {
+    "id": "saltwater_clouser_lure",
+    "name": "Saltwater Clouser",
+    "tags": [
+      "saltwater",
+      "minnow"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 42,
+    "description": "Coastal predators. Deep baitfish presentation."
+  },
+  {
+    "id": "saltwater_shrimp_fly_lure",
+    "name": "Saltwater Shrimp Fly",
+    "tags": [
+      "saltwater",
+      "shrimp"
+    ],
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 38,
+    "description": "Coastal fish. Shrimp imitation."
   }
 ]);
 

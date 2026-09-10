@@ -43,7 +43,7 @@
       ]
     },
     "perfect_setup": {
-      "bait": "garden_worm",
+      "bait": "worm_bait",
       "depth": "shallow"
     }
   },
@@ -232,7 +232,7 @@
     },
     "perfect_setup": {
       "rod": "finesse_bass_rod",
-      "lure": "inline_spinner",
+      "lure": "inline_spinner_lure",
       "depth": "mid"
     }
   },
@@ -363,7 +363,7 @@
       "min_line_lb": 10
     },
     "perfect_setup": {
-      "bait": "stink_bait",
+      "bait": "chicken_liver_bait",
       "depth": "deep"
     }
   },

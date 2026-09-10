@@ -1,118 +1,336 @@
 [
   {
-    "id": "garden_worm",
-    "name": "Garden Worm",
+    "id": "worm_bait",
+    "name": "Worm",
+    "rarity": "common",
+    "tags": [
+      "worm"
+    ],
+    "bite_speed_mod": 1.1,
+    "family_weight_mods": {
+      "panfish": 1.27,
+      "trout": 1.27,
+      "bass": 1.27,
+      "catfish": 1.27
+    },
+    "consumable": true,
+    "uses": 20,
+    "value": 5,
+    "description": "Panfish, trout, bass, catfish. Extremely versatile; strong scent."
+  },
+  {
+    "id": "nightcrawler_bait",
+    "name": "Nightcrawler",
     "rarity": "common",
     "tags": [
       "worm",
-      "insect"
-    ],
-    "bite_speed_mod": 1,
-    "type_weight_mods": {
-      "fish": 1,
-      "junk": 1,
-      "special": 1
-    },
-    "consumable": true,
-    "uses": 25,
-    "value": 5,
-    "description": "Dug out of the yard. Catches everything badly and nothing well."
-  },
-  {
-    "id": "dough_ball",
-    "name": "Dough Ball",
-    "rarity": "common",
-    "tags": [
       "dough",
       "corn",
       "bread"
     ],
-    "bite_speed_mod": 1.4,
-    "type_weight_mods": {
-      "fish": 1,
-      "junk": 1.2,
-      "special": 0.8
+    "bite_speed_mod": 1.05,
+    "family_weight_mods": {
+      "walleye": 1.27,
+      "bass": 1.27,
+      "catfish": 1.27,
+      "carp": 1.27
+    },
+    "consumable": true,
+    "uses": 18,
+    "value": 7,
+    "description": "Walleye, bass, catfish, carp. Large, durable natural bait."
+  },
+  {
+    "id": "maggots_bait",
+    "name": "Maggots",
+    "rarity": "common",
+    "tags": [
+      "insect"
+    ],
+    "bite_speed_mod": 0.9,
+    "family_weight_mods": {
+      "panfish": 1.4,
+      "trout": 1.4
+    },
+    "consumable": true,
+    "uses": 25,
+    "value": 6,
+    "description": "Panfish, trout, small fish. Tiny finesse bait."
+  },
+  {
+    "id": "crickets_bait",
+    "name": "Crickets",
+    "rarity": "common",
+    "tags": [
+      "insect"
+    ],
+    "bite_speed_mod": 1.15,
+    "family_weight_mods": {
+      "panfish": 1.4,
+      "trout": 1.4
+    },
+    "consumable": true,
+    "uses": 22,
+    "value": 6,
+    "description": "Panfish, trout, small predators. Excellent surface/shallow bait."
+  },
+  {
+    "id": "grasshoppers_bait",
+    "name": "Grasshoppers",
+    "rarity": "common",
+    "tags": [
+      "insect"
+    ],
+    "bite_speed_mod": 1.1,
+    "family_weight_mods": {
+      "trout": 1.4,
+      "panfish": 1.4
     },
     "consumable": true,
     "uses": 20,
-    "value": 8,
-    "description": "Bread and water pressed into a lump. Bites come fast, but so does garbage."
+    "value": 7,
+    "description": "Trout, panfish, river fish. Surface/natural presentation."
   },
   {
-    "id": "minnow_bucket",
-    "name": "Minnow Bucket",
+    "id": "leeches_bait",
+    "name": "Leeches",
+    "rarity": "common",
+    "tags": [
+      "baitfish"
+    ],
+    "bite_speed_mod": 1.2,
+    "family_weight_mods": {
+      "walleye": 1.32,
+      "bass": 1.32,
+      "panfish": 1.32
+    },
+    "consumable": true,
+    "uses": 15,
+    "value": 9,
+    "description": "Walleye, bass, perch. Strong movement."
+  },
+  {
+    "id": "minnow_bait",
+    "name": "Minnow",
+    "rarity": "common",
+    "tags": [
+      "minnow"
+    ],
+    "bite_speed_mod": 1.2,
+    "family_weight_mods": {
+      "bass": 1.32,
+      "walleye": 1.32,
+      "panfish": 1.32
+    },
+    "consumable": true,
+    "uses": 15,
+    "value": 10,
+    "description": "Bass, walleye, perch, predators. Universal small baitfish."
+  },
+  {
+    "id": "shiner_bait",
+    "name": "Shiner",
     "rarity": "uncommon",
     "tags": [
       "minnow",
       "baitfish"
     ],
-    "bite_speed_mod": 1.15,
-    "type_weight_mods": {
-      "fish": 1.3,
-      "junk": 0.6,
-      "special": 1
+    "bite_speed_mod": 1.25,
+    "family_weight_mods": {
+      "bass": 1.32,
+      "walleye": 1.32,
+      "pike": 1.32
     },
     "consumable": true,
-    "uses": 15,
-    "value": 18,
-    "description": "Live and panicking. Predators notice."
+    "uses": 14,
+    "value": 12,
+    "description": "Bass, walleye, pike. Larger active baitfish."
   },
   {
-    "id": "stink_bait",
-    "name": "Stink Bait",
+    "id": "small_baitfish_bait",
+    "name": "Small Baitfish",
     "rarity": "uncommon",
     "tags": [
-      "stinkbait",
-      "cutbait"
+      "baitfish"
     ],
-    "bite_speed_mod": 0.8,
-    "type_weight_mods": {
-      "fish": 1.1,
-      "junk": 0.5,
-      "special": 1
+    "bite_speed_mod": 1.15,
+    "consumable": true,
+    "uses": 15,
+    "value": 9,
+    "description": "Freshwater predators. General predator bait."
+  },
+  {
+    "id": "large_baitfish_bait",
+    "name": "Large Baitfish",
+    "rarity": "rare",
+    "tags": [
+      "baitfish"
+    ],
+    "bite_speed_mod": 1.0,
+    "family_weight_mods": {
+      "pike": 1.4,
+      "catfish": 1.4
     },
     "consumable": true,
     "uses": 12,
-    "value": 14,
-    "description": "You will smell it on your hands for two days. The catfish are worth it."
+    "value": 16,
+    "description": "Pike, catfish, Amazon/Nile predators. Big predator presentation."
   },
   {
-    "id": "live_shrimp",
-    "name": "Live Shrimp",
+    "id": "shrimp_bait",
+    "name": "Shrimp",
     "rarity": "uncommon",
     "tags": [
       "shrimp",
+      "saltwater"
+    ],
+    "bite_speed_mod": 1.25,
+    "consumable": true,
+    "uses": 15,
+    "value": 22,
+    "description": "Coastal, estuary, ocean. Highly attractive natural bait."
+  },
+  {
+    "id": "squid_strip_bait",
+    "name": "Squid Strip",
+    "rarity": "uncommon",
+    "tags": [
+      "saltwater"
+    ],
+    "bite_speed_mod": 0.95,
+    "consumable": true,
+    "uses": 14,
+    "value": 18,
+    "description": "Ocean, bottom fish. Tough saltwater bait."
+  },
+  {
+    "id": "mackerel_strip_bait",
+    "name": "Mackerel Strip",
+    "rarity": "uncommon",
+    "tags": [
+      "saltwater"
+    ],
+    "bite_speed_mod": 1.0,
+    "consumable": true,
+    "uses": 12,
+    "value": 20,
+    "description": "Large ocean predators. Strong scent/oily bait."
+  },
+  {
+    "id": "sardine_bait",
+    "name": "Sardine",
+    "rarity": "uncommon",
+    "tags": [
+      "saltwater",
+      "baitfish"
+    ],
+    "bite_speed_mod": 1.1,
+    "consumable": true,
+    "uses": 14,
+    "value": 16,
+    "description": "Ocean predators. Oily schooling baitfish."
+  },
+  {
+    "id": "anchovy_bait",
+    "name": "Anchovy",
+    "rarity": "uncommon",
+    "tags": [
+      "saltwater",
+      "baitfish"
+    ],
+    "bite_speed_mod": 1.1,
+    "consumable": true,
+    "uses": 16,
+    "value": 14,
+    "description": "Ocean predators. Small oily baitfish."
+  },
+  {
+    "id": "crab_bait",
+    "name": "Crab",
+    "rarity": "uncommon",
+    "tags": [
       "crustacean",
       "saltwater"
     ],
-    "bite_speed_mod": 1.3,
-    "type_weight_mods": {
-      "fish": 1.2,
-      "junk": 0.7,
-      "special": 1
-    },
+    "bite_speed_mod": 0.9,
     "consumable": true,
-    "uses": 15,
-    "value": 25,
-    "description": "Saltwater currency. Almost everything in the inlet eats these."
+    "uses": 12,
+    "value": 20,
+    "description": "Coastal/bottom fish. Tough shellfish bait."
   },
   {
-    "id": "cut_mullet",
-    "name": "Cut Mullet",
+    "id": "mussel_bait",
+    "name": "Mussel",
+    "rarity": "uncommon",
+    "tags": [
+      "crustacean",
+      "saltwater"
+    ],
+    "bite_speed_mod": 0.85,
+    "consumable": true,
+    "uses": 14,
+    "value": 15,
+    "description": "Bottom feeders. Natural scent/presentation."
+  },
+  {
+    "id": "cut_bait",
+    "name": "Cut Bait",
     "rarity": "uncommon",
     "tags": [
       "cutbait",
       "saltwater"
     ],
     "bite_speed_mod": 0.9,
+    "family_weight_mods": {
+      "catfish": 1.65
+    },
     "type_weight_mods": {
-      "fish": 1.25,
-      "junk": 0.5,
-      "special": 1.1
+      "junk": 0.7
     },
     "consumable": true,
-    "uses": 14,
-    "value": 20,
-    "description": "Oily chunks that lay down a scent trail. Big fish food."
+    "uses": 15,
+    "value": 18,
+    "description": "Catfish, large predators, ocean. Strong scent trail."
+  },
+  {
+    "id": "dead_baitfish_bait",
+    "name": "Dead Baitfish",
+    "rarity": "rare",
+    "tags": [
+      "cutbait",
+      "baitfish"
+    ],
+    "bite_speed_mod": 0.8,
+    "family_weight_mods": {
+      "pike": 1.4,
+      "catfish": 1.4
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "consumable": true,
+    "uses": 12,
+    "value": 17,
+    "description": "Pike, catfish, large predators. Slow/scent-heavy presentation."
+  },
+  {
+    "id": "chicken_liver_bait",
+    "name": "Chicken/Liver Bait",
+    "rarity": "rare",
+    "tags": [
+      "stinkbait"
+    ],
+    "bite_speed_mod": 0.8,
+    "family_weight_mods": {
+      "catfish": 1.65
+    },
+    "type_weight_mods": {
+      "junk": 0.5,
+      "fish": 1.15
+    },
+    "consumable": true,
+    "uses": 18,
+    "value": 24,
+    "description": "Catfish and scavengers. Extremely strong scent."
   }
 ]

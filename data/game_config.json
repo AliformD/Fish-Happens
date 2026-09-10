@@ -7,7 +7,7 @@
     "rod": "creek_finesse_rod",
     "reel": "creek_button_50_reel",
     "line": "finesse_mono_line",
-    "bait": "garden_worm",
+    "bait": "worm_bait",
     "lure": null,
     "rig": null
   },
@@ -15,13 +15,13 @@
   "starter_gear": [
     "finesse_bass_rod",
     "bass_mono_line",
-    "inline_spinner"
+    "inline_spinner_lure"
   ],
   "starter_bait": [
-    "dough_ball"
+    "crickets_bait"
   ],
   "_comment_free_bait": "Bait that can never run out, so the player can never get stuck with no way to fish. See design spec section 14, question 3.",
-  "free_bait": "garden_worm",
+  "free_bait": "worm_bait",
   "_comment_emergency_gear": "The free rod, reel and line offered in the Shop the moment the player owns none of one of them at all - selling every rod you own, say. These should be worse than the starter gear, so claiming one is a rescue rather than a reason to sell everything. Marked excluded_from_boxes in their own files so they never turn up as loot. See design spec section 14, question 8.",
   "emergency_gear": {
     "rod": "loaner_rod",

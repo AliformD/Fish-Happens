@@ -214,12 +214,14 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
     // A special item with a grants block hands over gear rather than money.
     // (Design spec section 14, question 5 - opening something beats being
     // handed cash.) Anything that will not fit comes back as overflow so the
-    // reveal screen can offer to sell it instead of losing it.
+    // reveal screen can offer to sell it instead of losing it. A bait grant
+    // routes to a bait stack rather than the gear inventory -
+    // stowGrantedGear (js/game/inventory.js) makes that call.
     const granted = rollSpecialGrants(store, gameState, catchResult.catchable);
     const grantOverflow = [];
 
     for (const grant of granted) {
-        if (addGear(store, gameState, grant.gear.id, rarityToStampOnInstance(grant)) === null) {
+        if (stowGrantedGear(store, gameState, grant.gear.id, rarityToStampOnInstance(grant)) === null) {
             grantOverflow.push(grant);
         }
     }

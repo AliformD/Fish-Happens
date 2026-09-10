@@ -29,6 +29,7 @@ const {
     planFightStages, computeHooksetWindows, judgeHookset,
     createFightSession, advanceFight, describeFightLoss,
     depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
+    findReachableDepths, rollWaitMilliseconds,
     computeMaxDurability, startingConditionFor, getGearCondition, describeConditionFraction,
     effectiveGearRarity,
     tickWearForCast, rollLureRigLossOnFailure, GEAR_STORE_FOR_SLOT,
@@ -43,6 +44,7 @@ const {
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
     claimEmergencyGear, takeNextInstanceId,
     saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack, addGear,
+    stowGrantedBait, stowGrantedGear,
     refreshBonuses, bonusAppliesTo, describeTimeLeft, worldMinutesSinceStart,
     listFamiliesInContent, listWaterTypesInContent,
     effectiveTimesSold, daysUntilNextRecovery, recordSale,
@@ -1489,7 +1491,15 @@ check("gear that will not fit comes back as overflow rather than vanishing",
         store.gameConfig.inventory_caps = Object.assign({}, store.gameConfig.inventory_caps,
             { gear: state.inventory.gear.length });
 
-        const opened = openTackleBox(store, state, boxToTest.id);
+        // A box drawing from the "baits" pool would route through
+        // stowGrantedBait instead (js/game/inventory.js), which restocks an
+        // already-owned stack with no room check at all - correct there,
+        // but it would confound this test's own claim. rodOnlyBox can only
+        // ever draw from the durability-tracked gear inventory this test
+        // is actually about.
+        const rodOnlyBox = store.lists.tackleboxes.find(box =>
+            Array.isArray(box.guaranteed) && box.guaranteed.every(g => g.pool === "rods"));
+        const opened = openTackleBox(store, state, (rodOnlyBox || boxToTest).id);
         store.gameConfig.inventory_caps.gear = 100000;
 
         return opened.ok && opened.overflow.length === opened.results.length;
@@ -4432,6 +4442,201 @@ check("a tackle box whose guaranteed pool names \"rigs\" only ever pulls real ri
     const state = richPlayer();
     const results = rollTackleBoxContents(store, state, rigOnlyBox);
     return results.length > 0 && results.every(result => result.gear._storeName === "rigs");
+})());
+
+// ---------------------------------------------------------------------------
+group("The bait catalog (roadmap 3, phase 41)");
+
+check("the catalog spans more than a handful of baits now", store.lists.baits.length >= 15,
+    store.lists.baits.length + " baits loaded");
+
+check("every real bait still carries its own rarity - bait never moved to the rolled-rarity model phases 36-40 gave everything else, since a bait stack has no per-copy identity to roll one onto", (function () {
+    return store.lists.baits.every(bait => bait.rarity !== undefined);
+})());
+
+check("starter_setup.bait, free_bait, every entry of starter_bait, and every fish's perfect_setup.bait reference a real bait", (function () {
+    const config = store.gameConfig;
+    const baitIds = new Set(store.lists.baits.map(b => b.id));
+    const perfectSetupBaitIds = store.lists.fish
+        .map(f => f.perfect_setup && f.perfect_setup.bait)
+        .filter(Boolean);
+    return baitIds.has(config.starter_setup.bait)
+        && baitIds.has(config.free_bait)
+        && config.starter_bait.every(id => baitIds.has(id))
+        && perfectSetupBaitIds.length > 0 && perfectSetupBaitIds.every(id => baitIds.has(id));
+})());
+
+check("a bait's own bite_speed_mod actually shortens or lengthens the wait before a bite, the same mechanism lures now share", (function () {
+    const fastBait = store.lists.baits.reduce((best, bait) =>
+        (typeof bait.bite_speed_mod === "number" && bait.bite_speed_mod > (best ? best.bite_speed_mod : -Infinity)) ? bait : best, null);
+    const slowBait = store.lists.baits.reduce((best, bait) =>
+        (typeof bait.bite_speed_mod === "number" && bait.bite_speed_mod < (best ? best.bite_speed_mod : Infinity)) ? bait : best, null);
+    if (!fastBait || !slowBait || fastBait.bite_speed_mod <= slowBait.bite_speed_mod) { return false; }
+
+    const fastGear = Object.assign({}, fightTestGear, { bait: fastBait, lure: null });
+    const slowGear = Object.assign({}, fightTestGear, { bait: slowBait, lure: null });
+    const samples = 300;
+    let fastTotal = 0;
+    let slowTotal = 0;
+    for (let i = 0; i < samples; i++) {
+        fastTotal += rollWaitMilliseconds(store, fastGear);
+        slowTotal += rollWaitMilliseconds(store, slowGear);
+    }
+    return (fastTotal / samples) < (slowTotal / samples);
+})());
+
+// ---------------------------------------------------------------------------
+group("The lure catalog (roadmap 3, phase 41)");
+
+check("the catalog spans more than a handful of lures now", store.lists.lures.length >= 40,
+    store.lists.lures.length + " lures loaded");
+
+check("no lure carries a rarity except the one named in starter_gear - lures went rarity-less like phases 36-40's gear, unlike bait", (function () {
+    const config = store.gameConfig;
+    const starterGearLureId = config.starter_gear.find(id => (store.byId[id] || {})._storeName === "lures");
+    return store.lists.lures.every(lure => lure.id === starterGearLureId || lure.rarity === undefined);
+})());
+
+check("the lure named in starter_gear has a rarity of its own - no box roll behind it", (function () {
+    const config = store.gameConfig;
+    const starterGearLure = store.byId[config.starter_gear.find(id => (store.byId[id] || {})._storeName === "lures")];
+    return starterGearLure !== undefined && starterGearLure.rarity !== undefined;
+})());
+
+check("a real, rarity-less lure or rig still resolves to a real loss-risk percentage once its effective/rolled rarity is used, not the content's own (almost always undefined) rarity field - a real browser check this phase caught the Gear screen showing neither a rarity tag nor a \"Loss risk\" row for any rarity-less lure or rig, since js/ui/view-gear.js only ever resolved a card's rolled instance for the three durability-tracked stores, missing lures and rigs entirely; a bug that predates this phase (rigs, phase 40) but this phase's near-50 rarity-less lures made suddenly much more visible", (function () {
+    const lossTable = store.gameConfig.durability.lure_rig_loss_chance_by_rarity;
+    const rarityLessLure = store.lists.lures.find(lure => lure.rarity === undefined);
+    if (!rarityLessLure) { return false; }
+    const rolledRarity = effectiveGearRarity(rarityLessLure,
+        { instanceId: "x", contentId: rarityLessLure.id, rarity: "epic" });
+    return typeof lossTable[rarityLessLure.rarity] !== "number"
+        && typeof lossTable[rolledRarity] === "number";
+})());
+
+check("every fish's perfect_setup.lure references a real lure", (function () {
+    const lureIds = new Set(store.lists.lures.map(l => l.id));
+    const perfectSetupLureIds = store.lists.fish
+        .map(f => f.perfect_setup && f.perfect_setup.lure)
+        .filter(Boolean);
+    return perfectSetupLureIds.length > 0 && perfectSetupLureIds.every(id => lureIds.has(id));
+})());
+
+check("a lure can legally carry its own bite_speed_mod now - the schema gap fight.js's rollWaitMilliseconds always read around is closed for real", (function () {
+    // Before this phase the lure schema had no bite_speed_mod rule at all,
+    // so the validator flagged every real lure's own value as an unknown
+    // field (design spec rule 3 - unknown fields are ignored, only noted,
+    // never dropped, which is exactly why the plain functional check below
+    // could not have caught this gap on its own).
+    const hasNote = validationResult.problems.some(problem =>
+        problem.severity === "note" && problem.fileName === "lures.json"
+        && typeof problem.fieldPath === "string" && problem.fieldPath.includes("bite_speed_mod"));
+    return !hasNote && store.lists.lures.some(lure => typeof lure.bite_speed_mod === "number");
+})());
+
+check("a lure's bite_speed_mod is actually read as the fallback when there is no bait to override it, not just legal on paper", (function () {
+    const fastLure = store.lists.lures.reduce((best, lure) =>
+        (typeof lure.bite_speed_mod === "number" && lure.bite_speed_mod > (best ? best.bite_speed_mod : -Infinity)) ? lure : best, null);
+    const slowLure = store.lists.lures.reduce((best, lure) =>
+        (typeof lure.bite_speed_mod === "number" && lure.bite_speed_mod < (best ? best.bite_speed_mod : Infinity)) ? lure : best, null);
+    if (!fastLure || !slowLure || fastLure.bite_speed_mod <= slowLure.bite_speed_mod) { return false; }
+
+    const fastGear = Object.assign({}, fightTestGear, { bait: null, lure: fastLure });
+    const slowGear = Object.assign({}, fightTestGear, { bait: null, lure: slowLure });
+    const samples = 300;
+    let fastTotal = 0;
+    let slowTotal = 0;
+    for (let i = 0; i < samples; i++) {
+        fastTotal += rollWaitMilliseconds(store, fastGear);
+        slowTotal += rollWaitMilliseconds(store, slowGear);
+    }
+    return (fastTotal / samples) < (slowTotal / samples);
+})());
+
+check("bait's own bite_speed_mod still wins over a lure's when both are equipped, unchanged by this phase", (function () {
+    const gear = Object.assign({}, fightTestGear, {
+        bait: { id: "b", name: "Test Bait", bite_speed_mod: 5 },
+        lure: { id: "u", name: "Test Lure", bite_speed_mod: 0.2 }
+    });
+    const config = store.gameConfig.fight;
+    const samples = 200;
+    let total = 0;
+    for (let i = 0; i < samples; i++) { total += rollWaitMilliseconds(store, gear); }
+    // At bite_speed_mod 5 the whole range sits under a fifth of the base
+    // maximum - a range that low is only reachable if the bait's 5 won, not
+    // the lure's 0.2, which would instead average out far higher.
+    return (total / samples) < config.wait_maximum_ms / 5;
+})());
+
+check("a real depth-locked lure (a genuine surface-only pattern from the sheet) actually pins reachable depths down to its lock, the mechanism the new \"Depth lock\" UI row exists to show", (function () {
+    const lockedLure = store.lists.lures.find(lure => Array.isArray(lure.depth_lock) && lure.depth_lock.length > 0);
+    if (!lockedLure) { return false; }
+    const gear = Object.assign({}, fightTestGear, { lure: lockedLure });
+    const reachable = findReachableDepths(store, gear, ["shallow", "mid", "deep"]);
+    return reachable.length > 0 && reachable.every(depth => lockedLure.depth_lock.includes(depth));
+})());
+
+// ---------------------------------------------------------------------------
+group("A rolled bait routes to the bait stack it belongs in, not the durability-tracked gear array (roadmap 3, phase 41)");
+
+// Predates this phase, but shipping a real 20-bait catalog on top of a box
+// that structurally could not deliver it needed the same "fix what you find"
+// treatment phase 39 gave the swordfish visibility bug: openTackleBox and
+// cast.js's special-grant loop both called addGear unconditionally, which
+// always pushed a durability-tracked row into inventory.gear even for a
+// bait pull - bait the player could never see, equip or use, since nothing
+// that reads bait ever looks in the gear array. stowGrantedGear is the
+// shared dispatcher both call sites now go through instead.
+
+check("stowGrantedGear routes a real bait id to a bait stack in inventory.bait, not a row in inventory.gear", (function () {
+    const state = richPlayer();
+    const bait = store.lists.baits[0];
+    const gearCountBefore = state.inventory.gear.length;
+
+    const stack = stowGrantedGear(store, state, bait.id, undefined);
+
+    return stack !== null
+        && findBaitStack(state, bait.id) !== null
+        && state.inventory.gear.length === gearCountBefore;
+})());
+
+check("stowGrantedGear still routes a real rod, reel, line, lure or rig id to addGear's own gear array, exactly as before this phase", (function () {
+    const state = richPlayer();
+    const rod = store.lists.rods[0];
+    const baitCountBefore = state.inventory.bait.length;
+
+    const instance = stowGrantedGear(store, state, rod.id, undefined);
+
+    return instance !== null
+        && state.inventory.gear.some(g => g.instanceId === instance.instanceId)
+        && state.inventory.bait.length === baitCountBefore;
+})());
+
+check("a real tackle box whose guaranteed slots only ever name the \"baits\" pool delivers stackable bait, not orphaned gear rows", (function () {
+    const baitOnlyBox = store.lists.tackleboxes.find(box =>
+        Array.isArray(box.guaranteed) && box.guaranteed.length > 0
+        && box.guaranteed.every(g => g.pool === "baits"));
+    if (!baitOnlyBox) { return false; }
+
+    const state = richPlayer();
+    const gearCountBefore = state.inventory.gear.length;
+    const opened = openTackleBox(store, state, baitOnlyBox.id);
+
+    return opened.ok
+        && opened.results.length > 0
+        && opened.results.every(result => findBaitStack(state, result.gear.id) !== null)
+        && state.inventory.gear.length === gearCountBefore;
+})());
+
+check("stowGrantedBait tops up an already-owned stack rather than creating a second one", (function () {
+    const state = richPlayer();
+    const bait = store.lists.baits[0];
+    stowGrantedGear(store, state, bait.id, undefined);
+    const usesAfterFirst = findBaitStack(state, bait.id).usesRemaining;
+
+    stowGrantedGear(store, state, bait.id, undefined);
+
+    const stacksOfThisBait = state.inventory.bait.filter(s => s.contentId === bait.id).length;
+    return stacksOfThisBait === 1 && findBaitStack(state, bait.id).usesRemaining > usesAfterFirst;
 })());
 
 // ---------------------------------------------------------------------------

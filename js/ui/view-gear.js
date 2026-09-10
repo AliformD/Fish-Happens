@@ -282,6 +282,9 @@ function describeGearStats(entry) {
     if (Array.isArray(entry.depth_bonus) && entry.depth_bonus.length > 0) {
         rows.push(makeStatRow("Also reaches", entry.depth_bonus.map(capitaliseFirstLetter).join(", ")));
     }
+    if (Array.isArray(entry.depth_lock) && entry.depth_lock.length > 0) {
+        rows.push(makeStatRow("Depth lock", entry.depth_lock.map(capitaliseFirstLetter).join(", ")));
+    }
     if (Array.isArray(entry.tags) && entry.tags.length > 0) {
         rows.push(makeStatRow("Tags", entry.tags.join(", ")));
     }
@@ -334,11 +337,16 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
     // The exact physical copy, when this card is precise to one - a rod
     // whose content entry carries no rarity of its own gets one rolled onto
     // each instance separately (roadmap 3), so the card has to show what
-    // THIS copy actually is, not just what the content says.
-    const wearableInstance = (isWearable && sellableInstanceId)
+    // THIS copy actually is, not just what the content says. Rolled rarity
+    // is not limited to the three durability-tracked stores - lures and
+    // rigs roll one too (phases 40-41) - so this is resolved off
+    // sellableInstanceId alone. wearableInstance stays gated on isWearable
+    // below, since only rods/reels/lines get a condition bar.
+    const instanceForThisCard = sellableInstanceId
         ? app.gameState.inventory.gear.find(item => item.instanceId === sellableInstanceId)
         : null;
-    const displayRarity = effectiveGearRarity(entry, wearableInstance);
+    const wearableInstance = isWearable ? instanceForThisCard : null;
+    const displayRarity = effectiveGearRarity(entry, instanceForThisCard);
 
     const card = makeElement("div", "gear-card" + (isOnTheRod ? " gear-card-equipped" : ""));
 
@@ -367,10 +375,14 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
 
     // Lures and rigs do not wear down - instead a failed cast risks losing
     // them outright. Naming the real configured number here means the risk
-    // the player sees is the risk actually being used.
+    // the player sees is the risk actually being used - read off displayRarity
+    // (the resolved, possibly-rolled rarity), not entry.rarity, since most
+    // lures and every rig carry no rarity of their own at all (roadmap 3,
+    // phases 40-41) and rollLureRigLossOnFailure itself always rolls or
+    // resolves one the same way (js/game/durability.js).
     if (entry._storeName === "lures" || entry._storeName === "rigs") {
         const lossTable = (app.store.gameConfig.durability || {}).lure_rig_loss_chance_by_rarity || {};
-        const chance = lossTable[entry.rarity];
+        const chance = lossTable[displayRarity];
         if (typeof chance === "number") {
             statRows.push(makeStatRow("Loss risk", Math.round(chance * 100) + "% if you fail to land the catch"));
         }
