@@ -790,7 +790,51 @@ function validateDifficultyTiers(report, context, fileData) {
     return acceptedTiers;
 }
 
-function validateGameConfig(report, context, fileData) {
+/**
+ * Looks a gear id up in its RAW file data - the built content store does not
+ * exist yet while validation runs, so this is the only way to see whether an
+ * entry carries a "rarity" field of its own.
+ *
+ * Pass storeName to search one specific gear file (rods.json, say); omit it
+ * to search every file that feeds the shared allGear pool, which is what
+ * starter_gear draws from.
+ */
+function findRawGearEntry(rawFiles, gearId, storeName) {
+    const filesToSearch = storeName
+        ? CONTENT_FILES.filter(f => f.storeAs === storeName)
+        : CONTENT_FILES.filter(f => f.mergeInto === "allGear");
+
+    for (const fileEntry of filesToSearch) {
+        const fileData = rawFiles[fileEntry.fileName];
+        if (!Array.isArray(fileData)) {
+            continue;
+        }
+        const found = fileData.find(entry => isPlainObject(entry) && entry.id === gearId);
+        if (found) {
+            return found;
+        }
+    }
+    return undefined;
+}
+
+/**
+ * Starter and emergency gear is fixed, named content with no box roll behind
+ * it - unlike anything a box hands out, there is no moment a rarity gets
+ * rolled onto it (see effectiveGearRarity, js/game/durability.js). So it
+ * needs a rarity of its own, or it silently reads as indestructible.
+ */
+function warnIfGearHasNoRarity(report, rawFiles, fileName, fieldPath, slotOrIndex, gearId, storeName) {
+    const entry = findRawGearEntry(rawFiles, gearId, storeName);
+    if (entry && entry.rarity === undefined) {
+        report.warning(fileName, fieldPath, slotOrIndex,
+            "\"" + gearId + "\" has no rarity of its own. Gear normally gets one rolled onto it"
+            + " when a tackle box hands it out, but " + fieldPath + " gives it directly, with no"
+            + " roll behind it - so right now it would be treated as indestructible.",
+            "Add a \"rarity\" field to it in its own file.");
+    }
+}
+
+function validateGameConfig(report, context, fileData, rawFiles) {
     const fileName = "game_config.json";
 
     if (!isPlainObject(fileData)) {
@@ -821,6 +865,8 @@ function validateGameConfig(report, context, fileData) {
                     "There is no " + slotName + " with the id \"" + gearId + "\","
                     + " so the player would start the game without one.",
                     suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            } else {
+                warnIfGearHasNoRarity(report, rawFiles, fileName, "starter_setup", slotName, gearId, storeName);
             }
         }
     } else {
@@ -851,6 +897,8 @@ function validateGameConfig(report, context, fileData) {
                     "There is no " + slotName + " with the id \"" + gearId + "\","
                     + " so a player who sold every " + slotName + " they own would have no rescue.",
                     suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            } else {
+                warnIfGearHasNoRarity(report, rawFiles, fileName, "emergency_gear", slotName, gearId, storeName);
             }
         }
     }
@@ -858,6 +906,16 @@ function validateGameConfig(report, context, fileData) {
     // Extra starting gear and bait.
     checkIdListAgainstStores(report, context, fileName, "starter_gear", fileData.starter_gear, "allGear");
     checkIdListAgainstStores(report, context, fileName, "starter_bait", fileData.starter_bait, "baits");
+
+    if (Array.isArray(fileData.starter_gear)) {
+        const knownGearIds = context.idsByStore.allGear || [];
+        fileData.starter_gear.forEach(function (gearId, indexInList) {
+            if (knownGearIds.includes(gearId)) {
+                warnIfGearHasNoRarity(report, rawFiles, fileName, "starter_gear",
+                    "[" + indexInList + "]", gearId);
+            }
+        });
+    }
 
     if (typeof fileData.free_bait === "string") {
         const knownBaitIds = context.idsByStore.baits || [];
@@ -1281,7 +1339,7 @@ function validateAllContent(rawFiles, loadProblems) {
         if (fileEntry.schemaName === "difficultyTiers") {
             acceptedByFile[fileEntry.fileName] = validateDifficultyTiers(report, context, fileData);
         } else if (fileEntry.schemaName === "gameConfig") {
-            validateGameConfig(report, context, fileData);
+            validateGameConfig(report, context, fileData, rawFiles);
             acceptedByFile[fileEntry.fileName] = fileData;
         } else {
             acceptedByFile[fileEntry.fileName] = validateListFile(report, context, fileEntry, fileData);

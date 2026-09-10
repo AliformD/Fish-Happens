@@ -352,6 +352,29 @@ Three things worth knowing:
 You never have to use a category word. A rod with its numbers typed out and no
 `power` at all works exactly as it always did.
 
+### `rarity` is optional on gear — leave it off for a box-only design
+
+Every fish and junk item still needs `rarity` — it decides how hard the fight
+is. Gear is different: `rarity` on a rod, reel or line is now **optional**.
+
+Leave it off and something changes about what the item means. "Muskie
+Hunter" isn't a common rod or a mythic rod — it's just Muskie Hunter. The
+*copy* a tackle box hands over gets its own rarity rolled on the spot, so two
+players who both pull a Muskie Hunter can end up with a common that wears
+out in a week and a mythic that lasts for months. Durability, loss chance and
+the rarity shown on the Gear screen all follow that rolled rarity, not
+anything written on the rod itself.
+
+Write `rarity` on a rod the way you always did and nothing changes — that
+rod always is that rarity, exactly as before.
+
+**One thing this does NOT cover**: `starter_setup`, `emergency_gear` and
+`starter_gear` in `game_config.json` hand a rod straight to the player, with
+no box roll in between — so if one of them names a rarity-less rod, there is
+never a moment a rarity gets rolled, and it would be treated as
+indestructible. `check-content.mjs` warns if you do this. Give that rod an
+explicit `rarity` instead.
+
 ---
 
 ## Adding a location

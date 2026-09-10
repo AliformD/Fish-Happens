@@ -103,15 +103,21 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
     function makeRevealCard(result) {
         const gearEntry = result.gear;
 
+        // rarityGiven, not gearEntry.rarity - it is already resolved for
+        // both an ordinary rarity-bearing entry (where it is exactly
+        // gearEntry.rarity) and a rarity-less one whose copy just had a
+        // rarity rolled onto it (roadmap 3). See crates.js's pickGearOfRarity.
+        const rarity = result.rarityGiven;
+
         // The pity slot gets its own class alongside the usual rarity one,
         // which css/components.css uses to swap out the bouncy entrance for
         // something steadier - it was owed, not lucky.
-        const card = makeElement("div", "reveal-card reveal-" + gearEntry.rarity
+        const card = makeElement("div", "reveal-card reveal-" + rarity
             + (result.wasPity ? " reveal-card-pity" : ""));
 
         const heading = makeElement("div", "gear-heading");
         heading.appendChild(makeElement("span", "gear-name", gearEntry.name));
-        heading.appendChild(makeTag(capitaliseFirstLetter(gearEntry.rarity), gearEntry.rarity));
+        heading.appendChild(makeTag(capitaliseFirstLetter(rarity), rarity));
         card.appendChild(heading);
 
         card.appendChild(makeElement("div", "reveal-kind",

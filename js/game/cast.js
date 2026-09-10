@@ -219,7 +219,7 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
     const grantOverflow = [];
 
     for (const grant of granted) {
-        if (addGear(store, gameState, grant.gear.id) === null) {
+        if (addGear(store, gameState, grant.gear.id, rarityToStampOnInstance(grant)) === null) {
             grantOverflow.push(grant);
         }
     }
