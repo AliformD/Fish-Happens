@@ -52,7 +52,14 @@ function getFightConfig(store) {
         dangerFillPerSecond: numberOr("danger_fill_per_second", 1.0),
         dangerDrainPerSecond: numberOr("danger_drain_per_second", 1.5),
 
-        landSeconds: numberOr("land_seconds", 3.0)
+        landSeconds: numberOr("land_seconds", 3.0),
+
+        // A reel's drag_lb sets the fight's pace - see createFightSession's
+        // dragMultiplier and the fight block's own comment in game_config.json.
+        // (Roadmap 3, phase 38.)
+        dragReferenceLb: numberOr("drag_reference_lb", 15),
+        dragMultiplierMin: numberOr("drag_multiplier_min", 0.85),
+        dragMultiplierMax: numberOr("drag_multiplier_max", 1.4)
     };
 }
 
@@ -299,6 +306,29 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         stamina = stamina * (1 - (0.15 * extraStaminaRelief));
     }
 
+    // A reel's own drag_lb sets the pace of the fight - not whether it is
+    // winnable, that is still only ever the rod/line size check in
+    // findGearFailure. Compared against a reference drag and clamped down
+    // to a modest range - see the fight block's own comment in
+    // game_config.json for what this multiplier goes on to do.
+    const dragLb = (gear.reel && typeof gear.reel.drag_lb === "number")
+        ? gear.reel.drag_lb
+        : fightConfig.dragReferenceLb;
+    let dragMultiplier = dragLb / fightConfig.dragReferenceLb;
+    if (dragMultiplier < fightConfig.dragMultiplierMin) {
+        dragMultiplier = fightConfig.dragMultiplierMin;
+    }
+    if (dragMultiplier > fightConfig.dragMultiplierMax) {
+        dragMultiplier = fightConfig.dragMultiplierMax;
+    }
+
+    // How much faster (or slower) the reel brings in a beaten fish, once
+    // stamina has run out and the "land" stage begins.
+    const retrieveSpeed = (gear.reel && typeof gear.reel.retrieve_speed === "number")
+        ? gear.reel.retrieve_speed
+        : 1;
+    const safeRetrieveSpeed = retrieveSpeed > 0 ? retrieveSpeed : 1;
+
     return {
         stage: plan.runLand ? "fight" : "won",
         style: plan.style,
@@ -308,6 +338,7 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         bandFloor: bandFloor,
         bandTop: bandTop,
         tensionSpeedFactor: tensionSpeedFactor,
+        dragMultiplier: dragMultiplier,
 
         stamina: stamina,
         maximumStamina: stamina,
@@ -326,7 +357,7 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         erratic: typeof tier.erratic === "number" ? tier.erratic : 1,
 
         landProgress: 0,
-        landSeconds: fightConfig.landSeconds,
+        landSeconds: fightConfig.landSeconds / safeRetrieveSpeed,
 
         hooksetQuality: hooksetQuality,
         valueBonus: hooksetQuality === "perfect" ? fightConfig.perfectHooksetValueBonus : 1,
@@ -400,7 +431,10 @@ function advanceFight(session, deltaSeconds, playerInput) {
 
     // --- Tension ----------------------------------------------------------
     if (isPulling) {
-        let risePerSecond = config.tensionRisePerSecond * session.tensionSpeedFactor;
+        // A higher-drag reel puts more pressure on with every pull - tension
+        // climbs faster, which is exactly what makes it easier to overshoot
+        // into a snap on a reel built to hit hard. (Roadmap 3, phase 38.)
+        let risePerSecond = config.tensionRisePerSecond * session.tensionSpeedFactor * session.dragMultiplier;
 
         // Hauling the wrong way loads the line without tiring the fish.
         if (!pullingTheRightWay) {
@@ -421,7 +455,9 @@ function advanceFight(session, deltaSeconds, playerInput) {
     const keepingPressureOn = session.tension >= session.bandFloor;
 
     if (isPulling && pullingTheRightWay && keepingPressureOn) {
-        session.stamina -= config.staminaDrainPerSecond * deltaSeconds;
+        // Same reel drag, the other side of it - more pressure tires the
+        // fish out faster too. (Roadmap 3, phase 38.)
+        session.stamina -= config.staminaDrainPerSecond * session.dragMultiplier * deltaSeconds;
         if (session.stamina < 0) {
             session.stamina = 0;
         }

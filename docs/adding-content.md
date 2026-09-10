@@ -314,7 +314,7 @@ handful of numbers. These five are set up:
 | `rods.json` | `power` | `ultralight` … `monster` (9 rungs, `extra_heavy` and up are pure headroom for fish bigger than any in the game yet) |
 | `rods.json` | `action` | `slow` … `extra_fast` |
 | `rods.json` | `length` | `short` … `extra_long` |
-| `reels.json` | `family` | `spincast`, `spinning`, `baitcast`, `conventional`, `electric` |
+| `reels.json` | `family` | `spincast`, `spinning`, `baitcast`, `conventional`, `conventional_trolling`, `electric`, `fly` |
 | `lines.json` | `material` | `monofilament`, `copolymer`, `fluorocarbon`, `braid`, `wire` |
 
 So this rod:
@@ -346,6 +346,23 @@ cast fall short.
 `rod_type_table` — it is shown on the Gear screen and nothing more yet. A
 mismatched reel works exactly as well as a matched one until setup fitness
 (a later phase) makes that a real, soft penalty.
+
+A reel's own `retrieve_speed` and `drag_lb` are different again — unlike a
+rod's `power`/`action`/`length`, these are written **per item**, not derived
+from `reel_family_table`, because the real reel catalog has 55 distinct
+gear ratios and drag ratings, not five. `family` still comes from the table
+(it's the one thing a whole family really does share), and a reel that
+writes nothing of its own for `retrieve_speed`/`drag_lb` still falls back to
+its family's row — that's exactly what the six `fly` reels do: the sheet
+gives no real numbers for that family, so they lean on `fly`'s row in
+`reel_family_table` rather than guessing at data that doesn't exist. Both
+fields have a real, live effect on a fight (`js/game/fight.js`):
+`retrieve_speed` scales how long the "land" stage takes once the fish is
+worn down, and `drag_lb` (compared against `drag_reference_lb` and clamped
+between `drag_multiplier_min`/`drag_multiplier_max`) speeds up or slows down
+both the tension climb and the fish's stamina drain — a higher-drag reel
+makes for a quicker, more aggressive fight, with more risk of overshooting
+into a snap.
 
 Four things worth knowing:
 

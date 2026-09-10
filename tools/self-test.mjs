@@ -752,6 +752,112 @@ check("a fish inside both limits breaks nothing",
     findGearFailure(store, fightTestGear, { catchable: { requires: {} }, sizeInPounds: 5 }) === null);
 
 // ---------------------------------------------------------------------------
+group("Reel mechanics: retrieve_speed and drag_lb (roadmap 3, phase 38)");
+
+const baseLandSeconds = store.gameConfig.fight.land_seconds;
+const dragReferenceLb = store.gameConfig.fight.drag_reference_lb;
+const dragMultiplierMin = store.gameConfig.fight.drag_multiplier_min;
+const dragMultiplierMax = store.gameConfig.fight.drag_multiplier_max;
+const landPlan = { style: "tension", runLand: true };
+
+check("no retrieve_speed at all behaves exactly as before - lands in the base time",
+    newFight("common").landSeconds === baseLandSeconds);
+
+const fastReelGear = Object.assign({}, fightTestGear, {
+    reel: Object.assign({}, fightTestGear.reel, { retrieve_speed: 1.5 })
+});
+const slowReelGear = Object.assign({}, fightTestGear, {
+    reel: Object.assign({}, fightTestGear.reel, { retrieve_speed: 0.5 })
+});
+const fastLandSession = createFightSession(store, fakeCatch("fish", "common", 5), fastReelGear, landPlan, "normal", 0, null);
+const slowLandSession = createFightSession(store, fakeCatch("fish", "common", 5), slowReelGear, landPlan, "normal", 0, null);
+
+check("a fast reel's retrieve_speed shortens the land stage",
+    fastLandSession.landSeconds < baseLandSeconds,
+    fastLandSession.landSeconds.toFixed(2) + "s vs base " + baseLandSeconds + "s");
+check("a slow reel's retrieve_speed lengthens the land stage",
+    slowLandSession.landSeconds > baseLandSeconds,
+    slowLandSession.landSeconds.toFixed(2) + "s vs base " + baseLandSeconds + "s");
+check("the land time scales exactly by retrieve_speed, not just in the right direction",
+    Math.abs(fastLandSession.landSeconds - baseLandSeconds / 1.5) < 0.0001
+        && Math.abs(slowLandSession.landSeconds - baseLandSeconds / 0.5) < 0.0001);
+
+check("the land stage itself, played out frame by frame, actually takes that long", (function () {
+    // The land stage starts once the fish's stamina hits zero - jump straight
+    // there rather than fighting it down, since only the land stage is under
+    // test here. Start tension centred in the safe band, same as a skilled
+    // player would hold it, so landProgress advances every single frame.
+    const session = createFightSession(store, fakeCatch("fish", "common", 5), fastReelGear, landPlan, "normal", 0, null);
+    session.stage = "land";
+    session.stamina = 0;
+    session.landProgress = 0;
+    session.tension = (session.bandFloor + session.bandTop) / 2;
+    let frames = 0;
+    while (session.stage === "land" && frames < 10000) {
+        advanceFight(session, 1 / 60, skilledPlayer(session));
+        frames++;
+    }
+    const secondsToLand = frames / 60;
+    return session.stage === "won" && Math.abs(secondsToLand - fastLandSession.landSeconds) < 0.15;
+})());
+
+check("no drag_lb at all behaves exactly as before - a neutral, unclamped multiplier",
+    newFight("common").dragMultiplier === 1);
+
+const highDragGear = Object.assign({}, fightTestGear, {
+    reel: Object.assign({}, fightTestGear.reel, { drag_lb: dragReferenceLb * 3 })
+});
+const lowDragGear = Object.assign({}, fightTestGear, {
+    reel: Object.assign({}, fightTestGear.reel, { drag_lb: dragReferenceLb * 0.1 })
+});
+const midDragGear = Object.assign({}, fightTestGear, {
+    reel: Object.assign({}, fightTestGear.reel, { drag_lb: dragReferenceLb * 1.1 })
+});
+const highDragSession = createFightSession(store, fakeCatch("fish", "common", 5), highDragGear, landPlan, "normal", 0, null);
+const lowDragSession = createFightSession(store, fakeCatch("fish", "common", 5), lowDragGear, landPlan, "normal", 0, null);
+const midDragSession = createFightSession(store, fakeCatch("fish", "common", 5), midDragGear, landPlan, "normal", 0, null);
+
+check("a much heavier drag than the reference is clamped, not left to run wild",
+    highDragSession.dragMultiplier === dragMultiplierMax,
+    "got " + highDragSession.dragMultiplier);
+check("a much lighter drag than the reference is clamped the other way",
+    lowDragSession.dragMultiplier === dragMultiplierMin,
+    "got " + lowDragSession.dragMultiplier);
+check("a drag close to the reference is left alone inside the clamp, scaled honestly",
+    Math.abs(midDragSession.dragMultiplier - 1.1) < 0.0001,
+    "got " + midDragSession.dragMultiplier);
+
+check("a higher drag multiplier makes tension climb faster mid-fight, not just sit on the session unused", (function () {
+    const lowSession = createFightSession(store, fakeCatch("fish", "common", 5), fightTestGear, landPlan, "normal", 0, null);
+    const highSession = createFightSession(store, fakeCatch("fish", "common", 5), fightTestGear, landPlan, "normal", 0, null);
+    lowSession.dragMultiplier = dragMultiplierMin;
+    highSession.dragMultiplier = dragMultiplierMax;
+    lowSession.tension = 0;
+    highSession.tension = 0;
+    advanceFight(lowSession, 0.01, { pulling: true, direction: 0 });
+    advanceFight(highSession, 0.01, { pulling: true, direction: 0 });
+    return highSession.tension > lowSession.tension;
+})());
+
+check("and drains the fish's stamina faster too, the same reel drag, the other side of it", (function () {
+    const lowSession = createFightSession(store, fakeCatch("fish", "common", 5), fightTestGear, landPlan, "normal", 0, null);
+    const highSession = createFightSession(store, fakeCatch("fish", "common", 5), fightTestGear, landPlan, "normal", 0, null);
+    lowSession.dragMultiplier = dragMultiplierMin;
+    highSession.dragMultiplier = dragMultiplierMax;
+    // Tension pinned at the top all frame so pressure stays on the fish the
+    // whole time - only dragMultiplier should tell the two sessions apart.
+    lowSession.tension = 1;
+    highSession.tension = 1;
+    const lowStaminaBefore = lowSession.stamina;
+    const highStaminaBefore = highSession.stamina;
+    advanceFight(lowSession, 0.1, { pulling: true, direction: 0 });
+    advanceFight(highSession, 0.1, { pulling: true, direction: 0 });
+    const lowDrain = lowStaminaBefore - lowSession.stamina;
+    const highDrain = highStaminaBefore - highSession.stamina;
+    return highDrain > lowDrain;
+})());
+
+// ---------------------------------------------------------------------------
 group("Casting decides the depth (design spec 6.1)");
 
 const testLocation = { id: "loc", available_depths: ["shallow", "mid", "deep"] };
@@ -4179,6 +4285,56 @@ check("starter_setup.rod and the rod in starter_gear both have a rarity of their
     const starterRod = store.byId[config.starter_setup.rod];
     const starterGearRod = store.byId[config.starter_gear.find(id => (store.byId[id] || {})._storeName === "rods")];
     return starterRod.rarity !== undefined && starterGearRod.rarity !== undefined;
+})());
+
+// ---------------------------------------------------------------------------
+group("The reel catalog (roadmap 3, phase 38)");
+
+check("every real reel's family resolved to real numbers - no silent gaps", (function () {
+    return store.lists.reels.every(function (reel) {
+        return typeof reel.retrieve_speed === "number"
+            && typeof reel.drag_lb === "number"
+            && typeof reel.tension_forgiveness_mod === "number";
+    });
+})());
+
+check("the catalog spans more than a handful of reels now", store.lists.reels.length >= 50,
+    store.lists.reels.length + " reels loaded");
+
+check("starter_setup.reel and emergency_gear.reel both reference a real reel", (function () {
+    const config = store.gameConfig;
+    const reelIds = new Set(store.lists.reels.map(r => r.id));
+    return reelIds.has(config.starter_setup.reel) && reelIds.has(config.emergency_gear.reel);
+})());
+
+check("starter_setup.reel and emergency_gear.reel both have a rarity of their own - no box roll behind them", (function () {
+    const config = store.gameConfig;
+    const starterReel = store.byId[config.starter_setup.reel];
+    const emergencyReel = store.byId[config.emergency_gear.reel];
+    return starterReel.rarity !== undefined && emergencyReel.rarity !== undefined;
+})());
+
+check("the two families the sheet added this phase - conventional_trolling and fly - have real numbers in the table", (function () {
+    const table = store.gameConfig.reel_family_table;
+    return ["conventional_trolling", "fly"].every(function (family) {
+        const row = table[family];
+        return row && typeof row.retrieve_speed === "number"
+            && typeof row.drag_lb === "number" && typeof row.tension_forgiveness_mod === "number";
+    });
+})());
+
+check("both new families actually show up on real reels in the catalog, not just in the table", (function () {
+    const families = new Set(store.lists.reels.map(function (reel) { return reel.family; }));
+    return families.has("conventional_trolling") && families.has("fly");
+})());
+
+check("fly reels lean on the family table for their numbers, same as every other reel would with nothing of its own", (function () {
+    const flyRow = store.gameConfig.reel_family_table.fly;
+    return store.lists.reels
+        .filter(function (reel) { return reel.family === "fly"; })
+        .every(function (reel) {
+            return reel.retrieve_speed === flyRow.retrieve_speed && reel.drag_lb === flyRow.drag_lb;
+        });
 })());
 
 // ---------------------------------------------------------------------------

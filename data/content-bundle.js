@@ -1901,7 +1901,7 @@ defineContent("game_config.json", {
   "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
   "starter_setup": {
     "rod": "creek_finesse_rod",
-    "reel": "plastic_spincast_reel",
+    "reel": "creek_button_50_reel",
     "line": "mono_8",
     "bait": "garden_worm",
     "lure": null,
@@ -2044,7 +2044,11 @@ defineContent("game_config.json", {
     "_comment_danger": "How long you can sit outside the safe band before losing the fish. Filling at 1.0 per second means about one second of slack line, or one second of over-pulling, and it is gone.",
     "danger_fill_per_second": 1,
     "danger_drain_per_second": 1.5,
-    "land_seconds": 3
+    "land_seconds": 3,
+    "_comment_drag": "A reel's own drag_lb sets the PACE of the fight, not whether it is winnable - that is still only ever the rod/line size check in findGearFailure (js/game/cast.js). The reel's drag is compared against drag_reference_lb to make a multiplier, clamped to [drag_multiplier_min, drag_multiplier_max], then applied to BOTH tension_rise_per_second and stamina_drain_per_second. A high-drag reel makes tension climb faster (more pressure on the fish, easier to overshoot into a snap) and tires the fish out faster - a quicker, more aggressive fight either way. (Roadmap 3, phase 38.)",
+    "drag_reference_lb": 15,
+    "drag_multiplier_min": 0.85,
+    "drag_multiplier_max": 1.4
   },
   "catch": {
     "_comment_size_bands": "How a rolled size lands inside its species' own min-max range, worked out as a fraction of that span - 0 is the smallest that species gets, 1 is its known maximum. Every fish uses the same bands; only the pounds they translate to differ per species. A band is picked by weight (odds_weight), heavily favouring the first one, then the size is rolled evenly somewhere inside whichever band came up.",
@@ -2262,7 +2266,7 @@ defineContent("game_config.json", {
       "hookset_window_mod": 120
     }
   },
-  "_comment_reel_family_table": "The FAMILY a reel belongs to. retrieve_speed multiplies how fast line comes in, drag_lb is how much pull it can hold before the fish takes line, and tension_forgiveness_mod widens or narrows the safe band in the fight. Read down the list and none of them is simply the best one: a baitcast reel is quick and punishing, a conventional is slow with enormous drag, and an electric does the fighting for you at the cost of any speed at all.",
+  "_comment_reel_family_table": "The FAMILY a reel belongs to. retrieve_speed multiplies how fast line comes in (and, since roadmap 3 phase 38, how fast a beaten fish is landed - see land_seconds under fight above), drag_lb is how much pull it can hold before the fish takes line (and now sets the pace of the fight itself - see the fight block's own drag comment), and tension_forgiveness_mod widens or narrows the safe band in the fight. Read down the list and none of them is simply the best one: a baitcast reel is quick and punishing, a conventional is slow with enormous drag, and an electric does the fighting for you at the cost of any speed at all. Most real reels (roadmap 3 phase 38's 55-reel catalog) write their own retrieve_speed and drag_lb rather than inheriting this table's - the sheet gives a real number per reel, not just per family, the same way a line's strength_lb always has. Fly is the one family whose reels genuinely do not: the sheet gives no real gear ratio or drag for a fly reel, so every Fly entry inherits this row as-is.",
   "reel_family_table": {
     "spincast": {
       "retrieve_speed": 0.9,
@@ -2284,10 +2288,22 @@ defineContent("game_config.json", {
       "drag_lb": 60,
       "tension_forgiveness_mod": 0.15
     },
+    "_comment_trolling": "Slower than plain conventional (real gear ratios in the sheet run 4.3-4.8:1, well under conventional's own range) with a little more forgiveness, since a trolling reel is built for sustained pressure rather than a sudden fight.",
+    "conventional_trolling": {
+      "retrieve_speed": 0.9,
+      "drag_lb": 30,
+      "tension_forgiveness_mod": 0.18
+    },
     "electric": {
       "retrieve_speed": 0.7,
       "drag_lb": 150,
       "tension_forgiveness_mod": 0.35
+    },
+    "_comment_fly": "Light, precision gear - the numbers here are the only ones a Fly reel will ever use (see the table's own top comment).",
+    "fly": {
+      "retrieve_speed": 1,
+      "drag_lb": 8,
+      "tension_forgiveness_mod": 0.1
     }
   },
   "_comment_line_material_table": "What a line is MADE OF. visibility is 1 to 5 where 1 is the hardest for a fish to see, and tension_forgiveness is how much the line stretches and so how much slack the fight forgives - above 1 is forgiving, below 1 is unforgiving. A line's strength_lb is deliberately NOT in here: that is the number that separates one spool of mono from the next, so it stays written on the item itself. Braid is the strongest for its thickness and the easiest to see, which is the whole reason a leader exists.",
@@ -2423,7 +2439,9 @@ defineContent("game_config.json", {
       "spinning",
       "baitcast",
       "conventional",
-      "electric"
+      "conventional_trolling",
+      "electric",
+      "fly"
     ],
     "line_materials": [
       "monofilament",
@@ -2895,65 +2913,494 @@ defineContent("lures.json", [
 
 defineContent("reels.json", [
   {
-    "id": "plastic_spincast_reel",
-    "name": "Plastic Spincast Reel",
+    "id": "creek_button_50_reel",
+    "name": "Creek Button 50",
     "rarity": "common",
-    "retrieve_speed": 1,
-    "drag_lb": 8,
-    "tension_forgiveness_mod": 0,
+    "family": "spincast",
+    "retrieve_speed": 0.96,
+    "drag_lb": 4,
     "value": 12,
-    "description": "Push button, hope. The drag is a suggestion."
+    "description": "Tiny panfish"
   },
   {
-    "id": "basic_spinning_reel",
-    "name": "Basic Spinning Reel",
-    "rarity": "common",
-    "retrieve_speed": 1.1,
-    "drag_lb": 12,
-    "tension_forgiveness_mod": 0.05,
+    "id": "panfish_button_80_reel",
+    "name": "Panfish Button 80",
+    "family": "spincast",
+    "retrieve_speed": 1,
+    "drag_lb": 6,
+    "value": 18,
+    "description": "Bluegill, perch"
+  },
+  {
+    "id": "youth_explorer_100_reel",
+    "name": "Youth Explorer 100",
+    "family": "spincast",
+    "retrieve_speed": 1.02,
+    "drag_lb": 7,
+    "value": 21,
+    "description": "Beginner all-around"
+  },
+  {
+    "id": "pond_caster_120_reel",
+    "name": "Pond Caster 120",
+    "family": "spincast",
+    "retrieve_speed": 1.04,
+    "drag_lb": 9,
+    "value": 27,
+    "description": "Panfish/small bass"
+  },
+  {
+    "id": "easycast_150_reel",
+    "name": "EasyCast 150",
+    "family": "spincast",
+    "retrieve_speed": 1.06,
+    "drag_lb": 10,
     "value": 30,
-    "description": "Smooth enough. Honest enough."
+    "description": "General freshwater"
+  },
+  {
+    "id": "heavy_button_200_reel",
+    "name": "Heavy Button 200",
+    "family": "spincast",
+    "retrieve_speed": 1,
+    "drag_lb": 12,
+    "value": 36,
+    "description": "Bass, walleye"
+  },
+  {
+    "id": "feather_500_reel",
+    "name": "Feather 500",
+    "family": "spinning",
+    "retrieve_speed": 1,
+    "drag_lb": 5,
+    "value": 20,
+    "description": "Ultralight"
+  },
+  {
+    "id": "creek_1000_reel",
+    "name": "Creek 1000",
+    "family": "spinning",
+    "retrieve_speed": 1.02,
+    "drag_lb": 7,
+    "value": 28,
+    "description": "Trout/panfish"
+  },
+  {
+    "id": "finesse_1500_reel",
+    "name": "Finesse 1500",
+    "family": "spinning",
+    "retrieve_speed": 1.04,
+    "drag_lb": 8,
+    "value": 32,
+    "description": "Finesse"
+  },
+  {
+    "id": "light_2000_reel",
+    "name": "Light 2000",
+    "family": "spinning",
+    "retrieve_speed": 1.04,
+    "drag_lb": 10,
+    "value": 40,
+    "description": "Crappie/trout"
+  },
+  {
+    "id": "walleye_2500_reel",
+    "name": "Walleye 2500",
+    "family": "spinning",
+    "retrieve_speed": 1.04,
+    "drag_lb": 12,
+    "value": 48,
+    "description": "Walleye"
+  },
+  {
+    "id": "bass_2500_reel",
+    "name": "Bass 2500",
+    "family": "spinning",
+    "retrieve_speed": 1.2,
+    "drag_lb": 12,
+    "value": 48,
+    "description": "Finesse bass"
+  },
+  {
+    "id": "all_round_3000_reel",
+    "name": "All-Round 3000",
+    "family": "spinning",
+    "retrieve_speed": 1.16,
+    "drag_lb": 15,
+    "value": 60,
+    "description": "General freshwater"
+  },
+  {
+    "id": "power_3000_reel",
+    "name": "Power 3000",
+    "family": "spinning",
+    "retrieve_speed": 1.24,
+    "drag_lb": 17,
+    "value": 68,
+    "description": "Bass/inshore"
+  },
+  {
+    "id": "bass_pro_3500_reel",
+    "name": "Bass Pro 3500",
+    "family": "spinning",
+    "retrieve_speed": 1.24,
+    "drag_lb": 18,
+    "value": 72,
+    "description": "Bass"
+  },
+  {
+    "id": "river_4000_reel",
+    "name": "River 4000",
+    "family": "spinning",
+    "retrieve_speed": 1.12,
+    "drag_lb": 20,
+    "value": 80,
+    "description": "Walleye/pike"
+  },
+  {
+    "id": "inshore_4000_reel",
+    "name": "Inshore 4000",
+    "family": "spinning",
+    "retrieve_speed": 1.2,
+    "drag_lb": 22,
+    "value": 88,
+    "description": "Redfish/inshore"
+  },
+  {
+    "id": "distance_5000_reel",
+    "name": "Distance 5000",
+    "family": "spinning",
+    "retrieve_speed": 1.12,
+    "drag_lb": 25,
+    "value": 100,
+    "description": "Shore casting"
+  },
+  {
+    "id": "surf_6000_reel",
+    "name": "Surf 6000",
+    "family": "spinning",
+    "retrieve_speed": 1.1,
+    "drag_lb": 28,
+    "value": 112,
+    "description": "Surf"
+  },
+  {
+    "id": "heavy_surf_8000_reel",
+    "name": "Heavy Surf 8000",
+    "family": "spinning",
+    "retrieve_speed": 1.06,
+    "drag_lb": 32,
+    "value": 128,
+    "description": "Big surf fish"
+  },
+  {
+    "id": "predator_8000_reel",
+    "name": "Predator 8000",
+    "family": "spinning",
+    "retrieve_speed": 1.16,
+    "drag_lb": 35,
+    "value": 140,
+    "description": "Pike/large predators"
+  },
+  {
+    "id": "offshore_10000_reel",
+    "name": "Offshore 10000",
+    "family": "spinning",
+    "retrieve_speed": 1.12,
+    "drag_lb": 40,
+    "value": 160,
+    "description": "Heavy inshore/offshore"
+  },
+  {
+    "id": "offshore_14000_reel",
+    "name": "Offshore 14000",
+    "family": "spinning",
+    "retrieve_speed": 1.06,
+    "drag_lb": 45,
+    "value": 180,
+    "description": "Large saltwater fish"
+  },
+  {
+    "id": "finesse_caster_70_reel",
+    "name": "Finesse Caster 70",
+    "family": "baitcast",
+    "retrieve_speed": 1.42,
+    "drag_lb": 8,
+    "value": 48,
+    "description": "Finesse bass"
+  },
+  {
+    "id": "light_caster_100_reel",
+    "name": "Light Caster 100",
+    "family": "baitcast",
+    "retrieve_speed": 1.36,
+    "drag_lb": 10,
+    "value": 60,
+    "description": "Small lures"
+  },
+  {
+    "id": "bass_caster_150_reel",
+    "name": "Bass Caster 150",
+    "family": "baitcast",
+    "retrieve_speed": 1.42,
+    "drag_lb": 14,
+    "value": 84,
+    "description": "General bass"
+  },
+  {
+    "id": "power_caster_150_reel",
+    "name": "Power Caster 150",
+    "family": "baitcast",
+    "retrieve_speed": 1.28,
+    "drag_lb": 16,
+    "value": 96,
+    "description": "Jigs"
+  },
+  {
+    "id": "fast_caster_150_reel",
+    "name": "Fast Caster 150",
+    "family": "baitcast",
+    "retrieve_speed": 1.62,
+    "drag_lb": 15,
+    "value": 90,
+    "description": "Frogs/topwater"
+  },
+  {
+    "id": "crank_caster_200_reel",
+    "name": "Crank Caster 200",
+    "family": "baitcast",
+    "retrieve_speed": 1.1,
+    "drag_lb": 15,
+    "value": 90,
+    "description": "Crankbaits"
+  },
+  {
+    "id": "heavy_caster_200_reel",
+    "name": "Heavy Caster 200",
+    "family": "baitcast",
+    "retrieve_speed": 1.26,
+    "drag_lb": 20,
+    "value": 120,
+    "description": "Heavy bass"
+  },
+  {
+    "id": "swimbait_caster_300_reel",
+    "name": "Swimbait Caster 300",
+    "family": "baitcast",
+    "retrieve_speed": 1.24,
+    "drag_lb": 22,
+    "value": 132,
+    "description": "Big swimbaits"
+  },
+  {
+    "id": "predator_caster_300_reel",
+    "name": "Predator Caster 300",
+    "family": "baitcast",
+    "retrieve_speed": 1.4,
+    "drag_lb": 25,
+    "value": 150,
+    "description": "Pike/muskie"
+  },
+  {
+    "id": "monster_caster_400_reel",
+    "name": "Monster Caster 400",
+    "family": "baitcast",
+    "retrieve_speed": 1.16,
+    "drag_lb": 28,
+    "value": 168,
+    "description": "Giant predators"
+  },
+  {
+    "id": "surf_conventional_20_reel",
+    "name": "Surf Conventional 20",
+    "family": "conventional",
+    "retrieve_speed": 1.06,
+    "drag_lb": 15,
+    "value": 75,
+    "description": "Shore casting"
+  },
+  {
+    "id": "beach_caster_30_reel",
+    "name": "Beach Caster 30",
+    "family": "conventional",
+    "retrieve_speed": 1.02,
+    "drag_lb": 20,
+    "value": 100,
+    "description": "Surf"
+  },
+  {
+    "id": "long_cast_40_reel",
+    "name": "Long Cast 40",
+    "family": "conventional",
+    "retrieve_speed": 1,
+    "drag_lb": 25,
+    "value": 125,
+    "description": "Distance casting"
+  },
+  {
+    "id": "heavy_surf_50_reel",
+    "name": "Heavy Surf 50",
+    "family": "conventional",
+    "retrieve_speed": 0.96,
+    "drag_lb": 30,
+    "value": 150,
+    "description": "Heavy surf"
+  },
+  {
+    "id": "predator_surf_60_reel",
+    "name": "Predator Surf 60",
+    "family": "conventional",
+    "retrieve_speed": 0.92,
+    "drag_lb": 35,
+    "value": 175,
+    "description": "Large shore predators"
+  },
+  {
+    "id": "lake_troller_20_reel",
+    "name": "Lake Troller 20",
+    "family": "conventional_trolling",
+    "retrieve_speed": 0.96,
+    "drag_lb": 18,
+    "value": 108,
+    "description": "Walleye"
+  },
+  {
+    "id": "great_lakes_30_reel",
+    "name": "Great Lakes 30",
+    "family": "conventional_trolling",
+    "retrieve_speed": 0.9,
+    "drag_lb": 22,
+    "value": 132,
+    "description": "Salmon/trout"
+  },
+  {
+    "id": "deep_troller_40_reel",
+    "name": "Deep Troller 40",
+    "family": "conventional_trolling",
+    "retrieve_speed": 0.86,
+    "drag_lb": 28,
+    "value": 168,
+    "description": "Lake trout"
+  },
+  {
+    "id": "heavy_troller_50_reel",
+    "name": "Heavy Troller 50",
+    "family": "conventional_trolling",
+    "retrieve_speed": 0.82,
+    "drag_lb": 32,
+    "value": 192,
+    "description": "Large predators"
+  },
+  {
+    "id": "big_water_70_reel",
+    "name": "Big Water 70",
+    "family": "conventional_trolling",
+    "retrieve_speed": 0.76,
+    "drag_lb": 40,
+    "value": 240,
+    "description": "Giant lake fish"
+  },
+  {
+    "id": "two_speed_80_reel",
+    "name": "Two-Speed 80",
+    "family": "conventional_trolling",
+    "retrieve_speed": 1.2,
+    "drag_lb": 50,
+    "value": 300,
+    "description": "Big-game trolling"
+  },
+  {
+    "id": "creek_fly_1_reel",
+    "name": "Creek Fly 1",
+    "family": "fly",
+    "value": 40,
+    "description": "Light fly reel - Tiny trout/panfish"
+  },
+  {
+    "id": "trout_fly_3_reel",
+    "name": "Trout Fly 3",
+    "family": "fly",
+    "value": 40,
+    "description": "Light fly reel - Small trout"
+  },
+  {
+    "id": "general_fly_5_reel",
+    "name": "General Fly 5",
+    "family": "fly",
+    "value": 80,
+    "description": "Medium fly reel - Trout/bass"
+  },
+  {
+    "id": "bass_fly_7_reel",
+    "name": "Bass Fly 7",
+    "family": "fly",
+    "value": 80,
+    "description": "Medium fly reel - Bass"
+  },
+  {
+    "id": "river_salmon_9_reel",
+    "name": "River Salmon 9",
+    "family": "fly",
+    "value": 150,
+    "description": "Heavy fly reel - Salmon/steelhead"
+  },
+  {
+    "id": "saltwater_fly_11_reel",
+    "name": "Saltwater Fly 11",
+    "family": "fly",
+    "value": 150,
+    "description": "Heavy fly reel - Large saltwater"
+  },
+  {
+    "id": "deep_assist_500_reel",
+    "name": "Deep Assist 500",
+    "family": "electric",
+    "drag_lb": 35,
+    "value": 700,
+    "description": "Deep lake/sea (rated to 500 ft)"
+  },
+  {
+    "id": "electric_800_reel",
+    "name": "Electric 800",
+    "family": "electric",
+    "drag_lb": 45,
+    "value": 900,
+    "description": "Deep drop (rated to 800 ft)"
+  },
+  {
+    "id": "deep_hunter_1000_reel",
+    "name": "Deep Hunter 1000",
+    "family": "electric",
+    "drag_lb": 55,
+    "value": 1100,
+    "description": "Deep sea (rated to 1,000 ft)"
+  },
+  {
+    "id": "power_drop_1500_reel",
+    "name": "Power Drop 1500",
+    "family": "electric",
+    "drag_lb": 65,
+    "value": 1300,
+    "description": "Extreme depth (rated to 1,500 ft)"
+  },
+  {
+    "id": "monster_electric_2000_reel",
+    "name": "Monster Electric 2000",
+    "family": "electric",
+    "drag_lb": 80,
+    "value": 1600,
+    "description": "Endgame deep sea (rated to 2,000+ ft)"
   },
   {
     "id": "loaner_reel",
     "name": "Borrowed Reel",
     "rarity": "common",
-    "retrieve_speed": 0.8,
+    "family": "spincast",
+    "retrieve_speed": 0.7,
     "drag_lb": 4,
-    "tension_forgiveness_mod": -0.1,
     "value": 0,
     "excluded_from_boxes": true,
     "description": "Grinds a little on every turn. Still turns."
-  },
-  {
-    "id": "sealed_baitrunner_reel",
-    "name": "Sealed Baitrunner Reel",
-    "rarity": "rare",
-    "retrieve_speed": 1.25,
-    "drag_lb": 30,
-    "tension_forgiveness_mod": 0.12,
-    "value": 150,
-    "description": "Lets a fish run before it feels you. Sealed against grit and bad weather."
-  },
-  {
-    "id": "machined_offshore_reel",
-    "name": "Machined Offshore Reel",
-    "rarity": "epic",
-    "retrieve_speed": 1.4,
-    "drag_lb": 55,
-    "tension_forgiveness_mod": 0.2,
-    "value": 480,
-    "description": "Milled from one block of aluminium. Weighs as much as the rod."
-  },
-  {
-    "id": "two_speed_offshore_reel",
-    "name": "Two Speed Offshore Reel",
-    "rarity": "legendary",
-    "retrieve_speed": 1.5,
-    "drag_lb": 90,
-    "tension_forgiveness_mod": 0.28,
-    "value": 2400,
-    "description": "Low gear for lifting, high gear for line you have to win back. Weighs as much as a brick."
   }
 ]);
 

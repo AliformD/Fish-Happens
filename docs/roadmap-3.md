@@ -372,3 +372,86 @@ genuine lottery across all 55, exactly as intended since none of them
 carries its own rarity. The cast-reach mechanic was shown moving the same
 50%-power cast to a different depth band depending on which rod's `length`
 was equipped. No horizontal overflow at 360px, no console errors.
+
+## Phase 38 — built
+
+The reel catalog: the Reels sheet became **55 hand-named reels**, replacing
+the 6 placeholders (5 real + the loaner) that had carried the game since
+Phase 1. Unlike rods, the mechanism barely had to change — Phase 35 had
+already built `reel_family_table` with exactly the three fields the sheet's
+own gameplay-effect column called for. This phase was mostly about giving
+two of those three fields a real job.
+
+- **Two dead fields' real jobs.** `retrieve_speed` — on every reel since
+  Phase 35, read by nothing — now scales `landSeconds`
+  (`createFightSession`, `js/game/fight.js`): a fast reel brings a beaten
+  fish in noticeably sooner, a slow troller noticeably later. `drag_lb` —
+  previously shown on the Gear screen and nothing else — now sets a single
+  `dragMultiplier` per fight (the reel's own drag compared against
+  `drag_reference_lb`, clamped to `[drag_multiplier_min, drag_multiplier_max]`),
+  applied to **both** `tension_rise_per_second` and
+  `stamina_drain_per_second` (`advanceFight`). A high-drag reel is a
+  quicker, more aggressive fight either way: the fish tires faster, but
+  tension also climbs faster, so it is easier to overshoot into a snap.
+  This stays entirely inside the fight's existing tension/danger loop —
+  `fight.js`'s own "two independent axes" rule holds: gear still only
+  decides *whether* the rod or line breaks; drag only ever changes the
+  *pace* of a fight that was always winnable.
+- **These two are written per item, not per family** — unlike a rod's
+  `power`/`action`/`length`, the sheet gives 55 distinct gear ratios and
+  drag ratings, not five. `family` is still the one field that stays
+  table-driven, exactly as Phase 35 built it, so this phase needed no
+  schema or manifest changes at all — only new rows and vocabulary words.
+- **Two new families.** `conventional_trolling` (6 real rows in the sheet,
+  slower gear ratios with a bit more forgiveness for sustained pressure)
+  and `fly` (all 6 ship as flavor only — the sheet gives no real
+  `retrieve_speed`/`drag_lb` for that family, so rather than guess at data
+  that doesn't exist, every fly reel leans on `fly`'s own
+  `reel_family_table` row, the same fallback any reel gets when it writes
+  nothing of its own).
+- **Value is a formula, not 55 typed-in guesses** — rate per pound of drag,
+  varying by family (an electric reel costs far more per pound of drag than
+  a spincast does). Verified against a full preview build: spincast 12–36,
+  spinning 20–180, baitcast 48–168, conventional 75–175, trolling 108–300,
+  fly a flat rate by weight class (40/80/150), electric 700–1600.
+- **Two references repointed.** `starter_setup.reel` → Creek Button 50 (the
+  sheet's own tiniest beginner reel, spincast, with an explicit
+  `rarity: "common"` since no box roll sits behind it), and
+  `emergency_gear.reel` → a rewritten loaner, kept outside the 55 as always.
+- **The Gear screen gained a "Retrieve speed" row**, next to the "Drag" row
+  that has shown `drag_lb` since Phase 1 — both reel numbers a player can
+  compare are now visible, and both now mean something real.
+
+**Verified** with 478/478 in `tools/self-test.mjs` — 18 new checks. Both
+revived mechanisms confirmed load-bearing by reverting them one piece at a
+time: breaking `dragMultiplier`'s computation fails the 3 checks that test
+it directly; breaking its use in the tension-rise line fails exactly the
+one test built to catch that; breaking its use in the stamina-drain line
+fails exactly that one; breaking `retrieve_speed`'s effect on `landSeconds`
+fails the 3 checks that test the computation. `check-content.mjs` clean on
+the full rewritten catalog (135 gear across 56 rods, 56 reels, 9 lines, 6
+baits, 4 lures, 4 tackle). `tools/coverage.mjs` unchanged. `simulate.mjs
+--days=30` on the starter setup (now the Creek Button 50) landed in the
+same sane band as before — 100% landed, ~170 money/day, worst-case
+multiplier unchanged at ×10.78 — expected, since these are all small
+commons that barely fight regardless of reel.
+
+In a **real browser opened from `file://`**: the Gear screen showed
+"Family / Retrieve speed / Drag" rows rendering correctly for real reels
+from every family, including the two new ones — "Conventional Trolling"
+and "Fly" read cleanly through `readableId`. A fast reel (Fast Caster 150,
+1.62x) landed a beaten fish in 1.85s against a slow troller's (Big Water
+70, 0.76x) 3.95s — exactly the inverse ratio the formula promises.
+`dragMultiplier` resolved correctly from real catalog numbers: Monster
+Electric 2000's 80lb drag clamped to the ×1.4 ceiling, Feather 500's 5lb
+clamped to the ×0.85 floor. The risk side showed up cleanly under careless
+play — holding on for dear life snapped the line faster on the high-drag
+reel than the low-drag one (1.22s vs 1.28s, averaged over repeated trials)
+— while under careful, skilled play the two reels' fights came out close
+in length rather than the high-drag one strictly winning a race to land,
+because the same faster tension climb that tires the fish out quicker also
+overshoots harder under any fixed-rate control loop. That is the honest
+shape of "more pressure, more risk," not a bug: the per-tick rates are
+exactly what the numbers say, and the emergent whole-fight timing is noisier
+than either number alone, precisely because both axes are pulling at once.
+No horizontal overflow at 360px on Gear or Shop, no console errors.
