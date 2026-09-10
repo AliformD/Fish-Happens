@@ -294,3 +294,81 @@ that rod, deliberately given `"common"` and `"mythic"`, showed up on the real
 Gear screen as two visibly different rarity tags and two different condition
 bars, with no horizontal overflow at 360px and no console errors. The content
 was then restored byte-for-byte and reconfirmed clean.
+
+---
+
+## Phase 37 — built
+
+The rod catalog: five spreadsheets' worth of real design became **55
+hand-named rods**, replacing the 7 placeholder rods that had carried the game
+since Phase 1. None of them carries a rarity — the whole point of Phase 36.
+
+- **A new axis, and a dead field's real job.** `length` joins `power` and
+  `action` as a third category word (`rod_lengths`/`rod_length_table`,
+  bucketed from the sheet's 21 literal lengths into five rungs). It fills in
+  `cast_reach_bonus`, which `depthFromCastPower` (`js/game/fight.js`) now
+  adds to the player's own cast-bar result before it picks a depth band — a
+  long rod turns a mediocre cast into one that still reaches deep water, a
+  short one makes even a good cast fall short. `cast_power` — required on
+  every rod since Phase 1, read by nothing — is gone; `length` is the
+  mechanic its name always promised.
+- **Two new power rungs, `big_game` and `monster`**, named for the sheet's
+  own description of that group ("your dramatic endgame rods"). Verified
+  against the real fish roster, not just the table's own numbers: today's
+  `extra_heavy` already dominates both completely — same reach, and more,
+  since its floor sits below theirs and its ceiling already covers the
+  biggest fish in the game. Pulling a `big_game` or `monster` rod today is a
+  worse rod, never a better one, on purpose — they exist for fish this
+  roadmap has not added yet.
+- **`type` is stored, not enforced** — a rod's reel family (`spinning`,
+  `baitcast`, `conventional`, `electric`), shown on the Gear screen with no
+  table behind it. A mismatched reel works exactly as well as a matched one
+  until setup fitness (a later phase) makes that a real, soft penalty.
+- **Value is a formula, not 55 typed-in guesses.** The sheet has no price
+  column, so value is a pure function of power tier, roughly doubling per
+  rung. `gearSellPrice` only ever reads `value`, never rarity, so this is
+  exactly as stable as it has always been.
+- **`depth_reach` stays hand-authored**, same as before `length` existed —
+  *which* water a rod is built for (a surf rod reaches shore and mid, an
+  offshore rod reaches deep only) is a different question from *how far* a
+  given cast lands within that, which is `length`'s new job. Derived per rod
+  from its power tier, with `type` overriding it where the tier alone would
+  be wrong (an electric reel rod is always deep, whatever its power).
+- **Five references repointed.** `starter_setup.rod` (Creek Finesse, the
+  sheet's own beginner rod), `starter_gear`'s spare and `largemouth_bass`'s
+  `perfect_setup.rod` (Finesse Bass), `tarpon`'s `perfect_setup.rod`
+  (Offshore Stand-Up), and `emergency_gear.rod` (a rewritten loaner, kept
+  outside the 55 as always). The two gear that get an instance with no box
+  roll behind them — the starter rod and its spare — keep an explicit
+  `rarity`, per Phase 36's rule; a new validator warning would have caught
+  it if they did not.
+- **The card finally shows the words, not just the numbers.** `power`,
+  `action`, `length`, `type` (and `family`/`material` on reels and lines)
+  now get their own rows on the Gear screen — a `type` field with no table
+  behind it had nothing else to stand in for it at all.
+
+**Verified** with 460/460 in `tools/self-test.mjs` — 12 new checks. The
+length mechanism confirmed load-bearing by reverting it (2 tests fail); the
+power-tier dominance claim confirmed load-bearing by breaking it directly
+against the real fish roster (1 test fails), not just against the table's
+own numbers, so a future fish that breaks the claim cannot pass silently.
+`check-content.mjs` clean on the full rewritten catalog. `tools/coverage.mjs`
+unchanged — a new game still reaches 9 of 72 catchables, because
+`sawmill_creek` itself only ever offers shallow water, and the new starter
+rod (`ultralight`, shallow only) loses nothing there. `simulate.mjs --days=30`
+moved, as expected this time — real content changed, not just engine
+plumbing — and landed in the same sane band Phase 31/33 checked for (~175
+money/day, worst-case multiplier unchanged at ×10.78, since durability and
+selling math were untouched).
+
+In a **real browser opened from `file://`**: two owned copies of the same
+rarity-less rod (Muskie Hunter), deliberately given `"common"` and
+`"mythic"`, showed up on the real Gear screen with different rarity tags,
+different condition bars, and the same Power/Action/Length/Type rows,
+proving Phase 36's mechanism and this phase's catalog working together on
+real content for the first time. Thirty tackle-box pulls from a rods-only
+box turned up 35 distinct rod names across the full rarity spread — a
+genuine lottery across all 55, exactly as intended since none of them
+carries its own rarity. The cast-reach mechanic was shown moving the same
+50%-power cast to a different depth band depending on which rod's `length`
+was equipped. No horizontal overflow at 360px, no console errors.

@@ -307,12 +307,13 @@ The most useful fields:
 ### Category words: writing a rod without typing its numbers
 
 Rods, reels and lines can describe themselves with **one word** instead of a
-handful of numbers. These four are set up:
+handful of numbers. These five are set up:
 
 | File | Field | Words it accepts |
 |---|---|---|
-| `rods.json` | `power` | `ultralight` … `extra_heavy` |
+| `rods.json` | `power` | `ultralight` … `monster` (9 rungs, `extra_heavy` and up are pure headroom for fish bigger than any in the game yet) |
 | `rods.json` | `action` | `slow` … `extra_fast` |
+| `rods.json` | `length` | `short` … `extra_long` |
 | `reels.json` | `family` | `spincast`, `spinning`, `baitcast`, `conventional`, `electric` |
 | `lines.json` | `material` | `monofilament`, `copolymer`, `fluorocarbon`, `braid`, `wire` |
 
@@ -322,20 +323,31 @@ So this rod:
 {
   "id": "river_stick",
   "name": "River Stick",
-  "rarity": "uncommon",
   "value": 120,
   "power": "medium_heavy",
   "action": "fast",
-  "cast_power": { "min": 25, "max": 80 },
+  "length": "medium",
+  "type": "spinning",
   "depth_reach": ["shallow", "mid"]
 }
 ```
 
-gets `max_fish_lb`, `min_fish_lb` and `hookset_window_mod` for free, from the
-`rod_power_table` and `rod_action_table` blocks in `game_config.json`. Edit one
-row there and **every** rod of that power moves with it.
+gets `max_fish_lb`/`min_fish_lb` from `rod_power_table`, `hookset_window_mod`
+from `rod_action_table`, and `cast_reach_bonus` from `rod_length_table` — all
+in `game_config.json`. Edit one row there and **every** rod of that power (or
+action, or length) moves with it. `cast_reach_bonus` is added to the player's
+own cast-bar result before it decides which depth band a cast lands in — see
+`depthFromCastPower`, `js/game/fight.js` — so a long rod turns a mediocre cast
+into one that still reaches deep water, and a short one makes even a good
+cast fall short.
 
-Three things worth knowing:
+`type` is different: it names the family of reel a rod is built around
+(`spinning`, `baitcast`, `conventional`, `electric`), but there is no
+`rod_type_table` — it is shown on the Gear screen and nothing more yet. A
+mismatched reel works exactly as well as a matched one until setup fitness
+(a later phase) makes that a real, soft penalty.
+
+Four things worth knowing:
 
 - **A number you write yourself always wins.** Put `"max_fish_lb": 42` on the
   rod above and it keeps 42, while `min_fish_lb` still comes from the table.
@@ -343,11 +355,14 @@ Three things worth knowing:
   pattern without giving up the shorthand for everything else.
 - **The words are not optional decoration.** A word that is not in the
   vocabulary at the bottom of `game_config.json` is an error, and a word in the
-  vocabulary with no row in its table is an error too. `check-content.mjs` names
-  both.
+  vocabulary with no row in its table is an error too (this does not apply to
+  `type`, which has no table). `check-content.mjs` names both.
 - **Not every number belongs in a table.** A line's `strength_lb` stays on the
   line itself, because that is exactly what separates one spool of braid from
   the next. Tables are for what a whole category shares.
+- **There is no `cast_power` field any more.** It used to be required on
+  every rod and read by nothing — `length` is the real mechanic that field's
+  name always promised.
 
 You never have to use a category word. A rod with its numbers typed out and no
 `power` at all works exactly as it always did.

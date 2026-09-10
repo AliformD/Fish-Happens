@@ -4,7 +4,7 @@
   "starting_location": "sawmill_creek",
   "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
   "starter_setup": {
-    "rod": "fiberglass_starter_rod",
+    "rod": "creek_finesse_rod",
     "reel": "plastic_spincast_reel",
     "line": "mono_8",
     "bait": "garden_worm",
@@ -13,7 +13,7 @@
   },
   "_comment_starter_gear": "Extra gear the player owns at the start, on top of the starter setup above.",
   "starter_gear": [
-    "medium_spinning_rod",
+    "finesse_bass_rod",
     "mono_12",
     "inline_spinner"
   ],
@@ -293,16 +293,27 @@
   "venue_mastery": {
     "size_boost": 0.35
   },
-  "_comment_gear_categories": "THE GEAR CATEGORY TABLES. A rod, reel or line can describe itself with one word - a rod's \"power\", a rod's \"action\", a reel's \"family\", a line's \"material\" - and the matching table below fills in the numbers that word stands for. Write a rod as { \"power\": \"medium_heavy\" } instead of typing max_fish_lb and min_fish_lb by hand, and every medium_heavy rod in the game moves together when you edit one row here. A number written on the item itself ALWAYS wins over the table, so one odd rod can still break the pattern. The words themselves have to be in the vocabulary at the bottom of this file, and every word there needs a row here. See CATEGORY_TABLES in js/data/manifest.js for how a table is wired to a field. (Roadmap 3, phase 35.)",
+  "_comment_gear_categories": "THE GEAR CATEGORY TABLES. A rod, reel or line can describe itself with one word - a rod's \"power\", \"action\" or \"length\", a reel's \"family\", a line's \"material\" - and the matching table below fills in the numbers that word stands for. Write a rod as { \"power\": \"medium_heavy\" } instead of typing max_fish_lb and min_fish_lb by hand, and every medium_heavy rod in the game moves together when you edit one row here. A number written on the item itself ALWAYS wins over the table, so one odd rod can still break the pattern. The words themselves have to be in the vocabulary at the bottom of this file, and every word there needs a row here. See CATEGORY_TABLES in js/data/manifest.js for how a table is wired to a field. (Roadmap 3, phases 35 and 37.)",
   "_comment_rod_power_table": "POWER is how much fish a rod can lift. It sets the weight range the rod can land: max_fish_lb is the ceiling, min_fish_lb the floor below which a fish is too small to register on it. Heavier is not better - a heavy rod cannot feel a bluegill, and the floor is what makes that true.",
   "rod_power_table": {
-    "ultralight":    { "max_fish_lb": 5,   "min_fish_lb": 0 },
-    "light":         { "max_fish_lb": 10,  "min_fish_lb": 0 },
-    "medium_light":  { "max_fish_lb": 18,  "min_fish_lb": 0 },
-    "medium":        { "max_fish_lb": 30,  "min_fish_lb": 0 },
+    "ultralight":    { "max_fish_lb": 5 },
+    "light":         { "max_fish_lb": 10 },
+    "medium_light":  { "max_fish_lb": 18 },
+    "medium":        { "max_fish_lb": 30 },
     "medium_heavy":  { "max_fish_lb": 60,  "min_fish_lb": 3 },
     "heavy":         { "max_fish_lb": 120, "min_fish_lb": 8 },
-    "extra_heavy":   { "max_fish_lb": 300, "min_fish_lb": 15 }
+    "extra_heavy":   { "max_fish_lb": 300, "min_fish_lb": 15 },
+    "_comment_endgame_tiers": "big_game and monster's higher ceiling is pure headroom - every fish in the game today tops out at 260lb, well inside extra_heavy's own 300lb ceiling, so neither tier's max_fish_lb does anything today's content needs. Pulling one early is still a bad beat, not a jackpot: their min_fish_lb is high enough that only the handful of biggest fish in the game register on them at all - a big_game or monster rod cannot feel a panfish. They exist for the bigger fish roadmap 3 has not added yet. (Roadmap 3, phase 37.)",
+    "big_game":      { "max_fish_lb": 600,  "min_fish_lb": 30 },
+    "monster":       { "max_fish_lb": 1200, "min_fish_lb": 60 }
+  },
+  "_comment_rod_length_table": "LENGTH is how far a cast actually reaches. cast_reach_bonus is added to the player's own cast-power-bar result before it picks a depth band (see depthFromCastPower, js/game/fight.js), so a long rod turns a mediocre cast into one that still reaches deep water, and a short rod makes even a good cast fall short. depth_reach (written on the rod itself, not here) still decides WHICH bands a rod can reach at all - length only decides where within that a given cast lands. (Roadmap 3, phase 37.)",
+  "rod_length_table": {
+    "short":         { "cast_reach_bonus": -0.15 },
+    "medium_short":  { "cast_reach_bonus": -0.05 },
+    "medium":        { "cast_reach_bonus": 0 },
+    "long":          { "cast_reach_bonus": 0.1 },
+    "extra_long":    { "cast_reach_bonus": 0.2 }
   },
   "_comment_rod_action_table": "ACTION is where the rod bends, which is really how much of a bite you feel. A fast tip telegraphs everything and widens the hookset window (hookset_window_mod is in milliseconds, added to the window the fight gives you); a slow rod bends deep and tells you almost nothing until the fish is already going. The trade for a sensitive action is paid in power and price, not here - see the carbon finesse rod, which reads every bite and can still only lift twelve pounds.",
   "rod_action_table": {
@@ -400,7 +411,7 @@
       "file",
       "synth"
     ],
-    "_comment_gear_categories": "The category words a rod, reel or line is allowed to describe itself with. Every word listed here needs a matching row in its table above, or the word would quietly stand for nothing - the content check says so if one is missing.",
+    "_comment_gear_categories": "The category words a rod, reel or line is allowed to describe itself with. Every word listed here needs a matching row in its table above (rod_types is the one exception - see its own comment), or the word would quietly stand for nothing - the content check says so if one is missing.",
     "rod_powers": [
       "ultralight",
       "light",
@@ -408,7 +419,9 @@
       "medium",
       "medium_heavy",
       "heavy",
-      "extra_heavy"
+      "extra_heavy",
+      "big_game",
+      "monster"
     ],
     "rod_actions": [
       "slow",
@@ -416,6 +429,20 @@
       "moderate_fast",
       "fast",
       "extra_fast"
+    ],
+    "rod_lengths": [
+      "short",
+      "medium_short",
+      "medium",
+      "long",
+      "extra_long"
+    ],
+    "_comment_rod_types": "The family of reel a rod is built around - shown on the card, not yet enforced. A rod and a mismatched reel work together exactly as well as a matched pair, this phase; phase 42 (setup fitness) is where wearing the wrong reel on a rod becomes a real, soft penalty rather than a label.",
+    "rod_types": [
+      "spinning",
+      "baitcast",
+      "conventional",
+      "electric"
     ],
     "reel_families": [
       "spincast",

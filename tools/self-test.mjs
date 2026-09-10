@@ -767,6 +767,28 @@ check("a cast cannot reach past what the rod can do",
     depthFromCastPower(store, fightTestGear, testLocation.available_depths, 1.0) === "mid",
     "this rod only reaches shallow and mid");
 
+// cast_reach_bonus (roadmap 3, phase 37) - a rod's length nudging the same
+// cast-bar result toward a deeper or shallower band than it would land in on
+// its own. A middling cast (0.5) is the one worth testing: it sits right on
+// a band boundary of a 3-band rod, so a real bonus visibly moves it.
+const longRodGear = Object.assign({}, deepRodGear, {
+    rod: Object.assign({}, deepRodGear.rod, { cast_reach_bonus: 0.34 })
+});
+const shortRodGear = Object.assign({}, deepRodGear, {
+    rod: Object.assign({}, deepRodGear.rod, { cast_reach_bonus: -0.34 })
+});
+
+check("no cast_reach_bonus at all behaves exactly as before - a middling cast lands mid",
+    depthFromCastPower(store, deepRodGear, testLocation.available_depths, 0.5) === "mid");
+check("a long rod's positive cast_reach_bonus turns that same middling cast into a deep one",
+    depthFromCastPower(store, longRodGear, testLocation.available_depths, 0.5) === "deep");
+check("a short rod's negative cast_reach_bonus turns that same middling cast into a shallow one",
+    depthFromCastPower(store, shortRodGear, testLocation.available_depths, 0.5) === "shallow");
+check("an enormous bonus still cannot reach past the furthest band the rod can reach",
+    depthFromCastPower(store, longRodGear, testLocation.available_depths, 1.0) === "deep");
+check("an enormous penalty still cannot fall short of the nearest band",
+    depthFromCastPower(store, shortRodGear, testLocation.available_depths, 0.0) === "shallow");
+
 // ---------------------------------------------------------------------------
 group("The clock and the calendar (design spec 7.1 and 7.3)");
 
@@ -4092,6 +4114,71 @@ check("the real config carries all four of the numbers that used to be in code",
         && typeof (config.world_defaults || {}).start_clock_minutes === "number"
         && typeof (config.ui || {}).event_log_length === "number"
         && typeof (config.ui || {}).rare_catch_mention_below === "number";
+})());
+
+// ---------------------------------------------------------------------------
+group("The rod catalog (roadmap 3, phase 37)");
+
+check("every real rod's category words resolved to real numbers - no silent gaps", (function () {
+    return store.lists.rods.every(function (rod) {
+        const powerResolved = typeof rod.power !== "string" || typeof rod.max_fish_lb === "number";
+        const actionResolved = typeof rod.action !== "string" || typeof rod.hookset_window_mod === "number";
+        const lengthResolved = typeof rod.length !== "string" || typeof rod.cast_reach_bonus === "number";
+        return powerResolved && actionResolved && lengthResolved;
+    });
+})());
+
+check("the catalog spans more than a handful of rods now", store.lists.rods.length >= 50,
+    store.lists.rods.length + " rods loaded");
+
+check("every rod still has a usable depth_reach and a positive max_fish_lb", (function () {
+    return store.lists.rods.every(function (rod) {
+        return Array.isArray(rod.depth_reach) && rod.depth_reach.length > 0
+            && typeof rod.max_fish_lb === "number" && rod.max_fish_lb > 0;
+    });
+})());
+
+check("extra_heavy's ceiling alone already covers every fish in the game - big_game and monster add no reach yet", (function () {
+    const biggestFish = Math.max(...store.lists.fish
+        .filter(f => f.size_lb).map(f => f.size_lb.max));
+    // See the table's own _comment_endgame_tiers in game_config.json: the two
+    // new tiers are pure headroom for bigger fish roadmap 3 has not added.
+    return store.gameConfig.rod_power_table.extra_heavy.max_fish_lb >= biggestFish;
+})());
+
+check("extra_heavy strictly dominates big_game and monster against every fish in the game today - a bad beat, not a jackpot", (function () {
+    // extra_heavy's own floor (15) sits below both new tiers' floors (30, 60)
+    // and its ceiling (300) already covers every fish in the game, so by
+    // construction alone it reaches everything they reach and more. Checked
+    // against the real content rather than just the table's own numbers, so
+    // a future fish added below 300lb but above one of the endgame floors
+    // cannot quietly break the claim without this test catching it.
+    const table = store.gameConfig.rod_power_table;
+    const countCatchableAt = minFishLb => store.lists.fish.filter(
+        f => f.size_lb && f.size_lb.max >= minFishLb).length;
+    const extraHeavyCount = countCatchableAt(table.extra_heavy.min_fish_lb);
+    const bigGameCount = countCatchableAt(table.big_game.min_fish_lb);
+    const monsterCount = countCatchableAt(table.monster.min_fish_lb);
+    // A rising floor only ever excludes fish, never adds one back - so a
+    // lower floor is a strict superset of everything a higher floor reaches.
+    return extraHeavyCount > bigGameCount && bigGameCount > monsterCount && monsterCount > 0;
+})());
+
+check("starter_setup.rod, emergency_gear.rod and every fish's perfect_setup.rod reference a real rod", (function () {
+    const config = store.gameConfig;
+    const rodIds = new Set(store.lists.rods.map(r => r.id));
+    const startOk = rodIds.has(config.starter_setup.rod) && rodIds.has(config.emergency_gear.rod);
+    const perfectSetupRodIds = store.lists.fish
+        .map(f => f.perfect_setup && f.perfect_setup.rod)
+        .filter(Boolean);
+    return startOk && perfectSetupRodIds.length > 0 && perfectSetupRodIds.every(id => rodIds.has(id));
+})());
+
+check("starter_setup.rod and the rod in starter_gear both have a rarity of their own - no box roll behind them", (function () {
+    const config = store.gameConfig;
+    const starterRod = store.byId[config.starter_setup.rod];
+    const starterGearRod = store.byId[config.starter_gear.find(id => (store.byId[id] || {})._storeName === "rods")];
+    return starterRod.rarity !== undefined && starterGearRod.rarity !== undefined;
 })());
 
 // ---------------------------------------------------------------------------

@@ -127,17 +127,29 @@ const SCHEMAS = {
 
     catchable: CATCHABLE_SCHEMA,
 
-    // The category words below - power, action, family, material - are
-    // shorthand. Naming one fills in the numbers it stands for from the
+    // The category words below - power, action, length, family, material -
+    // are shorthand. Naming one fills in the numbers it stands for from the
     // matching table in game_config.json, so a rod can be written with a power
     // word and no weights at all and still satisfy the required fields here.
     // Anything written on the item itself wins over the table. See
-    // CATEGORY_TABLES in manifest.js. (Roadmap 3, phase 35.)
+    // CATEGORY_TABLES in manifest.js. (Roadmap 3, phases 35 and 37.)
 
     rod: buildGearSchema("rod", {
         power:              { required: false, kind: "word", vocabulary: "rod_powers" },
         action:             { required: false, kind: "word", vocabulary: "rod_actions" },
-        cast_power:         { required: true,  kind: "range" },
+
+        // How far a cast actually reaches. Fills in cast_reach_bonus from
+        // rod_length_table - see depthFromCastPower, js/game/fight.js.
+        // (Roadmap 3, phase 37 - this is the real job the old required
+        // cast_power range never did; nothing ever read it.)
+        length:             { required: false, kind: "word", vocabulary: "rod_lengths" },
+        cast_reach_bonus:   { required: false, kind: "number" },
+
+        // The family of reel this rod is built around. Shown on the card,
+        // not a table word - nothing fills numbers in from it yet. See
+        // vocabulary.rod_types in game_config.json.
+        type:               { required: false, kind: "word", vocabulary: "rod_types" },
+
         depth_reach:        { required: true,  kind: "wordList", vocabulary: "depths" },
         hookset_window_mod: { required: false, kind: "number" },
         max_fish_lb:        { required: true,  kind: "number", minimum: 0 },
