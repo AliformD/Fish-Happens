@@ -455,3 +455,72 @@ shape of "more pressure, more risk," not a bug: the per-tick rates are
 exactly what the numbers say, and the emergent whole-fight timing is noisier
 than either number alone, precisely because both axes are pulling at once.
 No horizontal overflow at 360px on Gear or Shop, no console errors.
+
+## Phase 39 — built
+
+The line catalog: the Line sheet became **40 hand-named lines**, replacing
+the 9 placeholders that had carried the game since Phase 1. Unlike rods and
+reels, nothing was dead to revive — `strength_lb`, `visibility` and
+`tension_forgiveness` have all been mechanically live since Phase 1 or
+Phase 35, and `material` has resolved through `line_material_table` since
+Phase 35 too. This was the smallest phase in the equipment rewrite: pure
+content, no schema, manifest or engine changes at all.
+
+- **`strength_lb` is the real, per-item number the sheet promised** — 40
+  distinct pound ratings across four materials (10 each of monofilament,
+  copolymer, fluorocarbon, braid), replacing the old catalog's 2 mono / 1
+  fluoro / 2 braid spread. `wire` keeps its vocabulary word and its
+  `line_material_table` row with no catalog entries behind it yet, the same
+  headroom pattern as rods' `big_game`/`monster` tiers.
+- **`visibility` and `tension_forgiveness` mostly still come from the
+  table** — the sheet's own per-item Visibility/Stretch columns are flat
+  within fluorocarbon and braid, and only mildly graded within monofilament
+  and copolymer, so only 7 of the 40 lines write an explicit
+  `tension_forgiveness` of their own (the lightest and heaviest few rungs of
+  those two materials); everything else inherits the family default.
+- **A real bug, caught by the content checker mid-phase, not hypothetically.**
+  `check-content.mjs` flagged that swordfish's requirement — a line at least
+  80lb strong *and* visibility 3 or lower — was unbuildable: every braid
+  line was inheriting the family table's flat visibility of 5. The old
+  placeholder catalog had quietly solved this with a hand-tuned "coated
+  stealth" braid; the real catalog needed the same fix for real, from the
+  sheet's own data. All 10 real braid lines now write their own lower
+  visibility (2 for the three lightest, 3 for the rest) instead of
+  inheriting the family default — proof that "shares" is a simplification,
+  not a law, even for a field that is normally table-driven. See
+  `docs/adding-content.md`'s expanded note on this.
+- **Value is a formula, not 40 typed-in guesses** — rate per pound of
+  strength, `k * strength_lb^1.35`, with `k` scaled by material to match
+  real relative cost (fluorocarbon and braid pricier per pound than mono or
+  copolymer). Verified ranges: monofilament 6–320, copolymer 19–436,
+  fluorocarbon 36–800, braid 45–2005.
+- **Four references repointed.** `starter_setup.line` → Finesse Mono (8lb,
+  matching the sheet's own beginner tier and the "Creek Finesse" starter
+  rod's naming). The `starter_gear` spare → Bass Mono (12lb). Both keep an
+  explicit `rarity: "common"`, per Phase 36's rule, since neither has a box
+  roll behind it. `emergency_gear.line` needed no change — `loaner_line`'s
+  id carried over unchanged. `tarpon`'s `perfect_setup.line` (previously
+  the retired `hollow_core_130`) → Extreme Braid, the sheet's own heaviest
+  real braid at 100lb.
+
+**Verified** with 484/484 in `tools/self-test.mjs` — 6 new checks, including
+one that directly encodes the swordfish bug: it asserts a braid line at
+80lb+ with visibility 3 or lower actually exists in the catalog, confirmed
+load-bearing by reverting the two heaviest braid lines' overrides (the
+check fails exactly as expected). `check-content.mjs` clean on the full
+rewritten catalog (167 gear across 56 rods, 56 reels, 41 lines, 6 baits, 4
+lures, 4 tackle) — and was the tool that caught the real bug in the first
+place. `tools/coverage.mjs` unchanged. `simulate.mjs --days=30` landed in
+the same sane band as before (100% landed, ~150 money/day, worst-case
+multiplier unchanged at ×10.78) — expected, since the starter setup is
+still small commons that don't stress line strength at all.
+
+In a **real browser opened from `file://`**: the Gear screen showed
+"Material / Strength / Visibility / Forgiveness" rows rendering correctly
+for real lines across all four materials, with both table-inherited values
+(Finesse Mono's visibility and forgiveness, neither written on the item
+itself, resolved to the monofilament family's 4 and 1.25) and per-item
+overrides (Extreme Braid's visibility read 3, not the family's flat 5)
+showing up correctly side by side on the same screen. The new starter line
+(Finesse Mono) resolved cleanly through a fresh game state. No horizontal
+overflow at 360px on Gear or Shop, no console errors.

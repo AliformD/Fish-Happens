@@ -1587,7 +1587,7 @@
     },
     "perfect_setup": {
       "rod": "offshore_stand_up_rod",
-      "line": "hollow_core_130",
+      "line": "extreme_braid_line",
       "depth": "deep"
     }
   },

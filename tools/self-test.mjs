@@ -4338,6 +4338,53 @@ check("fly reels lean on the family table for their numbers, same as every other
 })());
 
 // ---------------------------------------------------------------------------
+group("The line catalog (roadmap 3, phase 39)");
+
+check("every real line's material resolved to real numbers - no silent gaps", (function () {
+    return store.lists.lines.every(function (line) {
+        return typeof line.visibility === "number" && typeof line.tension_forgiveness === "number";
+    });
+})());
+
+check("the catalog spans more than a handful of lines now", store.lists.lines.length >= 35,
+    store.lists.lines.length + " lines loaded");
+
+check("every real material from the sheet shows up on real lines in the catalog", (function () {
+    const materials = new Set(store.lists.lines.map(function (line) { return line.material; }));
+    return ["monofilament", "copolymer", "fluorocarbon", "braid"].every(m => materials.has(m));
+})());
+
+check("starter_setup.line, the line in starter_gear, emergency_gear.line and every fish's perfect_setup.line reference a real line", (function () {
+    const config = store.gameConfig;
+    const lineIds = new Set(store.lists.lines.map(l => l.id));
+    const startOk = lineIds.has(config.starter_setup.line) && lineIds.has(config.emergency_gear.line);
+    const starterGearLineId = config.starter_gear.find(id => (store.byId[id] || {})._storeName === "lines");
+    const perfectSetupLineIds = store.lists.fish
+        .map(f => f.perfect_setup && f.perfect_setup.line)
+        .filter(Boolean);
+    return startOk && lineIds.has(starterGearLineId)
+        && perfectSetupLineIds.length > 0 && perfectSetupLineIds.every(id => lineIds.has(id));
+})());
+
+check("starter_setup.line and the line in starter_gear both have a rarity of their own - no box roll behind them", (function () {
+    const config = store.gameConfig;
+    const starterLine = store.byId[config.starter_setup.line];
+    const starterGearLine = store.byId[config.starter_gear.find(id => (store.byId[id] || {})._storeName === "lines")];
+    return starterLine.rarity !== undefined && starterGearLine.rarity !== undefined;
+})());
+
+check("heavy braid really is low-visibility, not just the family's flat default - a real fish (swordfish) depends on this", (function () {
+    // check-content.mjs caught this for real during this phase: the family
+    // table's flat braid visibility (5) made an 80lb+, low-visibility line
+    // impossible to build at all, which silently broke swordfish. Every real
+    // braid line now writes its own visibility, lower than the family
+    // default, matching the sheet's own per-item data.
+    return store.lists.lines.some(function (line) {
+        return line.material === "braid" && line.strength_lb >= 80 && line.visibility <= 3;
+    });
+})());
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");

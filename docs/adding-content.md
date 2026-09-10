@@ -374,9 +374,21 @@ Four things worth knowing:
   vocabulary at the bottom of `game_config.json` is an error, and a word in the
   vocabulary with no row in its table is an error too (this does not apply to
   `type`, which has no table). `check-content.mjs` names both.
-- **Not every number belongs in a table.** A line's `strength_lb` stays on the
-  line itself, because that is exactly what separates one spool of braid from
-  the next. Tables are for what a whole category shares.
+- **Not every number belongs in a table — and even a table field can need a
+  per-item exception.** A line's `strength_lb` stays on the line itself,
+  because that is exactly what separates one spool of braid from the next.
+  Tables are for what a whole category shares — but "shares" is a
+  simplification, not a law. The real 40-line catalog (`lines.json`,
+  roadmap 3 phase 39) leans on `line_material_table` for `visibility` and
+  `tension_forgiveness` almost everywhere, *except* every real braid line
+  writes its own lower `visibility` than the family default. Braid is
+  visible in general, but a genuinely heavy braid needed to be less visible
+  than that default allowed, or no line in the game could ever satisfy an
+  `80lb-and-invisible` fish requirement — `check-content.mjs` caught this
+  for real, not hypothetically, mid-phase. The fix was a handful of
+  per-item overrides, not a rewrite of the table: the family default still
+  describes the ordinary case, it just isn't a promise that nothing can
+  differ from it.
 - **There is no `cast_power` field any more.** It used to be required on
   every rod and read by nothing — `length` is the real mechanic that field's
   name always promised.

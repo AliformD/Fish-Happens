@@ -1,93 +1,353 @@
 [
   {
-    "id": "mono_8",
-    "name": "8lb Monofilament",
-    "rarity": "common",
-    "strength_lb": 8,
-    "visibility": 4,
-    "tension_forgiveness": 1.25,
-    "value": 10,
-    "description": "Stretches like a rubber band, which forgives a lot of mistakes and hides none of your line."
+    "id": "feather_mono_line",
+    "name": "Feather Mono",
+    "material": "monofilament",
+    "strength_lb": 2,
+    "tension_forgiveness": 1.35,
+    "value": 6,
+    "description": "Panfish"
   },
   {
-    "id": "mono_12",
-    "name": "12lb Monofilament",
+    "id": "trout_mono_line",
+    "name": "Trout Mono",
+    "material": "monofilament",
+    "strength_lb": 4,
+    "value": 14,
+    "description": "Trout"
+  },
+  {
+    "id": "light_mono_line",
+    "name": "Light Mono",
+    "material": "monofilament",
+    "strength_lb": 6,
+    "value": 25,
+    "description": "Panfish/small bass"
+  },
+  {
+    "id": "finesse_mono_line",
+    "name": "Finesse Mono",
     "rarity": "common",
+    "material": "monofilament",
+    "strength_lb": 8,
+    "value": 36,
+    "description": "Finesse"
+  },
+  {
+    "id": "general_mono_line",
+    "name": "General Mono",
+    "material": "monofilament",
+    "strength_lb": 10,
+    "value": 49,
+    "description": "General freshwater"
+  },
+  {
+    "id": "bass_mono_line",
+    "name": "Bass Mono",
+    "rarity": "common",
+    "material": "monofilament",
     "strength_lb": 12,
-    "visibility": 4,
+    "tension_forgiveness": 1.1,
+    "value": 63,
+    "description": "Bass"
+  },
+  {
+    "id": "heavy_bass_mono_line",
+    "name": "Heavy Bass Mono",
+    "material": "monofilament",
+    "strength_lb": 15,
+    "tension_forgiveness": 1.1,
+    "value": 85,
+    "description": "Bass"
+  },
+  {
+    "id": "predator_mono_line",
+    "name": "Predator Mono",
+    "material": "monofilament",
+    "strength_lb": 20,
+    "tension_forgiveness": 0.95,
+    "value": 126,
+    "description": "Pike/catfish"
+  },
+  {
+    "id": "heavy_mono_line",
+    "name": "Heavy Mono",
+    "material": "monofilament",
+    "strength_lb": 25,
+    "tension_forgiveness": 0.95,
+    "value": 170,
+    "description": "Large predators"
+  },
+  {
+    "id": "big_game_mono_line",
+    "name": "Big Game Mono",
+    "material": "monofilament",
+    "strength_lb": 40,
+    "tension_forgiveness": 0.95,
+    "value": 320,
+    "description": "Large fish"
+  },
+  {
+    "id": "finesse_braid_line",
+    "name": "Finesse Braid",
+    "material": "braid",
+    "strength_lb": 6,
+    "visibility": 2,
+    "value": 45,
+    "description": "Finesse"
+  },
+  {
+    "id": "light_braid_line",
+    "name": "Light Braid",
+    "material": "braid",
+    "strength_lb": 10,
+    "visibility": 2,
+    "value": 90,
+    "description": "Bass/trout"
+  },
+  {
+    "id": "bass_braid_line",
+    "name": "Bass Braid",
+    "material": "braid",
+    "strength_lb": 15,
+    "visibility": 2,
+    "value": 155,
+    "description": "Bass"
+  },
+  {
+    "id": "power_braid_line",
+    "name": "Power Braid",
+    "material": "braid",
+    "strength_lb": 20,
+    "visibility": 3,
+    "value": 228,
+    "description": "Heavy bass"
+  },
+  {
+    "id": "structure_braid_line",
+    "name": "Structure Braid",
+    "material": "braid",
+    "strength_lb": 30,
+    "visibility": 3,
+    "value": 395,
+    "description": "Vegetation"
+  },
+  {
+    "id": "predator_braid_line",
+    "name": "Predator Braid",
+    "material": "braid",
+    "strength_lb": 40,
+    "visibility": 3,
+    "value": 582,
+    "description": "Pike/muskie"
+  },
+  {
+    "id": "heavy_braid_line",
+    "name": "Heavy Braid",
+    "material": "braid",
+    "strength_lb": 50,
+    "visibility": 3,
+    "value": 786,
+    "description": "Catfish"
+  },
+  {
+    "id": "monster_braid_line",
+    "name": "Monster Braid",
+    "material": "braid",
+    "strength_lb": 65,
+    "visibility": 3,
+    "value": 1121,
+    "description": "Giant predators"
+  },
+  {
+    "id": "big_game_braid_line",
+    "name": "Big Game Braid",
+    "material": "braid",
+    "strength_lb": 80,
+    "visibility": 3,
+    "value": 1483,
+    "description": "Offshore"
+  },
+  {
+    "id": "extreme_braid_line",
+    "name": "Extreme Braid",
+    "material": "braid",
+    "strength_lb": 100,
+    "visibility": 3,
+    "value": 2005,
+    "description": "Heavy offshore"
+  },
+  {
+    "id": "clear_finesse_line",
+    "name": "Clear Finesse",
+    "material": "fluorocarbon",
+    "strength_lb": 4,
+    "value": 36,
+    "description": "Clear water"
+  },
+  {
+    "id": "finesse_fluoro_line",
+    "name": "Finesse Fluoro",
+    "material": "fluorocarbon",
+    "strength_lb": 6,
+    "value": 62,
+    "description": "Finesse bass"
+  },
+  {
+    "id": "light_fluoro_line",
+    "name": "Light Fluoro",
+    "material": "fluorocarbon",
+    "strength_lb": 8,
+    "value": 91,
+    "description": "Bass/walleye"
+  },
+  {
+    "id": "bass_fluoro_line",
+    "name": "Bass Fluoro",
+    "material": "fluorocarbon",
+    "strength_lb": 10,
+    "value": 123,
+    "description": "Bass"
+  },
+  {
+    "id": "heavy_bass_fluoro_line",
+    "name": "Heavy Bass Fluoro",
+    "material": "fluorocarbon",
+    "strength_lb": 12,
+    "value": 157,
+    "description": "Bass"
+  },
+  {
+    "id": "structure_fluoro_line",
+    "name": "Structure Fluoro",
+    "material": "fluorocarbon",
+    "strength_lb": 15,
+    "value": 213,
+    "description": "Cover"
+  },
+  {
+    "id": "predator_fluoro_line",
+    "name": "Predator Fluoro",
+    "material": "fluorocarbon",
+    "strength_lb": 20,
+    "value": 314,
+    "description": "Pike/walleye"
+  },
+  {
+    "id": "heavy_fluoro_line",
+    "name": "Heavy Fluoro",
+    "material": "fluorocarbon",
+    "strength_lb": 25,
+    "value": 424,
+    "description": "Large predators"
+  },
+  {
+    "id": "big_fluoro_line",
+    "name": "Big Fluoro",
+    "material": "fluorocarbon",
+    "strength_lb": 30,
+    "value": 543,
+    "description": "Large fish"
+  },
+  {
+    "id": "monster_fluoro_line",
+    "name": "Monster Fluoro",
+    "material": "fluorocarbon",
+    "strength_lb": 40,
+    "value": 800,
+    "description": "Heavy freshwater"
+  },
+  {
+    "id": "light_copolymer_line",
+    "name": "Light Copolymer",
+    "material": "copolymer",
+    "strength_lb": 4,
     "tension_forgiveness": 1.2,
-    "value": 22,
-    "description": "The same forgiving stretch, with more to lean on."
+    "value": 19,
+    "description": "Trout"
+  },
+  {
+    "id": "finesse_copolymer_line",
+    "name": "Finesse Copolymer",
+    "material": "copolymer",
+    "strength_lb": 6,
+    "value": 34,
+    "description": "Finesse"
+  },
+  {
+    "id": "general_copolymer_line",
+    "name": "General Copolymer",
+    "material": "copolymer",
+    "strength_lb": 8,
+    "value": 50,
+    "description": "General"
+  },
+  {
+    "id": "bass_copolymer_line",
+    "name": "Bass Copolymer",
+    "material": "copolymer",
+    "strength_lb": 10,
+    "value": 67,
+    "description": "Bass"
+  },
+  {
+    "id": "heavy_copolymer_line",
+    "name": "Heavy Copolymer",
+    "material": "copolymer",
+    "strength_lb": 12,
+    "value": 86,
+    "description": "Bass"
+  },
+  {
+    "id": "predator_copolymer_line",
+    "name": "Predator Copolymer",
+    "material": "copolymer",
+    "strength_lb": 15,
+    "value": 116,
+    "description": "Pike/catfish"
+  },
+  {
+    "id": "heavy_predator_line",
+    "name": "Heavy Predator",
+    "material": "copolymer",
+    "strength_lb": 20,
+    "value": 171,
+    "description": "Large predators"
+  },
+  {
+    "id": "big_copolymer_line",
+    "name": "Big Copolymer",
+    "material": "copolymer",
+    "strength_lb": 25,
+    "value": 231,
+    "description": "Large fish"
+  },
+  {
+    "id": "game_copolymer_line",
+    "name": "Game Copolymer",
+    "material": "copolymer",
+    "strength_lb": 30,
+    "value": 296,
+    "description": "Heavy freshwater"
+  },
+  {
+    "id": "heavy_game_copolymer_line",
+    "name": "Heavy Game Copolymer",
+    "material": "copolymer",
+    "strength_lb": 40,
+    "value": 436,
+    "description": "Big fish"
   },
   {
     "id": "loaner_line",
     "name": "Borrowed Line",
     "rarity": "common",
+    "material": "monofilament",
     "strength_lb": 5,
     "visibility": 5,
     "tension_forgiveness": 0.6,
     "value": 0,
     "excluded_from_boxes": true,
     "description": "Old mono off somebody's garage spool. It holds. Mostly."
-  },
-  {
-    "id": "fluoro_15",
-    "name": "15lb Fluorocarbon",
-    "rarity": "rare",
-    "strength_lb": 15,
-    "visibility": 1,
-    "tension_forgiveness": 1,
-    "value": 95,
-    "description": "Nearly invisible underwater. Spooky fish in clear water will not touch anything else."
-  },
-  {
-    "id": "braid_20",
-    "name": "20lb Braided Line",
-    "rarity": "uncommon",
-    "strength_lb": 20,
-    "visibility": 3,
-    "tension_forgiveness": 0.8,
-    "value": 60,
-    "description": "No stretch at all. Every mistake goes straight to the hook."
-  },
-  {
-    "id": "braid_40",
-    "name": "40lb Braided Line",
-    "rarity": "epic",
-    "strength_lb": 40,
-    "visibility": 3,
-    "tension_forgiveness": 0.7,
-    "value": 240,
-    "description": "You will not break this line. You will break something else instead."
-  },
-  {
-    "id": "fluoro_30",
-    "name": "30lb Fluorocarbon",
-    "rarity": "epic",
-    "strength_lb": 30,
-    "visibility": 1,
-    "tension_forgiveness": 0.95,
-    "value": 380,
-    "description": "Heavy and still almost invisible. The only way to put real pressure on a fish that is watching your line."
-  },
-  {
-    "id": "coated_stealth_50",
-    "name": "50lb Coated Stealth Braid",
-    "rarity": "legendary",
-    "strength_lb": 50,
-    "visibility": 2,
-    "tension_forgiveness": 0.75,
-    "value": 1400,
-    "description": "Braid sheathed in a dulled coating. Strong enough for anything, quiet enough for the things that are listening."
-  },
-  {
-    "id": "hollow_core_130",
-    "name": "130lb Hollow Core Braid",
-    "rarity": "mythic",
-    "strength_lb": 130,
-    "visibility": 3,
-    "tension_forgiveness": 0.65,
-    "value": 3200,
-    "description": "Spliced rather than knotted. Rated for things that do not care how big your boat is."
   }
 ]
