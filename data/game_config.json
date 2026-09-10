@@ -6,7 +6,7 @@
   "starter_setup": {
     "rod": "creek_finesse_rod",
     "reel": "creek_button_50_reel",
-    "line": "mono_8",
+    "line": "finesse_mono_line",
     "bait": "garden_worm",
     "lure": null,
     "tackle": null
@@ -14,7 +14,7 @@
   "_comment_starter_gear": "Extra gear the player owns at the start, on top of the starter setup above.",
   "starter_gear": [
     "finesse_bass_rod",
-    "mono_12",
+    "bass_mono_line",
     "inline_spinner"
   ],
   "starter_bait": [
