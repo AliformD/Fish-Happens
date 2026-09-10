@@ -271,6 +271,7 @@ function describeGearStats(entry) {
     addIfPresent("Strength", entry.strength_lb, " lb");
     addIfPresent("Visibility", entry.visibility, " of 5");
     addIfPresent("Forgiveness", entry.tension_forgiveness, "");
+    addIfPresent("Retrieve speed", entry.retrieve_speed, "x");
     addIfPresent("Drag", entry.drag_lb, " lb");
     addIfPresent("Bite speed", entry.bite_speed_mod, "x");
     addIfPresent("Adds line strength", entry.line_strength_bonus_lb, " lb");

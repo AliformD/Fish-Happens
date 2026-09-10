@@ -5,7 +5,7 @@
   "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
   "starter_setup": {
     "rod": "creek_finesse_rod",
-    "reel": "plastic_spincast_reel",
+    "reel": "creek_button_50_reel",
     "line": "mono_8",
     "bait": "garden_worm",
     "lure": null,
@@ -148,7 +148,11 @@
     "_comment_danger": "How long you can sit outside the safe band before losing the fish. Filling at 1.0 per second means about one second of slack line, or one second of over-pulling, and it is gone.",
     "danger_fill_per_second": 1,
     "danger_drain_per_second": 1.5,
-    "land_seconds": 3
+    "land_seconds": 3,
+    "_comment_drag": "A reel's own drag_lb sets the PACE of the fight, not whether it is winnable - that is still only ever the rod/line size check in findGearFailure (js/game/cast.js). The reel's drag is compared against drag_reference_lb to make a multiplier, clamped to [drag_multiplier_min, drag_multiplier_max], then applied to BOTH tension_rise_per_second and stamina_drain_per_second. A high-drag reel makes tension climb faster (more pressure on the fish, easier to overshoot into a snap) and tires the fish out faster - a quicker, more aggressive fight either way. (Roadmap 3, phase 38.)",
+    "drag_reference_lb": 15,
+    "drag_multiplier_min": 0.85,
+    "drag_multiplier_max": 1.4
   },
   "catch": {
     "_comment_size_bands": "How a rolled size lands inside its species' own min-max range, worked out as a fraction of that span - 0 is the smallest that species gets, 1 is its known maximum. Every fish uses the same bands; only the pounds they translate to differ per species. A band is picked by weight (odds_weight), heavily favouring the first one, then the size is rolled evenly somewhere inside whichever band came up.",
@@ -323,13 +327,17 @@
     "fast":          { "hookset_window_mod": 70 },
     "extra_fast":    { "hookset_window_mod": 120 }
   },
-  "_comment_reel_family_table": "The FAMILY a reel belongs to. retrieve_speed multiplies how fast line comes in, drag_lb is how much pull it can hold before the fish takes line, and tension_forgiveness_mod widens or narrows the safe band in the fight. Read down the list and none of them is simply the best one: a baitcast reel is quick and punishing, a conventional is slow with enormous drag, and an electric does the fighting for you at the cost of any speed at all.",
+  "_comment_reel_family_table": "The FAMILY a reel belongs to. retrieve_speed multiplies how fast line comes in (and, since roadmap 3 phase 38, how fast a beaten fish is landed - see land_seconds under fight above), drag_lb is how much pull it can hold before the fish takes line (and now sets the pace of the fight itself - see the fight block's own drag comment), and tension_forgiveness_mod widens or narrows the safe band in the fight. Read down the list and none of them is simply the best one: a baitcast reel is quick and punishing, a conventional is slow with enormous drag, and an electric does the fighting for you at the cost of any speed at all. Most real reels (roadmap 3 phase 38's 55-reel catalog) write their own retrieve_speed and drag_lb rather than inheriting this table's - the sheet gives a real number per reel, not just per family, the same way a line's strength_lb always has. Fly is the one family whose reels genuinely do not: the sheet gives no real gear ratio or drag for a fly reel, so every Fly entry inherits this row as-is.",
   "reel_family_table": {
-    "spincast":     { "retrieve_speed": 0.9,  "drag_lb": 8,   "tension_forgiveness_mod": 0 },
-    "spinning":     { "retrieve_speed": 1.1,  "drag_lb": 15,  "tension_forgiveness_mod": 0.05 },
-    "baitcast":     { "retrieve_speed": 1.3,  "drag_lb": 25,  "tension_forgiveness_mod": -0.05 },
-    "conventional": { "retrieve_speed": 1.15, "drag_lb": 60,  "tension_forgiveness_mod": 0.15 },
-    "electric":     { "retrieve_speed": 0.7,  "drag_lb": 150, "tension_forgiveness_mod": 0.35 }
+    "spincast":              { "retrieve_speed": 0.9,  "drag_lb": 8,   "tension_forgiveness_mod": 0 },
+    "spinning":              { "retrieve_speed": 1.1,  "drag_lb": 15,  "tension_forgiveness_mod": 0.05 },
+    "baitcast":              { "retrieve_speed": 1.3,  "drag_lb": 25,  "tension_forgiveness_mod": -0.05 },
+    "conventional":          { "retrieve_speed": 1.15, "drag_lb": 60,  "tension_forgiveness_mod": 0.15 },
+    "_comment_trolling": "Slower than plain conventional (real gear ratios in the sheet run 4.3-4.8:1, well under conventional's own range) with a little more forgiveness, since a trolling reel is built for sustained pressure rather than a sudden fight.",
+    "conventional_trolling": { "retrieve_speed": 0.9,  "drag_lb": 30,  "tension_forgiveness_mod": 0.18 },
+    "electric":              { "retrieve_speed": 0.7,  "drag_lb": 150, "tension_forgiveness_mod": 0.35 },
+    "_comment_fly": "Light, precision gear - the numbers here are the only ones a Fly reel will ever use (see the table's own top comment).",
+    "fly":                   { "retrieve_speed": 1,    "drag_lb": 8,   "tension_forgiveness_mod": 0.1 }
   },
   "_comment_line_material_table": "What a line is MADE OF. visibility is 1 to 5 where 1 is the hardest for a fish to see, and tension_forgiveness is how much the line stretches and so how much slack the fight forgives - above 1 is forgiving, below 1 is unforgiving. A line's strength_lb is deliberately NOT in here: that is the number that separates one spool of mono from the next, so it stays written on the item itself. Braid is the strongest for its thickness and the easiest to see, which is the whole reason a leader exists.",
   "line_material_table": {
@@ -449,7 +457,9 @@
       "spinning",
       "baitcast",
       "conventional",
-      "electric"
+      "conventional_trolling",
+      "electric",
+      "fly"
     ],
     "line_materials": [
       "monofilament",
