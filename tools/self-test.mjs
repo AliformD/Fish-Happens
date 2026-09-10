@@ -20,7 +20,7 @@ const {
     loadAllContentFiles, validateAllContent, buildContentStore, getFightSettings,
     filterCatchables, applyWeightModifiers, sumWeights,
     pickWeightedEntry, rollSize, resolveCatch, resolveSetupGear, contentIdForEquippedSlot,
-    computeEffectiveLineStrength,
+    computeEffectiveLineStrength, computeSetupFitness,
     computeSizeMultiplier, computeDecayMultiplier, computeSellPrice,
     createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord,
     slotStorageKey, listSlots, createNewSlot, copySlot, deleteSlot, renameSlot,
@@ -858,6 +858,121 @@ check("and drains the fish's stamina faster too, the same reel drag, the other s
     const lowDrain = lowStaminaBefore - lowSession.stamina;
     const highDrain = highStaminaBefore - highSession.stamina;
     return highDrain > lowDrain;
+})());
+
+// ---------------------------------------------------------------------------
+group("Setup fitness: rod type vs reel family (roadmap 3, phase 42)");
+
+const rodTypeFitTable = store.gameConfig.rod_type_fit_table;
+
+check("rod_type_fit_table has a row for every real rod type, and every family it names is a real reel family",
+    (function () {
+        return store.vocabulary.rod_types.every(function (rodType) {
+            const row = rodTypeFitTable[rodType];
+            return Array.isArray(row) && row.every(family => store.vocabulary.reel_families.includes(family));
+        });
+    })());
+
+function fitnessOf(rodType, reelFamily, rodOverrides) {
+    const gear = Object.assign({}, fightTestGear, {
+        rod: Object.assign({}, fightTestGear.rod, { type: rodType }, rodOverrides || {}),
+        reel: Object.assign({}, fightTestGear.reel, { family: reelFamily })
+    });
+    return computeSetupFitness(store, gear);
+}
+
+check("a spinning rod fits a spinning reel", fitnessOf("spinning", "spinning").fits === true);
+check("a spinning rod also fits a spincast reel - the cousin equivalence",
+    fitnessOf("spinning", "spincast").fits === true);
+check("a baitcast rod does not fit a spincast reel", fitnessOf("baitcast", "spincast").fits === false);
+check("a conventional rod also fits a conventional_trolling reel - the cousin equivalence",
+    fitnessOf("conventional", "conventional_trolling").fits === true);
+check("a conventional rod does not fit a spinning reel", fitnessOf("conventional", "spinning").fits === false);
+check("an electric rod fits only an electric reel, not a baitcast one", (function () {
+    return fitnessOf("electric", "electric").fits === true && fitnessOf("electric", "baitcast").fits === false;
+})());
+
+check("a fly reel fits no rod type at all, checked against every real rod type", (function () {
+    return store.vocabulary.rod_types.every(rodType => fitnessOf(rodType, "fly").fits === false);
+})());
+
+check("a rod with no type at all is treated as a fit - nothing to compare", (function () {
+    const gear = Object.assign({}, fightTestGear, {
+        reel: Object.assign({}, fightTestGear.reel, { family: "fly" })
+    });
+    const fitness = computeSetupFitness(store, gear);
+    return fitness.fits === true && fitness.rodType === null;
+})());
+
+check("a reel with no family at all is treated as a fit - nothing to compare", (function () {
+    const gear = Object.assign({}, fightTestGear, {
+        rod: Object.assign({}, fightTestGear.rod, { type: "baitcast" })
+    });
+    const fitness = computeSetupFitness(store, gear);
+    return fitness.fits === true && fitness.reelFamily === null;
+})());
+
+check("a rod's own fits_reel_families always wins over the table",
+    fitnessOf("baitcast", "spinning", { fits_reel_families: ["spinning"] }).fits === true,
+    "the table alone says a baitcast rod does not fit a spinning reel - the override should beat it");
+
+check("the mismatch penalty measurably slows the land stage and lowers the drag multiplier, by exactly the configured factor", (function () {
+    // Same base reel numbers both times, isolating fitness as the only
+    // variable - two real, differently-priced reels would confound this
+    // (checked directly this phase: their own baseline drag_lb/retrieve_speed
+    // differ enough to swamp or even invert the penalty's own direction).
+    const penalty = store.gameConfig.fight.mismatched_reel_penalty;
+    const baseReel = { id: "e", name: "Test Reel", retrieve_speed: 1.2, drag_lb: 20 };
+
+    const fittingGear = Object.assign({}, fightTestGear, {
+        rod: Object.assign({}, fightTestGear.rod, { type: "baitcast" }),
+        reel: Object.assign({}, baseReel, { family: "baitcast" })
+    });
+    const mismatchedGear = Object.assign({}, fightTestGear, {
+        rod: Object.assign({}, fightTestGear.rod, { type: "baitcast" }),
+        reel: Object.assign({}, baseReel, { family: "spinning" })
+    });
+
+    const fittingSession = createFightSession(store, fakeCatch("fish", "common", 5), fittingGear, landPlan, "normal", 0, null);
+    const mismatchedSession = createFightSession(store, fakeCatch("fish", "common", 5), mismatchedGear, landPlan, "normal", 0, null);
+
+    const expectedLandSeconds = baseLandSeconds / (baseReel.retrieve_speed * penalty);
+    const expectedDragMultiplier = Math.min(dragMultiplierMax,
+        Math.max(dragMultiplierMin, (baseReel.drag_lb * penalty) / dragReferenceLb));
+
+    return mismatchedSession.landSeconds > fittingSession.landSeconds
+        && mismatchedSession.dragMultiplier < fittingSession.dragMultiplier
+        && Math.abs(mismatchedSession.landSeconds - expectedLandSeconds) < 0.0001
+        && Math.abs(mismatchedSession.dragMultiplier - expectedDragMultiplier) < 0.0001;
+})());
+
+check("a fitting pair's dragMultiplier and landSeconds come out identical to an unmatched-but-neutral one - matched is not just \"not mismatched\"",
+    (function () {
+        const neutralGear = Object.assign({}, fightTestGear, {
+            reel: Object.assign({}, fightTestGear.reel, { retrieve_speed: 1.2, drag_lb: 20 })
+        });
+        const fittingGear = Object.assign({}, fightTestGear, {
+            rod: Object.assign({}, fightTestGear.rod, { type: "baitcast" }),
+            reel: Object.assign({}, fightTestGear.reel, { family: "baitcast", retrieve_speed: 1.2, drag_lb: 20 })
+        });
+        const neutralSession = createFightSession(store, fakeCatch("fish", "common", 5), neutralGear, landPlan, "normal", 0, null);
+        const fittingSession = createFightSession(store, fakeCatch("fish", "common", 5), fittingGear, landPlan, "normal", 0, null);
+        return neutralSession.landSeconds === fittingSession.landSeconds
+            && neutralSession.dragMultiplier === fittingSession.dragMultiplier;
+    })());
+
+check("the real starter setup and the real emergency/loaner setup both come back as a fit", (function () {
+    const config = store.gameConfig;
+    const starterGear = {
+        rod: store.byId[config.starter_setup.rod],
+        reel: store.byId[config.starter_setup.reel]
+    };
+    const loanerGear = {
+        rod: store.byId[config.emergency_gear.rod],
+        reel: store.byId[config.emergency_gear.reel]
+    };
+    return computeSetupFitness(store, starterGear).fits === true
+        && computeSetupFitness(store, loanerGear).fits === true;
 })());
 
 // ---------------------------------------------------------------------------

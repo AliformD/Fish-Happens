@@ -367,11 +367,27 @@ own cast-bar result before it decides which depth band a cast lands in — see
 into one that still reaches deep water, and a short one makes even a good
 cast fall short.
 
-`type` is different: it names the family of reel a rod is built around
-(`spinning`, `baitcast`, `conventional`, `electric`), but there is no
-`rod_type_table` — it is shown on the Gear screen and nothing more yet. A
-mismatched reel works exactly as well as a matched one until setup fitness
-(a later phase) makes that a real, soft penalty.
+`type` is different again: it names the family of reel a rod is built
+around (`spinning`, `baitcast`, `conventional`, `electric`), and since
+roadmap 3 phase 42 it is genuinely enforced — just not through the
+CATEGORY_TABLES mechanism above, because the table it needs
+(`rod_type_fit_table`) doesn't fill numbers onto the rod itself; it
+relates a word on the rod to words on a *different* piece of gear (the
+equipped reel), and is only meaningful once both are equipped together at
+runtime. `computeSetupFitness` (`js/engine/conditions.js`) does that
+comparison, `rod_type_fit_table` says which reel `family` words count as a
+fit for each rod `type` — real-world cousins included, not just an exact
+word match (a `spincast` reel fits a `spinning` rod; `conventional_trolling`
+fits `conventional`). `fly` is deliberately in no row at all, since there
+is no fly-style rod in the game yet — every fly reel is a soft mismatch
+everywhere until Fly Fishing (a later, optional phase) gives it something
+to actually fit. A rod can override the table entirely for itself with its
+own `fits_reel_families`. A mismatch is never a wall: `fight.
+mismatched_reel_penalty` (`js/game/fight.js`) scales the reel's own
+`retrieve_speed` and `drag_lb` down — the fight runs, just less
+efficiently. A fitting pair (including a rod or reel with no `type`/
+`family` at all — nothing to compare, so nothing is penalized) is
+completely unaffected.
 
 A reel's own `retrieve_speed` and `drag_lb` are different again — unlike a
 rod's `power`/`action`/`length`, these are written **per item**, not derived
@@ -398,8 +414,10 @@ Four things worth knowing:
   pattern without giving up the shorthand for everything else.
 - **The words are not optional decoration.** A word that is not in the
   vocabulary at the bottom of `game_config.json` is an error, and a word in the
-  vocabulary with no row in its table is an error too (this does not apply to
-  `type`, which has no table). `check-content.mjs` names both.
+  vocabulary with no row in its table is an error too — `type` included,
+  just checked by its own rule (`validateRodTypeFitTable`,
+  `js/data/validator.js`) rather than the generic per-word check every
+  other category field shares. `check-content.mjs` names both either way.
 - **Not every number belongs in a table — and even a table field can need a
   per-item exception.** A line's `strength_lb` stays on the line itself,
   because that is exactly what separates one spool of braid from the next.

@@ -1295,6 +1295,51 @@ function applyCategoryTables(report, context, rawFiles) {
     }
 }
 
+/**
+ * Checks rod_type_fit_table (game_config.json) is complete and typo-free.
+ *
+ * Unlike applyCategoryTables, this table is never filled onto a content
+ * entry - it only ever gets read at runtime, once a rod and a reel are
+ * actually equipped together (computeSetupFitness, js/engine/conditions.js).
+ * So it needs its own small check rather than a CATEGORY_TABLES entry:
+ * every rod type needs a row, or a rod using that type would have nothing to
+ * compare against, and every reel family named inside a row has to be a real
+ * word or it would silently never match anything. (Roadmap 3, phase 42.)
+ */
+function validateRodTypeFitTable(report, context) {
+    const gameConfig = context.gameConfig;
+    if (!isPlainObject(gameConfig)) {
+        return;
+    }
+
+    const fitTable = gameConfig.rod_type_fit_table;
+    const tableIsUsable = isPlainObject(fitTable);
+    const realReelFamilies = context.vocabulary.reel_families || [];
+
+    for (const rodType of (context.vocabulary.rod_types || [])) {
+        const row = tableIsUsable ? fitTable[rodType] : undefined;
+
+        if (!Array.isArray(row)) {
+            report.error("game_config.json", "rod_type_fit_table", rodType,
+                "\"" + rodType + "\" is an allowed rod type but there is no row for it in"
+                + " rod_type_fit_table, so any rod using that type would fit no reel at all"
+                + " (and no reel would ever come up as mismatched on it either).",
+                "Add a \"" + rodType + "\": [...] row to rod_type_fit_table.");
+            continue;
+        }
+
+        for (const reelFamily of row) {
+            if (!realReelFamilies.includes(reelFamily)) {
+                const suggestion = suggestClosestWord(reelFamily, realReelFamilies);
+                report.error("game_config.json", "rod_type_fit_table", rodType,
+                    "rod_type_fit_table." + rodType + " names \"" + reelFamily + "\", which is not"
+                    + " a real reel family, so it would never actually match anything.",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            }
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // The one function the rest of the game calls
 // ---------------------------------------------------------------------------
@@ -1324,6 +1369,11 @@ function validateAllContent(rawFiles, loadProblems) {
     // checked, so that from here down a rod written as { "power": "heavy" } is
     // indistinguishable from one with the numbers typed out by hand.
     applyCategoryTables(report, context, rawFiles);
+
+    // rod_type_fit_table fills nothing onto any entry (it is only ever read
+    // at runtime, once a rod and reel are equipped together), so it does not
+    // need to run before anything else - only its presence here matters.
+    validateRodTypeFitTable(report, context);
 
     const acceptedByFile = {};
 
