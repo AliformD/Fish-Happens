@@ -4370,29 +4370,24 @@ check("every rod still has a usable depth_reach and a positive max_fish_lb", (fu
     });
 })());
 
-check("extra_heavy's ceiling alone already covers every fish in the game - big_game and monster add no reach yet", (function () {
+check("big_game's ceiling now covers every fish in the game, though extra_heavy's alone no longer does - Amazon River's Arapaima and Piraiba (phase 45) are the first fish to clear extra_heavy's 300lb ceiling", (function () {
     const biggestFish = Math.max(...store.lists.fish
         .filter(f => f.size_lb).map(f => f.size_lb.max));
-    // See the table's own _comment_endgame_tiers in game_config.json: the two
-    // new tiers are pure headroom for bigger fish roadmap 3 has not added.
-    return store.gameConfig.rod_power_table.extra_heavy.max_fish_lb >= biggestFish;
+    const table = store.gameConfig.rod_power_table;
+    return biggestFish > table.extra_heavy.max_fish_lb
+        && biggestFish <= table.big_game.max_fish_lb;
 })());
 
-check("extra_heavy strictly dominates big_game and monster against every fish in the game today - a bad beat, not a jackpot", (function () {
-    // extra_heavy's own floor (15) sits below both new tiers' floors (30, 60)
-    // and its ceiling (300) already covers every fish in the game, so by
-    // construction alone it reaches everything they reach and more. Checked
-    // against the real content rather than just the table's own numbers, so
-    // a future fish added below 300lb but above one of the endgame floors
-    // cannot quietly break the claim without this test catching it.
+check("each higher rod-power floor still strictly excludes more fish than the last, independent of ceiling - pulling a big_game or monster rod early is still a bad beat, not a jackpot", (function () {
+    // A floor (min_fish_lb) property, unrelated to the ceiling claim that
+    // broke above - holds regardless of which tier's ceiling covers
+    // everything today.
     const table = store.gameConfig.rod_power_table;
     const countCatchableAt = minFishLb => store.lists.fish.filter(
         f => f.size_lb && f.size_lb.max >= minFishLb).length;
     const extraHeavyCount = countCatchableAt(table.extra_heavy.min_fish_lb);
     const bigGameCount = countCatchableAt(table.big_game.min_fish_lb);
     const monsterCount = countCatchableAt(table.monster.min_fish_lb);
-    // A rising floor only ever excludes fish, never adds one back - so a
-    // lower floor is a strict superset of everything a higher floor reaches.
     return extraHeavyCount > bigGameCount && bigGameCount > monsterCount && monsterCount > 0;
 })());
 
@@ -4860,6 +4855,50 @@ check("the four brand-new family words this phase adds - characin, mormyrid, kni
         && store.byId["nile_perch"].family === "perch");
 
 // ---------------------------------------------------------------------------
+group("Amazon River, Brazil (roadmap 3, phase 45)");
+
+const amazonRiver = store.byId["amazon_river_brazil"];
+
+check("Amazon River, Brazil is a real river-tier location offering all three depths",
+    amazonRiver !== undefined && amazonRiver.tier === "river"
+        && ["shallow", "mid", "deep"].every(depth => amazonRiver.available_depths.includes(depth)));
+
+const amazonRiverFishIds = [
+    "arapaima", "piraiba", "red_bellied_piranha", "black_piranha", "tambaqui",
+    "peacock_bass", "freshwater_stingray", "electric_eel", "redtail_catfish",
+    "tiger_shovelnose_catfish", "pictus_catfish", "banjo_catfish", "corydoras_catfish",
+    "walking_catfish", "silver_arowana", "payara", "wolf_fish", "oscar",
+    "freshwater_hatchetfish", "silver_dollar", "amazon_leaf_fish", "black_ghost_knifefish",
+    "banded_knifefish", "pike_cichlid", "amazon_sailfin_catfish"
+];
+
+check("all 25 real Amazon River fish actually name it in their requires.locations", (function () {
+    return amazonRiverFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return fish !== undefined && Array.isArray(fish.requires.locations)
+            && fish.requires.locations.includes("amazon_river_brazil");
+    });
+})(), "missing: " + amazonRiverFishIds.filter(id => {
+    const fish = store.byId[id];
+    return !fish || !Array.isArray(fish.requires.locations)
+        || !fish.requires.locations.includes("amazon_river_brazil");
+}).join(", "));
+
+check("every Amazon River fish's own required depth is actually offered there - the same class of bug Phase 39's swordfish regression caught, checked directly", (function () {
+    return amazonRiverFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return (fish.requires.depth || []).every(depth => amazonRiver.available_depths.includes(depth));
+    });
+})());
+
+check("Amazon River's deep water needs no boat, matching both its tier-siblings (river_bend, nile_river_egypt) - 11 of the 25 species need deep, including both legendaries, and gating that behind a rental would suppress the whole point of the phase rather than a genuine minority of it",
+    listFishableDepths({ boatRental: null, day: 1, time: "day" }, amazonRiver).includes("deep"));
+
+check("the two brand-new family words this phase adds - stingray and leaffish - each load cleanly as real, validated content",
+    store.byId["freshwater_stingray"] !== undefined && store.byId["freshwater_stingray"].family === "stingray"
+        && store.byId["amazon_leaf_fish"] !== undefined && store.byId["amazon_leaf_fish"].family === "leaffish");
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");
@@ -4872,10 +4911,22 @@ check("there is a starter setup that resolves to real gear", (function () {
     return gear.rod !== null && gear.reel !== null && gear.line !== null && gear.bait !== null;
 })());
 
-check("every fish in the game stays under extra_heavy's ceiling - generalized from the single-fish guard Phase 43 added for Alligator Gar, now that Nile Perch (230lb) is a second real fish close enough to it to make this a genuine recurring pattern rather than a one-off",
-    store.lists.fish.every(fish => fish.size_lb.max <= store.gameConfig.rod_power_table.extra_heavy.max_fish_lb),
-    "over the ceiling: " + store.lists.fish.filter(fish => fish.size_lb.max > store.gameConfig.rod_power_table.extra_heavy.max_fish_lb)
+check("every fish in the game stays under monster's ceiling - the real ceiling with actual rod content behind it, widened from extra_heavy in phase 45 once Arapaima and Piraiba genuinely needed to clear it",
+    store.lists.fish.every(fish => fish.size_lb.max <= store.gameConfig.rod_power_table.monster.max_fish_lb),
+    "over the ceiling: " + store.lists.fish.filter(fish => fish.size_lb.max > store.gameConfig.rod_power_table.monster.max_fish_lb)
         .map(fish => fish.id + "=" + fish.size_lb.max).join(", "));
+
+check("Arapaima and Piraiba are genuinely the first and only fish requiring big_game power - both clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, and nothing else in the catalog does either", (function () {
+    const table = store.gameConfig.rod_power_table;
+    const needsBigGame = store.lists.fish.filter(fish =>
+        fish.size_lb.max > table.extra_heavy.max_fish_lb
+        && fish.size_lb.max <= table.big_game.max_fish_lb);
+    const ids = needsBigGame.map(f => f.id).sort();
+    return ids.length === 2 && ids[0] === "arapaima" && ids[1] === "piraiba";
+})(), "found: " + store.lists.fish.filter(fish => {
+    const table = store.gameConfig.rod_power_table;
+    return fish.size_lb.max > table.extra_heavy.max_fish_lb && fish.size_lb.max <= table.big_game.max_fish_lb;
+}).map(f => f.id).join(", "));
 
 // ---------------------------------------------------------------------------
 

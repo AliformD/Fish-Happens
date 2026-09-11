@@ -337,7 +337,7 @@ handful of numbers. These five are set up:
 
 | File | Field | Words it accepts |
 |---|---|---|
-| `rods.json` | `power` | `ultralight` … `monster` (9 rungs, `extra_heavy` and up are pure headroom for fish bigger than any in the game yet) |
+| `rods.json` | `power` | `ultralight` … `monster` (9 rungs, `big_game` genuinely used starting phase 45 - Amazon River's Arapaima/Piraiba; `monster` remains headroom) |
 | `rods.json` | `action` | `slow` … `extra_fast` |
 | `rods.json` | `length` | `short` … `extra_long` |
 | `reels.json` | `family` | `spincast`, `spinning`, `baitcast`, `conventional`, `conventional_trolling`, `electric`, `fly` |

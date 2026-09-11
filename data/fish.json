@@ -2325,5 +2325,500 @@
       "bait_tags": ["minnow", "cutbait", "insect"],
       "min_line_lb": 18
     }
+  },
+  {
+    "id": "arapaima",
+    "name": "Arapaima",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 1100,
+    "size_lb": {
+      "min": 40,
+      "max": 400
+    },
+    "description": "Air-breathing, ancient, and genuinely scarce where people have fished it hard for a century - a real giant, not a myth.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["deep"],
+      "time": ["dusk", "night"],
+      "bait_tags": ["cutbait", "baitfish", "deep"],
+      "min_line_lb": 90
+    }
+  },
+  {
+    "id": "piraiba",
+    "name": "Piraiba",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 1050,
+    "size_lb": {
+      "min": 45,
+      "max": 440
+    },
+    "description": "Locals reserve the name for anything over a hundred pounds. Everything smaller just gets called a catfish.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["deep"],
+      "time": ["dusk", "night"],
+      "bait_tags": ["cutbait", "stinkbait", "deep"],
+      "min_line_lb": 95
+    }
+  },
+  {
+    "id": "red_bellied_piranha",
+    "name": "Red-Bellied Piranha",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.3,
+      "max": 8.6
+    },
+    "description": "Travels in numbers and eats in a hurry. The reputation is mostly earned.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["cutbait", "minnow", "worm"],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "black_piranha",
+    "name": "Black Piranha",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 32,
+    "size_lb": {
+      "min": 0.5,
+      "max": 11
+    },
+    "description": "Bigger, more solitary, and considerably less interested in sharing a kill with the school.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["mid", "deep"],
+      "bait_tags": ["cutbait", "minnow", "baitfish"],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "tambaqui",
+    "name": "Tambaqui",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "common",
+    "weight": 65,
+    "base_value": 22,
+    "size_lb": {
+      "min": 5,
+      "max": 88
+    },
+    "description": "A fruit-and-nut eater with teeth built for cracking seeds, not flesh. Farmed almost as widely as it's caught.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["dough", "corn", "bread"],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "peacock_bass",
+    "name": "Peacock Bass",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 38,
+    "size_lb": {
+      "min": 2,
+      "max": 29
+    },
+    "description": "Not a bass at all - a cichlid with a temper and a fighting reputation to match.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["mid", "deep"],
+      "bait_tags": ["minnow", "crankbait", "spinner"],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "freshwater_stingray",
+    "name": "Freshwater Stingray",
+    "type": "fish",
+    "family": "stingray",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 36,
+    "size_lb": {
+      "min": 3,
+      "max": 75
+    },
+    "description": "Buries itself in the sandy bottom and waits. Step carefully.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["mid", "deep"],
+      "bait_tags": ["worm", "shrimp", "crustacean"],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "electric_eel",
+    "name": "Electric Eel",
+    "type": "fish",
+    "family": "knifefish",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 105,
+    "size_lb": {
+      "min": 5,
+      "max": 48
+    },
+    "description": "Not a true eel, and not shy about proving it - up to 860 volts on demand.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["mid", "deep"],
+      "time": ["night"],
+      "bait_tags": ["cutbait", "worm", "minnow"],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "redtail_catfish",
+    "name": "Redtail Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 95,
+    "size_lb": {
+      "min": 8,
+      "max": 97
+    },
+    "description": "Grows a foot a year in the right water and never really stops.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["deep"],
+      "time": ["dusk", "night"],
+      "bait_tags": ["cutbait", "stinkbait", "minnow"],
+      "min_line_lb": 35
+    }
+  },
+  {
+    "id": "tiger_shovelnose_catfish",
+    "name": "Tiger Shovelnose Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "uncommon",
+    "weight": 29,
+    "base_value": 40,
+    "size_lb": {
+      "min": 3,
+      "max": 37
+    },
+    "description": "A flat, wide head built for ambushing anything that swims past on the bottom.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["mid", "deep"],
+      "bait_tags": ["cutbait", "minnow", "baitfish"],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "pictus_catfish",
+    "name": "Pictus Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 110,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.4
+    },
+    "description": "Whiskered and spotted, and rarely alone - they shoal even as adults.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["worm", "insect", "shrimp"]
+    }
+  },
+  {
+    "id": "banjo_catfish",
+    "name": "Banjo Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.3
+    },
+    "description": "Flattened, camouflaged, and motionless in the leaf litter until something edible wanders too close.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "time": ["night"],
+      "bait_tags": ["worm", "insect"]
+    }
+  },
+  {
+    "id": "corydoras_catfish",
+    "name": "Corydoras Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 140,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.15
+    },
+    "description": "Tiny, armored, and endlessly patient about picking through the bottom for scraps.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["worm", "insect", "dough"]
+    }
+  },
+  {
+    "id": "walking_catfish",
+    "name": "Walking Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 75,
+    "base_value": 10,
+    "size_lb": {
+      "min": 0.3,
+      "max": 2.6
+    },
+    "description": "Can breathe air and cross dry land between ponds. An invasive success story nobody asked for.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["stinkbait", "cutbait", "worm"]
+    }
+  },
+  {
+    "id": "silver_arowana",
+    "name": "Silver Arowana",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 34,
+    "size_lb": {
+      "min": 2,
+      "max": 22
+    },
+    "description": "A surface hunter that leaps clear of the water for low-hanging insects.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["insect", "minnow", "baitfish"],
+      "min_line_lb": 18
+    }
+  },
+  {
+    "id": "payara",
+    "name": "Payara",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 85,
+    "size_lb": {
+      "min": 1,
+      "max": 10
+    },
+    "description": "Two fangs long enough to pierce its own lower jaw when it closes its mouth.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["mid", "deep"],
+      "bait_tags": ["minnow", "baitfish", "cutbait"],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "wolf_fish",
+    "name": "Wolf Fish",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8.4
+    },
+    "description": "An ambush predator that can survive weeks buried in mud when the water dries up around it.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["cutbait", "minnow", "baitfish"],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "oscar",
+    "name": "Oscar",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.2,
+      "max": 3.5
+    },
+    "description": "Recognizes its owner, rearranges its tank on purpose, and eats almost anything smaller than itself.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["worm", "insect", "crustacean"]
+    }
+  },
+  {
+    "id": "freshwater_hatchetfish",
+    "name": "Freshwater Hatchetfish",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "common",
+    "weight": 120,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.08
+    },
+    "description": "Flies short distances above the water to escape a predator - the only fish in the river that can say that.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow"],
+      "bait_tags": ["insect", "dough"]
+    }
+  },
+  {
+    "id": "silver_dollar",
+    "name": "Silver Dollar",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "common",
+    "weight": 115,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.6
+    },
+    "description": "Round, flat, and shaped like its namesake. Strips a plant bare in an afternoon.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["dough", "corn", "insect"]
+    }
+  },
+  {
+    "id": "amazon_leaf_fish",
+    "name": "Amazon Leaf Fish",
+    "type": "fish",
+    "family": "leaffish",
+    "rarity": "uncommon",
+    "weight": 23,
+    "base_value": 26,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.15
+    },
+    "description": "Drifts sideways like a dead leaf until something small swims within striking range.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["minnow", "insect"]
+    }
+  },
+  {
+    "id": "black_ghost_knifefish",
+    "name": "Black Ghost Knifefish",
+    "type": "fish",
+    "family": "knifefish",
+    "rarity": "uncommon",
+    "weight": 27,
+    "base_value": 30,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3
+    },
+    "description": "Navigates entirely by a weak electric field, since its eyesight barely works at all.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["mid", "deep"],
+      "time": ["night"],
+      "bait_tags": ["worm", "insect", "shrimp"]
+    }
+  },
+  {
+    "id": "banded_knifefish",
+    "name": "Banded Knifefish",
+    "type": "fish",
+    "family": "knifefish",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 12,
+    "size_lb": {
+      "min": 0.1,
+      "max": 2
+    },
+    "description": "Swims equally well forward or backward, one long fin doing all the work.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["worm", "insect", "shrimp"]
+    }
+  },
+  {
+    "id": "pike_cichlid",
+    "name": "Pike Cichlid",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 75,
+    "size_lb": {
+      "min": 0.5,
+      "max": 6.5
+    },
+    "description": "An ambush predator built long and lean, made to chase down anything that hesitates.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["mid", "deep"],
+      "bait_tags": ["minnow", "crankbait", "spinner"],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "amazon_sailfin_catfish",
+    "name": "Amazon Sailfin Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 90,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.2,
+      "max": 1.4
+    },
+    "description": "An algae-eating pleco with a sail for a dorsal fin and a knack for showing up where it isn't wanted.",
+    "requires": {
+      "locations": ["amazon_river_brazil"],
+      "depth": ["shallow", "mid"],
+      "bait_tags": ["dough", "corn", "insect"]
+    }
   }
 ]
