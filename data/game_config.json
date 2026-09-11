@@ -309,7 +309,7 @@
     "medium_heavy":  { "max_fish_lb": 60,  "min_fish_lb": 3 },
     "heavy":         { "max_fish_lb": 120, "min_fish_lb": 8 },
     "extra_heavy":   { "max_fish_lb": 300, "min_fish_lb": 15 },
-    "_comment_endgame_tiers": "big_game and monster's higher ceiling is pure headroom - every fish in the game today tops out at 260lb, well inside extra_heavy's own 300lb ceiling, so neither tier's max_fish_lb does anything today's content needs. Pulling one early is still a bad beat, not a jackpot: their min_fish_lb is high enough that only the handful of biggest fish in the game register on them at all - a big_game or monster rod cannot feel a panfish. They exist for the bigger fish roadmap 3 has not added yet. (Roadmap 3, phase 37.)",
+    "_comment_endgame_tiers": "big_game stopped being pure headroom in phase 45: Arapaima and Piraiba (Amazon River, Brazil) are real, unfudged record weights (400lb/440lb) that clear extra_heavy's 300lb ceiling, so an extra_heavy rod can still hook either one but risks a snapped rod on the biggest rolls - landing them reliably needs a big_game rod's 600lb ceiling instead. monster remains pure headroom for now: nothing in the game yet comes close to even big_game's own 600lb ceiling, let alone monster's 1200lb one - a future venue's true giant (Caspian Sea's Beluga Sturgeon, or an ocean venue's tuna/marlin/shark) is the more natural first fish to need it. Both tiers' min_fish_lb stay high enough that only the handful of biggest fish in the game register on them at all - a big_game or monster rod still cannot feel a panfish. (Roadmap 3, phase 37; big_game opened by phase 45.)",
     "big_game":      { "max_fish_lb": 600,  "min_fish_lb": 30 },
     "monster":       { "max_fish_lb": 1200, "min_fish_lb": 60 }
   },

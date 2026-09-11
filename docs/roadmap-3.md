@@ -1094,3 +1094,127 @@ exactly the same `chooseDepth` behavior documented during Cypress Creek's
 own verification last phase. No console errors either pass, the Travel
 screen correctly showed "Nile River, Egypt," and a 360px viewport sweep of
 both the Fish and Travel screens showed no horizontal overflow.
+
+## Phase 45 — built
+
+Amazon River, Brazil: the third real venue, and the second of the two
+Tier 2 "river" locations from the user's list. Same no-rarity-words,
+no-trash-list starting point as Nile River - every rarity/family/weight
+decision below is researched judgment, not a transcription.
+
+- **A real design fork, put to the user rather than decided silently.**
+  Two of the 25 species - Arapaima and Piraiba - both reach ~200kg/440lb
+  in real life, past the 300lb ceiling every fish in the game had stayed
+  under so far (Alligator Gar, Phase 43, was deliberately capped *below*
+  its own true record specifically to stay under it). Investigating found
+  `data/rods.json` already contains real, unused content at the
+  `big_game` (300-600lb) and `monster` (600-1200lb) power tiers - 4 and 2
+  rods respectively, all deep-water/offshore, sitting idle only because no
+  fish had ever needed them. Asked the user whether to keep capping big
+  fish under 300 or finally open these tiers with real numbers: they chose
+  to open big_game/monster. Since both fish's true records fit inside
+  `big_game`'s range without needing `monster` at all, and this project
+  has never inflated a number past its real record to force a mechanic's
+  use, this phase opens `big_game` specifically (Arapaima 400lb, Piraiba
+  440lb) - `monster` stays genuine headroom for a future venue's true
+  giant (Caspian Sea's Beluga Sturgeon, or an ocean venue's shark/tuna/
+  marlin).
+- **Opening big_game meant fixing three self-test checks, not writing
+  one.** Two pre-existing checks (Phase 37, the rod-catalog group) asserted
+  the exact opposite of what this phase makes true - one directly claimed
+  `extra_heavy`'s 300lb ceiling already covered every fish in the game,
+  which stopped being true the moment Piraiba shipped. Caught by direct
+  verification before finalizing the plan, not discovered by a failing
+  CI run. Both were rewritten to assert what's actually true now, and the
+  Phase 44 tail-group ceiling check was widened from `extra_heavy` to
+  `monster` (the real ceiling with actual rod content behind it), plus one
+  new check proving Arapaima and Piraiba are precisely the only two fish
+  that needed `big_game` - not one, not three.
+- **Neither big fish's weight was inflated or trimmed** - both use their
+  best-attested real record, landing them as the only two fish in the
+  110-fish catalog whose `size_lb.max` exceeds 300. Their `bait_tags`
+  deliberately mirror the two closest existing "giant deep predator"
+  precedents (Goliath Grouper's tags for Arapaima, Blue Catfish's for
+  Piraiba) rather than inventing a new pattern - both are catchable purely
+  on bait that already exists for other giants, no new gear content
+  needed. `min_line_lb` (90/95) are new highs but stay reachable on
+  existing gear - Extreme Braid tops out at exactly 100lb, confirmed
+  directly.
+- **A near-total family reuse** - Characiformes and Gymnotiformes are both
+  New-World-dominant orders, so the `characin`/`knifefish` families Nile
+  River opened last phase fit an unusually large share of this roster
+  naturally (7 and 3 more members respectively). Only two genuinely new
+  family words this phase: `stingray` (Freshwater Stingray, genuinely
+  distinct) and `leaffish` (Amazon Leaf Fish) - the latter a correction
+  against the first design pass, which had grouped it under `characin`;
+  Amazon Leaf Fish (Polycentridae) isn't actually a Characiform despite
+  sharing the river with piranhas and tambaqui, so it got its own
+  singleton rather than being quietly misclassified, the same taxonomic
+  care applied to Electric Eel (Gymnotiformes, not a true eel) both this
+  phase and last.
+- **Two rarity corrections against an initial lean**, both because the
+  sourced abundance text was more specific than the first pass used: Tiger
+  Shovelnose Catfish moved from rare to uncommon ("moderately common
+  target species" is an abundance signal, not an impressiveness one);
+  Pictus Catfish moved from uncommon to common ("very common
+  aquarium/wild species").
+- **No boat gate**, matching both existing river-tier siblings - an even
+  stronger case than Nile River's own: 11 of the 25 species need `deep`,
+  including both legendaries, so gating deep water would suppress the
+  entire point of the phase rather than a genuine minority of it.
+- **No new junk** - no trash list given for this venue, and the 10
+  universal junk items already apply everywhere with zero edits.
+
+**Verified** with 538/538 in `tools/self-test.mjs` - 5 new checks in
+"Amazon River, Brazil" (the location and its three depths, all 25 fish
+naming it, every fish's own depth checked directly against what the
+location offers, the no-boat-gate confirmed via `listFishableDepths`, and
+the two new family words loading cleanly), plus a net +1 in the tail
+group (the widened monster-ceiling check and the new big_game-milestone
+check replacing the old extra_heavy one), plus two rod-catalog checks
+rewritten in place. Every changed or added check confirmed load-bearing by
+breaking it and watching it fail for exactly the right reason: reverting
+the tail check to its old `extra_heavy` wording failed at 300 &lt; 440;
+reverting the rod-catalog check to its old assertion failed the same way;
+setting Piraiba's `size_lb.max` to 700 failed both the monster-ceiling
+check and the "only two fish need big_game" check (Piraiba would then need
+`monster`); setting it back to 280 failed the milestone check differently
+(count drops to 1, Arapaima only); removing Amazon River from one fish's
+`requires.locations` failed the "all 25 fish" check naming exactly that
+fish. Every experiment restored via `cp` + diff verification.
+`check-content.mjs` clean (0 errors, same 3 pre-existing `glow` warnings)
+on the widened catalog (110 fish, 14 junk, 130 catchable total, 9
+locations). `coverage.mjs` showed the new-player-reach number correctly
+unchanged at 11 (Amazon River fish aren't reachable from the unrelated
+Sawmill Creek starter setup). `simulate.mjs` at the unchanged default
+opening landed in the same band as before; `simulate.mjs
+--location=amazon_river_brazil` on the starter setup showed a clean,
+common-dominated spread; a dedicated 50,000-cast run using a real
+`big_game` rod (Offshore Stand-Up Heavy), Extreme Braid, Cut Bait, deep
+water and night specifically exercised the new gear path end to end and
+caught both legendaries live - Piraiba 42 times (1 in 1190), Arapaima 31
+times (1 in 1613) - direct proof the `big_game` tier opening actually
+works through the full engine, not just the content-checker's static
+view. A direct `filterCatchables` check against each of the 25 fish's own
+listed requirements confirmed all twenty-five genuinely catchable.
+
+In a **real browser opened from `file://`**: traveled to Amazon River,
+then ran two passes. First, a Crappie Light rod (shallow/mid) with the
+starter worm bait, day: seven species came up live (Corydoras Catfish,
+Pictus Catfish, Red-Bellied Piranha, Oscar, Walking Catfish, Banded
+Knifefish, Freshwater Stingray), alongside junk and the existing
+bait-fish catchables. Second, the same `big_game` setup used in the
+50,000-cast simulation above (Offshore Stand-Up Heavy + Extreme Braid +
+Cut Bait, deep, night): five more species came up live, including **both
+legendaries** - Piraiba and Arapaima genuinely appeared in the real Fish
+screen preview pool, not just in a batch simulation, the single most
+important thing this phase's browser pass needed to prove. Tiger
+Shovelnose Catfish, Redtail Catfish and Electric Eel came up alongside
+them. Twelve of the twenty-five species were caught live across the two
+passes; the rest were absent for the same explicable reasons documented
+in both prior phases' verification (bait tag mismatches under the
+equipped gear, and the engine's own single-depth-per-cast picker), not a
+content gap - already proven individually reachable by the direct
+`filterCatchables` check above. No console errors either pass, the Travel
+screen correctly showed "Amazon River, Brazil," and a 360px viewport
+sweep of both the Fish and Travel screens showed no horizontal overflow.

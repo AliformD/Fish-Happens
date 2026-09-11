@@ -80,6 +80,22 @@
     "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
   },
   {
+    "id": "amazon_river_brazil",
+    "name": "Amazon River, Brazil",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "river",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 40,
+    "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
+  },
+  {
     "id": "lake_pier",
     "name": "Municipal Lake Pier",
     "water_type": "freshwater",
