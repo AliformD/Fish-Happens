@@ -4370,12 +4370,12 @@ check("every rod still has a usable depth_reach and a positive max_fish_lb", (fu
     });
 })());
 
-check("big_game's ceiling now covers every fish in the game, though extra_heavy's alone no longer does - Amazon River's Arapaima and Piraiba (phase 45) are the first fish to clear extra_heavy's 300lb ceiling", (function () {
+check("monster's ceiling now covers every fish in the game, though big_game's alone no longer does - Caspian Sea's Beluga Sturgeon (phase 46) is the first fish to clear big_game's 600lb ceiling", (function () {
     const biggestFish = Math.max(...store.lists.fish
         .filter(f => f.size_lb).map(f => f.size_lb.max));
     const table = store.gameConfig.rod_power_table;
-    return biggestFish > table.extra_heavy.max_fish_lb
-        && biggestFish <= table.big_game.max_fish_lb;
+    return biggestFish > table.big_game.max_fish_lb
+        && biggestFish <= table.monster.max_fish_lb;
 })());
 
 check("each higher rod-power floor still strictly excludes more fish than the last, independent of ceiling - pulling a big_game or monster rod early is still a bad beat, not a jackpot", (function () {
@@ -4899,6 +4899,66 @@ check("the two brand-new family words this phase adds - stingray and leaffish - 
         && store.byId["amazon_leaf_fish"] !== undefined && store.byId["amazon_leaf_fish"].family === "leaffish");
 
 // ---------------------------------------------------------------------------
+group("Caspian Sea (roadmap 3, phase 46)");
+
+const caspianSea = store.byId["caspian_sea"];
+
+check("Caspian Sea is a real lake-tier, brackish-water location offering all three depths",
+    caspianSea !== undefined && caspianSea.tier === "lake" && caspianSea.water_type === "brackish"
+        && ["shallow", "mid", "deep"].every(depth => caspianSea.available_depths.includes(depth)));
+
+const caspianSeaFishIds = [
+    "beluga_sturgeon", "russian_sturgeon", "persian_sturgeon", "starry_sturgeon", "sterlet",
+    "ship_sturgeon", "caspian_kutum", "caspian_roach", "caspian_bream", "common_carp",
+    "caspian_shad", "caspian_anchovy", "bigeye_shad", "caspian_sprat", "caspian_pikeperch",
+    "european_perch", "northern_pike", "caspian_sea_goby", "round_goby", "monkey_goby",
+    "racer_goby", "caspian_kilka", "caspian_silverside", "caspian_shemaya", "caspian_barbel"
+];
+
+check("all 25 real Caspian Sea fish actually name it in their requires.locations - including the two reused species, Common Carp and Northern Pike, both already real fish before this phase", (function () {
+    return caspianSeaFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return fish !== undefined && Array.isArray(fish.requires.locations)
+            && fish.requires.locations.includes("caspian_sea");
+    });
+})(), "missing: " + caspianSeaFishIds.filter(id => {
+    const fish = store.byId[id];
+    return !fish || !Array.isArray(fish.requires.locations)
+        || !fish.requires.locations.includes("caspian_sea");
+}).join(", "));
+
+check("every Caspian Sea fish's own required depth is actually offered there - the same class of bug Phase 39's swordfish regression caught, checked directly", (function () {
+    return caspianSeaFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return (fish.requires.depth || []).every(depth => caspianSea.available_depths.includes(depth));
+    });
+})());
+
+check("Caspian Sea gates BOTH mid and deep behind a boat rental, not just deep like every prior boat-gated location - shallow alone stays free, a new pattern unique to this venue", (function () {
+    const withoutBoat = listFishableDepths({ boatRental: null, day: 1, time: "day" }, caspianSea);
+    const withBoat = listFishableDepths(
+        { boatRental: { locationId: "caspian_sea", day: 1 }, day: 1, time: "day" },
+        caspianSea);
+    return withoutBoat.includes("shallow") && !withoutBoat.includes("mid") && !withoutBoat.includes("deep")
+        && withBoat.includes("shallow") && withBoat.includes("mid") && withBoat.includes("deep");
+})());
+
+check("a real boat rental at Caspian Sea works end to end - the same mechanism lake_pier, cypress_creek_texas and the ocean locations already prove, run against this real new location", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.location = "caspian_sea";
+    state.world.time = "day";
+    state.money = caspianSea.boat_rental_cost + 100;
+    const result = rentBoat(store, state);
+    return result.ok === true && isBoatRentalActive(state.world, "caspian_sea") === true;
+})());
+
+check("the three brand-new family words this phase adds - cyprinid, percid, goby - each load cleanly as real, validated content",
+    store.byId["caspian_kutum"].family === "cyprinid" && store.byId["caspian_bream"].family === "cyprinid"
+        && store.byId["caspian_pikeperch"].family === "percid" && store.byId["european_perch"].family === "percid"
+        && store.byId["round_goby"].family === "goby" && store.byId["racer_goby"].family === "goby");
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");
@@ -4916,16 +4976,28 @@ check("every fish in the game stays under monster's ceiling - the real ceiling w
     "over the ceiling: " + store.lists.fish.filter(fish => fish.size_lb.max > store.gameConfig.rod_power_table.monster.max_fish_lb)
         .map(fish => fish.id + "=" + fish.size_lb.max).join(", "));
 
-check("Arapaima and Piraiba are genuinely the first and only fish requiring big_game power - both clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, and nothing else in the catalog does either", (function () {
+check("Arapaima, Piraiba and Russian Sturgeon are genuinely the first three fish requiring big_game power - all three clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, and nothing else in the catalog does either", (function () {
     const table = store.gameConfig.rod_power_table;
     const needsBigGame = store.lists.fish.filter(fish =>
         fish.size_lb.max > table.extra_heavy.max_fish_lb
         && fish.size_lb.max <= table.big_game.max_fish_lb);
     const ids = needsBigGame.map(f => f.id).sort();
-    return ids.length === 2 && ids[0] === "arapaima" && ids[1] === "piraiba";
+    return ids.length === 3 && ids[0] === "arapaima" && ids[1] === "piraiba" && ids[2] === "russian_sturgeon";
 })(), "found: " + store.lists.fish.filter(fish => {
     const table = store.gameConfig.rod_power_table;
     return fish.size_lb.max > table.extra_heavy.max_fish_lb && fish.size_lb.max <= table.big_game.max_fish_lb;
+}).map(f => f.id).join(", "));
+
+check("Beluga Sturgeon is genuinely the first and only fish requiring monster power - clears big_game's 600lb ceiling but stays under monster's own 1200lb one, and nothing else in the catalog does either", (function () {
+    const table = store.gameConfig.rod_power_table;
+    const needsMonster = store.lists.fish.filter(fish =>
+        fish.size_lb.max > table.big_game.max_fish_lb
+        && fish.size_lb.max <= table.monster.max_fish_lb);
+    const ids = needsMonster.map(f => f.id).sort();
+    return ids.length === 1 && ids[0] === "beluga_sturgeon";
+})(), "found: " + store.lists.fish.filter(fish => {
+    const table = store.gameConfig.rod_power_table;
+    return fish.size_lb.max > table.big_game.max_fish_lb && fish.size_lb.max <= table.monster.max_fish_lb;
 }).map(f => f.id).join(", "));
 
 // ---------------------------------------------------------------------------

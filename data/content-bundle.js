@@ -780,7 +780,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "caspian_sea"
       ],
       "depth": [
         "shallow",
@@ -945,7 +946,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "river_bend",
-        "lake_pier"
+        "lake_pier",
+        "caspian_sea"
       ],
       "depth": [
         "mid",
@@ -3760,6 +3762,654 @@ defineContent("fish.json", [
         "insect"
       ]
     }
+  },
+  {
+    "id": "beluga_sturgeon",
+    "name": "Beluga Sturgeon",
+    "type": "fish",
+    "family": "sturgeon",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 1150,
+    "size_lb": {
+      "min": 120,
+      "max": 1100
+    },
+    "description": "Older than most nations, and hunted for a century by people who only wanted what was inside it. A century has not been enough time to make it common again.",
+    "_note_size": "The best-attested historical record (Volga estuary, 1827) runs to roughly 3,463lb - nearly 3x this game's own monster rod tier ceiling. Capped here well under that ceiling rather than transcribed, the same way Alligator Gar's real max was trimmed for a ceiling of its own; unlike every other giant shipped so far, no real number for this species actually fits without trimming.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "deep"
+      ],
+      "min_line_lb": 100
+    }
+  },
+  {
+    "id": "russian_sturgeon",
+    "name": "Russian Sturgeon",
+    "type": "fish",
+    "family": "sturgeon",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 1000,
+    "size_lb": {
+      "min": 50,
+      "max": 507
+    },
+    "description": "The source of true osetra caviar, and the reason the species has been fished nearly to nothing.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "worm",
+        "crustacean"
+      ],
+      "min_line_lb": 75
+    }
+  },
+  {
+    "id": "persian_sturgeon",
+    "name": "Persian Sturgeon",
+    "type": "fish",
+    "family": "sturgeon",
+    "rarity": "epic",
+    "weight": 2.2,
+    "base_value": 380,
+    "size_lb": {
+      "min": 20,
+      "max": 154
+    },
+    "description": "Shares nearly every river the Russian sturgeon does, and nearly every problem.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "crustacean"
+      ],
+      "min_line_lb": 45
+    }
+  },
+  {
+    "id": "starry_sturgeon",
+    "name": "Starry Sturgeon",
+    "type": "fish",
+    "family": "sturgeon",
+    "rarity": "epic",
+    "weight": 2.3,
+    "base_value": 360,
+    "size_lb": {
+      "min": 20,
+      "max": 176
+    },
+    "description": "Named for the bony, star-shaped plates running the length of its back.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "crustacean"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "sterlet",
+    "name": "Sterlet",
+    "type": "fish",
+    "family": "sturgeon",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 120,
+    "size_lb": {
+      "min": 2,
+      "max": 37
+    },
+    "description": "The smallest true sturgeon, and the only one doing well enough to still be farmed.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "crustacean"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "ship_sturgeon",
+    "name": "Ship Sturgeon",
+    "type": "fish",
+    "family": "sturgeon",
+    "rarity": "epic",
+    "weight": 2,
+    "base_value": 400,
+    "size_lb": {
+      "min": 25,
+      "max": 264
+    },
+    "description": "A smooth-bellied sturgeon, and among the rarest fish in the entire sea.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "crustacean"
+      ],
+      "min_line_lb": 45
+    }
+  },
+  {
+    "id": "caspian_kutum",
+    "name": "Caspian Kutum",
+    "type": "fish",
+    "family": "cyprinid",
+    "rarity": "common",
+    "weight": 90,
+    "base_value": 10,
+    "size_lb": {
+      "min": 1,
+      "max": 11
+    },
+    "description": "The most commercially fished species on the southern coast, prized enough to have its own season.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "dough",
+        "corn"
+      ]
+    }
+  },
+  {
+    "id": "caspian_roach",
+    "name": "Caspian Roach",
+    "type": "fish",
+    "family": "cyprinid",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.3,
+      "max": 4.4
+    },
+    "description": "Small, silver, and everywhere - the default catch of the shallows.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "dough",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "caspian_bream",
+    "name": "Caspian Bream",
+    "type": "fish",
+    "family": "cyprinid",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 12,
+    "size_lb": {
+      "min": 2,
+      "max": 25
+    },
+    "description": "Deep-bodied and slow, grubbing the bottom for anything it can find.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "dough",
+        "corn",
+        "crustacean"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "caspian_shad",
+    "name": "Caspian Shad",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 110,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.55
+    },
+    "description": "Runs upriver to spawn and back out to the salt, the same migration it has made for a million years.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "caspian_anchovy",
+    "name": "Caspian Anchovy",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 150,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.07
+    },
+    "description": "Barely worth the hook, but the whole sea runs on how many of these there are.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "bigeye_shad",
+    "name": "Big-eye Shad",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "uncommon",
+    "weight": 35,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.2,
+      "max": 1.03
+    },
+    "description": "Named for eyes built to catch what little light reaches open water.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "caspian_sprat",
+    "name": "Caspian Sprat",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 150,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.05
+    },
+    "description": "Travels in dense, silver schools that read as a single shifting shadow from above.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "caspian_pikeperch",
+    "name": "Caspian Pike-perch",
+    "type": "fish",
+    "family": "percid",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 50,
+    "size_lb": {
+      "min": 2,
+      "max": 44
+    },
+    "description": "A lean, toothy predator, and the closest relative the Walleye has on this side of the world.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "spinner",
+        "crankbait",
+        "jig"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "european_perch",
+    "name": "European Perch",
+    "type": "fish",
+    "family": "percid",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.3,
+      "max": 8.3
+    },
+    "description": "Banded and spiny, and bold enough to strike bait twice its own body length away.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "caspian_sea_goby",
+    "name": "Caspian Sea Goby",
+    "type": "fish",
+    "family": "goby",
+    "rarity": "common",
+    "weight": 110,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.55
+    },
+    "description": "The largest of the sea's gobies, which is still not saying much.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "round_goby",
+    "name": "Round Goby",
+    "type": "fish",
+    "family": "goby",
+    "rarity": "common",
+    "weight": 140,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.15,
+      "max": 1.1
+    },
+    "description": "A fused pair of fins works like a suction cup, holding it flat against the bottom in real current.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "monkey_goby",
+    "name": "Monkey Goby",
+    "type": "fish",
+    "family": "goby",
+    "rarity": "common",
+    "weight": 120,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.22
+    },
+    "description": "Small, quick, and built to dart between rocks rather than fight the current.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "racer_goby",
+    "name": "Caspian Goby",
+    "type": "fish",
+    "family": "goby",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.11
+    },
+    "description": "Named for how fast it moves for something this small.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "caspian_kilka",
+    "name": "Caspian Black Sea Sprat",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 140,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.06
+    },
+    "description": "Kilka nets used to pull up more weight of these than every other Caspian species combined.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "caspian_silverside",
+    "name": "Caspian Sea Silverside",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 145,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.03
+    },
+    "description": "A translucent sliver of a fish, barely visible until the light catches it right.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "caspian_shemaya",
+    "name": "Caspian Shemaya",
+    "type": "fish",
+    "family": "cyprinid",
+    "rarity": "common",
+    "weight": 85,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.2,
+      "max": 1.1
+    },
+    "description": "A slender, silver cyprinid that schools in open water rather than hugging the bottom.",
+    "_note_size": "No clean max-weight citation was found for this species specifically; the range reflects the wider Alburnus genus' typical size rather than a confirmed record for A. chalcoides.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "dough"
+      ]
+    }
+  },
+  {
+    "id": "caspian_barbel",
+    "name": "Caspian Barbel",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 45,
+    "size_lb": {
+      "min": 2,
+      "max": 33
+    },
+    "description": "Whiskered and heavy-bodied, it grubs the riverbed the same way its Nile and Amazon cousins do.",
+    "requires": {
+      "locations": [
+        "caspian_sea"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "dough"
+      ],
+      "min_line_lb": 15
+    }
   }
 ]);
 
@@ -5001,6 +5651,27 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 25,
     "description": "A worn public pier on the town lake."
+  },
+  {
+    "id": "caspian_sea",
+    "name": "Caspian Sea",
+    "water_type": "brackish",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "lake",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 90,
+    "boat_only_depths": [
+      "mid",
+      "deep"
+    ],
+    "boat_rental_cost": 40,
+    "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
     "id": "salt_jetty",
