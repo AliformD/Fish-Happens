@@ -984,3 +984,113 @@ against each of the 15 fish's own listed depth/time/bait requirements
 (bypassing the rod-constrained depth picker entirely) confirmed all
 fifteen genuinely catchable under their own conditions before this browser
 pass ever ran.
+
+## Phase 44 — built
+
+Nile River, Egypt: the second real venue, and the first of the two Tier 2
+"river" locations from the user's own list. Unlike Cypress Creek, the user
+gave no rarity words and no trash list for this venue - all 25 species were
+researched and assigned from scratch this phase, using the same
+abundance-based judgment the user explicitly delegated ("look through the
+venues and come up with rarities as you go, based on what you find online").
+
+- **25 real African fish, zero overlap with the existing catalog.** Every
+  species researched individually (weight records, typical adult size,
+  regional abundance/conservation status) via web search before any number
+  was written down. Unlike Cypress Creek, nothing here was reused from the
+  existing 60-fish catalog - this is a genuinely distinct regional roster.
+- **Four rarity tiers this phase, not three.** Cypress Creek's 15-fish
+  roster only needed common/uncommon/legendary; this 25-fish roster spans
+  enough of the real abundance spectrum to use `rare` too (10 common / 7
+  uncommon / 6 rare / 2 legendary) - an existing, already-live tier
+  (`walleye`, `longnose_gar`, `muskellunge` already use it), not a new one.
+- **Nile Perch stays `uncommon` despite being the biggest fish in the
+  roster (230lb, IGFA record).** It's genuinely one of the most abundant
+  large predators in the Nile system - dominant enough to be a notorious
+  invasive elsewhere - so its rarity tracks its real regional abundance,
+  not its size. Three fish (Nile Perch, African Catfish at 130lb/common,
+  Bagrus Catfish at 77lb/uncommon) keep their true record weight even
+  though it sits above their tier's usual size range - confirmed directly
+  against this game's own documented rule
+  (`docs/adding-content.md:105-107`: "`weight` is frequency. `size_lb` is
+  pounds. They have nothing to do with each other") rather than trimmed to
+  fit an unwritten pattern.
+- **Eight new family words used, four of them brand new this phase**
+  (`characin` for Tigerfish/African Pike, `mormyrid` for
+  Elephantfish/Nile Mormyrid, `knifefish` for African Knifefish, `perch`
+  for Nile Perch), alongside four reused ones (`catfish` grows from 5 to
+  14 members, `cichlid` from 1 to 4, `carp` from 2 to 4, `primitive` from
+  2 to 7).
+- **No boat gate, a real departure from Cypress Creek.** 10 of the 25
+  species need mid/deep water - a substantial share of the roster, not
+  the small minority (2 of 15) Cypress Creek boat-gated - so gating that
+  much of the venue behind a rental would suppress most of what makes it
+  interesting. Matches the tier's only existing sibling, `river_bend`,
+  which already offers all three depths for free; rarity, `bait_tags`,
+  `time`, and `min_line_lb` (Vundu Catfish needs deep water *and*
+  dusk/night *and* cutbait/stinkbait/minnow *and* 50lb line) already
+  provide real access friction without an economic gate on top.
+- **No new junk.** The user gave no trash list for this venue; all 9
+  location-unrestricted junk items already apply here with zero edits.
+- **A regression check generalized rather than duplicated.** Phase 43
+  added a single named check protecting Alligator Gar's `size_lb.max`
+  against `extra_heavy`'s 300lb ceiling. Nile Perch's 230lb is a second
+  real fish independently landing close to that same ceiling - two real
+  occurrences of the same shape, not a guess about the future - so this
+  phase replaced the fish-specific check with a general one
+  (`store.lists.fish.every(fish => fish.size_lb.max <= ...)`) and moved it
+  into the catalog-wide `"The real content still loads clean"` group,
+  where it belongs alongside the other whole-catalog invariants.
+
+**Verified** with 532/532 in `tools/self-test.mjs` - 5 new checks in
+"Nile River, Egypt": the location itself and all three depths, all 25 fish
+naming it in their own `requires.locations`, every fish's own depth
+requirement checked directly against what the location actually offers,
+the no-boat-gate confirmed directly via `listFishableDepths`, and the four
+brand-new family words loading cleanly. Plus the relocated, generalized
+ceiling check in the tail group. Both the "all 25 fish" check and the
+generalized ceiling check confirmed load-bearing by breaking them one at a
+time - removing Nile River from African Barb's `requires.locations` failed
+exactly that check and named `african_barb`; pushing Nile Perch's
+`size_lb.max` to 350 failed both the new generalized check *and* Phase 37's
+own pre-existing "extra_heavy already covers every fish" test, confirming
+the new guard protects a real, already-live invariant. Restored via `cp` +
+diff verification both times. `check-content.mjs` clean (0 errors; the same
+3 pre-existing, non-fatal `glow`-tag warnings, untouched) on the widened
+catalog (85 fish, 14 junk, 105 catchable total, 8 locations).
+`tools/coverage.mjs` showed a new player's reach unchanged at 11 (expected
+- Nile River fish aren't reachable from the unrelated starter setup at
+Sawmill Creek). `simulate.mjs` at Sawmill Creek (unchanged default opening)
+landed in the same ~190/day band as before; `simulate.mjs
+--location=nile_river_egypt` on the starter setup showed a clean, sane
+rarity spread - the ten commons dominating, the uncommons (Squeaker
+Catfish, African Lungfish, African Knifefish, Senegal Bichir) at a real but
+lower rate, and no rare or legendary without gear the starter setup simply
+doesn't have. A direct `filterCatchables` check built against each of the
+25 fish's own listed depth/time/bait/season requirements (bypassing the
+rod-constrained depth picker entirely) confirmed all twenty-five genuinely
+catchable under their own conditions.
+
+In a **real browser opened from `file://`**: traveled to Nile River, Egypt,
+then ran two passes through the actual "what bites here" preview. First
+pass, a Crappie Light rod (shallow/mid) with the starter worm bait, day:
+eleven species came up live, including one rare fish (Giant Nile Barb,
+whose own season requirement happened to match the default game-opening
+season). Second pass, a Big Catfish rod (mid/deep) with Cut Bait and Heavy
+Braid, night: ten more species came up, including both legendaries'
+sibling predators and Electric Catfish itself (whose own `time: ["night"]`
+requirement this pass was built specifically to satisfy). Eighteen of the
+twenty-five species were caught live across the two passes; the remaining
+seven were absent for real, explicable reasons rather than a content gap -
+Nile Tilapia and Redbelly Tilapia both want `dough`/`bread`/`corn`/`insect`
+bait neither pass equipped; Elephantfish and African Knifefish both want
+`worm`/`crustacean`/`shrimp`-family tags the cutbait-only night pass didn't
+supply; Bichir and Senegal Bichir were rejected outright by the Big
+Catfish rod's own `min_fish_lb` floor (8lb) since both fish top out under
+that at 6lb and 4lb respectively - a correct, working equipment mismatch,
+not a bug; and Vundu Catfish's `deep`-only requirement lost out to the
+engine's own single-depth-per-cast picker settling on "mid" this pass,
+exactly the same `chooseDepth` behavior documented during Cypress Creek's
+own verification last phase. No console errors either pass, the Travel
+screen correctly showed "Nile River, Egypt," and a 360px viewport sweep of
+both the Fish and Travel screens showed no horizontal overflow.
