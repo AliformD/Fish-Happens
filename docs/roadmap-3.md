@@ -52,9 +52,16 @@ lures.
 becomes inefficient rather than impossible. (Rarity meaning durability and
 nothing else is Phase 36 now, not a separate phase here.)
 
-**Group D — The world.** 43: more depth bands and the full tier ladder
-(pond → deep sea), with the trophy walls decoupled from tier names first.
-44: the real venues and themed tackle boxes.
+**Group D — The world.** *Revised during Phase 43 — see that phase's own
+entry for why.* Originally: "more depth bands and the full tier ladder
+(pond → deep sea), with the trophy walls decoupled from tier names first,
+then the real venues and themed tackle boxes." In practice the user's own
+real venue plan (11 locations, hundreds of named fish) turned out to fit
+entirely inside the game's existing four location tiers (creek/river/lake/
+ocean) and existing three depths (shallow/mid/deep) — no new tier, no new
+depth band, no trophy-wall refactor was actually needed. Group D is now:
+one real venue per phase, starting with 43 (Cypress Creek, Texas) and
+continuing through the rest of the user's list.
 
 **Group E — Fish and discovery.** 45: fish catalog waves, one venue at a time.
 46: widen the discovery ladder to the richer preference space.
@@ -848,3 +855,132 @@ against 2.11 seconds with the matched one - a fight that visibly drags on
 longer, never one that refuses to happen. No horizontal overflow at 360px
 on the Gear screen with the "Reel fit" row and its hint both showing, no
 console errors.
+
+## Phase 43 — built
+
+Cypress Creek, Texas: Group D's real first step, and a genuine change in
+direction from what this document originally planned for it (see the
+correction on Group D's own line above). The roadmap's own draft framed
+Phase 43 as infrastructure - new depth bands, a longer tier ladder, a
+trophy-wall refactor. The user instead handed over a real, concrete venue
+plan this phase - 11 locations, roughly 400 named fish - whose own tier
+scheme (Creeks/Rivers/Lakes/Ocean, ocean split into Shore/Off Shore/Deep)
+turned out to map exactly onto the game's existing four tiers and three
+depths. None of the planned infrastructure work was actually needed. This
+phase builds only the first location from that list, at the user's own
+choice to ship one venue per phase rather than several at once.
+
+- **9 of the 15 Cypress Creek fish already existed.** Checked every one
+  against the real 54-fish catalog before writing anything new - Bluegill,
+  Redear Sunfish, Smallmouth Bass, Channel Catfish, Black Crappie,
+  Largemouth Bass, Freshwater Drum, Warmouth and Bowfin were all already
+  shared, global content used by `lake_pier`/`river_bend`. Reused rather
+  than duplicated - each just gained `"cypress_creek_texas"` in its own
+  `requires.locations` - matching this game's standing "reuse before
+  inventing" rule for bait tags, families and gear categories alike.
+- **A real conflict, surfaced rather than silently resolved.** The user's
+  own Cypress Creek notes gave several of those 9 fish a different rarity
+  than they already have live (Largemouth Bass/Freshwater Drum/Warmouth as
+  "Rare," all three actually `common`; Bowfin as "Rare," actually
+  `uncommon`; Smallmouth Bass as "Common," actually `uncommon`; Channel
+  Catfish as "Uncommon," actually `common`). `rarity` isn't a per-venue
+  field - it's one shared number that also sets how these fish fight and
+  sell everywhere they already appear, and Largemouth Bass in particular
+  is one of only a handful of fish reachable on the starter setup, tuned
+  since early in this project. Kept every one of the 9 at its real,
+  already-balanced global rarity; a genuine per-venue rarity system, or a
+  deliberate global rebalance, is a bigger decision left for later, not
+  something to fold into a content phase unannounced.
+- **6 real new fish** (White Crappie, Longear Sunfish, Spotted Bass, Rio
+  Grande Cichlid, Alligator Gar, Paddlefish), built the same way every
+  content phase before it built numbers with no spreadsheet behind them -
+  real weight/record data gathered this session, mapped onto this
+  codebase's own established rarity → `weight`/`base_value` bands (read
+  directly off the real 54-fish table: uncommon sits at roughly
+  weight 22-45 / value 14-75, legendary at weight 0.6-0.9 / value
+  750-1100), `bait_tags` reused from the closest sibling species already
+  in the game rather than invented fresh.
+- **Alligator Gar's `size_lb.max` is capped at 280, not its real ~300-327lb
+  potential**, deliberately kept under `rod_power_table.extra_heavy`'s
+  300lb ceiling. Going higher would have made it the first fish in the
+  game ever to need the `big_game`/`monster` rod tiers that have sat as
+  pure headroom since Phase 37 - a real, separate design moment, not
+  something to trigger as a side effect of one venue's content. A new
+  regression check protects both the existing Phase 37 ceiling test and
+  this specific fish's number from drifting apart later.
+- **One new family word**: `cichlid`, for Rio Grande Cichlid - genuinely
+  distinct from every existing fish family, so it earns its own word
+  rather than being folded into `panfish`. No gear reacts to it yet,
+  exactly the same starting position `drum` was already in.
+- **Cypress Creek reaches all three depths and gates its deep water behind
+  a small boat rental**, a real departure from the two existing creek-tier
+  locations (`sawmill_creek`/`cattail_creek`, both shallow-only, no boat).
+  Needed to make the real fish list work at all - six of the fifteen
+  species (including both new legendaries) need `mid`/`deep` water, and
+  tier has never implied a depth ceiling in this game (`river_bend`, tier
+  "river," already reaches all three today). The boat fee, not the
+  location's own `unlock_cost` (kept at 0, matching every real location
+  shipped so far), is what gates the hard part - the same shallow/mid
+  "walk up and fish" vs. "rent a boat for the good stuff" split
+  `lake_pier` and the ocean locations already use.
+- **Two new, universal junk items** (Chip Bag, Someone Else's Lure) - the
+  other 6 of the user's 8 proposed trash items were already live, already
+  universal junk (Plastic Bag, Boot, Used Line, Tire, and a Can), so
+  nothing needed to change for them to already show up at Cypress Creek.
+
+**Verified** with 527/527 in `tools/self-test.mjs` - 7 new checks in
+"Cypress Creek, Texas": the location itself and all three depths, all 15
+fish naming it in their own `requires.locations`, the 6 new fish's own
+depth requirements checked directly against what the location actually
+offers (the same class of bug Phase 39's swordfish regression caught),
+the Alligator Gar size-vs-ceiling guard, the deep-water boat gate proven
+both in isolation (`listFishableDepths`) and end to end (a real
+`rentBoat` call against this real location), and the new `cichlid` family
+loading cleanly. Both the fish-reachability check and the Alligator Gar
+ceiling guard confirmed load-bearing by reverting them one at a time -
+removing Cypress Creek from Bluegill's `requires.locations` and pushing
+Alligator Gar's `size_lb.max` to 350 each failed exactly the checks built
+to catch them, and the ceiling break also failed Phase 37's own
+pre-existing "extra_heavy already covers every fish" test, confirming the
+new guard is protecting a real, already-live invariant, not a redundant
+one. `check-content.mjs` clean (0 errors; the same 3 pre-existing,
+non-fatal `glow`-tag warnings, untouched) on the widened catalog (60
+fish, 14 junk, 80 catchable total, 7 locations). `tools/coverage.mjs`
+showed a brand new player's reach widen from 9 to 11 of the (now larger)
+catchable total. `simulate.mjs` at Sawmill Creek (unchanged default
+opening) landed in the same band as before, with the two new universal
+junk items showing up correctly alongside the old ones; `simulate.mjs
+--location=cypress_creek_texas` on the starter setup showed a clean,
+sane rarity spread (Bluegill and the other commons dominating, Longear
+Sunfish/Rio Grande Cichlid at real uncommon rates, no legendary without a
+rod that reaches deep water and a rented boat).
+
+In a **real browser opened from `file://`**: traveled to Cypress Creek,
+then ran two passes through the actual "what bites here" preview rather
+than a synthetic one. First pass, a Crappie Light rod (its real
+`depth_reach`) with the starter worm bait, no boat: Bluegill, Largemouth
+Bass, Warmouth, Redear Sunfish, Freshwater Drum, White Crappie, Rio Grande
+Cichlid and Bowfin all showed up live, alongside the existing bait-fish
+catchables and junk (old boot, plastic bag, rusty can, the two new items
+among them). Second pass, after a real `rentBoat` call widened the
+location's own reachable depths from `["shallow","mid"]` to
+`["shallow","mid","deep"]`, switching to a Frog Heavy Caster rod and a
+minnow-tagged lure brought in Spotted Bass and Paddlefish, the latter
+appearing only once a minnow tag was actually on the equipped gear -
+exactly the bait-gating the fish's own data says it should have. Both new
+junk items (Chip Bag, Someone Else's Lure) confirmed present in the pool,
+no console errors either pass, and a 360px viewport sweep of the Fish
+screen showed no horizontal overflow.
+
+Ten of the fifteen species were caught live this way; the other five
+(Black Crappie, Channel Catfish, Smallmouth Bass, Longear Sunfish,
+Alligator Gar) need a time-of-day, depth or bait combination neither pass
+happened to hit - Channel Catfish and Alligator Gar both want dusk/night,
+Black Crappie wants dawn/dusk, and the engine's own `chooseDepth` settles
+on one best-reachable depth band per setup rather than showing every band
+at once, the same way it already behaves at every other location. None of
+that is a gap in the content: a direct `filterCatchables` check built
+against each of the 15 fish's own listed depth/time/bait requirements
+(bypassing the rod-constrained depth picker entirely) confirmed all
+fifteen genuinely catchable under their own conditions before this browser
+pass ever ran.

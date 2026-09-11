@@ -4755,6 +4755,70 @@ check("stowGrantedBait tops up an already-owned stack rather than creating a sec
 })());
 
 // ---------------------------------------------------------------------------
+group("Cypress Creek, Texas (roadmap 3, phase 43)");
+
+const cypressCreek = store.byId["cypress_creek_texas"];
+
+check("Cypress Creek, Texas is a real creek-tier location offering all three depths",
+    cypressCreek !== undefined && cypressCreek.tier === "creek"
+        && ["shallow", "mid", "deep"].every(depth => cypressCreek.available_depths.includes(depth)));
+
+const cypressCreekFishIds = [
+    "bluegill", "redear_sunfish", "smallmouth_bass", "channel_catfish", "black_crappie",
+    "largemouth_bass", "freshwater_drum", "warmouth", "bowfin",
+    "white_crappie", "longear_sunfish", "spotted_bass", "rio_grande_cichlid", "alligator_gar", "paddlefish"
+];
+
+check("all 15 real Cypress Creek fish actually name it in their requires.locations", (function () {
+    return cypressCreekFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return fish !== undefined && Array.isArray(fish.requires.locations)
+            && fish.requires.locations.includes("cypress_creek_texas");
+    });
+})(), "missing: " + cypressCreekFishIds.filter(id => {
+    const fish = store.byId[id];
+    return !fish || !Array.isArray(fish.requires.locations)
+        || !fish.requires.locations.includes("cypress_creek_texas");
+}).join(", "));
+
+const newCypressCreekFishIds = [
+    "white_crappie", "longear_sunfish", "spotted_bass", "rio_grande_cichlid", "alligator_gar", "paddlefish"
+];
+
+check("every new Cypress Creek fish's own required depth is actually offered there - the same class of bug Phase 39's swordfish regression caught, checked directly", (function () {
+    return newCypressCreekFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return (fish.requires.depth || []).every(depth => cypressCreek.available_depths.includes(depth));
+    });
+})());
+
+check("Alligator Gar stays under extra_heavy's ceiling - not yet the fish that needs the still-unused big_game/monster rod tiers",
+    store.byId["alligator_gar"].size_lb.max <= store.gameConfig.rod_power_table.extra_heavy.max_fish_lb,
+    "size_lb.max=" + store.byId["alligator_gar"].size_lb.max
+        + " extra_heavy.max_fish_lb=" + store.gameConfig.rod_power_table.extra_heavy.max_fish_lb);
+
+check("the deep water the two legendaries need is unreachable at Cypress Creek without a boat, reachable with one", (function () {
+    const withoutBoat = listFishableDepths({ boatRental: null, day: 1, time: "day" }, cypressCreek);
+    const withBoat = listFishableDepths(
+        { boatRental: { locationId: "cypress_creek_texas", day: 1 }, day: 1, time: "day" },
+        cypressCreek);
+    return !withoutBoat.includes("deep") && withBoat.includes("deep");
+})());
+
+check("a real boat rental at Cypress Creek works end to end - the same mechanism lake_pier and the ocean locations already prove, run against this real new location", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.location = "cypress_creek_texas";
+    state.world.time = "day";
+    state.money = cypressCreek.boat_rental_cost + 100;
+    const result = rentBoat(store, state);
+    return result.ok === true && isBoatRentalActive(state.world, "cypress_creek_texas") === true;
+})());
+
+check("Rio Grande Cichlid's new \"cichlid\" family - the only brand-new family word this phase adds - loads cleanly as real, validated content",
+    store.byId["rio_grande_cichlid"] !== undefined && store.byId["rio_grande_cichlid"].family === "cichlid");
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");

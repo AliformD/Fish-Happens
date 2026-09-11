@@ -28,6 +28,26 @@
     "description": "Thick with cattails and mosquito hum. The kind of water nobody bothers unlocking a boat for."
   },
   {
+    "id": "cypress_creek_texas",
+    "name": "Cypress Creek, Texas",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "creek",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 0,
+    "boat_only_depths": [
+      "deep"
+    ],
+    "boat_rental_cost": 15,
+    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it."
+  },
+  {
     "id": "river_bend",
     "name": "Cypress River Bend",
     "water_type": "freshwater",

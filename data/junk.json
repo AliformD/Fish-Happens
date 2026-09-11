@@ -164,5 +164,27 @@
     "base_value": 0,
     "description": "Just the sole. You find yourself wondering about the rest.",
     "requires": {}
+  },
+  {
+    "id": "chip_bag",
+    "name": "Chip Bag",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 24,
+    "base_value": 0,
+    "description": "Silver on the inside, sun-bleached on the outside. Fish investigate everything shiny once.",
+    "requires": {}
+  },
+  {
+    "id": "lost_lure",
+    "name": "Someone Else's Lure",
+    "type": "junk",
+    "family": "refuse",
+    "rarity": "common",
+    "weight": 16,
+    "base_value": 3,
+    "description": "A bad cast from years ago, still hooked to a foot of abandoned line.",
+    "requires": {}
   }
 ]
