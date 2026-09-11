@@ -64,6 +64,22 @@
     "description": "Slow brown water under old cypress. The current hides deeper channels."
   },
   {
+    "id": "nile_river_egypt",
+    "name": "Nile River, Egypt",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "river",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 40,
+    "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
+  },
+  {
     "id": "lake_pier",
     "name": "Municipal Lake Pier",
     "water_type": "freshwater",

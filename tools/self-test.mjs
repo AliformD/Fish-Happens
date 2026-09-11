@@ -4792,11 +4792,6 @@ check("every new Cypress Creek fish's own required depth is actually offered the
     });
 })());
 
-check("Alligator Gar stays under extra_heavy's ceiling - not yet the fish that needs the still-unused big_game/monster rod tiers",
-    store.byId["alligator_gar"].size_lb.max <= store.gameConfig.rod_power_table.extra_heavy.max_fish_lb,
-    "size_lb.max=" + store.byId["alligator_gar"].size_lb.max
-        + " extra_heavy.max_fish_lb=" + store.gameConfig.rod_power_table.extra_heavy.max_fish_lb);
-
 check("the deep water the two legendaries need is unreachable at Cypress Creek without a boat, reachable with one", (function () {
     const withoutBoat = listFishableDepths({ boatRental: null, day: 1, time: "day" }, cypressCreek);
     const withBoat = listFishableDepths(
@@ -4819,6 +4814,52 @@ check("Rio Grande Cichlid's new \"cichlid\" family - the only brand-new family w
     store.byId["rio_grande_cichlid"] !== undefined && store.byId["rio_grande_cichlid"].family === "cichlid");
 
 // ---------------------------------------------------------------------------
+group("Nile River, Egypt (roadmap 3, phase 44)");
+
+const nileRiver = store.byId["nile_river_egypt"];
+
+check("Nile River, Egypt is a real river-tier location offering all three depths",
+    nileRiver !== undefined && nileRiver.tier === "river"
+        && ["shallow", "mid", "deep"].every(depth => nileRiver.available_depths.includes(depth)));
+
+const nileRiverFishIds = [
+    "nile_perch", "nile_tilapia", "african_catfish", "tigerfish", "electric_catfish",
+    "elephant_fish", "giant_nile_barb", "african_barb", "african_knifefish", "bagrus_catfish",
+    "squeaker_catfish", "upside_down_catfish", "sharptooth_catfish", "vundu_catfish",
+    "african_butter_catfish", "african_glass_catfish", "african_pike", "bichir",
+    "senegal_bichir", "marbled_lungfish", "african_lungfish", "redbelly_tilapia",
+    "mango_tilapia", "nile_mormyrid", "african_arowana"
+];
+
+check("all 25 real Nile River fish actually name it in their requires.locations", (function () {
+    return nileRiverFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return fish !== undefined && Array.isArray(fish.requires.locations)
+            && fish.requires.locations.includes("nile_river_egypt");
+    });
+})(), "missing: " + nileRiverFishIds.filter(id => {
+    const fish = store.byId[id];
+    return !fish || !Array.isArray(fish.requires.locations)
+        || !fish.requires.locations.includes("nile_river_egypt");
+}).join(", "));
+
+check("every Nile River fish's own required depth is actually offered there - the same class of bug Phase 39's swordfish regression caught, checked directly", (function () {
+    return nileRiverFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return (fish.requires.depth || []).every(depth => nileRiver.available_depths.includes(depth));
+    });
+})());
+
+check("Nile River's deep water needs no boat, unlike Cypress Creek - matching its only tier-sibling river_bend, since 10 of the 25 species need mid/deep and gating that much of the roster behind a rental would suppress most of the venue rather than a genuine minority of it",
+    listFishableDepths({ boatRental: null, day: 1, time: "day" }, nileRiver).includes("deep"));
+
+check("the four brand-new family words this phase adds - characin, mormyrid, knifefish, perch - each load cleanly as real, validated content",
+    store.byId["tigerfish"].family === "characin" && store.byId["african_pike"].family === "characin"
+        && store.byId["elephant_fish"].family === "mormyrid" && store.byId["nile_mormyrid"].family === "mormyrid"
+        && store.byId["african_knifefish"].family === "knifefish"
+        && store.byId["nile_perch"].family === "perch");
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");
@@ -4830,6 +4871,11 @@ check("there is a starter setup that resolves to real gear", (function () {
     const gear = resolveSetupGear(store, startState);
     return gear.rod !== null && gear.reel !== null && gear.line !== null && gear.bait !== null;
 })());
+
+check("every fish in the game stays under extra_heavy's ceiling - generalized from the single-fish guard Phase 43 added for Alligator Gar, now that Nile Perch (230lb) is a second real fish close enough to it to make this a genuine recurring pattern rather than a one-off",
+    store.lists.fish.every(fish => fish.size_lb.max <= store.gameConfig.rod_power_table.extra_heavy.max_fish_lb),
+    "over the ceiling: " + store.lists.fish.filter(fish => fish.size_lb.max > store.gameConfig.rod_power_table.extra_heavy.max_fish_lb)
+        .map(fish => fish.id + "=" + fish.size_lb.max).join(", "));
 
 // ---------------------------------------------------------------------------
 
