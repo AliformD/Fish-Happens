@@ -5331,6 +5331,144 @@ check("Swordfish's own depth and time requirements are untouched by its Key West
         && store.byId["swordfish"].requires.time.length === 1 && store.byId["swordfish"].requires.time[0] === "night");
 
 // ---------------------------------------------------------------------------
+group("Mozambique (roadmap 3, phase 51)");
+
+const mozambique = store.byId["mozambique"];
+
+check("Mozambique is a real ocean-tier, saltwater location offering all three depths",
+    mozambique !== undefined && mozambique.tier === "ocean" && mozambique.water_type === "saltwater"
+        && ["shallow", "mid", "deep"].every(depth => mozambique.available_depths.includes(depth)));
+
+const mozambiqueFishIds = [
+    "spotted_grunter", "blacktail", "natal_stumpnose", "mangrove_jack", "milkfish", "giant_trevally",
+    "bluefin_trevally", "golden_trevally", "queenfish", "giant_herring", "houndfish", "grey_mullet",
+    "cape_stumpnose", "dusky_kob", "goldsilk_seabream", "blackspot_snapper", "pickhandle_barracuda", "hottentot",
+    "dogtooth_tuna", "longtail_tuna", "narrow_barred_spanish_mackerel", "black_marlin", "striped_marlin", "shortbill_spearfish",
+    "rainbow_runner", "yellowtail_kingfish", "green_jobfish", "red_emperor", "malabar_snapper", "coral_trout",
+    "potato_grouper", "giant_grouper", "napoleon_wrasse", "rusty_jobfish", "blue_and_yellow_grouper", "red_throat_emperor",
+    "bigeye_trevally", "cape_hake_deepwater", "cape_hake_shallow", "kingklip", "wreckfish", "great_white_shark",
+    "orange_roughy", "longtail_red_snapper", "deepwater_cardinalfish", "softhead_grenadier", "snake_mackerel", "cape_monkfish",
+    "african_spotted_catshark", "deepwater_stingray", "indo_pacific_conger", "bonefish", "african_pompano", "yellowfin_tuna",
+    "bigeye_tuna", "skipjack_tuna", "wahoo", "blue_marlin", "mahi_mahi", "amberjack",
+    "almaco_jack", "cobia", "great_barracuda", "blue_shark", "tiger_shark", "oceanic_whitetip_shark",
+    "silky_shark", "oilfish", "escolar", "lancetfish", "sixgill_shark", "gulper_shark",
+    "portuguese_dogfish", "kitefin_shark", "silver_scabbardfish", "kinmedai", "atlantic_sailfish"
+];
+
+check("all 77 real Mozambique fish actually name it in their requires.locations - including all 26 reused species, already real fish before this phase", (function () {
+    return mozambiqueFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return fish !== undefined && Array.isArray(fish.requires.locations)
+            && fish.requires.locations.includes("mozambique");
+    });
+})(), "missing: " + mozambiqueFishIds.filter(id => {
+    const fish = store.byId[id];
+    return !fish || !Array.isArray(fish.requires.locations)
+        || !fish.requires.locations.includes("mozambique");
+}).join(", "));
+
+check("every Mozambique fish's own required depth is actually offered there - the same class of bug Phase 39's swordfish regression caught, checked directly", (function () {
+    return mozambiqueFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return (fish.requires.depth || []).every(depth => mozambique.available_depths.includes(depth));
+    });
+})());
+
+check("Mozambique gates both mid and deep behind a boat rental - a dual gate like Caspian Sea's, Osaka Bay's and Key West's, not a single-depth gate like the lake-tier venues - shore fishing at shallow stays free", (function () {
+    const withoutBoat = listFishableDepths({ boatRental: null, day: 1, time: "day" }, mozambique);
+    const withBoat = listFishableDepths(
+        { boatRental: { locationId: "mozambique", day: 1 }, day: 1, time: "day" },
+        mozambique);
+    return withoutBoat.includes("shallow") && !withoutBoat.includes("mid") && !withoutBoat.includes("deep")
+        && withBoat.includes("shallow") && withBoat.includes("mid") && withBoat.includes("deep");
+})());
+
+check("a real boat rental at Mozambique works end to end - the same mechanism every prior ocean and lake location already proves, run against this real new location", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.location = "mozambique";
+    state.world.time = "day";
+    state.money = mozambique.boat_rental_cost + 100;
+    const result = rentBoat(store, state);
+    return result.ok === true && isBoatRentalActive(state.world, "mozambique") === true;
+})());
+
+check("unlocking Mozambique for real works end to end - it is the third real location the unlock-cost gate (roadmap 2, phase 26) applies to, after Osaka Bay and Key West, proven here with its own real unlock_cost of 85", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.money = 10;
+    const tooPoor = travelToLocation(store, state, "mozambique");
+    state.money = mozambique.unlock_cost + 20;
+    const unlockResult = unlockLocation(store, state, "mozambique");
+    const nowOpen = isLocationUnlocked(store, state, "mozambique");
+    state.money = mozambique.travel_fee_up_tier + 20;
+    const canTravelNow = travelToLocation(store, state, "mozambique");
+    return tooPoor.ok === false && unlockResult.ok === true && nowOpen === true && canTravelNow.ok === true;
+})());
+
+check("this phase adds 10 new family words - fewer than Key West's 13, despite Mozambique adding nearly as many new fish (51 vs. 54), a direct, honest consequence of being the third ocean venue whose existing buckets absorbed most of this reef and pelagic fauna's diversity", (function () {
+    const newFamilies = {
+        spotted_grunter: "grunter",
+        milkfish: "milkfish",
+        grey_mullet: "mullet",
+        red_throat_emperor: "emperor",
+        cape_hake_deepwater: "hake", cape_hake_shallow: "hake",
+        kingklip: "kingklip",
+        wreckfish: "wreckfish",
+        orange_roughy: "roughy",
+        deepwater_cardinalfish: "cardinalfish",
+        softhead_grenadier: "grenadier"
+    };
+    const assignmentsMatch = Object.keys(newFamilies).every(id => store.byId[id].family === newFamilies[id]);
+    const distinctNewFamilies = new Set(Object.values(newFamilies));
+    return assignmentsMatch && distinctNewFamilies.size === 10;
+})());
+
+check("the six genuinely deep-only Mozambique fish all clear the heavy rod tier's 8lb min_fish_lb floor with real margin", (function () {
+    const deepOnlyIds = ["rusty_jobfish", "cape_hake_deepwater", "wreckfish", "orange_roughy",
+        "longtail_red_snapper", "deepwater_stingray"];
+    return deepOnlyIds.length === 6 && deepOnlyIds.every(id => store.byId[id].size_lb.max >= 8);
+})());
+
+check("five small Mozambique fish were widened to mid and deep rather than left deep-only, applying the Phase 47 Burbot fix up front - each genuinely sits under the heavy rod tier's 8lb min_fish_lb floor, confirmed directly rather than assumed", (function () {
+    const widenedIds = ["deepwater_cardinalfish", "softhead_grenadier", "snake_mackerel",
+        "cape_monkfish", "african_spotted_catshark"];
+    return widenedIds.length === 5 && widenedIds.every(id => {
+        const fish = store.byId[id];
+        return fish.requires.depth.includes("mid") && fish.requires.depth.includes("deep")
+            && fish.size_lb.max < 8;
+    });
+})());
+
+check("no Mozambique fish requires night without also carrying dusk - Dusky Kob, the one new fish with a time restriction, correctly carries both", (function () {
+    const duskyKobOk = (store.byId["dusky_kob"].requires.time || []).includes("dusk")
+        && (store.byId["dusky_kob"].requires.time || []).includes("night");
+    return duskyKobOk && mozambiqueFishIds
+        .filter(id => id !== "dusky_kob")
+        .every(id => {
+            const time = store.byId[id].requires.time;
+            return !time || !time.includes("night") || time.includes("dusk");
+        });
+})());
+
+check("Sailfish was renamed from Atlantic Sailfish and Alfonsino was renamed from Splendid Alfonsino / Kinmedai now that both also live in the Indian Ocean - the same zero-mechanical-footprint string correction Blue Marlin got at Key West",
+    store.byId["atlantic_sailfish"].name === "Sailfish" && store.byId["kinmedai"].name === "Alfonsino");
+
+check("King Mackerel and Black Scabbardfish were correctly rejected as reuse candidates for Mozambique - both are real species confirmed Atlantic-only, so neither names mozambique in its own requires.locations - Silver Scabbardfish was reused in Black Scabbardfish's place instead", (function () {
+    const kingMackerelRejected = !store.byId["king_mackerel"].requires.locations.includes("mozambique");
+    const blackScabbardfishRejected = !store.byId["black_scabbardfish"].requires.locations.includes("mozambique");
+    const silverScabbardfishReused = store.byId["silver_scabbardfish"].requires.locations.includes("mozambique");
+    return kingMackerelRejected && blackScabbardfishRejected && silverScabbardfishReused;
+})());
+
+check("Deepwater Stingray and Indo-Pacific Conger landed in their researched-correct locations and depths - the stingray's real FishBase range explicitly names Mozambique (the mirror image of Key West's own wrong placement of this exact species), and the conger was corrected from the source list's mistaken Deep placement to shallow/mid, since it is a real reef and lagoon species documented only to about 80m", (function () {
+    const stingray = store.byId["deepwater_stingray"];
+    const conger = store.byId["indo_pacific_conger"];
+    return stingray.requires.locations.includes("mozambique")
+        && conger.requires.depth.includes("shallow") && !conger.requires.depth.includes("deep");
+})());
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");
@@ -5348,28 +5486,29 @@ check("every fish in the game stays under monster's ceiling - the real ceiling w
     "over the ceiling: " + store.lists.fish.filter(fish => fish.size_lb.max > store.gameConfig.rod_power_table.monster.max_fish_lb)
         .map(fish => fish.id + "=" + fish.size_lb.max).join(", "));
 
-check("ten fish genuinely require big_game power now - all clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, six of them added at once by Key West, Florida (phase 50) - and nothing else in the catalog does either", (function () {
+check("thirteen fish genuinely require big_game power now - all clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, three of them added at once by Mozambique (phase 51) - and nothing else in the catalog does either", (function () {
     const table = store.gameConfig.rod_power_table;
     const needsBigGame = store.lists.fish.filter(fish =>
         fish.size_lb.max > table.extra_heavy.max_fish_lb
         && fish.size_lb.max <= table.big_game.max_fish_lb);
     const ids = needsBigGame.map(f => f.id).sort();
-    const expected = ["arapaima", "bigeye_tuna", "blue_shark", "lemon_shark", "oceanic_whitetip_shark",
-        "piraiba", "roughtail_stingray", "russian_sturgeon", "warsaw_grouper", "yellowfin_tuna"];
+    const expected = ["arapaima", "bigeye_tuna", "blue_shark", "giant_grouper", "lemon_shark",
+        "napoleon_wrasse", "oceanic_whitetip_shark", "piraiba", "roughtail_stingray", "russian_sturgeon",
+        "striped_marlin", "warsaw_grouper", "yellowfin_tuna"];
     return ids.length === expected.length && ids.every((id, i) => id === expected[i]);
 })(), "found: " + store.lists.fish.filter(fish => {
     const table = store.gameConfig.rod_power_table;
     return fish.size_lb.max > table.extra_heavy.max_fish_lb && fish.size_lb.max <= table.big_game.max_fish_lb;
 }).map(f => f.id).join(", "));
 
-check("nine fish genuinely require monster power now - all clear big_game's 600lb ceiling but stay under monster's own 1200lb one, six of them added at once by Key West, Florida (phase 50) - and nothing else in the catalog does either", (function () {
+check("eleven fish genuinely require monster power now - all clear big_game's 600lb ceiling but stay under monster's own 1200lb one, two of them added at once by Mozambique (phase 51) - and nothing else in the catalog does either", (function () {
     const table = store.gameConfig.rod_power_table;
     const needsMonster = store.lists.fish.filter(fish =>
         fish.size_lb.max > table.big_game.max_fish_lb
         && fish.size_lb.max <= table.monster.max_fish_lb);
     const ids = needsMonster.map(f => f.id).sort();
-    const expected = ["beluga_sturgeon", "bigeye_thresher_shark", "blue_marlin", "bluefin_tuna", "bull_shark",
-        "great_hammerhead", "silky_shark", "sixgill_shark", "tiger_shark"];
+    const expected = ["beluga_sturgeon", "bigeye_thresher_shark", "black_marlin", "blue_marlin", "bluefin_tuna",
+        "bull_shark", "great_hammerhead", "great_white_shark", "silky_shark", "sixgill_shark", "tiger_shark"];
     return ids.length === expected.length && ids.every((id, i) => id === expected[i]);
 })(), "found: " + store.lists.fish.filter(fish => {
     const table = store.gameConfig.rod_power_table;

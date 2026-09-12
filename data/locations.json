@@ -253,5 +253,26 @@
     ],
     "boat_rental_cost": 120,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
+  },
+  {
+    "id": "mozambique",
+    "name": "Mozambique",
+    "water_type": "saltwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "coastal_storm",
+    "unlock_cost": 85,
+    "tier": "ocean",
+    "travel_fee_same_tier": 60,
+    "travel_fee_up_tier": 220,
+    "boat_only_depths": [
+      "mid",
+      "deep"
+    ],
+    "boat_rental_cost": 120,
+    "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   }
 ]

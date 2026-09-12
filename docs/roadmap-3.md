@@ -2009,3 +2009,192 @@ giant (pool inclusion only checks a rod's *minimum* floor, not its
 maximum); and swapping to a `monster`-tier rod correctly dropped
 everything under its 60lb floor *and*, after the depth-reach fix, showed
 all six giant sharks that need it. No console errors, no 360px overflow.
+
+## Phase 51 — built
+
+Mozambique: the ninth real venue, and the third ocean-tier one (Osaka
+Bay, phase 49; Key West, Florida, phase 50). The raw 85-entry list
+cleaned up to **51 new fish + 26 reuses = 77 total**, with 2 raw entries
+(Cutthroat Eel, King Mackerel) dropped outright as unfixable
+species-identification errors - the most reuse-heavy phase yet (Osaka:
+2, Key West: 19), the natural consequence of being the third ocean
+venue: most pantropical/circumglobal families (tuna, billfish, requiem
+sharks, deepsea sharks, the snake-mackerel family) already had a home to
+plug into.
+
+- **Research ran twice** - the first attempt hit a session rate limit
+  mid-run and had to be relaunched once the limit reset. Its own
+  summary then falsely claimed it had "written the plan to the plan
+  file," which it has no tool access to do - caught directly by checking
+  the file itself (unchanged), asked the agent to output the plan as
+  plain text instead, and it complied correctly on retry. A reminder
+  that an agent's account of its own actions isn't proof of them.
+- **Two of the user's own pre-flagged reuse candidates turned out to be
+  real species mismatches**, the same class of error already caught at
+  Osaka Bay and Key West: `king_mackerel` (*Scomberomorus cavalla*, the
+  fish already shipped elsewhere) is confirmed Western Atlantic/Gulf-only
+  and does not occur off Mozambique - dropped, since Narrow-barred
+  Spanish Mackerel already fills the "big prized mackerel" niche for this
+  coast. The proposed `black_scabbardfish` reuse (*Aphanopus carbo*) is
+  confirmed North Atlantic-only - the exact species Osaka Bay's own
+  review already excluded - replaced instead with a genuine reuse of
+  `silver_scabbardfish` (*Lepidopus caudatus*, already shipped at Osaka
+  Bay, FishBase-confirmed reaching South Africa's Agulhas Bank).
+- **A mirror-image ocean-mismatch confirmation, not a correction.**
+  "Deepwater Stingray" (*Plesiobatis daviesi*) was wrongly placed at Key
+  West's Atlantic venue and had to be replaced there. Here, FishBase
+  explicitly documents its range as "South Africa and Mozambique east to
+  the Philippines" - Mozambique named directly. First time this
+  species/genus has landed in the right location on the first try.
+- **Five more real species-identification errors caught and corrected**:
+  "Hapuku / Groper" (a southern-hemisphere-temperate species without a
+  confirmed Mozambique range) replaced with the real **Wreckfish**
+  (*Polyprion americanus*, confirmed reaching both South Africa and the
+  Indian Ocean); "Deepwater Catshark" resolved to **African Spotted
+  Catshark** rather than the superficially similar but South
+  Africa/Namibia-only Izak Catshark; "Deep-sea Anglerfish" resolved to
+  **Cape Monkfish** (*Lophius vomerinus*, confirmed off Durban) rather
+  than the West African Atlantic-only *Lophius vaillanti* - conveniently
+  the same genus as Osaka Bay's own Anglerfish/Monkfish, so it reuses
+  that family cleanly; "Yellowfin Bream" (the real species is an
+  Australian endemic) replaced with the genuine Western Indian Ocean
+  member of the same genus, **Goldsilk Seabream**; "Yellowfin Grouper"
+  (that name is already taken by an Atlantic-only species) corrected to
+  its real common name, **Blue-and-Yellow Grouper**. One more, smaller
+  correction: "Conger Eel" resolved to the real, Mozambique-confirmed
+  *Conger cinereus*, but its real depth range (documented only to 80m)
+  contradicted the source list's own "Deep" tier placement - moved to
+  shallow/mid, a depth-side echo of the Burbot-trap lesson rather than a
+  species-identity one.
+- **Two more reuses found independently, not on the user's own
+  candidate list**, both renamed on the Blue Marlin precedent from Key
+  West (pure string edits, zero mechanical footprint): `kinmedai`
+  (Osaka Bay's Alfonsino, FishBase-confirmed reaching East Africa)
+  renamed from "Splendid Alfonsino / Kinmedai" to plain **"Alfonsino"**;
+  `atlantic_sailfish` renamed to plain **"Sailfish"** - resolving the
+  source list's own internal duplicate ("Indo-Pacific Sailfish"/
+  "Sailfish") and backed by modern genetics (Da Silva Ferrette et al.
+  2023), which treats Atlantic and Indo-Pacific sailfish as one
+  cosmopolitan species rather than two.
+- **A real "Burbot-trap" catch, built in from the start this time
+  rather than caught after the fact.** Five small deep-water fish
+  (Deepwater Cardinalfish, Softhead Grenadier, Snake Mackerel, Cape
+  Monkfish, African Spotted Catshark) sit under the `heavy` rod tier's
+  8lb `min_fish_lb` floor - all five widened to `mid, deep` before
+  implementation. Not every one of these has a confirmed biological
+  justification the way Cape Monkfish's does (same genus as an
+  already-shipped fish) or Snake Mackerel's does (documented
+  family-wide diel vertical migration) - the catshark and grenadier
+  widens are disclosed plainly as catchability compromises rather than
+  dressed up as certain biology.
+- **A second real bug this time avoided by design, not caught live.**
+  Key West's own review found that every `big_game`/`monster`-tier rod
+  in the game is deep-only, so a fish needing that much power but left
+  at `mid`-only could be hooked but never landed - a gap only a live
+  browser test caught there. This phase's five fish crossing 300lb
+  (Black Marlin, Giant Grouper, Napoleon Wrasse, Striped Marlin, Great
+  White Shark) all correctly included `deep` in their depth lists from
+  the first draft, verified programmatically before implementation
+  rather than discovered afterward. Confirmed live anyway: a real
+  monster-tier-rod pass showed both Black Marlin and Great White Shark
+  in the pool.
+- **Rarity review caught 4 minor inconsistencies, far smaller than Key
+  West's systemic 11-fish rarity inflation.** Checked every one of the
+  51 new fish's rarity/base_value/weight against the live catalog's own
+  bands (computed directly, not assumed) and found `goldsilk_seabream`,
+  `malabar_snapper` and `indo_pacific_conger` each slightly outside their
+  tier's band - fixed before implementation. Only 3 new legendary fish
+  (Black Marlin, Great White Shark, Giant Grouper) - fewer than Key
+  West's 4. Giant Grouper's legendary tier is a deliberate "signature
+  giant" call, the same as Warsaw Grouper's at Key West - its real 395lb
+  record sits comfortably under even `big_game`'s 600lb ceiling, it
+  doesn't need capping, it just earns the tier. Napoleon Wrasse (421lb,
+  IUCN Endangered) and Potato Grouper (242lb, IUCN Vulnerable) both stay
+  at `epic` despite real scarcity - the gear-tier-vs-rarity independence
+  established at Key West held here without needing correction.
+- **Great White Shark handled thoughtfully, not mechanically.** IUCN
+  Vulnerable, and totally protected in South African waters since 1991 -
+  this coast is one of its most famous strongholds. Its real 2,664lb
+  record (Alfred Dean, 1959) is still the largest fish ever landed on
+  rod and reel and clears even `monster`'s 1200lb ceiling, capped at
+  1190lb with the same `_note_size` disclosure treatment as this game's
+  other largest sharks. Its description names the protection directly
+  rather than treating the catch as an unqualified trophy. Black
+  Marlin's own real 1,560lb record also needed the same capping
+  treatment.
+- **`big_game` grows from 10 fish to 13; `monster` grows from 9 fish to
+  11.**
+- **10 new family words - fewer than Key West's 13, despite Mozambique
+  adding nearly as many new fish (51 vs. 54)** - a direct, honest
+  consequence of being the third ocean venue whose existing buckets
+  (`jack`, `snapper`, `grouper`, `shark`, `deepsea_shark`, `tuna`,
+  `billfish`, `mackerel`, `snake_mackerel`, `wrasse`, `anglerfish`,
+  `porgy`, `drum`, `ladyfish`, `needlefish`, `barracuda`, `stingray`,
+  `eel`) absorbed most of this reef and pelagic fauna's diversity.
+  Independently recomputed against the live data before trusting it -
+  matched the plan's own count exactly this time. New words: `grunter`,
+  `milkfish`, `mullet`, `emperor` (real Lethrinidae, distinct from the
+  Lutjanidae `snapper` bucket despite Red Emperor's own confusingly
+  overlapping name), `hake` (2 members, real Merlucciidae, distinct
+  from `cod`'s Gadidae the same way `wahoo` earned its own word),
+  `kingklip`, `wreckfish` (real Polyprionidae, distinct from `grouper`'s
+  Serranidae), `roughy`, `cardinalfish`, `grenadier`.
+- **Mozambique gates `mid` and `deep` both behind a boat rental**,
+  computed against the real 77-fish roster: 25 of 77 (32.5%)
+  shore-reachable, sitting almost exactly between Osaka Bay's 28% and
+  Key West's 31.5% - the dual-gate pattern confirmed a third time.
+  `boat_rental_cost: 120` and `travel_fee_same_tier`/
+  `travel_fee_up_tier` (60/220) copied directly from both existing
+  ocean venues.
+- **Mozambique is the third real location with a genuine paid
+  `unlock_cost`** (85, the user's own figure), after Osaka Bay (45) and
+  Key West (75).
+- **No new junk** - the 10 universal junk items already apply
+  everywhere.
+
+**Verified** with 596/596 in `tools/self-test.mjs` - one new group,
+"Mozambique" (the location and its three depths; all 77 fish naming it,
+including all 26 reuses; every fish's own required depth actually
+offered there; the dual mid+deep boat gate; a real `rentBoat()` call; a
+real `unlockLocation`/`travelToLocation` call against Mozambique's own
+genuine 85 unlock_cost, the third real venue this mechanism applies to;
+the 10 new family words; the six genuinely deep-only fish clearing the
+8lb floor; a dedicated check confirming all five Burbot-trap-widened
+fish actually needed widening; a blanket dusk-alongside-night guard,
+specifically confirmed on Dusky Kob; the Sailfish and Alfonsino
+renames; confirmation that the rejected King Mackerel and Black
+Scabbardfish reuses were actually rejected, not just described as
+rejected, and that Silver Scabbardfish was reused in Black
+Scabbardfish's place; confirmation that Deepwater Stingray and
+Indo-Pacific Conger landed in their researched-correct locations and
+depths) - plus two milestone checks widened from Key West's 10/9
+rosters to the real, larger big_game (13) and monster (11) rosters. The
+existing catalog-wide "every big_game/monster fish lists deep" guard
+needed no code change, since it already reads the live catalog rather
+than a fixed list - and this time passed on the first run, since every
+new big_game/monster fish was built with `deep` in its depth list from
+the start rather than needing a fix afterward. Every new or changed
+check confirmed load-bearing by breaking it and watching it fail for
+the right reason. `check-content.mjs` clean (0 errors, same 3
+pre-existing `glow` warnings; no repeat of Key West's unreachable
+`min_line_lb` bug, since every proposed value was checked against the
+achievable 114lb maximum before implementation) on the widened catalog
+(293 fish, 14 junk, 313 catchable total, 15 locations). `coverage.mjs`
+showed the new-player-reach number correctly unchanged at 11.
+`simulate.mjs` at the unchanged default opening landed in the same band
+as before; `simulate.mjs --location=mozambique` on the starter setup
+(Worm bait) showed a genuinely healthy spread immediately - Grey
+Mullet, Blacktail, Cape Stumpnose, Hottentot and more - no second pass
+needed. A direct `filterCatchables` check against each of the 77 fish's
+own listed requirements confirmed all genuinely catchable. A real
+Playwright browser check from `file://` confirmed the whole loop live:
+the actual Travel UI showed "Mozambique" locked with "Unlock for 85"
+and unlocked/travelled correctly through the real button; a shore pass
+with the starter setup showed the right shallow species including the
+newly-corrected Indo-Pacific Conger; a boat pass with a `heavy`-tier
+rod showed a wide, correct mix of mid- and deep-tier fish including
+every giant (pool inclusion only checks a rod's *minimum* floor, not
+its maximum); and swapping to a `monster`-tier rod correctly dropped
+everything under its 60lb floor while showing both Black Marlin and
+Great White Shark - confirmation, not discovery, that the depth-reach
+rule held this time. No console errors, no 360px overflow.

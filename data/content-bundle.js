@@ -1914,7 +1914,8 @@ defineContent("fish.json", [
       "locations": [
         "salt_jetty",
         "offshore_wreck",
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid",
@@ -1983,7 +1984,8 @@ defineContent("fish.json", [
       "locations": [
         "offshore_wreck",
         "osaka_bay",
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "bait_tags": [
         "baitfish",
@@ -2037,7 +2039,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "offshore_wreck",
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "bait_tags": [
         "flash",
@@ -5388,7 +5391,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "osaka_bay",
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid",
@@ -5449,7 +5453,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "osaka_bay",
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid",
@@ -5510,7 +5515,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "osaka_bay",
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid",
@@ -5541,7 +5547,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "osaka_bay",
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid"
@@ -5735,7 +5742,7 @@ defineContent("fish.json", [
   },
   {
     "id": "kinmedai",
-    "name": "Splendid Alfonsino / Kinmedai",
+    "name": "Alfonsino",
     "type": "fish",
     "family": "alfonsino",
     "rarity": "rare",
@@ -5749,7 +5756,8 @@ defineContent("fish.json", [
     "description": "Bright red and huge-eyed, hauled up from hundreds of meters down for New Year's sushi.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "osaka_bay",
+        "mozambique"
       ],
       "depth": [
         "mid",
@@ -5838,7 +5846,8 @@ defineContent("fish.json", [
     "description": "Ribbon-bodied and silver, close enough in shape to Tachiuo to share a family, just from deeper water.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "osaka_bay",
+        "mozambique"
       ],
       "depth": [
         "deep"
@@ -6069,7 +6078,8 @@ defineContent("fish.json", [
     "description": "The gray ghost of the flats. Spooks off a shadow, a bad cast, or a boat wake from eighty yards out.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "shallow"
@@ -6405,7 +6415,8 @@ defineContent("fish.json", [
     "description": "Hangs motionless in the current sizing you up before it decides you're not worth the effort. Usually right.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "shallow",
@@ -6422,7 +6433,7 @@ defineContent("fish.json", [
   },
   {
     "id": "atlantic_sailfish",
-    "name": "Atlantic Sailfish",
+    "name": "Sailfish",
     "type": "fish",
     "family": "billfish",
     "rarity": "epic",
@@ -6436,7 +6447,8 @@ defineContent("fish.json", [
     "description": "Raises a sail taller than its own body when it's excited, and folds it flat when it isn't.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid"
@@ -6522,7 +6534,8 @@ defineContent("fish.json", [
     "description": "Built like a torpedo with teeth. Hits a trolled lure at highway speed and is gone again before the reel stops screaming.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid"
@@ -6609,7 +6622,8 @@ defineContent("fish.json", [
     "description": "A deep-bodied jack with trailing threadlike fins as a juvenile, grown into a slab of muscle as an adult.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid"
@@ -6921,7 +6935,8 @@ defineContent("fish.json", [
     "description": "Rounded white-tipped fins and a total lack of caution around anything that might be food, including the boat.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid",
@@ -6951,7 +6966,8 @@ defineContent("fish.json", [
     "description": "Smooth-skinned and fast, and the shark most likely to show up in a chum slick chasing a hooked tuna.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid",
@@ -7070,7 +7086,8 @@ defineContent("fish.json", [
     "description": "Faint dark bars down the flank of a shark that will eat nearly anything, license plates and all.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "mid",
@@ -7158,7 +7175,8 @@ defineContent("fish.json", [
     "description": "Bigger eyes than any other tuna, built for hunting in the low light hundreds of feet down.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "deep"
@@ -7187,7 +7205,8 @@ defineContent("fish.json", [
     "description": "Slim, deep cobalt on top, and roams further offshore than almost anything else on this list.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "deep"
@@ -7216,7 +7235,8 @@ defineContent("fish.json", [
     "description": "Six gill slits instead of the usual five, a leftover trait from one of the oldest surviving shark lineages on Earth.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "deep"
@@ -7276,7 +7296,8 @@ defineContent("fish.json", [
     "description": "A slow-moving bottom shark that lives on a slope most rods never reach, feeding on whatever settles down there with it.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "deep"
@@ -7304,7 +7325,8 @@ defineContent("fish.json", [
     "description": "One of the deepest-living sharks known, turning up well past a thousand feet on longlines set for something else.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "deep"
@@ -7333,7 +7355,8 @@ defineContent("fish.json", [
     "description": "The largest luminous animal with a backbone, glowing faintly along its belly to erase its own silhouette from below.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "deep"
@@ -7390,7 +7413,8 @@ defineContent("fish.json", [
     "description": "Named for a flesh so rich in indigestible wax esters that eating too much of it has a very memorable consequence.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "deep"
@@ -7419,7 +7443,8 @@ defineContent("fish.json", [
     "description": "Sold under a dozen names as a substitute for tuna, and banned outright in a few countries for the same reason as its cousin the oilfish.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "deep"
@@ -7447,7 +7472,8 @@ defineContent("fish.json", [
     "description": "Gelatinous, toothy, and nearly worthless to eat - most of what's known about deep ocean squid comes from cutting one open.",
     "requires": {
       "locations": [
-        "key_west_florida"
+        "key_west_florida",
+        "mozambique"
       ],
       "depth": [
         "deep"
@@ -7603,6 +7629,1534 @@ defineContent("fish.json", [
         "saltwater"
       ],
       "min_line_lb": 80
+    }
+  },
+  {
+    "id": "spotted_grunter",
+    "name": "Spotted Grunter",
+    "type": "fish",
+    "family": "grunter",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 45,
+    "size_lb": {
+      "min": 0.5,
+      "max": 21
+    },
+    "_note_size": "9.5kg (21lb), G. Getling, South African angling record, 1949.",
+    "description": "A silver estuary fish with a taste for buried sand prawn, dug out of the mud at low tide and worked back up the gut on the turn.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp",
+        "worm"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "blacktail",
+    "name": "Blacktail",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.3,
+      "max": 6.6
+    },
+    "_note_size": "3kg max published weight - no formal IGFA record found for this abundant rock/surf species.",
+    "description": "Ubiquitous along the rocks, and famously willing to take a scrap of bread meant for something else entirely.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "bread",
+        "crustacean",
+        "worm"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "natal_stumpnose",
+    "name": "Natal Stumpnose",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 35,
+    "size_lb": {
+      "min": 0.3,
+      "max": 17.1
+    },
+    "_note_size": "7.75kg (17.1lb), K.D. Schonwolf, South African angling record, 1984.",
+    "description": "A blunt-headed seabream that moves between estuary and reef as it grows, chasing shrimp along the sandbanks.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "worm"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "mangrove_jack",
+    "name": "Mangrove Jack / Mangrove Red Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 55,
+    "size_lb": {
+      "min": 0.5,
+      "max": 26.5
+    },
+    "_note_size": "12kg (26.5lb), FishBase's published max weight - no formal IGFA all-tackle record found. Merges the source list's 'River Snapper / Mangrove Jack' (Shore) and 'Emperor Red Snapper' (Off Shore) entries, which share the identical binomial, Lutjanus argentimaculatus - the same species listed twice under different common names.",
+    "description": "Red-eyed and territorial, holding tight to mangrove roots as a juvenile before moving out onto the reef as an adult.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "crustacean",
+        "cutbait"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "milkfish",
+    "name": "Milkfish",
+    "type": "fish",
+    "family": "milkfish",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 20,
+    "size_lb": {
+      "min": 2,
+      "max": 43.4
+    },
+    "_note_size": "19.73kg (43lb 7oz), IGFA all-tackle record, El Salvador, 2012 - the best documented global record; no Mozambique-specific record found for this widely distributed Indo-Pacific/East African species.",
+    "description": "A big-shouldered silver fish that grazes algae off the bottom instead of chasing bait, and fights far harder than its diet suggests.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "bread",
+        "dough",
+        "insect"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "giant_trevally",
+    "name": "Giant Trevally",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 150,
+    "size_lb": {
+      "min": 2,
+      "max": 160.6
+    },
+    "_note_size": "160lb 7oz (72.8kg), IGFA all-tackle record, Keiki Hamasaki, Kagoshima, Japan, 2006 - caught from shore. Merges the source list's Shore #7 and Off Shore #1 entries, the same species listed at two depth tiers.",
+    "description": "The reef's apex predator, powerful enough to crush a hooked fish it steals off another angler's line whole.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "minnow",
+        "flash"
+      ],
+      "min_line_lb": 50
+    }
+  },
+  {
+    "id": "bluefin_trevally",
+    "name": "Bluefin Trevally",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 60,
+    "size_lb": {
+      "min": 1,
+      "max": 29.2
+    },
+    "_note_size": "13.24kg (29lb 3oz), IGFA all-tackle record, Clipperton Island, 2012. Merges Shore #8 and Off Shore #34.",
+    "description": "Electric blue along the flanks, and one of the reef's fastest, most opportunistic hunters.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "minnow",
+        "flash",
+        "baitfish"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "golden_trevally",
+    "name": "Golden Trevally",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 27,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1,
+      "max": 38.5
+    },
+    "_note_size": "17.45kg (38lb 8oz), IGFA all-tackle record, Australia, 2016.",
+    "description": "Bright gold with faint dark bars as a juvenile, often seen trailing rays and sharks to pick up scraps they stir loose.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "jig",
+        "baitfish"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "queenfish",
+    "name": "Queenfish",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 65,
+    "size_lb": {
+      "min": 1,
+      "max": 39.4
+    },
+    "_note_size": "17.89kg (39lb 7oz), IGFA all-tackle record, Craig Oliver, Umkomaas, South Africa, 2010. Merges Shore #10 and Off Shore #35.",
+    "description": "Silver and slab-sided, prone to spectacular leaps once hooked in the shallows.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "minnow",
+        "spoon",
+        "flash"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "giant_herring",
+    "name": "Giant Herring",
+    "type": "fish",
+    "family": "ladyfish",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.5,
+      "max": 23.8
+    },
+    "_note_size": "10.8kg, FishBase's published max weight - no formal IGFA record found.",
+    "description": "A silver tarpon-relative that rolls and leaps through the surf, all speed and very little food value.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "minnow",
+        "spoon"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "houndfish",
+    "name": "Houndfish",
+    "type": "fish",
+    "family": "needlefish",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 25,
+    "size_lb": {
+      "min": 0.3,
+      "max": 10.75
+    },
+    "_note_size": "4.88kg (10lb 12oz), IGFA all-tackle record, Bahamas, 2013 - the best documented global record for this wide-ranging Indo-Pacific/Atlantic species.",
+    "description": "A long, toothy surface hunter that cruises just under the waves, all beak and nerves.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "minnow",
+        "flash"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "grey_mullet",
+    "name": "Grey Mullet",
+    "type": "fish",
+    "family": "mullet",
+    "rarity": "common",
+    "weight": 110,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.2,
+      "max": 17.1
+    },
+    "_note_size": "7.77kg (17lb 2oz), IGFA all-tackle record, Mississippi, 1978 - the best documented global record for this cosmopolitan species.",
+    "description": "Grey, schooling, and everywhere along the shoreline - the fish every other fish here is ultimately following.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "bread",
+        "dough",
+        "worm"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "cape_stumpnose",
+    "name": "Cape Stumpnose",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "common",
+    "weight": 90,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.1,
+      "max": 5.3
+    },
+    "_note_size": "2.4kg max published weight - a small, common estuary sparid.",
+    "description": "A small, deep-bodied seabream that schools thick around estuary mouths.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "worm"
+      ],
+      "min_line_lb": 4
+    }
+  },
+  {
+    "id": "dusky_kob",
+    "name": "Dusky Kob",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 140,
+    "size_lb": {
+      "min": 1,
+      "max": 162
+    },
+    "_note_size": "73.5kg (162lb), M.E. Stockings, South African angling record, 1934.",
+    "description": "The big drum of this coast, a surf-fishing icon best worked after dark on cut bait in the gutters.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "worm"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "goldsilk_seabream",
+    "name": "Goldsilk Seabream",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.2,
+      "max": 7
+    },
+    "_note_size": "3.2kg, FishBase's published max weight. Replaces the source list's 'Yellowfin Bream' - the real Yellowfin Bream (Acanthopagrus australis) is an Australian east-coast endemic; Acanthopagrus berda is the genuine Western Indian Ocean member of the same genus.",
+    "description": "A mangrove-fringed estuary seabream, silver with a gold sheen along the back.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "worm"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "blackspot_snapper",
+    "name": "Blackspot Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "common",
+    "weight": 85,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.1,
+      "max": 3.3
+    },
+    "_note_size": "1.5kg max published weight - a small, abundant reef-flat snapper.",
+    "description": "Small, quick, and marked with a single dark spot near the tail - a common reef-flat snapper.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "baitfish"
+      ],
+      "min_line_lb": 4
+    }
+  },
+  {
+    "id": "pickhandle_barracuda",
+    "name": "Pickhandle Barracuda",
+    "type": "fish",
+    "family": "barracuda",
+    "rarity": "uncommon",
+    "weight": 35,
+    "base_value": 30,
+    "size_lb": {
+      "min": 0.5,
+      "max": 25.4
+    },
+    "_note_size": "11.5kg, FishBase's published max weight - no formal IGFA record found.",
+    "description": "Slimmer and more banded than its giant cousin, but every bit as quick to strike a flashing lure.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "minnow",
+        "baitfish"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "hottentot",
+    "name": "Hottentot",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 10,
+    "size_lb": {
+      "min": 0.2,
+      "max": 6.6
+    },
+    "_note_size": "3.00kg, J.H.C. Havenga, South African angling record (Western Cape), 1983.",
+    "description": "A small, olive-brown reef seabream, endemic to southern Africa's rocky coastline.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "shrimp"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "dogtooth_tuna",
+    "name": "Dogtooth Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "epic",
+    "weight": 2,
+    "base_value": 300,
+    "size_lb": {
+      "min": 5,
+      "max": 236.9
+    },
+    "_note_size": "107.5kg (236lb 15oz), IGFA all-tackle record, Tanzania, 2015.",
+    "description": "A reef-associated tuna with a mouthful of dog-like teeth, hunting the drop-offs instead of the open blue.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "baitfish",
+        "flash",
+        "spoon"
+      ],
+      "min_line_lb": 60
+    }
+  },
+  {
+    "id": "longtail_tuna",
+    "name": "Longtail Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 50,
+    "size_lb": {
+      "min": 2,
+      "max": 79.1
+    },
+    "_note_size": "35.9kg (79lb 2oz), IGFA all-tackle record, Tim Simpson, Montague Island, Australia, 1982.",
+    "description": "A smaller, coastal tuna that stays close to the reef edge rather than ranging the open ocean.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "baitfish",
+        "flash"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "narrow_barred_spanish_mackerel",
+    "name": "Narrow-barred Spanish Mackerel",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "rare",
+    "weight": 12,
+    "base_value": 120,
+    "size_lb": {
+      "min": 2,
+      "max": 102.5
+    },
+    "_note_size": "46.5kg (102lb 8oz), IGFA all-tackle record, Ettienne Thiebaut, Cape Vidal, South Africa - caught from a kayak.",
+    "description": "A long, barred mackerel prized along this coast, taken trolling a bait through open water.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "baitfish"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "black_marlin",
+    "name": "Black Marlin",
+    "type": "fish",
+    "family": "billfish",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 1150,
+    "size_lb": {
+      "min": 60,
+      "max": 1180
+    },
+    "_note_size": "Real IGFA all-tackle record is 1,560lb (Alfred Glassell Jr., Cabo Blanco, Peru, 1953) - clears even monster's 1200lb ceiling, capped at 1180lb the same way Beluga Sturgeon's, Blue Marlin's, Sixgill Shark's, Great Hammerhead's and Tiger Shark's records were.",
+    "description": "The heaviest-bodied of the marlins, capable of towing a boat for hours once hooked in blue water.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "cutbait",
+        "flash",
+        "saltwater"
+      ],
+      "min_line_lb": 105
+    }
+  },
+  {
+    "id": "striped_marlin",
+    "name": "Striped Marlin",
+    "type": "fish",
+    "family": "billfish",
+    "rarity": "epic",
+    "weight": 2,
+    "base_value": 420,
+    "size_lb": {
+      "min": 40,
+      "max": 494
+    },
+    "_note_size": "494lb, IGFA all-tackle record, Bill Boniface, Tutukaka, New Zealand, 1986.",
+    "description": "Marked with pale blue vertical stripes that flare bright when it's excited, often working bait balls at the surface.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "flash",
+        "jig"
+      ],
+      "min_line_lb": 70
+    }
+  },
+  {
+    "id": "shortbill_spearfish",
+    "name": "Shortbill Spearfish",
+    "type": "fish",
+    "family": "billfish",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 160,
+    "size_lb": {
+      "min": 10,
+      "max": 101
+    },
+    "_note_size": "101lb, IGFA all-tackle record (current listing) - the smallest of the true billfish, easily mistaken for a small marlin at the boat.",
+    "description": "The smallest and least commonly seen of the billfish, with a bill barely longer than its lower jaw.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "flash",
+        "jig"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "rainbow_runner",
+    "name": "Rainbow Runner",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 40,
+    "size_lb": {
+      "min": 1,
+      "max": 37.6
+    },
+    "_note_size": "17.04kg (37lb 9oz), IGFA all-tackle record, Mexico.",
+    "description": "A sleek, torpedo-shaped jack with a green-and-blue racing stripe, usually found well offshore in loose schools.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "minnow",
+        "baitfish"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "yellowtail_kingfish",
+    "name": "Yellowtail Kingfish",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 130,
+    "size_lb": {
+      "min": 2,
+      "max": 114.6
+    },
+    "_note_size": "114lb 10oz, IGFA all-tackle mark for the southern Seriola lalandi lalandi subspecies, the one occurring off this coast.",
+    "description": "A big, deep-bodied jack that hunts reef structure and drop-offs, closely related to Almaco Jack and Greater Amberjack.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "baitfish",
+        "minnow"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "green_jobfish",
+    "name": "Green Jobfish",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1,
+      "max": 44.5
+    },
+    "_note_size": "44lb 8oz, IGFA all-tackle record, Japan.",
+    "description": "A slender, fast-swimming snapper that hunts open water over the reef rather than hugging the bottom.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "baitfish",
+        "cutbait"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "red_emperor",
+    "name": "Red Emperor",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 70,
+    "size_lb": {
+      "min": 2,
+      "max": 72
+    },
+    "_note_size": "32.7kg, FishBase's published max weight - no formal IGFA record found. Despite the common name, this is a true snapper, genus Lutjanus.",
+    "description": "A brilliant red reef snapper, one of the most prized table fish on this coast.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "cutbait",
+        "jig"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "malabar_snapper",
+    "name": "Malabar Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 30,
+    "size_lb": {
+      "min": 0.5,
+      "max": 17
+    },
+    "_note_size": "7.9kg, FishBase's published max weight - no formal IGFA record found.",
+    "description": "A common reef snapper, pale red with faint darker bars, taken over rubble and coral bottom.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "cutbait",
+        "jig"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "coral_trout",
+    "name": "Coral Trout",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 60,
+    "size_lb": {
+      "min": 1,
+      "max": 32.1
+    },
+    "_note_size": "14.6kg (32lb 2oz), IGFA all-tackle record, Swain Reefs, Australia.",
+    "description": "Vivid red with electric blue spots, ambushing prey from coral cover in shallow reef water.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "cutbait"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "potato_grouper",
+    "name": "Potato Grouper (Potato Bass)",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "epic",
+    "weight": 2.5,
+    "base_value": 260,
+    "size_lb": {
+      "min": 5,
+      "max": 242
+    },
+    "_note_size": "110kg (242lb), max published weight. The largest South African-documented catch is considerably smaller - 65.8kg (145lb), Durban, 1956 - both disclosed since no formal IGFA all-tackle record was found. IUCN Vulnerable; retention is restricted across much of its range.",
+    "description": "A huge, curious reef grouper that will often follow a diver rather than flee - a real conservation concern where it's still fished hard.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 60
+    }
+  },
+  {
+    "id": "giant_grouper",
+    "name": "Giant Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "legendary",
+    "weight": 0.7,
+    "base_value": 900,
+    "size_lb": {
+      "min": 10,
+      "max": 395
+    },
+    "_note_size": "179.5kg (395lb), IGFA all-tackle record, Shayne Keith Nelson, Latham Island, Tanzania, 2012 - the largest bony fish found on coral reefs anywhere in the world.",
+    "description": "The largest bony fish on any coral reef on Earth, big enough to swallow prey whole and old enough to have outlived the boat that eventually lands it.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 90
+    }
+  },
+  {
+    "id": "napoleon_wrasse",
+    "name": "Napoleon Wrasse",
+    "type": "fish",
+    "family": "wrasse",
+    "rarity": "epic",
+    "weight": 1.8,
+    "base_value": 400,
+    "size_lb": {
+      "min": 10,
+      "max": 421
+    },
+    "_note_size": "191kg (421lb), max published weight - no formal IGFA all-tackle record found. IUCN Endangered and CITES Appendix II-listed; fishing for this species is banned or heavily restricted across much of its range.",
+    "description": "The largest living member of the wrasse family, with a bulging forehead that grows more pronounced with age - increasingly rare wherever reef fishing goes unchecked.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "cutbait",
+        "jig"
+      ],
+      "min_line_lb": 80
+    }
+  },
+  {
+    "id": "rusty_jobfish",
+    "name": "Rusty Jobfish (Ruby Snapper)",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 100,
+    "size_lb": {
+      "min": 2,
+      "max": 55
+    },
+    "_note_size": "No formal IGFA all-tackle record found; scientific literature cites a maximum published weight in the 25-35kg range for this deepwater snapper - the conservative low end (25kg/55lb) is used.",
+    "description": "A deep-dwelling, ruby-red snapper hauled up from well past the reef edge, its eyes bulging from the pressure change.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "blue_and_yellow_grouper",
+    "name": "Blue-and-Yellow Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 65,
+    "size_lb": {
+      "min": 1,
+      "max": 33
+    },
+    "_note_size": "15.0kg, FishBase's published max weight. Replaces the source list's 'Yellowfin Grouper' - that common name properly belongs to the Atlantic-only Mycteroperca venenosa, a different species entirely; this fish's real common name is Blue-and-Yellow Grouper.",
+    "description": "A deep-water grouper marked in bold blue and yellow, taken on the same drop-offs as Potato Grouper.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "red_throat_emperor",
+    "name": "Red Throat Emperor",
+    "type": "fish",
+    "family": "emperor",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 45,
+    "size_lb": {
+      "min": 0.5,
+      "max": 21.2
+    },
+    "_note_size": "9.6kg, FishBase's published max weight. A true emperor, family Lethrinidae - genuinely distinct from the Lutjanidae snappers despite the shared 'emperor' common-name overlap with Red Emperor.",
+    "description": "A reef-flat emperor bream named for the flash of red at its throat when it's pulled from the water.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "worm"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "bigeye_trevally",
+    "name": "Bigeye Trevally",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "rare",
+    "weight": 12,
+    "base_value": 90,
+    "size_lb": {
+      "min": 1,
+      "max": 31.5
+    },
+    "_note_size": "14.3kg (31lb 8oz), IGFA all-tackle record, Poivre Island, Seychelles, 1997. Replaces the source list's ambiguous 'Trevally / Giant Kingfish' label, which collides with the already-distinct Giant Trevally.",
+    "description": "A large-eyed schooling trevally that hunts in tight, wheeling packs over reef structure.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "baitfish",
+        "minnow",
+        "flash"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "cape_hake_deepwater",
+    "name": "Deep-water Cape Hake",
+    "type": "fish",
+    "family": "hake",
+    "rarity": "common",
+    "weight": 90,
+    "base_value": 12,
+    "size_lb": {
+      "min": 0.5,
+      "max": 17.6
+    },
+    "_note_size": "No confirmed maximum weight was found published for this species specifically; conservatively scaled down from its shallow-water sibling's own ORI-documented 12kg max, since stock assessments describe it as the smaller-bodied of the two Cape hakes on average.",
+    "description": "The deeper-dwelling of the two Cape hakes, hauled up from well past the shelf edge.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "cape_hake_shallow",
+    "name": "Shallow-water Cape Hake",
+    "type": "fish",
+    "family": "hake",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 14,
+    "size_lb": {
+      "min": 0.5,
+      "max": 26.5
+    },
+    "_note_size": "12kg (26.5lb), ORI Fish Fact Sheet maximum.",
+    "description": "A workhorse commercial fish, silver and soft-fleshed, caught over the continental shelf.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "kingklip",
+    "name": "Kingklip",
+    "type": "fish",
+    "family": "kingklip",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 75,
+    "size_lb": {
+      "min": 1,
+      "max": 33
+    },
+    "_note_size": "15kg (33lb) maximum recorded weight, consistent across FishBase and southern African fisheries sources.",
+    "description": "Long, eel-bodied and bright orange-pink, one of the most prized food fish on this coast despite looking nothing like a typical catch.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "wreckfish",
+    "name": "Wreckfish",
+    "type": "fish",
+    "family": "wreckfish",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 140,
+    "size_lb": {
+      "min": 5,
+      "max": 190
+    },
+    "_note_size": "190lb, IGFA all-tackle record, Ranfurly Bank, New Zealand, 2010 - the best documented global record for this species; no Mozambique-specific record found. Replaces the source list's 'Hapuku', a related but distinct southern-hemisphere-temperate species (Polyprion oxygeneios) without a confirmed Mozambique range; Wreckfish (Polyprion americanus) is explicitly documented reaching both South Africa and the Indian Ocean.",
+    "description": "A huge, deep-dwelling relative of Hapuku, found holding tight to wrecks and deep reef structure.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "great_white_shark",
+    "name": "Great White Shark",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 1150,
+    "size_lb": {
+      "min": 100,
+      "max": 1190
+    },
+    "_note_size": "Real IGFA all-tackle record is 2,664lb (Alfred Dean, Ceduna, South Australia, 1959) - still the largest fish ever landed on rod and reel - capped at 1190lb against monster's 1200lb ceiling the same way this game's other largest sharks are. IUCN Vulnerable, and totally protected in South African waters since 1991; this coast is one of the species' most famous strongholds.",
+    "description": "The ocean's most famous apex predator, and a fully protected species in these waters - what lands on the line here is a sighting to release, not a trophy to keep.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 110
+    }
+  },
+  {
+    "id": "orange_roughy",
+    "name": "Orange Roughy",
+    "type": "fish",
+    "family": "roughy",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 95,
+    "size_lb": {
+      "min": 1,
+      "max": 15.4
+    },
+    "_note_size": "Commonly-cited maximum weight is 7kg (15.4lb), though some sources report typical catches closer to 1-3.6kg - the higher, more commonly cited figure is used, disclosed given the spread in the literature.",
+    "description": "A deep orange, slow-growing fish from cold water far below the reef, astonishingly long-lived for its modest size.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "longtail_red_snapper",
+    "name": "Longtail Red Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 105,
+    "size_lb": {
+      "min": 1,
+      "max": 18
+    },
+    "_note_size": "No formal IGFA all-tackle record found; a Hawaii seafood-industry source describes typical catches in the 1-18lb range with larger specimens reported from the South Pacific - the upper end of the typical range is used.",
+    "description": "A slender, brilliant red deepwater snapper with a distinctive trailing tail filament.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "deepwater_cardinalfish",
+    "name": "Deepwater Cardinalfish",
+    "type": "fish",
+    "family": "cardinalfish",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 70,
+    "size_lb": {
+      "min": 0.2,
+      "max": 1.2
+    },
+    "_note_size": "No formal weight record exists for this recently-described, small-bodied deepwater species (Epigonus idai, described 2018) - a conservative estimate is used. Genuinely endemic to Mozambique, known from nowhere else. Listed at mid and deep rather than deep-only, since its real weight sits under the heavy rod tier's 8lb min_fish_lb floor - the same Phase 47 Burbot fix, disclosed here as a catchability compromise rather than confirmed biology.",
+    "description": "A small, deep-slope fish known only from Mozambican waters - one of the more recently described species on this coast.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "softhead_grenadier",
+    "name": "Softhead Grenadier",
+    "type": "fish",
+    "family": "grenadier",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 65,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3
+    },
+    "_note_size": "No formal weight record found; grenadiers are small-bodied relative to their long, tapering tails. Listed at mid and deep rather than deep-only, since its real weight sits under the heavy rod tier's 8lb min_fish_lb floor - the same Phase 47 Burbot fix, disclosed as a catchability compromise.",
+    "description": "A rat-tailed, big-eyed deepwater fish with a body that narrows to almost nothing past the dorsal fin.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "snake_mackerel",
+    "name": "Snake Mackerel",
+    "type": "fish",
+    "family": "snake_mackerel",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 55,
+    "size_lb": {
+      "min": 0.5,
+      "max": 6
+    },
+    "_note_size": "No confirmed weight-in-kg record was found; conservatively scaled against its own much heavier Gempylidae family-mates already in the catalog (Oilfish, Escolar), given its far slimmer, eel-like body at a similar 100-125cm length. Listed at mid and deep rather than deep-only since it sits under the 8lb floor - defensible here since diel vertical migration into shallower water at night is a well-documented trait across the Gempylidae family, not just a catchability convenience.",
+    "description": "A long, slender, silver mesopelagic fish, a smaller and slimmer relative of Oilfish and Escolar.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "cape_monkfish",
+    "name": "Cape Monkfish",
+    "type": "fish",
+    "family": "anglerfish",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 85,
+    "size_lb": {
+      "min": 1,
+      "max": 7
+    },
+    "_note_size": "No confirmed weight record was found for Lophius vomerinus itself; scaled directly from the already-shipped Anglerfish/Monkfish (Lophius litulon, Osaka Bay), the same genus, whose own documented max is 7.7lb. Listed at mid and deep rather than deep-only for the same reason and the same Phase 47 Burbot fix that fish got - also genuinely biologically consistent, since both congeners range across a wide shelf depth. Replaces the source list's 'Deep-sea Anglerfish', originally resolved to the West African Atlantic-only Lophius vaillanti before research confirmed that species doesn't occur in South African or Mozambican waters.",
+    "description": "A flattened, camouflaged ambush predator that lures prey close with a modified fin ray before engulfing it whole.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "african_spotted_catshark",
+    "name": "African Spotted Catshark",
+    "type": "fish",
+    "family": "deepsea_shark",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 70,
+    "size_lb": {
+      "min": 0.5,
+      "max": 4
+    },
+    "_note_size": "No formal weight record found; a small-bodied catshark genus. Listed at mid and deep rather than deep-only since it sits under the 8lb floor - catsharks genuinely range across a shelf depth gradient, so this is a reasonably defensible widen rather than a pure convenience. Replaces the source list's vague 'Deepwater Catshark' - the closer-sounding Izak Catshark (Holohalaelurus regani) is confirmed South Africa/Namibia-only; this sister species is the one actually documented in Mozambican waters.",
+    "description": "A small, spotted catshark that spends its days resting on the bottom well past the reef edge.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "deepwater_stingray",
+    "name": "Deepwater Stingray",
+    "type": "fish",
+    "family": "stingray",
+    "rarity": "epic",
+    "weight": 2,
+    "base_value": 350,
+    "size_lb": {
+      "min": 10,
+      "max": 150
+    },
+    "_note_size": "No formal weight record exists for this rarely-landed species; conservatively scaled from the already-shipped Roughtail Stingray's own documented weight-at-length ratio, adjusted down for Plesiobatis daviesi's smaller 270cm maximum length. FishBase explicitly documents this species' range as running from South Africa and Mozambique east to the Philippines and north to Japan - confirmed as the correct location for it, the mirror image of Key West's own wrong placement of this exact species/genus, which had to be replaced there.",
+    "description": "A giant, rarely-seen ray of the outer shelf, with a sting long enough to be dangerous even to someone who knows to expect it.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 60
+    }
+  },
+  {
+    "id": "indo_pacific_conger",
+    "name": "Indo-Pacific Conger",
+    "type": "fish",
+    "family": "eel",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 25,
+    "size_lb": {
+      "min": 0.5,
+      "max": 15
+    },
+    "_note_size": "No confirmed weight record was found; scaled upward from the already-shipped American Eel (9lb max), for Congridae's thicker body. Confirmed range explicitly includes Mozambique and South Africa. Corrected from the source list's 'Deep' tier placement to shallow/mid - this is a reef and lagoon species documented only to about 80m, not a genuine deepwater fish; the mislabel is the same class of error the game's own Burbot-trap lessons are about, just caught from the biology side rather than the rod-tier side.",
+    "description": "A thick-bodied reef eel that hides in crevices by day and hunts the shallows and lagoons by night.",
+    "requires": {
+      "locations": [
+        "mozambique"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "worm"
+      ],
+      "min_line_lb": 15
     }
   }
 ]);
@@ -7935,7 +9489,7 @@ defineContent("game_config.json", {
       "max_fish_lb": 300,
       "min_fish_lb": 15
     },
-    "_comment_endgame_tiers": "big_game stopped being pure headroom in phase 45: Arapaima and Piraiba (Amazon River, Brazil) are real, unfudged record weights (400lb/440lb) that clear extra_heavy's 300lb ceiling, so an extra_heavy rod can still hook either one but risks a snapped rod on the biggest rolls - landing them reliably needs a big_game rod's 600lb ceiling instead. Russian Sturgeon (Caspian Sea, phase 46) and Yellowfin Tuna (Osaka Bay, phase 49) later joined the same bracket, and Key West, Florida (phase 50) added six more at once - Bigeye Tuna, Blue Shark, Lemon Shark, Oceanic Whitetip Shark, Roughtail Stingray and Warsaw Grouper - real sharks and billfish are enormous. monster stopped being pure headroom in phase 46, when Beluga Sturgeon (Caspian Sea) became the first fish needing it - Osaka Bay's Bluefin Tuna and Blue Marlin (phase 49) were the second and third, and Key West (phase 50) added six more: Bull Shark, Silky Shark and Bigeye Thresher Shark, plus three real records that clear even monster's own 1200lb ceiling and needed capping the same way Beluga Sturgeon's and Blue Marlin's records were - Sixgill Shark, Great Hammerhead and Tiger Shark. Both tiers' min_fish_lb stay high enough that only the biggest fish in the game register on them at all - a big_game or monster rod still cannot feel a panfish. (Roadmap 3, phase 37; big_game opened by phase 45; monster opened by phase 46.)",
+    "_comment_endgame_tiers": "big_game stopped being pure headroom in phase 45: Arapaima and Piraiba (Amazon River, Brazil) are real, unfudged record weights (400lb/440lb) that clear extra_heavy's 300lb ceiling, so an extra_heavy rod can still hook either one but risks a snapped rod on the biggest rolls - landing them reliably needs a big_game rod's 600lb ceiling instead. Russian Sturgeon (Caspian Sea, phase 46) and Yellowfin Tuna (Osaka Bay, phase 49) later joined the same bracket, and Key West, Florida (phase 50) added six more at once - Bigeye Tuna, Blue Shark, Lemon Shark, Oceanic Whitetip Shark, Roughtail Stingray and Warsaw Grouper - real sharks and billfish are enormous. Mozambique (phase 51) added three more: Giant Grouper, Napoleon Wrasse and Striped Marlin. monster stopped being pure headroom in phase 46, when Beluga Sturgeon (Caspian Sea) became the first fish needing it - Osaka Bay's Bluefin Tuna and Blue Marlin (phase 49) were the second and third, and Key West (phase 50) added six more: Bull Shark, Silky Shark and Bigeye Thresher Shark, plus three real records that clear even monster's own 1200lb ceiling and needed capping the same way Beluga Sturgeon's and Blue Marlin's records were - Sixgill Shark, Great Hammerhead and Tiger Shark. Mozambique (phase 51) added two more, both capped against monster's own 1200lb ceiling the same way Beluga Sturgeon's, Blue Marlin's and Key West's three were: Great White Shark and Black Marlin. Both tiers' min_fish_lb stay high enough that only the biggest fish in the game register on them at all - a big_game or monster rod still cannot feel a panfish. (Roadmap 3, phase 37; big_game opened by phase 45; monster opened by phase 46.)",
     "big_game": {
       "max_fish_lb": 600,
       "min_fish_lb": 30
@@ -8985,6 +10539,27 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 120,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
+  },
+  {
+    "id": "mozambique",
+    "name": "Mozambique",
+    "water_type": "saltwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "coastal_storm",
+    "unlock_cost": 85,
+    "tier": "ocean",
+    "travel_fee_same_tier": 60,
+    "travel_fee_up_tier": 220,
+    "boat_only_depths": [
+      "mid",
+      "deep"
+    ],
+    "boat_rental_cost": 120,
+    "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   }
 ]);
 
