@@ -136,6 +136,26 @@
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
+    "id": "lake_erie",
+    "name": "Lake Erie",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "lake",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 90,
+    "boat_only_depths": [
+      "deep"
+    ],
+    "boat_rental_cost": 35,
+    "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
+  },
+  {
     "id": "salt_jetty",
     "name": "Inlet Rock Jetty",
     "water_type": "saltwater",

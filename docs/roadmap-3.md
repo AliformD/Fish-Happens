@@ -1352,3 +1352,180 @@ browser pass needed to prove, mirroring Phase 45's Arapaima/Piraiba
 proof. No console errors either pass, and a 360px viewport showed no
 horizontal overflow on the Fish screen with the travel list, gear panel,
 boat panel and pool list all open at once.
+
+## Phase 47 — built
+
+Lake Erie: the fifth real venue, and the second of the three Tier 3 "lake"
+venues from the user's list (Caspian Sea done, Lake Erie, Lake Malawi
+still to come).
+
+- **This phase had a fundamentally different shape than every prior real
+  venue, discovered before any content was written, not assumed.** Direct
+  queries against the live content store found that **19 fish already in
+  `data/fish.json` are genuine real Lake Erie species** - Walleye, Yellow
+  Perch, Northern Pike, Common Carp, Lake Sturgeon, Gizzard Shad, Bluegill,
+  Pumpkinseed, Black Crappie, Channel Catfish, Smallmouth Bass, Largemouth
+  Bass, Freshwater Drum, White Bass, Rainbow Trout, Muskellunge, Brown
+  Bullhead, Round Goby, and Bowfin. All of these were added generically in
+  early phases (Sawmill Creek/Cattail Creek/River Bend/Lake Pier), long
+  before the "real venue" research project even began, simply because
+  they're common North American freshwater gamefish - and Lake Erie
+  happens to share exactly that fish community. None of their
+  `size_lb`/`rarity`/`bait_tags`/`depth` were touched; each just gained
+  `"lake_erie"` in its existing `requires.locations` array, the same reuse
+  pattern already used for Common Carp/Northern Pike (Caspian Sea) and 9
+  fish at Cypress Creek - just at a much larger scale this time.
+- **Round Goby (added for Caspian Sea, Phase 46) is also a real,
+  well-documented Lake Erie resident** - a second, genuine reuse of the
+  same fish that tells an honest invasion-biology story rather than a
+  coincidence: it's native to the Ponto-Caspian region and was introduced
+  to the Great Lakes via ship ballast water in the early 1990s (first
+  found near Detroit, 1990), and is now hugely abundant in Lake Erie
+  specifically.
+- **Seven genuinely new fish** filled out the rest of the real roster:
+  Lake Trout, Lake Whitefish, Burbot, Rock Bass, White Perch, Rainbow
+  Smelt, Emerald Shiner. Total roster: 26 fish, not an artificially padded
+  25 - this is what the venue's real, non-overlapping-with-existing-content
+  roster actually is. Weight records were verified directly rather than
+  trusted from an initial pass: Burbot's real IGFA all-tackle record is
+  25.1lb, not the ~40lb figure an early search turned up (which turned out
+  to be spurious); Rock Bass's real record is 3lb, not "1lb 3oz" from a
+  bad source - and one of the two tied world records for the species was
+  caught in Lake Erie itself, a detail worth putting in the fish's own
+  description; Lake Whitefish's real record is 14.4lb, not a
+  non-representative 7.5lb state record.
+- **No new rod tier opens this phase** - the biggest new fish (Lake Trout,
+  72lb) stays far under `extra_heavy`'s 300lb ceiling. Not every phase
+  needs a gear escalation.
+- **Two new family words, not three or more, again a direct consequence of
+  how much was reused**: `whitefish` (Lake Whitefish - Coregoninae is a
+  more distant relationship to `trout`'s Salmoninae than the already-
+  rejected Zander/Walleye genus-level reuse from Phase 46, so a new word
+  was the right call by the same logic applied more conservatively) and
+  `burbot` (the only Gadidae - true cod family - in the game, an
+  unavoidable new word, named after the fish itself rather than `cod` to
+  avoid a future collision with a real saltwater cod at an ocean venue).
+  White Perch reused `bass` instead of getting its own word - a judgment
+  call flagged explicitly, the same class of decision as Phase 46's
+  Zander/Walleye call: White Perch (*Morone americana*) is literally
+  congeneric with the already-existing White Bass (*Morone chrysops*,
+  family `bass`), and unlike the Zander case, `bass` is already a diverse
+  6-member bucket spanning two real families rather than a narrow
+  singleton, so reuse doesn't evoke one specific known species the way
+  reusing `walleye` would have. The naming tension is real and worth
+  naming plainly: a fish called "Perch" sits under family "bass" - the
+  same category of tension as Zander under `percid` instead of `walleye`,
+  resolved the same direction, taxonomy over surface-level name-matching.
+- **`boat_only_depths: ["deep"]` only - a third gating pattern, computed
+  against the real 26-fish roster, not asserted.** Gating both `mid` and
+  `deep` (the Caspian Sea pattern) would have caught 13 of 26 fish - half
+  the roster, more suppressive than the split Nile River's own design
+  explicitly rejected. Gating `deep` only catches exactly 4 of 26 (Lake
+  Sturgeon, Muskellunge, Lake Trout, Burbot) - a genuine minority, and
+  biologically honest: these are precisely the cold/deep-water specialists
+  (Lake Trout and Burbot both live in Erie's cold eastern-basin
+  thermocline), while most of the venue's real biomass (panfish, gobies,
+  baitfish, bass) is genuinely shore-reachable, matching how real Lake
+  Erie pier/bank fishing actually works. `boat_rental_cost: 35`, between
+  `lake_pier`'s 25 (gates one depth, a municipal pond) and `caspian_sea`'s
+  40 (gates two depths).
+- **No country/region suffix on the name** - matching `caspian_sea`'s
+  precedent. Erie is genuinely cross-border (Ontario plus four US states)
+  with no single accurate qualifier.
+- **Flagging, not fixing**: the existing `walleye` entry's `rarity: "rare"`
+  sits oddly against Lake Erie's real walleye population (~57.6 million
+  fish, "Walleye Capital of the World") - but `walleye` is shared across
+  `lake_pier`/`river_bend` too, and changing its rarity would be an
+  undocumented, out-of-scope edit to already-shipped, already-tested
+  content. Noted honestly here rather than silently ignored or quietly
+  "fixed" as a scope-creeping side effect.
+
+**A genuine mechanical bug was caught and fixed during verification, not
+before it - exactly what the two-method verification process exists to
+catch.** Burbot originally shipped with `time: ["night"]` only. Since
+`deep` water is boat-gated, and boat rentals explicitly exclude literal
+"night" (confirmed directly in `isBoatRentalActive` - the same trap Phase
+46 had to route around for Beluga Sturgeon, which is why that fish uses
+`["dusk","night"]` rather than `["night"]` alone), Burbot as originally
+written was completely unreachable in the live game: the one time window
+it would bite never overlaps with the one time window its water is
+actually reachable. The real browser pass caught this directly (Burbot
+never appeared in a live "What's out there" pool no matter what gear was
+equipped) - the direct `filterCatchables` diagnostic did **not** catch it,
+because that diagnostic checks a fish's own requirements for internal
+consistency without modeling the boat-rental/time interaction at all, a
+real gap in that method worth naming rather than glossing over. Fixed by
+widening Burbot's `time` to `["dusk","night"]`, the same fix shape as
+Beluga Sturgeon's.
+
+**A second, unrelated reachability lesson surfaced in the same browser
+pass**: `min_fish_lb` (the rod-power floor - a rod won't bother with
+anything under its tier's minimum) is a **hard pool filter**, not a
+reduced chance, checked directly in `js/engine/filter.js`. Testing Lake
+Trout and Burbot with the same `monster`-tier rod used for Lake Sturgeon
+(mirroring Phase 46's Beluga Sturgeon proof script) silently excluded both
+- Burbot's 25.1lb max sits under even `big_game`'s 30lb floor, and while
+Lake Trout's 72lb max should clear a `monster` rod's 60lb floor, its
+`bait_tags` (`minnow`/`spoon`/`crankbait`) don't match `monster`-tier
+gear's usual cutbait/stinkbait presentation either. This was never a
+content bug - `deep` water is also reachable by far lighter `heavy`- and
+`extra_heavy`-tier rods (`heavy_lake_trolling_rod`, literally described in
+`data/rods.json` as "Lake trout, salmon"; `big_lake_rod`, described as
+"Caspian/Lake Erie monsters" - pre-existing rod content that, like the 19
+reused fish, was clearly built with exactly this kind of venue in mind
+long before the venue existed) - it was a verification-script error,
+mirroring Phase 44's precedent, from reusing Phase 46's giant-sturgeon
+test rig for fish that were never designed to need it. Re-run with
+`heavy_lake_trolling_rod` and `minnow_bait` (an existing bait, tagged
+exactly `["minnow"]`, which happens to satisfy both Lake Trout's and
+Burbot's own bait_tags at once), both fish appeared live immediately.
+
+**Verified** with 551/551 in `tools/self-test.mjs` - one new group,
+"Lake Erie" (the location and its three depths; all 26 fish naming it,
+including the 19 reused species and Round Goby's second reuse; every
+fish's own required depth actually offered there; the single-depth boat
+gate confirmed via `listFishableDepths`; a real `rentBoat()` call proving
+the mechanism works at this new location; the two new family words
+loading cleanly) - no existing check needed editing, since the
+milestone/ceiling checks key off `size_lb.max` against the
+`extra_heavy`/`big_game`/`monster` ceilings (300/600/1200lb) and Lake
+Trout's 72lb never approaches any of them. Every new check confirmed
+load-bearing by breaking it and watching it fail for exactly the right
+reason: removing Lake Erie from Lake Trout's `requires.locations` failed
+the "all 26 fish" check naming exactly that fish; doing the same to Round
+Goby failed it naming `round_goby` (proving the *second* reuse is actually
+wired, not just its original Caspian Sea location); widening
+`boat_only_depths` to `["mid","deep"]` broke the "gates only deep" check;
+dropping Lake Trout's `size_lb.max` under `extra_heavy`'s floor changed
+the rod-catalog floor-monotonicity counts but the check still passed,
+confirming it only depends on the inequality holding, not the specific
+counts - a sanity check on the "no edit needed" claim rather than a bug.
+Every experiment restored via direct edit + diff verification.
+`check-content.mjs` clean (0 errors, same 3 pre-existing `glow` warnings)
+on the widened catalog (140 fish, 14 junk, 160 catchable total, 11
+locations). `coverage.mjs` showed the new-player-reach number correctly
+unchanged at 11. `simulate.mjs` at the unchanged default opening landed in
+the same band as before; `simulate.mjs --location=lake_erie` on the
+starter setup showed a clean, common-dominated spread matching real Lake
+Erie biomass - Bluegill, Emerald Shiner, Yellow Perch, Rock Bass, Round
+Goby, Pumpkinseed, White Perch and Golden Shiner all among the top
+catches. A direct `filterCatchables` check against each of the 26 fish's
+own listed requirements confirmed all twenty-six genuinely catchable.
+
+In a **real browser opened from `file://`**: traveled to Lake Erie through
+the actual `travelToLocation` function behind the Travel button (the
+Travel list correctly showed "Lake Erie" before traveling). A shore pass
+with no boat rented and a shallow cast showed real shore species (Bluegill,
+Pumpkinseed, Yellow Perch, Largemouth Bass, Common Carp, Gizzard Shad,
+Round Goby, Rock Bass, White Perch, Emerald Shiner) and correctly excluded
+all four deep-only species - zero leakage. A second pass rented a real
+boat through the actual `rentBoat` function; with `heavy_lake_trolling_rod`
++ Minnow Bait (light rig), **Lake Trout and Burbot both appeared live** in
+the Fish screen's actual pool list (3.5% and 3.1% respectively, alongside
+Walleye and Bowfin); with `big_game_chair_rod` + Cut Bait (the monster rig
+already proven for Beluga Sturgeon in Phase 46), **Lake Sturgeon appeared
+live** too - all three of this phase's boat-gated new/extended fish
+confirmed reachable through the real engine, not just the content
+checker's static view. No console errors on any pass, and a 360px viewport
+showed no horizontal overflow with the gear panel, boat panel and pool
+list all open at once.
