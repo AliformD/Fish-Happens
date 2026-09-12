@@ -2356,7 +2356,8 @@ defineContent("fish.json", [
     "description": "The most farmed fish on the planet - and long before anyone farmed it, it was already here.",
     "requires": {
       "locations": [
-        "nile_river_egypt"
+        "nile_river_egypt",
+        "lake_malawi"
       ],
       "depth": [
         "shallow",
@@ -2385,7 +2386,8 @@ defineContent("fish.json", [
     "description": "Whiskered, air-gulping, and willing to eat almost anything - including, on a bad day, each other.",
     "requires": {
       "locations": [
-        "nile_river_egypt"
+        "nile_river_egypt",
+        "lake_malawi"
       ],
       "depth": [
         "mid",
@@ -4632,6 +4634,410 @@ defineContent("fish.json", [
         "worm"
       ]
     }
+  },
+  {
+    "id": "usipa",
+    "name": "Usipa",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 150,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.04
+    },
+    "description": "A finger-length cyprinid that schools by the billions - Lake Malawi's single biggest fishery by weight, outweighing every other species in the lake combined.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "kasawala_chambo",
+    "name": "Kasawala Chambo",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 80,
+    "size_lb": {
+      "min": 0.3,
+      "max": 2.4
+    },
+    "description": "One of the Oreochromis species that make up Chambo, once the backbone of Malawi's fishing economy. Decades of overfishing have put it on the IUCN Red List as Critically Endangered.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "corn",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "lidole_chambo",
+    "name": "Lidole Chambo",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 75,
+    "size_lb": {
+      "min": 0.25,
+      "max": 2.09
+    },
+    "description": "A second chambo species, smaller than its Kasawala cousin and just as hard-hit - chambo landings have fallen so far that the fishery they built is now on the edge of collapse.",
+    "_note_taxonomy": "A third recognized chambo species, Oreochromis karongae (now synonymized with the once-separate O. saka), is real and also Critically Endangered, but no max-weight record independent of these two was found - rather than invent one, it's left out rather than added as a guess.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "corn",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "utaka",
+    "name": "Utaka",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "common",
+    "weight": 140,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.07
+    },
+    "description": "Not one species but dozens - small, mouthbrooding, plankton-feeding cichlids across two genera, netted and sold as a single commercial catch-all.",
+    "_note_size": "No single utaka species has a formal catch record as a group; size uses Copadichromis virginalis (13.2cm TL, the best-documented utaka species) run through its own published length-weight regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "insect",
+        "dough",
+        "worm"
+      ]
+    }
+  },
+  {
+    "id": "bumblebee_cichlid",
+    "name": "Bumblebee Cichlid",
+    "type": "fish",
+    "family": "mbuna",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 16,
+    "size_lb": {
+      "min": 0.005,
+      "max": 0.03
+    },
+    "description": "Banded like its namesake and just as willing to make a scene - a rock-dwelling cichlid that holds one patch of reef and picks fights well above its size.",
+    "_note_size": "Aquarium-trade sources claim 15-20cm, but the best-documented wild max length record is only 9.4cm SL; weight uses that figure through the species' own published regression rather than the larger, captive-fed aquarium figure.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "blue_mbuna",
+    "name": "Blue Mbuna",
+    "type": "fish",
+    "family": "mbuna",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.03,
+      "max": 0.21
+    },
+    "description": "A blunt-headed rock-scraper that spends its whole life grazing algae off the same stretch of boulders.",
+    "_note_size": "One outlying source lists a 30cm SL max that no corroborating source repeats; used the well-corroborated 17cm TL max instead, through the species' own published regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "auratus_cichlid",
+    "name": "Auratus Cichlid",
+    "type": "fish",
+    "family": "mbuna",
+    "rarity": "common",
+    "weight": 135,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.04
+    },
+    "description": "One of the hardiest, most widespread mbuna in the lake, and one of the first Malawi cichlids ever kept in a home aquarium.",
+    "_note_size": "Max length 11cm TL, run through the species' own published regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "red_zebra_cichlid",
+    "name": "Red Zebra Cichlid",
+    "type": "fish",
+    "family": "mbuna",
+    "rarity": "common",
+    "weight": 125,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.003,
+      "max": 0.02
+    },
+    "description": "Comes in more color morphs than almost any fish in the lake - the reddish-orange form that gave it its name is just one of several.",
+    "_note_size": "Wild max length is 7.9cm SL (males), notably smaller than aquarium-trade claims of 10-12.7cm; run through the species' own published regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "malawi_tigerfish",
+    "name": "Malawi Tigerfish",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "uncommon",
+    "weight": 32,
+    "base_value": 35,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.55
+    },
+    "description": "A slender, silver, open-water predator built like a torpedo - colored and shaped enough like a true tigerfish to earn the name, but no closer relative of one than any other cichlid in the lake.",
+    "_note_size": "Max length 28cm TL run through the species' own published regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "kampango",
+    "name": "Kampango",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 110,
+    "size_lb": {
+      "min": 2,
+      "max": 21
+    },
+    "description": "The lake's largest true catfish, and Critically Endangered - its population fell more than 90 percent between 2006 and 2016. Hunts at night, and is blamed for eating more small cichlids than anything else in the lake.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "minnow"
+      ],
+      "min_line_lb": 14
+    }
+  },
+  {
+    "id": "cornish_jack",
+    "name": "Cornish Jack",
+    "type": "fish",
+    "family": "mormyrid",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 95,
+    "size_lb": {
+      "min": 1,
+      "max": 10
+    },
+    "description": "The largest of the lake's six mormyrid species, and an electric one - it reads its surroundings through weak pulses instead of eyesight. Small groups shelter together in caves by day and hunt cichlids over the reefs at night.",
+    "_note_size": "10lb/4.5kg is this species' own documented Lake Malawi maximum; elsewhere in Africa it grows much larger (up to 15kg/33lb), but that record wasn't caught in this lake, so it's not used here.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait",
+        "spinner"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "mpasa",
+    "name": "Mpasa",
+    "type": "fish",
+    "family": "cyprinid",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 50,
+    "size_lb": {
+      "min": 0.5,
+      "max": 6
+    },
+    "description": "Shaped and colored enough like a trout to earn the nickname Lake Salmon, though it's a true cyprinid with no relation to one. Runs up the lake's inflow rivers to spawn, and is prized by anglers for it.",
+    "_note_size": "Sources disagree sharply on this species' real size - one commonly-cited max length is only 47cm TL, but field studies of actual spawning runs report a 60cm mean length and a widely cited 70cm max. Weight here uses the higher, field-consistent 70cm figure through the species' own published regression, not an unsourced ~8.8lb figure some secondary sources repeat.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "sanjika",
+    "name": "Sanjika",
+    "type": "fish",
+    "family": "cyprinid",
+    "rarity": "uncommon",
+    "weight": 38,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.67
+    },
+    "description": "Mpasa's smaller, more heavily barred cousin, and a predator in its own right - Usipa make up a good share of its diet.",
+    "_note_size": "No formal max-weight record was found; weight uses this species' own max length (34cm TL) through Mpasa's own published regression (same genus).",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "malawi_labeo",
+    "name": "Malawi Labeo",
+    "type": "fish",
+    "family": "cyprinid",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 85,
+    "size_lb": {
+      "min": 0.15,
+      "max": 1
+    },
+    "description": "A sandy-bottom grazer that once filled seine nets by the thousand along sheltered shorelines. Formerly one of the most abundant fish in the lake, it's Critically Endangered now - the same overfishing that gutted Chambo.",
+    "_note_size": "No formal max-weight record was found for this species; weight uses its Lake-Malawi-specific max length (35cm TL, smaller than the species' overall 39cm max elsewhere) through a genus-level regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "dough",
+        "corn"
+      ]
+    }
   }
 ]);
 
@@ -5914,6 +6320,26 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 35,
     "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
+  },
+  {
+    "id": "lake_malawi",
+    "name": "Lake Malawi",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "lake",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 90,
+    "boat_only_depths": [
+      "deep"
+    ],
+    "boat_rental_cost": 30,
+    "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
   },
   {
     "id": "salt_jetty",

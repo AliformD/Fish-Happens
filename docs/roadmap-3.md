@@ -1529,3 +1529,140 @@ confirmed reachable through the real engine, not just the content
 checker's static view. No console errors on any pass, and a 360px viewport
 showed no horizontal overflow with the gear panel, boat panel and pool
 list all open at once.
+
+## Phase 48 — built
+
+Lake Malawi: the sixth real venue, and the third and **last** of the three
+Tier 3 "lake" venues from the user's list (Caspian Sea, Lake Erie, Lake
+Malawi - all now built). Future phases move on to ocean-tier venues.
+
+- **Almost entirely new content, the opposite surprise from Lake Erie.**
+  Lake Malawi hosts more fish species than any other lake on Earth
+  (850-1,000+, 90%+ endemic), overwhelmingly small, spectacularly colored
+  cichlids - genuinely unlike anything already in the game. Only **two**
+  existing fish turned out to already be real Lake Malawi residents, both
+  added generically in the Nile River phase (44) long before this
+  venue-specific research began: **Nile Tilapia**, a real, documented
+  invasive species now competing with and hybridizing into Lake Malawi's
+  native Chambo populations - a genuine ecological story, not a
+  coincidence, the same "invasive species reuse" pattern Round Goby set
+  between Caspian Sea and Lake Erie; and **African Catfish**, unmistakably
+  *Clarias gariepinus* ("whiskered, air-gulping, willing to eat almost
+  anything - including, on a bad day, each other"), locally called Mlamba
+  and confirmed present in Lake Malawi's own SE-arm commercial fishery.
+- **14 new fish round out a real 16-species roster** - no padding to hit a
+  round number. Every weight was checked directly against FishBase/IUCN/
+  academic sources rather than aquarium-trade folklore, correcting several
+  numbers from an initial draft along the way: mbuna sizes use FishBase's
+  own wild-record lengths (often much smaller than aquarium-trade claims -
+  Bumblebee Cichlid's real wild record is 9.4cm, not the 15-20cm the
+  aquarium trade repeats); Mpasa resolves a real, documented FishBase
+  data-quality problem for African cyprinids by using the field-consistent
+  spawning-run figure instead of an under-documented shorter max; a third
+  Chambo species, *Oreochromis karongae*, was left out entirely rather
+  than assigned a guessed weight, since no independent record for it was
+  found.
+- **Cornish Jack uses its Lake-Malawi-specific record (10lb), not the
+  species' wider-Africa record (33lb, reached elsewhere) - the same
+  "venue record over species record" discipline every prior giant-fish
+  decision in this project has followed**, caught and corrected during
+  this phase's own review after an initial draft cited the larger,
+  less-relevant figure.
+- **One new family word - `mbuna`** - the smallest addition of any real
+  venue phase yet (Nile River added 4, Amazon River 2, Caspian Sea 3, Lake
+  Erie 2). Chambo, Utaka and Malawi Tigerfish all reuse the already-diverse
+  `cichlid` bucket (7 members before this phase, spanning three
+  continents) - the same reasoning that let Phase 47 reuse `bass` for
+  White Perch. But the four small, vividly-colored, territorial,
+  algae-grazing rock-dwellers (Bumblebee Cichlid, Blue Mbuna, Auratus
+  Cichlid, Red Zebra Cichlid) got their own word instead of folding into
+  that same bucket - a deliberate call, not a default. Mbuna adaptive
+  radiation is a textbook evolutionary-biology example (on par with
+  Darwin's finches) and the single most iconic, visually and ecologically
+  distinct thing about this lake; lumping them into a generic `cichlid`
+  bucket alongside commercial/generalist species would have lost exactly
+  the kind of real distinction that earned `goby` its own word instead of
+  folding into `baitfish` (Caspian Sea), and `mormyrid`/`knifefish` their
+  own words instead of a generic "electric fish" bucket (Nile/Amazon
+  River). Chambo/*Oreochromis* is the same genus as the already-existing
+  `nile_tilapia` - a genus-level reuse question exactly like Phase 46's
+  Zander/Walleye and Phase 47's White Perch/White Bass, resolved the same
+  direction since `cichlid` is a diverse bucket, not a narrow singleton.
+- **No new rod tier** - the biggest fish (Cornish Jack, 10lb) stays far
+  under even `extra_heavy`'s 300lb ceiling.
+- **The smallest boat-gate minority yet, computed against the real
+  roster, not asserted.** Of 16 fish: 11 are shallow/mid only, 3 more
+  reach `deep` via `mid` without a boat, and only **2 - Kampango and
+  Cornish Jack - are gated behind `deep`** (12.5% of the roster, smaller
+  than Lake Erie's own 15.4%). An honest consequence of how genuinely
+  shallow-water almost all of Lake Malawi's famous fauna is - mbuna and
+  shoreline grazers don't need a boat in real life either; boats are for
+  the pelagic/night bite, matching how real Malawi angling actually works.
+- **This phase applied Phase 47's two hard-learned lessons proactively
+  instead of re-discovering them.** `min_fish_lb` on a rod is a hard pool
+  filter, and `heavy` is the lowest rod tier that reaches `deep` water at
+  all (floor: 8lb) - both Kampango (21lb) and Cornish Jack (10lb) were
+  checked against that floor with real margin *before* being written, not
+  after a bug was caught. Both also list `time: ["dusk","night"]` rather
+  than `["night"]` alone, since boat rentals never cover literal night -
+  the exact Burbot fix, applied up front. Both lessons are now also
+  encoded directly as self-test checks, not just design notes, so a
+  future phase reusing this pattern gets caught immediately if it slips.
+- **Flagging, not fixing**: `african_catfish`'s existing `size_lb.max` of
+  130lb already carries a looser, elsewhere-in-Africa historical figure
+  than the well-attested modern Lake Malawi SE-arm fishery record
+  (8.5kg/18.7lb). Per the Phase 47 Walleye-rarity precedent, this is
+  **not** touched - just flagged honestly here, the same as Walleye's own
+  rarity tension was.
+- **No new junk** - no trash list given for this venue, and the 10
+  universal junk items already apply everywhere.
+
+**Verified** with 559/559 in `tools/self-test.mjs` - one new group,
+"Lake Malawi" (the location and its three depths; all 16 fish naming it,
+including both reused species; every fish's own required depth actually
+offered there; the single-depth boat gate confirmed via
+`listFishableDepths`; a real `rentBoat()` call proving the mechanism
+works at this new location; the `mbuna` family word loading cleanly and
+staying distinct from `cichlid`; and - new this phase - two checks
+encoding the Phase 47 lessons directly: both deep-gated fish clearing the
+8lb floor, and both carrying `dusk` alongside `night`) - no existing
+check needed editing. Every new check confirmed load-bearing by breaking
+it and watching it fail for exactly the right reason: removing Lake
+Malawi from Kampango's `requires.locations` failed the "all 16 fish"
+check naming exactly that fish; doing the same to Nile Tilapia failed it
+naming `nile_tilapia` (proving the reuse is actually wired); dropping
+Cornish Jack's `size_lb.max` to 6 (under the 8lb floor) failed the
+floor-margin check; removing `dusk` from Kampango's `requires.time`
+failed the dusk-fix check; reverting Bumblebee Cichlid's family to
+`cichlid` failed the mbuna-family check; widening `boat_only_depths` to
+`["mid","deep"]` failed the "gates only deep" check. Every experiment
+restored via direct edit + diff verification. `check-content.mjs` clean
+(0 errors, same 3 pre-existing `glow` warnings) on the widened catalog
+(154 fish, 14 junk, 174 catchable total, 12 locations). `coverage.mjs`
+showed the new-player-reach number correctly unchanged at 11.
+`simulate.mjs` at the unchanged default opening landed in the same band
+as before; `simulate.mjs --location=lake_malawi` on the starter setup
+(Worm bait) showed only Malawi Labeo among the new roster - correctly,
+since most of this venue's fish eat dough/bread/insect, not worms, real
+diet-matching rather than a gap - and a second pass with a dough-tagged
+bait showed the intended clean, common-dominated spread (Usipa, Auratus
+Cichlid, Red Zebra Cichlid, Nile Tilapia, Blue Mbuna, Bumblebee Cichlid,
+Malawi Labeo). A direct `filterCatchables` check against each of the 16
+fish's own listed requirements confirmed all reachable.
+
+In a **real browser opened from `file://`**: traveled to Lake Malawi
+through the actual `travelToLocation` function behind the Travel button
+(the Travel list correctly showed "Lake Malawi" before traveling). A
+shore pass with no boat rented showed all 10 real shallow-reachable
+species (Nile Tilapia, Usipa, both Chambo species, all four mbuna,
+Sanjika, Malawi Labeo) and correctly excluded Kampango and Cornish Jack -
+zero leakage. A second pass rented a real boat through the actual
+`rentBoat` function; with `big_catfish_rod` + Minnow Bait - a rod picked
+specifically because its `min_fish_lb` floor was checked against both
+target fish's own `size_lb.max` before choosing it, learning directly
+from Phase 47's own gear-mismatch mistake rather than repeating it -
+**both Kampango and Cornish Jack appeared live** in the Fish screen's
+actual pool list (3.4% and 3.0% respectively) on the very first attempt,
+no debugging needed. No console errors, and a 360px viewport showed no
+horizontal overflow with the gear panel, boat panel and pool list all
+open at once.

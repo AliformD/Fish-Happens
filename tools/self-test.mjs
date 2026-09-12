@@ -5018,6 +5018,74 @@ check("the two brand-new family words this phase adds - whitefish, burbot - each
     store.byId["lake_whitefish"].family === "whitefish" && store.byId["burbot"].family === "burbot");
 
 // ---------------------------------------------------------------------------
+group("Lake Malawi (roadmap 3, phase 48)");
+
+const lakeMalawi = store.byId["lake_malawi"];
+
+check("Lake Malawi is a real lake-tier, freshwater location offering all three depths",
+    lakeMalawi !== undefined && lakeMalawi.tier === "lake" && lakeMalawi.water_type === "freshwater"
+        && ["shallow", "mid", "deep"].every(depth => lakeMalawi.available_depths.includes(depth)));
+
+const lakeMalawiFishIds = [
+    "nile_tilapia", "african_catfish",
+    "usipa", "kasawala_chambo", "lidole_chambo", "utaka",
+    "bumblebee_cichlid", "blue_mbuna", "auratus_cichlid", "red_zebra_cichlid",
+    "malawi_tigerfish", "kampango", "cornish_jack", "mpasa", "sanjika", "malawi_labeo"
+];
+
+check("all 16 real Lake Malawi fish actually name it in their requires.locations - including the two reused species, Nile Tilapia (a real, documented invasive in the Lake Malawi catchment) and African Catfish/Mlamba, both already real fish before this phase", (function () {
+    return lakeMalawiFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return fish !== undefined && Array.isArray(fish.requires.locations)
+            && fish.requires.locations.includes("lake_malawi");
+    });
+})(), "missing: " + lakeMalawiFishIds.filter(id => {
+    const fish = store.byId[id];
+    return !fish || !Array.isArray(fish.requires.locations)
+        || !fish.requires.locations.includes("lake_malawi");
+}).join(", "));
+
+check("every Lake Malawi fish's own required depth is actually offered there - the same class of bug Phase 39's swordfish regression caught, checked directly", (function () {
+    return lakeMalawiFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return (fish.requires.depth || []).every(depth => lakeMalawi.available_depths.includes(depth));
+    });
+})());
+
+check("Lake Malawi gates only deep behind a boat rental - shallow and mid stay free, a smaller share of the roster than Lake Erie's own single-depth gate (only Kampango and Cornish Jack - 2 of 16 - require deep specifically)", (function () {
+    const withoutBoat = listFishableDepths({ boatRental: null, day: 1, time: "day" }, lakeMalawi);
+    const withBoat = listFishableDepths(
+        { boatRental: { locationId: "lake_malawi", day: 1 }, day: 1, time: "day" },
+        lakeMalawi);
+    return withoutBoat.includes("shallow") && withoutBoat.includes("mid") && !withoutBoat.includes("deep")
+        && withBoat.includes("shallow") && withBoat.includes("mid") && withBoat.includes("deep");
+})());
+
+check("a real boat rental at Lake Malawi works end to end - the same mechanism lake_pier, cypress_creek_texas, caspian_sea and lake_erie already prove, run against this real new location", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.location = "lake_malawi";
+    state.world.time = "day";
+    state.money = lakeMalawi.boat_rental_cost + 100;
+    const result = rentBoat(store, state);
+    return result.ok === true && isBoatRentalActive(state.world, "lake_malawi") === true;
+})());
+
+check("mbuna is the one brand-new family word this phase adds - the small, colorful, rock-dwelling cichlids kept deliberately distinct from the broader cichlid bucket's generalist/commercial species, the same judgment that earned goby and mormyrid their own words in earlier phases",
+    store.byId["bumblebee_cichlid"].family === "mbuna" && store.byId["blue_mbuna"].family === "mbuna"
+        && store.byId["auratus_cichlid"].family === "mbuna" && store.byId["red_zebra_cichlid"].family === "mbuna"
+        && store.byId["kasawala_chambo"].family === "cichlid" && store.byId["malawi_tigerfish"].family === "cichlid");
+
+check("both deep-gated Lake Malawi fish clear the heavy rod tier's 8lb min_fish_lb floor with real margin, avoiding the Phase 47 Burbot trap", (function () {
+    return store.byId["kampango"].size_lb.max >= 8 && store.byId["cornish_jack"].size_lb.max >= 8;
+})());
+
+check("both night-biting, deep-gated Lake Malawi fish include dusk alongside night, applying the Phase 47 Burbot fix up front instead of shipping the same bug again", (function () {
+    return (store.byId["kampango"].requires.time || []).includes("dusk")
+        && (store.byId["cornish_jack"].requires.time || []).includes("dusk");
+})());
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");
