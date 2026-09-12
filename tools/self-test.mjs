@@ -5202,6 +5202,135 @@ check("Anglerfish/Monkfish is deliberately listed at mid and deep, not deep-only
 })());
 
 // ---------------------------------------------------------------------------
+group("Key West, Florida (roadmap 3, phase 50)");
+
+const keyWest = store.byId["key_west_florida"];
+
+check("Key West, Florida is a real ocean-tier, saltwater location offering all three depths",
+    keyWest !== undefined && keyWest.tier === "ocean" && keyWest.water_type === "saltwater"
+        && ["shallow", "mid", "deep"].every(depth => keyWest.available_depths.includes(depth)));
+
+const keyWestFishIds = [
+    "bonefish", "common_snook", "spotted_seatrout", "lane_snapper", "jack_crevalle", "blue_runner",
+    "ladyfish", "lookdown", "atlantic_needlefish", "florida_pompano", "tripletail", "yellowtail_snapper",
+    "great_barracuda", "atlantic_sailfish", "white_marlin", "blackfin_tuna", "wahoo", "cero_mackerel",
+    "horse_eye_jack", "african_pompano", "cubera_snapper", "mutton_snapper", "dog_snapper", "black_grouper",
+    "gag_grouper", "nassau_grouper", "scamp_grouper", "hogfish", "queen_triggerfish", "gray_triggerfish",
+    "oceanic_whitetip_shark", "silky_shark", "blacktip_shark", "bull_shark", "great_hammerhead", "tiger_shark",
+    "lemon_shark", "caribbean_reef_shark", "bigeye_tuna", "blue_shark", "sixgill_shark", "bigeye_thresher_shark",
+    "gulper_shark", "portuguese_dogfish", "kitefin_shark", "black_scabbardfish", "oilfish", "escolar",
+    "lancetfish", "warsaw_grouper", "snowy_grouper", "blackfin_snapper", "silk_snapper", "roughtail_stingray",
+    "sheepshead", "black_drum", "spanish_mackerel", "king_mackerel", "almaco_jack", "amberjack",
+    "red_snapper", "red_grouper", "goliath_grouper", "cobia", "yellowfin_tuna", "skipjack_tuna",
+    "mahi_mahi", "swordfish", "tarpon", "permit", "red_drum", "gray_snapper",
+    "blue_marlin"
+];
+
+check("all 73 real Key West fish actually name it in their requires.locations - including all 19 reused species, already real fish before this phase", (function () {
+    return keyWestFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return fish !== undefined && Array.isArray(fish.requires.locations)
+            && fish.requires.locations.includes("key_west_florida");
+    });
+})(), "missing: " + keyWestFishIds.filter(id => {
+    const fish = store.byId[id];
+    return !fish || !Array.isArray(fish.requires.locations)
+        || !fish.requires.locations.includes("key_west_florida");
+}).join(", "));
+
+check("every Key West fish's own required depth is actually offered there - the same class of bug Phase 39's swordfish regression caught, checked directly", (function () {
+    return keyWestFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return (fish.requires.depth || []).every(depth => keyWest.available_depths.includes(depth));
+    });
+})());
+
+check("Key West gates both mid and deep behind a boat rental - a dual gate like Caspian Sea's and Osaka Bay's, not a single-depth gate like the lake-tier venues - shore fishing at shallow stays free", (function () {
+    const withoutBoat = listFishableDepths({ boatRental: null, day: 1, time: "day" }, keyWest);
+    const withBoat = listFishableDepths(
+        { boatRental: { locationId: "key_west_florida", day: 1 }, day: 1, time: "day" },
+        keyWest);
+    return withoutBoat.includes("shallow") && !withoutBoat.includes("mid") && !withoutBoat.includes("deep")
+        && withBoat.includes("shallow") && withBoat.includes("mid") && withBoat.includes("deep");
+})());
+
+check("a real boat rental at Key West works end to end - the same mechanism every prior ocean and lake location already proves, run against this real new location", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.location = "key_west_florida";
+    state.world.time = "day";
+    state.money = keyWest.boat_rental_cost + 100;
+    const result = rentBoat(store, state);
+    return result.ok === true && isBoatRentalActive(state.world, "key_west_florida") === true;
+})());
+
+check("unlocking Key West for real works end to end - it is the second real location the unlock-cost gate (roadmap 2, phase 26) applies to, after Osaka Bay, proven here with its own real unlock_cost of 75", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.money = 10;
+    const tooPoor = travelToLocation(store, state, "key_west_florida");
+    state.money = keyWest.unlock_cost + 20;
+    const unlockResult = unlockLocation(store, state, "key_west_florida");
+    const nowOpen = isLocationUnlocked(store, state, "key_west_florida");
+    state.money = keyWest.travel_fee_up_tier + 20;
+    const canTravelNow = travelToLocation(store, state, "key_west_florida");
+    return tooPoor.ok === false && unlockResult.ok === true && nowOpen === true && canTravelNow.ok === true;
+})());
+
+check("this phase adds 13 new family words, fewer than Osaka Bay's 17 despite adding far more new fish (54 vs 34) - a direct, honest consequence of how much more Atlantic/Gulf reef taxonomy overlaps with this game's existing buckets", (function () {
+    const newFamilies = {
+        bonefish: "bonefish",
+        common_snook: "snook",
+        ladyfish: "ladyfish",
+        atlantic_needlefish: "needlefish",
+        tripletail: "tripletail",
+        great_barracuda: "barracuda",
+        hogfish: "wrasse",
+        queen_triggerfish: "triggerfish", gray_triggerfish: "triggerfish",
+        oceanic_whitetip_shark: "shark", silky_shark: "shark", blacktip_shark: "shark", bull_shark: "shark",
+        great_hammerhead: "shark", tiger_shark: "shark", lemon_shark: "shark", caribbean_reef_shark: "shark",
+        blue_shark: "shark",
+        sixgill_shark: "deepsea_shark", bigeye_thresher_shark: "deepsea_shark", gulper_shark: "deepsea_shark",
+        portuguese_dogfish: "deepsea_shark", kitefin_shark: "deepsea_shark",
+        oilfish: "snake_mackerel", escolar: "snake_mackerel",
+        lancetfish: "lancetfish",
+        wahoo: "wahoo"
+    };
+    const assignmentsMatch = Object.keys(newFamilies).every(id => store.byId[id].family === newFamilies[id]);
+    const distinctNewFamilies = new Set(Object.values(newFamilies));
+    return assignmentsMatch && distinctNewFamilies.size === 13;
+})());
+
+check("every new Key West Deep-tier fish clears the heavy rod tier's 8lb min_fish_lb floor with real margin - no Burbot-trap fish this phase, checked individually rather than assumed", (function () {
+    const deepOnlyNewIds = ["bigeye_tuna", "blue_shark", "sixgill_shark", "bigeye_thresher_shark",
+        "gulper_shark", "portuguese_dogfish", "kitefin_shark", "black_scabbardfish", "oilfish", "escolar",
+        "lancetfish", "warsaw_grouper", "snowy_grouper", "blackfin_snapper", "silk_snapper", "roughtail_stingray"];
+    return deepOnlyNewIds.length === 16
+        && deepOnlyNewIds.every(id => store.byId[id].size_lb.max >= 8);
+})());
+
+check("no new Key West fish requires night without also carrying dusk - a blanket guard applying the Phase 47 Burbot lesson across the whole new roster, since (unlike Osaka Bay's Tachiuo) none of this phase's new fish actually needs a night-only bite", (function () {
+    return keyWestFishIds
+        .filter(id => id !== "swordfish")
+        .every(id => {
+            const time = store.byId[id].requires.time;
+            return !time || !time.includes("night") || time.includes("dusk");
+        });
+})());
+
+check("Tarpon, Permit, Red Drum and Gray Snapper were each widened to include shallow water - real flats/mangrove species whose only prior location (a boat-gated jetty) never offered the shallow habitat that defines them in real life", (function () {
+    return ["tarpon", "permit", "red_drum", "gray_snapper"].every(id =>
+        store.byId[id].requires.depth.includes("shallow"));
+})());
+
+check("Blue Marlin was renamed from Pacific Blue Marlin now that it also lives in the Atlantic - a pure string correction with zero mechanical footprint, since nothing in game logic keys off a fish's display name",
+    store.byId["blue_marlin"].name === "Blue Marlin");
+
+check("Swordfish's own depth and time requirements are untouched by its Key West reuse - still no depth restriction at all and still night-only, the same deliberate ownership-exclusivity gate on the game's only other mythic fish established at Osaka Bay",
+    store.byId["swordfish"].requires.depth === undefined
+        && store.byId["swordfish"].requires.time.length === 1 && store.byId["swordfish"].requires.time[0] === "night");
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");
@@ -5219,28 +5348,47 @@ check("every fish in the game stays under monster's ceiling - the real ceiling w
     "over the ceiling: " + store.lists.fish.filter(fish => fish.size_lb.max > store.gameConfig.rod_power_table.monster.max_fish_lb)
         .map(fish => fish.id + "=" + fish.size_lb.max).join(", "));
 
-check("Arapaima, Piraiba, Russian Sturgeon and Yellowfin Tuna are genuinely the first four fish requiring big_game power - all four clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, and nothing else in the catalog does either", (function () {
+check("ten fish genuinely require big_game power now - all clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, six of them added at once by Key West, Florida (phase 50) - and nothing else in the catalog does either", (function () {
     const table = store.gameConfig.rod_power_table;
     const needsBigGame = store.lists.fish.filter(fish =>
         fish.size_lb.max > table.extra_heavy.max_fish_lb
         && fish.size_lb.max <= table.big_game.max_fish_lb);
     const ids = needsBigGame.map(f => f.id).sort();
-    return ids.length === 4 && ids[0] === "arapaima" && ids[1] === "piraiba" && ids[2] === "russian_sturgeon" && ids[3] === "yellowfin_tuna";
+    const expected = ["arapaima", "bigeye_tuna", "blue_shark", "lemon_shark", "oceanic_whitetip_shark",
+        "piraiba", "roughtail_stingray", "russian_sturgeon", "warsaw_grouper", "yellowfin_tuna"];
+    return ids.length === expected.length && ids.every((id, i) => id === expected[i]);
 })(), "found: " + store.lists.fish.filter(fish => {
     const table = store.gameConfig.rod_power_table;
     return fish.size_lb.max > table.extra_heavy.max_fish_lb && fish.size_lb.max <= table.big_game.max_fish_lb;
 }).map(f => f.id).join(", "));
 
-check("Beluga Sturgeon, Blue Marlin and Bluefin Tuna are genuinely the first three fish requiring monster power - all three clear big_game's 600lb ceiling but stay under monster's own 1200lb one, and nothing else in the catalog does either", (function () {
+check("nine fish genuinely require monster power now - all clear big_game's 600lb ceiling but stay under monster's own 1200lb one, six of them added at once by Key West, Florida (phase 50) - and nothing else in the catalog does either", (function () {
     const table = store.gameConfig.rod_power_table;
     const needsMonster = store.lists.fish.filter(fish =>
         fish.size_lb.max > table.big_game.max_fish_lb
         && fish.size_lb.max <= table.monster.max_fish_lb);
     const ids = needsMonster.map(f => f.id).sort();
-    return ids.length === 3 && ids[0] === "beluga_sturgeon" && ids[1] === "blue_marlin" && ids[2] === "bluefin_tuna";
+    const expected = ["beluga_sturgeon", "bigeye_thresher_shark", "blue_marlin", "bluefin_tuna", "bull_shark",
+        "great_hammerhead", "silky_shark", "sixgill_shark", "tiger_shark"];
+    return ids.length === expected.length && ids.every((id, i) => id === expected[i]);
 })(), "found: " + store.lists.fish.filter(fish => {
     const table = store.gameConfig.rod_power_table;
     return fish.size_lb.max > table.big_game.max_fish_lb && fish.size_lb.max <= table.monster.max_fish_lb;
+}).map(f => f.id).join(", "));
+
+check("every fish requiring big_game or monster power also lists deep among its own depths - every rod at that power tier only reaches deep water, so a fish left at mid-only could be hooked but never landed with gear strong enough to hold it (a real gap caught and fixed during phase 50: six Key West sharks were originally mid-only)", (function () {
+    const table = store.gameConfig.rod_power_table;
+    const bigGameAndMonsterRodsAllDeepOnly = store.lists.rods
+        .filter(rod => rod.power === "big_game" || rod.power === "monster")
+        .every(rod => Array.isArray(rod.depth_reach) && rod.depth_reach.length === 1 && rod.depth_reach[0] === "deep");
+    const needsSeriousPower = store.lists.fish.filter(fish => fish.size_lb.max > table.extra_heavy.max_fish_lb);
+    const allIncludeDeep = needsSeriousPower.every(fish =>
+        Array.isArray(fish.requires.depth) && fish.requires.depth.includes("deep"));
+    return bigGameAndMonsterRodsAllDeepOnly && allIncludeDeep;
+})(), "missing deep: " + store.lists.fish.filter(fish => {
+    const table = store.gameConfig.rod_power_table;
+    return fish.size_lb.max > table.extra_heavy.max_fish_lb
+        && (!Array.isArray(fish.requires.depth) || !fish.requires.depth.includes("deep"));
 }).map(f => f.id).join(", "));
 
 // ---------------------------------------------------------------------------

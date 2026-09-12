@@ -1232,7 +1232,8 @@ defineContent("fish.json", [
     "description": "You hear it before you land it. A low croak through the hull of the world.",
     "requires": {
       "locations": [
-        "salt_jetty"
+        "salt_jetty",
+        "key_west_florida"
       ],
       "bait_tags": [
         "crustacean",
@@ -1257,7 +1258,8 @@ defineContent("fish.json", [
     "description": "Rose-coloured and structure-bound. Comes up fighting the whole way.",
     "requires": {
       "locations": [
-        "salt_jetty"
+        "salt_jetty",
+        "key_west_florida"
       ],
       "depth": [
         "deep"
@@ -1670,9 +1672,11 @@ defineContent("fish.json", [
     "description": "Also called the mangrove snapper. Clever enough to be annoying about it.",
     "requires": {
       "locations": [
-        "salt_jetty"
+        "salt_jetty",
+        "key_west_florida"
       ],
       "depth": [
+        "shallow",
         "mid",
         "deep"
       ],
@@ -1757,7 +1761,8 @@ defineContent("fish.json", [
     "description": "Has human teeth. Uses them on barnacles, and on your hook before you notice.",
     "requires": {
       "locations": [
-        "salt_jetty"
+        "salt_jetty",
+        "key_west_florida"
       ],
       "bait_tags": [
         "crustacean",
@@ -1782,7 +1787,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "salt_jetty",
-        "offshore_wreck"
+        "offshore_wreck",
+        "key_west_florida"
       ],
       "depth": [
         "mid",
@@ -1838,9 +1844,11 @@ defineContent("fish.json", [
     "description": "Copper flanked with a black spot on the tail, so the sharks bite the wrong end.",
     "requires": {
       "locations": [
-        "salt_jetty"
+        "salt_jetty",
+        "key_west_florida"
       ],
       "depth": [
+        "shallow",
         "mid",
         "deep"
       ],
@@ -1874,7 +1882,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "salt_jetty",
-        "offshore_wreck"
+        "offshore_wreck",
+        "key_west_florida"
       ],
       "depth": [
         "deep"
@@ -1904,7 +1913,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "salt_jetty",
-        "offshore_wreck"
+        "offshore_wreck",
+        "key_west_florida"
       ],
       "depth": [
         "mid",
@@ -1937,9 +1947,11 @@ defineContent("fish.json", [
     "description": "The most refusals of anything that swims. It has seen your leader and it is not impressed.",
     "requires": {
       "locations": [
-        "salt_jetty"
+        "salt_jetty",
+        "key_west_florida"
       ],
       "depth": [
+        "shallow",
         "mid",
         "deep"
       ],
@@ -1970,7 +1982,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "offshore_wreck",
-        "osaka_bay"
+        "osaka_bay",
+        "key_west_florida"
       ],
       "bait_tags": [
         "baitfish",
@@ -1996,7 +2009,8 @@ defineContent("fish.json", [
     "description": "Sits in a hole and pulls straight down. Winning is a matter of the first three seconds.",
     "requires": {
       "locations": [
-        "offshore_wreck"
+        "offshore_wreck",
+        "key_west_florida"
       ],
       "bait_tags": [
         "cutbait",
@@ -2022,7 +2036,8 @@ defineContent("fish.json", [
     "description": "Comes up out of the blue in a wolf pack and takes whatever is nearest.",
     "requires": {
       "locations": [
-        "offshore_wreck"
+        "offshore_wreck",
+        "key_west_florida"
       ],
       "bait_tags": [
         "flash",
@@ -2053,9 +2068,11 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "salt_jetty",
-        "offshore_wreck"
+        "offshore_wreck",
+        "key_west_florida"
       ],
       "depth": [
+        "shallow",
         "mid",
         "deep"
       ],
@@ -2100,7 +2117,8 @@ defineContent("fish.json", [
     "description": "A fish the size of a car door. It does not run. It simply goes down, and you go with it.",
     "requires": {
       "locations": [
-        "offshore_wreck"
+        "offshore_wreck",
+        "key_west_florida"
       ],
       "bait_tags": [
         "cutbait",
@@ -2126,7 +2144,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "offshore_wreck",
-        "osaka_bay"
+        "osaka_bay",
+        "key_west_florida"
       ],
       "time": [
         "night"
@@ -5368,7 +5387,8 @@ defineContent("fish.json", [
     "description": "Bright-finned and built for speed, and the tuna behind most of the world's sashimi counters.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "osaka_bay",
+        "key_west_florida"
       ],
       "depth": [
         "mid",
@@ -5428,7 +5448,8 @@ defineContent("fish.json", [
     "description": "Fast, small, and the tuna behind katsuobushi - the shaved bonito flakes on every bowl of dashi.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "osaka_bay",
+        "key_west_florida"
       ],
       "depth": [
         "mid",
@@ -5474,7 +5495,7 @@ defineContent("fish.json", [
   },
   {
     "id": "blue_marlin",
-    "name": "Pacific Blue Marlin",
+    "name": "Blue Marlin",
     "type": "fish",
     "family": "billfish",
     "rarity": "legendary",
@@ -5488,7 +5509,8 @@ defineContent("fish.json", [
     "description": "Cobalt-backed and built to outrun anything in the water, including the boat.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "osaka_bay",
+        "key_west_florida"
       ],
       "depth": [
         "mid",
@@ -5518,7 +5540,8 @@ defineContent("fish.json", [
     "description": "Grows faster than almost any fish in the sea, and loses its color within minutes of coming aboard.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "osaka_bay",
+        "key_west_florida"
       ],
       "depth": [
         "mid"
@@ -6030,6 +6053,1557 @@ defineContent("fish.json", [
       ],
       "min_line_lb": 8
     }
+  },
+  {
+    "id": "bonefish",
+    "name": "Bonefish",
+    "type": "fish",
+    "family": "bonefish",
+    "rarity": "epic",
+    "weight": 1.8,
+    "base_value": 460,
+    "size_lb": {
+      "min": 1,
+      "max": 16
+    },
+    "description": "The gray ghost of the flats. Spooks off a shadow, a bad cast, or a boat wake from eighty yards out.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "minnow"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "common_snook",
+    "name": "Common Snook",
+    "type": "fish",
+    "family": "snook",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 150,
+    "size_lb": {
+      "min": 2,
+      "max": 53.63
+    },
+    "description": "A black lateral line drawn dead straight down a yellow flank. Ambushes from the mangrove shadow line and doesn't chase far past it.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "minnow",
+        "crustacean"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "spotted_seatrout",
+    "name": "Spotted Seatrout",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "common",
+    "weight": 70,
+    "base_value": 22,
+    "size_lb": {
+      "min": 0.5,
+      "max": 17.44
+    },
+    "description": "Speckled flanks and a mouth full of soft flesh - handle it wrong and the hook tears right back out.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "minnow",
+        "crustacean"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "lane_snapper",
+    "name": "Lane Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "common",
+    "weight": 75,
+    "base_value": 14,
+    "size_lb": {
+      "min": 0.3,
+      "max": 7.7
+    },
+    "description": "Yellow stripes over pink, and small enough that a whole family of them shows up under the same dock light.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "minnow",
+        "cutbait"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "jack_crevalle",
+    "name": "Jack Crevalle",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "common",
+    "weight": 65,
+    "base_value": 10,
+    "size_lb": {
+      "min": 1,
+      "max": 66.13
+    },
+    "description": "Nobody wants to eat it and everybody remembers fighting one. Pulls straight down and never really stops.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "minnow",
+        "jig"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "blue_runner",
+    "name": "Blue Runner",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.3,
+      "max": 11.24
+    },
+    "description": "Caught more often to become bait than to become dinner. Schools thick around any piling.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "ladyfish",
+    "name": "Ladyfish",
+    "type": "fish",
+    "family": "ladyfish",
+    "rarity": "common",
+    "weight": 70,
+    "base_value": 10,
+    "size_lb": {
+      "min": 0.3,
+      "max": 8
+    },
+    "description": "The poor man's tarpon. Jumps just as hard on a rig a tenth the price.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "jig",
+        "spoon"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "lookdown",
+    "name": "Lookdown",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 35,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.1,
+      "max": 4.63
+    },
+    "description": "A jack flattened into a mirror. Turns edge-on to the sun and disappears.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "minnow",
+        "shrimp"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "atlantic_needlefish",
+    "name": "Atlantic Needlefish",
+    "type": "fish",
+    "family": "needlefish",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.2,
+      "max": 5.07
+    },
+    "description": "A beak full of needle teeth on a body built like a pencil. Skitters across the surface instead of diving.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "florida_pompano",
+    "name": "Florida Pompano",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 65,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8.25
+    },
+    "description": "Pound for pound the best eating fish on this stretch of coast, and priced like it at the dock.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "minnow"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "tripletail",
+    "name": "Tripletail",
+    "type": "fish",
+    "family": "tripletail",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 95,
+    "size_lb": {
+      "min": 1,
+      "max": 42.31
+    },
+    "description": "Drifts on its side next to a channel marker looking exactly like a dead leaf, until it isn't one.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "minnow"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "yellowtail_snapper",
+    "name": "Yellowtail Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 65,
+    "size_lb": {
+      "min": 0.5,
+      "max": 11
+    },
+    "description": "A bright yellow racing stripe down the flank, and the fish every Keys menu is built around.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "minnow",
+        "cutbait"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "great_barracuda",
+    "name": "Great Barracuda",
+    "type": "fish",
+    "family": "barracuda",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 25,
+    "size_lb": {
+      "min": 2,
+      "max": 101.19
+    },
+    "description": "Hangs motionless in the current sizing you up before it decides you're not worth the effort. Usually right.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "minnow",
+        "baitfish"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "atlantic_sailfish",
+    "name": "Atlantic Sailfish",
+    "type": "fish",
+    "family": "billfish",
+    "rarity": "epic",
+    "weight": 1.8,
+    "base_value": 480,
+    "size_lb": {
+      "min": 20,
+      "max": 142.38
+    },
+    "_note_size": "142lb 6oz, Angola, 2014 - IGFA all-tackle record.",
+    "description": "Raises a sail taller than its own body when it's excited, and folds it flat when it isn't.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "flash",
+        "jig"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "white_marlin",
+    "name": "White Marlin",
+    "type": "fish",
+    "family": "billfish",
+    "rarity": "epic",
+    "weight": 1.6,
+    "base_value": 460,
+    "size_lb": {
+      "min": 25,
+      "max": 181.88
+    },
+    "_note_size": "181lb 14oz, Evandro Coser, Vitoria, Brazil, 1979 - IGFA all-tackle record.",
+    "description": "The smallest of the Atlantic billfish and still capable of taking your whole spool in a single run.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "flash",
+        "jig"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "blackfin_tuna",
+    "name": "Blackfin Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 55,
+    "size_lb": {
+      "min": 2,
+      "max": 50.06
+    },
+    "description": "The smallest Atlantic tuna and the one you're most likely to actually see boatside, kite bait still in its mouth.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "minnow"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "wahoo",
+    "name": "Wahoo",
+    "type": "fish",
+    "family": "wahoo",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 160,
+    "size_lb": {
+      "min": 5,
+      "max": 184
+    },
+    "_note_size": "184lb, Sara Hayward, Cabo San Lucas, 2005 - IGFA all-tackle record.",
+    "description": "Built like a torpedo with teeth. Hits a trolled lure at highway speed and is gone again before the reel stops screaming.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "jig",
+        "baitfish"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "cero_mackerel",
+    "name": "Cero Mackerel",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 35,
+    "size_lb": {
+      "min": 1,
+      "max": 18
+    },
+    "description": "A yellow racing stripe distinguishes it from its Spanish cousin - the fight doesn't.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "minnow",
+        "baitfish"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "horse_eye_jack",
+    "name": "Horse-eye Jack",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 20,
+    "size_lb": {
+      "min": 1,
+      "max": 32
+    },
+    "description": "An eye too big for its face and a body built entirely around outrunning something bigger.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "african_pompano",
+    "name": "African Pompano",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 110,
+    "size_lb": {
+      "min": 2,
+      "max": 50.5
+    },
+    "_note_size": "50lb 8oz, Tom Sargent, Daytona Beach FL, 1990 - IGFA all-tackle record.",
+    "description": "A deep-bodied jack with trailing threadlike fins as a juvenile, grown into a slab of muscle as an adult.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "shrimp",
+        "crustacean"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "cubera_snapper",
+    "name": "Cubera Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 140,
+    "size_lb": {
+      "min": 3,
+      "max": 124.75
+    },
+    "_note_size": "124lb 12oz, Garden Bank, Louisiana, 2007 - IGFA all-tackle record (Atlantic cubera).",
+    "description": "The biggest snapper in the Atlantic, and the one most likely to break your rod off in the structure it came from.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "crustacean"
+      ],
+      "min_line_lb": 50
+    }
+  },
+  {
+    "id": "mutton_snapper",
+    "name": "Mutton Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1,
+      "max": 30.4
+    },
+    "_note_size": "30lb 4oz, Richard Casey, Dry Tortugas FL, 1998.",
+    "description": "Wary enough to make a seasoned guide slow the boat down. A dark spot behind the gill is the tell.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "cutbait",
+        "minnow"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "dog_snapper",
+    "name": "Dog Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1,
+      "max": 31.88
+    },
+    "_note_size": "31lb 14oz, Jim Knight, TX Gulf, 2022 - IGFA all-tackle record.",
+    "description": "Named for the canine teeth up front, not the temperament - though the temperament matches.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "shrimp",
+        "minnow"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "black_grouper",
+    "name": "Black Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 150,
+    "size_lb": {
+      "min": 5,
+      "max": 124.13
+    },
+    "_note_size": "124lb 2oz, Alex Newman, Ft. Myers FL - IGFA all-tackle record.",
+    "description": "Sits over a reef ledge and doesn't move until the hook is set - then goes straight back down into it.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 50
+    }
+  },
+  {
+    "id": "gag_grouper",
+    "name": "Gag Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "uncommon",
+    "weight": 20,
+    "base_value": 85,
+    "size_lb": {
+      "min": 3,
+      "max": 80.38
+    },
+    "_note_size": "80lb 6oz, Bill Smith, Destin FL, 1993 - IGFA all-tackle record.",
+    "description": "The grouper most likely to end up on a plate, and still strong enough to spool a light reel.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 35
+    }
+  },
+  {
+    "id": "nassau_grouper",
+    "name": "Nassau Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "epic",
+    "weight": 1.8,
+    "base_value": 420,
+    "size_lb": {
+      "min": 3,
+      "max": 55.1
+    },
+    "description": "Once so common that divers could hand-feed it on any Caribbean reef. Decades of spawning-aggregation fishing changed that everywhere at once, and it hasn't come back - IUCN lists it Critically Endangered.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "shrimp",
+        "baitfish"
+      ],
+      "min_line_lb": 35
+    }
+  },
+  {
+    "id": "scamp_grouper",
+    "name": "Scamp Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 65,
+    "size_lb": {
+      "min": 1,
+      "max": 32
+    },
+    "description": "The grouper with the streamer-like tail fin, living a little deeper than its cousins on the same reef.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "minnow",
+        "jig"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "hogfish",
+    "name": "Hogfish",
+    "type": "fish",
+    "family": "wrasse",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 130,
+    "size_lb": {
+      "min": 1,
+      "max": 21.94
+    },
+    "_note_size": "21lb 15oz, Charleston SC, 2011 - IGFA all-tackle record.",
+    "description": "An elongated pig-like snout built for one thing: rooting crabs out of the rubble it grazes over.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "queen_triggerfish",
+    "name": "Queen Triggerfish",
+    "type": "fish",
+    "family": "triggerfish",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 45,
+    "size_lb": {
+      "min": 0.5,
+      "max": 14.19
+    },
+    "description": "Blue-lipped and gaudy, and able to lock a dorsal spine upright inside a crevice so nothing can pull it out.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "gray_triggerfish",
+    "name": "Gray Triggerfish",
+    "type": "fish",
+    "family": "triggerfish",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.3,
+      "max": 13.56
+    },
+    "description": "Drab compared to its queen-colored cousin, and twice as likely to steal the bait off a bottom rig before anything else gets to it.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "oceanic_whitetip_shark",
+    "name": "Oceanic Whitetip Shark",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "epic",
+    "weight": 2,
+    "base_value": 450,
+    "size_lb": {
+      "min": 20,
+      "max": 368
+    },
+    "_note_size": "368lb IGFA all-tackle record. Once one of the most abundant large sharks in the open ocean; longline bycatch cut the population by over 90% in a few decades, and IUCN now lists it Critically Endangered.",
+    "description": "Rounded white-tipped fins and a total lack of caution around anything that might be food, including the boat.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 80
+    }
+  },
+  {
+    "id": "silky_shark",
+    "name": "Silky Shark",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 160,
+    "size_lb": {
+      "min": 30,
+      "max": 763
+    },
+    "_note_size": "763lb, Australia, 1994 - IGFA all-tackle record.",
+    "description": "Smooth-skinned and fast, and the shark most likely to show up in a chum slick chasing a hooked tuna.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 100
+    }
+  },
+  {
+    "id": "blacktip_shark",
+    "name": "Blacktip Shark",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 70,
+    "size_lb": {
+      "min": 4,
+      "max": 270.56
+    },
+    "_note_size": "270lb 9oz, Jurgen Oeder, Malindi Bay, Kenya, 1984 - IGFA all-tackle record.",
+    "description": "The shark you'll see most, ink-dipped fin tips slicing along a sandbar in a few feet of water.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "bull_shark",
+    "name": "Bull Shark",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 150,
+    "size_lb": {
+      "min": 40,
+      "max": 697.75
+    },
+    "_note_size": "697lb 12oz, Ronald de Jager, Malindi, Kenya, 2001 - IGFA all-tackle record.",
+    "description": "Stout, aggressive, and as at home a hundred miles up a freshwater river as it is on the reef - genuinely one of the most commonly encountered large sharks in Florida despite its size.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 100
+    }
+  },
+  {
+    "id": "great_hammerhead",
+    "name": "Great Hammerhead",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 1100,
+    "size_lb": {
+      "min": 45,
+      "max": 1140
+    },
+    "_note_size": "Real record: 1,280lb, Bucky Dennis, Boca Grande FL, 2006 - exceeds monster's 1200lb ceiling, capped here the same way Beluga Sturgeon's and Blue Marlin's records were. IUCN Critically Endangered since 2019 - decades of targeted fishing for its oversized fins.",
+    "description": "A head stretched flat and wide into a sensory array, following the spring tarpon run right into Keys shallows.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 110
+    }
+  },
+  {
+    "id": "tiger_shark",
+    "name": "Tiger Shark",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 1150,
+    "size_lb": {
+      "min": 50,
+      "max": 1200
+    },
+    "_note_size": "Real record: 1,785lb 11oz, Kevin Clapson, Ulladulla, Australia, 2004 - nearly 50% over monster's 1200lb ceiling, capped at the ceiling itself.",
+    "description": "Faint dark bars down the flank of a shark that will eat nearly anything, license plates and all.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 110
+    }
+  },
+  {
+    "id": "lemon_shark",
+    "name": "Lemon Shark",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 120,
+    "size_lb": {
+      "min": 15,
+      "max": 405
+    },
+    "_note_size": "405lb, Colleen Harlow, Buxton NC, 1988 - IGFA all-tackle record.",
+    "description": "A yellowish cast to the skin that blends into sand flats, and one of the best-studied sharks on Earth for exactly that reason - it tolerates a researcher's tag well.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 80
+    }
+  },
+  {
+    "id": "caribbean_reef_shark",
+    "name": "Caribbean Reef Shark",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 60,
+    "size_lb": {
+      "min": 4,
+      "max": 154
+    },
+    "description": "The shark divers actually plan to see. Circles a reef wall in loose, unhurried patrols.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "bigeye_tuna",
+    "name": "Bigeye Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "epic",
+    "weight": 2.2,
+    "base_value": 400,
+    "size_lb": {
+      "min": 15,
+      "max": 392.38
+    },
+    "_note_size": "392lb 6oz, Dieter Vogel, Canary Islands, 1996 - IGFA all-tackle record (Atlantic).",
+    "description": "Bigger eyes than any other tuna, built for hunting in the low light hundreds of feet down.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "cutbait"
+      ],
+      "min_line_lb": 70
+    }
+  },
+  {
+    "id": "blue_shark",
+    "name": "Blue Shark",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 130,
+    "size_lb": {
+      "min": 20,
+      "max": 528
+    },
+    "_note_size": "528lb, Joe Seidel, Montauk NY, 2001 - IGFA all-tackle record.",
+    "description": "Slim, deep cobalt on top, and roams further offshore than almost anything else on this list.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 90
+    }
+  },
+  {
+    "id": "sixgill_shark",
+    "name": "Sixgill Shark",
+    "type": "fish",
+    "family": "deepsea_shark",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 1150,
+    "size_lb": {
+      "min": 45,
+      "max": 1180
+    },
+    "_note_size": "Real record: 1,298lb 8oz, Faial Island, Azores - exceeds monster's 1200lb ceiling, capped here with headroom below the ceiling.",
+    "description": "Six gill slits instead of the usual five, a leftover trait from one of the oldest surviving shark lineages on Earth.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep",
+        "saltwater"
+      ],
+      "min_line_lb": 110
+    }
+  },
+  {
+    "id": "bigeye_thresher_shark",
+    "name": "Bigeye Thresher Shark",
+    "type": "fish",
+    "family": "deepsea_shark",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 175,
+    "size_lb": {
+      "min": 40,
+      "max": 802
+    },
+    "_note_size": "802lb, Dianne North, Tutukaka, New Zealand, 1981 - the largest documented bigeye thresher on record.",
+    "description": "A tail as long as the rest of its body, used like a whip to stun baitfish before circling back to eat them.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep",
+        "saltwater"
+      ],
+      "min_line_lb": 100
+    }
+  },
+  {
+    "id": "gulper_shark",
+    "name": "Gulper Shark",
+    "type": "fish",
+    "family": "deepsea_shark",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 90,
+    "size_lb": {
+      "min": 4,
+      "max": 25
+    },
+    "_note_size": "No formal angling record exists - this deepwater species is essentially never rod-caught. Published samples run 2.0-4.65kg at 60-95cm TL (Crete/Galicia studies); scaled here toward the species' documented maximum length of ~166cm TL.",
+    "description": "A slow-moving bottom shark that lives on a slope most rods never reach, feeding on whatever settles down there with it.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "portuguese_dogfish",
+    "name": "Portuguese Dogfish",
+    "type": "fish",
+    "family": "deepsea_shark",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 85,
+    "size_lb": {
+      "min": 3,
+      "max": 22
+    },
+    "description": "One of the deepest-living sharks known, turning up well past a thousand feet on longlines set for something else.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "kitefin_shark",
+    "name": "Kitefin Shark",
+    "type": "fish",
+    "family": "deepsea_shark",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 95,
+    "size_lb": {
+      "min": 5,
+      "max": 30
+    },
+    "_note_size": "No formal angling record. Based on a documented 13.6kg/30lb specimen at 142cm TL, scaled toward the species' documented maximum length of 182cm TL.",
+    "description": "The largest luminous animal with a backbone, glowing faintly along its belly to erase its own silhouette from below.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "black_scabbardfish",
+    "name": "Black Scabbardfish",
+    "type": "fish",
+    "family": "hairtail",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 58,
+    "size_lb": {
+      "min": 3,
+      "max": 66
+    },
+    "description": "Coal-black, ribbon-thin, and hauled up from as deep as four thousand feet on the same longlines that work Madeira's canyons.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep",
+        "saltwater"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "oilfish",
+    "name": "Oilfish",
+    "type": "fish",
+    "family": "snake_mackerel",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 110,
+    "size_lb": {
+      "min": 5,
+      "max": 140
+    },
+    "description": "Named for a flesh so rich in indigestible wax esters that eating too much of it has a very memorable consequence.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "escolar",
+    "name": "Escolar",
+    "type": "fish",
+    "family": "snake_mackerel",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 115,
+    "size_lb": {
+      "min": 5,
+      "max": 173.8
+    },
+    "_note_size": "78.81kg/173.8lb - IGFA all-tackle record.",
+    "description": "Sold under a dozen names as a substitute for tuna, and banned outright in a few countries for the same reason as its cousin the oilfish.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "lancetfish",
+    "name": "Lancetfish",
+    "type": "fish",
+    "family": "lancetfish",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 40,
+    "size_lb": {
+      "min": 2,
+      "max": 19.8
+    },
+    "description": "Gelatinous, toothy, and nearly worthless to eat - most of what's known about deep ocean squid comes from cutting one open.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "warsaw_grouper",
+    "name": "Warsaw Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 1050,
+    "size_lb": {
+      "min": 25,
+      "max": 436.75
+    },
+    "_note_size": "436lb 12oz, Steve Haeusler, Gulf of Mexico, FL, 1985 - IGFA all-tackle record.",
+    "description": "A grouper the size of a door, sitting on structure four hundred feet down and pulling straight back into it the instant it feels the hook.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 90
+    }
+  },
+  {
+    "id": "snowy_grouper",
+    "name": "Snowy Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "uncommon",
+    "weight": 20,
+    "base_value": 70,
+    "size_lb": {
+      "min": 2,
+      "max": 70.44
+    },
+    "_note_size": "70lb 7oz, Roger Burnley, Norfolk Canyon, 2011 - IGFA all-tackle record.",
+    "description": "White-spotted and far more modestly sized than its Warsaw cousin, but caught from the same deep-drop trips.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "blackfin_snapper",
+    "name": "Blackfin Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1,
+      "max": 30.5
+    },
+    "_note_size": "30lb 8oz, Carlos Perez, Cozumel, 1998 - IGFA all-tackle record.",
+    "description": "A dark smudge at the base of the pectoral fin gives it away on a deep-reef rig otherwise full of look-alikes.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "shrimp",
+        "deep"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "silk_snapper",
+    "name": "Silk Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 50,
+    "size_lb": {
+      "min": 1,
+      "max": 18.3
+    },
+    "description": "Red-eyed and yellow-finned, working the same deep reef edge as blackfin snapper a rod-length away.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "shrimp",
+        "deep"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "roughtail_stingray",
+    "name": "Roughtail Stingray",
+    "type": "fish",
+    "family": "stingray",
+    "rarity": "epic",
+    "weight": 2,
+    "base_value": 380,
+    "size_lb": {
+      "min": 20,
+      "max": 405
+    },
+    "_note_size": "405lb, Islamorada, Florida, 1972 - IGFA all-tackle record, caught in these exact waters.",
+    "description": "The largest stingray in the Atlantic, a whip-tailed barn door that settles onto the bottom in water deep enough to hide it completely.",
+    "requires": {
+      "locations": [
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep",
+        "saltwater"
+      ],
+      "min_line_lb": 80
+    }
   }
 ]);
 
@@ -6361,7 +7935,7 @@ defineContent("game_config.json", {
       "max_fish_lb": 300,
       "min_fish_lb": 15
     },
-    "_comment_endgame_tiers": "big_game stopped being pure headroom in phase 45: Arapaima and Piraiba (Amazon River, Brazil) are real, unfudged record weights (400lb/440lb) that clear extra_heavy's 300lb ceiling, so an extra_heavy rod can still hook either one but risks a snapped rod on the biggest rolls - landing them reliably needs a big_game rod's 600lb ceiling instead. Russian Sturgeon (Caspian Sea, phase 46) and Yellowfin Tuna (Osaka Bay, phase 49) later joined the same bracket. monster stopped being pure headroom in phase 46, when Beluga Sturgeon (Caspian Sea) became the first fish needing it - Osaka Bay's Bluefin Tuna and Blue Marlin (phase 49) are the second and third. Both tiers' min_fish_lb stay high enough that only the handful of biggest fish in the game register on them at all - a big_game or monster rod still cannot feel a panfish. (Roadmap 3, phase 37; big_game opened by phase 45; monster opened by phase 46.)",
+    "_comment_endgame_tiers": "big_game stopped being pure headroom in phase 45: Arapaima and Piraiba (Amazon River, Brazil) are real, unfudged record weights (400lb/440lb) that clear extra_heavy's 300lb ceiling, so an extra_heavy rod can still hook either one but risks a snapped rod on the biggest rolls - landing them reliably needs a big_game rod's 600lb ceiling instead. Russian Sturgeon (Caspian Sea, phase 46) and Yellowfin Tuna (Osaka Bay, phase 49) later joined the same bracket, and Key West, Florida (phase 50) added six more at once - Bigeye Tuna, Blue Shark, Lemon Shark, Oceanic Whitetip Shark, Roughtail Stingray and Warsaw Grouper - real sharks and billfish are enormous. monster stopped being pure headroom in phase 46, when Beluga Sturgeon (Caspian Sea) became the first fish needing it - Osaka Bay's Bluefin Tuna and Blue Marlin (phase 49) were the second and third, and Key West (phase 50) added six more: Bull Shark, Silky Shark and Bigeye Thresher Shark, plus three real records that clear even monster's own 1200lb ceiling and needed capping the same way Beluga Sturgeon's and Blue Marlin's records were - Sixgill Shark, Great Hammerhead and Tiger Shark. Both tiers' min_fish_lb stay high enough that only the biggest fish in the game register on them at all - a big_game or monster rod still cannot feel a panfish. (Roadmap 3, phase 37; big_game opened by phase 45; monster opened by phase 46.)",
     "big_game": {
       "max_fish_lb": 600,
       "min_fish_lb": 30
@@ -7390,6 +8964,27 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 150,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
+  },
+  {
+    "id": "key_west_florida",
+    "name": "Key West, Florida",
+    "water_type": "saltwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "coastal_storm",
+    "unlock_cost": 75,
+    "tier": "ocean",
+    "travel_fee_same_tier": 60,
+    "travel_fee_up_tier": 220,
+    "boat_only_depths": [
+      "mid",
+      "deep"
+    ],
+    "boat_rental_cost": 120,
+    "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   }
 ]);
 
