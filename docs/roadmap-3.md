@@ -1666,3 +1666,170 @@ actual pool list (3.4% and 3.0% respectively) on the very first attempt,
 no debugging needed. No console errors, and a 360px viewport showed no
 horizontal overflow with the gear panel, boat panel and pool list all
 open at once.
+
+## Phase 49 — built
+
+Osaka Bay, Japan: the seventh real venue, and the **first ocean-tier**
+one - the lake tier (Caspian Sea, Lake Erie, Lake Malawi) is now closed
+out. Also the largest single-phase content addition this project has
+done: 34 new fish + 2 reuses (36 total), by far the widest taxonomic
+spread of any single venue.
+
+- **Several real species-identification errors caught and corrected
+  against the user's original list, each independently verified rather
+  than assumed.** "Black Scabbardfish (*Aphanopus carbo*)" was dropped
+  entirely - confirmed Atlantic-only, no Japan/Pacific record anywhere.
+  "Japanese Scabbardfish (*Lepidopus japonicus*)" isn't a real species in
+  any catalog - replaced with the real **Silver Scabbardfish
+  (*Lepidopus caudatus*)**, same genus, FishBase-documented reaching
+  Japan. "Pacific Armorhead (*Pseudopentaceros richardsoni*)" was the
+  wrong species entirely - that one is Southern Hemisphere only -
+  replaced with ***Pentaceros wheeleri***, genuinely centered on the
+  Emperor Seamounts south of Japan. "Blackbelly Rosefish / *Sebastes
+  spp.*" named the wrong species and the wrong genus at once - Blackbelly
+  Rosefish is actually *Helicolenus dactylopterus*, Atlantic-only -
+  replaced with ***Sebastes baramenuke***, a real northern-Japan
+  rockfish. "Longspine Sablefish" isn't a real species or qualifier -
+  kept as plain **Sablefish / Gindara** (*Anoplopoma fimbria*), whose
+  real range does reach southern Japan. Genus-only "*Sebastolobus spp.*"
+  resolved to ***Sebastolobus macrochir***, the one species of that genus
+  actually documented off Japan.
+- **Two real reuses found, not invented for convenience.** **Swordfish**
+  (mythic, already at `offshore_wreck`) and **Greater Amberjack**
+  (uncommon, "Kanpachi" on the user's list) are both exact species
+  matches for real Osaka Bay residents - each simply gained `osaka_bay`
+  in its `requires.locations`, stats untouched. Amberjack's existing
+  70lb cap sits well under the real Japan-specific 156lb IGFA record (Iki
+  Island) - flagged, not touched, the same "don't retroactively edit
+  shipped content" discipline as Walleye's rarity tension (Lake Erie) and
+  African Catfish's size gap (Lake Malawi).
+- **A real "Burbot-trap" catch, deliberately checked for up front.**
+  Anglerfish/Monkfish's real max weight (7.7lb) sits *under* the `heavy`
+  rod tier's 8lb `min_fish_lb` floor - left `deep`-only as its list
+  position implied, it would have been mechanically uncatchable, exactly
+  Phase 47's Burbot bug. Fixed by widening to `mid, deep` (also
+  biologically accurate - *Lophius litulon* occurs across a wide shelf
+  depth, not just the abyssal floor). The same floor-check forced `mid,
+  deep` instead of `deep`-only on five more small deep-tier fish
+  (Akamutsu, Pacific Armorhead, Deep-sea Smelt, Broadbanded Thornyhead,
+  Baramenuke); only three deep-tier fish stay honestly `deep`-only with
+  real margin: Sablefish (55lb), Silver Scabbardfish (17.6lb), Japanese
+  Butterfish (22.5lb).
+- **A genuine refinement of the "dusk alongside night" rule, found by
+  checking the existing Swordfish entry directly instead of applying the
+  Burbot lesson as a blanket rule.** `listFishableDepths`
+  (`js/game/world.js`) shows boat *ownership* (`ownsBoat === true`)
+  bypasses the night exclusion entirely - only a same-day *rental*
+  excludes literal night. Swordfish's existing `time: ["night"]`-only
+  requirement at `offshore_wreck` (100% boat-gated) isn't a bug - it's a
+  deliberate, already-shipped exclusivity gate on the single highest-value
+  fish in the game (mythic, base_value 4200), reserved for players who
+  actually *own* a boat rather than rent one for a day. Left untouched
+  when Osaka Bay was added to its locations. This phase's own new
+  night-biting boat-gated fish, **Tachiuo** (common, meant to be broadly
+  catchable), correctly still gets `dusk` alongside `night` - the two
+  patterns coexist deliberately: `night`-only reserves exclusive content
+  behind ownership, `dusk`+`night` keeps common content reachable by a
+  cheap day rental.
+- **`monster` tier gets its second and third fish.** Pacific Blue
+  Marlin's real IGFA all-tackle record (1,376lb, Hawaii, 1982) exceeds
+  `monster`'s 1200lb ceiling - capped at **1150lb** with a `_note_size`
+  disclosure, the same treatment Beluga Sturgeon's real record got in
+  Phase 46. Bluefin Tuna's own record (907lb, Three Kings, NZ) stays
+  comfortably under the ceiling. Both, plus Yellowfin Tuna joining
+  `big_game`, are **legendary** rather than **mythic** - confirmed
+  directly against the live catalog that every existing `big_game`/
+  `monster`-tier fish is legendary, and only Swordfish and the joke "Pier
+  Ghost" special are mythic in the whole game. Migratory pelagics (tuna,
+  marlin) use their best-attested *global* IGFA record rather than
+  hunting for a Japan-specific one - a deliberate, one-time departure
+  from the usual "venue record over species record" rule (Cornish Jack,
+  Lake Malawi), justified because these are single, genuinely
+  interconnected Pacific-wide populations, not species with real
+  region-to-region growth differences.
+- **17 new family words - by far the largest single-phase count yet**
+  (previous high: Nile River's 4), computed directly against the data
+  rather than trusted from the design draft, which had undercounted by
+  one. An honest consequence of one ocean venue spanning far more
+  taxonomic orders than any single freshwater lake did - the alternative
+  (a catch-all "deepsea" bucket) would have been the actually dishonest
+  choice. `rockfish`, `cod` and `hairtail` each cover two genuinely
+  related fish (Mebaru/Baramenuke; Pacific Cod/Walleye Pollock;
+  Tachiuo/Silver Scabbardfish); `tuna` covers all four Thunnini; the
+  other 12 are real singletons, each with its own distinct family or
+  order.
+- **Osaka Bay gates `mid` and `deep` both behind a boat rental** - a dual
+  gate like Caspian Sea's, not the single-depth gate every lake-tier
+  venue used. Computed against the real 36-fish roster: only 10 of 36
+  (28%) are shore-reachable, a majority need `mid`, and just over half
+  need `deep` - structurally much closer to Caspian Sea's roster than any
+  lake venue. `boat_rental_cost: 120` sits between `salt_jetty`'s 80
+  (single-gate) and `offshore_wreck`'s 150 (100% boat-gated).
+- **Osaka Bay is the first real location with a nonzero `unlock_cost`
+  (45)** - every other real location shipped free. This is not a new
+  mechanic; the cost-gating path (`unlock_cost > 0`, pay to open it) has
+  existed since roadmap 2 phase 26 and was kept alive the whole time by a
+  synthetic-location test, waiting for exactly one real venue to actually
+  need it. Discovered mid-verification when the long-standing "every real
+  location is open from the start" self-test check correctly failed the
+  moment Osaka Bay's real `unlock_cost` made it genuinely locked - not a
+  bug, but that check's own assumption going stale, the same class of
+  thing `_comment_endgame_tiers` needed fixing for in phases 45 and here
+  again. Fixed by narrowing that check to free locations only and adding
+  two new ones: Osaka Bay genuinely starts locked, and a real
+  `unlockLocation` + `travelToLocation` call (not the mechanism's
+  synthetic stand-in) succeeds against it end to end.
+- **No new junk** - the 10 universal junk items already apply everywhere.
+
+**Verified** with 570/570 in `tools/self-test.mjs` - one new group,
+"Osaka Bay" (the location and its three depths; all 36 fish naming it,
+including both reuses; every fish's own required depth actually offered
+there; the dual mid+deep boat gate confirmed via `listFishableDepths`; a
+real `rentBoat()` call; a real `unlockLocation`/`travelToLocation` call
+proving the location's own real unlock cost works end to end; the 17 new
+family words loading correctly; the three genuinely deep-only fish
+clearing the 8lb floor; Tachiuo carrying `dusk` alongside `night`; and
+Anglerfish/Monkfish confirmed deliberately `mid,deep` because its real
+weight sits under that floor) - plus two edits to existing checks
+(`_comment_endgame_tiers` and the big_game/monster milestone checks, both
+widened to name Yellowfin Tuna and Bluefin Tuna/Blue Marlin respectively)
+and one fix to a check whose own assumption this phase broke for real
+(narrowed to free locations, with Osaka Bay's real gating tested
+separately, as above). Every new or changed check confirmed load-bearing
+by breaking it and watching it fail for exactly the right reason:
+removing Osaka Bay from Bluefin Tuna's or Swordfish's `requires.locations`
+each failed the "all 36 fish" check naming exactly that fish (proving the
+reuse is actually wired); narrowing Anglerfish's depth to `["deep"]`
+failed its dedicated check; dropping Sablefish's `size_lb.max` to 5
+failed the floor check; removing `dusk` from Tachiuo failed the dusk-fix
+check; narrowing `boat_only_depths` to `["deep"]` failed the dual-gate
+check; zeroing Osaka Bay's `unlock_cost` failed both the "starts locked"
+check and the real unlock/travel check; reverting either milestone check
+to its old, narrower form failed at the new fish it was widened to cover.
+Every experiment restored via direct edit + diff verification.
+`check-content.mjs` clean (0 errors, same 3 pre-existing `glow`
+warnings) on the widened catalog (188 fish, 14 junk, 208 catchable
+total, 13 locations). `coverage.mjs` showed the new-player-reach number
+correctly unchanged at 11. `simulate.mjs` at the unchanged default
+opening landed in the same band as before; `simulate.mjs
+--location=osaka_bay` on the starter setup (Worm bait) showed a genuinely
+healthy 16-species spread straight off, since several of the shallow-tier
+fish (Kisu, Mebaru, Ainame, Kurodai, Japanese Halfbeak) happen to share
+worm/shrimp/crustacean tags with the starter bait - no second pass
+needed. A direct `filterCatchables` check against each of the 36 fish's
+own listed requirements confirmed all genuinely catchable (one early
+false alarm on Swordfish turned out to be the diagnostic script itself
+not respecting its own `max_line_visibility` requirement, not a real
+bug). A real Playwright browser check from `file://` confirmed the whole
+loop live: the actual Travel UI showed "Osaka Bay" locked with "Unlock
+for 45", and clicking it genuinely unlocked and travelled there through
+the real button; a shore pass with the starter setup and no boat showed
+exactly the five shallow-only species and nothing boat-gated; a boat
+pass with a `heavy`-tier deep-reaching rod showed the smaller deep-tier
+fish (Sablefish, Pacific Cod, Silver Scabbardfish, Kinmedai, Japanese
+Butterfish) alongside the giants; and swapping to a `monster`-tier rod
+on the same boat pass correctly *dropped* every fish under its 60lb
+`min_fish_lb` floor, leaving only Amberjack and the three giants - a live
+demonstration that the monster rod is genuinely a trade-off, not strictly
+better gear, matching the design intent exactly. No console errors, no
+360px overflow.

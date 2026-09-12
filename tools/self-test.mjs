@@ -1192,15 +1192,19 @@ const travelState = createNewGameState(store);
 refreshWorld(store, travelState);
 
 check("there is somewhere free to start", store.lists.locations.some(place => place.unlock_cost === 0));
-check("every real location is open from the start (roadmap 2, phase 26 - price alone never hard-blocks a tier)",
-    store.lists.locations.every(place => isLocationUnlocked(store, travelState, place.id)));
+check("every free real location is open from the start (roadmap 2, phase 26 - price alone never hard-blocks a tier)",
+    store.lists.locations.filter(place => place.unlock_cost === 0)
+        .every(place => isLocationUnlocked(store, travelState, place.id)));
+check("Osaka Bay is the first real location the unlock-cost gate actually applies to (unlock_cost 45, phase 49) - it genuinely starts locked, the exact scenario the mechanism was kept alive for since phase 26",
+    !isLocationUnlocked(store, travelState, "osaka_bay"));
 
-// The cost-gating mechanism itself (unlock_cost > 0, pay to open it) has no
-// real content exercising it any more - every real location is free - but it
-// stays alive for exactly one gated venue later, per the roadmap. Tested
-// against a synthetic location injected into the real store's byId map for
-// the duration of this block, the same "mutate, then restore" pattern used
-// elsewhere for a synthetic config.
+// The cost-gating mechanism itself (unlock_cost > 0, pay to open it) is now
+// exercised for real by Osaka Bay (unlock_cost 45, phase 49) above. The
+// synthetic location below still exists to exhaustively drill the mechanism
+// itself (afford/cannot-afford, double-unlock refusal, travel refusal while
+// locked) without depending on any one piece of real content's specific
+// price, the same "mutate, then restore" pattern used elsewhere for a
+// synthetic config.
 const syntheticPaidLocation = {
     id: "test_paid_spot", name: "Test Paid Spot", water_type: "freshwater",
     available_depths: ["shallow"], unlock_cost: 500, tier: "creek",
@@ -5086,6 +5090,118 @@ check("both night-biting, deep-gated Lake Malawi fish include dusk alongside nig
 })());
 
 // ---------------------------------------------------------------------------
+group("Osaka Bay (roadmap 3, phase 49)");
+
+const osakaBay = store.byId["osaka_bay"];
+
+check("Osaka Bay is a real ocean-tier, saltwater location offering all three depths",
+    osakaBay !== undefined && osakaBay.tier === "ocean" && osakaBay.water_type === "saltwater"
+        && ["shallow", "mid", "deep"].every(depth => osakaBay.available_depths.includes(depth)));
+
+const osakaBayFishIds = [
+    "amberjack", "swordfish",
+    "suzuki", "kurodai", "mebaru", "ainame", "hirame", "kisu", "japanese_halfbeak",
+    "saba", "aji", "buri", "bluefin_tuna", "yellowfin_tuna", "albacore_tuna", "skipjack_tuna",
+    "japanese_spanish_mackerel", "blue_marlin", "mahi_mahi", "japanese_sardine", "madai", "amadai",
+    "pacific_cod", "walleye_pollock", "tachiuo", "kinmedai", "sablefish", "akamutsu",
+    "silver_scabbardfish", "japanese_butterfish", "pacific_armorhead", "greeneye", "deep_sea_smelt",
+    "broadbanded_thornyhead", "baramenuke", "anglerfish_monkfish"
+];
+
+check("all 36 real Osaka Bay fish actually name it in their requires.locations - including the two reused species, Greater Amberjack/Kanpachi and Swordfish, both already real fish before this phase", (function () {
+    return osakaBayFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return fish !== undefined && Array.isArray(fish.requires.locations)
+            && fish.requires.locations.includes("osaka_bay");
+    });
+})(), "missing: " + osakaBayFishIds.filter(id => {
+    const fish = store.byId[id];
+    return !fish || !Array.isArray(fish.requires.locations)
+        || !fish.requires.locations.includes("osaka_bay");
+}).join(", "));
+
+check("every Osaka Bay fish's own required depth is actually offered there - the same class of bug Phase 39's swordfish regression caught, checked directly", (function () {
+    return osakaBayFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return (fish.requires.depth || []).every(depth => osakaBay.available_depths.includes(depth));
+    });
+})());
+
+check("Osaka Bay gates both mid and deep behind a boat rental - a dual gate like Caspian Sea's, not a single-depth gate like the lake-tier venues - shore fishing at shallow stays free", (function () {
+    const withoutBoat = listFishableDepths({ boatRental: null, day: 1, time: "day" }, osakaBay);
+    const withBoat = listFishableDepths(
+        { boatRental: { locationId: "osaka_bay", day: 1 }, day: 1, time: "day" },
+        osakaBay);
+    return withoutBoat.includes("shallow") && !withoutBoat.includes("mid") && !withoutBoat.includes("deep")
+        && withBoat.includes("shallow") && withBoat.includes("mid") && withBoat.includes("deep");
+})());
+
+check("a real boat rental at Osaka Bay works end to end - the same mechanism lake_pier, cypress_creek_texas, caspian_sea, lake_erie and lake_malawi already prove, run against this real new location", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.location = "osaka_bay";
+    state.world.time = "day";
+    state.money = osakaBay.boat_rental_cost + 100;
+    const result = rentBoat(store, state);
+    return result.ok === true && isBoatRentalActive(state.world, "osaka_bay") === true;
+})());
+
+check("unlocking Osaka Bay for real works end to end - it is the first real location the unlock-cost gate (roadmap 2, phase 26) actually applies to, proven here with its own real unlock_cost of 45 rather than the mechanism's synthetic stand-in", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.money = 10;
+    const tooPoor = travelToLocation(store, state, "osaka_bay");
+    state.money = osakaBay.unlock_cost + 20;
+    const unlockResult = unlockLocation(store, state, "osaka_bay");
+    const nowOpen = isLocationUnlocked(store, state, "osaka_bay");
+    state.money = osakaBay.travel_fee_up_tier + 20;
+    const canTravelNow = travelToLocation(store, state, "osaka_bay");
+    return tooPoor.ok === false && unlockResult.ok === true && nowOpen === true && canTravelNow.ok === true;
+})());
+
+check("this phase adds 17 new family words - by far the largest single-phase count yet (the previous high was Nile River's 4), an honest consequence of one ocean venue spanning far more taxonomic orders than any single freshwater lake did", (function () {
+    const newFamilies = {
+        mebaru: "rockfish", baramenuke: "rockfish",
+        ainame: "greenling",
+        kisu: "whiting",
+        japanese_halfbeak: "halfbeak",
+        bluefin_tuna: "tuna", yellowfin_tuna: "tuna", albacore_tuna: "tuna", skipjack_tuna: "tuna",
+        mahi_mahi: "dolphinfish",
+        amadai: "tilefish",
+        pacific_cod: "cod", walleye_pollock: "cod",
+        tachiuo: "hairtail", silver_scabbardfish: "hairtail",
+        kinmedai: "alfonsino",
+        sablefish: "sablefish",
+        akamutsu: "seaperch",
+        japanese_butterfish: "butterfish",
+        pacific_armorhead: "armorhead",
+        greeneye: "greeneye",
+        broadbanded_thornyhead: "thornyhead",
+        anglerfish_monkfish: "anglerfish"
+    };
+    const assignmentsMatch = Object.keys(newFamilies).every(id => store.byId[id].family === newFamilies[id]);
+    const distinctNewFamilies = new Set(Object.values(newFamilies));
+    return assignmentsMatch && distinctNewFamilies.size === 17;
+})());
+
+check("the three genuinely deep-only Osaka Bay fish - Sablefish, Silver Scabbardfish and Japanese Butterfish - all clear the heavy rod tier's 8lb min_fish_lb floor with real margin, avoiding the Phase 47 Burbot trap", (function () {
+    return store.byId["sablefish"].size_lb.max >= 8
+        && store.byId["silver_scabbardfish"].size_lb.max >= 8
+        && store.byId["japanese_butterfish"].size_lb.max >= 8;
+})());
+
+check("Tachiuo, the one new night-biting boat-gated Osaka Bay fish, includes dusk alongside night, applying the Phase 47 Burbot fix - unlike Swordfish's own pre-existing night-only requirement, which is a deliberate ownership gate on mythic-tier content, not this same bug", (function () {
+    return (store.byId["tachiuo"].requires.time || []).includes("dusk")
+        && (store.byId["tachiuo"].requires.time || []).includes("night");
+})());
+
+check("Anglerfish/Monkfish is deliberately listed at mid and deep, not deep-only - its real max weight (7.7lb) sits just under the heavy rod tier's 8lb min_fish_lb floor, so deep-only would have repeated the exact Phase 47 Burbot bug", (function () {
+    const anglerfish = store.byId["anglerfish_monkfish"];
+    return anglerfish.requires.depth.includes("mid") && anglerfish.requires.depth.includes("deep")
+        && anglerfish.size_lb.max < 8;
+})());
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");
@@ -5103,25 +5219,25 @@ check("every fish in the game stays under monster's ceiling - the real ceiling w
     "over the ceiling: " + store.lists.fish.filter(fish => fish.size_lb.max > store.gameConfig.rod_power_table.monster.max_fish_lb)
         .map(fish => fish.id + "=" + fish.size_lb.max).join(", "));
 
-check("Arapaima, Piraiba and Russian Sturgeon are genuinely the first three fish requiring big_game power - all three clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, and nothing else in the catalog does either", (function () {
+check("Arapaima, Piraiba, Russian Sturgeon and Yellowfin Tuna are genuinely the first four fish requiring big_game power - all four clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, and nothing else in the catalog does either", (function () {
     const table = store.gameConfig.rod_power_table;
     const needsBigGame = store.lists.fish.filter(fish =>
         fish.size_lb.max > table.extra_heavy.max_fish_lb
         && fish.size_lb.max <= table.big_game.max_fish_lb);
     const ids = needsBigGame.map(f => f.id).sort();
-    return ids.length === 3 && ids[0] === "arapaima" && ids[1] === "piraiba" && ids[2] === "russian_sturgeon";
+    return ids.length === 4 && ids[0] === "arapaima" && ids[1] === "piraiba" && ids[2] === "russian_sturgeon" && ids[3] === "yellowfin_tuna";
 })(), "found: " + store.lists.fish.filter(fish => {
     const table = store.gameConfig.rod_power_table;
     return fish.size_lb.max > table.extra_heavy.max_fish_lb && fish.size_lb.max <= table.big_game.max_fish_lb;
 }).map(f => f.id).join(", "));
 
-check("Beluga Sturgeon is genuinely the first and only fish requiring monster power - clears big_game's 600lb ceiling but stays under monster's own 1200lb one, and nothing else in the catalog does either", (function () {
+check("Beluga Sturgeon, Blue Marlin and Bluefin Tuna are genuinely the first three fish requiring monster power - all three clear big_game's 600lb ceiling but stay under monster's own 1200lb one, and nothing else in the catalog does either", (function () {
     const table = store.gameConfig.rod_power_table;
     const needsMonster = store.lists.fish.filter(fish =>
         fish.size_lb.max > table.big_game.max_fish_lb
         && fish.size_lb.max <= table.monster.max_fish_lb);
     const ids = needsMonster.map(f => f.id).sort();
-    return ids.length === 1 && ids[0] === "beluga_sturgeon";
+    return ids.length === 3 && ids[0] === "beluga_sturgeon" && ids[1] === "blue_marlin" && ids[2] === "bluefin_tuna";
 })(), "found: " + store.lists.fish.filter(fish => {
     const table = store.gameConfig.rod_power_table;
     return fish.size_lb.max > table.big_game.max_fish_lb && fish.size_lb.max <= table.monster.max_fish_lb;

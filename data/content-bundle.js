@@ -1969,7 +1969,8 @@ defineContent("fish.json", [
     "description": "Reef donkey. Dives straight back down into the wreck the second it feels the hook.",
     "requires": {
       "locations": [
-        "offshore_wreck"
+        "offshore_wreck",
+        "osaka_bay"
       ],
       "bait_tags": [
         "baitfish",
@@ -2124,7 +2125,8 @@ defineContent("fish.json", [
     "description": "Comes up from a thousand feet in the dark to feed, and goes back down with your whole rig.",
     "requires": {
       "locations": [
-        "offshore_wreck"
+        "offshore_wreck",
+        "osaka_bay"
       ],
       "time": [
         "night"
@@ -5038,6 +5040,996 @@ defineContent("fish.json", [
         "corn"
       ]
     }
+  },
+  {
+    "id": "suzuki",
+    "name": "Japanese Sea Bass / Suzuki",
+    "type": "fish",
+    "family": "seabass",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 45,
+    "size_lb": {
+      "min": 1,
+      "max": 20.7
+    },
+    "description": "Prized as much for the name change as the fish - Japanese anglers call it something different at every size it grows into.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "spinner",
+        "jig"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "kurodai",
+    "name": "Japanese Black Seabream / Kurodai",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.3,
+      "max": 7.05
+    },
+    "description": "Wary and omnivorous enough to take sweet corn off a hook, a real technique Japanese anglers swear by.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "dough",
+        "corn"
+      ]
+    }
+  },
+  {
+    "id": "mebaru",
+    "name": "Japanese Rockfish / Mebaru",
+    "type": "fish",
+    "family": "rockfish",
+    "rarity": "common",
+    "weight": 70,
+    "base_value": 12,
+    "size_lb": {
+      "min": 0.1,
+      "max": 1.76
+    },
+    "description": "Big-eyed and rock-bound, out hunting the breakwater at first light.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "shrimp",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "ainame",
+    "name": "Fat Greenling / Ainame",
+    "type": "fish",
+    "family": "greenling",
+    "rarity": "common",
+    "weight": 65,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.3,
+      "max": 5.3
+    },
+    "description": "Sedentary and territorial over one patch of rock its whole life.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "hirame",
+    "name": "Japanese Flounder / Hirame",
+    "type": "fish",
+    "family": "flatfish",
+    "rarity": "uncommon",
+    "weight": 35,
+    "base_value": 55,
+    "size_lb": {
+      "min": 0.5,
+      "max": 20.1
+    },
+    "description": "Lies flat on the sand with both eyes on top, ambushing anything that swims over it. The biggest wild ones, over 4kg, earn the nickname 'zabuton hirame' - cushion flounder.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "kisu",
+    "name": "Japanese Whiting / Kisu",
+    "type": "fish",
+    "family": "whiting",
+    "rarity": "common",
+    "weight": 90,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.4
+    },
+    "description": "Small, silver, and so common off sandy beaches that it's most children's first saltwater catch.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "japanese_halfbeak",
+    "name": "Japanese Halfbeak",
+    "type": "fish",
+    "family": "halfbeak",
+    "rarity": "common",
+    "weight": 75,
+    "base_value": 10,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.9
+    },
+    "description": "The lower jaw runs out twice as far as the upper one, built for skimming the surface film.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "saba",
+    "name": "Japanese Mackerel / Saba",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3.5
+    },
+    "description": "Runs in numbers thick enough to darken the water, and spoils fast enough that it's eaten same-day or not at all.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "spoon",
+        "jig",
+        "flash",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "aji",
+    "name": "Japanese Jack Mackerel / Aji",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 14,
+    "size_lb": {
+      "min": 0.2,
+      "max": 2.9
+    },
+    "description": "The bread-and-butter catch off every pier in the bay, and the reason sabiki rigs exist.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "spinner",
+        "minnow",
+        "flash"
+      ]
+    }
+  },
+  {
+    "id": "buri",
+    "name": "Japanese Amberjack / Buri",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 70,
+    "size_lb": {
+      "min": 2,
+      "max": 88.2
+    },
+    "_note_size": "40.0kg is FishBase's published max weight, the more authoritative figure over the lower IGFA sport-record.",
+    "description": "Called something different at every stage of growth, and the fish behind more farmed sashimi than any other species in Japan.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "minnow",
+        "baitfish",
+        "spoon"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "bluefin_tuna",
+    "name": "Pacific Bluefin Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "legendary",
+    "weight": 0.7,
+    "base_value": 1100,
+    "size_lb": {
+      "min": 40,
+      "max": 907.4
+    },
+    "_note_size": "907lb 6oz, Donna Pascoe, Three Kings, New Zealand, 2014 - the IGFA all-tackle record. Not caught in Japan, but used directly since Pacific Bluefin is one genuinely interconnected migratory population, not a case needing venue-specific trimming.",
+    "description": "Near Threatened, and still recovering from under 5% of its original biomass. Runs the whole width of the Pacific in a single migration.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "cutbait",
+        "jig",
+        "saltwater"
+      ],
+      "min_line_lb": 100
+    }
+  },
+  {
+    "id": "yellowfin_tuna",
+    "name": "Yellowfin Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 950,
+    "size_lb": {
+      "min": 15,
+      "max": 427
+    },
+    "_note_size": "427lb, Mike Livingston, Cabo San Lucas, 2012 - IGFA all-tackle record.",
+    "description": "Bright-finned and built for speed, and the tuna behind most of the world's sashimi counters.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "flash",
+        "saltwater"
+      ],
+      "min_line_lb": 60
+    }
+  },
+  {
+    "id": "albacore_tuna",
+    "name": "Albacore Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 100,
+    "size_lb": {
+      "min": 3,
+      "max": 88
+    },
+    "description": "Long-finned and pale-fleshed, canned more than any other tuna on Earth.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "flash",
+        "minnow"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "skipjack_tuna",
+    "name": "Skipjack Tuna / Bonito",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 40,
+    "size_lb": {
+      "min": 2,
+      "max": 46.3
+    },
+    "description": "Fast, small, and the tuna behind katsuobushi - the shaved bonito flakes on every bowl of dashi.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "minnow"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "japanese_spanish_mackerel",
+    "name": "Japanese Spanish Mackerel",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "rare",
+    "weight": 12,
+    "base_value": 90,
+    "size_lb": {
+      "min": 1,
+      "max": 23.3
+    },
+    "description": "Near Threatened from decades of heavy fishing pressure across its range.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "spoon",
+        "flash",
+        "minnow",
+        "jig"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "blue_marlin",
+    "name": "Pacific Blue Marlin",
+    "type": "fish",
+    "family": "billfish",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 1150,
+    "size_lb": {
+      "min": 50,
+      "max": 1150
+    },
+    "_note_size": "The real IGFA all-tackle record (1,376lb, Jay de Beaubien, Hawaii, 1982) clears monster's 1200lb ceiling - capped here the same way Beluga Sturgeon's real record was, rather than transcribed.",
+    "description": "Cobalt-backed and built to outrun anything in the water, including the boat.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "cutbait",
+        "flash",
+        "saltwater"
+      ],
+      "min_line_lb": 100
+    }
+  },
+  {
+    "id": "mahi_mahi",
+    "name": "Mahi-Mahi",
+    "type": "fish",
+    "family": "dolphinfish",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 65,
+    "size_lb": {
+      "min": 3,
+      "max": 88
+    },
+    "description": "Grows faster than almost any fish in the sea, and loses its color within minutes of coming aboard.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "flash",
+        "baitfish"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "japanese_sardine",
+    "name": "Japanese Sardine",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.22
+    },
+    "description": "Schools by the million, and everything bigger in the bay eats it.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "insect",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "madai",
+    "name": "Red Seabream / Madai",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 80,
+    "size_lb": {
+      "min": 1,
+      "max": 25.6
+    },
+    "_note_size": "11.60kg, Kashima Nada, Ibaraki, August 2020 - Japan's own national game-fishing record.",
+    "description": "Served whole at New Year and weddings alike - the fish of celebration in Japan.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "worm",
+        "jig"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "amadai",
+    "name": "Horsehead Tilefish / Amadai",
+    "type": "fish",
+    "family": "tilefish",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 45,
+    "size_lb": {
+      "min": 0.3,
+      "max": 2.9
+    },
+    "description": "Digs a burrow in soft sand and rarely strays far from the door.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "shrimp",
+        "crustacean"
+      ]
+    }
+  },
+  {
+    "id": "pacific_cod",
+    "name": "Pacific Cod",
+    "type": "fish",
+    "family": "cod",
+    "rarity": "common",
+    "weight": 50,
+    "base_value": 22,
+    "size_lb": {
+      "min": 2,
+      "max": 50
+    },
+    "description": "A cold-water bottom feeder that will eat almost anything that fits in its mouth.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "worm",
+        "jig",
+        "baitfish"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "walleye_pollock",
+    "name": "Walleye Pollock",
+    "type": "fish",
+    "family": "cod",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8.6
+    },
+    "_note_size": "IUCN lists this species Near Threatened, driven by one historically-collapsed Aleutian Basin stock - but it remains one of the most heavily and sustainably fished whitefish on Earth elsewhere in its range, hence common rather than rare here.",
+    "description": "The single most-landed whitefish in the world, and the fish behind most imitation crab.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "minnow",
+        "worm"
+      ]
+    }
+  },
+  {
+    "id": "tachiuo",
+    "name": "Japanese Hairtail / Tachiuo",
+    "type": "fish",
+    "family": "hairtail",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.5,
+      "max": 13.2
+    },
+    "_note_size": "Paired with Trichiurus japonicus specifically - a real, distinct species resolved from Japanese specimens, not the circumglobal T. lepturus 'Largehead Hairtail' the English name usually points to.",
+    "description": "A blade of silver over two meters long and barely wider than a hand, hunting head-up in the water column at dusk.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "jig",
+        "flash"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "kinmedai",
+    "name": "Splendid Alfonsino / Kinmedai",
+    "type": "fish",
+    "family": "alfonsino",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 130,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8.8
+    },
+    "_note_size": "4.0kg, FishBase's published max weight. Given at mid+deep rather than deep-only, both for the real range (25-1250m, usually 400-600m) and because 8.8lb clears the heavy rod tier's 8lb floor with only real margin.",
+    "description": "Bright red and huge-eyed, hauled up from hundreds of meters down for New Year's sushi.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "cutbait",
+        "jig"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "sablefish",
+    "name": "Sablefish / Gindara",
+    "type": "fish",
+    "family": "sablefish",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 60,
+    "size_lb": {
+      "min": 2,
+      "max": 55.1
+    },
+    "_note_size": "Corrected from the source list's 'Longspine Sablefish' - no such species or qualifier exists in Anoplopomatidae (only two species total worldwide). Plain sablefish's own range genuinely reaches southern Japan.",
+    "description": "Black-skinned and buttery, best known in Japan marinated in miso as gindara.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "jig",
+        "worm"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "akamutsu",
+    "name": "Blackthroat Seaperch / Akamutsu",
+    "type": "fish",
+    "family": "seaperch",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 100,
+    "size_lb": {
+      "min": 0.5,
+      "max": 5
+    },
+    "_note_size": "No formal max-weight record was found; weight uses Mebaru's (Sebastes inermis, 35.9cm/800g) own published regression against this species' own 40-60cm length range.",
+    "description": "The black lining of its throat gives it away when the mouth opens - the rest of the fish is bright rose-red.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "shrimp",
+        "jig"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "silver_scabbardfish",
+    "name": "Silver Scabbardfish",
+    "type": "fish",
+    "family": "hairtail",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1,
+      "max": 17.6
+    },
+    "_note_size": "Replaces the source list's unverifiable 'Japanese Scabbardfish (Lepidopus japonicus)', which does not appear in FishBase, WoRMS or Eschmeyer's Catalog under that name. Lepidopus caudatus is real and FishBase explicitly documents it reaching Japan.",
+    "description": "Ribbon-bodied and silver, close enough in shape to Tachiuo to share a family, just from deeper water.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "japanese_butterfish",
+    "name": "Japanese Butterfish",
+    "type": "fish",
+    "family": "butterfish",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 60,
+    "size_lb": {
+      "min": 1,
+      "max": 22.5
+    },
+    "description": "Also called Pacific barrelfish - round-bodied and rich enough to earn the name.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "jig",
+        "shrimp"
+      ],
+      "min_line_lb": 14
+    }
+  },
+  {
+    "id": "pacific_armorhead",
+    "name": "Pacific Armorhead",
+    "type": "fish",
+    "family": "armorhead",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 120,
+    "size_lb": {
+      "min": 0.3,
+      "max": 2.6
+    },
+    "_note_size": "Corrected to Pentaceros wheeleri, the real Japan-adjacent species (Emperor Seamounts) - the source list's Pseudopentaceros richardsoni is a Southern Hemisphere species with no Japan record at all. Given at mid+deep: juveniles are genuinely epipelagic before settling on seamounts as adults.",
+    "description": "Boom-and-bust by nature - dense, unpredictable aggregations on seamounts that collapsed under 1970s-80s trawling and still haven't fully recovered.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "jig",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "greeneye",
+    "name": "Big-eyed Greeneye",
+    "type": "fish",
+    "family": "greeneye",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.3
+    },
+    "_note_size": "Real depth citation (300-350m) is narrower than this venue's other mid+deep fish - kept mid+deep rather than excluded or deep-only (which would be mechanically uncatchable at 0.3lb).",
+    "description": "Named for its eyes, which glow green in a diver's light. Bathydemersal and rarely seen alive.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "worm",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "deep_sea_smelt",
+    "name": "Deep-sea Smelt",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 120,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.15
+    },
+    "description": "Barely bigger than a finger, and a staple in the diet of everything larger down here.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "dough",
+        "insect",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "broadbanded_thornyhead",
+    "name": "Broadbanded Thornyhead",
+    "type": "fish",
+    "family": "thornyhead",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 110,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3.5
+    },
+    "_note_size": "Stands in for the source list's generic 'Deep-sea Rockfish (Sebastolobus spp.)' - Sebastolobus macrochir is the real single species documented specifically off Japan (Sagami Bay to the Kuril Islands), unlike S. alascanus/altivelis, which are North American Pacific species. No formal weight record found; estimated via Mebaru's own regression. Its real depth range (257-1537m) is deeper than this venue's other mid+deep fish.",
+    "description": "Spine-crowned and slow-growing, hauled up from well past where sunlight reaches.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "shrimp",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "baramenuke",
+    "name": "Brickred Rockfish / Baramenuke",
+    "type": "fish",
+    "family": "rockfish",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 115,
+    "size_lb": {
+      "min": 0.5,
+      "max": 4.4
+    },
+    "_note_size": "Replaces the source list's 'Blackbelly Rosefish / Sebastes spp.' - Blackbelly Rosefish is the real common name of Helicolenus dactylopterus, an Atlantic-only species not even in genus Sebastes. Sebastes baramenuke is a real Sebastes documented in northern Japan. No formal weight record found; estimated via Mebaru's own regression.",
+    "description": "Deep, slow-growing, and viviparous - it bears live young rather than laying eggs.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "worm",
+        "jig"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "anglerfish_monkfish",
+    "name": "Anglerfish / Monkfish",
+    "type": "fish",
+    "family": "anglerfish",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 105,
+    "size_lb": {
+      "min": 1,
+      "max": 7.7
+    },
+    "_note_size": "3.5kg/7.7lb, FishBase's published max weight - under the heavy rod tier's 8lb floor. Given at mid+deep rather than deep-only to stay genuinely catchable, matching the Phase 47 Burbot fix; also biologically real, since Lophius litulon ranges across a wide shelf depth, not just the seafloor's deepest reach.",
+    "description": "Almost entirely mouth, with a lure of skin dangling in front of it to bring dinner within striking range.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 8
+    }
   }
 ]);
 
@@ -5369,7 +6361,7 @@ defineContent("game_config.json", {
       "max_fish_lb": 300,
       "min_fish_lb": 15
     },
-    "_comment_endgame_tiers": "big_game stopped being pure headroom in phase 45: Arapaima and Piraiba (Amazon River, Brazil) are real, unfudged record weights (400lb/440lb) that clear extra_heavy's 300lb ceiling, so an extra_heavy rod can still hook either one but risks a snapped rod on the biggest rolls - landing them reliably needs a big_game rod's 600lb ceiling instead. monster remains pure headroom for now: nothing in the game yet comes close to even big_game's own 600lb ceiling, let alone monster's 1200lb one - a future venue's true giant (Caspian Sea's Beluga Sturgeon, or an ocean venue's tuna/marlin/shark) is the more natural first fish to need it. Both tiers' min_fish_lb stay high enough that only the handful of biggest fish in the game register on them at all - a big_game or monster rod still cannot feel a panfish. (Roadmap 3, phase 37; big_game opened by phase 45.)",
+    "_comment_endgame_tiers": "big_game stopped being pure headroom in phase 45: Arapaima and Piraiba (Amazon River, Brazil) are real, unfudged record weights (400lb/440lb) that clear extra_heavy's 300lb ceiling, so an extra_heavy rod can still hook either one but risks a snapped rod on the biggest rolls - landing them reliably needs a big_game rod's 600lb ceiling instead. Russian Sturgeon (Caspian Sea, phase 46) and Yellowfin Tuna (Osaka Bay, phase 49) later joined the same bracket. monster stopped being pure headroom in phase 46, when Beluga Sturgeon (Caspian Sea) became the first fish needing it - Osaka Bay's Bluefin Tuna and Blue Marlin (phase 49) are the second and third. Both tiers' min_fish_lb stay high enough that only the handful of biggest fish in the game register on them at all - a big_game or monster rod still cannot feel a panfish. (Roadmap 3, phase 37; big_game opened by phase 45; monster opened by phase 46.)",
     "big_game": {
       "max_fish_lb": 600,
       "min_fish_lb": 30
@@ -6340,6 +7332,27 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 30,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
+  },
+  {
+    "id": "osaka_bay",
+    "name": "Osaka Bay",
+    "water_type": "saltwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "coastal_storm",
+    "unlock_cost": 45,
+    "tier": "ocean",
+    "travel_fee_same_tier": 60,
+    "travel_fee_up_tier": 220,
+    "boat_only_depths": [
+      "mid",
+      "deep"
+    ],
+    "boat_rental_cost": 120,
+    "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
     "id": "salt_jetty",
