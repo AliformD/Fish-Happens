@@ -1833,3 +1833,179 @@ on the same boat pass correctly *dropped* every fish under its 60lb
 demonstration that the monster rod is genuinely a trade-off, not strictly
 better gear, matching the design intent exactly. No console errors, no
 360px overflow.
+
+## Phase 50 — built
+
+Key West, Florida: the eighth real venue, and the second ocean-tier one
+(Osaka Bay, phase 49, was the first). The user's raw list was unusually
+large - 75 entries across Shore/Off Shore/Deep before cleanup - so this
+phase's final roster, 54 new fish + 19 reuses = 73 total, is bigger than
+any prior single venue, Osaka Bay's own 36 included. Confirmed with the
+user up front that this size was worth building as one phase rather than
+splitting the venue across two.
+
+- **A Plan agent did the exhaustive research pass, and its draft needed
+  one substantial correction before implementation: rarity inflation.**
+  It assigned `legendary` to 11 new fish (six sharks, five more giants).
+  Checked directly against the live catalog: only 14 legendary fish exist
+  across all 188 fish that existed before this phase (7.4%), each a
+  genuine one-per-venue signature giant, and no prior phase had ever
+  added more than 3 new legendaries at once (Osaka Bay: Bluefin Tuna,
+  Yellowfin Tuna, Blue Marlin). Shipping 11 more from a single phase
+  would have nearly doubled the game's entire legendary count and erased
+  what makes the tier feel exclusive. Confirmed directly that rarity and
+  rod-tier requirement are independently-tracked axes in this game, not
+  coupled - `electric_catfish` (51lb max) is legendary while
+  `ship_sturgeon` (264lb max) is only epic - so a fish can legitimately
+  need `big_game`/`monster` gear to land (a pure function of
+  `size_lb.max`) while spawning at a much lower rarity. Re-tiered using
+  that distinction: 4 fish stayed legendary (the three whose real records
+  needed capping against even `monster`'s 1200lb ceiling - Great
+  Hammerhead, Tiger Shark, Sixgill Shark - plus Warsaw Grouper, "a
+  grouper the size of a door," this venue's answer to the already-
+  legendary Goliath Grouper); 3 dropped to epic (Oceanic Whitetip Shark,
+  Bigeye Tuna, Roughtail Stingray); 5 dropped to rare (Silky Shark, Bull
+  Shark, Bigeye Thresher Shark, Blue Shark, Lemon Shark - several of
+  these are, in real life, among the *most commonly encountered* large
+  sharks in Florida despite their size, which their own descriptions now
+  say plainly). base_value and pool weight were rebanded to match each
+  fish's corrected rarity throughout.
+- **A second real bug, caught only during the live Playwright pass, not
+  by any static check: every `big_game`/`monster`-tier rod in the game
+  is deep-only** (`depth_reach: ["deep"]`, no exceptions - checked
+  directly against all six such rods). Six new sharks needing that much
+  power (Great Hammerhead, Tiger Shark, Bull Shark, Silky Shark, Oceanic
+  Whitetip Shark, Lemon Shark) were originally placed at `mid` only,
+  matching the user's "Off Shore" list tier - which meant they could be
+  *hooked* with a weak rod but never reliably *landed* with a rod strong
+  enough to hold them, since no rod combines that much power with `mid`
+  reach. Confirmed the established pattern first: every existing
+  `big_game`/`monster` fish (Arapaima, Piraiba, Russian Sturgeon,
+  Yellowfin Tuna, Beluga Sturgeon, Blue Marlin, Bluefin Tuna) already
+  includes `deep` in its own depth list, either alone or alongside `mid`
+  - never `mid`-only. Fixed by widening all six sharks to `[mid, deep]`,
+  which is also more biologically accurate (large coastal/pelagic sharks
+  genuinely range across both depths, not just the surface). Now encoded
+  as a permanent, catalog-wide self-test guard - not scoped to Key West -
+  so a future phase's big fish can't reintroduce the same gap.
+- **19 reuses, four of which needed real design decisions.** Swordfish
+  turned out to have no depth restriction at all already (the Plan
+  agent's draft wrongly assumed it was deep-only) - simply gained
+  `key_west_florida`, nothing else touched. Blue Marlin was reused on the
+  same "migratory pelagic, one global population" reasoning Osaka Bay's
+  own tuna already established, and renamed from "Pacific Blue Marlin" to
+  plain "Blue Marlin," since the name is now a factual claim the fish no
+  longer satisfies - confirmed by grep that nothing in game logic keys
+  off a fish's display name, so the edit is a pure string correction with
+  zero mechanical footprint, unlike the "flag, don't touch" precedent for
+  already-tuned balance numbers (Walleye's rarity, African Catfish's
+  size). Tarpon, Permit, Red Drum and Gray Snapper were each widened to
+  include `shallow` water - all four have carried `[mid, deep]` since
+  they were built for `salt_jetty`, which has no shallow water at all, so
+  the restriction never mattered before. But real Tarpon/Permit/Bonefish
+  are literally the Florida Keys' "flats grand slam," and Mangrove
+  Snapper (confirmed via the fish's own existing shipped description,
+  "Also called the mangrove snapper") is named for the shallow mangrove
+  shoreline it lives along - leaving the restriction in place would have
+  made the one venue these species are most identity-defining at the one
+  place their identity-defining habitat is unreachable. Verified safe by
+  reading `js/data/validator.js`'s depth-reachability rule directly: it
+  only requires *some* location to offer *some* listed depth, so adding
+  `shallow` cannot break anything at the fish's other location.
+- **A real ocean-mismatch error, the mirror image of Osaka Bay's Black
+  Scabbardfish mistake.** "Deepwater Stingray - *Plesiobatis daviesi*" is
+  confirmed Indo-Pacific only - dropped and replaced with the real
+  **Roughtail Stingray** (*Bathytoshia centroura*), whose 405lb IGFA
+  all-tackle record was landed in Islamorada, Florida - literally the
+  Keys. Black Scabbardfish, by contrast, is correctly kept here (unlike
+  at Osaka Bay) - *Aphanopus carbo* is genuinely North Atlantic, and this
+  is an Atlantic/Gulf venue.
+- **Two vague genus-only entries each resolved to two real species**,
+  matching Osaka Bay's own "bucket of two" precedent (`rockfish`, `cod`,
+  `hairtail`): "Deepwater Grouper" became Warsaw Grouper and Snowy
+  Grouper - both real, both actually fished together on the same Gulf
+  deep-drop trips; "Deepwater Snapper" became Blackfin Snapper and Silk
+  Snapper, the same real deep-reef pairing. "Hammerhead Shark - *Sphyrna
+  spp.*" resolved to Great Hammerhead over Scalloped Hammerhead - the
+  better-documented, more locally iconic choice, since the current IGFA
+  all-tackle record (1,280lb) was caught at Boca Grande, Florida, and
+  Keys hammerhead season (following the spring tarpon run into the
+  shallows) is a real, well-known regional fishery.
+- **`big_game` grows from 4 fish to 10; `monster` grows from 3 fish to
+  9** - real sharks and billfish are enormous. Three of the six new
+  monster-tier fish (Sixgill Shark, Great Hammerhead, Tiger Shark) have
+  real records that clear even `monster`'s 1200lb ceiling and needed the
+  same capping-with-`_note_size`-disclosure treatment Beluga Sturgeon's
+  and Blue Marlin's records got.
+- **13 new family words - fewer than Osaka Bay's 17, despite this phase
+  adding far more new fish (54 vs. 34)** - a direct, honest consequence
+  of how much more Atlantic/Gulf reef taxonomy overlaps with this game's
+  existing buckets: `jack` grows from 5 to 11, `snapper` from 2 to 9,
+  `grouper` from 2 to 8, `tuna` from 4 to 6, `billfish` from 2 to 4.
+  Independently recomputed against the live data before trusting it, the
+  same discipline that caught Osaka Bay's own 16-vs-17 miscount - this
+  time the Plan agent's count was exactly right. New words: `shark` (a
+  9-member coastal/pelagic bucket), `deepsea_shark` (a genuinely
+  different 5-member abyssal/bathyal guild across four distinct real
+  families - the same split logic that separated `mbuna` from `cichlid`
+  at Lake Malawi), `snake_mackerel` (Oilfish + Escolar, real Gempylidae
+  family-mates), `triggerfish`, and six genuine singletons (`bonefish`,
+  `snook`, `ladyfish`, `needlefish`, `tripletail`, `barracuda`, `wrasse`,
+  `lancetfish`). `wahoo` is a flagged judgment call - technically the
+  same family as `mackerel`, but a monotypic genus with a build and fight
+  character distinct enough to earn its own word, the same class of call
+  as Zander/Walleye.
+- **`boat_only_depths` gates both `mid` and `deep`, computed against the
+  real 73-fish roster**: 23 fish (31.5%) shore-reachable, 50 (68.5%) need
+  a boat - close to Osaka Bay's own dual-gate math (28% shore-reachable).
+  `boat_rental_cost: 120` copied from Osaka Bay directly on that basis.
+- **Key West is the second real location with a genuine paid
+  `unlock_cost`** (75, the user's own figure), after Osaka Bay - the
+  cost-gating mechanism (roadmap 2, phase 26) now has two real venues
+  actually exercising it.
+- **No new junk** - no trash list was given for this venue, and the 10
+  universal junk items already apply everywhere.
+
+**Verified** with 583/583 in `tools/self-test.mjs` - one new group, "Key
+West, Florida" (the location and its three depths; all 73 fish naming
+it, including all 19 reuses; every fish's own required depth actually
+offered there; the dual mid+deep boat gate; a real `rentBoat()` call; a
+real `unlockLocation`/`travelToLocation` call against Key West's own
+genuine 75 unlock_cost; the 13 new family words; all 16 new Deep-tier
+fish clearing the 8lb floor with no Burbot-trap fish this phase; a
+blanket dusk-alongside-night safety guard across the whole new roster;
+the depth-widen on Tarpon/Permit/Red Drum/Gray Snapper; the Blue Marlin
+rename; Swordfish confirmed untouched) - plus two milestone checks
+widened from small named lists to the real, much larger big_game (4 to
+10) and monster (3 to 9) rosters, and one new catalog-wide guard (not
+scoped to Key West) asserting every big_game/monster-tier fish lists
+`deep` among its own depths, since every rod at that power tier only
+reaches `deep` - the exact gap the live browser pass caught. Every new
+or changed check confirmed load-bearing by breaking it and watching it
+fail for exactly the right reason, including the new depth-reach guard
+(narrowing Tiger Shark back to `mid`-only correctly failed it) and every
+rarity/depth/rename decision above. `check-content.mjs` clean (0 errors,
+same 3 pre-existing `glow` warnings; also caught and fixed a genuinely
+unreachable `min_line_lb: 120` on Tiger Shark - no line-plus-rig
+combination in the game clears 114lb - lowered to 110) on the widened
+catalog (242 fish, 14 junk, 262 catchable total, 14 locations).
+`coverage.mjs` showed the new-player-reach number correctly unchanged at
+11. `simulate.mjs` at the unchanged default opening landed in the same
+band as before; `simulate.mjs --location=key_west_florida` on the
+starter setup (Worm bait) showed no real species at all, correctly -
+none of the new shallow-tier fish use the worm tag - and a second pass
+with Shrimp bait showed the intended spread (Lane Snapper, Lookdown,
+Florida Pompano, Tripletail, Bonefish, plus the newly-shallow-reachable
+Gray Snapper, Black Drum and Sheepshead). A direct `filterCatchables`
+check against each of the 73 fish's own listed requirements confirmed
+all genuinely catchable. A real Playwright browser check from `file://`
+confirmed the whole loop live and is what surfaced the depth-reach bug
+above: the actual Travel UI showed "Key West, Florida" locked with
+"Unlock for 75" and unlocked/travelled correctly through the real
+button; a shore pass with Shrimp bait showed exactly the right species
+with nothing boat-gated leaking through; a boat pass with a `heavy`-tier
+rod showed a wide, correct mix of mid- and deep-tier fish including every
+giant (pool inclusion only checks a rod's *minimum* floor, not its
+maximum); and swapping to a `monster`-tier rod correctly dropped
+everything under its 60lb floor *and*, after the depth-reach fix, showed
+all six giant sharks that need it. No console errors, no 360px overflow.

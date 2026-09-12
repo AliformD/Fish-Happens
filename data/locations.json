@@ -232,5 +232,26 @@
     ],
     "boat_rental_cost": 150,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
+  },
+  {
+    "id": "key_west_florida",
+    "name": "Key West, Florida",
+    "water_type": "saltwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "coastal_storm",
+    "unlock_cost": 75,
+    "tier": "ocean",
+    "travel_fee_same_tier": 60,
+    "travel_fee_up_tier": 220,
+    "boat_only_depths": [
+      "mid",
+      "deep"
+    ],
+    "boat_rental_cost": 120,
+    "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   }
 ]
