@@ -4959,6 +4959,65 @@ check("the three brand-new family words this phase adds - cyprinid, percid, goby
         && store.byId["round_goby"].family === "goby" && store.byId["racer_goby"].family === "goby");
 
 // ---------------------------------------------------------------------------
+group("Lake Erie (roadmap 3, phase 47)");
+
+const lakeErie = store.byId["lake_erie"];
+
+check("Lake Erie is a real lake-tier, freshwater location offering all three depths",
+    lakeErie !== undefined && lakeErie.tier === "lake" && lakeErie.water_type === "freshwater"
+        && ["shallow", "mid", "deep"].every(depth => lakeErie.available_depths.includes(depth)));
+
+const lakeErieFishIds = [
+    "walleye", "yellow_perch", "northern_pike", "common_carp", "lake_sturgeon", "gizzard_shad",
+    "bluegill", "pumpkinseed", "black_crappie", "channel_catfish", "smallmouth_bass",
+    "largemouth_bass", "freshwater_drum", "white_bass", "rainbow_trout", "muskellunge",
+    "brown_bullhead", "round_goby", "bowfin",
+    "lake_trout", "lake_whitefish", "burbot", "rock_bass", "white_perch",
+    "rainbow_smelt", "emerald_shiner"
+];
+
+check("all 26 real Lake Erie fish actually name it in their requires.locations - including the 19 reused species already real before this phase", (function () {
+    return lakeErieFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return fish !== undefined && Array.isArray(fish.requires.locations)
+            && fish.requires.locations.includes("lake_erie");
+    });
+})(), "missing: " + lakeErieFishIds.filter(id => {
+    const fish = store.byId[id];
+    return !fish || !Array.isArray(fish.requires.locations)
+        || !fish.requires.locations.includes("lake_erie");
+}).join(", "));
+
+check("every Lake Erie fish's own required depth is actually offered there - the same class of bug Phase 39's swordfish regression caught, checked directly", (function () {
+    return lakeErieFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return (fish.requires.depth || []).every(depth => lakeErie.available_depths.includes(depth));
+    });
+})());
+
+check("Lake Erie gates only deep behind a boat rental - shallow and mid stay free, a smaller share of the roster than Caspian Sea's dual gate (only Lake Sturgeon, Muskellunge, Lake Trout and Burbot - 4 of 26 - require deep specifically)", (function () {
+    const withoutBoat = listFishableDepths({ boatRental: null, day: 1, time: "day" }, lakeErie);
+    const withBoat = listFishableDepths(
+        { boatRental: { locationId: "lake_erie", day: 1 }, day: 1, time: "day" },
+        lakeErie);
+    return withoutBoat.includes("shallow") && withoutBoat.includes("mid") && !withoutBoat.includes("deep")
+        && withBoat.includes("shallow") && withBoat.includes("mid") && withBoat.includes("deep");
+})());
+
+check("a real boat rental at Lake Erie works end to end - the same mechanism lake_pier, cypress_creek_texas and caspian_sea already prove, run against this real new location", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.location = "lake_erie";
+    state.world.time = "day";
+    state.money = lakeErie.boat_rental_cost + 100;
+    const result = rentBoat(store, state);
+    return result.ok === true && isBoatRentalActive(state.world, "lake_erie") === true;
+})());
+
+check("the two brand-new family words this phase adds - whitefish, burbot - each load cleanly as real, validated content",
+    store.byId["lake_whitefish"].family === "whitefish" && store.byId["burbot"].family === "burbot");
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");

@@ -491,7 +491,8 @@ defineContent("fish.json", [
       "locations": [
         "lake_pier",
         "river_bend",
-        "cypress_creek_texas"
+        "cypress_creek_texas",
+        "lake_erie"
       ],
       "depth": [
         "shallow",
@@ -523,7 +524,8 @@ defineContent("fish.json", [
     "description": "Orange-bellied and painted like a stained glass window.",
     "requires": {
       "locations": [
-        "lake_pier"
+        "lake_pier",
+        "lake_erie"
       ],
       "depth": [
         "shallow",
@@ -581,7 +583,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
         "shallow",
@@ -665,7 +668,8 @@ defineContent("fish.json", [
       "locations": [
         "lake_pier",
         "river_bend",
-        "cypress_creek_texas"
+        "cypress_creek_texas",
+        "lake_erie"
       ],
       "depth": [
         "shallow",
@@ -717,7 +721,8 @@ defineContent("fish.json", [
       "locations": [
         "lake_pier",
         "river_bend",
-        "cypress_creek_texas"
+        "cypress_creek_texas",
+        "lake_erie"
       ],
       "depth": [
         "mid"
@@ -781,7 +786,8 @@ defineContent("fish.json", [
       "locations": [
         "lake_pier",
         "river_bend",
-        "caspian_sea"
+        "caspian_sea",
+        "lake_erie"
       ],
       "depth": [
         "shallow",
@@ -812,7 +818,8 @@ defineContent("fish.json", [
       "locations": [
         "lake_pier",
         "river_bend",
-        "cypress_creek_texas"
+        "cypress_creek_texas",
+        "lake_erie"
       ],
       "depth": [
         "mid",
@@ -850,7 +857,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "lake_erie"
       ],
       "time": [
         "dusk",
@@ -881,7 +889,8 @@ defineContent("fish.json", [
       "locations": [
         "lake_pier",
         "river_bend",
-        "cypress_creek_texas"
+        "cypress_creek_texas",
+        "lake_erie"
       ],
       "depth": [
         "mid",
@@ -911,7 +920,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "river_bend",
-        "cypress_creek_texas"
+        "cypress_creek_texas",
+        "lake_erie"
       ],
       "depth": [
         "mid",
@@ -947,6 +957,7 @@ defineContent("fish.json", [
       "locations": [
         "river_bend",
         "lake_pier",
+        "lake_erie",
         "caspian_sea"
       ],
       "depth": [
@@ -982,7 +993,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
         "mid",
@@ -1049,7 +1061,8 @@ defineContent("fish.json", [
     "description": "The fish of ten thousand casts. It has been following you for a while.",
     "requires": {
       "locations": [
-        "river_bend"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
         "deep"
@@ -1274,7 +1287,8 @@ defineContent("fish.json", [
     "requires": {
       "locations": [
         "lake_pier",
-        "river_bend"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
         "shallow",
@@ -1302,6 +1316,7 @@ defineContent("fish.json", [
     "description": "Silver and striped. When they push bait to the surface the whole bay boils.",
     "requires": {
       "locations": [
+        "lake_erie",
         "lake_pier",
         "river_bend"
       ],
@@ -1362,6 +1377,7 @@ defineContent("fish.json", [
     "description": "Grunts at you from the bottom of the boat. Nobody is quite sure why.",
     "requires": {
       "locations": [
+        "lake_erie",
         "river_bend",
         "cypress_creek_texas"
       ],
@@ -1459,7 +1475,8 @@ defineContent("fish.json", [
     "description": "A stocked fish that has forgotten it was ever stocked.",
     "requires": {
       "locations": [
-        "river_bend"
+        "river_bend",
+        "lake_erie"
       ],
       "seasons": [
         "winter",
@@ -1545,7 +1562,8 @@ defineContent("fish.json", [
     "description": "Armour plated and older than the pier. Bottom feeding since before the dinosaurs.",
     "requires": {
       "locations": [
-        "river_bend"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
         "deep"
@@ -4236,7 +4254,8 @@ defineContent("fish.json", [
     "description": "A fused pair of fins works like a suction cup, holding it flat against the bottom in real current.",
     "requires": {
       "locations": [
-        "caspian_sea"
+        "caspian_sea",
+        "lake_erie"
       ],
       "depth": [
         "shallow"
@@ -4409,6 +4428,209 @@ defineContent("fish.json", [
         "dough"
       ],
       "min_line_lb": 15
+    }
+  },
+  {
+    "id": "lake_trout",
+    "name": "Lake Trout",
+    "type": "fish",
+    "family": "trout",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 140,
+    "size_lb": {
+      "min": 2,
+      "max": 72
+    },
+    "description": "Pulled back from local extinction one stocked fingerling at a time. Erie's eastern basin only saw them spawning on their own again in 2021, the first time in more than sixty years.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "spoon",
+        "crankbait"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "lake_whitefish",
+    "name": "Lake Whitefish",
+    "type": "fish",
+    "family": "whitefish",
+    "rarity": "uncommon",
+    "weight": 32,
+    "base_value": 30,
+    "size_lb": {
+      "min": 0.5,
+      "max": 14.4
+    },
+    "description": "A soft-mouthed bottom feeder that once filled commercial nets by the million pounds a year. Warmer winters and less ice cover have it sliding again just as it looked like it might come all the way back.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "burbot",
+    "name": "Burbot",
+    "type": "fish",
+    "family": "burbot",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 95,
+    "size_lb": {
+      "min": 1,
+      "max": 25.1
+    },
+    "description": "The only freshwater member of the cod family, and built like one - eel-bodied, one chin whisker, and never seen unless you're fishing the bottom after dark.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "minnow",
+        "worm"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "rock_bass",
+    "name": "Rock Bass",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.15,
+      "max": 3
+    },
+    "description": "Red-eyed and rock-hugging. One of the two tied world records for the species came out of this very lake.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "white_perch",
+    "name": "White Perch",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.2,
+      "max": 4.9
+    },
+    "description": "Not a true perch at all - closer kin to the White Bass than to the Yellow Perch. Spread through the lake thoroughly enough that most anglers call it a nuisance.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "rainbow_smelt",
+    "name": "Rainbow Smelt",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.4
+    },
+    "description": "Runs upriver by the thousands every spring, thin enough that the light shows through it.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "seasons": [
+        "spring"
+      ],
+      "bait_tags": [
+        "insect",
+        "worm",
+        "dough"
+      ]
+    }
+  },
+  {
+    "id": "emerald_shiner",
+    "name": "Emerald Shiner",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 145,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.05
+    },
+    "description": "Barely bigger than a fingernail, and the single most important meal in the whole lake - everything with a mouth big enough eats these.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "insect",
+        "dough",
+        "worm"
+      ]
     }
   }
 ]);
@@ -5672,6 +5894,26 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 40,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
+  },
+  {
+    "id": "lake_erie",
+    "name": "Lake Erie",
+    "water_type": "freshwater",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "lake",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 90,
+    "boat_only_depths": [
+      "deep"
+    ],
+    "boat_rental_cost": 35,
+    "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
   },
   {
     "id": "salt_jetty",
