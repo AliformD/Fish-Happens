@@ -1218,3 +1218,137 @@ content gap - already proven individually reachable by the direct
 `filterCatchables` check above. No console errors either pass, the Travel
 screen correctly showed "Amazon River, Brazil," and a 360px viewport
 sweep of both the Fish and Travel screens showed no horizontal overflow.
+
+## Phase 46 — built
+
+Caspian Sea: the fourth real venue, and the first of the three Tier 3
+"lake" venues from the user's list (Caspian Sea, Lake Erie, Lake Malawi).
+Same no-rarity-words, no-trash-list starting point as the two river
+venues - every rarity/family/weight decision below is researched
+judgment, not a transcription.
+
+- **This phase was already forecast, not a fresh escalation.** Phase 45's
+  own `_comment_endgame_tiers` explicitly named Caspian Sea's Beluga
+  Sturgeon as the anticipated fish to finally need `monster` (600-1200lb),
+  the one rod tier still sitting unused after `big_game` opened last
+  phase. Its best-attested historical record (3,463lb, Volga estuary,
+  1827, itself flagged as disputed above this figure) is nearly 3x
+  `monster`'s own ceiling - the first legendary giant in the game whose
+  number needed a genuine **design cap below a real record** rather than
+  a clean transcription, applying the exact discipline Alligator Gar
+  (Phase 43) set: capped at 1100lb, 100lb of headroom under the ceiling,
+  flagged directly on the entry via a `_note_size` field, never inflated
+  and never trimmed further than the ceiling itself required. Russian
+  Sturgeon, by contrast, needed no cap at all - its real record (507lb)
+  clears `extra_heavy`'s 300lb ceiling but fits cleanly inside `big_game`,
+  joining Arapaima and Piraiba there.
+- **Opening `monster` meant fixing the same two rod-catalog checks Phase
+  45 had just fixed for `big_game`, plus extending the tail-group
+  milestone pattern by one rung.** The rod-catalog check asserting
+  `big_game`'s ceiling covered every fish stopped being true the moment
+  Beluga Sturgeon shipped; rewritten to assert `monster`'s ceiling does
+  instead. The tail-group "first fish requiring big_game" check grew from
+  two names to three (Russian Sturgeon joins Arapaima/Piraiba); a new
+  sibling check asserts Beluga Sturgeon is genuinely the first and only
+  fish requiring `monster`. Both existing `monster`-power rods
+  (`monster_electric_rod`, `big_game_chair_rod`) already had
+  `depth_reach: ["deep"]` from when the rod catalog was first built -
+  **no new gear content was needed this phase**, the same "tier opens
+  with zero new gear" precedent Phase 45 set for `big_game`.
+- **Three new family words, one a deliberate non-reuse.** `sturgeon`
+  (1→7) and `carp` (4→5, Caspian Barbel joins the existing true-barb
+  precedent Nile River set) both simply grew. `percid` is new for
+  European Perch and Caspian Pike-perch/Zander - deliberately **not**
+  filed under the existing `walleye` singleton despite Zander being the
+  same genus as Walleye (*Sander lucioperca* vs. *Sander vitreus*), the
+  closest taxonomic relationship of any family decision so far, because
+  reusing a name that evokes one specific known species would read
+  confusingly for a different one. `goby` is new for four true Gobiidae
+  species, a genuinely distinct bottom-dwelling body plan from the
+  existing `baitfish` bucket - matching how Nile River earned
+  `mormyrid`/`knifefish` rather than folding small fish into something
+  existing just because they're small. `cyprinid` is new for four
+  slender "true minnow" Cyprinidae (Kutum, Roach, Bream, Shemaya) kept
+  separate from the chunkier `carp`-family fish on genuine body-plan
+  grounds. `baitfish` itself simply grew (3→9) - it was never a strict
+  clade even before this phase, and the six additions fit its established
+  ecological definition (small schooling filter/plankton feeders)
+  cleanly.
+- **`water_type: "brackish"` used by a real location for the first time.**
+  The word already existed in the vocabulary but had only ever appeared
+  in a fictional doc example before now - genuinely accurate for the real
+  Caspian.
+- **`boat_only_depths` gates both `mid` and `deep`, a new pattern,
+  computed against the real roster rather than asserted.** Every prior
+  boat-gated location gates exactly one depth. Caspian Sea's real 25-fish
+  roster splits 15 shore-reachable (every goby, most baitfish/cyprinid,
+  European Perch, Common Carp) to 10 boat-needed (every sturgeon but
+  Sterlet, both shads, Pike-perch, Northern Pike, Caspian Barbel) - a
+  genuine 60/40 split that reads as a proportionate escalation of
+  `lake_pier`'s existing one-depth gate for a venue that is a genuine
+  inland sea rather than a pier's casting range, not a suppression of the
+  venue's point.
+- **Two reused species, zero new ones invented for the reuse.**
+  Common Carp and Northern Pike both already existed from earlier venues;
+  each simply gained `caspian_sea` in its own `requires.locations` array,
+  the same reuse pattern both river venues already used for their own
+  overlapping species.
+- **No new junk** - no trash list given for this venue, and the 10
+  universal junk items already apply everywhere with zero edits.
+
+**Verified** with 545/545 in `tools/self-test.mjs` - 6 new checks in
+"Caspian Sea" (the location and its three depths, all 25 fish naming it
+including both reused species, every fish's own depth checked directly
+against what the location offers, the dual mid+deep boat gate confirmed
+via `listFishableDepths` - the first venue to gate two depths at once - a
+real `rentBoat()` call proving the mechanism works end to end at this new
+location, and the three new family words loading cleanly), plus a net +1
+in the tail group (the new monster-milestone check, alongside the
+three-name rewrite of the big_game-milestone check), plus one rod-catalog
+check rewritten in place. Every changed or added check confirmed
+load-bearing by breaking it and watching it fail for exactly the right
+reason: setting Beluga Sturgeon's `size_lb.max` to 600 (at `big_game`'s
+own ceiling) failed both the new monster-milestone check and the
+rod-catalog ceiling check; setting it to 1300 (over `monster`'s ceiling)
+failed the "every fish stays under monster's ceiling" check; removing
+Caspian Sea from Russian Sturgeon's `requires.locations` failed the
+big_game-milestone check (drops to two names) and the "all 25 fish" check
+by name; setting Russian Sturgeon's `size_lb.max` to 250 (under
+`extra_heavy`) failed the milestone check differently (still drops to
+two, wrong reason); removing Caspian Sea from Round Goby's
+`requires.locations` failed the "all 25 fish" check naming exactly that
+fish; narrowing `boat_only_depths` to `["deep"]` only failed the new
+dual-gate check. Every experiment restored via direct edit + diff
+verification. `check-content.mjs` clean (0 errors, same 3 pre-existing
+`glow` warnings) on the widened catalog (133 fish, 14 junk, 153 catchable
+total, 10 locations). `coverage.mjs` showed the new-player-reach number
+correctly unchanged at 11. `simulate.mjs` at the unchanged default
+opening landed in the same band as before; `simulate.mjs
+--location=caspian_sea` on the starter setup showed a clean,
+common-dominated spread matching the real Caspian's biomass (gobies,
+kilka, sprat, anchovy, silverside and roach dominating). A direct
+`filterCatchables` check against each of the 25 fish's own listed
+requirements confirmed all twenty-five genuinely catchable, Beluga and
+Russian Sturgeon included.
+
+In a **real browser opened from `file://`**: traveled to Caspian Sea
+through the actual `travelToLocation` function behind the Travel button
+(the Travel list correctly showed "Caspian Sea" before traveling). A
+shore pass with no boat rented and a shallow cast showed exactly the 15
+shore-reachable species and correctly excluded all 10 boat-gated ones -
+zero leakage either direction, confirmed directly against the location's
+own roster split. A second pass rented a real boat through the actual
+`rentBoat` function, equipped a genuine `monster`-tier setup (Big Game
+Chair Rod, Extreme Braid Line, Creek Button 50 reel, Cut Bait - the setup
+panel resolved with zero problems, line strength read 100lb, "Can reach"
+read Deep), and switched to dusk (boat rentals explicitly exclude literal
+night, confirmed directly in `isBoatRentalActive`, so dusk is the only
+time band that keeps both the boat active and satisfies the sturgeons'
+own `["dusk","night"]` window). With the boat panel reading "Boat rented
+- reaches Mid, Deep until nightfall," expanding the live "What's out
+there" pool list showed **both Beluga Sturgeon and Russian Sturgeon
+genuinely present** - the single most important thing this phase's
+browser pass needed to prove, mirroring Phase 45's Arapaima/Piraiba
+proof. No console errors either pass, and a 360px viewport showed no
+horizontal overflow on the Fish screen with the travel list, gear panel,
+boat panel and pool list all open at once.

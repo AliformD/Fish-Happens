@@ -115,6 +115,27 @@
     "description": "A worn public pier on the town lake."
   },
   {
+    "id": "caspian_sea",
+    "name": "Caspian Sea",
+    "water_type": "brackish",
+    "available_depths": [
+      "shallow",
+      "mid",
+      "deep"
+    ],
+    "weather_profile": "inland_humid",
+    "unlock_cost": 0,
+    "tier": "lake",
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 90,
+    "boat_only_depths": [
+      "mid",
+      "deep"
+    ],
+    "boat_rental_cost": 40,
+    "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
+  },
+  {
     "id": "salt_jetty",
     "name": "Inlet Rock Jetty",
     "water_type": "saltwater",
