@@ -5469,6 +5469,145 @@ check("Deepwater Stingray and Indo-Pacific Conger landed in their researched-cor
 })());
 
 // ---------------------------------------------------------------------------
+group("New Zealand (roadmap 3, phase 52)");
+
+const newZealand = store.byId["new_zealand"];
+
+check("New Zealand is a real ocean-tier, saltwater location offering all three depths",
+    newZealand !== undefined && newZealand.tier === "ocean" && newZealand.water_type === "saltwater"
+        && ["shallow", "mid", "deep"].every(depth => newZealand.available_depths.includes(depth)));
+
+const newZealandFishIds = [
+    "nz_snapper", "kahawai", "yellow_eyed_mullet", "grey_mullet", "nz_trevally", "garfish",
+    "red_gurnard", "rig_shark", "school_shark", "sand_flounder", "yellowtail_kingfish", "blue_cod",
+    "tarakihi", "hapuku", "wreckfish", "john_dory", "bluenose", "blue_moki",
+    "trumpeter", "red_cod", "blue_warehou", "gemfish", "barracouta", "albacore_tuna",
+    "skipjack_tuna", "southern_bluefin_tuna", "swordfish", "blue_shark", "mako_shark", "hoki",
+    "orange_roughy", "ling", "nz_hake", "kinmedai", "smooth_oreo", "black_oreo",
+    "spiky_oreo", "serrulate_grenadier", "black_cardinalfish", "leafscale_gulper_shark", "basketwork_eel", "lookdown_dory"
+];
+
+check("all 42 real New Zealand fish actually name it in their requires.locations - including all 9 reused species, already real fish before this phase", (function () {
+    return newZealandFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return fish !== undefined && Array.isArray(fish.requires.locations)
+            && fish.requires.locations.includes("new_zealand");
+    });
+})(), "missing: " + newZealandFishIds.filter(id => {
+    const fish = store.byId[id];
+    return !fish || !Array.isArray(fish.requires.locations)
+        || !fish.requires.locations.includes("new_zealand");
+}).join(", "));
+
+check("every New Zealand fish's own required depth is actually offered there - the same class of bug Phase 39's swordfish regression caught, checked directly", (function () {
+    return newZealandFishIds.every(function (id) {
+        const fish = store.byId[id];
+        return (fish.requires.depth || []).every(depth => newZealand.available_depths.includes(depth));
+    });
+})());
+
+check("New Zealand gates both mid and deep behind a boat rental - a dual gate like every other ocean venue, not a single-depth gate like the lake-tier venues - shore fishing at shallow stays free", (function () {
+    const withoutBoat = listFishableDepths({ boatRental: null, day: 1, time: "day" }, newZealand);
+    const withBoat = listFishableDepths(
+        { boatRental: { locationId: "new_zealand", day: 1 }, day: 1, time: "day" },
+        newZealand);
+    return withoutBoat.includes("shallow") && !withoutBoat.includes("mid") && !withoutBoat.includes("deep")
+        && withBoat.includes("shallow") && withBoat.includes("mid") && withBoat.includes("deep");
+})());
+
+check("a real boat rental at New Zealand works end to end - the same mechanism every prior ocean and lake location already proves, run against this real new location", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.world.location = "new_zealand";
+    state.world.time = "day";
+    state.money = newZealand.boat_rental_cost + 100;
+    const result = rentBoat(store, state);
+    return result.ok === true && isBoatRentalActive(state.world, "new_zealand") === true;
+})());
+
+check("unlocking New Zealand for real works end to end - it is the fourth real location the unlock-cost gate (roadmap 2, phase 26) applies to, after Osaka Bay, Key West and Mozambique, proven here with its own real unlock_cost of 45 (matching Osaka Bay's, per the user's own figure)", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.money = 10;
+    const tooPoor = travelToLocation(store, state, "new_zealand");
+    state.money = newZealand.unlock_cost + 20;
+    const unlockResult = unlockLocation(store, state, "new_zealand");
+    const nowOpen = isLocationUnlocked(store, state, "new_zealand");
+    state.money = newZealand.travel_fee_up_tier + 20;
+    const canTravelNow = travelToLocation(store, state, "new_zealand");
+    return tooPoor.ok === false && unlockResult.ok === true && nowOpen === true && canTravelNow.ok === true;
+})());
+
+check("this phase adds 10 new family words - kahawai, gurnard, houndshark, grubfish, dory, warehou, trumpeter, morid, oreo, cusk_eel - a direct, honest consequence of New Zealand's cold-temperate fauna sharing almost nothing with this catalog's existing tropical-reef and warm-pelagic buckets", (function () {
+    const newFamilies = {
+        kahawai: "kahawai",
+        red_gurnard: "gurnard",
+        rig_shark: "houndshark", school_shark: "houndshark",
+        blue_cod: "grubfish",
+        john_dory: "dory", lookdown_dory: "dory",
+        bluenose: "warehou", blue_warehou: "warehou",
+        tarakihi: "trumpeter", blue_moki: "trumpeter", trumpeter: "trumpeter",
+        red_cod: "morid",
+        smooth_oreo: "oreo", black_oreo: "oreo", spiky_oreo: "oreo",
+        ling: "cusk_eel"
+    };
+    const assignmentsMatch = Object.keys(newFamilies).every(id => store.byId[id].family === newFamilies[id]);
+    const distinctNewFamilies = new Set(Object.values(newFamilies));
+    return assignmentsMatch && distinctNewFamilies.size === 10;
+})());
+
+check("the three genuinely deep-only new New Zealand fish all clear the heavy rod tier's 8lb min_fish_lb floor with real margin", (function () {
+    const deepOnlyIds = ["smooth_oreo", "leafscale_gulper_shark", "basketwork_eel"];
+    return deepOnlyIds.length === 3 && deepOnlyIds.every(id => store.byId[id].size_lb.max >= 8);
+})());
+
+check("four small New Zealand fish were widened to mid and deep rather than left deep-only, applying the Phase 47 Burbot fix - each genuinely sits under the heavy rod tier's 8lb min_fish_lb floor, confirmed directly rather than assumed", (function () {
+    const widenedIds = ["black_oreo", "spiky_oreo", "serrulate_grenadier", "black_cardinalfish"];
+    return widenedIds.length === 4 && widenedIds.every(id => {
+        const fish = store.byId[id];
+        return fish.requires.depth.includes("mid") && fish.requires.depth.includes("deep")
+            && fish.size_lb.max < 8;
+    });
+})());
+
+check("Swordfish's own depth and time requirements are untouched by its New Zealand reuse - still no depth restriction at all and still night-only",
+    store.byId["swordfish"].requires.depth === undefined
+        && store.byId["swordfish"].requires.time.length === 1 && store.byId["swordfish"].requires.time[0] === "night");
+
+check("no New Zealand fish requires night without also carrying dusk", (function () {
+    return newZealandFishIds
+        .filter(id => id !== "swordfish")
+        .every(id => {
+            const time = store.byId[id].requires.time;
+            return !time || !time.includes("night") || time.includes("dusk");
+        });
+})());
+
+check("Cardinalfish, Grenadier and Deepwater Shark correctly resolved to New Zealand-specific species rather than reusing the already-shipped Mozambique/Key West fish of similar name - a real species-identity mismatch the same class as Hapuku vs. Wreckfish", (function () {
+    const cardinalfishDistinct = store.byId["black_cardinalfish"] !== store.byId["deepwater_cardinalfish"]
+        && !store.byId["deepwater_cardinalfish"].requires.locations.includes("new_zealand");
+    const grenadierDistinct = store.byId["serrulate_grenadier"] !== store.byId["softhead_grenadier"]
+        && !store.byId["softhead_grenadier"].requires.locations.includes("new_zealand");
+    const gulperSharkDistinct = store.byId["leafscale_gulper_shark"] !== store.byId["gulper_shark"]
+        && !store.byId["gulper_shark"].requires.locations.includes("new_zealand");
+    return cardinalfishDistinct && grenadierDistinct && gulperSharkDistinct;
+})());
+
+check("Hapuku is a genuinely new, distinct fish from the already-shipped Wreckfish, which was reused for the source list's separate 'Bass' entry instead", (function () {
+    const hapuku = store.byId["hapuku"];
+    const wreckfish = store.byId["wreckfish"];
+    return hapuku !== undefined && hapuku.id !== wreckfish.id
+        && wreckfish.requires.locations.includes("new_zealand");
+})());
+
+check("Bluenose and Gemfish were each merged into one multi-depth fish rather than shipped as two separate entries, resolving the source list's own internal duplicates between its Off Shore and Deep tiers", (function () {
+    const bluenose = store.byId["bluenose"];
+    const gemfish = store.byId["gemfish"];
+    return bluenose.requires.depth.includes("mid") && bluenose.requires.depth.includes("deep")
+        && gemfish.requires.depth.includes("mid") && gemfish.requires.depth.includes("deep");
+})());
+
+// ---------------------------------------------------------------------------
 group("The real content still loads clean");
 
 const realErrors = validationResult.problems.filter(problem => problem.severity === "error");
@@ -5486,7 +5625,7 @@ check("every fish in the game stays under monster's ceiling - the real ceiling w
     "over the ceiling: " + store.lists.fish.filter(fish => fish.size_lb.max > store.gameConfig.rod_power_table.monster.max_fish_lb)
         .map(fish => fish.id + "=" + fish.size_lb.max).join(", "));
 
-check("thirteen fish genuinely require big_game power now - all clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, three of them added at once by Mozambique (phase 51) - and nothing else in the catalog does either", (function () {
+check("fourteen fish genuinely require big_game power now - all clear extra_heavy's 300lb ceiling but stay under big_game's 600lb one, one more added by New Zealand (phase 52) - and nothing else in the catalog does either", (function () {
     const table = store.gameConfig.rod_power_table;
     const needsBigGame = store.lists.fish.filter(fish =>
         fish.size_lb.max > table.extra_heavy.max_fish_lb
@@ -5494,21 +5633,21 @@ check("thirteen fish genuinely require big_game power now - all clear extra_heav
     const ids = needsBigGame.map(f => f.id).sort();
     const expected = ["arapaima", "bigeye_tuna", "blue_shark", "giant_grouper", "lemon_shark",
         "napoleon_wrasse", "oceanic_whitetip_shark", "piraiba", "roughtail_stingray", "russian_sturgeon",
-        "striped_marlin", "warsaw_grouper", "yellowfin_tuna"];
+        "southern_bluefin_tuna", "striped_marlin", "warsaw_grouper", "yellowfin_tuna"];
     return ids.length === expected.length && ids.every((id, i) => id === expected[i]);
 })(), "found: " + store.lists.fish.filter(fish => {
     const table = store.gameConfig.rod_power_table;
     return fish.size_lb.max > table.extra_heavy.max_fish_lb && fish.size_lb.max <= table.big_game.max_fish_lb;
 }).map(f => f.id).join(", "));
 
-check("eleven fish genuinely require monster power now - all clear big_game's 600lb ceiling but stay under monster's own 1200lb one, two of them added at once by Mozambique (phase 51) - and nothing else in the catalog does either", (function () {
+check("twelve fish genuinely require monster power now - all clear big_game's 600lb ceiling but stay under monster's own 1200lb one, one more added by New Zealand (phase 52) - and nothing else in the catalog does either", (function () {
     const table = store.gameConfig.rod_power_table;
     const needsMonster = store.lists.fish.filter(fish =>
         fish.size_lb.max > table.big_game.max_fish_lb
         && fish.size_lb.max <= table.monster.max_fish_lb);
     const ids = needsMonster.map(f => f.id).sort();
     const expected = ["beluga_sturgeon", "bigeye_thresher_shark", "black_marlin", "blue_marlin", "bluefin_tuna",
-        "bull_shark", "great_hammerhead", "great_white_shark", "silky_shark", "sixgill_shark", "tiger_shark"];
+        "bull_shark", "great_hammerhead", "great_white_shark", "mako_shark", "silky_shark", "sixgill_shark", "tiger_shark"];
     return ids.length === expected.length && ids.every((id, i) => id === expected[i]);
 })(), "found: " + store.lists.fish.filter(fish => {
     const table = store.gameConfig.rod_power_table;

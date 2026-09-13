@@ -1688,7 +1688,8 @@
       "locations": [
         "offshore_wreck",
         "osaka_bay",
-        "key_west_florida"
+        "key_west_florida",
+        "new_zealand"
       ],
       "time": [
         "night"
@@ -4962,7 +4963,8 @@
     "description": "Long-finned and pale-fleshed, canned more than any other tuna on Earth.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "osaka_bay",
+        "new_zealand"
       ],
       "depth": [
         "mid",
@@ -4994,7 +4996,8 @@
       "locations": [
         "osaka_bay",
         "key_west_florida",
-        "mozambique"
+        "mozambique",
+        "new_zealand"
       ],
       "depth": [
         "mid",
@@ -5297,7 +5300,8 @@
     "requires": {
       "locations": [
         "osaka_bay",
-        "mozambique"
+        "mozambique",
+        "new_zealand"
       ],
       "depth": [
         "mid",
@@ -6746,7 +6750,8 @@
     "requires": {
       "locations": [
         "key_west_florida",
-        "mozambique"
+        "mozambique",
+        "new_zealand"
       ],
       "depth": [
         "deep"
@@ -7517,7 +7522,8 @@
     "description": "Grey, schooling, and everywhere along the shoreline - the fish every other fish here is ultimately following.",
     "requires": {
       "locations": [
-        "mozambique"
+        "mozambique",
+        "new_zealand"
       ],
       "depth": [
         "shallow"
@@ -7940,7 +7946,8 @@
     "description": "A big, deep-bodied jack that hunts reef structure and drop-offs, closely related to Almaco Jack and Greater Amberjack.",
     "requires": {
       "locations": [
-        "mozambique"
+        "mozambique",
+        "new_zealand"
       ],
       "depth": [
         "mid",
@@ -8389,7 +8396,8 @@
     "description": "A huge, deep-dwelling relative of Hapuku, found holding tight to wrecks and deep reef structure.",
     "requires": {
       "locations": [
-        "mozambique"
+        "mozambique",
+        "new_zealand"
       ],
       "depth": [
         "deep"
@@ -8448,7 +8456,8 @@
     "description": "A deep orange, slow-growing fish from cold water far below the reef, astonishingly long-lived for its modest size.",
     "requires": {
       "locations": [
-        "mozambique"
+        "mozambique",
+        "new_zealand"
       ],
       "depth": [
         "deep"
@@ -8697,6 +8706,988 @@
         "worm"
       ],
       "min_line_lb": 15
+    }
+  },
+  {
+    "id": "nz_snapper",
+    "name": "Snapper",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 45,
+    "size_lb": {
+      "min": 0.5,
+      "max": 37.94
+    },
+    "_note_size": "17.2kg (37lb 15oz), Kelly Shorland, New Zealand, 8 January 1992 - IGFA all-tackle world record. Same genus, Pagrus, as the already-shipped Red Seabream/Madai - real family and genus fit.",
+    "description": "Pink-red over rock and sand, worked from wharves and rock ledges the length of the coast - New Zealand's single most-targeted recreational fish.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "baitfish",
+        "cutbait"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "kahawai",
+    "name": "Kahawai",
+    "type": "fish",
+    "family": "kahawai",
+    "rarity": "common",
+    "weight": 110,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.5,
+      "max": 19.27
+    },
+    "_note_size": "8.74kg (19lb 4oz), David Lugton, Currarong, Australia, 9 January 1994 - IGFA all-tackle world record for the species (called Australian Salmon there, though it is not related to true salmon at all).",
+    "description": "Chases baitfish into the shallows in slashing, splashing schools - fights far harder than its reputation as bait or berley suggests.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "spoon",
+        "minnow"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "yellow_eyed_mullet",
+    "name": "Yellow-eyed Mullet",
+    "type": "fish",
+    "family": "mullet",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.1,
+      "max": 2.09
+    },
+    "_note_size": "950g, FishBase's published maximum weight. A different genus (Aldrichetta) from the already-shipped Grey Mullet (Mugil) - same real family, Mugilidae, so the family bucket is reused but the fish is not.",
+    "description": "A slim harbour and estuary mullet, yellow-eyed and quick, schooling thick enough to colour the shallows.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "bread",
+        "dough",
+        "worm"
+      ]
+    }
+  },
+  {
+    "id": "nz_trevally",
+    "name": "Trevally",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1,
+      "max": 33.56
+    },
+    "_note_size": "15.25kg (33lb 9oz), IGFA all-tackle world record for silver/white trevally (Pseudocaranx georgianus/dentex).",
+    "description": "Deep-bodied and hard-fighting, schooling over sand flats and reef edges within easy casting range of the rocks.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "minnow",
+        "flash"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "garfish",
+    "name": "Garfish / Piper",
+    "type": "fish",
+    "family": "halfbeak",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.05,
+      "max": 1.5
+    },
+    "_note_size": "No formal weight record found; scaled from the already-shipped Japanese Halfbeak (same family, 0.9lb at roughly 30cm) for this species' documented ~40cm maximum length.",
+    "description": "The lower jaw runs out into a thin orange spike, skimming the surface film in tight silver schools.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "red_gurnard",
+    "name": "Red Gurnard",
+    "type": "fish",
+    "family": "gurnard",
+    "rarity": "common",
+    "weight": 90,
+    "base_value": 10,
+    "size_lb": {
+      "min": 0.3,
+      "max": 4.4
+    },
+    "_note_size": "2kg, FishBase's published maximum weight.",
+    "description": "Walks the sand on finger-like fin rays before it swims, and fans a bright blue-edged pectoral fin wide once it's hooked.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "shrimp"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "rig_shark",
+    "name": "Rig / Spotted Gummy Shark",
+    "type": "fish",
+    "family": "houndshark",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 70,
+    "size_lb": {
+      "min": 2,
+      "max": 17
+    },
+    "_note_size": "No formal IGFA record for this New Zealand-endemic houndshark; the largest documented rod-caught specimen found is a 17lb fish, South Rakaia Beach - in line with the species' own documented maximum length of 151cm (females).",
+    "description": "New Zealand's own small houndshark, the 'flake' of the fish-and-chip shop, taken by the same surfcasters who work the beach for Kahawai.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "cutbait",
+        "baitfish"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "school_shark",
+    "name": "School Shark",
+    "type": "fish",
+    "family": "houndshark",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 90,
+    "size_lb": {
+      "min": 3,
+      "max": 62
+    },
+    "_note_size": "28.12kg (62lb), Kevin Mcloughlin, Port MacDonnell, Australia, 2 May 2021 - IGFA all-tackle world record for the species (also called Tope); a wide-ranging temperate houndshark also fished commercially around New Zealand. A different real family (Triakidae) from the game's existing shark bucket (Carcharhinidae/Sphyrnidae/Lamnidae), so it shares the new houndshark word with Rig instead.",
+    "description": "A slim grey houndshark that schools by size and sex, fished commercially here for the same liver oil that once lit half the country's lamps.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "sand_flounder",
+    "name": "Sand Flounder",
+    "type": "fish",
+    "family": "flatfish",
+    "rarity": "common",
+    "weight": 120,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.1,
+      "max": 1.76
+    },
+    "_note_size": "800g, typical documented maximum weight. Resolves the source list's genus-only 'Flatfish/Flounder (Rhombosolea spp.)' to Sand Flounder, the most commonly caught and best-documented of New Zealand's several Rhombosolea species.",
+    "description": "Lies buried in harbour sand with both eyes on the same side of its head, waiting for the tide to bring the next meal past.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "shrimp",
+        "cutbait"
+      ]
+    }
+  },
+  {
+    "id": "blue_cod",
+    "name": "Blue Cod",
+    "type": "fish",
+    "family": "grubfish",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 35,
+    "size_lb": {
+      "min": 0.5,
+      "max": 9.5
+    },
+    "_note_size": "4.31kg, New Zealand all-tackle record. Despite the name, this is not a true cod (Gadidae) at all but a grubfish (Pinguipedidae) - the same class of common-name trap this catalog already caught with Hake vs. Cod - so it earns its own family word rather than joining the existing cod bucket.",
+    "description": "Blue-green and aggressive, a reef ambush predator that will follow a jig right up to the surface.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "tarakihi",
+    "name": "Tarakihi",
+    "type": "fish",
+    "family": "trumpeter",
+    "rarity": "uncommon",
+    "weight": 35,
+    "base_value": 30,
+    "size_lb": {
+      "min": 0.5,
+      "max": 13.2
+    },
+    "_note_size": "Commonly-cited maximum weight is 2.9kg, though specimens to 6kg (13.2lb) are documented - the higher figure is used, disclosed given the spread in the literature. Genus Nemadactylus was recently reclassified from Cheilodactylidae into Latridae, the same real family as Trumpeter (Latris) and Blue Moki (Latridopsis) - all three genuinely share this family word under current taxonomy.",
+    "description": "New Zealand's staple table fish, taken over reef and foul ground in numbers that once supported the country's biggest inshore fishery.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "shrimp",
+        "crustacean"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "hapuku",
+    "name": "Hapuku / Groper",
+    "type": "fish",
+    "family": "wreckfish",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 130,
+    "size_lb": {
+      "min": 3,
+      "max": 220.5
+    },
+    "_note_size": "The species is documented to 100kg (220.5lb); New Zealand's own all-tackle record is 68.0kg (149.9lb), M. Hulena, Hawke's Bay, 15 January 2005. The real, well-documented southern-hemisphere-temperate species (Polyprion oxygeneios) genuinely native to New Zealand - unlike the already-shipped Wreckfish (Polyprion americanus), which this game's own Mozambique review used specifically because true Hapuku has no confirmed Mozambique range.",
+    "description": "A huge, slow-growing bottom predator - New Zealand's own giant grouper-equivalent, and the real fish the already-shipped Wreckfish was named to distinguish itself from.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig",
+        "deep"
+      ],
+      "min_line_lb": 50
+    }
+  },
+  {
+    "id": "john_dory",
+    "name": "John Dory",
+    "type": "fish",
+    "family": "dory",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 40,
+    "size_lb": {
+      "min": 0.5,
+      "max": 9.06
+    },
+    "_note_size": "9lb 1oz, Tim Christian, Mercury Bay, New Zealand, 2016 - IGFA all-tackle world record.",
+    "description": "Flat as a coin and nearly invisible head-on, it drifts alongside baitfish until it's close enough to snap them sideways.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "minnow"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "bluenose",
+    "name": "Bluenose",
+    "type": "fish",
+    "family": "warehou",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 140,
+    "size_lb": {
+      "min": 3,
+      "max": 138.9
+    },
+    "_note_size": "63kg (138.9lb), FishBase's documented global maximum weight; New Zealand's own all-tackle record is 40.4kg (89lb). Merges the source list's Off Shore and Deep entries, the same species listed at two depth tiers. Real family Centrolophidae, shared with Blue Warehou.",
+    "description": "A big-eyed deepwater predator taken well out past the shelf edge, prized enough that its market name is protected by law from being used for anything else.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig",
+        "deep"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "blue_moki",
+    "name": "Blue Moki",
+    "type": "fish",
+    "family": "trumpeter",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 32,
+    "size_lb": {
+      "min": 1,
+      "max": 20.06
+    },
+    "_note_size": "9.1kg, New Zealand all-tackle record.",
+    "description": "A long-snouted bottom fish that roots through gravel and kelp holdfasts for the shellfish and worms hiding underneath.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "shrimp",
+        "crustacean"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "trumpeter",
+    "name": "Trumpeter",
+    "type": "fish",
+    "family": "trumpeter",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 45,
+    "size_lb": {
+      "min": 1,
+      "max": 55.1
+    },
+    "_note_size": "25.0kg, FishBase's published maximum weight for Latris lineata.",
+    "description": "Long-lived and slow-growing - some tagged fish are recaptured decades later, barely changed in size.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "shrimp",
+        "crustacean",
+        "cutbait"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "red_cod",
+    "name": "Red Cod",
+    "type": "fish",
+    "family": "morid",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 12,
+    "size_lb": {
+      "min": 0.3,
+      "max": 6.6
+    },
+    "_note_size": "Typically 0.8-1.3kg; specimens to 3kg (6.6lb) documented at 80cm - the higher figure is used. Despite the name, this is not a true cod (Gadidae) but a morid (Moridae) - the same 'cod' common-name trap already caught with Hake - so it earns its own family word. Its real weight also happens to sit under the heavy rod tier's 8lb min_fish_lb floor, but this is not a Burbot-trap widen: it was already placed at mid+deep, not deep-only, on real biology grounds (Red Cod range broadly across the inshore-to-shelf gradient), so the floor was never actually at risk here.",
+    "description": "Soft-fleshed and short-lived, caught in huge numbers over sand and mud - not a true cod at all, just an old sailor's name for the shape.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "worm"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "blue_warehou",
+    "name": "Blue Warehou",
+    "type": "fish",
+    "family": "warehou",
+    "rarity": "common",
+    "weight": 75,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.5,
+      "max": 15.4
+    },
+    "_note_size": "Typically 1-3kg; specimens to 7kg (15.4lb) documented.",
+    "description": "A schooling pelagic fish, silver-blue and deep-bodied, that moves inshore in huge numbers on a predictable seasonal run.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "baitfish"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "gemfish",
+    "name": "Gemfish",
+    "type": "fish",
+    "family": "snake_mackerel",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 50,
+    "size_lb": {
+      "min": 1,
+      "max": 24.69
+    },
+    "_note_size": "11.18kg (24lb 11oz), Ben Chissell, Tutukaka, New Zealand, 11 February 2019 - IGFA all-tackle world record. Merges the source list's Off Shore and Deep entries, the same species listed at two depth tiers. Real family Gempylidae, shared with the already-shipped Oilfish, Escolar and Snake Mackerel, and with Barracouta.",
+    "description": "A long, silver, snake-mackerel relative that schools at the edge of the continental shelf and fights well above its weight.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "barracouta",
+    "name": "Barracouta",
+    "type": "fish",
+    "family": "snake_mackerel",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 10,
+    "size_lb": {
+      "min": 1,
+      "max": 15.4
+    },
+    "_note_size": "Maximum recorded weight is cited as 6-7kg (13.2-15.4lb) across sources; the higher figure is used.",
+    "description": "Vicious and razor-toothed, and everywhere - the fish every other predator on this coast is also trying to eat, called Snoek across the Indian Ocean under the same scientific name.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "baitfish",
+        "flash"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "southern_bluefin_tuna",
+    "name": "Southern Bluefin Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "legendary",
+    "weight": 0.7,
+    "base_value": 1050,
+    "size_lb": {
+      "min": 20,
+      "max": 382.75
+    },
+    "_note_size": "382lb 12oz (173.6kg), Charles Baty, off White Island, New Zealand, 7 August 2022 - IGFA all-tackle world record, also the New Zealand national record. IUCN Critically Endangered - one of the most heavily overfished tuna species in the world. Clears extra_heavy's 300lb ceiling, so needs big_game power and correctly includes deep in its own depth list.",
+    "description": "The most valuable fish in the ocean by weight, and one of the most endangered - New Zealand's own game-fishing grounds hold the current world record.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "minnow",
+        "flash"
+      ],
+      "min_line_lb": 90
+    }
+  },
+  {
+    "id": "mako_shark",
+    "name": "Shortfin Mako Shark",
+    "type": "fish",
+    "family": "shark",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 950,
+    "size_lb": {
+      "min": 15,
+      "max": 1190
+    },
+    "_note_size": "Real IGFA all-tackle record is 1,221lb, Luke Sweeney, Chatham, Massachusetts, USA, 21 July 2001 - clears even monster's 1200lb ceiling, capped at 1190lb the same way Sixgill Shark's, Black Marlin's and Great White Shark's records were. A cosmopolitan species and a genuine, well-documented New Zealand gamefish in its own right, not just a Massachusetts one. Same family (Lamnidae) as the already-shipped Great White Shark.",
+    "description": "The fastest shark in the ocean, capable of clearing the water entirely once hooked.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 100
+    }
+  },
+  {
+    "id": "hoki",
+    "name": "Hoki",
+    "type": "fish",
+    "family": "hake",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 10,
+    "size_lb": {
+      "min": 0.5,
+      "max": 13.2
+    },
+    "_note_size": "Maximum published weight is cited between 1.5kg and 6kg across sources; the higher figure (6kg/13.2lb) is used, disclosed given the spread in the literature. New Zealand's single largest fishery by volume.",
+    "_note_taxonomy": "Genus Macruronus is placed in family Merlucciidae by FishBase, the same family as the already-shipped Cape Hake pair and the new Southern Hake below - a disclosed judgment call, the same class as this catalog's existing wahoo singleton-family call.",
+    "description": "A long, silver, big-eyed fish hauled up by the trawl-load from well below the reach of any hook most anglers will ever drop.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "ling",
+    "name": "Ling",
+    "type": "fish",
+    "family": "cusk_eel",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 42,
+    "size_lb": {
+      "min": 1,
+      "max": 50.7
+    },
+    "_note_size": "160cm (23kg/50.7lb), the documented maximum size on the Chatham Rise. Not related to the true Ling of the Northern Hemisphere (Molva molva, family Lotidae) - this is Genypterus blacodes, family Ophidiidae, the cusk-eels.",
+    "description": "An eel-shaped bottom predator with a face like a conger and flesh prized enough to be sold fresh at a premium over almost anything else on this list.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "nz_hake",
+    "name": "Hake",
+    "type": "fish",
+    "family": "hake",
+    "rarity": "common",
+    "weight": 85,
+    "base_value": 14,
+    "size_lb": {
+      "min": 1,
+      "max": 39.7
+    },
+    "_note_size": "Maximum size is documented as both 14kg and 18kg (39.7lb) across sources at up to 132cm - the higher figure is used, disclosed given the spread. Same genus, Merluccius, as the already-shipped Cape Hake pair - real family and genus fit.",
+    "description": "A long-bodied, big-mouthed predator hauled from well below the reach of anything but a boat, sold fresh and split down the coast.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig",
+        "deep"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "smooth_oreo",
+    "name": "Smooth Oreo",
+    "type": "fish",
+    "family": "oreo",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 60,
+    "size_lb": {
+      "min": 1,
+      "max": 11.02
+    },
+    "_note_size": "5.0kg, FishBase's published maximum weight. Clears the heavy rod tier's 8lb min_fish_lb floor with real margin, so this one stays deep-only.",
+    "description": "A deep, round-bodied dory hauled from cold water on the continental slope, less angular and less spiky than its two close relatives.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "black_oreo",
+    "name": "Black Oreo",
+    "type": "fish",
+    "family": "oreo",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 65,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3.3
+    },
+    "_note_size": "1.5kg, FishBase's published maximum weight - smaller than Smooth Oreo's own documented maximum despite Black Oreo commonly being described as the larger-bodied of the two; the published figures are used as given. Listed at mid and deep rather than deep-only since it sits under the heavy rod tier's 8lb min_fish_lb floor - the same Burbot-trap fix used elsewhere in this catalog, disclosed as a catchability compromise rather than certain biology, since this is genuinely a 600-1200m abyssal species.",
+    "description": "One of New Zealand's two commercially fished oreo dories, sharper-spined and darker than its Smooth cousin, found only in the Southern Hemisphere.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "spiky_oreo",
+    "name": "Spiky Oreo",
+    "type": "fish",
+    "family": "oreo",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 60,
+    "size_lb": {
+      "min": 0.3,
+      "max": 4.4
+    },
+    "_note_size": "2.0kg, FishBase's published maximum weight. Listed at mid and deep rather than deep-only for the same disclosed Burbot-trap catchability compromise as Black Oreo.",
+    "description": "The smallest and least-often-landed of the three oreo dories, its dorsal and pelvic spikes even more pronounced than Black Oreo's.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "serrulate_grenadier",
+    "name": "Serrulate Grenadier",
+    "type": "fish",
+    "family": "grenadier",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 60,
+    "size_lb": {
+      "min": 0.2,
+      "max": 1.5
+    },
+    "_note_size": "No formal weight record found, the same as the already-shipped Softhead Grenadier - scaled down from that fish's own disclosed 3lb estimate for this species' documented shorter 45cm maximum length (vs. Softhead Grenadier's roughly 60cm). Listed at mid and deep rather than deep-only for the same disclosed Burbot-trap catchability compromise. Resolves the source list's genus-only 'Rattail/Grenadier (Coryphaenoides spp.)' to Coryphaenoides serrulatus specifically - the already-shipped Softhead Grenadier is a different genus, Malacocephalus, so it is not reused here.",
+    "description": "A rat-tailed deepwater fish with an oversized head and a body that tapers to almost nothing, found on the same slope grounds as the oreo dories.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "black_cardinalfish",
+    "name": "Black Cardinalfish",
+    "type": "fish",
+    "family": "cardinalfish",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 75,
+    "size_lb": {
+      "min": 0.5,
+      "max": 6.6
+    },
+    "_note_size": "0.8-2.5kg, typical weight range; up to 3kg (6.6lb) documented as a maximum. Can live past 100 years old. Listed at mid and deep rather than deep-only since its real weight sits under the heavy rod tier's 8lb min_fish_lb floor - the same Burbot-trap fix already used for the already-shipped Deepwater Cardinalfish, disclosed as a catchability compromise. Resolves the source list's genus-only 'Cardinalfish (Epigonus spp.)' to Epigonus telescopus specifically - the already-shipped Deepwater Cardinalfish (Epigonus idai) is documented as endemic to Mozambique, known from nowhere else, so it is not reused here.",
+    "description": "A big-eyed, purplish-black deepwater fish that schools in loose clouds well off the bottom over rough ground - one of the longest-lived fish on this coast.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "leafscale_gulper_shark",
+    "name": "Leafscale Gulper Shark",
+    "type": "fish",
+    "family": "deepsea_shark",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 95,
+    "size_lb": {
+      "min": 3,
+      "max": 24
+    },
+    "_note_size": "No formal angling record exists - like the already-shipped Gulper Shark, this deepwater species is essentially never rod-caught. FishBase gives a documented maximum length of 164cm, scaled here the same way the already-shipped Gulper Shark's own 25lb estimate was, given its near-identical 166cm maximum length. Resolves the source list's genus-only 'Deepwater Shark (Centrophorus spp.)' to Centrophorus squamosus (Leafscale Gulper Shark) specifically, rather than reusing the already-shipped Gulper Shark (Centrophorus granulosus) - that species' own documented range is a broad circumglobal band that does not specifically confirm New Zealand, where the genuinely well-documented, commercially-managed deepwater species is this one instead.",
+    "description": "A slow-moving, large-eyed shark taken from well past where the sun reaches, fished commercially on the same grounds as Hoki and the Oreo dories.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "basketwork_eel",
+    "name": "Basketwork Eel",
+    "type": "fish",
+    "family": "eel",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1,
+      "max": 11
+    },
+    "_note_size": "No formal weight record found; FishBase gives a documented maximum length of 180cm. Scaled down from the already-shipped Indo-Pacific Conger's own 15lb estimate at a comparable length, adjusted for this family's more slender cutthroat-eel body plan. Clears the heavy rod tier's 8lb floor, so stays deep-only, matching its real 183-2000m range.",
+    "description": "A slender, big-eyed eel found on the continental slope far past 1,000m, named for the loosely woven look of its gill structure.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "lookdown_dory",
+    "name": "Lookdown Dory",
+    "type": "fish",
+    "family": "dory",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 38,
+    "size_lb": {
+      "min": 0.3,
+      "max": 4.4
+    },
+    "_note_size": "No formal weight record found; scaled from the documented common-length-to-maximum-length ratio (33cm common vs. 63cm maximum) off an average reported weight of roughly 2lb. Also called King Dory; family Cyttidae, closely related to John Dory's Zeidae, both order Zeiformes 'dories' - the shared family word is a disclosed ecological/order-level call, the same looseness this catalog already uses for shark and eel.",
+    "description": "A smaller, deeper-bodied cousin of John Dory, taken from the same shelf-edge grounds a little further down.",
+    "requires": {
+      "locations": [
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "minnow"
+      ],
+      "min_line_lb": 10
     }
   }
 ]

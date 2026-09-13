@@ -2198,3 +2198,173 @@ its maximum); and swapping to a `monster`-tier rod correctly dropped
 everything under its 60lb floor while showing both Black Marlin and
 Great White Shark - confirmation, not discovery, that the depth-reach
 rule held this time. No console errors, no 360px overflow.
+
+## Phase 52 — built
+
+New Zealand: the tenth real venue, and the fourth of six planned
+ocean-tier ones (Osaka Bay, phase 49; Key West, Florida, phase 50;
+Mozambique, phase 51). The raw 45-entry list cleaned up to **33 new
+fish + 9 reuses = 42 total**, after resolving three internal
+duplicates in the user's own list: Swordfish/Broadbill (the same fish
+under two names, resolved to a single clean reuse) and Bluenose and
+Gemfish (each listed once under Off Shore and once again under Deep,
+merged into one multi-depth fish apiece rather than shipped twice).
+This is the cleanest phase yet by a wide margin - every load-bearing
+claim in the research held up under direct verification with **zero
+corrections needed**, a first among the four ocean venues (Key West
+needed an 11-fish rarity-inflation fix; Mozambique needed 4 minor
+rarity-band fixes), and the full verification suite - self-test,
+check-content, coverage, simulate, the direct `filterCatchables`
+diagnostic, and a real Playwright browser pass - found nothing to fix
+either.
+
+- **Three of the user's own pre-flagged "verify before reusing"
+  candidates turned out to be real species mismatches**, the same
+  class of error this catalog has now caught at every prior ocean
+  venue. All three already-shipped fish are real, correctly-identified
+  species - just not for this coast. `deepwater_cardinalfish`
+  (*Epigonus idai*) is documented endemic to Mozambique, "known from
+  nowhere else" - resolved instead to the genuinely New Zealand-wide
+  **Black Cardinalfish** (*Epigonus telescopus*, confirmed EEZ-wide at
+  300-1100m, living past 100 years). `softhead_grenadier`
+  (*Malacocephalus laevis*) is a different genus entirely from the
+  *Coryphaenoides* the source list actually asked for - resolved to
+  **Serrulate Grenadier** (*Coryphaenoides serrulatus*), the
+  shallowest-occurring and best dual-range-documented (New Zealand plus
+  southern Australia) of three real candidates researched.
+  `gulper_shark` (*Centrophorus granulosus*) has only a broad,
+  non-New-Zealand-specific circumglobal range on FishBase - resolved
+  instead to **Leafscale Gulper Shark** (*Centrophorus squamosus*),
+  New Zealand's own QMS-managed deepwater shark, specifically confirmed
+  at 600-1000m in New Zealand waters. None of the three replacements
+  reuse the existing fish; all three do reuse its family word, since
+  the bucket-level taxonomy still holds.
+- **A fourth, mirror-image confirmation rather than a correction.** The
+  source list separately named "Hapuku/Groper (*Polyprion
+  oxygeneios*)" and "Bass (*Polyprion americanus*)" as two distinct
+  entries. Both are real, distinct, well-documented species. The
+  already-shipped `wreckfish` is *P. americanus* - and its own existing
+  `_note_size`, written at Mozambique, already cites an IGFA record
+  from Ranfurly Bank, New Zealand, which turned out to make this
+  phase's own reuse case for us. Reused cleanly for "Bass," no rename
+  needed. True Hapuku (*P. oxygeneios*) is a genuinely new fish, New
+  Zealand being its real, well-documented core range (New Zealand
+  all-tackle record 68.0kg/149.9lb, species documented to
+  100kg/220.5lb).
+- **All nine reuses were clean appends - no renames, no depth-widens
+  needed, the simplest reuse set of any ocean venue yet.** Yellowtail
+  Kingfish, Blue Shark, Skipjack Tuna, Albacore Tuna, Orange Roughy
+  (New Zealand is arguably this species' single best-documented real
+  range, ahead of even Mozambique's), Grey Mullet and Alfonsino
+  (`kinmedai`, already renamed away from a Japan-specific name at the
+  Mozambique phase specifically because it also occurs off Mozambique -
+  New Zealand is its third home with zero further edit) all simply
+  gained `new_zealand`. Swordfish gained only `new_zealand`, per its
+  established no-depth/night-only ownership-exclusivity gate - confirmed
+  untouched.
+- **A real "Burbot-trap" catch, checked before implementation rather
+  than discovered after.** Four small deepwater fish - Black Oreo,
+  Spiky Oreo, Serrulate Grenadier, Black Cardinalfish - sit under the
+  `heavy` rod tier's 8lb `min_fish_lb` floor; all four widened to
+  `mid, deep` before implementation, disclosed plainly as catchability
+  compromises rather than certain biology, the same treatment
+  Mozambique's own catshark and grenadier widens got. Red Cod's real
+  weight (up to 3kg/6.6lb) also sits under the floor, but this was
+  never actually at risk - it was placed at `mid, deep` on real biology
+  grounds from the start (a genuine inshore-to-shelf species), not
+  deep-only, so the floor never applied. Three genuinely deep-only new
+  fish (Smooth Oreo, Leafscale Gulper Shark, Basketwork Eel) all clear
+  the floor with real margin.
+- **Two new fish cross 300lb, both correctly built with `deep` in their
+  own depth list from the first draft, verified programmatically
+  before implementation.** Southern Bluefin Tuna's real IGFA
+  all-tackle world record - 382lb 12oz, caught off White Island, New
+  Zealand, in 2022 - clears `extra_heavy`'s 300lb ceiling and needs
+  `big_game`; it is IUCN Critically Endangered, one of the most
+  overfished tuna species alive. Shortfin Mako Shark's real record
+  (1,221lb, Chatham, Massachusetts, 2001) clears even `monster`'s
+  1200lb ceiling, capped at 1190lb with the same disclosure treatment
+  as Sixgill Shark's, Black Marlin's and Great White Shark's records.
+  `big_game` grows from 13 fish to 14; `monster` grows from 11 to 12.
+- **10 new family words**, more than Mozambique's 10 for a smaller
+  new-fish count (33 vs. 51) - a direct, honest consequence of New
+  Zealand's cold-temperate fauna sharing almost nothing with this
+  catalog's existing tropical-reef and warm-pelagic buckets. Three
+  genuine "cod"-shaped common-name traps caught along the way, the same
+  class Hake was split out from at Mozambique: Blue Cod (real family
+  Pinguipedidae, not Gadidae) earns `grubfish`; Red Cod (real family
+  Moridae) earns `morid`; Ling (real family Ophidiidae, wholly
+  unrelated to the Northern Hemisphere's *Molva*-genus Ling) earns
+  `cusk_eel`. Two real modern-taxonomy family matches let several
+  species share one word apiece rather than mint separate ones:
+  Tarakihi, Blue Moki and Trumpeter (genera *Nemadactylus*,
+  *Latridopsis*, *Latris*, all reclassified into family Latridae by a
+  2019 taxonomic revision) share `trumpeter`; Bluenose and Blue Warehou
+  (both Centrolophidae) share `warehou`; the three Oreo dories (Smooth,
+  Black, Spiky - distinct genera, one real family, Oreosomatidae) share
+  `oreo`; John Dory and Lookdown Dory (both true dories, order
+  Zeiformes) share `dory`; Rig and School Shark (both Triakidae
+  houndsharks, ecologically and taxonomically distinct from the game's
+  existing apex-shark bucket) share `houndshark`. Kahawai gets its own
+  singleton word for the real, New Zealand/Australia-only family
+  Arripidae, the same class of call as `wahoo` and `kingklip`.
+  Independently recomputed against the live data before trusting it:
+  10 exactly.
+- **New Zealand gates both `mid` and `deep` behind a boat rental**,
+  computed against the real 42-fish roster: 11 of 42 (26.2%)
+  shore-reachable (the 10 Shore-tier fish plus Swordfish, which carries
+  no depth restriction at all) - noticeably lower than Osaka Bay's 28%,
+  Key West's 31.5% and Mozambique's 32.5%, a direct, honest consequence
+  of the user's own raw list having a smaller Shore-tier share (10 of
+  45, ~22%) than any prior ocean venue's, not a design correction.
+  `boat_rental_cost: 120` and `travel_fee_same_tier`/
+  `travel_fee_up_tier` (60/220) copied directly from all three existing
+  ocean venues.
+- **New Zealand is the fourth real location with a genuine paid
+  `unlock_cost`** (45, the user's own figure, matching Osaka Bay's),
+  after Osaka Bay, Key West (75) and Mozambique (85).
+- **No new junk** - the 10 universal junk items already apply
+  everywhere.
+
+**Verified** with 610/610 in `tools/self-test.mjs` - one new group,
+"New Zealand" (the location and its three depths; all 42 fish naming
+it, including all 9 reuses; every fish's own required depth actually
+offered there; the dual mid+deep boat gate; a real `rentBoat()` call;
+a real `unlockLocation`/`travelToLocation` call against New Zealand's
+own genuine 45 unlock_cost, the fourth real venue this mechanism
+applies to; the 10 new family words; the three genuinely deep-only
+fish clearing the 8lb floor; the four Burbot-trap-widened fish
+confirmed as actually needing it; a blanket dusk-alongside-night
+guard; confirmation that Cardinalfish, Grenadier and Deepwater Shark
+resolved to New Zealand-specific species rather than reusing the
+Mozambique/Key West originals; confirmation that Hapuku is genuinely
+distinct from the reused Wreckfish; confirmation that Bluenose and
+Gemfish were merged rather than duplicated; Swordfish confirmed
+untouched) - plus two milestone checks widened from Mozambique's 13/11
+rosters to the real, larger big_game (14) and monster (12) rosters.
+The existing catalog-wide "every big_game/monster fish lists deep"
+guard needed no code change and passed on the first run, since both
+new fish crossing 300lb were built with `deep` in their depth list
+from the start. Nine new and changed checks were each confirmed
+load-bearing by breaking them one at a time and watching them fail for
+the right reason, then restoring. `check-content.mjs` clean (0 errors,
+same 3 pre-existing `glow` warnings) on the widened catalog (326 fish,
+14 junk, 346 catchable total, 16 locations). `coverage.mjs` showed the
+new-player-reach number correctly unchanged at 11. `simulate.mjs` at
+the unchanged default opening landed in the same band as before;
+`simulate.mjs --location=new_zealand` showed a healthy shore spread
+across three different starter-appropriate baits (Worm, Shrimp, Cut
+Bait), each surfacing a different, correct slice of the shallow
+roster. A direct `filterCatchables` diagnostic against all 42 fish's
+own listed requirements confirmed every one genuinely catchable under
+its own listed depth, time and bait tags. A real Playwright browser
+check from `file://` confirmed the whole loop live: the actual Travel
+UI showed "New Zealand" locked with "Unlock for 45" and unlocked and
+travelled correctly through the real button; a shore pass with Shrimp
+bait showed Sand Flounder, Red Gurnard, Snapper and School Shark; a
+boat pass with a `heavy`-tier rod and Cut Bait showed Bluenose and
+Hapuku / Groper both reachable in deep water; a `monster`-tier rod
+with Minnow bait showed Southern Bluefin Tuna, and the same rod with
+Cut Bait showed Shortfin Mako Shark - both of this phase's new
+endgame-tier fish confirmed live on the first try. No console errors,
+no 360px overflow.
