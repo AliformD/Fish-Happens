@@ -86,8 +86,10 @@ function findGearFailure(store, gear, catchResult) {
  * Returns either:
  *   { ok: false, setupProblems: [ ... ] }
  * or a cast session:
- *   { ok: true, gear, catchResult, waitMs, windows, plan, gearFailure,
- *     baitMessage, gearMessages }
+ *   { ok: true, gear, catchResult, passers, noBite, waitMs, windows, plan,
+ *     gearFailure, baitMessage, gearMessages }
+ * catchResult is null (and windows, plan and gearFailure are missing) when
+ * nothing bit.
  */
 function beginCast(store, gameState, castPowerFraction) {
 
@@ -118,12 +120,15 @@ function beginCast(store, gameState, castPowerFraction) {
     // matter what beginCast itself already decided.
     const castWorld = Object.assign({}, gameState.world, { depth: castDepth });
 
-    // The catch is decided at the START of the wait, not the end, so every
-    // stage after this can be scaled to what is actually on the line.
-    // (Design spec 6.2.) gameState is what lets resolveCatch work out the
-    // familiarity size bonus and the perfect-catch flag for whichever
-    // species turns out to be hooked. (Roadmap 2, phase 30.)
-    const catchResult = resolveCatch(store, gear, castWorld, gameState);
+    // Everything that happens while the bait sits in the water is decided at
+    // the START of the wait, not the end: which fish swim by, which of them
+    // refuse and why, and what bites - so every stage after this can be
+    // scaled to what is actually on the line. (Design spec 6.2; roadmap 4,
+    // phase 55 - see js/game/bite.js.) gameState is what lets the fish that
+    // come by get the familiarity and trophy bonuses, and the perfect-catch
+    // flag. The catch is null when nothing bit at all.
+    const spawn = rollEncounterSpawn(store, gear, castWorld, gameState);
+    const catchResult = spawn.hooked;
 
     // Bait is spent on every cast, whatever happens next.
     const baitMessage = consumeOneBaitUse(store, gameState);
@@ -149,18 +154,59 @@ function beginCast(store, gameState, castPowerFraction) {
     // (Design spec 7.1.)
     const worldChanges = advanceTimeAfterCast(store, gameState);
 
-    return {
+    const castSession = {
         ok: true,
         gear: gear,
         castDepth: castDepth,
         catchResult: catchResult,
         worldChanges: worldChanges,
-        waitMs: rollWaitMilliseconds(store, gear),
-        windows: computeHooksetWindows(store, catchResult.catchable, gear),
-        plan: planFightStages(store, gameState, catchResult, gear),
-        gearFailure: findGearFailure(store, gear, catchResult),
+
+        // The flat condition set this cast was judged against - depth,
+        // time, weather and the rest - whether or not anything bit.
+        conditions: spawn.conditions,
+
+        // The fish that came by, in order, each with the hint it left if it
+        // refused (see rollEncounterSpawn). The wait screen shows them.
+        passers: spawn.passers,
+        noBite: catchResult === null,
+
+        // How long the wait lasts: until the bite, or until the last fish
+        // swims off when nothing bites.
+        waitMs: spawn.endsAtMs,
+
         baitMessage: baitMessage,
         gearMessages: gearMessages
+    };
+
+    // Only something that bit has a hookset, a fight or gear to break.
+    if (catchResult !== null) {
+        castSession.windows = computeHooksetWindows(store, catchResult.catchable, gear);
+        castSession.plan = planFightStages(store, gameState, catchResult, gear);
+        castSession.gearFailure = findGearFailure(store, gear, catchResult);
+    }
+
+    return castSession;
+}
+
+/**
+ * Nothing bit - or the player reeled in before anything did. Records it and
+ * describes it. Nothing goes in the journal: the fish that swam off were
+ * never seen, only their hints.
+ *
+ * hints is the list of hint lines the player actually saw, in order.
+ * reeledIn is true when the player gave up early rather than waiting it out.
+ */
+function finishCastNoBite(store, gameState, castSession, hints, reeledIn) {
+    recordEvent(store, gameState,
+        reeledIn ? "Reeled in before anything bit." : "Nothing bit.", "warn");
+
+    return {
+        kind: "no_bite",
+        reeledIn: reeledIn === true,
+        hints: Array.isArray(hints) ? hints.slice() : [],
+        baitMessage: castSession.baitMessage,
+        gearMessages: castSession.gearMessages,
+        worldChanges: castSession.worldChanges
     };
 }
 
@@ -303,9 +349,18 @@ function performCast(store, gameState, castPowerFraction) {
         return { kind: "invalid_setup", setupProblems: castSession.setupProblems };
     }
 
-    if (castSession.gearFailure) {
-        return finishCastLost(store, gameState, castSession, castSession.gearFailure);
+    let outcome;
+    if (castSession.noBite) {
+        outcome = finishCastNoBite(store, gameState, castSession,
+            castSession.passers.map(passer => passer.hint).filter(Boolean), false);
+    } else if (castSession.gearFailure) {
+        outcome = finishCastLost(store, gameState, castSession, castSession.gearFailure);
+    } else {
+        outcome = finishCastLanded(store, gameState, castSession, 1);
     }
 
-    return finishCastLanded(store, gameState, castSession, 1);
+    // The tools want to know why fish refused, not just the hint text - so
+    // the fish that came by ride along. (Roadmap 4, phase 55.)
+    outcome.passers = castSession.passers;
+    return outcome;
 }

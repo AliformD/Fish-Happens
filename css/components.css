@@ -615,6 +615,13 @@
     font-size: 0.86rem;
 }
 
+/* A hint a fish left when it refused the bait - quoted, as something the
+   player noticed rather than something the game told them. */
+.outcome-hint-line {
+    font-style: italic;
+    color: var(--colour-text-quiet);
+}
+
 /* --- The pool panel ----------------------------------------------------- */
 
 .pool-list,
@@ -1213,6 +1220,64 @@
 .about-to-bite .water-tell::after {
     content: "~ ~!~ ~";
     color: var(--colour-warn);
+}
+
+/* A fish looked at the bait and swam off: one ring spreading across the
+   water, then the hint it left underneath. (Roadmap 4, phase 55.) */
+.water-line {
+    position: relative;
+    overflow: hidden;
+}
+
+.water-ripple {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border: 2px solid rgba(160, 225, 235, 0.7);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.water-ripple.rippling {
+    animation: water-ripple-out 1100ms var(--ease-out) forwards;
+}
+
+@keyframes water-ripple-out {
+    from { transform: scale(0.4); opacity: 0.9; }
+    to   { transform: scale(7);   opacity: 0; }
+}
+
+.wait-hints {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.wait-hint {
+    font-size: 0.86rem;
+    font-style: italic;
+    color: var(--colour-text-quiet);
+    animation: minigame-fade-in var(--motion-base) var(--ease-out);
+}
+
+/* Sits beside the big wait button rather than stretching across the row the
+   way a link button normally does - the big button keeps the room. */
+.minigame-reel-in {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 8px 14px;
+    text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .water-ripple.rippling {
+        animation-duration: 1ms;
+    }
 }
 
 /* --- Tap-to-set pips -------------------------------------------------------*/

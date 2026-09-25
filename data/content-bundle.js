@@ -15,6 +15,7 @@ defineContent("baits.json", [
   {
     "id": "worm_bait",
     "name": "Worm",
+    "size": "small",
     "rarity": "common",
     "tags": [
       "worm"
@@ -34,6 +35,7 @@ defineContent("baits.json", [
   {
     "id": "nightcrawler_bait",
     "name": "Nightcrawler",
+    "size": "medium",
     "rarity": "common",
     "tags": [
       "worm",
@@ -56,6 +58,7 @@ defineContent("baits.json", [
   {
     "id": "maggots_bait",
     "name": "Maggots",
+    "size": "tiny",
     "rarity": "common",
     "tags": [
       "insect"
@@ -73,6 +76,7 @@ defineContent("baits.json", [
   {
     "id": "crickets_bait",
     "name": "Crickets",
+    "size": "small",
     "rarity": "common",
     "tags": [
       "insect"
@@ -90,6 +94,7 @@ defineContent("baits.json", [
   {
     "id": "grasshoppers_bait",
     "name": "Grasshoppers",
+    "size": "small",
     "rarity": "common",
     "tags": [
       "insect"
@@ -107,6 +112,7 @@ defineContent("baits.json", [
   {
     "id": "leeches_bait",
     "name": "Leeches",
+    "size": "small",
     "rarity": "common",
     "tags": [
       "baitfish"
@@ -125,6 +131,7 @@ defineContent("baits.json", [
   {
     "id": "minnow_bait",
     "name": "Minnow",
+    "size": "small",
     "rarity": "common",
     "tags": [
       "minnow"
@@ -143,6 +150,7 @@ defineContent("baits.json", [
   {
     "id": "shiner_bait",
     "name": "Shiner",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "minnow",
@@ -162,6 +170,7 @@ defineContent("baits.json", [
   {
     "id": "small_baitfish_bait",
     "name": "Small Baitfish",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "baitfish"
@@ -175,6 +184,7 @@ defineContent("baits.json", [
   {
     "id": "large_baitfish_bait",
     "name": "Large Baitfish",
+    "size": "huge",
     "rarity": "rare",
     "tags": [
       "baitfish"
@@ -192,6 +202,7 @@ defineContent("baits.json", [
   {
     "id": "shrimp_bait",
     "name": "Shrimp",
+    "size": "small",
     "rarity": "uncommon",
     "tags": [
       "shrimp",
@@ -206,6 +217,7 @@ defineContent("baits.json", [
   {
     "id": "squid_strip_bait",
     "name": "Squid Strip",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "saltwater"
@@ -219,6 +231,7 @@ defineContent("baits.json", [
   {
     "id": "mackerel_strip_bait",
     "name": "Mackerel Strip",
+    "size": "huge",
     "rarity": "uncommon",
     "tags": [
       "saltwater"
@@ -232,6 +245,7 @@ defineContent("baits.json", [
   {
     "id": "sardine_bait",
     "name": "Sardine",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "saltwater",
@@ -246,6 +260,7 @@ defineContent("baits.json", [
   {
     "id": "anchovy_bait",
     "name": "Anchovy",
+    "size": "small",
     "rarity": "uncommon",
     "tags": [
       "saltwater",
@@ -260,6 +275,7 @@ defineContent("baits.json", [
   {
     "id": "crab_bait",
     "name": "Crab",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "crustacean",
@@ -274,6 +290,7 @@ defineContent("baits.json", [
   {
     "id": "mussel_bait",
     "name": "Mussel",
+    "size": "small",
     "rarity": "uncommon",
     "tags": [
       "crustacean",
@@ -288,6 +305,7 @@ defineContent("baits.json", [
   {
     "id": "cut_bait",
     "name": "Cut Bait",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "cutbait",
@@ -308,6 +326,7 @@ defineContent("baits.json", [
   {
     "id": "dead_baitfish_bait",
     "name": "Dead Baitfish",
+    "size": "large",
     "rarity": "rare",
     "tags": [
       "cutbait",
@@ -329,6 +348,7 @@ defineContent("baits.json", [
   {
     "id": "chicken_liver_bait",
     "name": "Chicken/Liver Bait",
+    "size": "medium",
     "rarity": "rare",
     "tags": [
       "stinkbait"
@@ -385,6 +405,7 @@ defineContent("boats.json", [
 
 defineContent("difficulty_tiers.json", {
   "common": {
+    "aggression": 0.15,
     "hookset_window_ms": 900,
     "perfect_window_ms": 320,
     "stamina": 3,
@@ -397,6 +418,7 @@ defineContent("difficulty_tiers.json", {
     "skip_fight_under_rod_fraction": 0.3
   },
   "uncommon": {
+    "aggression": 0.25,
     "hookset_window_ms": 690,
     "perfect_window_ms": 220,
     "stamina": 5,
@@ -409,6 +431,7 @@ defineContent("difficulty_tiers.json", {
     "skip_fight_under_rod_fraction": 0
   },
   "rare": {
+    "aggression": 0.4,
     "hookset_window_ms": 480,
     "perfect_window_ms": 120,
     "stamina": 7,
@@ -421,6 +444,7 @@ defineContent("difficulty_tiers.json", {
     "skip_fight_under_rod_fraction": 0
   },
   "epic": {
+    "aggression": 0.55,
     "hookset_window_ms": 370,
     "perfect_window_ms": 88,
     "stamina": 10,
@@ -433,6 +457,7 @@ defineContent("difficulty_tiers.json", {
     "skip_fight_under_rod_fraction": 0
   },
   "legendary": {
+    "aggression": 0.7,
     "hookset_window_ms": 260,
     "perfect_window_ms": 55,
     "stamina": 14,
@@ -445,6 +470,7 @@ defineContent("difficulty_tiers.json", {
     "skip_fight_under_rod_fraction": 0
   },
   "mythic": {
+    "aggression": 0.8,
     "hookset_window_ms": 190,
     "perfect_window_ms": 38,
     "stamina": 20,
@@ -10310,8 +10336,9 @@ defineContent("game_config.json", {
     "line_cast_free_up_to_lb": 20,
     "line_cast_penalty_per_10_lb": 0.01,
     "line_cast_penalty_max": 0.1,
+    "_comment_wait": "When each fish swims by the bait: a random moment between wait_minimum_ms and wait_maximum_ms, divided by the bait's (or lure's) bite_speed_mod, so better bait brings every fish sooner. See the bite block for how many come by and what decides whether they bite. (Roadmap 4, phase 55 widened this from 15 to 25 seconds, since up to three fish now share it.)",
     "wait_minimum_ms": 2000,
-    "wait_maximum_ms": 15000,
+    "wait_maximum_ms": 25000,
     "_comment_stage_pause": "A settling beat before every new stage of a cast goes live, rolled fresh each time somewhere between these two numbers - long enough to see what the stage is asking for before it starts timing you, short enough that it never feels like waiting. Presses during it are ignored. (Roadmap 4, phase 54.)",
     "stage_pause_min_ms": 350,
     "stage_pause_max_ms": 550,
@@ -10376,6 +10403,36 @@ defineContent("game_config.json", {
     "junk_sells_at": 1,
     "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, rig, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
     "perfect_setup_bonus_per_field": 1.15
+  },
+  "_comment_bite": "Stages 2 and 3 of a cast - Waiting, and Will it bite? Up to fish_per_cast fish swim by the bait, each chosen by venue, depth and season. Each checks the time of day, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it (presentation_size_table). The first one that is happy bites; one that is not swims off and leaves a hint. leave_after_ms is how long after the last fish swims off before the cast ends with nothing. size_falloff_power is how fast the odds drop outside a bait's size range: at twice its top weight a fish bites (1/2)^power of the time. aggression_size_bonus and aggression_luck shape each fish's aggression on top of its tier's own (difficulty_tiers.json). See js/game/bite.js. (Roadmap 4, phase 55.)",
+  "bite": {
+    "fish_per_cast": 3,
+    "leave_after_ms": 1200,
+    "size_falloff_power": 2,
+    "aggression_size_bonus": 0.2,
+    "aggression_luck": 0.1
+  },
+  "_comment_presentation_size_table": "What a bait or lure's size word stands for: the range of fish weights that will happily take it. A fish outside the range might still bite, but the further outside, the less likely - see size_falloff_power in the bite block. With a bait and a lure both on, the bigger of the two is what the fish sees. A size with no max_fish_lb has no upper limit. (Roadmap 4, phase 55.)",
+  "presentation_size_table": {
+    "tiny": {
+      "min_fish_lb": 0,
+      "max_fish_lb": 5
+    },
+    "small": {
+      "min_fish_lb": 0.05,
+      "max_fish_lb": 20
+    },
+    "medium": {
+      "min_fish_lb": 0.5,
+      "max_fish_lb": 80
+    },
+    "large": {
+      "min_fish_lb": 3,
+      "max_fish_lb": 600
+    },
+    "huge": {
+      "min_fish_lb": 20
+    }
   },
   "_comment_ui": "Numbers that only change what the player is shown, never what the game does.",
   "ui": {
@@ -10457,7 +10514,9 @@ defineContent("game_config.json", {
       }
     ],
     "size_boost_at_max_rank": 0.25,
-    "sell_bonus_at_max_rank": 0.25
+    "sell_bonus_at_max_rank": 0.25,
+    "_comment_spawn_boost": "How much more often a species you know well swims by your bait, scaling the same way up to this at the top rank. A mounted trophy has its own spawn boost (mounted_trophy.spawn_boost_by_band); a species gets whichever of the two is higher, never both. (Roadmap 4, phase 55.)",
+    "spawn_boost_at_max_rank": 0.15
   },
   "_comment_mounted_trophy": "A fish kept on a trophy wall pays a permanent bonus on its whole species - see computeMountedTrophyBonus in js/game/inventory.js. Scaled by the BEST currently-mounted specimen's own size band (catch.size_bands' ids), never summed across several mounts of the same species. An ordinary (typical-band) mount pays nothing; rarer bands pay progressively more. A mounted world record ignores the band table entirely and pays these two flat numbers instead - it does not stack with the band bonus.",
   "mounted_trophy": {
@@ -10476,7 +10535,16 @@ defineContent("game_config.json", {
       "giant": 0.02
     },
     "world_record_sell_bonus": 0.15,
-    "world_record_size_bonus": 0.02
+    "world_record_size_bonus": 0.02,
+    "_comment_spawn_boost": "How much more often a species with a trophy mounted swims by your bait, by the best mounted specimen's size band. Compared against familiarity.spawn_boost_at_max_rank - the higher of the two applies, never both. (Roadmap 4, phase 55.)",
+    "spawn_boost_by_band": {
+      "typical": 0,
+      "solid": 0.03,
+      "big": 0.06,
+      "huge": 0.1,
+      "giant": 0.15
+    },
+    "world_record_spawn_boost": 0.15
   },
   "_comment_venue_mastery": "A venue is mastered once every fish species it offers has been caught at least once - see isVenueMastered in js/game/journal.js, computed straight from the journal, nothing new to save. A mastered venue does two things: every size roll made there leans toward a bigger fish by this flat fraction (folded into computeSizeRollModifiers alongside familiarity and mounted trophy - the three simply add together), and gear stops wearing down there at all (js/game/cast.js's beginCast skips calling tickWearForCast entirely at a mastered venue). Unlike familiarity or a mounted trophy this carries no sell-price term of its own - its economic effect flows through the existing size-multiplier ceiling instead of adding a new one. (Roadmap 2, phase 32.)",
   "venue_mastery": {
@@ -10760,6 +10828,13 @@ defineContent("game_config.json", {
       "fluorocarbon",
       "braid",
       "wire"
+    ],
+    "presentation_sizes": [
+      "tiny",
+      "small",
+      "medium",
+      "large",
+      "huge"
     ]
   }
 });
@@ -11613,6 +11688,7 @@ defineContent("lures.json", [
   {
     "id": "spoon_lure",
     "name": "Spoon",
+    "size": "small",
     "tags": [
       "spoon",
       "flash"
@@ -11631,6 +11707,7 @@ defineContent("lures.json", [
   {
     "id": "inline_spinner_lure",
     "name": "Inline Spinner",
+    "size": "small",
     "rarity": "uncommon",
     "tags": [
       "spinner",
@@ -11650,6 +11727,7 @@ defineContent("lures.json", [
   {
     "id": "spinnerbait_lure",
     "name": "Spinnerbait",
+    "size": "medium",
     "tags": [
       "spinner",
       "flash"
@@ -11668,6 +11746,7 @@ defineContent("lures.json", [
   {
     "id": "chatterbait_lure",
     "name": "Chatterbait",
+    "size": "medium",
     "tags": [
       "flash"
     ],
@@ -11684,6 +11763,7 @@ defineContent("lures.json", [
   {
     "id": "blade_bait_lure",
     "name": "Blade Bait",
+    "size": "small",
     "tags": [
       "flash"
     ],
@@ -11704,6 +11784,7 @@ defineContent("lures.json", [
   {
     "id": "crankbait_shallow_lure",
     "name": "Crankbait – Shallow",
+    "size": "small",
     "tags": [
       "crankbait"
     ],
@@ -11720,6 +11801,7 @@ defineContent("lures.json", [
   {
     "id": "crankbait_medium_lure",
     "name": "Crankbait – Medium",
+    "size": "medium",
     "tags": [
       "crankbait"
     ],
@@ -11740,6 +11822,7 @@ defineContent("lures.json", [
   {
     "id": "crankbait_deep_lure",
     "name": "Crankbait – Deep",
+    "size": "medium",
     "tags": [
       "crankbait",
       "deep"
@@ -11761,6 +11844,7 @@ defineContent("lures.json", [
   {
     "id": "lipless_crankbait_lure",
     "name": "Lipless Crankbait",
+    "size": "medium",
     "tags": [
       "crankbait"
     ],
@@ -11781,6 +11865,7 @@ defineContent("lures.json", [
   {
     "id": "jerkbait_lure",
     "name": "Jerkbait",
+    "size": "medium",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -11796,6 +11881,7 @@ defineContent("lures.json", [
   {
     "id": "minnow_plug_lure",
     "name": "Minnow Plug",
+    "size": "medium",
     "tags": [
       "minnow"
     ],
@@ -11809,6 +11895,7 @@ defineContent("lures.json", [
   {
     "id": "topwater_popper_lure",
     "name": "Topwater Popper",
+    "size": "small",
     "tags": [],
     "depth_lock": [
       "shallow"
@@ -11826,6 +11913,7 @@ defineContent("lures.json", [
   {
     "id": "topwater_walker_lure",
     "name": "Topwater Walker",
+    "size": "medium",
     "tags": [],
     "depth_lock": [
       "shallow"
@@ -11844,6 +11932,7 @@ defineContent("lures.json", [
   {
     "id": "topwater_prop_bait_lure",
     "name": "Topwater Prop Bait",
+    "size": "medium",
     "tags": [],
     "depth_lock": [
       "shallow"
@@ -11861,6 +11950,7 @@ defineContent("lures.json", [
   {
     "id": "frog_lure",
     "name": "Frog Lure",
+    "size": "medium",
     "tags": [],
     "depth_lock": [
       "shallow"
@@ -11879,6 +11969,7 @@ defineContent("lures.json", [
   {
     "id": "swimbait_hard_lure",
     "name": "Swimbait – Hard",
+    "size": "large",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -11894,6 +11985,7 @@ defineContent("lures.json", [
   {
     "id": "glide_bait_lure",
     "name": "Glide Bait",
+    "size": "large",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -11909,6 +12001,7 @@ defineContent("lures.json", [
   {
     "id": "pencil_popper_lure",
     "name": "Pencil Popper",
+    "size": "large",
     "tags": [],
     "depth_lock": [
       "shallow"
@@ -11923,6 +12016,7 @@ defineContent("lures.json", [
   {
     "id": "metal_jig_lure",
     "name": "Metal Jig",
+    "size": "medium",
     "tags": [
       "jig"
     ],
@@ -11939,6 +12033,7 @@ defineContent("lures.json", [
   {
     "id": "heavy_casting_jig_lure",
     "name": "Heavy Casting Jig",
+    "size": "large",
     "tags": [
       "jig",
       "deep"
@@ -11956,6 +12051,7 @@ defineContent("lures.json", [
   {
     "id": "bucktail_jig_lure",
     "name": "Bucktail Jig",
+    "size": "medium",
     "tags": [
       "jig"
     ],
@@ -11976,6 +12072,7 @@ defineContent("lures.json", [
   {
     "id": "spoon_heavy_lure",
     "name": "Spoon – Heavy",
+    "size": "large",
     "tags": [
       "spoon",
       "flash"
@@ -11996,6 +12093,7 @@ defineContent("lures.json", [
   {
     "id": "soft_plastic_worm_lure",
     "name": "Soft Plastic Worm",
+    "size": "small",
     "tags": [
       "worm"
     ],
@@ -12013,6 +12111,7 @@ defineContent("lures.json", [
   {
     "id": "finesse_worm_lure",
     "name": "Finesse Worm",
+    "size": "small",
     "tags": [
       "worm"
     ],
@@ -12030,6 +12129,7 @@ defineContent("lures.json", [
   {
     "id": "stick_bait_lure",
     "name": "Stick Bait",
+    "size": "small",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -12045,6 +12145,7 @@ defineContent("lures.json", [
   {
     "id": "creature_bait_lure",
     "name": "Creature Bait",
+    "size": "medium",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.8
@@ -12059,6 +12160,7 @@ defineContent("lures.json", [
   {
     "id": "craw_lure",
     "name": "Craw",
+    "size": "small",
     "tags": [
       "crustacean"
     ],
@@ -12075,6 +12177,7 @@ defineContent("lures.json", [
   {
     "id": "tube_lure",
     "name": "Tube",
+    "size": "small",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -12090,6 +12193,7 @@ defineContent("lures.json", [
   {
     "id": "grub_lure",
     "name": "Grub",
+    "size": "small",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.4,
@@ -12106,6 +12210,7 @@ defineContent("lures.json", [
   {
     "id": "curly_tail_grub_lure",
     "name": "Curly-Tail Grub",
+    "size": "small",
     "tags": [],
     "type_weight_mods": {
       "junk": 0.6
@@ -12117,6 +12222,7 @@ defineContent("lures.json", [
   {
     "id": "paddle_tail_swimbait_lure",
     "name": "Paddle-Tail Swimbait",
+    "size": "medium",
     "tags": [
       "minnow"
     ],
@@ -12134,6 +12240,7 @@ defineContent("lures.json", [
   {
     "id": "minnow_plastic_lure",
     "name": "Minnow Plastic",
+    "size": "small",
     "tags": [
       "minnow"
     ],
@@ -12151,6 +12258,7 @@ defineContent("lures.json", [
   {
     "id": "fluke_lure",
     "name": "Fluke",
+    "size": "small",
     "tags": [
       "minnow"
     ],
@@ -12167,6 +12275,7 @@ defineContent("lures.json", [
   {
     "id": "jerk_shad_lure",
     "name": "Jerk Shad",
+    "size": "medium",
     "tags": [
       "minnow"
     ],
@@ -12184,6 +12293,7 @@ defineContent("lures.json", [
   {
     "id": "paddle_tail_shad_lure",
     "name": "Paddle Tail Shad",
+    "size": "medium",
     "tags": [
       "minnow"
     ],
@@ -12197,6 +12307,7 @@ defineContent("lures.json", [
   {
     "id": "soft_frog_lure",
     "name": "Soft Frog",
+    "size": "medium",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -12212,6 +12323,7 @@ defineContent("lures.json", [
   {
     "id": "soft_lizard_lure",
     "name": "Soft Lizard",
+    "size": "medium",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.8
@@ -12226,6 +12338,7 @@ defineContent("lures.json", [
   {
     "id": "soft_crawfish_lure",
     "name": "Soft Crawfish",
+    "size": "small",
     "tags": [
       "crustacean"
     ],
@@ -12243,6 +12356,7 @@ defineContent("lures.json", [
   {
     "id": "soft_shrimp_lure",
     "name": "Soft Shrimp",
+    "size": "small",
     "tags": [
       "shrimp"
     ],
@@ -12256,6 +12370,7 @@ defineContent("lures.json", [
   {
     "id": "soft_crab_lure",
     "name": "Soft Crab",
+    "size": "small",
     "tags": [
       "crustacean"
     ],
@@ -12269,6 +12384,7 @@ defineContent("lures.json", [
   {
     "id": "soft_squid_lure",
     "name": "Soft Squid",
+    "size": "medium",
     "tags": [
       "saltwater"
     ],
@@ -12282,6 +12398,7 @@ defineContent("lures.json", [
   {
     "id": "soft_eel_lure",
     "name": "Soft Eel",
+    "size": "large",
     "tags": [
       "saltwater"
     ],
@@ -12295,6 +12412,7 @@ defineContent("lures.json", [
   {
     "id": "dry_fly_lure",
     "name": "Dry Fly",
+    "size": "tiny",
     "tags": [
       "insect"
     ],
@@ -12314,6 +12432,7 @@ defineContent("lures.json", [
   {
     "id": "nymph_lure",
     "name": "Nymph",
+    "size": "tiny",
     "tags": [
       "insect"
     ],
@@ -12330,6 +12449,7 @@ defineContent("lures.json", [
   {
     "id": "wet_fly_lure",
     "name": "Wet Fly",
+    "size": "tiny",
     "tags": [
       "insect"
     ],
@@ -12346,6 +12466,7 @@ defineContent("lures.json", [
   {
     "id": "streamer_lure",
     "name": "Streamer",
+    "size": "small",
     "tags": [
       "minnow"
     ],
@@ -12363,6 +12484,7 @@ defineContent("lures.json", [
   {
     "id": "popping_bug_lure",
     "name": "Popping Bug",
+    "size": "tiny",
     "tags": [
       "insect"
     ],
@@ -12380,6 +12502,7 @@ defineContent("lures.json", [
   {
     "id": "large_predator_fly_lure",
     "name": "Large Predator Fly",
+    "size": "medium",
     "tags": [
       "saltwater"
     ],
@@ -12396,6 +12519,7 @@ defineContent("lures.json", [
   {
     "id": "saltwater_clouser_lure",
     "name": "Saltwater Clouser",
+    "size": "small",
     "tags": [
       "saltwater",
       "minnow"
@@ -12413,6 +12537,7 @@ defineContent("lures.json", [
   {
     "id": "saltwater_shrimp_fly_lure",
     "name": "Saltwater Shrimp Fly",
+    "size": "small",
     "tags": [
       "saltwater",
       "shrimp"

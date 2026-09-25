@@ -2,6 +2,7 @@
   {
     "id": "worm_bait",
     "name": "Worm",
+    "size": "small",
     "rarity": "common",
     "tags": [
       "worm"
@@ -21,6 +22,7 @@
   {
     "id": "nightcrawler_bait",
     "name": "Nightcrawler",
+    "size": "medium",
     "rarity": "common",
     "tags": [
       "worm",
@@ -43,6 +45,7 @@
   {
     "id": "maggots_bait",
     "name": "Maggots",
+    "size": "tiny",
     "rarity": "common",
     "tags": [
       "insect"
@@ -60,6 +63,7 @@
   {
     "id": "crickets_bait",
     "name": "Crickets",
+    "size": "small",
     "rarity": "common",
     "tags": [
       "insect"
@@ -77,6 +81,7 @@
   {
     "id": "grasshoppers_bait",
     "name": "Grasshoppers",
+    "size": "small",
     "rarity": "common",
     "tags": [
       "insect"
@@ -94,6 +99,7 @@
   {
     "id": "leeches_bait",
     "name": "Leeches",
+    "size": "small",
     "rarity": "common",
     "tags": [
       "baitfish"
@@ -112,6 +118,7 @@
   {
     "id": "minnow_bait",
     "name": "Minnow",
+    "size": "small",
     "rarity": "common",
     "tags": [
       "minnow"
@@ -130,6 +137,7 @@
   {
     "id": "shiner_bait",
     "name": "Shiner",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "minnow",
@@ -149,6 +157,7 @@
   {
     "id": "small_baitfish_bait",
     "name": "Small Baitfish",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "baitfish"
@@ -162,6 +171,7 @@
   {
     "id": "large_baitfish_bait",
     "name": "Large Baitfish",
+    "size": "huge",
     "rarity": "rare",
     "tags": [
       "baitfish"
@@ -179,6 +189,7 @@
   {
     "id": "shrimp_bait",
     "name": "Shrimp",
+    "size": "small",
     "rarity": "uncommon",
     "tags": [
       "shrimp",
@@ -193,6 +204,7 @@
   {
     "id": "squid_strip_bait",
     "name": "Squid Strip",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "saltwater"
@@ -206,6 +218,7 @@
   {
     "id": "mackerel_strip_bait",
     "name": "Mackerel Strip",
+    "size": "huge",
     "rarity": "uncommon",
     "tags": [
       "saltwater"
@@ -219,6 +232,7 @@
   {
     "id": "sardine_bait",
     "name": "Sardine",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "saltwater",
@@ -233,6 +247,7 @@
   {
     "id": "anchovy_bait",
     "name": "Anchovy",
+    "size": "small",
     "rarity": "uncommon",
     "tags": [
       "saltwater",
@@ -247,6 +262,7 @@
   {
     "id": "crab_bait",
     "name": "Crab",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "crustacean",
@@ -261,6 +277,7 @@
   {
     "id": "mussel_bait",
     "name": "Mussel",
+    "size": "small",
     "rarity": "uncommon",
     "tags": [
       "crustacean",
@@ -275,6 +292,7 @@
   {
     "id": "cut_bait",
     "name": "Cut Bait",
+    "size": "medium",
     "rarity": "uncommon",
     "tags": [
       "cutbait",
@@ -295,6 +313,7 @@
   {
     "id": "dead_baitfish_bait",
     "name": "Dead Baitfish",
+    "size": "large",
     "rarity": "rare",
     "tags": [
       "cutbait",
@@ -316,6 +335,7 @@
   {
     "id": "chicken_liver_bait",
     "name": "Chicken/Liver Bait",
+    "size": "medium",
     "rarity": "rare",
     "tags": [
       "stinkbait"

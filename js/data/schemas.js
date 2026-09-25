@@ -190,7 +190,12 @@ const SCHEMAS = {
         type_weight_mods: { required: false, kind: "numberMap", vocabulary: "types" },
         family_weight_mods: { required: false, kind: "numberMap" },
         consumable:       { required: false, kind: "boolean" },
-        uses:             { required: false, kind: "number", minimum: 0 }
+        uses:             { required: false, kind: "number", minimum: 0 },
+
+        // How big it is on the hook - a fish too big for it may ignore it, one
+        // too small may not be able to eat it. See presentation_size_table
+        // in game_config.json and js/game/bite.js. (Roadmap 4, phase 55.)
+        size:             { required: false, kind: "word", vocabulary: "presentation_sizes" }
     }),
 
     lure: buildGearSchema("lure", {
@@ -203,7 +208,11 @@ const SCHEMAS = {
         // rollWaitMilliseconds (js/game/fight.js) has always read this off a
         // lure as a fallback when the bait has none - the schema just never
         // let a lure actually set one. (Roadmap 3, phase 41.)
-        bite_speed_mod:     { required: false, kind: "number", minimum: 0 }
+        bite_speed_mod:     { required: false, kind: "number", minimum: 0 },
+
+        // How big it is on the hook - see the bait's own size field above.
+        // (Roadmap 4, phase 55.)
+        size:               { required: false, kind: "word", vocabulary: "presentation_sizes" }
     }),
 
     rig: buildGearSchema("rig", {
@@ -325,6 +334,11 @@ const SCHEMAS = {
             erratic:               { required: true, kind: "number", minimum: 0 },
             direction_change_ms:   { required: true, kind: "number", minimum: 0 },
             stamina_recovery_rate: { required: true, kind: "number", minimum: 0 },
+
+            // How fierce a fish of this rarity starts out, 0 to 1 - each fish
+            // then rolls its own around this. See rollAggression,
+            // js/game/bite.js. (Roadmap 4, phase 55.)
+            aggression:            { required: false, kind: "number", minimum: 0, maximum: 1 },
 
             // Which stages a fish of this rarity runs. See difficulty_tiers.json.
             fight_style:                   { required: false, kind: "word", vocabulary: "fight_styles" },

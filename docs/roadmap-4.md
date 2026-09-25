@@ -39,7 +39,7 @@ A random 350–550ms pause sits between every stage.
 | Phase | Stage(s) | Status |
 |---|---|---|
 | 54 | Groundwork + Stage 1 Power | built |
-| 55 | Stages 2–3 Waiting and Will it bite? | |
+| 55 | Stages 2–3 Waiting and Will it bite? | built |
 | 56 | Stage 4 Fish Happens | |
 | 57 | Stage 5 Rod pull | |
 | 58 | Stage 6 Wear it out + drag | |
@@ -109,3 +109,96 @@ shifting them 5% right) with the common rod's bar taking about 0.9s per sweep
 and a legendary copy of the same rod about 1.45s. Two forced fights, one with
 the left/right pull and one without, ran through the moved fight and landing
 code to a landed catch.
+
+---
+
+## Phase 55 — built
+
+**Stages 2 and 3: Waiting, and Will it bite?**
+
+- **The water fills up first, and the fish decide for themselves.** New
+  `js/game/bite.js`. `buildSpawnPool` holds everything that could be here -
+  a fish only needs the venue, the depth the cast reached and the season
+  (`SPAWN_REQUIREMENTS`); junk and special items keep every condition they
+  name, as before - weighted exactly as the old catch pool was
+  (`applyWeightModifiers` plus the perfect-setup bonus, whose context builder
+  `buildPerfectSetupContext` is now shared with `previewPool`).
+  `rollEncounterSpawn` then sends up to `bite.fish_per_cast` (3) of them past
+  the bait, each at its own moment - `rollWaitMilliseconds`, now 2–25 seconds
+  (`fight.wait_maximum_ms` was 15000), still divided by bite speed.
+- **Every fish is given its size and aggression the moment it appears.**
+  Size comes from `rollSize` with the same familiarity/trophy/venue size
+  boosts as before. Aggression (`rollAggression`) starts from a new optional
+  `aggression` in each difficulty tier (0.15 common up to 0.8 mythic), adds up
+  to 0.2 for a fish near the top of its size range and ±0.1 of luck. Nothing
+  reads it yet; Phases 58–59 will.
+- **Will it bite?** `findBiteRefusal` checks, in order: time of day, weather,
+  bait tags, line visibility (`BITE_REQUIREMENTS`), then whether the rod can
+  feel it (this fish's own weight against the rod's `min_fish_lb` - reason
+  `unfelt`), then whether the bait is a sensible size for it. The first fish
+  with no reason to refuse bites; every other one leaves a hint
+  (`buildRefusalHint`) that says what went wrong and roughly how big it was -
+  "Something small nosed your worm and turned away" - and never its name.
+  Junk and special items never refuse; they are snagged.
+- **Bait and lure sizes.** Every bait and lure now carries a `size` word
+  (tiny, small, medium, large, huge - new vocabulary `presentation_sizes`).
+  `presentation_size_table` gives each the fish weights that happily take it
+  (tiny up to 5lb, small 0.05–20, medium 0.5–80, large 3–600, huge 20 and
+  up). Outside the range a bite gets less likely the further out a fish is -
+  (limit ÷ weight)^2, so a quarter of the time at twice the top of the range.
+  With a bait and a lure both on, the bigger one counts. The validator
+  requires a row for every size word.
+- **Trophies and familiarity make a species swim by more often**
+  (`computeSpawnBoost`): up to +15% at the top familiarity rank
+  (`familiarity.spawn_boost_at_max_rank`), or +3/6/10/15% for a mounted
+  solid/big/huge/giant specimen and +15% for a world record
+  (`mounted_trophy.spawn_boost_by_band`, `world_record_spawn_boost` - read
+  through `computeMountedTrophyBonus`, which gained a `spawnBonusFraction`).
+  Whichever is higher applies, never both.
+- **What gets hooked comes out in the same proportions as before.** Every
+  fish is drawn the same way and only the happy ones bite, so the catch
+  shares match the old single roll - a self-test checks it over 6,000 casts
+  against `previewPool`, with a rod that feels everything and a bait with no
+  size. The new thing is the empty cast.
+- **A real problem found and fixed while measuring:** the first version let
+  species too small ever to register on a heavy rod swim up and be "too
+  small to feel" every time, burning the cast's three chances - empty-cast
+  rates hit 53–68% with sensible setups (Osaka Bay shallows on shrimp, Lake
+  Erie on a heavy rod). The old catch pool's rule came back: a species whose
+  `size_lb.max` is under the rod's `min_fish_lb` is not in the water for that
+  rod at all. Individual fish of a species that can get big enough are still
+  checked one by one.
+- **The screens.** `minigame-wait.js` plays the wait out in time: a ripple
+  and the hint line as each fish swims off, the tell 700ms before a real
+  bite, and a new **Reel in** button to give up on a quiet cast (the bait is
+  spent either way, as it always was). `beginCast` (`js/game/cast.js`) now
+  rolls the passers and carries them, a `noBite` flag and the cast's
+  `conditions` on the session; the hookset windows, fight plan and gear
+  check only exist when something bit. New `finishCastNoBite` returns a
+  `no_bite` outcome - nothing goes in the journal - and the Fish screen shows
+  it as a **Nothing bit** card listing every hint the player saw.
+- **Tools.** `performCast` hands back the fish that came by, and
+  `simulate.mjs` now reports the empty-cast rate and why fish refused.
+
+**Measured with `simulate.mjs`, old vs new (6,000 casts each):** the default
+Sawmill Creek start, 0% empty casts; Cypress River Bend mid on a worm, 3.2%;
+the Nile deep on large baitfish with an extra-heavy rod, 8.7%; Inlet Rock
+Jetty mid on cut bait with a heavy rod, 12.4%; Osaka Bay shallows on shrimp,
+23.2%; Lake Erie mid on minnows with a heavy rod, 23.2%. In every case "wrong
+bait" is the leading reason. A deliberately wrong bait - chicken liver at a
+freshwater river - comes up empty about 70% of the time, which is the
+lesson.
+
+**Verified** with 662/662 in `tools/self-test.mjs` - 26 new checks in
+"Waiting, and Will it bite?", stable across five back-to-back runs (several
+are statistical), and each confirmed load-bearing by breaking the rule it
+guards and watching it fail, then restoring. Two older checks that read the
+catch off `beginCast` were moved onto the session's own `conditions`, since
+a cast can now legitimately end with nothing hooked. `check-content.mjs`
+clean (0 errors, 0 warnings). A real Playwright check from `file://` at 360px
+and 1200px: chicken liver at Cypress River Bend showed hints appearing live
+with a ripple and ended on a Nothing bit card listing them; Reel in ended a
+cast early with "You reeled in"; a worm at Sawmill Creek still bit and went
+through the hook set to a catch. A squashed wait button beside Reel in was
+found in the screenshots and fixed. No console errors, no horizontal
+overflow.
