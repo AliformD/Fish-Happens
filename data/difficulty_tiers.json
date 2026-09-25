@@ -1,5 +1,6 @@
 {
   "common": {
+    "aggression": 0.15,
     "hookset_window_ms": 900,
     "perfect_window_ms": 320,
     "stamina": 3,
@@ -12,6 +13,7 @@
     "skip_fight_under_rod_fraction": 0.3
   },
   "uncommon": {
+    "aggression": 0.25,
     "hookset_window_ms": 690,
     "perfect_window_ms": 220,
     "stamina": 5,
@@ -24,6 +26,7 @@
     "skip_fight_under_rod_fraction": 0
   },
   "rare": {
+    "aggression": 0.4,
     "hookset_window_ms": 480,
     "perfect_window_ms": 120,
     "stamina": 7,
@@ -36,6 +39,7 @@
     "skip_fight_under_rod_fraction": 0
   },
   "epic": {
+    "aggression": 0.55,
     "hookset_window_ms": 370,
     "perfect_window_ms": 88,
     "stamina": 10,
@@ -48,6 +52,7 @@
     "skip_fight_under_rod_fraction": 0
   },
   "legendary": {
+    "aggression": 0.7,
     "hookset_window_ms": 260,
     "perfect_window_ms": 55,
     "stamina": 14,
@@ -60,6 +65,7 @@
     "skip_fight_under_rod_fraction": 0
   },
   "mythic": {
+    "aggression": 0.8,
     "hookset_window_ms": 190,
     "perfect_window_ms": 38,
     "stamina": 20,

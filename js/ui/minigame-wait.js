@@ -1,10 +1,19 @@
 // ---------------------------------------------------------------------------
 // minigame-wait.js
-// Stage 2: Waiting. A random delay, with a tell just before the bite so the
-// moment is readable rather than a pure surprise. (Design spec 6.2.)
+// Stages 2 and 3: Waiting, and Will it bite?
+//
+// Everything that happens during the wait was already rolled when the cast
+// landed (rollEncounterSpawn, js/game/bite.js): which fish swim by, when, and
+// whether each one bites. This screen just plays it out in time. A fish that
+// refuses leaves a ripple and a hint line; the one that bites gets a tell -
+// the water stirs - just before it takes the bait. If nothing bites, the
+// cast ends with every hint the player saw. (Roadmap 4, phase 55.)
 //
 // Runs inside the shell in view-minigame.js - see that file for what "run" is.
 // ---------------------------------------------------------------------------
+
+// How long before the bite the water starts to stir.
+const BITE_TELL_MS = 700;
 
 const MINIGAME_WAIT_STAGE = {
 
@@ -19,21 +28,60 @@ const MINIGAME_WAIT_STAGE = {
 
         const water = makeElement("div", "water-line");
         water.appendChild(makeElement("div", "water-tell", ""));
+        run.state.ripple = makeElement("div", "water-ripple", "");
+        water.appendChild(run.state.ripple);
         run.graphics.appendChild(water);
+
+        run.state.hintList = makeElement("div", "wait-hints");
+        run.graphics.appendChild(run.state.hintList);
+
+        // Which fish have already been shown, and the hints they left.
+        run.state.shownCount = 0;
+        run.state.hintsSeen = [];
 
         // Tapping early does nothing bad, it just is not the bite yet.
         run.addBigButton("...", function () { run.pressPrimary(); });
+
+        // Giving up on a quiet cast. The bait is spent either way.
+        const reelIn = makeElement("button", "link-button minigame-reel-in", "Reel in");
+        reelIn.type = "button";
+        reelIn.addEventListener("click", function () {
+            run.finish(finishCastNoBite(run.store, run.gameState, run.castSession, run.state.hintsSeen, true));
+        });
+        run.controls.appendChild(reelIn);
     },
 
-    frame: function (run, now) {
-        const elapsed = Math.max(0, now - run.stageStartedAt);
-        const tellStartsAt = run.castSession.waitMs - 700;
+    frame: function (run, now, deltaSeconds, stageIsLive) {
+        if (!stageIsLive) {
+            return;
+        }
 
-        if (elapsed > tellStartsAt) {
+        const castSession = run.castSession;
+        const elapsed = now - run.stageStartedAt;
+        const passers = castSession.passers;
+
+        // Play out each fish as its moment arrives.
+        while (run.state.shownCount < passers.length && elapsed >= passers[run.state.shownCount].arriveAtMs) {
+            const passer = passers[run.state.shownCount];
+            run.state.shownCount += 1;
+
+            if (passer.hint) {
+                MINIGAME_WAIT_STAGE.showRefusal(run, passer.hint);
+            }
+        }
+
+        if (castSession.noBite) {
+            if (elapsed >= castSession.waitMs) {
+                run.finish(finishCastNoBite(run.store, run.gameState, castSession, run.state.hintsSeen, false));
+            }
+            return;
+        }
+
+        if (elapsed > castSession.waitMs - BITE_TELL_MS) {
             // The tell: the water stirs just before the bite.
             run.panel.classList.add("about-to-bite");
         }
-        if (elapsed >= run.castSession.waitMs) {
+        if (elapsed >= castSession.waitMs) {
             run.panel.classList.remove("about-to-bite");
             run.enterStage(MINIGAME_HOOKSET_STAGE);
         }
@@ -41,5 +89,19 @@ const MINIGAME_WAIT_STAGE = {
 
     press: function (run) {
         run.subtitle.textContent = "Too early. Wait for the tug.";
+    },
+
+    /**
+     * A fish looked and swam off: a ripple on the water, and its hint.
+     */
+    showRefusal: function (run, hint) {
+        run.state.hintsSeen.push(hint);
+        run.state.hintList.appendChild(makeElement("p", "wait-hint", hint));
+
+        // Restart the ripple animation from the beginning.
+        const ripple = run.state.ripple;
+        ripple.classList.remove("rippling");
+        void ripple.offsetWidth;
+        ripple.classList.add("rippling");
     }
 };

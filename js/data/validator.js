@@ -1340,6 +1340,39 @@ function validateRodTypeFitTable(report, context) {
     }
 }
 
+/**
+ * Checks presentation_size_table (game_config.json) has a row for every
+ * size word a bait or lure is allowed to use. Like rod_type_fit_table it is
+ * only ever read at runtime (computePresentationBiteChance, js/game/bite.js),
+ * so a missing row would not crash anything - it would just quietly mean
+ * "any size of fish takes it", which is worth saying out loud. (Roadmap 4,
+ * phase 55.)
+ */
+function validatePresentationSizeTable(report, context) {
+    const gameConfig = context.gameConfig;
+    if (!isPlainObject(gameConfig)) {
+        return;
+    }
+
+    const sizeTable = gameConfig.presentation_size_table;
+    for (const sizeWord of (context.vocabulary.presentation_sizes || [])) {
+        const row = isPlainObject(sizeTable) ? sizeTable[sizeWord] : undefined;
+        if (!isPlainObject(row)) {
+            report.error("game_config.json", "presentation_size_table", sizeWord,
+                "\"" + sizeWord + "\" is an allowed bait/lure size but there is no row for it in"
+                + " presentation_size_table, so a bait of that size would suit every fish.",
+                "Add a \"" + sizeWord + "\": { \"min_fish_lb\": ..., \"max_fish_lb\": ... } row.");
+            continue;
+        }
+        for (const fieldName of ["min_fish_lb", "max_fish_lb"]) {
+            if (row[fieldName] !== undefined && (typeof row[fieldName] !== "number" || row[fieldName] < 0)) {
+                report.error("game_config.json", "presentation_size_table", sizeWord + "." + fieldName,
+                    "This needs to be a plain number of pounds, 0 or more.");
+            }
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------
 // The one function the rest of the game calls
 // ---------------------------------------------------------------------------
@@ -1374,6 +1407,7 @@ function validateAllContent(rawFiles, loadProblems) {
     // at runtime, once a rod and reel are equipped together), so it does not
     // need to run before anything else - only its presence here matters.
     validateRodTypeFitTable(report, context);
+    validatePresentationSizeTable(report, context);
 
     const acceptedByFile = {};
 

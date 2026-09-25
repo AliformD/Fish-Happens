@@ -230,8 +230,16 @@ console.log("");
 // ---- Run the casts --------------------------------------------------------
 
 const countsById = {};
-const outcomeCounts = { landed: 0, released: 0, lost: 0, invalid_setup: 0 };
+const outcomeCounts = { landed: 0, released: 0, lost: 0, no_bite: 0, invalid_setup: 0 };
 const failureCounts = {};
+
+// Why fish that swam by did not bite - see findBiteRefusal, js/game/bite.js.
+const refusalCounts = {};
+const REFUSAL_LABELS = {
+    time: "wrong time", weather: "wrong weather", bait_tags: "wrong bait",
+    max_line_visibility: "saw the line", unfelt: "too small to feel",
+    too_big: "bait too small", too_small: "bait too big"
+};
 let trophyCount = 0;
 let worldRecordCount = 0;
 let fallbackCount = 0;
@@ -319,6 +327,18 @@ for (let castNumber = 0; castNumber < castCount; castNumber++) {
                 if (startingContentIdBySlot.rig) { replenish("rig", lossEvents.rig); }
             }
         }
+    }
+
+    // Every fish that swam by and refused, whatever the cast ended as.
+    for (const passer of (outcome.passers || [])) {
+        if (passer.refusal) {
+            refusalCounts[passer.refusal] = (refusalCounts[passer.refusal] || 0) + 1;
+        }
+    }
+
+    // Nothing bit - nothing to count, but worth knowing how often.
+    if (outcome.kind === "no_bite") {
+        continue;
     }
 
     const catchResult = outcome.catchResult;
@@ -423,6 +443,16 @@ console.log("  lost to gear    " + String(outcomeCounts.lost || 0).padStart(6));
 for (const failureKind of Object.keys(failureCounts)) {
     console.log("      " + failureKind.padEnd(14) + String(failureCounts[failureKind]).padStart(6)
         + grey("  (" + ((failureCounts[failureKind] / totalCasts) * 100).toFixed(1) + "% of casts)"));
+}
+console.log("  nothing bit     " + String(outcomeCounts.no_bite || 0).padStart(6)
+    + grey("  (" + (((outcomeCounts.no_bite || 0) / totalCasts) * 100).toFixed(1) + "% of casts)"));
+const refusalTotal = Object.keys(refusalCounts).reduce((sum, reason) => sum + refusalCounts[reason], 0);
+if (refusalTotal > 0) {
+    console.log("  fish that swam off without biting, and why:");
+    for (const reason of Object.keys(refusalCounts).sort((a, b) => refusalCounts[b] - refusalCounts[a])) {
+        console.log("      " + (REFUSAL_LABELS[reason] || reason).padEnd(18) + String(refusalCounts[reason]).padStart(6)
+            + grey("  (" + ((refusalCounts[reason] / refusalTotal) * 100).toFixed(1) + "%)"));
+    }
 }
 console.log("");
 console.log("  trophies        " + String(trophyCount).padStart(6)

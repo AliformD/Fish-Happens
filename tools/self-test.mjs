@@ -60,7 +60,11 @@ const {
     isVenueMastered, listCatchablesAtLocation, computeCatchHistoryAtLocation,
     hasVisitedLocation, orderVenueSectionsForJournal,
     rollStagePauseMs, getCastBarSettings, computeCastBarPosition,
-    computeCastReachBonus, listCastDepthZones, equippedGearRarity, CONTENT_FILES, CATEGORY_TABLES, recordEvent
+    computeCastReachBonus, listCastDepthZones, equippedGearRarity,
+    isSpawnable, computeSpawnBoost, buildSpawnPool, rollAggression,
+    getPresentationSize, computePresentationBiteChance, findBiteRefusal,
+    buildRefusalHint, rollEncounterSpawn, finishCastNoBite, BITE_REQUIREMENTS,
+    previewPool, performCast, ensureFreeBaitAvailable, CONTENT_FILES, CATEGORY_TABLES, recordEvent
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -1165,6 +1169,278 @@ check("bait reads its own entry's rarity, and an empty slot has none", (function
 })());
 
 // ---------------------------------------------------------------------------
+group("Waiting, and Will it bite? (roadmap 4, phase 55)");
+
+// A hand-made fish with every bite requirement, so each refusal reason can be
+// provoked on its own.
+const choosyTestFish = {
+    id: "picky", name: "Picky Test Fish", type: "fish", rarity: "rare", weight: 1, base_value: 1,
+    size_lb: { min: 2, max: 10 },
+    requires: { locations: ["loc"], depth: ["mid"], seasons: ["summer"], time: ["night"],
+        weather: ["fog"], bait_tags: ["worm"], max_line_visibility: 2 }
+};
+const contentConditions = { location: "loc", depth: "mid", season: "summer", time: "night", weather: "fog",
+    tags: ["worm"], line_visibility: 1, min_fish_lb: 0 };
+const noSizeGear = { bait: { id: "b", name: "Test Worm", tags: ["worm"] }, lure: null };
+
+check("a fish only needs the right venue, depth and season to be in the water - the rest is up to whether it bites",
+    isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { time: "day", weather: "clear", tags: [], line_visibility: 5 }))
+        && !isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { location: "elsewhere" }))
+        && !isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { depth: "deep" }))
+        && !isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { season: "winter" })));
+check("junk keeps every condition it names at the spawn step, as it always has", (function () {
+    const stormJunk = { id: "j", name: "Storm Junk", type: "junk", rarity: "common", weight: 1, requires: { weather: ["storm"] } };
+    return isSpawnable(stormJunk, Object.assign({}, contentConditions, { weather: "storm" }))
+        && !isSpawnable(stormJunk, contentConditions);
+})());
+check("a species that never grows big enough to register on the rod is not in the water for it at all",
+    !isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { min_fish_lb: 15 }))
+        && isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { min_fish_lb: 8 })));
+
+check("a fish that is happy with everything bites",
+    findBiteRefusal(store, noSizeGear, contentConditions, choosyTestFish, 5) === null);
+check("each thing a fish checks gives its own reason for refusing, in order", (function () {
+    const reasonFor = (changes, size) => findBiteRefusal(store, noSizeGear,
+        Object.assign({}, contentConditions, changes), choosyTestFish, size === undefined ? 5 : size);
+    return reasonFor({ time: "day" }) === "time"
+        && reasonFor({ weather: "clear" }) === "weather"
+        && reasonFor({ tags: ["minnow"] }) === "bait_tags"
+        && reasonFor({ line_visibility: 4 }) === "max_line_visibility"
+        && reasonFor({ min_fish_lb: 8 }, 5) === "unfelt"
+        && reasonFor({ min_fish_lb: 8 }, 9) === null
+        && reasonFor({ time: "day", weather: "clear" }) === "time"
+        && BITE_REQUIREMENTS[0] === "time";
+})());
+check("junk and special items never refuse - they are snagged",
+    findBiteRefusal(store, noSizeGear, { tags: [] }, { id: "j", type: "junk", requires: { bait_tags: ["worm"] } }, null) === null);
+
+const sizeTable = store.gameConfig.presentation_size_table;
+const smallBaitGear = { bait: { id: "b", name: "B", tags: ["worm"], size: "small" }, lure: null };
+check("inside a bait's size range every fish takes it",
+    computePresentationBiteChance(store, smallBaitGear, sizeTable.small.max_fish_lb * 0.5).chance === 1);
+check("twice too big for the bait bites a quarter of the time, and it is marked too_big", (function () {
+    const result = computePresentationBiteChance(store, smallBaitGear, sizeTable.small.max_fish_lb * 2);
+    return Math.abs(result.chance - 0.25) < 1e-9 && result.direction === "too_big";
+})());
+check("half the smallest size the bait suits bites a quarter of the time, marked too_small", (function () {
+    const result = computePresentationBiteChance(store, smallBaitGear, sizeTable.small.min_fish_lb * 0.5);
+    return Math.abs(result.chance - 0.25) < 1e-9 && result.direction === "too_small";
+})());
+check("with a bait and a lure both on, the bigger one is what the fish sees",
+    getPresentationSize(store, { bait: { size: "small" }, lure: { size: "large" } }) === "large"
+        && getPresentationSize(store, { bait: { size: "huge" }, lure: { size: "tiny" } }) === "huge"
+        && getPresentationSize(store, { bait: null, lure: null }) === null);
+check("no size on the hook means size is never a reason to refuse",
+    computePresentationBiteChance(store, noSizeGear, 5000).chance === 1);
+check("a fish far too big for the bait almost always refuses it, as too_big", (function () {
+    let refusals = 0;
+    for (let index = 0; index < 400; index++) {
+        if (findBiteRefusal(store, smallBaitGear, contentConditions, choosyTestFish, sizeTable.small.max_fish_lb * 10) === "too_big") {
+            refusals += 1;
+        }
+    }
+    return refusals > 380;
+})());
+
+check("every bait and every lure carries a size word, and every size word has a row in presentation_size_table",
+    store.lists.baits.concat(store.lists.lures).every(item =>
+        store.vocabulary.presentation_sizes.includes(item.size))
+        && store.vocabulary.presentation_sizes.every(word => sizeTable[word] !== undefined));
+check("a size word with no row in presentation_size_table is reported as an error", (function () {
+    const brokenConfig = JSON.parse(JSON.stringify(loadResult.rawFiles["game_config.json"]));
+    delete brokenConfig.presentation_size_table.medium;
+    return hasProblemMentioning(validateFakeContent({ "game_config.json": brokenConfig }), "error", "presentation_size_table");
+})());
+
+check("a hint says what went wrong and roughly how big - never which fish it was", (function () {
+    const reasons = BITE_REQUIREMENTS.concat(["unfelt", "too_big", "too_small"]);
+    for (const fish of store.lists.fish) {
+        for (const reason of reasons) {
+            const hint = buildRefusalHint(reason, fish.size_lb.max, noSizeGear);
+            if (hint.includes(fish.name) || hint.length === 0) {
+                return false;
+            }
+        }
+    }
+    return buildRefusalHint("time", 3, noSizeGear).includes("small")
+        && buildRefusalHint("time", 300, noSizeGear).includes("huge")
+        && buildRefusalHint("bait_tags", 3, noSizeGear).includes("test worm");
+})());
+
+// A real place, a rod that can feel anything, and a bait with no size, so the
+// only things deciding a bite are the same requirements the old catch pool
+// used - which means what gets hooked should come out in exactly the old
+// pool's proportions.
+const biteTestState = createNewGameState(store);
+const biteTestWorld = Object.assign({}, biteTestState.world,
+    { location: "river_bend", depth: "mid", time: "day", weather: "clear", season: "summer" });
+const biteTestGear = {
+    rod: Object.assign({}, store.byId["all_around_spinning_rod"], { min_fish_lb: 0 }),
+    reel: store.byId["creek_button_50_reel"], line: store.byId["finesse_mono_line"],
+    bait: Object.assign({}, store.byId["worm_bait"], { size: undefined }), lure: null, rig: null
+};
+
+check("what gets hooked comes out in the same proportions the old single-roll catch pool gave", (function () {
+    const oldPool = previewPool(store, biteTestGear, biteTestWorld, false);
+    const expectedShare = {};
+    for (const item of oldPool.weighted) {
+        expectedShare[item.catchable.id] = item.finalWeight / oldPool.totalWeight;
+    }
+    const hookedCounts = {};
+    let hookedTotal = 0;
+    for (let index = 0; index < 6000; index++) {
+        const spawn = rollEncounterSpawn(store, biteTestGear, biteTestWorld, biteTestState);
+        if (spawn.hooked) {
+            hookedCounts[spawn.hooked.catchable.id] = (hookedCounts[spawn.hooked.catchable.id] || 0) + 1;
+            hookedTotal += 1;
+        }
+    }
+    // The four most likely things in the old pool, each within 2.5 points.
+    return oldPool.weighted.slice(0, 4).every(item =>
+        Math.abs((hookedCounts[item.catchable.id] || 0) / hookedTotal - expectedShare[item.catchable.id]) < 0.025)
+        && Object.keys(hookedCounts).every(id => expectedShare[id] !== undefined);
+})());
+
+check("and nothing bites about as often as three fish in a row all refusing", (function () {
+    const spawnPool = buildSpawnPool(store, biteTestGear, biteTestWorld, biteTestState);
+    const oldPool = previewPool(store, biteTestGear, biteTestWorld, false);
+    const refuseShare = 1 - (oldPool.totalWeight / spawnPool.totalWeight);
+    const expected = Math.pow(refuseShare, store.gameConfig.bite.fish_per_cast);
+    let empty = 0;
+    const casts = 6000;
+    for (let index = 0; index < casts; index++) {
+        if (!rollEncounterSpawn(store, biteTestGear, biteTestWorld, biteTestState).hooked) {
+            empty += 1;
+        }
+    }
+    return expected > 0.005 && Math.abs(empty / casts - expected) < 0.015;
+})(), "the old pool covers " + (previewPool(store, biteTestGear, biteTestWorld, false).totalWeight
+    / buildSpawnPool(store, biteTestGear, biteTestWorld, biteTestState).totalWeight * 100).toFixed(1) + "% of the spawn weight");
+
+check("every fish arrives inside the wait window, in order, and the wait ends on the bite - or after the last one leaves", (function () {
+    const config = store.gameConfig;
+    for (let index = 0; index < 400; index++) {
+        const spawn = rollEncounterSpawn(store, biteTestGear, biteTestWorld, biteTestState);
+        const times = spawn.passers.map(passer => passer.arriveAtMs);
+        const speed = biteTestGear.bait.bite_speed_mod;
+        if (times.some(ms => ms < config.fight.wait_minimum_ms / speed - 1e-6 || ms > config.fight.wait_maximum_ms / speed + 1e-6)) {
+            return false;
+        }
+        if (times.some((ms, i) => i > 0 && ms < times[i - 1])) {
+            return false;
+        }
+        const last = spawn.passers[spawn.passers.length - 1];
+        if (spawn.hooked) {
+            if (last.refusal !== null || spawn.biteAtMs !== last.arriveAtMs || spawn.endsAtMs !== spawn.biteAtMs
+                || spawn.passers.slice(0, -1).some(passer => passer.refusal === null)) {
+                return false;
+            }
+        } else if (spawn.passers.length !== config.bite.fish_per_cast
+            || spawn.endsAtMs !== last.arriveAtMs + config.bite.leave_after_ms
+            || spawn.passers.some(passer => !passer.hint)) {
+            return false;
+        }
+    }
+    return true;
+})());
+
+check("what bites carries everything the rest of the cast needs, plus its size fraction and its aggression", (function () {
+    for (let index = 0; index < 50; index++) {
+        const hooked = rollEncounterSpawn(store, biteTestGear, biteTestWorld, biteTestState).hooked;
+        if (hooked && hooked.catchable.type === "fish") {
+            return typeof hooked.sizeInPounds === "number" && typeof hooked.fractionOfRange === "number"
+                && hooked.aggression >= 0 && hooked.aggression <= 1
+                && hooked.conditions.depth === "mid" && hooked.chanceOfThisCatch > 0 && hooked.chanceOfThisCatch <= 1;
+        }
+    }
+    return false;
+})());
+
+const boostFish = store.lists.fish.find(fish => fish.rarity === "common");
+check("knowing a fish well makes it show up more often - the full boost only at the top familiarity rank", (function () {
+    const ranks = store.gameConfig.familiarity.ranks;
+    const top = store.gameConfig.familiarity.spawn_boost_at_max_rank;
+    const state = createNewGameState(store);
+    const none = computeSpawnBoost(store, state, boostFish);
+    state.journal[boostFish.id] = { count: ranks[ranks.length - 1].count, conditionsSeen: [] };
+    const full = computeSpawnBoost(store, state, boostFish);
+    state.journal[boostFish.id].count = ranks[Math.floor(ranks.length / 2)].count;
+    const middle = computeSpawnBoost(store, state, boostFish);
+    return none === 0 && Math.abs(full - top) < 1e-9 && middle > 0 && middle < full;
+})());
+check("a mounted trophy boosts its species by its size band, a world record the most - the higher of trophy and familiarity, never both", (function () {
+    const byBand = store.gameConfig.mounted_trophy.spawn_boost_by_band;
+    const state = createNewGameState(store);
+    state.inventory.display_creek.push({ contentId: boostFish.id, sizeBandId: "big", isWorldRecord: false });
+    const big = computeSpawnBoost(store, state, boostFish);
+    state.inventory.display_creek.push({ contentId: boostFish.id, sizeBandId: "typical", isWorldRecord: true });
+    const record = computeSpawnBoost(store, state, boostFish);
+    const ranks = store.gameConfig.familiarity.ranks;
+    state.journal[boostFish.id] = { count: ranks[ranks.length - 1].count, conditionsSeen: [] };
+    const both = computeSpawnBoost(store, state, boostFish);
+    return Math.abs(big - byBand.big) < 1e-9
+        && Math.abs(record - store.gameConfig.mounted_trophy.world_record_spawn_boost) < 1e-9
+        && Math.abs(both - Math.max(record, store.gameConfig.familiarity.spawn_boost_at_max_rank)) < 1e-9;
+})());
+check("the boost really changes the spawn roll's weights", (function () {
+    const state = createNewGameState(store);
+    const before = buildSpawnPool(store, biteTestGear, biteTestWorld, state).weighted;
+    const target = before.find(item => item.catchable.type === "fish");
+    const ranks = store.gameConfig.familiarity.ranks;
+    state.journal[target.catchable.id] = { count: ranks[ranks.length - 1].count, conditionsSeen: [] };
+    const after = buildSpawnPool(store, biteTestGear, biteTestWorld, state).weighted
+        .find(item => item.catchable === target.catchable);
+    return Math.abs(after.finalWeight / target.finalWeight - (1 + store.gameConfig.familiarity.spawn_boost_at_max_rank)) < 1e-9;
+})());
+
+check("rarer fish are more aggressive on average, bigger ones too, and it always stays between 0 and 1", (function () {
+    const averageFor = (rarity, fraction) => {
+        let total = 0;
+        for (let index = 0; index < 400; index++) {
+            const value = rollAggression(store, { type: "fish", rarity: rarity }, fraction);
+            if (value < 0 || value > 1) { return NaN; }
+            total += value;
+        }
+        return total / 400;
+    };
+    const byRarity = store.vocabulary.rarities.map(rarity => averageFor(rarity, 0.3));
+    return byRarity.every((value, index) => index === 0 || value > byRarity[index - 1])
+        && averageFor("rare", 1) > averageFor("rare", 0) + 0.1;
+})());
+check("junk has no aggression at all", rollAggression(store, { type: "junk", rarity: "common" }, 0.5) === 0);
+
+check("a cast where nothing bites ends as no_bite with its hints, and nothing lands in the journal", (function () {
+    const state = createNewGameState(store);
+    const session = { baitMessage: null, gearMessages: [], worldChanges: [] };
+    const outcome = finishCastNoBite(store, state, session, ["a hint"], false);
+    const early = finishCastNoBite(store, state, session, [], true);
+    return outcome.kind === "no_bite" && outcome.hints[0] === "a hint" && outcome.reeledIn === false
+        && early.reeledIn === true && Object.keys(state.journal).length === 0;
+})());
+check("real casts through performCast end up empty some of the time, and those carry only hints, never a catch", (function () {
+    // A stinkbait at a river where almost nothing wants one - most casts
+    // should come up empty. A fresh save each cast, so the starter rod never
+    // wears out mid-test.
+    let emptyCasts = 0;
+    for (let index = 0; index < 200; index++) {
+        const state = createNewGameState(store);
+        state.world.location = "river_bend";
+        buyBait(store, Object.assign(state, { money: 100000 }), "chicken_liver_bait");
+        state.equippedSetup.bait = "chicken_liver_bait";
+        const outcome = performCast(store, state, 0.5);
+        if (outcome.kind === "no_bite") {
+            emptyCasts += 1;
+            if (outcome.catchResult !== undefined || !outcome.hints.every(hint => typeof hint === "string")) {
+                return false;
+            }
+        } else if (!Array.isArray(outcome.passers)) {
+            return false;
+        }
+    }
+    return emptyCasts > 60;
+})());
+
+// ---------------------------------------------------------------------------
 group("The clock and the calendar (design spec 7.1 and 7.3)");
 
 check("midnight reads as 00:00", formatClock(0) === "00:00");
@@ -1567,7 +1843,7 @@ boatCastState.equippedSetup.rod = "boat_cast_test_rod";
 const boatCastSession = beginCast(store, boatCastState, 1.0);
 check("a real cast through beginCast, with an active rental, actually resolves a gated depth",
     boatCastSession.ok === true
-    && fullyBoatGatedLocation.boat_only_depths.includes(boatCastSession.catchResult.conditions.depth));
+    && fullyBoatGatedLocation.boat_only_depths.includes(boatCastSession.conditions.depth));
 
 // ---------------------------------------------------------------------------
 group("Tackle boxes (design spec 4.4)");
@@ -2183,7 +2459,7 @@ check("a real cast through beginCast, owning a boat, resolves a gated depth with
 
         const session = beginCast(store, state, 1.0);
         return session.ok === true
-            && fullyBoatGatedLocation.boat_only_depths.includes(session.catchResult.conditions.depth);
+            && fullyBoatGatedLocation.boat_only_depths.includes(session.conditions.depth);
     })());
 
 // ---------------------------------------------------------------------------

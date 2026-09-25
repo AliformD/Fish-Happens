@@ -100,7 +100,11 @@ const NAMES_THE_TOOLS_USE = [
     "listCatchablesAtLocation", "computeCatchHistoryAtLocation",
     "hasVisitedLocation", "orderVenueSectionsForJournal",
     "rollStagePauseMs", "getCastBarSettings", "computeCastBarPosition",
-    "computeCastReachBonus", "listCastDepthZones", "equippedGearRarity"
+    "computeCastReachBonus", "listCastDepthZones", "equippedGearRarity",
+    "isSpawnable", "computeSpawnBoost", "buildSpawnPool", "rollAggression",
+    "getPresentationSize", "computePresentationBiteChance", "findBiteRefusal",
+    "buildRefusalHint", "rollEncounterSpawn", "finishCastNoBite", "SPAWN_REQUIREMENTS",
+    "BITE_REQUIREMENTS"
 ];
 
 /**

@@ -59,6 +59,36 @@ function makeOutcomeCard(app, outcome) {
         return card;
     }
 
+    // Nothing bit, or the player reeled in first. Every hint the fish that
+    // swam off left behind is repeated here - that is the whole lesson of an
+    // empty cast. (Roadmap 4, phase 55.)
+    if (outcome.kind === "no_bite") {
+        const card = makeElement("div", "outcome outcome-bad");
+        const hints = outcome.hints || [];
+
+        card.appendChild(makeElement("h3", "outcome-headline",
+            outcome.reeledIn ? "You reeled in." : "Nothing bit."));
+
+        if (hints.length > 0) {
+            for (const hint of hints) {
+                card.appendChild(makeElement("p", "outcome-line outcome-hint-line", hint));
+            }
+            card.appendChild(makeElement("p", "outcome-hint",
+                "Something was down there. Try a different bait, depth or time of day."));
+        } else {
+            card.appendChild(makeElement("p", "outcome-line",
+                outcome.reeledIn
+                    ? "Nothing had come near the bait yet."
+                    : "Nothing even came near the bait."));
+        }
+
+        if (outcome.baitMessage) {
+            card.appendChild(makeElement("p", "outcome-hint", outcome.baitMessage));
+        }
+        appendGearMessages(card, outcome);
+        return card;
+    }
+
     if (outcome.kind === "missed") {
         const card = makeElement("div", "outcome outcome-bad");
         card.appendChild(makeElement("h3", "outcome-headline", "You missed it."));

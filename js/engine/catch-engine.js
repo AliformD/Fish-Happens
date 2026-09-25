@@ -49,15 +49,17 @@ function pickFallbackJunk(store) {
  * this, which is how the player gets to see what a setup can reach before
  * committing to it.
  */
-function previewPool(store, gear, worldState, collectReasons) {
-    const conditions = buildConditionSet(store, gear, worldState);
-    const modifierSources = listModifierSources(gear);
-
-    // What each fish's own perfect_setup preferences get compared against.
-    // A defensive default of 1 for bonusPerField means a half-written config
-    // never silently boosts anything. (Roadmap 2, phase 29.)
+/**
+ * What each fish's own perfect_setup preferences get compared against: the
+ * ids of everything in the setup, plus the depth the cast reached. A
+ * defensive default of 1 for bonusPerField means a half-written config never
+ * silently boosts anything. (Roadmap 2, phase 29 - pulled out on its own in
+ * roadmap 4, phase 55, so the bite stage's spawn roll weighs fish exactly
+ * the way this pool does.)
+ */
+function buildPerfectSetupContext(store, gear, conditions) {
     const catchConfig = store.gameConfig.catch || {};
-    const perfectSetupContext = {
+    return {
         rod:    gear.rod    ? gear.rod.id    : null,
         line:   gear.line   ? gear.line.id   : null,
         bait:   gear.bait   ? gear.bait.id   : null,
@@ -67,6 +69,12 @@ function previewPool(store, gear, worldState, collectReasons) {
         bonusPerField: typeof catchConfig.perfect_setup_bonus_per_field === "number"
             ? catchConfig.perfect_setup_bonus_per_field : 1
     };
+}
+
+function previewPool(store, gear, worldState, collectReasons) {
+    const conditions = buildConditionSet(store, gear, worldState);
+    const modifierSources = listModifierSources(gear);
+    const perfectSetupContext = buildPerfectSetupContext(store, gear, conditions);
 
     const filterResult = filterCatchables(store.lists.catchables, conditions, collectReasons === true);
     const weighted = applyWeightModifiers(filterResult.possible, modifierSources, perfectSetupContext);

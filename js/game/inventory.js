@@ -417,13 +417,15 @@ function listMountedItemsForSpecies(store, gameState, contentId) {
  * with the band bonus. Both fields feed the two shared channels: the sell
  * side (js/game/economy.js's listSpeciesBonusesApplying) and the size-roll
  * side (js/game/journal.js's computeSizeRollModifiers). (Roadmap 2, phase 31.)
+ * A third field, spawnBonusFraction, makes that species show up more often -
+ * read by computeSpawnBoost in js/game/bite.js. (Roadmap 4, phase 55.)
  */
 function computeMountedTrophyBonus(store, gameState, catchable) {
     const config = store.gameConfig.mounted_trophy || {};
     const mounted = listMountedItemsForSpecies(store, gameState, catchable.id);
 
     if (mounted.length === 0) {
-        return { sellBonusFraction: 0, sizeBonusFraction: 0, isWorldRecordBonus: false };
+        return { sellBonusFraction: 0, sizeBonusFraction: 0, spawnBonusFraction: 0, isWorldRecordBonus: false };
     }
 
     const hasWorldRecord = mounted.some(function (item) { return item.isWorldRecord === true; });
@@ -431,6 +433,7 @@ function computeMountedTrophyBonus(store, gameState, catchable) {
         return {
             sellBonusFraction: typeof config.world_record_sell_bonus === "number" ? config.world_record_sell_bonus : 0,
             sizeBonusFraction: typeof config.world_record_size_bonus === "number" ? config.world_record_size_bonus : 0,
+            spawnBonusFraction: typeof config.world_record_spawn_boost === "number" ? config.world_record_spawn_boost : 0,
             isWorldRecordBonus: true
         };
     }
@@ -444,15 +447,17 @@ function computeMountedTrophyBonus(store, gameState, catchable) {
         }
     }
     if (bestRank < 0) {
-        return { sellBonusFraction: 0, sizeBonusFraction: 0, isWorldRecordBonus: false };
+        return { sellBonusFraction: 0, sizeBonusFraction: 0, spawnBonusFraction: 0, isWorldRecordBonus: false };
     }
 
     const bandId = bandOrder[bestRank];
     const sellByBand = config.sell_bonus_by_band || {};
     const sizeByBand = config.size_bonus_by_band || {};
+    const spawnByBand = config.spawn_boost_by_band || {};
     return {
         sellBonusFraction: typeof sellByBand[bandId] === "number" ? sellByBand[bandId] : 0,
         sizeBonusFraction: typeof sizeByBand[bandId] === "number" ? sizeByBand[bandId] : 0,
+        spawnBonusFraction: typeof spawnByBand[bandId] === "number" ? spawnByBand[bandId] : 0,
         isWorldRecordBonus: false
     };
 }

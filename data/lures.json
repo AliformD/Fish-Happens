@@ -2,6 +2,7 @@
   {
     "id": "spoon_lure",
     "name": "Spoon",
+    "size": "small",
     "tags": [
       "spoon",
       "flash"
@@ -20,6 +21,7 @@
   {
     "id": "inline_spinner_lure",
     "name": "Inline Spinner",
+    "size": "small",
     "rarity": "uncommon",
     "tags": [
       "spinner",
@@ -39,6 +41,7 @@
   {
     "id": "spinnerbait_lure",
     "name": "Spinnerbait",
+    "size": "medium",
     "tags": [
       "spinner",
       "flash"
@@ -57,6 +60,7 @@
   {
     "id": "chatterbait_lure",
     "name": "Chatterbait",
+    "size": "medium",
     "tags": [
       "flash"
     ],
@@ -73,6 +77,7 @@
   {
     "id": "blade_bait_lure",
     "name": "Blade Bait",
+    "size": "small",
     "tags": [
       "flash"
     ],
@@ -93,6 +98,7 @@
   {
     "id": "crankbait_shallow_lure",
     "name": "Crankbait \u2013 Shallow",
+    "size": "small",
     "tags": [
       "crankbait"
     ],
@@ -109,6 +115,7 @@
   {
     "id": "crankbait_medium_lure",
     "name": "Crankbait \u2013 Medium",
+    "size": "medium",
     "tags": [
       "crankbait"
     ],
@@ -129,6 +136,7 @@
   {
     "id": "crankbait_deep_lure",
     "name": "Crankbait \u2013 Deep",
+    "size": "medium",
     "tags": [
       "crankbait",
       "deep"
@@ -150,6 +158,7 @@
   {
     "id": "lipless_crankbait_lure",
     "name": "Lipless Crankbait",
+    "size": "medium",
     "tags": [
       "crankbait"
     ],
@@ -170,6 +179,7 @@
   {
     "id": "jerkbait_lure",
     "name": "Jerkbait",
+    "size": "medium",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -185,6 +195,7 @@
   {
     "id": "minnow_plug_lure",
     "name": "Minnow Plug",
+    "size": "medium",
     "tags": [
       "minnow"
     ],
@@ -198,6 +209,7 @@
   {
     "id": "topwater_popper_lure",
     "name": "Topwater Popper",
+    "size": "small",
     "tags": [],
     "depth_lock": [
       "shallow"
@@ -215,6 +227,7 @@
   {
     "id": "topwater_walker_lure",
     "name": "Topwater Walker",
+    "size": "medium",
     "tags": [],
     "depth_lock": [
       "shallow"
@@ -233,6 +246,7 @@
   {
     "id": "topwater_prop_bait_lure",
     "name": "Topwater Prop Bait",
+    "size": "medium",
     "tags": [],
     "depth_lock": [
       "shallow"
@@ -250,6 +264,7 @@
   {
     "id": "frog_lure",
     "name": "Frog Lure",
+    "size": "medium",
     "tags": [],
     "depth_lock": [
       "shallow"
@@ -268,6 +283,7 @@
   {
     "id": "swimbait_hard_lure",
     "name": "Swimbait \u2013 Hard",
+    "size": "large",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -283,6 +299,7 @@
   {
     "id": "glide_bait_lure",
     "name": "Glide Bait",
+    "size": "large",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -298,6 +315,7 @@
   {
     "id": "pencil_popper_lure",
     "name": "Pencil Popper",
+    "size": "large",
     "tags": [],
     "depth_lock": [
       "shallow"
@@ -312,6 +330,7 @@
   {
     "id": "metal_jig_lure",
     "name": "Metal Jig",
+    "size": "medium",
     "tags": [
       "jig"
     ],
@@ -328,6 +347,7 @@
   {
     "id": "heavy_casting_jig_lure",
     "name": "Heavy Casting Jig",
+    "size": "large",
     "tags": [
       "jig",
       "deep"
@@ -345,6 +365,7 @@
   {
     "id": "bucktail_jig_lure",
     "name": "Bucktail Jig",
+    "size": "medium",
     "tags": [
       "jig"
     ],
@@ -365,6 +386,7 @@
   {
     "id": "spoon_heavy_lure",
     "name": "Spoon \u2013 Heavy",
+    "size": "large",
     "tags": [
       "spoon",
       "flash"
@@ -385,6 +407,7 @@
   {
     "id": "soft_plastic_worm_lure",
     "name": "Soft Plastic Worm",
+    "size": "small",
     "tags": [
       "worm"
     ],
@@ -402,6 +425,7 @@
   {
     "id": "finesse_worm_lure",
     "name": "Finesse Worm",
+    "size": "small",
     "tags": [
       "worm"
     ],
@@ -419,6 +443,7 @@
   {
     "id": "stick_bait_lure",
     "name": "Stick Bait",
+    "size": "small",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -434,6 +459,7 @@
   {
     "id": "creature_bait_lure",
     "name": "Creature Bait",
+    "size": "medium",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.8
@@ -448,6 +474,7 @@
   {
     "id": "craw_lure",
     "name": "Craw",
+    "size": "small",
     "tags": [
       "crustacean"
     ],
@@ -464,6 +491,7 @@
   {
     "id": "tube_lure",
     "name": "Tube",
+    "size": "small",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -479,6 +507,7 @@
   {
     "id": "grub_lure",
     "name": "Grub",
+    "size": "small",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.4,
@@ -495,6 +524,7 @@
   {
     "id": "curly_tail_grub_lure",
     "name": "Curly-Tail Grub",
+    "size": "small",
     "tags": [],
     "type_weight_mods": {
       "junk": 0.6
@@ -506,6 +536,7 @@
   {
     "id": "paddle_tail_swimbait_lure",
     "name": "Paddle-Tail Swimbait",
+    "size": "medium",
     "tags": [
       "minnow"
     ],
@@ -523,6 +554,7 @@
   {
     "id": "minnow_plastic_lure",
     "name": "Minnow Plastic",
+    "size": "small",
     "tags": [
       "minnow"
     ],
@@ -540,6 +572,7 @@
   {
     "id": "fluke_lure",
     "name": "Fluke",
+    "size": "small",
     "tags": [
       "minnow"
     ],
@@ -556,6 +589,7 @@
   {
     "id": "jerk_shad_lure",
     "name": "Jerk Shad",
+    "size": "medium",
     "tags": [
       "minnow"
     ],
@@ -573,6 +607,7 @@
   {
     "id": "paddle_tail_shad_lure",
     "name": "Paddle Tail Shad",
+    "size": "medium",
     "tags": [
       "minnow"
     ],
@@ -586,6 +621,7 @@
   {
     "id": "soft_frog_lure",
     "name": "Soft Frog",
+    "size": "medium",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.5,
@@ -601,6 +637,7 @@
   {
     "id": "soft_lizard_lure",
     "name": "Soft Lizard",
+    "size": "medium",
     "tags": [],
     "family_weight_mods": {
       "bass": 1.8
@@ -615,6 +652,7 @@
   {
     "id": "soft_crawfish_lure",
     "name": "Soft Crawfish",
+    "size": "small",
     "tags": [
       "crustacean"
     ],
@@ -632,6 +670,7 @@
   {
     "id": "soft_shrimp_lure",
     "name": "Soft Shrimp",
+    "size": "small",
     "tags": [
       "shrimp"
     ],
@@ -645,6 +684,7 @@
   {
     "id": "soft_crab_lure",
     "name": "Soft Crab",
+    "size": "small",
     "tags": [
       "crustacean"
     ],
@@ -658,6 +698,7 @@
   {
     "id": "soft_squid_lure",
     "name": "Soft Squid",
+    "size": "medium",
     "tags": [
       "saltwater"
     ],
@@ -671,6 +712,7 @@
   {
     "id": "soft_eel_lure",
     "name": "Soft Eel",
+    "size": "large",
     "tags": [
       "saltwater"
     ],
@@ -684,6 +726,7 @@
   {
     "id": "dry_fly_lure",
     "name": "Dry Fly",
+    "size": "tiny",
     "tags": [
       "insect"
     ],
@@ -703,6 +746,7 @@
   {
     "id": "nymph_lure",
     "name": "Nymph",
+    "size": "tiny",
     "tags": [
       "insect"
     ],
@@ -719,6 +763,7 @@
   {
     "id": "wet_fly_lure",
     "name": "Wet Fly",
+    "size": "tiny",
     "tags": [
       "insect"
     ],
@@ -735,6 +780,7 @@
   {
     "id": "streamer_lure",
     "name": "Streamer",
+    "size": "small",
     "tags": [
       "minnow"
     ],
@@ -752,6 +798,7 @@
   {
     "id": "popping_bug_lure",
     "name": "Popping Bug",
+    "size": "tiny",
     "tags": [
       "insect"
     ],
@@ -769,6 +816,7 @@
   {
     "id": "large_predator_fly_lure",
     "name": "Large Predator Fly",
+    "size": "medium",
     "tags": [
       "saltwater"
     ],
@@ -785,6 +833,7 @@
   {
     "id": "saltwater_clouser_lure",
     "name": "Saltwater Clouser",
+    "size": "small",
     "tags": [
       "saltwater",
       "minnow"
@@ -802,6 +851,7 @@
   {
     "id": "saltwater_shrimp_fly_lure",
     "name": "Saltwater Shrimp Fly",
+    "size": "small",
     "tags": [
       "saltwater",
       "shrimp"
