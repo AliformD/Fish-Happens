@@ -53,7 +53,7 @@ function beginFightOrFinish(run, hooksetQuality, staminaRelief, note) {
             run.finish(finishCastLost(store, gameState, castSession, castSession.gearFailure));
             return;
         }
-        run.enterStage(MINIGAME_REEL_IN_STAGE, hooksetQuality, note);
+        enterStageWithHeadsUp(run, MINIGAME_REEL_IN_STAGE, hooksetQuality, note);
         return;
     }
 
@@ -61,7 +61,7 @@ function beginFightOrFinish(run, hooksetQuality, staminaRelief, note) {
         store, castSession.catchResult, castSession.gear, plan,
         hooksetQuality, staminaRelief, castSession.gearFailure, castSession.dragLb);
 
-    run.enterStage(MINIGAME_FIGHT_STAGE, note);
+    enterStageWithHeadsUp(run, MINIGAME_FIGHT_STAGE, note);
 }
 
 /**
@@ -145,7 +145,7 @@ function advanceFightFrame(run, now, deltaSeconds, stageIsLive) {
     if (stageNow === "spent" && run.currentStage === "fight") {
         playSound(run.app, "fish_exhausted");
         run.panel.classList.remove("fish-running");
-        run.enterStage(MINIGAME_REEL_IN_STAGE, fightSession.hooksetQuality, "It's spent! ");
+        enterStageWithHeadsUp(run, MINIGAME_REEL_IN_STAGE, fightSession.hooksetQuality, "It's spent! ");
     }
 }
 

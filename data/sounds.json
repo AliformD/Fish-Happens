@@ -121,6 +121,15 @@
     "description": "The fish dives hard during Reel it in - a deep falling whoomp. The cue to stop tapping until it settles."
   },
   {
+    "id": "heads_up",
+    "name": "Heads up!",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/heads_up.wav",
+    "base_volume": 0.7,
+    "description": "A Heads up! interrupts the encounter - a soft bump and a quick rising three-note call. Grabs attention without stinging."
+  },
+  {
     "id": "hookset_snap",
     "name": "Hookset",
     "category": "effects",

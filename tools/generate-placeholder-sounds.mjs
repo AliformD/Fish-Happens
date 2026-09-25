@@ -320,6 +320,26 @@ const SOUNDS = {
         ]
     },
 
+    // Heads up! (roadmap 4, phase 60) - a surprise, so it has to grab the
+    // player, but it plays on top of a tense moment and must never sting: a
+    // soft low bump and a quick three-note rising call, all sine, all under
+    // 1.4kHz with rounded onsets, like the bite sound.
+    heads_up: {
+        duration: 0.62,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.2, attack: 0.004, curve: "exp",
+              frequency: 150, frequencyEnd: 90, gain: 0.7 },
+            { type: "tone", wave: "sine", startAt: 0.02, duration: 0.16, attack: 0.008, curve: "exp",
+              frequency: 659.25, gain: 0.35 },
+            { type: "tone", wave: "sine", startAt: 0.12, duration: 0.16, attack: 0.008, curve: "exp",
+              frequency: 880, gain: 0.35 },
+            { type: "tone", wave: "sine", startAt: 0.22, duration: 0.4, attack: 0.01, curve: "exp",
+              frequency: 1318.51, gain: 0.3 },
+            { type: "tone", wave: "sine", startAt: 0.22, duration: 0.4, attack: 0.012, curve: "exp",
+              frequency: 659.25, gain: 0.18 }
+        ]
+    },
+
     // Setting the hook - a decisive, positive snap.
     hookset_snap: {
         duration: 0.14,
