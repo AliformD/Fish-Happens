@@ -41,7 +41,7 @@ A random 350–550ms pause sits between every stage.
 | 54 | Groundwork + Stage 1 Power | built |
 | 55 | Stages 2–3 Waiting and Will it bite? | built |
 | 56 | Stage 4 Fish Happens | built |
-| 57 | Stage 5 Rod pull | |
+| 57 | Stage 5 Rod pull | built |
 | 58 | Stage 6 Wear it out + drag | |
 | 59 | Stage 7 Reel it in | |
 | 60 | Stage 8 Heads up! | |
@@ -276,3 +276,55 @@ instant catch went into the fight; an early press with an escape forced
 ended on "It spat the hook"; no press at all with a survival forced went into
 the fight as "Still on - barely!"; picking B under Sound saved it and played
 it. No console errors, no horizontal overflow.
+
+---
+
+## Phase 57 — built
+
+**Stage 5: Rod pull.**
+
+- **The rhythm** (new `js/game/rod-pull.js`). `buildRodPullPattern` gives a
+  fish its beats - the tier's new `rod_pull_beats`, 3 for common up to 7 for
+  legendary and mythic - with the gap before each one picked at random from
+  `rod_pull.beat_gaps_ms` (320/480/640ms), so it is a real quick-quick-slow
+  rhythm rather than a metronome.
+- **On screen** (new `js/ui/minigame-rod-pull.js`). A row of circles flashes
+  once, left to right, in the rhythm, each with a soft tick
+  (`rod_pull_tick`). After a breath, a white ring closes in on each circle
+  over `approach_ms` (700ms), landing exactly on its beat; the player presses
+  as it lands (`rod_pull_hit`, a low thunk, for a good pull). Presses are
+  judged at the moment they arrive.
+- **Judging** (`judgeRodPullPress`, `findMissedRodPullBeats`). A press counts
+  against the nearest beat still to play: within 120ms either side it is a
+  hit; up to 250ms off it is a miss on that beat; further off it is ignored,
+  so a stray tap between beats costs nothing. A ring that closes with no
+  press is a miss.
+- **Misses** (`computeRodPullMissEscapeChance`). The first miss in an
+  encounter loses the fish 25% of the time, and each one after adds 28% -
+  25%, 53%, 81%, then certain. The count lives on the cast session, so it
+  carries across the whole encounter.
+- **After the rhythm** (`computeCatchAfterRodPullChance`): caught right there
+  95% of the time for common and uncommon fish, junk and special items, 14%
+  for rare, 7% for epic, never for legendary or mythic (the tier's new
+  `catch_after_rod_pull`; `rod_pull.non_fish_catch_after`) - and never when
+  the gear is about to fail or the fish outweighs the line. Anything not
+  caught goes on to the fight, which until Phase 58 is still the old one.
+- **Doomed gear breaks here now.** A rod or line that was never going to hold
+  gives way partway through the rhythm - the fish is felt first, the same
+  lesson the old fight taught.
+- **Flow.** Anything the hook set does not end goes to Rod pull; Simplified
+  Fights still skips straight past it. The two new sounds were checked with
+  the same frequency analysis as the bite sound: nothing above 2kHz.
+- **Found and fixed on the way:** the Fish Happens flash left its gold
+  headline on every later stage. The minigame shell now clears a stage's
+  panel-wide effects when the next stage starts.
+
+**Verified** with 677/677 in `tools/self-test.mjs` - 10 new checks in "Rod
+pull", each confirmed load-bearing by breaking the rule it guards and
+watching it fail. `check-content.mjs` clean (0 errors, 0 warnings). A real
+Playwright check from `file://` at 360px and 1200px, with a bot pressing as
+each ring landed (every press within 13ms of its beat, all scored as hits): a
+clean rhythm with no catch roll went on to "Wear it out"; with the catch
+roll forced it landed the fish; pressing nothing with an escape forced ended
+on "It shook loose"; a doomed line played two good pulls, then snapped. No
+console errors, no horizontal overflow.

@@ -29,6 +29,8 @@ const {
     planFightStages, buildHooksetBar, judgeHooksetBar, computeHooksetGrace,
     computeHooksetMissEscapeChance, rollHooksetMissEscape, computeCatchAfterHooksetChance,
     decideCatchAfterHookset, finishCastEscaped,
+    buildRodPullPattern, judgeRodPullPress, findMissedRodPullBeats,
+    computeRodPullMissEscapeChance, computeCatchAfterRodPullChance,
     createFightSession, advanceFight, describeFightLoss,
     depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
     findReachableDepths, rollWaitMilliseconds,
@@ -752,6 +754,73 @@ check("every difficulty tier sets its own hook-set bar, miss escape and instant-
         return typeof tier.hookset_bar_ms === "number" && typeof tier.hookset_miss_escape === "number"
             && typeof tier.catch_after_hookset === "number" && tier.hookset_window_ms === undefined;
     }) && store.gameConfig.fight.set_the_hook_taps === undefined);
+
+// ---------------------------------------------------------------------------
+group("Rod pull (roadmap 4, phase 57)");
+
+const rodPullConfig = store.gameConfig.rod_pull;
+
+check("rarer fish ask for longer rhythms - 3 beats for common up to 7 for legendary and mythic", (function () {
+    const counts = store.vocabulary.rarities.map(rarity =>
+        buildRodPullPattern(store, { rarity: rarity, type: "fish" }).offsets.length);
+    return counts.join(",") === "3,4,5,6,7,7";
+})());
+check("a rhythm starts at zero and every gap is one of the configured beat gaps", (function () {
+    for (let index = 0; index < 200; index++) {
+        const offsets = buildRodPullPattern(store, { rarity: "legendary", type: "fish" }).offsets;
+        if (offsets[0] !== 0) { return false; }
+        for (let beat = 1; beat < offsets.length; beat++) {
+            if (!rodPullConfig.beat_gaps_ms.includes(offsets[beat] - offsets[beat - 1])) { return false; }
+        }
+    }
+    return true;
+})());
+check("and it is a real rhythm, not the same pattern every time", (function () {
+    const seen = new Set();
+    for (let index = 0; index < 50; index++) {
+        seen.add(buildRodPullPattern(store, { rarity: "rare", type: "fish" }).offsets.join(","));
+    }
+    return seen.size > 5;
+})());
+
+const beatTimes = [1000, 1500, 1820];
+check("a press right on the beat, or within the grace either side, is a hit",
+    judgeRodPullPress(store, beatTimes, [false, false, false], 1000).result === "hit"
+        && judgeRodPullPress(store, beatTimes, [false, false, false], 1000 + rodPullConfig.grace_ms).result === "hit"
+        && judgeRodPullPress(store, beatTimes, [false, false, false], 1000 - rodPullConfig.grace_ms).result === "hit");
+check("a little off the beat is a miss on that beat - further off than that is ignored altogether", (function () {
+    const late = judgeRodPullPress(store, beatTimes, [false, false, false], 1000 + rodPullConfig.grace_ms + 1);
+    const wild = judgeRodPullPress(store, beatTimes, [false, false, false], 1000 - rodPullConfig.off_beat_ms - 1);
+    return late.result === "miss" && late.beatIndex === 0 && wild === null;
+})());
+check("a press counts against the nearest beat still to play, never one already done", (function () {
+    const second = judgeRodPullPress(store, beatTimes, [true, false, false], 1010);
+    const nearest = judgeRodPullPress(store, beatTimes, [false, false, false], 1790);
+    return second === null && nearest.beatIndex === 2 && nearest.result === "hit";
+})());
+check("a beat that goes by without a press is a miss - only once it is past the grace", (function () {
+    const early = findMissedRodPullBeats(store, beatTimes, [false, false, false], 1000 + rodPullConfig.grace_ms);
+    const late = findMissedRodPullBeats(store, beatTimes, [false, false, false], 1000 + rodPullConfig.grace_ms + 1);
+    const done = findMissedRodPullBeats(store, beatTimes, [true, false, false], 1600 + rodPullConfig.grace_ms);
+    // With the first beat already played, only the second has gone by unplayed.
+    return early.length === 0 && late.join() === "0" && done.join() === "1";
+})());
+
+check("each miss in an encounter is likelier to lose the fish: 25%, 53%, 81%, then certain", (function () {
+    const chances = [1, 2, 3, 4, 9].map(missNumber => computeRodPullMissEscapeChance(store, missNumber));
+    return Math.abs(chances[0] - 0.25) < 1e-9 && Math.abs(chances[1] - 0.53) < 1e-9
+        && Math.abs(chances[2] - 0.81) < 1e-9 && chances[3] === 1 && chances[4] === 1;
+})());
+
+check("once the rhythm is played: common and uncommon 95%, rare 14%, epic 7%, legendary and mythic never", (function () {
+    const chanceFor = rarity => computeCatchAfterRodPullChance(store, hooksetSession("fish", rarity, 2));
+    return chanceFor("common") === 0.95 && chanceFor("uncommon") === 0.95 && chanceFor("rare") === 0.14
+        && chanceFor("epic") === 0.07 && chanceFor("legendary") === 0 && chanceFor("mythic") === 0
+        && computeCatchAfterRodPullChance(store, hooksetSession("junk", "common", null)) === rodPullConfig.non_fish_catch_after;
+})());
+check("never when the gear is about to fail, or the fish outweighs the line",
+    computeCatchAfterRodPullChance(store, hooksetSession("fish", "common", 2, { gearFailure: { headline: "x" } })) === 0
+        && computeCatchAfterRodPullChance(store, hooksetSession("fish", "common", fightTestGear.line.strength_lb + 1)) === 0);
 
 // ---------------------------------------------------------------------------
 group("The fight (design spec 6.4)");

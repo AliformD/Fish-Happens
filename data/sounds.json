@@ -58,6 +58,24 @@
     "description": "THE bite - the game's signature sound, and the cue to set the hook. A reel's drag ratcheting, a deep thump and a rising two-note chime: distinct, but kept out of the harsh 2-5kHz range so it never stings at full volume."
   },
   {
+    "id": "rod_pull_tick",
+    "name": "Rod pull - rhythm tick",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/rod_pull_tick.wav",
+    "base_volume": 0.45,
+    "description": "One beat of the Rod pull rhythm, as each circle flashes to show it. Soft and round, so a run of them never grates."
+  },
+  {
+    "id": "rod_pull_hit",
+    "name": "Rod pull - good pull",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/rod_pull_hit.wav",
+    "base_volume": 0.6,
+    "description": "A Rod pull press right on the beat - a low thunk, the rod loading against the fish."
+  },
+  {
     "id": "hookset_snap",
     "name": "Hookset",
     "category": "effects",

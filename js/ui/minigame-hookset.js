@@ -95,7 +95,19 @@ const MINIGAME_HOOKSET_STAGE = {
             return;
         }
 
-        beginFightOrFinish(run, quality, 0);
+        MINIGAME_HOOKSET_STAGE.onToTheFight(run, quality, "");
+    },
+
+    /**
+     * Anything not caught at the hook set goes on to Rod pull - unless
+     * Simplified Fights is on, where the hook set is always the last step.
+     */
+    onToTheFight: function (run, quality, note) {
+        if (run.gameState.settings && run.gameState.settings.simplifiedFights) {
+            beginFightOrFinish(run, quality, 0, note);
+            return;
+        }
+        run.enterStage(MINIGAME_ROD_PULL_STAGE, quality, note);
     },
 
     /**
@@ -116,6 +128,6 @@ const MINIGAME_HOOKSET_STAGE = {
             return;
         }
 
-        beginFightOrFinish(run, "normal", 0, "Still on - barely! ");
+        MINIGAME_HOOKSET_STAGE.onToTheFight(run, "normal", "Still on - barely! ");
     }
 };

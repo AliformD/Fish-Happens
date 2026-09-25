@@ -332,6 +332,11 @@ const SCHEMAS = {
             hookset_bar_ms:        { required: true, kind: "number", minimum: 0 },
             hookset_miss_escape:   { required: true, kind: "number", minimum: 0, maximum: 1 },
             catch_after_hookset:   { required: true, kind: "number", minimum: 0, maximum: 1 },
+
+            // Rod pull (roadmap 4, phase 57): how many beats the rhythm has,
+            // and the chance the fish is simply caught once it is played.
+            rod_pull_beats:        { required: true, kind: "number", minimum: 1 },
+            catch_after_rod_pull:  { required: true, kind: "number", minimum: 0, maximum: 1 },
             stamina:               { required: true, kind: "number", minimum: 0 },
             tension_band_width:    { required: true, kind: "number", minimum: 0, maximum: 1 },
             min_tension_floor:     { required: true, kind: "number", minimum: 0, maximum: 1 },

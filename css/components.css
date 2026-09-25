@@ -1220,6 +1220,55 @@
     }
 }
 
+/* --- Rod pull: the rhythm circles ------------------------------------------*/
+
+/* A row of circles. Each flashes once to show the rhythm, then a white ring
+   closes in on it - press as the ring lands. (Roadmap 4, phase 57.) */
+.rod-pull-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 22px 0;
+}
+
+.rod-pull-circle {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--colour-line);
+    background-color: var(--colour-raised);
+    transition: background-color var(--motion-fast) var(--ease-out),
+                border-color var(--motion-fast) var(--ease-out),
+                transform var(--motion-fast) var(--ease-spring);
+}
+
+.rod-pull-ring {
+    position: absolute;
+    inset: -3px;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.rod-pull-circle.rod-pull-flash {
+    background-color: var(--colour-gold);
+    border-color: var(--colour-gold);
+    transform: scale(1.18);
+}
+
+.rod-pull-circle.rod-pull-hit {
+    background-color: var(--colour-good);
+    border-color: var(--colour-good);
+}
+
+.rod-pull-circle.rod-pull-miss {
+    background-color: var(--colour-bad);
+    border-color: var(--colour-bad);
+}
+
 /* --- The tension meter -----------------------------------------------------*/
 
 .tension-bar {
