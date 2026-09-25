@@ -151,6 +151,26 @@ const onlyIds = onlyArgument ? onlyArgument.slice("--only=".length).split(",").f
 const outDir = plainArguments[0] || defaultOutDir;
 mkdirSync(outDir, { recursive: true });
 
+/**
+ * The drag of a reel giving line, as a list of layers: short, rounded clicks
+ * that start slow and speed up, each a touch higher than the last - the
+ * "zzzzt" of line ripping off. Used by the Fish Happens bite sound.
+ */
+function buildDragRatchet() {
+    const clicks = [];
+    let at = 0;
+    let gap = 0.034;
+    let pitch = 900;
+    while (at < 0.25) {
+        clicks.push({ type: "tone", wave: "sine", startAt: at, duration: 0.016, attack: 0.002, curve: "exp",
+            frequency: pitch, frequencyEnd: pitch * 0.92, gain: 0.26 + at * 0.5 });
+        at += gap;
+        gap = Math.max(0.013, gap * 0.86);
+        pitch = Math.min(1400, pitch * 1.045);
+    }
+    return clicks;
+}
+
 const SOUNDS = {
     // The rod swinging - a rising-then-falling filtered noise sweep.
     cast_whoosh: {
@@ -181,63 +201,33 @@ const SOUNDS = {
     },
 
     // FISH HAPPENS - the bite. The most important sound in the game: the
-    // moment the player has to react. Three candidates while the designer
-    // picks one (roadmap 4, phase 56); each is short, loud at the front and
-    // unmistakable over anything else playing.
-
-    // A - "Reel scream": line ripping off the drag, a deep thump as the rod
-    // loads, and a bright bell ringing out over the top.
-    fish_happens_a: {
-        duration: 0.9,
-        layers: [
-            { type: "tone", wave: "saw", startAt: 0, duration: 0.28, attack: 0.005, curve: "linear",
-              frequency: 900, frequencyEnd: 2600, gain: 0.32 },
-            { type: "noise", startAt: 0, duration: 0.28, attack: 0.005, curve: "linear", lowpass: 0.3, gain: 0.3 },
-            { type: "tone", wave: "sine", startAt: 0.22, duration: 0.35, attack: 0.003, curve: "exp",
-              frequency: 110, frequencyEnd: 45, gain: 1.0 },
-            { type: "tone", wave: "sine", startAt: 0.24, duration: 0.62, attack: 0.004, curve: "exp",
-              frequency: 1760, gain: 0.45 },
-            { type: "tone", wave: "sine", startAt: 0.24, duration: 0.5, attack: 0.004, curve: "exp",
-              frequency: 2637, gain: 0.22 }
-        ]
-    },
-
-    // B - "Bite bell": the classic bell clipped to a rod tip, rung twice as
-    // the fish takes it, with a small splash under the first ring.
-    fish_happens_b: {
-        duration: 0.8,
-        layers: [
-            { type: "noise", startAt: 0.01, duration: 0.12, attack: 0.003, curve: "exp", lowpass: 0.2, gain: 0.45 },
-            { type: "tone", wave: "sine", startAt: 0, duration: 0.45, attack: 0.002, curve: "exp",
-              frequency: 1318.51, gain: 0.55 },
-            { type: "tone", wave: "sine", startAt: 0, duration: 0.35, attack: 0.002, curve: "exp",
-              frequency: 2637.02, gain: 0.25 },
-            { type: "tone", wave: "sine", startAt: 0.16, duration: 0.6, attack: 0.002, curve: "exp",
-              frequency: 1318.51, gain: 0.6 },
-            { type: "tone", wave: "sine", startAt: 0.16, duration: 0.5, attack: 0.002, curve: "exp",
-              frequency: 2637.02, gain: 0.28 },
-            { type: "tone", wave: "sine", startAt: 0.16, duration: 0.4, attack: 0.002, curve: "exp",
-              frequency: 3955.53, gain: 0.12 },
-            { type: "tone", wave: "sine", startAt: 0, duration: 0.14, attack: 0.002, curve: "exp",
-              frequency: 220, frequencyEnd: 150, gain: 0.45 }
-        ]
-    },
-
-    // C - "Line twang": the line snapping tight like a plucked string, a
-    // punchy low hit, and a crack of spray on top.
-    fish_happens_c: {
-        duration: 0.62,
-        layers: [
-            { type: "noise", startAt: 0, duration: 0.03, attack: 0.001, curve: "exp", lowpass: 0, gain: 0.55 },
-            { type: "tone", wave: "saw", startAt: 0, duration: 0.55, attack: 0.001, curve: "exp",
-              frequency: 196, frequencyEnd: 182, gain: 0.5 },
-            { type: "tone", wave: "square", startAt: 0, duration: 0.09, attack: 0.001, curve: "exp",
-              frequency: 392, gain: 0.3 },
-            { type: "tone", wave: "sine", startAt: 0.02, duration: 0.28, attack: 0.002, curve: "exp",
-              frequency: 95, frequencyEnd: 40, gain: 1.0 },
-            { type: "tone", wave: "sine", startAt: 0.05, duration: 0.3, attack: 0.003, curve: "exp",
-              frequency: 1174.66, gain: 0.22 }
-        ]
+    // moment the player has to react. The "reel scream": the line ripping off
+    // the drag, a deep thump as the rod loads, and a rising two-note chime -
+    // "ding-DING, go!". (Roadmap 4, phase 56 - picked by the designer from
+    // three candidates, then retuned to stay satisfying at full volume.)
+    //
+    // Tuned to be distinct without being harsh at full volume: the drag is a
+    // ratchet of short, rounded clicks that speed up, pitched 0.9-1.4kHz
+    // rather than a buzzy sawtooth sweep, over a heavily muffled line hiss;
+    // the chime's notes sit at or under 1.6kHz with soft (8ms) onsets and
+    // only a whisper of overtone, keeping energy out of the 2-5kHz band ears
+    // are most sensitive to. The low thump is what makes it feel satisfying.
+    fish_happens: {
+        duration: 1.05,
+        layers: buildDragRatchet().concat([
+            { type: "noise", startAt: 0, duration: 0.26, attack: 0.03, curve: "linear", lowpass: 0.8, gain: 0.16 },
+            { type: "tone", wave: "sine", startAt: 0.24, duration: 0.34, attack: 0.003, curve: "exp",
+              frequency: 130, frequencyEnd: 48, gain: 0.95 },
+            { type: "noise", startAt: 0.24, duration: 0.07, attack: 0.002, curve: "exp", lowpass: 0.9, gain: 0.3 },
+            { type: "tone", wave: "sine", startAt: 0.27, duration: 0.5, attack: 0.008, curve: "exp",
+              frequency: 1046.5, gain: 0.3 },
+            { type: "tone", wave: "sine", startAt: 0.27, duration: 0.3, attack: 0.008, curve: "exp",
+              frequency: 2093, gain: 0.04 },
+            { type: "tone", wave: "sine", startAt: 0.37, duration: 0.66, attack: 0.008, curve: "exp",
+              frequency: 1567.98, gain: 0.36 },
+            { type: "tone", wave: "sine", startAt: 0.37, duration: 0.66, attack: 0.012, curve: "exp",
+              frequency: 783.99, gain: 0.14 }
+        ])
     },
 
     // Setting the hook - a decisive, positive snap.

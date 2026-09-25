@@ -49,31 +49,13 @@
     "description": "One click of the reel under load, repeated while holding to reel in a fight."
   },
   {
-    "id": "fish_happens_a",
-    "name": "Fish Happens - reel scream",
+    "id": "fish_happens",
+    "name": "Fish Happens",
     "category": "effects",
     "kind": "file",
-    "file": "assets/sounds/fish_happens_a.wav",
-    "base_volume": 0.85,
-    "description": "Line ripping off the drag, a deep thump as the rod loads, and a bright bell. One of three candidates for the game's signature bite sound - pick one under More > Sound."
-  },
-  {
-    "id": "fish_happens_b",
-    "name": "Fish Happens - bite bell",
-    "category": "effects",
-    "kind": "file",
-    "file": "assets/sounds/fish_happens_b.wav",
-    "base_volume": 0.85,
-    "description": "The classic rod-tip bell rung twice, with a splash under the first ring. One of three candidates for the game's signature bite sound - pick one under More > Sound."
-  },
-  {
-    "id": "fish_happens_c",
-    "name": "Fish Happens - line twang",
-    "category": "effects",
-    "kind": "file",
-    "file": "assets/sounds/fish_happens_c.wav",
-    "base_volume": 0.85,
-    "description": "The line snapping tight like a plucked string, a punchy low hit and a crack of spray. One of three candidates for the game's signature bite sound - pick one under More > Sound."
+    "file": "assets/sounds/fish_happens.wav",
+    "base_volume": 0.8,
+    "description": "THE bite - the game's signature sound, and the cue to set the hook. A reel's drag ratcheting, a deep thump and a rising two-note chime: distinct, but kept out of the harsh 2-5kHz range so it never stings at full volume."
   },
   {
     "id": "hookset_snap",

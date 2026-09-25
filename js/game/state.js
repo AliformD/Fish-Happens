@@ -193,10 +193,6 @@ function createNewGameState(store) {
         settings: {
             simplifiedFights: false,
 
-            // Which of the candidate signature bite sounds plays when a fish
-            // bites - see chosenBiteSound in js/ui/minigame-hookset.js.
-            // (Roadmap 4, phase 56.)
-            biteSound: "fish_happens_a",
 
             // Which key does what in the minigame. Click always works too -
             // these are an optional shortcut, not the only way to play.

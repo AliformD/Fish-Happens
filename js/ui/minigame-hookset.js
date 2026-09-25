@@ -12,18 +12,6 @@
 // Runs inside the shell in view-minigame.js - see that file for what "run" is.
 // ---------------------------------------------------------------------------
 
-// The candidate signature sounds, while the designer picks one. See the
-// Sound panel on the More screen, and data/sounds.json.
-const BITE_SOUND_CHOICES = ["fish_happens_a", "fish_happens_b", "fish_happens_c"];
-
-/**
- * Which bite sound to play: the one chosen on the More screen, or the first.
- */
-function chosenBiteSound(gameState) {
-    const saved = gameState.settings ? gameState.settings.biteSound : null;
-    return BITE_SOUND_CHOICES.includes(saved) ? saved : BITE_SOUND_CHOICES[0];
-}
-
 const MINIGAME_HOOKSET_STAGE = {
 
     begin: function (run) {
@@ -31,7 +19,7 @@ const MINIGAME_HOOKSET_STAGE = {
             "Stop the bar inside the target. The bright strip is a perfect set.");
 
         // The bite itself: the sound, a flash and a shake, all at once.
-        playSound(run.app, chosenBiteSound(run.gameState));
+        playSound(run.app, "fish_happens");
         run.panel.classList.remove("fish-happens-alert");
         void run.panel.offsetWidth;
         run.panel.classList.add("fish-happens-alert");
