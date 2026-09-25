@@ -15039,7 +15039,7 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 40,
+      "common": 30,
       "rare": 25,
       "epic": 20,
       "legendary": 20,
