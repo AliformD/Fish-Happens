@@ -10349,7 +10349,6 @@ defineContent("game_config.json", {
     "_comment_danger": "How long you can sit outside the safe band before losing the fish. Filling at 1.0 per second means about one second of slack line, or one second of over-pulling, and it is gone.",
     "danger_fill_per_second": 1,
     "danger_drain_per_second": 1.5,
-    "land_seconds": 3,
     "_comment_drag": "Wear it out and the DRAG SETTING. The player sets the drag on each reel before casting (0 to 1 of the reel's own drag_lb, never below min_drag_fraction; a reel never set sits at default_drag_fraction; fallback_max_drag_lb is only for a setup with no reel drag at all). The fight compares that drag with the fish's own weight. Heavier drag tires the fish faster (drag ratio to the power drag_drain_power, clamped to drag_drain_min..max - also how fast tension climbs) but narrows the green band (ratio to the power -drag_band_power, clamped to drag_band_min..max). Lighter drag is the other way round - and the fish RUNS more often: run_base_per_second, times (0.5 + the fish's aggression), times the ratio to the power -run_ratio_power (clamped to run_ratio_min..max). A run lasts run_seconds_min..max: the fish takes line, gets run_stamina_recovery of its full stamina back per second, and hauls on the tension (run_tension_push_per_second, harder against a heavier drag). Pulling too tight fills the danger bar faster when the drag is heavier than the line, and faster again when the fish outweighs the line - so a fish up to heavy_fish_line_multiple times the line's strength can be landed, with a light drag and a careful hand; heavier than that and the line snaps. See computeDragEffects, js/game/fight.js. (Roadmap 4, phase 58.)",
     "default_drag_fraction": 0.5,
     "min_drag_fraction": 0.1,
@@ -10452,6 +10451,32 @@ defineContent("game_config.json", {
     "first_miss_escape": 0.25,
     "escape_per_extra_miss": 0.28,
     "non_fish_catch_after": 0.95
+  },
+  "_comment_reel_in": "Stage 7 of a cast - Reel it in, once the fish is spent. Every tap pushes a marker tap_push along the bar; the fish pulls it back drift_per_second, times (drift_calm_multiplier + drift_per_aggression x its aggression). The target range is band_center plus or minus band_half_width (centre_share of it is drawn as the bright centre). With the marker in range the fish comes in: base_seconds at the centre with a retrieve_speed 1 reel (divided by the reel's retrieve_speed and the mismatch penalty), falling to edge_rate of that speed at the range's edge, and nothing outside it. Fish (never junk or special items) JUMP or DIVE: the gap before each is event_gap_min..max_seconds, cut by up to event_gap_aggression_cut for an aggressive fish; a warning shows for event_warning_ms; then it lasts event_seconds_min..max (aggressive fish use more of the span). Taps during one push nothing, and each rolls the hook pulling free: hook_out_first, plus hook_out_per_extra for every extra tap in the same one. A jump costs jump_progress_loss_min..max of the progress, but the fish does not pull while it is in the air; a dive pulls the marker back dive_drift_multiplier times as hard. A perfect hook set spaces them out by perfect_event_gap_multiplier and multiplies the hook-out chance by perfect_hook_out_multiplier. See js/game/reel-in.js. (Roadmap 4, phase 59.)",
+  "reel_in": {
+    "marker_start": 0.2,
+    "tap_push": 0.08,
+    "drift_per_second": 0.22,
+    "drift_calm_multiplier": 0.6,
+    "drift_per_aggression": 0.6,
+    "band_center": 0.62,
+    "band_half_width": 0.16,
+    "centre_share": 0.33,
+    "base_seconds": 4,
+    "edge_rate": 0.4,
+    "event_gap_min_seconds": 3,
+    "event_gap_max_seconds": 7,
+    "event_gap_aggression_cut": 0.5,
+    "event_warning_ms": 450,
+    "event_seconds_min": 0.8,
+    "event_seconds_max": 1.6,
+    "jump_progress_loss_min": 0.03,
+    "jump_progress_loss_max": 0.08,
+    "dive_drift_multiplier": 2,
+    "hook_out_first": 0.05,
+    "hook_out_per_extra": 0.03,
+    "perfect_event_gap_multiplier": 1.33,
+    "perfect_hook_out_multiplier": 0.6
   },
   "_comment_bite": "Stages 2 and 3 of a cast - Waiting, and Will it bite? Up to fish_per_cast fish swim by the bait, each chosen by venue, depth and season. Each checks the time of day, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it (presentation_size_table). The first one that is happy bites; one that is not swims off and leaves a hint. leave_after_ms is how long after the last fish swims off before the cast ends with nothing. size_falloff_power is how fast the odds drop outside a bait's size range: at twice its top weight a fish bites (1/2)^power of the time. aggression_size_bonus and aggression_luck shape each fish's aggression on top of its tier's own (difficulty_tiers.json). See js/game/bite.js. (Roadmap 4, phase 55.)",
   "bite": {
@@ -14433,6 +14458,33 @@ defineContent("sounds.json", [
     "file": "assets/sounds/fish_exhausted.wav",
     "base_volume": 0.6,
     "description": "The fish has nothing left - Wear it out is won and it is time to bring it in. A gentle falling two-note chime."
+  },
+  {
+    "id": "reel_tap",
+    "name": "Reel tap",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/reel_tap.wav",
+    "base_volume": 0.4,
+    "description": "One tap of the reel during Reel it in. Soft and rounded, since it plays several times a second."
+  },
+  {
+    "id": "fish_jump",
+    "name": "Fish jumps",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_jump.wav",
+    "base_volume": 0.6,
+    "description": "The fish leaps during Reel it in - a muffled splash out and back. The cue to stop tapping until it settles."
+  },
+  {
+    "id": "fish_dive",
+    "name": "Fish dives",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_dive.wav",
+    "base_volume": 0.65,
+    "description": "The fish dives hard during Reel it in - a deep falling whoomp. The cue to stop tapping until it settles."
   },
   {
     "id": "hookset_snap",

@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // minigame-wear-out.js
-// Stage 6: Wear it out, and bringing the fish in once it is beaten.
-// (Design spec 6.4 and 6.5; roadmap 4, phase 58.)
+// Stage 6: Wear it out. (Design spec 6.4; roadmap 4, phase 58.) Once the
+// fish is spent, Reel it in takes over (js/ui/minigame-reel-in.js).
 //
 // One button: hold it to pull, let go to ease off, and keep the tension
 // marker inside the green band until the fish has nothing left. The drag the
@@ -20,9 +20,11 @@
 const REEL_CLICK_INTERVAL_MS = 180;
 
 /**
- * Either starts a fight, or skips straight to the result when this catch
- * does not warrant one. note, when given, leads the fight's instructions -
- * "Still on - barely!" after a missed hook set the fish survived.
+ * What comes after the Rod pull: a fish is worn out and then reeled in; junk
+ * and special items skip straight to Reel it in; with Simplified Fights on,
+ * the catch simply comes in. note, when given, leads the next stage's
+ * instructions - "Still on - barely!" after a missed hook set the fish
+ * survived.
  */
 function beginFightOrFinish(run, hooksetQuality, staminaRelief, note) {
     const store = run.store;
@@ -42,6 +44,16 @@ function beginFightOrFinish(run, hooksetQuality, staminaRelief, note) {
             ? ((store.gameConfig.fight || {}).perfect_hookset_value_bonus || 1)
             : 1;
         run.finish(finishCastLanded(store, gameState, castSession, bonus));
+        return;
+    }
+
+    if (plan.style === "reel") {
+        if (castSession.gearFailure) {
+            playSound(run.app, "catch_lost");
+            run.finish(finishCastLost(store, gameState, castSession, castSession.gearFailure));
+            return;
+        }
+        run.enterStage(MINIGAME_REEL_IN_STAGE, hooksetQuality, note);
         return;
     }
 
@@ -78,8 +90,7 @@ function buildTensionMeter(run) {
 }
 
 /**
- * Moves the fight on one frame and reacts to how it went - shared by the
- * fight and the landing, which run the same rules.
+ * Moves the fight on one frame and reacts to how it went.
  */
 function advanceFightFrame(run, now, deltaSeconds, stageIsLive) {
     const store = run.store;
@@ -130,15 +141,11 @@ function advanceFightFrame(run, now, deltaSeconds, stageIsLive) {
         return;
     }
 
-    if (stageNow === "land" && run.currentStage === "fight") {
+    // Spent: on to Reel it in.
+    if (stageNow === "spent" && run.currentStage === "fight") {
         playSound(run.app, "fish_exhausted");
         run.panel.classList.remove("fish-running");
-        run.enterStage(MINIGAME_LAND_STAGE);
-        return;
-    }
-
-    if (stageNow === "won") {
-        run.finish(finishCastLanded(store, gameState, castSession, fightSession.valueBonus));
+        run.enterStage(MINIGAME_REEL_IN_STAGE, fightSession.hooksetQuality, "It's spent! ");
     }
 }
 
@@ -160,11 +167,6 @@ function drawFightMeters(run) {
             : 0;
         state.staminaFill.style.width = (staminaFraction * 100) + "%";
     }
-
-    if (state.landFill) {
-        state.landFill.style.width = (fightSession.landProgress * 100) + "%";
-    }
-
 }
 
 const MINIGAME_FIGHT_STAGE = {
@@ -195,26 +197,6 @@ const MINIGAME_FIGHT_STAGE = {
         run.graphics.appendChild(run.state.runNote);
 
         run.addHoldButton("HOLD TO PULL", "pull-single");
-    },
-
-    frame: advanceFightFrame
-};
-
-const MINIGAME_LAND_STAGE = {
-
-    holdsPrimary: true,
-
-    begin: function (run) {
-        run.setStage("land", "Bring it in", "Bring it in",
-            "It's spent. Hold the tension steady while you reel.");
-
-        run.state.wasInsideSafeBand = true;
-        buildTensionMeter(run);
-
-        run.graphics.appendChild(makeElement("div", "meter-label", "Distance"));
-        run.state.landFill = run.addBar("land-bar");
-
-        run.addHoldButton("HOLD TO REEL", "pull-single");
     },
 
     frame: advanceFightFrame

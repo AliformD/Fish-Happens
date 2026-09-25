@@ -71,6 +71,8 @@ const NAMES_THE_TOOLS_USE = [
     "computeRodPullMissEscapeChance", "computeCatchAfterRodPullChance",
     "computeMaxDragLb", "getDragFraction", "setDragFraction", "computeDragSettingLb",
     "computeDragEffects",
+    "computeRetrieveSpeed", "getReelInConfig", "createReelInSession", "advanceReelIn", "reelInTap",
+    "computeReelInHookOutChance", "computeReelInFillRate", "isReelInEventActive",
     "createFightSession", "advanceFight", "describeFightLoss",
     "depthFromCastPower", "rollWaitMilliseconds", "findReachableDepths",
     "beginCast", "finishCastLanded", "finishCastLost", "findGearFailure",

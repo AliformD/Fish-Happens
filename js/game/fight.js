@@ -59,8 +59,6 @@ function getFightConfig(store) {
         dangerFillPerSecond: numberOr("danger_fill_per_second", 1.0),
         dangerDrainPerSecond: numberOr("danger_drain_per_second", 1.5),
 
-        landSeconds: numberOr("land_seconds", 3.0),
-
         // The drag the player sets, and what it does to a fight - see
         // computeDragEffects and the fight block's own comment in
         // game_config.json. (Roadmap 4, phase 58.)
@@ -427,29 +425,48 @@ function judgeHooksetBar(bar, position) {
  * (Roadmap 4, phase 58 - this replaced the old per-tier fight_style and the
  * "small for the rod" skip, which those two stages now do the job of.)
  *
- * Returns { style, runLand, reasonSkipped }.
- *   style "none"    - it just comes in
- *   style "tension" - Wear it out, then bring it in
+ * Returns { style, wearOut, reasonSkipped }. style is "none" (the hook set
+ * was the last step), "reel" (straight to Reel it in) or "tension" (Wear it
+ * out, then Reel it in).
  */
 function planFightStages(store, gameState, catchResult, gear) {
     // The accessibility setting. Some players want the collection, not the
     // reflex test, and this also protects the "no learning curve" pillar.
     // (Design spec 6.6.)
     if (gameState.settings && gameState.settings.simplifiedFights) {
-        return { style: "none", runLand: false, reasonSkipped: "simplified" };
+        return { style: "none", wearOut: false, reasonSkipped: "simplified" };
     }
 
-    // Junk and oddities do not fight back, so there is nothing to tire out.
+    // Junk and oddities do not fight back, so there is nothing to tire out -
+    // they skip Wear it out and are simply reeled in, with no jumps or dives.
+    // (Roadmap 4, phase 59.)
     if (catchResult.catchable.type !== "fish") {
-        return { style: "none", runLand: false, reasonSkipped: "not_a_fish" };
+        return { style: "reel", wearOut: false, reasonSkipped: "not_a_fish" };
     }
 
-    return { style: "tension", runLand: true, reasonSkipped: null };
+    return { style: "tension", wearOut: true, reasonSkipped: null };
 }
 
 // ---------------------------------------------------------------------------
 // The drag setting (roadmap 4, phase 58)
 // ---------------------------------------------------------------------------
+
+/**
+ * How fast this reel brings a spent fish in, as a multiple of normal: the
+ * reel's own retrieve_speed (1 when it has none), times the mismatch penalty
+ * when its family does not suit the rod - a mismatched reel works less
+ * efficiently, not less at all. Used by Reel it in (js/game/reel-in.js).
+ * (Roadmap 3, phases 38 and 42; roadmap 4, phase 59.)
+ */
+function computeRetrieveSpeed(store, gear) {
+    const fightConfig = getFightConfig(store);
+    const fitness = computeSetupFitness(store, gear);
+    const penalty = fitness.fits ? 1 : fightConfig.mismatchedReelPenalty;
+    const retrieveSpeed = (gear.reel && typeof gear.reel.retrieve_speed === "number")
+        ? gear.reel.retrieve_speed * penalty
+        : 1;
+    return retrieveSpeed > 0 ? retrieveSpeed : 1;
+}
 
 /**
  * The most drag this reel can put on a fish, in pounds: its own drag_lb, cut
@@ -569,12 +586,6 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
     const fightConfig = getFightConfig(store);
     const tier = getFightSettings(store, catchResult.catchable);
 
-    // Whether the equipped reel actually suits the equipped rod - a fitting
-    // pair leaves the reel's own numbers alone. See computeSetupFitness
-    // (js/engine/conditions.js).
-    const fitness = computeSetupFitness(store, gear);
-    const reelPenalty = fitness.fits ? 1 : fightConfig.mismatchedReelPenalty;
-
     const settingLb = typeof dragLb === "number" && dragLb > 0
         ? dragLb
         : fightConfig.defaultDragFraction * computeMaxDragLb(store, gear);
@@ -629,17 +640,9 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         stamina = stamina * (1 - (0.15 * extraStaminaRelief));
     }
 
-    // How much faster (or slower) the reel brings in a beaten fish, once
-    // stamina has run out and the landing begins. A reel whose family does
-    // not suit the rod works less efficiently, not less at all. (Roadmap 3,
-    // phase 42.)
-    const retrieveSpeed = (gear.reel && typeof gear.reel.retrieve_speed === "number")
-        ? gear.reel.retrieve_speed * reelPenalty
-        : 1;
-    const safeRetrieveSpeed = retrieveSpeed > 0 ? retrieveSpeed : 1;
-
     return {
-        stage: plan.runLand ? "fight" : "won",
+        // Junk and special items have nothing to tire out - they start spent.
+        stage: plan.wearOut === false ? "spent" : "fight",
         style: plan.style,
 
         // Tension runs 0 (slack line) to 1 (about to snap).
@@ -666,9 +669,6 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         running: 0,
         runsSoFar: 0,
 
-        landProgress: 0,
-        landSeconds: fightConfig.landSeconds / safeRetrieveSpeed,
-
         hooksetQuality: hooksetQuality,
         valueBonus: hooksetQuality === "perfect" ? fightConfig.perfectHooksetValueBonus : 1,
 
@@ -690,11 +690,13 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
  * deltaSeconds is how long since the last call.
  * playerInput is { pulling: true/false } - the one action button, held.
  *
- * Returns the session's stage after the update: "fight", "land", "won" or "lost".
+ * Returns the session's stage after the update: "fight", "spent" or "lost".
+ * "spent" means the fish has nothing left - Reel it in takes over from there
+ * (js/game/reel-in.js).
  */
 function advanceFight(session, deltaSeconds, playerInput) {
 
-    if (session.stage === "won" || session.stage === "lost") {
+    if (session.stage === "spent" || session.stage === "lost") {
         return session.stage;
     }
 
@@ -712,14 +714,11 @@ function advanceFight(session, deltaSeconds, playerInput) {
     }
 
     // --- Runs ---------------------------------------------------------------
-    // Only while wearing it out - a beaten fish has nothing left to run with.
-    if (session.stage === "fight") {
-        if (session.running > 0) {
-            session.running = Math.max(0, session.running - deltaSeconds);
-        } else if (chanceSucceeds(drag.runChancePerSecond * deltaSeconds)) {
-            session.running = randomBetween(config.runSecondsMin, config.runSecondsMax);
-            session.runsSoFar += 1;
-        }
+    if (session.running > 0) {
+        session.running = Math.max(0, session.running - deltaSeconds);
+    } else if (chanceSucceeds(drag.runChancePerSecond * deltaSeconds)) {
+        session.running = randomBetween(config.runSecondsMin, config.runSecondsMax);
+        session.runsSoFar += 1;
     }
     const isRunning = session.running > 0;
 
@@ -788,24 +787,8 @@ function advanceFight(session, deltaSeconds, playerInput) {
     }
 
     // --- Have we beaten it? -----------------------------------------------
-    if (session.stage === "fight" && session.stamina <= 0) {
-        session.stage = "land";
-        session.running = 0;
-        session.landProgress = 0;
-    }
-
-    // --- Bringing it in ---------------------------------------------------
-    if (session.stage === "land") {
-        const tensionIsGood = !tooSlack && !tooTight;
-
-        if (tensionIsGood) {
-            session.landProgress += deltaSeconds / session.landSeconds;
-
-            if (session.landProgress >= 1) {
-                session.landProgress = 1;
-                session.stage = "won";
-            }
-        }
+    if (session.stamina <= 0) {
+        session.stage = "spent";
     }
 
     return session.stage;

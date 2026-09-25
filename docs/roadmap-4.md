@@ -43,7 +43,7 @@ A random 350–550ms pause sits between every stage.
 | 56 | Stage 4 Fish Happens | built |
 | 57 | Stage 5 Rod pull | built |
 | 58 | Stage 6 Wear it out + drag | built |
-| 59 | Stage 7 Reel it in | |
+| 59 | Stage 7 Reel it in | built |
 | 60 | Stage 8 Heads up! | |
 | 61 | Tuning and wrap-up | |
 
@@ -395,3 +395,89 @@ the keyboard - hook set, Rod pull, then Wear it out held on Space to the
 "spent" chime, the landing and the catch; a forced run showed the note, the
 glow and the sound; Controls showed only the main action. No console errors,
 no horizontal overflow. Both new sounds sit out of the harsh 2-5kHz band.
+
+## Phase 59 — built
+
+**Stage 7: Reel it in.** It replaces the old "Bring it in" landing.
+
+- **The stage.** Once Wear it out has spent the fish (`advanceFight` now
+  stops at a `"spent"` stage instead of landing it), the game plays the
+  `fish_exhausted` chime, says "It's spent!", and moves on to Reel it in
+  (`js/game/reel-in.js`, drawn by `js/ui/minigame-reel-in.js`).
+  - Every tap of the action button pushes a marker along the Line bar.
+  - The fish keeps pulling it back: `reel_in.drift_per_second` × (0.6 +
+    0.6 × its aggression).
+  - With the marker inside the green range, the Distance bar fills: fastest
+    at the bright centre, 40% of that at the range's edge, and nothing
+    outside it (`computeReelInFillRate`).
+  - The time comes from the reel: `reel_in.base_seconds` (4s) divided by
+    `computeRetrieveSpeed`. That's the reel's `retrieve_speed` × the mismatch
+    penalty, which used to be worked out inside `createFightSession`.
+  - `landProgress`, `landSeconds`, `fight.land_seconds` and
+    `MINIGAME_LAND_STAGE` are gone.
+- **Jumps and dives.**
+  - Every 3–7s, sooner for an aggressive fish (up to half the gap cut off),
+    the fish JUMPS or DIVES.
+  - First comes a 450ms warning: an amber pulse and "It's going to JUMP -
+    stop tapping!". Then it lasts 0.8–1.6s; aggressive fish use more of that
+    range.
+  - Taps during one push nothing. Each rolls the hook pulling free: 5% for
+    the first tap in that jump or dive, +3% for each extra
+    (`computeReelInHookOutChance`). A tap during the warning is still safe.
+  - A jump costs 3–8% of the progress, and the fish doesn't pull the marker
+    while it's in the air. A dive drags the marker back twice as hard.
+  - A perfect hook set spaces them out 1.33x and multiplies the hook-out
+    chance by 0.6.
+  - An escape reads "It threw the hook on the jump!" or "It dove, and the
+    hook pulled free." on the "It got away" card (`finishCastEscaped`).
+- **Junk and special items** that get past Rod pull now skip Wear it out and
+  go straight to Reel it in, with no jumps or dives. `planFightStages` now
+  returns `style: "reel"` for them, and the plan's `runLand` flag became
+  `wearOut`.
+- **Sounds.** Three new ones, all kept out of the harsh 2–5kHz band:
+  - `reel_tap`: a soft rounded tick on every tap. The old square-wave
+    `reel_click` would have grated at several a second.
+  - `fish_jump`: a muffled splash out and back.
+  - `fish_dive`: a deep falling whoomp.
+
+**Tuned with bot players.** The first numbers were far too hard. A careful
+player tapping 5 times a second couldn't hold a fish of aggression 0.6 or
+above: the fish pulled back too hard, and every dive dragged the marker back
+to the start.
+
+The fix:
+- The pull-back scales more gently with aggression.
+- A tap pushes a little further.
+- Jumps and dives are rarer and shorter.
+- A dive pulls 2x rather than 3x.
+- A jump no longer pulls at all.
+
+Now a careful player lands at least 97% of fish, even the fiercest of every
+rarity. Typical times at 6 taps a second run from about 6s (common) to about
+10s (mythic). A player who taps straight through jumps and dives loses most
+fish.
+
+**Verified.**
+- **Self-tests:** 707/707 in `tools/self-test.mjs`, stable across five
+  back-to-back runs.
+- **Old checks replaced, not deleted:**
+  - The retrieve_speed and reel-mismatch checks now measure Reel it in's
+    fill time.
+  - The fight's "can land" checks became "can wear out" (the fight ends at
+    `"spent"`).
+  - A new "Reel it in" group has 18 checks, including the bot players.
+- **Mutation testing:** every new check was confirmed load-bearing by
+  breaking what it guards (25 breaks). 24 were caught. The one that slipped
+  through turned out to be dead code (clearing a run on "spent", which can't
+  happen mid-run), so it was removed.
+- **Content check:** `check-content.mjs` clean.
+- **Browser check:** a real Playwright check from `file://` at 360px and
+  1200px:
+  - A fish went from the "spent" chime into Reel it in, and a careful
+    keyboard player landed it through a forced dive (warning, then the dive,
+    with its sound).
+  - Tapping straight through a jump or dive lost the fish with the right
+    message.
+  - Junk went straight to Reel it in with no jumps or dives and was landed.
+  - No console errors, no horizontal overflow.
+

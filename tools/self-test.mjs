@@ -33,6 +33,8 @@ const {
     computeRodPullMissEscapeChance, computeCatchAfterRodPullChance,
     computeMaxDragLb, getDragFraction, setDragFraction, computeDragSettingLb, computeDragEffects,
     createFightSession, advanceFight, describeFightLoss,
+    computeRetrieveSpeed, getReelInConfig, createReelInSession, advanceReelIn, reelInTap,
+    computeReelInHookOutChance, computeReelInFillRate, isReelInEventActive,
     depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
     findReachableDepths, rollWaitMilliseconds,
     computeMaxDurability, startingConditionFor, getGearCondition, describeConditionFraction,
@@ -594,8 +596,9 @@ function fakeCatch(type, rarity, sizeInPounds) {
     };
 }
 
-check("junk never fights - it just comes up",
-    planFightStages(store, fakeGameState(), fakeCatch("junk", "common", null), fightTestGear).style === "none");
+check("junk never fights - it skips Wear it out and is just reeled in (roadmap 4, phase 59)",
+    planFightStages(store, fakeGameState(), fakeCatch("junk", "common", null), fightTestGear).style === "reel"
+        && planFightStages(store, fakeGameState(), fakeCatch("junk", "common", null), fightTestGear).wearOut === false);
 
 check("Simplified Fights turns every fight off (spec 6.6)",
     planFightStages(store, fakeGameState(true), fakeCatch("fish", "legendary", 10), fightTestGear).style === "none");
@@ -833,7 +836,7 @@ function playFight(session, decideInput, giveUpAfterSeconds) {
     const frame = 1 / 60;
     let elapsed = 0;
 
-    while (session.stage !== "won" && session.stage !== "lost" && elapsed < giveUpAfterSeconds) {
+    while (session.stage !== "spent" && session.stage !== "lost" && elapsed < giveUpAfterSeconds) {
         advanceFight(session, frame, decideInput(session));
         elapsed += frame;
     }
@@ -855,14 +858,14 @@ const holdsForever = () => ({ pulling: true });
 // A 5lb fish on a light drag - 60% of its weight, the setting a careful
 // player would reach for - unless a drag is given.
 function newFight(rarity, hooksetQuality, gearFailure, dragLb) {
-    return createFightSession(store, fakeCatch("fish", rarity, 5), fightTestGear, { style: "tension", runLand: true },
+    return createFightSession(store, fakeCatch("fish", rarity, 5), fightTestGear, { style: "tension", wearOut: true },
         hooksetQuality || "normal", 0, gearFailure || null, typeof dragLb === "number" ? dragLb : 3);
 }
 
 for (const rarity of store.vocabulary.rarities) {
     const outcome = playFight(newFight(rarity), skilledPlayer, 90);
-    check("a skilled player can land a " + rarity + " fish",
-        outcome.stage === "won",
+    check("a skilled player can wear out a " + rarity + " fish",
+        outcome.stage === "spent",
         "ended as " + outcome.stage + " after " + outcome.seconds.toFixed(1) + "s"
             + (outcome.reason ? " (" + outcome.reason + ")" : ""));
 }
@@ -876,7 +879,7 @@ const averageLandingSeconds = rarity => {
 };
 const commonTime = averageLandingSeconds("common");
 const mythicTime = averageLandingSeconds("mythic");
-check("rarer fish take longer to land", mythicTime > commonTime * 2,
+check("rarer fish take longer to wear out", mythicTime > commonTime * 2,
     "common " + commonTime.toFixed(1) + "s vs mythic " + mythicTime.toFixed(1) + "s on average");
 
 const passiveOutcome = playFight(newFight("rare"), passivePlayer, 30);
@@ -905,7 +908,7 @@ const stiffLineGear = Object.assign({}, fightTestGear, {
 const softLineGear = Object.assign({}, fightTestGear, {
     line: Object.assign({}, fightTestGear.line, { tension_forgiveness: 1.3 })
 });
-const plan = { style: "full", runLand: true };
+const plan = { style: "full", wearOut: true };
 const stiffBand = createFightSession(store, fakeCatch("fish", "rare", 5), stiffLineGear, plan, "normal", 0, null);
 const softBand = createFightSession(store, fakeCatch("fish", "rare", 5), softLineGear, plan, "normal", 0, null);
 check("a more forgiving line widens the safe band (spec 6.4)",
@@ -963,11 +966,17 @@ group("Reel mechanics: retrieve_speed (roadmap 3, phase 38)");
 // A reel's drag_lb used to set the fight's pace through a clamped multiplier;
 // since roadmap 4 phase 58 it is the top of the drag setting the player
 // chooses - see "The drag setting and Wear it out" below.
-const baseLandSeconds = store.gameConfig.fight.land_seconds;
-const landPlan = { style: "tension", runLand: true };
+const baseReelSeconds = store.gameConfig.reel_in.base_seconds;
 
-check("no retrieve_speed at all behaves exactly as before - lands in the base time",
-    newFight("common").landSeconds === baseLandSeconds);
+// A reel-in session with no jumps or dives, so only the fill time is on test.
+function calmReelIn(gear) {
+    const session = createReelInSession(store, fakeCatch("fish", "common", 5), gear, "normal");
+    session.hasEvents = false;
+    return session;
+}
+
+check("no retrieve_speed at all behaves exactly as before - reels in over the base time",
+    calmReelIn(fightTestGear).fillSeconds === baseReelSeconds);
 
 const fastReelGear = Object.assign({}, fightTestGear, {
     reel: Object.assign({}, fightTestGear.reel, { retrieve_speed: 1.5 })
@@ -975,36 +984,29 @@ const fastReelGear = Object.assign({}, fightTestGear, {
 const slowReelGear = Object.assign({}, fightTestGear, {
     reel: Object.assign({}, fightTestGear.reel, { retrieve_speed: 0.5 })
 });
-const fastLandSession = createFightSession(store, fakeCatch("fish", "common", 5), fastReelGear, landPlan, "normal", 0, null);
-const slowLandSession = createFightSession(store, fakeCatch("fish", "common", 5), slowReelGear, landPlan, "normal", 0, null);
+const fastReelSession = calmReelIn(fastReelGear);
+const slowReelSession = calmReelIn(slowReelGear);
 
-check("a fast reel's retrieve_speed shortens the land stage",
-    fastLandSession.landSeconds < baseLandSeconds,
-    fastLandSession.landSeconds.toFixed(2) + "s vs base " + baseLandSeconds + "s");
-check("a slow reel's retrieve_speed lengthens the land stage",
-    slowLandSession.landSeconds > baseLandSeconds,
-    slowLandSession.landSeconds.toFixed(2) + "s vs base " + baseLandSeconds + "s");
-check("the land time scales exactly by retrieve_speed, not just in the right direction",
-    Math.abs(fastLandSession.landSeconds - baseLandSeconds / 1.5) < 0.0001
-        && Math.abs(slowLandSession.landSeconds - baseLandSeconds / 0.5) < 0.0001);
+check("a fast reel's retrieve_speed shortens Reel it in",
+    fastReelSession.fillSeconds < baseReelSeconds,
+    fastReelSession.fillSeconds.toFixed(2) + "s vs base " + baseReelSeconds + "s");
+check("a slow reel's retrieve_speed lengthens Reel it in",
+    slowReelSession.fillSeconds > baseReelSeconds,
+    slowReelSession.fillSeconds.toFixed(2) + "s vs base " + baseReelSeconds + "s");
+check("the reel-in time scales exactly by retrieve_speed, not just in the right direction",
+    Math.abs(fastReelSession.fillSeconds - baseReelSeconds / 1.5) < 0.0001
+        && Math.abs(slowReelSession.fillSeconds - baseReelSeconds / 0.5) < 0.0001);
 
-check("the land stage itself, played out frame by frame, actually takes that long", (function () {
-    // The land stage starts once the fish's stamina hits zero - jump straight
-    // there rather than fighting it down, since only the land stage is under
-    // test here. Start tension centred in the safe band, same as a skilled
-    // player would hold it, so landProgress advances every single frame.
-    const session = createFightSession(store, fakeCatch("fish", "common", 5), fastReelGear, landPlan, "normal", 0, null);
-    session.stage = "land";
-    session.stamina = 0;
-    session.landProgress = 0;
-    session.tension = (session.bandFloor + session.bandTop) / 2;
+check("Reel it in itself, played out frame by frame with the marker held dead centre, actually takes that long", (function () {
+    const session = calmReelIn(fastReelGear);
     let frames = 0;
-    while (session.stage === "land" && frames < 10000) {
-        advanceFight(session, 1 / 60, skilledPlayer(session));
+    while (session.stage === "reeling" && frames < 10000) {
+        session.marker = session.bandCenter;
+        advanceReelIn(session, 1 / 60);
         frames++;
     }
-    const secondsToLand = frames / 60;
-    return session.stage === "won" && Math.abs(secondsToLand - fastLandSession.landSeconds) < 0.15;
+    const seconds = frames / 60;
+    return session.stage === "won" && Math.abs(seconds - fastReelSession.fillSeconds) < 0.05;
 })());
 
 // ---------------------------------------------------------------------------
@@ -1123,12 +1125,12 @@ check("a light drag lets the fish run far more often than a heavy one", (functio
     return lightRuns > heavyRuns * 1.5;
 })(), "runs are rolled per frame, so this counts over 20 fights");
 
-check("the drag is a real choice: a light drag lands a legendary every time but slowly, a heavy one faster but not always", (function () {
+check("the drag is a real choice: a light drag wears out a legendary every time but slowly, a heavy one faster but not always", (function () {
     const tally = dragLb => {
         let won = 0, seconds = 0;
         for (let index = 0; index < 40; index++) {
             const outcome = playFight(newFight("legendary", "normal", null, dragLb), skilledPlayer, 120);
-            if (outcome.stage === "won") { won += 1; seconds += outcome.seconds; }
+            if (outcome.stage === "spent") { won += 1; seconds += outcome.seconds; }
         }
         return { won: won, averageSeconds: seconds / Math.max(1, won) };
     };
@@ -1151,15 +1153,235 @@ check("a fish up to twice the line's strength is no longer a guaranteed snap - m
     "the test line holds 30lb, on a rod strong enough to stay out of it");
 check("with Simplified Fights - no fight to win it in - any fish heavier than the line still snaps it",
     (findGearFailure(store, strongRodGear, { catchable: { requires: {} }, sizeInPounds: 31 }, true) || {}).failureKind === "line_snapped");
-check("a careful player on a light drag can land a fish heavier than the line", (function () {
+check("a careful player on a light drag can wear out a fish heavier than the line", (function () {
     let won = 0;
     for (let index = 0; index < 20; index++) {
         const heavyCatch = { catchable: { id: "x", type: "fish", rarity: "common" }, sizeInPounds: 45, aggression: 0.3 };
-        const session = createFightSession(store, heavyCatch, fightTestGear, { style: "tension", runLand: true },
+        const session = createFightSession(store, heavyCatch, fightTestGear, { style: "tension", wearOut: true },
             "normal", 0, null, 20);
-        if (playFight(session, skilledPlayer, 120).stage === "won") { won += 1; }
+        if (playFight(session, skilledPlayer, 120).stage === "spent") { won += 1; }
     }
     return won >= 18;
+})());
+
+check("a spent fish stops the fight at \"spent\" - Wear it out never lands a fish by itself any more", (function () {
+    const session = newFight("rare");
+    session.stamina = 0.0001;
+    session.tension = (session.bandFloor + session.bandTop) / 2;
+    session.drag.runChancePerSecond = 0;
+    const first = advanceFight(session, 1 / 60, { pulling: true });
+    const second = advanceFight(session, 1 / 60, { pulling: true });
+    return first === "spent" && second === "spent";
+})());
+
+// ---------------------------------------------------------------------------
+group("Reel it in (roadmap 4, phase 59)");
+
+const reelInConfig = store.gameConfig.reel_in;
+
+function reelFish(rarity, aggression, hooksetQuality) {
+    const catchResult = fakeCatch("fish", rarity || "rare", 5);
+    catchResult.aggression = typeof aggression === "number" ? aggression : 0.3;
+    return createReelInSession(store, catchResult, fightTestGear, hooksetQuality || "normal");
+}
+
+// A jump or dive already under way, for the checks that need one.
+function startEvent(session, type, phase) {
+    session.event = { type: type, phase: phase || "active", timeLeft: 1, durationSeconds: 1, taps: 0 };
+}
+
+check("a tap pushes the marker along by tap_push", (function () {
+    const session = reelFish();
+    const before = session.marker;
+    return reelInTap(session) === "pushed"
+        && Math.abs(session.marker - (before + reelInConfig.tap_push)) < 1e-9;
+})());
+check("the fish pulls the marker back, and an aggressive fish pulls harder", (function () {
+    const calm = reelFish("rare", 0.1);
+    const fierce = reelFish("rare", 0.9);
+    calm.hasEvents = false;
+    fierce.hasEvents = false;
+    calm.marker = fierce.marker = 0.9;
+    advanceReelIn(calm, 0.1);
+    advanceReelIn(fierce, 0.1);
+    const expectedCalm = 0.9 - reelInConfig.drift_per_second
+        * (reelInConfig.drift_calm_multiplier + reelInConfig.drift_per_aggression * 0.1) * 0.1;
+    return Math.abs(calm.marker - expectedCalm) < 1e-9 && fierce.marker < calm.marker;
+})());
+check("the fill runs fastest at the centre, at edge_rate at the range's edge, and not at all outside it", (function () {
+    const session = reelFish();
+    const centre = computeReelInFillRate(session, session.bandCenter);
+    const edge = computeReelInFillRate(session, session.bandTo);
+    const between = computeReelInFillRate(session, (session.bandCenter + session.bandTo) / 2);
+    return centre === 1 && Math.abs(edge - reelInConfig.edge_rate) < 1e-9
+        && between < centre && between > edge
+        && computeReelInFillRate(session, session.bandFrom - 0.01) === 0
+        && computeReelInFillRate(session, session.bandTo + 0.01) === 0;
+})());
+check("no progress at all while the marker is outside the range", (function () {
+    const session = reelFish();
+    session.hasEvents = false;
+    session.marker = 0;
+    advanceReelIn(session, 1);
+    return session.progress === 0;
+})());
+check("the hook-out chance is 5%, then +3% for every extra tap in the same jump or dive, never above certain",
+    Math.abs(computeReelInHookOutChance(store, 1, "normal") - 0.05) < 1e-9
+        && Math.abs(computeReelInHookOutChance(store, 2, "normal") - 0.08) < 1e-9
+        && Math.abs(computeReelInHookOutChance(store, 3, "normal") - 0.11) < 1e-9
+        && computeReelInHookOutChance(store, 100, "normal") === 1);
+check("a perfect hook set makes the hook-out chance smaller",
+    computeReelInHookOutChance(store, 1, "perfect") < computeReelInHookOutChance(store, 1, "normal")
+        && Math.abs(computeReelInHookOutChance(store, 1, "perfect")
+            - 0.05 * reelInConfig.perfect_hook_out_multiplier) < 1e-9);
+check("a tap during a jump or dive pushes nothing, and counts towards the hook-out chance", (function () {
+    const session = reelFish();
+    session.config.hookOutFirst = 0;
+    session.config.hookOutPerExtra = 0;
+    startEvent(session, "dive");
+    const before = session.marker;
+    return reelInTap(session) === "risked" && reelInTap(session) === "risked"
+        && session.marker === before && session.event.taps === 2;
+})());
+check("a tap during the WARNING is still safe - it pushes the marker as normal", (function () {
+    const session = reelFish();
+    startEvent(session, "jump", "warning");
+    const before = session.marker;
+    return reelInTap(session) === "pushed" && session.marker > before && session.event.taps === 0;
+})());
+check("when the hook pulls free the fish is lost, and the reason names the jump or the dive", (function () {
+    const jumping = reelFish();
+    jumping.config.hookOutFirst = 1;
+    startEvent(jumping, "jump");
+    const diving = reelFish();
+    diving.config.hookOutFirst = 1;
+    startEvent(diving, "dive");
+    return reelInTap(jumping) === "hook_out" && jumping.stage === "lost" && jumping.failureReason === "jump"
+        && reelInTap(diving) === "hook_out" && diving.failureReason === "dive"
+        && reelInTap(diving) === "ignored";
+})());
+check("over many first taps, the hook pulls free about 5% of the time", (function () {
+    let out = 0;
+    const tries = 6000;
+    for (let index = 0; index < tries; index++) {
+        const session = reelFish();
+        startEvent(session, "jump");
+        if (reelInTap(session) === "hook_out") { out += 1; }
+    }
+    const share = out / tries;
+    return share > 0.035 && share < 0.065;
+})());
+check("a jump costs some progress the moment it happens", (function () {
+    const session = reelFish();
+    session.progress = 0.5;
+    session.marker = 0;
+    startEvent(session, "jump", "warning");
+    session.event.timeLeft = 0.001;
+    advanceReelIn(session, 0.01);
+    const lost = 0.5 - session.progress;
+    return isReelInEventActive(session)
+        && lost >= reelInConfig.jump_progress_loss_min - 1e-9 && lost <= reelInConfig.jump_progress_loss_max + 1e-9;
+})());
+check("a dive drags the marker back dive_drift_multiplier times as hard; mid-jump the fish is not pulling at all", (function () {
+    const diving = reelFish();
+    diving.marker = 0.9;
+    startEvent(diving, "dive");
+    advanceReelIn(diving, 0.1);
+    const jumping = reelFish();
+    jumping.marker = 0.9;
+    startEvent(jumping, "jump");
+    advanceReelIn(jumping, 0.1);
+    const expected = 0.9 - diving.driftPerSecond * reelInConfig.dive_drift_multiplier * 0.1;
+    return Math.abs(diving.marker - expected) < 1e-9 && jumping.marker === 0.9;
+})());
+check("a jump or dive warns first, then happens, then settles and the next one is rolled", (function () {
+    const session = reelFish();
+    session.untilNextEvent = 0.001;
+    advanceReelIn(session, 0.01);
+    const warned = session.event !== null && session.event.phase === "warning" && session.eventsSoFar === 1;
+    const duration = session.event.durationSeconds;
+    advanceReelIn(session, reelInConfig.event_warning_ms / 1000);
+    const active = isReelInEventActive(session);
+    advanceReelIn(session, duration + 0.01);
+    return warned && active && session.event === null && session.untilNextEvent > 0
+        && duration >= reelInConfig.event_seconds_min && duration <= reelInConfig.event_seconds_max;
+})());
+check("aggressive fish jump and dive more often, and a perfect hook set makes them rarer", (function () {
+    const averageGap = (aggression, quality) => {
+        let total = 0;
+        for (let index = 0; index < 400; index++) {
+            total += reelFish("rare", aggression, quality).untilNextEvent;
+        }
+        return total / 400;
+    };
+    const calm = averageGap(0.1, "normal");
+    const fierce = averageGap(0.9, "normal");
+    const perfect = averageGap(0.1, "perfect");
+    return fierce < calm * 0.75 && perfect > calm * 1.2;
+})());
+check("junk and special items never jump or dive", (function () {
+    const session = createReelInSession(store, fakeCatch("junk", "common", null), fightTestGear, "normal");
+    for (let frame = 0; frame < 60 * 30 && session.stage === "reeling"; frame++) {
+        session.marker = session.bandCenter;
+        advanceReelIn(session, 1 / 60);
+    }
+    return session.hasEvents === false && session.eventsSoFar === 0 && session.stage === "won";
+})());
+check("computeRetrieveSpeed treats a reel with no retrieve_speed, or a broken one, as 1",
+    computeRetrieveSpeed(store, fightTestGear) === 1
+        && computeRetrieveSpeed(store, Object.assign({}, fightTestGear,
+            { reel: Object.assign({}, fightTestGear.reel, { retrieve_speed: 0 }) })) === 1);
+
+/**
+ * Plays a whole Reel it in, tapping at most maxTapsPerSecond. A careful
+ * player taps whenever the marker is below the centre and stops the moment a
+ * jump or dive is announced; a reckless one taps straight through them.
+ */
+function playReelIn(session, careful, maxTapsPerSecond) {
+    const frame = 1 / 60;
+    const tapGap = 1 / (maxTapsPerSecond || 7);
+    let elapsed = 0, sinceTap = tapGap;
+    while (session.stage === "reeling" && elapsed < 120) {
+        advanceReelIn(session, frame);
+        elapsed += frame;
+        sinceTap += frame;
+        const handsOff = careful && session.event !== null;
+        const wantsTap = careful ? session.marker < session.bandCenter : true;
+        if (!handsOff && wantsTap && sinceTap >= tapGap && session.stage === "reeling") {
+            reelInTap(session);
+            sinceTap = 0;
+        }
+    }
+    return { stage: session.stage, seconds: elapsed };
+}
+
+const reelInTimes = {};
+// Each rarity at its tier's own aggression, plus the most a big fish adds -
+// the fiercest fish of that rarity a player will meet.
+const fiercestAggression = rarity => Math.min(1,
+    getFightSettings(store, { type: "fish", rarity: rarity }).aggression + store.gameConfig.bite.aggression_size_bonus);
+
+check("a careful player reels in almost every fish, of every rarity, even the fiercest", (function () {
+    let landed = 0, total = 0;
+    for (const rarity of store.vocabulary.rarities) {
+        let seconds = 0, rarityLanded = 0;
+        for (let index = 0; index < 40; index++) {
+            const outcome = playReelIn(reelFish(rarity, fiercestAggression(rarity)), true, 6);
+            total += 1;
+            if (outcome.stage === "won") { landed += 1; rarityLanded += 1; seconds += outcome.seconds; }
+        }
+        reelInTimes[rarity] = seconds / Math.max(1, rarityLanded);
+    }
+    return landed / total >= 0.97;
+})(), "the fiercest fish of each rarity, tapping at most 6 times a second");
+console.log("        typical reel-in, careful player, fiercest fish, 6 taps a second: "
+    + Object.keys(reelInTimes).map(rarity => rarity + " " + reelInTimes[rarity].toFixed(1) + "s").join(", "));
+check("tapping straight through jumps and dives loses a real share of fish", (function () {
+    let lost = 0;
+    for (let index = 0; index < 200; index++) {
+        if (playReelIn(reelFish("rare", 0.6), false).stage === "lost") { lost += 1; }
+    }
+    return lost / 200 > 0.2;
 })());
 
 // ---------------------------------------------------------------------------
@@ -1218,7 +1440,7 @@ check("a rod's own fits_reel_families always wins over the table",
     fitnessOf("baitcast", "spinning", { fits_reel_families: ["spinning"] }).fits === true,
     "the table alone says a baitcast rod does not fit a spinning reel - the override should beat it");
 
-check("the mismatch penalty measurably slows the land stage and lowers the reel's maximum drag, by exactly the configured factor", (function () {
+check("the mismatch penalty measurably slows Reel it in and lowers the reel's maximum drag, by exactly the configured factor", (function () {
     // Same base reel numbers both times, isolating fitness as the only
     // variable - two real, differently-priced reels would confound this.
     const penalty = store.gameConfig.fight.mismatched_reel_penalty;
@@ -1233,18 +1455,18 @@ check("the mismatch penalty measurably slows the land stage and lowers the reel'
         reel: Object.assign({}, baseReel, { family: "spinning" })
     });
 
-    const fittingSession = createFightSession(store, fakeCatch("fish", "common", 5), fittingGear, landPlan, "normal", 0, null);
-    const mismatchedSession = createFightSession(store, fakeCatch("fish", "common", 5), mismatchedGear, landPlan, "normal", 0, null);
+    const fittingSession = calmReelIn(fittingGear);
+    const mismatchedSession = calmReelIn(mismatchedGear);
 
-    const expectedLandSeconds = baseLandSeconds / (baseReel.retrieve_speed * penalty);
+    const expectedReelSeconds = baseReelSeconds / (baseReel.retrieve_speed * penalty);
 
-    return mismatchedSession.landSeconds > fittingSession.landSeconds
-        && Math.abs(mismatchedSession.landSeconds - expectedLandSeconds) < 0.0001
+    return mismatchedSession.fillSeconds > fittingSession.fillSeconds
+        && Math.abs(mismatchedSession.fillSeconds - expectedReelSeconds) < 0.0001
         && Math.abs(computeMaxDragLb(store, mismatchedGear) - baseReel.drag_lb * penalty) < 0.0001
         && computeMaxDragLb(store, fittingGear) === baseReel.drag_lb;
 })());
 
-check("a fitting pair's maximum drag and landSeconds come out identical to an unmatched-but-neutral one - matched is not just \"not mismatched\"",
+check("a fitting pair's maximum drag and reel-in time come out identical to an unmatched-but-neutral one - matched is not just \"not mismatched\"",
     (function () {
         const neutralGear = Object.assign({}, fightTestGear, {
             reel: Object.assign({}, fightTestGear.reel, { retrieve_speed: 1.2, drag_lb: 20 })
@@ -1253,9 +1475,7 @@ check("a fitting pair's maximum drag and landSeconds come out identical to an un
             rod: Object.assign({}, fightTestGear.rod, { type: "baitcast" }),
             reel: Object.assign({}, fightTestGear.reel, { family: "baitcast", retrieve_speed: 1.2, drag_lb: 20 })
         });
-        const neutralSession = createFightSession(store, fakeCatch("fish", "common", 5), neutralGear, landPlan, "normal", 0, null);
-        const fittingSession = createFightSession(store, fakeCatch("fish", "common", 5), fittingGear, landPlan, "normal", 0, null);
-        return neutralSession.landSeconds === fittingSession.landSeconds
+        return calmReelIn(neutralGear).fillSeconds === calmReelIn(fittingGear).fillSeconds
             && computeMaxDragLb(store, neutralGear) === computeMaxDragLb(store, fittingGear);
     })());
 

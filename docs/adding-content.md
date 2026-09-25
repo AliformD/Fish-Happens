@@ -395,8 +395,8 @@ its family's row — that's exactly what the six `fly` reels do: the sheet
 gives no real numbers for that family, so they lean on `fly`'s row in
 `reel_family_table` rather than guessing at data that doesn't exist. Both
 fields have a real, live effect on a fight (`js/game/fight.js`):
-`retrieve_speed` scales how long the "land" stage takes once the fish is
-worn down, and `drag_lb` is the top of the **drag setting** the player
+`retrieve_speed` scales how long Reel it in takes once the fish is
+worn down (see the `reel_in` block in `game_config.json`), and `drag_lb` is the top of the **drag setting** the player
 chooses on the Fish screen before casting. The fight compares that setting
 with the fish's own weight: heavier drag tires the fish faster but narrows
 the green band, lighter drag is forgiving but the fish runs more often - see
