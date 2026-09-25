@@ -69,6 +69,8 @@ const NAMES_THE_TOOLS_USE = [
     "decideCatchAfterHookset", "finishCastEscaped",
     "buildRodPullPattern", "judgeRodPullPress", "findMissedRodPullBeats",
     "computeRodPullMissEscapeChance", "computeCatchAfterRodPullChance",
+    "computeMaxDragLb", "getDragFraction", "setDragFraction", "computeDragSettingLb",
+    "computeDragEffects",
     "createFightSession", "advanceFight", "describeFightLoss",
     "depthFromCastPower", "rollWaitMilliseconds", "findReachableDepths",
     "beginCast", "finishCastLanded", "finishCastLost", "findGearFailure",

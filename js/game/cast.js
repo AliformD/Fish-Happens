@@ -23,7 +23,12 @@
  *   1. The species needs heavier line than you have (requires.min_line_lb).
  *      The fish bites anyway, then breaks you off. This is the designed
  *      "you are not ready for this yet" moment.
- *   2. This particular fish was simply too heavy for the line.
+ *   2. This particular fish was simply too heavy for the line - more than
+ *      fight.heavy_fish_line_multiple (2x) its strength. A fish between 1x
+ *      and 2x is landable with a light drag and a careful hand, so it is
+ *      NOT a failure here - Wear it out decides (roadmap 4, phase 58). With
+ *      strictLine (Simplified Fights, which has no fight to win it in), any
+ *      fish heavier than the line breaks it, as it always used to.
  *   3. This particular fish was simply too heavy for the rod.
  *
  * Numbers 2 and 3 are the size axis. Number 1 is a property of the species.
@@ -32,7 +37,7 @@
  *
  * Returns null when nothing broke.
  */
-function findGearFailure(store, gear, catchResult) {
+function findGearFailure(store, gear, catchResult, strictLine) {
     const catchable = catchResult.catchable;
     const sizeInPounds = catchResult.sizeInPounds;
 
@@ -52,7 +57,10 @@ function findGearFailure(store, gear, catchResult) {
     }
 
     // 2. This particular fish was too heavy for the line.
-    if (typeof sizeInPounds === "number" && effectiveLineStrength > 0 && sizeInPounds > effectiveLineStrength) {
+    const lineLimit = strictLine
+        ? effectiveLineStrength
+        : effectiveLineStrength * getFightConfig(store).heavyFishLineMultiple;
+    if (typeof sizeInPounds === "number" && effectiveLineStrength > 0 && sizeInPounds > lineLimit) {
         return {
             failureKind: "line_snapped",
             headline: "Your line snapped.",
@@ -182,7 +190,12 @@ function beginCast(store, gameState, castPowerFraction) {
     if (catchResult !== null) {
         castSession.hooksetBar = buildHooksetBar(store, gameState, gear, catchResult.catchable);
         castSession.plan = planFightStages(store, gameState, catchResult, gear);
-        castSession.gearFailure = findGearFailure(store, gear, catchResult);
+        castSession.gearFailure = findGearFailure(store, gear, catchResult,
+            gameState.settings && gameState.settings.simplifiedFights === true);
+
+        // The drag the player set on this reel before casting - the fight
+        // reads it. (Roadmap 4, phase 58.)
+        castSession.dragLb = computeDragSettingLb(store, gameState, gear);
     }
 
     return castSession;

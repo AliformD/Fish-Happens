@@ -698,7 +698,7 @@
       "max": 35
     },
     "fight_override": {
-      "erratic": 6
+      "aggression": 0.85
     },
     "description": "It only surfaces on still summer nights, and it does not like being seen.",
     "requires": {
@@ -1602,8 +1602,7 @@
       "max": 170
     },
     "fight_override": {
-      "erratic": 6,
-      "direction_change_ms": 420
+      "aggression": 0.9
     },
     "description": "The silver king. Jumps clear of the water, shakes its head, and is gone before the splash lands.",
     "requires": {

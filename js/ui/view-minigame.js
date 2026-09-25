@@ -30,7 +30,9 @@
 // second.
 // ---------------------------------------------------------------------------
 
-const DEFAULT_KEY_BINDINGS = { primary: "Space", pullLeft: "ArrowLeft", pullRight: "ArrowRight" };
+// Every stage of the encounter runs on the one action button (roadmap 4,
+// phase 58 retired the left/right pull keys the old fight used).
+const DEFAULT_KEY_BINDINGS = { primary: "Space" };
 
 /**
  * The key bindings to use right now: whatever is saved, with any binding a
@@ -39,9 +41,7 @@ const DEFAULT_KEY_BINDINGS = { primary: "Space", pullLeft: "ArrowLeft", pullRigh
 function getKeyBindings(gameState) {
     const saved = (gameState.settings && gameState.settings.keyBindings) || {};
     return {
-        primary: saved.primary || DEFAULT_KEY_BINDINGS.primary,
-        pullLeft: saved.pullLeft || DEFAULT_KEY_BINDINGS.pullLeft,
-        pullRight: saved.pullRight || DEFAULT_KEY_BINDINGS.pullRight
+        primary: saved.primary || DEFAULT_KEY_BINDINGS.primary
     };
 }
 
@@ -92,7 +92,7 @@ function findKeyBindingConflict(gameState, bindingBeingSet, candidateCode) {
     }
 
     const bindings = getKeyBindings(gameState);
-    const bindingLabels = { primary: "the main action", pullLeft: "pull left", pullRight: "pull right" };
+    const bindingLabels = { primary: "the main action" };
 
     for (const name of Object.keys(bindings)) {
         if (name !== bindingBeingSet && bindings[name] === candidateCode) {
@@ -160,7 +160,7 @@ function startMinigame(app, whenFinished) {
         finished: false,
 
         // What the player is doing right now. The fight reads this every frame.
-        playerInput: { pulling: false, direction: 0 },
+        playerInput: { pulling: false },
 
         setStage: setStage,
         isStageLive: isStageLive,
@@ -202,6 +202,9 @@ function startMinigame(app, whenFinished) {
         const extraArguments = Array.prototype.slice.call(arguments, 1);
         run.stage = stageObject;
         run.state = {};
+
+        // A button held through the last stage does not carry into this one.
+        run.playerInput.pulling = false;
         stageObject.begin.apply(null, [run].concat(extraArguments));
     }
 
@@ -270,19 +273,17 @@ function startMinigame(app, whenFinished) {
      * A button that does something for as long as it is held down.
      * Pointer events cover mouse and touch with the same code.
      */
-    function addHoldButton(labelText, className, direction) {
+    function addHoldButton(labelText, className) {
         const button = makeElement("button", "minigame-button hold-button " + className, labelText);
         button.type = "button";
 
         function press(event) {
             event.preventDefault();
             run.playerInput.pulling = true;
-            run.playerInput.direction = direction;
             button.classList.add("held");
         }
         function release() {
             run.playerInput.pulling = false;
-            run.playerInput.direction = 0;
             button.classList.remove("held");
         }
 
@@ -320,17 +321,21 @@ function startMinigame(app, whenFinished) {
 
         if (event.code === bindings.primary || event.code === "Enter") {
             event.preventDefault();
+
+            // A stage you HOLD the button through (Wear it out) pulls for as
+            // long as the key is down; every other stage takes a press.
+            if (run.stage && run.stage.holdsPrimary) {
+                run.playerInput.pulling = true;
+                return;
+            }
             pressPrimary();
         }
-        if (event.code === bindings.pullLeft)  { run.playerInput.pulling = true; run.playerInput.direction = -1; }
-        if (event.code === bindings.pullRight) { run.playerInput.pulling = true; run.playerInput.direction = 1; }
     }
 
     function onKeyUp(event) {
         const bindings = getKeyBindings(run.gameState);
-        if (event.code === bindings.pullLeft || event.code === bindings.pullRight) {
+        if (event.code === bindings.primary || event.code === "Enter") {
             run.playerInput.pulling = false;
-            run.playerInput.direction = 0;
         }
     }
 

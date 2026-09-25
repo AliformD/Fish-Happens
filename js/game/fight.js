@@ -11,7 +11,7 @@
 // checks that the right thing happens each time.
 //
 // TWO INDEPENDENT AXES (design spec 6.4). Keep these apart in your head:
-//   Skill  - rarity decides the difficulty tier: stamina, band width, erratic
+//   Skill  - rarity decides the difficulty tier: stamina, band width, aggression
 //   Gear   - size decides whether the rod or the line simply fails
 // A small legendary is brutal on good tackle. A fat common just needs a
 // stronger rod. Merging them would throw away half the design.
@@ -45,12 +45,11 @@ function getFightConfig(store) {
         waitMinimumMs: numberOr("wait_minimum_ms", 2000),
         waitMaximumMs: numberOr("wait_maximum_ms", 15000),
 
-        perfectHooksetStaminaMultiplier: numberOr("perfect_hookset_stamina_multiplier", 0.7),
+        perfectHooksetStaminaMultiplier: numberOr("perfect_hookset_stamina_multiplier", 0.85),
         perfectHooksetValueBonus: numberOr("perfect_hookset_value_bonus", 1.15),
 
         tensionRisePerSecond: numberOr("tension_rise_per_second", 0.9),
         tensionFallPerSecond: numberOr("tension_fall_per_second", 0.7),
-        wrongDirectionTensionMultiplier: numberOr("wrong_direction_tension_multiplier", 1.8),
 
         staminaDrainPerSecond: numberOr("stamina_drain_per_second", 3.8),
 
@@ -62,12 +61,28 @@ function getFightConfig(store) {
 
         landSeconds: numberOr("land_seconds", 3.0),
 
-        // A reel's drag_lb sets the fight's pace - see createFightSession's
-        // dragMultiplier and the fight block's own comment in game_config.json.
-        // (Roadmap 3, phase 38.)
-        dragReferenceLb: numberOr("drag_reference_lb", 15),
-        dragMultiplierMin: numberOr("drag_multiplier_min", 0.85),
-        dragMultiplierMax: numberOr("drag_multiplier_max", 1.4),
+        // The drag the player sets, and what it does to a fight - see
+        // computeDragEffects and the fight block's own comment in
+        // game_config.json. (Roadmap 4, phase 58.)
+        defaultDragFraction: numberOr("default_drag_fraction", 0.5),
+        minDragFraction: numberOr("min_drag_fraction", 0.1),
+        fallbackMaxDragLb: numberOr("fallback_max_drag_lb", 15),
+        dragDrainPower: numberOr("drag_drain_power", 0.5),
+        dragDrainMin: numberOr("drag_drain_min", 0.6),
+        dragDrainMax: numberOr("drag_drain_max", 1.6),
+        dragBandPower: numberOr("drag_band_power", 0.35),
+        dragBandMin: numberOr("drag_band_min", 0.7),
+        dragBandMax: numberOr("drag_band_max", 1.4),
+        runBasePerSecond: numberOr("run_base_per_second", 0.12),
+        runRatioPower: numberOr("run_ratio_power", 0.6),
+        runRatioMin: numberOr("run_ratio_min", 0.5),
+        runRatioMax: numberOr("run_ratio_max", 2.5),
+        runSecondsMin: numberOr("run_seconds_min", 0.8),
+        runSecondsMax: numberOr("run_seconds_max", 1.6),
+        runStaminaRecovery: numberOr("run_stamina_recovery", 0.12),
+        runTensionPushPerSecond: numberOr("run_tension_push_per_second", 0.6),
+        heavyFishLineMultiple: numberOr("heavy_fish_line_multiple", 2),
+        perfectHooksetBandBonus: numberOr("perfect_hookset_band_bonus", 0.1),
 
         // How much a mismatched reel family (computeSetupFitness,
         // js/engine/conditions.js) scales down the reel's own retrieve_speed
@@ -398,24 +413,25 @@ function judgeHooksetBar(bar, position) {
 }
 
 // ---------------------------------------------------------------------------
-// Stage 4 - deciding whether there is a fight at all
+// Deciding whether there is a fight at all
 // ---------------------------------------------------------------------------
 
 /**
- * Works out which stages this particular catch runs.
+ * Works out whether this catch is worn out at all once the hook set and the
+ * Rod pull are behind it.
  *
- * This is what keeps the game from having a learning curve while still
- * offering depth on the big catches - most of what you pull up just comes in,
- * and the rare things make you work. (Design spec 6.4.)
+ * Which fish get this far is decided before here - the hook set and the Rod
+ * pull each land most common fish on the spot (js/game/encounter.js,
+ * js/game/rod-pull.js). Whatever is left is a fish that has to be worn out,
+ * unless it is not a fish at all, or the player has Simplified Fights on.
+ * (Roadmap 4, phase 58 - this replaced the old per-tier fight_style and the
+ * "small for the rod" skip, which those two stages now do the job of.)
  *
  * Returns { style, runLand, reasonSkipped }.
  *   style "none"    - it just comes in
- *   style "tension" - short fight, tension meter only
- *   style "full"    - tension meter plus the directional pull
+ *   style "tension" - Wear it out, then bring it in
  */
 function planFightStages(store, gameState, catchResult, gear) {
-    const catchable = catchResult.catchable;
-
     // The accessibility setting. Some players want the collection, not the
     // reflex test, and this also protects the "no learning curve" pillar.
     // (Design spec 6.6.)
@@ -423,67 +439,155 @@ function planFightStages(store, gameState, catchResult, gear) {
         return { style: "none", runLand: false, reasonSkipped: "simplified" };
     }
 
-    // Junk and oddities do not fight back. They just come up.
-    if (catchable.type !== "fish") {
+    // Junk and oddities do not fight back, so there is nothing to tire out.
+    if (catchResult.catchable.type !== "fish") {
         return { style: "none", runLand: false, reasonSkipped: "not_a_fish" };
     }
 
-    const tier = getFightSettings(store, catchable);
-    const style = typeof tier.fight_style === "string" ? tier.fight_style : "tension";
-
-    if (style === "none") {
-        return { style: "none", runLand: false, reasonSkipped: "tier_says_none" };
-    }
-
-    // A fish well inside what the rod can handle is not a contest.
-    const skipFraction = tier.skip_fight_under_rod_fraction;
-    const rodLimit = (gear.rod && typeof gear.rod.max_fish_lb === "number") ? gear.rod.max_fish_lb : null;
-
-    const canCheckSize = typeof skipFraction === "number"
-        && skipFraction > 0
-        && rodLimit !== null
-        && typeof catchResult.sizeInPounds === "number";
-
-    if (canCheckSize && catchResult.sizeInPounds < (rodLimit * skipFraction)) {
-        return { style: "none", runLand: false, reasonSkipped: "small_for_rod" };
-    }
-
-    return { style: style, runLand: true, reasonSkipped: null };
+    return { style: "tension", runLand: true, reasonSkipped: null };
 }
 
 // ---------------------------------------------------------------------------
-// The fight itself
+// The drag setting (roadmap 4, phase 58)
+// ---------------------------------------------------------------------------
+
+/**
+ * The most drag this reel can put on a fish, in pounds: its own drag_lb, cut
+ * down by the mismatch penalty when its family does not suit the rod
+ * (computeSetupFitness, js/engine/conditions.js). A setup with no reel drag
+ * at all reads as fight.fallback_max_drag_lb.
+ */
+function computeMaxDragLb(store, gear) {
+    const fightConfig = getFightConfig(store);
+    const fitness = computeSetupFitness(store, gear);
+    const penalty = fitness.fits ? 1 : fightConfig.mismatchedReelPenalty;
+    const reelDrag = (gear.reel && typeof gear.reel.drag_lb === "number" && gear.reel.drag_lb > 0)
+        ? gear.reel.drag_lb : fightConfig.fallbackMaxDragLb;
+    return reelDrag * penalty;
+}
+
+/**
+ * How far the player has turned the drag up on the equipped reel, 0 to 1 of
+ * its maximum. Kept on the reel copy itself (instance.dragFraction), so every
+ * reel remembers its own setting; a reel never set sits at
+ * fight.default_drag_fraction. Never below fight.min_drag_fraction - a drag
+ * at zero would just let the fish swim off with the whole spool.
+ */
+function getDragFraction(store, gameState) {
+    const fightConfig = getFightConfig(store);
+    const reelInstanceId = gameState && gameState.equippedSetup ? gameState.equippedSetup.reel : null;
+    const instance = reelInstanceId
+        ? gameState.inventory.gear.find(item => item.instanceId === reelInstanceId)
+        : null;
+    const saved = instance && typeof instance.dragFraction === "number"
+        ? instance.dragFraction : fightConfig.defaultDragFraction;
+    return Math.max(fightConfig.minDragFraction, Math.min(1, saved));
+}
+
+/**
+ * Turns the equipped reel's drag up or down, 0 to 1 of its maximum. Returns
+ * the fraction actually kept (clamped), or null with no reel equipped.
+ */
+function setDragFraction(store, gameState, fraction) {
+    const fightConfig = getFightConfig(store);
+    const reelInstanceId = gameState.equippedSetup ? gameState.equippedSetup.reel : null;
+    const instance = reelInstanceId
+        ? gameState.inventory.gear.find(item => item.instanceId === reelInstanceId)
+        : null;
+    if (!instance) {
+        return null;
+    }
+    instance.dragFraction = Math.max(fightConfig.minDragFraction, Math.min(1, fraction));
+    return instance.dragFraction;
+}
+
+/**
+ * The drag the player has set, in pounds - what the fight actually uses.
+ */
+function computeDragSettingLb(store, gameState, gear) {
+    return getDragFraction(store, gameState) * computeMaxDragLb(store, gear);
+}
+
+/**
+ * What the drag does to one fight, from how heavy it is set compared with
+ * this fish, and with the line.
+ *
+ * The drag-to-fish ratio drives three things (all tuned in the fight block):
+ *   - how fast the fish tires - heavier drag, faster (drainMultiplier)
+ *   - how wide the green band is - heavier drag, NARROWER (bandMultiplier)
+ *   - how often it runs - lighter drag, more often (runChancePerSecond),
+ *     scaled up again by the fish's own aggression
+ * and a run's pull on the tension grows with the drag too - a light drag
+ * gives line, a heavy one fights back.
+ *
+ * lineStress is how hard pulling too tight punishes the line: 1 normally,
+ * more when the drag is heavier than the line can hold, and more again when
+ * the fish itself outweighs the line - which is what makes a fish up to twice
+ * the line's strength landable, but only with a light drag and a careful hand.
+ */
+function computeDragEffects(store, dragLb, fishLb, lineLb, aggression) {
+    const fightConfig = getFightConfig(store);
+
+    const ratio = (typeof fishLb === "number" && fishLb > 0) ? dragLb / fishLb : 1;
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+
+    const fierceness = 0.5 + (typeof aggression === "number" ? aggression : 0.3);
+    const lineStrength = lineLb > 0 ? lineLb : Infinity;
+
+    return {
+        ratio: ratio,
+        drainMultiplier: clamp(Math.pow(ratio, fightConfig.dragDrainPower),
+            fightConfig.dragDrainMin, fightConfig.dragDrainMax),
+        bandMultiplier: clamp(Math.pow(ratio, -fightConfig.dragBandPower),
+            fightConfig.dragBandMin, fightConfig.dragBandMax),
+        runChancePerSecond: fightConfig.runBasePerSecond * fierceness
+            * clamp(Math.pow(ratio, -fightConfig.runRatioPower), fightConfig.runRatioMin, fightConfig.runRatioMax),
+        runPushPerSecond: fightConfig.runTensionPushPerSecond * clamp(ratio, 0.3, 2),
+        lineStress: Math.max(1, dragLb / lineStrength) * Math.max(1, (fishLb || 0) / lineStrength)
+    };
+}
+
+// ---------------------------------------------------------------------------
+// Stage 6 of the encounter - Wear it out
 // ---------------------------------------------------------------------------
 
 /**
  * Sets up a fight, ready to be advanced frame by frame.
  *
- * hooksetQuality is "perfect" or "normal". A perfect hookset starts the fish
- * with less stamina. extraStaminaRelief is the small bonus earned by finishing
- * the tap-to-set sequence, from 0 to 1.
+ * hooksetQuality is "perfect" or "normal". A perfect hook set starts the fish
+ * with a little less stamina and a slightly wider band.
  *
  * gearFailure, when given, means the rod or line is going to give way. Rather
  * than refusing the fight, the fight runs and then breaks a second or two in,
  * because feeling the fish before losing it is the entire lesson.
  * (Design spec 4.1 and 6.4.)
+ *
+ * dragLb is the drag the player set (computeDragSettingLb); left out, the
+ * reel sits at its default setting.
  */
-function createFightSession(store, catchResult, gear, plan, hooksetQuality, extraStaminaRelief, gearFailure) {
+function createFightSession(store, catchResult, gear, plan, hooksetQuality, extraStaminaRelief, gearFailure, dragLb) {
     const fightConfig = getFightConfig(store);
     const tier = getFightSettings(store, catchResult.catchable);
 
     // Whether the equipped reel actually suits the equipped rod - a fitting
-    // pair leaves this whole session identical to before roadmap 3 phase 42.
-    // See computeSetupFitness (js/engine/conditions.js).
+    // pair leaves the reel's own numbers alone. See computeSetupFitness
+    // (js/engine/conditions.js).
     const fitness = computeSetupFitness(store, gear);
     const reelPenalty = fitness.fits ? 1 : fightConfig.mismatchedReelPenalty;
 
-    // The safe band. The tier decides how narrow it is; better line widens it
-    // back out again. This is how the player earns back the margin that rarity
-    // took away. (Design spec 6.4.)
+    const settingLb = typeof dragLb === "number" && dragLb > 0
+        ? dragLb
+        : fightConfig.defaultDragFraction * computeMaxDragLb(store, gear);
+    const lineLb = computeEffectiveLineStrength(gear);
+    const drag = computeDragEffects(store, settingLb, catchResult.sizeInPounds, lineLb,
+        catchResult.aggression);
+
+    // The safe band. The tier decides how narrow it is; better line and reel
+    // widen it back out (design spec 6.4); the drag widens or narrows it from
+    // there; a perfect hook set gives a little back.
     const forgiveness = (gear.line && typeof gear.line.tension_forgiveness === "number")
         ? gear.line.tension_forgiveness
         : 1;
-
     const reelBonus = (gear.reel && typeof gear.reel.tension_forgiveness_mod === "number")
         ? gear.reel.tension_forgiveness_mod
         : 0;
@@ -491,7 +595,10 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
     const tierBandWidth = typeof tier.tension_band_width === "number" ? tier.tension_band_width : 0.3;
     const bandFloor = typeof tier.min_tension_floor === "number" ? tier.min_tension_floor : 0.15;
 
-    let bandWidth = (tierBandWidth * forgiveness) + reelBonus;
+    let bandWidth = ((tierBandWidth * forgiveness) + reelBonus) * drag.bandMultiplier;
+    if (hooksetQuality === "perfect") {
+        bandWidth = bandWidth * (1 + fightConfig.perfectHooksetBandBonus);
+    }
 
     // A band with no width at all would be unwinnable, so keep a sliver.
     if (bandWidth < 0.04) {
@@ -519,32 +626,13 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         stamina = stamina * fightConfig.perfectHooksetStaminaMultiplier;
     }
     if (typeof extraStaminaRelief === "number" && extraStaminaRelief > 0) {
-        // Setting the hook well takes a little of the fight out of it.
         stamina = stamina * (1 - (0.15 * extraStaminaRelief));
     }
 
-    // A reel's own drag_lb sets the pace of the fight - not whether it is
-    // winnable, that is still only ever the rod/line size check in
-    // findGearFailure. Compared against a reference drag and clamped down
-    // to a modest range - see the fight block's own comment in
-    // game_config.json for what this multiplier goes on to do. A reel whose
-    // family does not suit this rod pulls its own drag down first - a soft,
-    // inefficient pairing rather than a wall. (Roadmap 3, phase 42.)
-    const dragLb = (gear.reel && typeof gear.reel.drag_lb === "number")
-        ? gear.reel.drag_lb * reelPenalty
-        : fightConfig.dragReferenceLb;
-    let dragMultiplier = dragLb / fightConfig.dragReferenceLb;
-    if (dragMultiplier < fightConfig.dragMultiplierMin) {
-        dragMultiplier = fightConfig.dragMultiplierMin;
-    }
-    if (dragMultiplier > fightConfig.dragMultiplierMax) {
-        dragMultiplier = fightConfig.dragMultiplierMax;
-    }
-
     // How much faster (or slower) the reel brings in a beaten fish, once
-    // stamina has run out and the "land" stage begins. Same mismatch
-    // penalty as drag_lb above - the wrong reel family works less
-    // efficiently, not less at all. (Roadmap 3, phase 42.)
+    // stamina has run out and the landing begins. A reel whose family does
+    // not suit the rod works less efficiently, not less at all. (Roadmap 3,
+    // phase 42.)
     const retrieveSpeed = (gear.reel && typeof gear.reel.retrieve_speed === "number")
         ? gear.reel.retrieve_speed * reelPenalty
         : 1;
@@ -559,7 +647,10 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         bandFloor: bandFloor,
         bandTop: bandTop,
         tensionSpeedFactor: tensionSpeedFactor,
-        dragMultiplier: dragMultiplier,
+
+        // The drag the player set, and everything it does to this fight.
+        dragLb: settingLb,
+        drag: drag,
 
         stamina: stamina,
         maximumStamina: stamina,
@@ -570,12 +661,10 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         // while it is inside. When it fills up, the fish is gone.
         danger: 0,
 
-        fishDirection: chanceSucceeds(0.5) ? -1 : 1,
-        millisecondsUntilDirectionChange: typeof tier.direction_change_ms === "number"
-            ? tier.direction_change_ms : 1500,
-        baseDirectionChangeMs: typeof tier.direction_change_ms === "number"
-            ? tier.direction_change_ms : 1500,
-        erratic: typeof tier.erratic === "number" ? tier.erratic : 1,
+        // A run: the fish surges, taking line and getting some of its
+        // strength back. running counts down the seconds left of one.
+        running: 0,
+        runsSoFar: 0,
 
         landProgress: 0,
         landSeconds: fightConfig.landSeconds / safeRetrieveSpeed,
@@ -596,23 +685,10 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
 }
 
 /**
- * Picks how long until the fish changes direction next.
- * A high erratic value makes the timing less predictable, not just faster.
- */
-function rollNextDirectionChange(session) {
-    const jitterFraction = Math.min(0.8, session.erratic * 0.08);
-    const jitter = session.baseDirectionChangeMs * jitterFraction;
-    return randomBetween(
-        session.baseDirectionChangeMs - jitter,
-        session.baseDirectionChangeMs + jitter
-    );
-}
-
-/**
  * Moves the fight forward by one slice of time.
  *
  * deltaSeconds is how long since the last call.
- * playerInput is { pulling: true/false, direction: -1, 0 or 1 }.
+ * playerInput is { pulling: true/false } - the one action button, held.
  *
  * Returns the session's stage after the update: "fight", "land", "won" or "lost".
  */
@@ -623,6 +699,7 @@ function advanceFight(session, deltaSeconds, playerInput) {
     }
 
     const config = session.config;
+    const drag = session.drag;
     const isPulling = playerInput && playerInput.pulling === true;
 
     session.elapsedSeconds += deltaSeconds;
@@ -634,37 +711,33 @@ function advanceFight(session, deltaSeconds, playerInput) {
         return session.stage;
     }
 
-    // --- Which way is the fish going? -------------------------------------
-    let pullingTheRightWay = true;
-
-    if (session.style === "full") {
-        session.millisecondsUntilDirectionChange -= deltaSeconds * 1000;
-
-        if (session.millisecondsUntilDirectionChange <= 0) {
-            session.fishDirection = -session.fishDirection;
-            session.millisecondsUntilDirectionChange = rollNextDirectionChange(session);
+    // --- Runs ---------------------------------------------------------------
+    // Only while wearing it out - a beaten fish has nothing left to run with.
+    if (session.stage === "fight") {
+        if (session.running > 0) {
+            session.running = Math.max(0, session.running - deltaSeconds);
+        } else if (chanceSucceeds(drag.runChancePerSecond * deltaSeconds)) {
+            session.running = randomBetween(config.runSecondsMin, config.runSecondsMax);
+            session.runsSoFar += 1;
         }
-
-        // The player has to pull AGAINST the fish.
-        const wantedDirection = -session.fishDirection;
-        pullingTheRightWay = playerInput && playerInput.direction === wantedDirection;
     }
+    const isRunning = session.running > 0;
 
     // --- Tension ----------------------------------------------------------
     if (isPulling) {
-        // A higher-drag reel puts more pressure on with every pull - tension
-        // climbs faster, which is exactly what makes it easier to overshoot
-        // into a snap on a reel built to hit hard. (Roadmap 3, phase 38.)
-        let risePerSecond = config.tensionRisePerSecond * session.tensionSpeedFactor * session.dragMultiplier;
-
-        // Hauling the wrong way loads the line without tiring the fish.
-        if (!pullingTheRightWay) {
-            risePerSecond = risePerSecond * config.wrongDirectionTensionMultiplier;
-        }
-
-        session.tension += risePerSecond * deltaSeconds;
+        // Heavier drag loads the line faster with every pull - the same
+        // setting that tires the fish faster, and the reason it is easier to
+        // overshoot into a snap.
+        session.tension += config.tensionRisePerSecond * session.tensionSpeedFactor
+            * drag.drainMultiplier * deltaSeconds;
     } else {
         session.tension -= config.tensionFallPerSecond * session.tensionSpeedFactor * deltaSeconds;
+    }
+
+    // A running fish hauls on the line - hard against a heavy drag, gently
+    // against a light one that lets the line go.
+    if (isRunning) {
+        session.tension += drag.runPushPerSecond * session.tensionSpeedFactor * deltaSeconds;
     }
 
     if (session.tension > 1) { session.tension = 1; }
@@ -675,13 +748,11 @@ function advanceFight(session, deltaSeconds, playerInput) {
     // makes min_tension_floor mean something.
     const keepingPressureOn = session.tension >= session.bandFloor;
 
-    if (isPulling && pullingTheRightWay && keepingPressureOn) {
-        // Same reel drag, the other side of it - more pressure tires the
-        // fish out faster too. (Roadmap 3, phase 38.)
-        session.stamina -= config.staminaDrainPerSecond * session.dragMultiplier * deltaSeconds;
-        if (session.stamina < 0) {
-            session.stamina = 0;
-        }
+    if (isRunning) {
+        // Taking line, and getting some of its strength back doing it.
+        session.stamina += config.runStaminaRecovery * session.maximumStamina * deltaSeconds;
+    } else if (isPulling && keepingPressureOn) {
+        session.stamina -= config.staminaDrainPerSecond * drag.drainMultiplier * deltaSeconds;
     } else if (!keepingPressureOn) {
         // The line has gone slack, so the fish gets a breather.
         //
@@ -691,17 +762,18 @@ function advanceFight(session, deltaSeconds, playerInput) {
         // stamina back, the high tiers would recover faster than anyone could
         // ever drain them and could not be landed at all.
         session.stamina += session.staminaRecoveryPerSecond * deltaSeconds;
-        if (session.stamina > session.maximumStamina) {
-            session.stamina = session.maximumStamina;
-        }
     }
+    session.stamina = Math.max(0, Math.min(session.maximumStamina, session.stamina));
 
     // --- Danger -----------------------------------------------------------
     const tooSlack = session.tension < session.bandFloor;
     const tooTight = session.tension > session.bandTop;
 
     if (tooSlack || tooTight) {
-        session.danger += config.dangerFillPerSecond * deltaSeconds;
+        // Pulling too tight stresses the line - more so when the drag is
+        // heavy for it, and more again when the fish outweighs it.
+        const stress = tooTight ? drag.lineStress : 1;
+        session.danger += config.dangerFillPerSecond * stress * deltaSeconds;
 
         if (session.danger >= 1) {
             session.stage = "lost";
@@ -718,6 +790,7 @@ function advanceFight(session, deltaSeconds, playerInput) {
     // --- Have we beaten it? -----------------------------------------------
     if (session.stage === "fight" && session.stamina <= 0) {
         session.stage = "land";
+        session.running = 0;
         session.landProgress = 0;
     }
 
@@ -754,7 +827,8 @@ function describeFightLoss(session, catchable) {
         return {
             headline: "You pulled too hard.",
             explanation: "The line went tight and stayed tight, and it parted."
-                + " Ease off when the meter climbs past the safe band."
+                + " Ease off when the meter climbs past the safe band - and a lighter"
+                + " drag gives a running fish line instead of fighting it."
         };
     }
 

@@ -31,6 +31,7 @@ const {
     decideCatchAfterHookset, finishCastEscaped,
     buildRodPullPattern, judgeRodPullPress, findMissedRodPullBeats,
     computeRodPullMissEscapeChance, computeCatchAfterRodPullChance,
+    computeMaxDragLb, getDragFraction, setDragFraction, computeDragSettingLb, computeDragEffects,
     createFightSession, advanceFight, describeFightLoss,
     depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
     findReachableDepths, rollWaitMilliseconds,
@@ -599,9 +600,8 @@ check("junk never fights - it just comes up",
 check("Simplified Fights turns every fight off (spec 6.6)",
     planFightStages(store, fakeGameState(true), fakeCatch("fish", "legendary", 10), fightTestGear).style === "none");
 
-check("a small common on a strong rod skips the fight",
-    planFightStages(store, fakeGameState(), fakeCatch("fish", "common", 3), fightTestGear).style === "none",
-    "3lb fish, rod holds 20lb, so under the 30% mark");
+check("a small fish on a strong rod still has to be worn out once it gets this far - the hook set and Rod pull do the skipping now (roadmap 4, phase 58)",
+    planFightStages(store, fakeGameState(), fakeCatch("fish", "common", 3), fightTestGear).style === "tension");
 
 check("a big common does NOT skip the fight",
     planFightStages(store, fakeGameState(), fakeCatch("fish", "common", 15), fightTestGear).style === "tension");
@@ -609,9 +609,9 @@ check("a big common does NOT skip the fight",
 check("uncommon gets the short fight, no direction",
     planFightStages(store, fakeGameState(), fakeCatch("fish", "uncommon", 4), fightTestGear).style === "tension");
 
-check("rare and above get the full fight with direction",
+check("every rarity gets the same one-button fight - no more pulling left and right",
     ["rare", "epic", "legendary", "mythic"].every(rarity =>
-        planFightStages(store, fakeGameState(), fakeCatch("fish", rarity, 4), fightTestGear).style === "full"));
+        planFightStages(store, fakeGameState(), fakeCatch("fish", rarity, 4), fightTestGear).style === "tension"));
 
 // ---------------------------------------------------------------------------
 group("Fish Happens: setting the hook (roadmap 4, phase 56)");
@@ -840,19 +840,23 @@ function playFight(session, decideInput, giveUpAfterSeconds) {
     return { stage: session.stage, seconds: elapsed, reason: session.failureReason };
 }
 
-// Someone who keeps the tension in the middle of the band and always pulls
-// against the fish.
+// Someone who keeps the tension in the middle of the band - and eases off
+// toward the bottom of it while the fish is running, the way a good angler
+// lets a running fish have some line.
 function skilledPlayer(session) {
-    const middle = (session.bandFloor + session.bandTop) / 2;
-    return { pulling: session.tension < middle, direction: -session.fishDirection };
+    const aim = session.running > 0
+        ? session.bandFloor + (session.bandTop - session.bandFloor) * 0.25
+        : (session.bandFloor + session.bandTop) / 2;
+    return { pulling: session.tension < aim };
 }
-const passivePlayer = () => ({ pulling: false, direction: 0 });
-const holdsForever = (session) => ({ pulling: true, direction: -session.fishDirection });
+const passivePlayer = () => ({ pulling: false });
+const holdsForever = () => ({ pulling: true });
 
-function newFight(rarity, hooksetQuality, gearFailure) {
-    const plan = { style: rarity === "common" || rarity === "uncommon" ? "tension" : "full", runLand: true };
-    return createFightSession(store, fakeCatch("fish", rarity, 5), fightTestGear, plan,
-        hooksetQuality || "normal", 0, gearFailure || null);
+// A 5lb fish on a light drag - 60% of its weight, the setting a careful
+// player would reach for - unless a drag is given.
+function newFight(rarity, hooksetQuality, gearFailure, dragLb) {
+    return createFightSession(store, fakeCatch("fish", rarity, 5), fightTestGear, { style: "tension", runLand: true },
+        hooksetQuality || "normal", 0, gearFailure || null, typeof dragLb === "number" ? dragLb : 3);
 }
 
 for (const rarity of store.vocabulary.rarities) {
@@ -863,10 +867,17 @@ for (const rarity of store.vocabulary.rarities) {
             + (outcome.reason ? " (" + outcome.reason + ")" : ""));
 }
 
-const commonTime = playFight(newFight("common"), skilledPlayer, 90).seconds;
-const mythicTime = playFight(newFight("mythic"), skilledPlayer, 90).seconds;
+const averageLandingSeconds = rarity => {
+    let total = 0;
+    for (let index = 0; index < 10; index++) {
+        total += playFight(newFight(rarity), skilledPlayer, 120).seconds;
+    }
+    return total / 10;
+};
+const commonTime = averageLandingSeconds("common");
+const mythicTime = averageLandingSeconds("mythic");
 check("rarer fish take longer to land", mythicTime > commonTime * 2,
-    "common " + commonTime.toFixed(1) + "s vs mythic " + mythicTime.toFixed(1) + "s");
+    "common " + commonTime.toFixed(1) + "s vs mythic " + mythicTime.toFixed(1) + "s on average");
 
 const passiveOutcome = playFight(newFight("rare"), passivePlayer, 30);
 check("doing nothing loses the fish to a slack line",
@@ -947,12 +958,12 @@ check("a fish inside both limits breaks nothing",
     findGearFailure(store, fightTestGear, { catchable: { requires: {} }, sizeInPounds: 5 }) === null);
 
 // ---------------------------------------------------------------------------
-group("Reel mechanics: retrieve_speed and drag_lb (roadmap 3, phase 38)");
+group("Reel mechanics: retrieve_speed (roadmap 3, phase 38)");
 
+// A reel's drag_lb used to set the fight's pace through a clamped multiplier;
+// since roadmap 4 phase 58 it is the top of the drag setting the player
+// chooses - see "The drag setting and Wear it out" below.
 const baseLandSeconds = store.gameConfig.fight.land_seconds;
-const dragReferenceLb = store.gameConfig.fight.drag_reference_lb;
-const dragMultiplierMin = store.gameConfig.fight.drag_multiplier_min;
-const dragMultiplierMax = store.gameConfig.fight.drag_multiplier_max;
 const landPlan = { style: "tension", runLand: true };
 
 check("no retrieve_speed at all behaves exactly as before - lands in the base time",
@@ -996,60 +1007,159 @@ check("the land stage itself, played out frame by frame, actually takes that lon
     return session.stage === "won" && Math.abs(secondsToLand - fastLandSession.landSeconds) < 0.15;
 })());
 
-check("no drag_lb at all behaves exactly as before - a neutral, unclamped multiplier",
-    newFight("common").dragMultiplier === 1);
+// ---------------------------------------------------------------------------
+group("The drag setting and Wear it out (roadmap 4, phase 58)");
 
-const highDragGear = Object.assign({}, fightTestGear, {
-    reel: Object.assign({}, fightTestGear.reel, { drag_lb: dragReferenceLb * 3 })
-});
-const lowDragGear = Object.assign({}, fightTestGear, {
-    reel: Object.assign({}, fightTestGear.reel, { drag_lb: dragReferenceLb * 0.1 })
-});
-const midDragGear = Object.assign({}, fightTestGear, {
-    reel: Object.assign({}, fightTestGear.reel, { drag_lb: dragReferenceLb * 1.1 })
-});
-const highDragSession = createFightSession(store, fakeCatch("fish", "common", 5), highDragGear, landPlan, "normal", 0, null);
-const lowDragSession = createFightSession(store, fakeCatch("fish", "common", 5), lowDragGear, landPlan, "normal", 0, null);
-const midDragSession = createFightSession(store, fakeCatch("fish", "common", 5), midDragGear, landPlan, "normal", 0, null);
+const fightConfig = store.gameConfig.fight;
 
-check("a much heavier drag than the reference is clamped, not left to run wild",
-    highDragSession.dragMultiplier === dragMultiplierMax,
-    "got " + highDragSession.dragMultiplier);
-check("a much lighter drag than the reference is clamped the other way",
-    lowDragSession.dragMultiplier === dragMultiplierMin,
-    "got " + lowDragSession.dragMultiplier);
-check("a drag close to the reference is left alone inside the clamp, scaled honestly",
-    Math.abs(midDragSession.dragMultiplier - 1.1) < 0.0001,
-    "got " + midDragSession.dragMultiplier);
+check("a reel's maximum drag is its own drag_lb - and a setup with no reel drag at all has a fallback",
+    computeMaxDragLb(store, Object.assign({}, fightTestGear, { reel: { id: "e", drag_lb: 25 } })) === 25
+        && computeMaxDragLb(store, fightTestGear) === fightConfig.fallback_max_drag_lb);
 
-check("a higher drag multiplier makes tension climb faster mid-fight, not just sit on the session unused", (function () {
-    const lowSession = createFightSession(store, fakeCatch("fish", "common", 5), fightTestGear, landPlan, "normal", 0, null);
-    const highSession = createFightSession(store, fakeCatch("fish", "common", 5), fightTestGear, landPlan, "normal", 0, null);
-    lowSession.dragMultiplier = dragMultiplierMin;
-    highSession.dragMultiplier = dragMultiplierMax;
-    lowSession.tension = 0;
-    highSession.tension = 0;
-    advanceFight(lowSession, 0.01, { pulling: true, direction: 0 });
-    advanceFight(highSession, 0.01, { pulling: true, direction: 0 });
-    return highSession.tension > lowSession.tension;
+check("the drag is set per reel copy, starts at the default, and never goes below the minimum or above the maximum", (function () {
+    const state = createNewGameState(store);
+    const startsAt = getDragFraction(store, state);
+    const kept = setDragFraction(store, state, 0.8);
+    const tooLow = setDragFraction(store, state, 0);
+    const tooHigh = setDragFraction(store, state, 3);
+    const reelCopy = state.inventory.gear.find(item => item.instanceId === state.equippedSetup.reel);
+    // A second reel copy remembers its own setting, not the first one's.
+    const otherReel = addGear(store, state, reelCopy.contentId, null);
+    state.equippedSetup.reel = otherReel.instanceId;
+    const otherStartsAt = getDragFraction(store, state);
+    return startsAt === fightConfig.default_drag_fraction && kept === 0.8
+        && tooLow === fightConfig.min_drag_fraction && tooHigh === 1
+        && reelCopy.dragFraction === 1 && otherStartsAt === fightConfig.default_drag_fraction;
 })());
 
-check("and drains the fish's stamina faster too, the same reel drag, the other side of it", (function () {
-    const lowSession = createFightSession(store, fakeCatch("fish", "common", 5), fightTestGear, landPlan, "normal", 0, null);
-    const highSession = createFightSession(store, fakeCatch("fish", "common", 5), fightTestGear, landPlan, "normal", 0, null);
-    lowSession.dragMultiplier = dragMultiplierMin;
-    highSession.dragMultiplier = dragMultiplierMax;
-    // Tension pinned at the top all frame so pressure stays on the fish the
-    // whole time - only dragMultiplier should tell the two sessions apart.
-    lowSession.tension = 1;
-    highSession.tension = 1;
-    const lowStaminaBefore = lowSession.stamina;
-    const highStaminaBefore = highSession.stamina;
-    advanceFight(lowSession, 0.1, { pulling: true, direction: 0 });
-    advanceFight(highSession, 0.1, { pulling: true, direction: 0 });
-    const lowDrain = lowStaminaBefore - lowSession.stamina;
-    const highDrain = highStaminaBefore - highSession.stamina;
-    return highDrain > lowDrain;
+check("the drag setting in pounds is that share of the reel's maximum", (function () {
+    const state = createNewGameState(store);
+    const gear = resolveSetupGear(store, state);
+    setDragFraction(store, state, 0.25);
+    return Math.abs(computeDragSettingLb(store, state, gear) - 0.25 * computeMaxDragLb(store, gear)) < 1e-9;
+})());
+
+check("heavier drag against the fish: it tires faster, but the green band narrows and it runs less", (function () {
+    const light = computeDragEffects(store, 2, 10, 30, 0.3);
+    const heavy = computeDragEffects(store, 20, 10, 30, 0.3);
+    return heavy.drainMultiplier > light.drainMultiplier
+        && heavy.bandMultiplier < light.bandMultiplier
+        && heavy.runChancePerSecond < light.runChancePerSecond
+        && heavy.runPushPerSecond > light.runPushPerSecond;
+})());
+check("every drag effect stays inside its configured limits, however extreme the setting", (function () {
+    const extremes = [computeDragEffects(store, 1000, 0.1, 30, 1), computeDragEffects(store, 0.01, 1000, 30, 0)];
+    return extremes.every(effect =>
+        effect.drainMultiplier >= fightConfig.drag_drain_min && effect.drainMultiplier <= fightConfig.drag_drain_max
+        && effect.bandMultiplier >= fightConfig.drag_band_min && effect.bandMultiplier <= fightConfig.drag_band_max);
+})());
+check("a more aggressive fish runs more often on the same drag",
+    computeDragEffects(store, 5, 10, 30, 0.9).runChancePerSecond > computeDragEffects(store, 5, 10, 30, 0.1).runChancePerSecond);
+check("the line is only stressed extra when the drag is heavier than it, or the fish outweighs it", (function () {
+    const fine = computeDragEffects(store, 10, 20, 30, 0.3).lineStress;
+    const dragTooHeavy = computeDragEffects(store, 45, 20, 30, 0.3).lineStress;
+    const fishTooHeavy = computeDragEffects(store, 10, 45, 30, 0.3).lineStress;
+    const both = computeDragEffects(store, 45, 45, 30, 0.3).lineStress;
+    return fine === 1 && dragTooHeavy > 1 && fishTooHeavy > 1 && both > dragTooHeavy && both > fishTooHeavy;
+})());
+
+check("a heavier drag makes tension climb faster and the fish tire faster mid-fight, not just sit on the session", (function () {
+    const light = newFight("common", "normal", null, 1);
+    const heavy = newFight("common", "normal", null, 15);
+    light.tension = 0; heavy.tension = 0;
+    light.running = 0; heavy.running = 0;
+    light.drag.runChancePerSecond = 0; heavy.drag.runChancePerSecond = 0;
+    advanceFight(light, 0.01, { pulling: true });
+    advanceFight(heavy, 0.01, { pulling: true });
+    const climbed = heavy.tension > light.tension;
+    light.tension = 1; heavy.tension = 1;
+    const lightBefore = light.stamina, heavyBefore = heavy.stamina;
+    advanceFight(light, 0.1, { pulling: true });
+    advanceFight(heavy, 0.1, { pulling: true });
+    return climbed && (heavyBefore - heavy.stamina) > (lightBefore - light.stamina);
+})());
+
+check("the fight really uses the drag: the same fish on a heavier drag gets a narrower green band", (function () {
+    const light = newFight("rare", "normal", null, 1);
+    const heavy = newFight("rare", "normal", null, 15);
+    return (heavy.bandTop - heavy.bandFloor) < (light.bandTop - light.bandFloor);
+})());
+
+check("pulling too tight on a stressed line fills the danger bar faster", (function () {
+    const calm = newFight("rare");
+    const stressed = newFight("rare");
+    stressed.drag.lineStress = 3;
+    for (const session of [calm, stressed]) {
+        session.drag.runChancePerSecond = 0;
+        session.tension = 1;
+        advanceFight(session, 0.1, { pulling: true });
+    }
+    return stressed.danger > calm.danger * 2;
+})());
+
+check("a running fish takes line and gets some of its strength back", (function () {
+    const session = newFight("rare");
+    session.stamina = session.maximumStamina / 2;
+    session.drag.runChancePerSecond = 0;
+    session.running = 1;
+    const before = session.stamina;
+    const tensionBefore = session.tension;
+    advanceFight(session, 0.2, { pulling: false });
+    return session.stamina > before && session.runsSoFar === 0 && session.running < 1
+        && session.tension > tensionBefore - fightConfig.tension_fall_per_second * 0.2 * session.tensionSpeedFactor;
+})());
+check("a light drag lets the fish run far more often than a heavy one", (function () {
+    let lightRuns = 0, heavyRuns = 0;
+    for (let index = 0; index < 20; index++) {
+        const light = newFight("legendary", "normal", null, 1);
+        const heavy = newFight("legendary", "normal", null, 15);
+        for (let frame = 0; frame < 600; frame++) {
+            advanceFight(light, 1 / 60, skilledPlayer(light));
+            advanceFight(heavy, 1 / 60, skilledPlayer(heavy));
+        }
+        lightRuns += light.runsSoFar;
+        heavyRuns += heavy.runsSoFar;
+    }
+    return lightRuns > heavyRuns * 1.5;
+})(), "runs are rolled per frame, so this counts over 20 fights");
+
+check("the drag is a real choice: a light drag lands a legendary every time but slowly, a heavy one faster but not always", (function () {
+    const tally = dragLb => {
+        let won = 0, seconds = 0;
+        for (let index = 0; index < 40; index++) {
+            const outcome = playFight(newFight("legendary", "normal", null, dragLb), skilledPlayer, 120);
+            if (outcome.stage === "won") { won += 1; seconds += outcome.seconds; }
+        }
+        return { won: won, averageSeconds: seconds / Math.max(1, won) };
+    };
+    const light = tally(3);
+    const heavy = tally(15);
+    return light.won === 40 && heavy.won < 40 && heavy.averageSeconds < light.averageSeconds;
+})());
+
+check("a perfect hook set gives a slightly wider band as well as a tired fish", (function () {
+    const normal = newFight("rare", "normal");
+    const perfect = newFight("rare", "perfect");
+    return (perfect.bandTop - perfect.bandFloor) > (normal.bandTop - normal.bandFloor)
+        && perfect.maximumStamina < normal.maximumStamina;
+})());
+
+const strongRodGear = Object.assign({}, fightTestGear, { rod: Object.assign({}, fightTestGear.rod, { max_fish_lb: 999 }) });
+check("a fish up to twice the line's strength is no longer a guaranteed snap - more than twice still is",
+    findGearFailure(store, strongRodGear, { catchable: { requires: {} }, sizeInPounds: 45 }) === null
+        && (findGearFailure(store, strongRodGear, { catchable: { requires: {} }, sizeInPounds: 61 }) || {}).failureKind === "line_snapped",
+    "the test line holds 30lb, on a rod strong enough to stay out of it");
+check("with Simplified Fights - no fight to win it in - any fish heavier than the line still snaps it",
+    (findGearFailure(store, strongRodGear, { catchable: { requires: {} }, sizeInPounds: 31 }, true) || {}).failureKind === "line_snapped");
+check("a careful player on a light drag can land a fish heavier than the line", (function () {
+    let won = 0;
+    for (let index = 0; index < 20; index++) {
+        const heavyCatch = { catchable: { id: "x", type: "fish", rarity: "common" }, sizeInPounds: 45, aggression: 0.3 };
+        const session = createFightSession(store, heavyCatch, fightTestGear, { style: "tension", runLand: true },
+            "normal", 0, null, 20);
+        if (playFight(session, skilledPlayer, 120).stage === "won") { won += 1; }
+    }
+    return won >= 18;
 })());
 
 // ---------------------------------------------------------------------------
@@ -1108,11 +1218,9 @@ check("a rod's own fits_reel_families always wins over the table",
     fitnessOf("baitcast", "spinning", { fits_reel_families: ["spinning"] }).fits === true,
     "the table alone says a baitcast rod does not fit a spinning reel - the override should beat it");
 
-check("the mismatch penalty measurably slows the land stage and lowers the drag multiplier, by exactly the configured factor", (function () {
+check("the mismatch penalty measurably slows the land stage and lowers the reel's maximum drag, by exactly the configured factor", (function () {
     // Same base reel numbers both times, isolating fitness as the only
-    // variable - two real, differently-priced reels would confound this
-    // (checked directly this phase: their own baseline drag_lb/retrieve_speed
-    // differ enough to swamp or even invert the penalty's own direction).
+    // variable - two real, differently-priced reels would confound this.
     const penalty = store.gameConfig.fight.mismatched_reel_penalty;
     const baseReel = { id: "e", name: "Test Reel", retrieve_speed: 1.2, drag_lb: 20 };
 
@@ -1129,16 +1237,14 @@ check("the mismatch penalty measurably slows the land stage and lowers the drag 
     const mismatchedSession = createFightSession(store, fakeCatch("fish", "common", 5), mismatchedGear, landPlan, "normal", 0, null);
 
     const expectedLandSeconds = baseLandSeconds / (baseReel.retrieve_speed * penalty);
-    const expectedDragMultiplier = Math.min(dragMultiplierMax,
-        Math.max(dragMultiplierMin, (baseReel.drag_lb * penalty) / dragReferenceLb));
 
     return mismatchedSession.landSeconds > fittingSession.landSeconds
-        && mismatchedSession.dragMultiplier < fittingSession.dragMultiplier
         && Math.abs(mismatchedSession.landSeconds - expectedLandSeconds) < 0.0001
-        && Math.abs(mismatchedSession.dragMultiplier - expectedDragMultiplier) < 0.0001;
+        && Math.abs(computeMaxDragLb(store, mismatchedGear) - baseReel.drag_lb * penalty) < 0.0001
+        && computeMaxDragLb(store, fittingGear) === baseReel.drag_lb;
 })());
 
-check("a fitting pair's dragMultiplier and landSeconds come out identical to an unmatched-but-neutral one - matched is not just \"not mismatched\"",
+check("a fitting pair's maximum drag and landSeconds come out identical to an unmatched-but-neutral one - matched is not just \"not mismatched\"",
     (function () {
         const neutralGear = Object.assign({}, fightTestGear, {
             reel: Object.assign({}, fightTestGear.reel, { retrieve_speed: 1.2, drag_lb: 20 })
@@ -1150,7 +1256,7 @@ check("a fitting pair's dragMultiplier and landSeconds come out identical to an 
         const neutralSession = createFightSession(store, fakeCatch("fish", "common", 5), neutralGear, landPlan, "normal", 0, null);
         const fittingSession = createFightSession(store, fakeCatch("fish", "common", 5), fittingGear, landPlan, "normal", 0, null);
         return neutralSession.landSeconds === fittingSession.landSeconds
-            && neutralSession.dragMultiplier === fittingSession.dragMultiplier;
+            && computeMaxDragLb(store, neutralGear) === computeMaxDragLb(store, fittingGear);
     })());
 
 check("the real starter setup and the real emergency/loaner setup both come back as a fit", (function () {

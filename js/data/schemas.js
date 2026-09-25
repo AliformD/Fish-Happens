@@ -340,18 +340,12 @@ const SCHEMAS = {
             stamina:               { required: true, kind: "number", minimum: 0 },
             tension_band_width:    { required: true, kind: "number", minimum: 0, maximum: 1 },
             min_tension_floor:     { required: true, kind: "number", minimum: 0, maximum: 1 },
-            erratic:               { required: true, kind: "number", minimum: 0 },
-            direction_change_ms:   { required: true, kind: "number", minimum: 0 },
             stamina_recovery_rate: { required: true, kind: "number", minimum: 0 },
 
             // How fierce a fish of this rarity starts out, 0 to 1 - each fish
             // then rolls its own around this. See rollAggression,
             // js/game/bite.js. (Roadmap 4, phase 55.)
-            aggression:            { required: false, kind: "number", minimum: 0, maximum: 1 },
-
-            // Which stages a fish of this rarity runs. See difficulty_tiers.json.
-            fight_style:                   { required: false, kind: "word", vocabulary: "fight_styles" },
-            skip_fight_under_rod_fraction: { required: false, kind: "number", minimum: 0, maximum: 1 }
+            aggression:            { required: false, kind: "number", minimum: 0, maximum: 1 }
         },
         wholeEntryChecks: []
     },

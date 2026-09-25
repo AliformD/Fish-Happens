@@ -42,7 +42,7 @@ A random 350–550ms pause sits between every stage.
 | 55 | Stages 2–3 Waiting and Will it bite? | built |
 | 56 | Stage 4 Fish Happens | built |
 | 57 | Stage 5 Rod pull | built |
-| 58 | Stage 6 Wear it out + drag | |
+| 58 | Stage 6 Wear it out + drag | built |
 | 59 | Stage 7 Reel it in | |
 | 60 | Stage 8 Heads up! | |
 | 61 | Tuning and wrap-up | |
@@ -328,3 +328,70 @@ clean rhythm with no catch roll went on to "Wear it out"; with the catch
 roll forced it landed the fish; pressing nothing with an escape forced ended
 on "It shook loose"; a doomed line played two good pulls, then snapped. No
 console errors, no horizontal overflow.
+
+---
+
+## Phase 58 — built
+
+**Stage 6: Wear it out, and the drag setting.**
+
+- **One action button.** The old full fight's pull-left/pull-right is gone:
+  hold the button (or Space) to pull, let go to ease off, and keep the
+  tension marker in the green band until the fish is spent. The minigame
+  shell learned to treat a stage as *held* rather than pressed
+  (`holdsPrimary`), and the Controls panel now has one key, the main action.
+  The tiers lost `erratic`, `direction_change_ms`, `fight_style` and
+  `skip_fight_under_rod_fraction`; the two fish that overrode `erratic`
+  (Moonlit Gar, Tarpon) now override `aggression` instead (0.85, 0.9).
+  `planFightStages` now wears out every fish that gets this far - the hook
+  set and Rod pull do the early catching the old "small for the rod" skip
+  used to.
+- **The drag setting.** A slider in the Fish screen's "Your setup" panel,
+  Light to Heavy, shown in pounds out of the reel's own `drag_lb`, and kept
+  on the reel copy itself (`instance.dragFraction`, via `getDragFraction` /
+  `setDragFraction`; half by default, never below 10%). It warns when the drag
+  is set heavier than the line. The cast carries it (`castSession.dragLb`).
+  A mismatched reel's maximum drag takes the same penalty its retrieve speed
+  always did (`computeMaxDragLb`). The old clamped `dragMultiplier`
+  (`drag_reference_lb`, `drag_multiplier_min/max`) is retired.
+- **What the drag does** (`computeDragEffects`), from the drag against *this
+  fish's* weight: heavier drag tires it faster and loads the line faster, but
+  narrows the green band; lighter drag widens the band, but the fish runs
+  more often. A **run** lasts 0.8-1.6s: the fish takes line, gets 12% of its
+  full stamina back per second, and hauls on the tension - hard against a
+  heavy drag, gently against a light one. More aggressive fish run more.
+  On screen a run glows the panel gold, plays the drag giving line
+  (`fish_run`), and says "It's running! Ease off and let it take line."
+- **Line stress and heavy fish.** Pulling too tight fills the danger bar
+  faster when the drag is heavier than the line, and faster again when the
+  fish outweighs it. A fish up to 2x the line's strength
+  (`fight.heavy_fish_line_multiple`) is no longer an automatic snap -
+  `findGearFailure` lets it through to be fought, and a careful hand on a
+  light drag lands it. More than 2x still snaps. Simplified Fights, with no
+  fight to win it in, keeps the strict rule (any fish heavier than the line).
+- **A perfect hook set** now gives a 10% wider band on top of a tired fish,
+  and the tired fish is gentler than before (85% of its stamina, was 70%).
+- **The fish spent** plays a soft falling chime (`fish_exhausted`) and hands
+  over to bringing it in, which is still the old landing until Phase 59.
+
+**Measured with bot players** before the numbers were fixed: a player who
+aims for the middle of the band and eases off during runs lands a 5lb
+legendary 100% of the time on a 3lb drag (about 18s), but only about 70% on a
+15lb drag (about 10s) - exactly the trade the drag is meant to be.
+
+**Verified** with 688/688 in `tools/self-test.mjs`, stable across five
+back-to-back runs. The old fight groups were rewritten rather than deleted:
+the direction-pull checks became one-button ones, the reel drag multiplier
+checks became "The drag setting and Wear it out" (18 checks), and the
+skilled test player now eases off during runs. Every new check was confirmed
+load-bearing by breaking what it guards; three breaks slipped through at
+first (the band not actually narrowing in the fight, the line stress not
+actually applied, and the Simplified Fights strict line - whose check threw
+instead of failing), and each got a check that now catches it.
+`check-content.mjs` clean (0 errors, 0 warnings). A real Playwright check
+from `file://` at 360px and 1200px: the drag slider saved to the reel copy
+and warned only when set heavier than the line; a whole catch was played on
+the keyboard - hook set, Rod pull, then Wear it out held on Space to the
+"spent" chime, the landing and the catch; a forced run showed the note, the
+glow and the sound; Controls showed only the main action. No console errors,
+no horizontal overflow. Both new sounds sit out of the harsh 2-5kHz band.

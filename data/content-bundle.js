@@ -414,11 +414,7 @@ defineContent("difficulty_tiers.json", {
     "stamina": 3,
     "tension_band_width": 0.45,
     "min_tension_floor": 0.1,
-    "erratic": 1,
-    "direction_change_ms": 2200,
-    "stamina_recovery_rate": 0.5,
-    "fight_style": "tension",
-    "skip_fight_under_rod_fraction": 0.3
+    "stamina_recovery_rate": 0.5
   },
   "uncommon": {
     "aggression": 0.25,
@@ -430,11 +426,7 @@ defineContent("difficulty_tiers.json", {
     "stamina": 5,
     "tension_band_width": 0.34,
     "min_tension_floor": 0.2,
-    "erratic": 2,
-    "direction_change_ms": 1650,
-    "stamina_recovery_rate": 0.85,
-    "fight_style": "tension",
-    "skip_fight_under_rod_fraction": 0
+    "stamina_recovery_rate": 0.85
   },
   "rare": {
     "aggression": 0.4,
@@ -446,11 +438,7 @@ defineContent("difficulty_tiers.json", {
     "stamina": 7,
     "tension_band_width": 0.24,
     "min_tension_floor": 0.3,
-    "erratic": 3,
-    "direction_change_ms": 1100,
-    "stamina_recovery_rate": 1.2,
-    "fight_style": "full",
-    "skip_fight_under_rod_fraction": 0
+    "stamina_recovery_rate": 1.2
   },
   "epic": {
     "aggression": 0.55,
@@ -462,11 +450,7 @@ defineContent("difficulty_tiers.json", {
     "stamina": 10,
     "tension_band_width": 0.18,
     "min_tension_floor": 0.39,
-    "erratic": 4,
-    "direction_change_ms": 825,
-    "stamina_recovery_rate": 1.6,
-    "fight_style": "full",
-    "skip_fight_under_rod_fraction": 0
+    "stamina_recovery_rate": 1.6
   },
   "legendary": {
     "aggression": 0.7,
@@ -478,11 +462,7 @@ defineContent("difficulty_tiers.json", {
     "stamina": 14,
     "tension_band_width": 0.12,
     "min_tension_floor": 0.48,
-    "erratic": 5,
-    "direction_change_ms": 550,
-    "stamina_recovery_rate": 2,
-    "fight_style": "full",
-    "skip_fight_under_rod_fraction": 0
+    "stamina_recovery_rate": 2
   },
   "mythic": {
     "aggression": 0.8,
@@ -494,11 +474,7 @@ defineContent("difficulty_tiers.json", {
     "stamina": 20,
     "tension_band_width": 0.08,
     "min_tension_floor": 0.55,
-    "erratic": 6,
-    "direction_change_ms": 400,
-    "stamina_recovery_rate": 2.5,
-    "fight_style": "full",
-    "skip_fight_under_rod_fraction": 0
+    "stamina_recovery_rate": 2.5
   }
 });
 
@@ -1202,7 +1178,7 @@ defineContent("fish.json", [
       "max": 35
     },
     "fight_override": {
-      "erratic": 6
+      "aggression": 0.85
     },
     "description": "It only surfaces on still summer nights, and it does not like being seen.",
     "requires": {
@@ -2106,8 +2082,7 @@ defineContent("fish.json", [
       "max": 170
     },
     "fight_override": {
-      "erratic": 6,
-      "direction_change_ms": 420
+      "aggression": 0.9
     },
     "description": "The silver king. Jumps clear of the water, shakes its head, and is gone before the splash lands.",
     "requires": {
@@ -10360,11 +10335,12 @@ defineContent("game_config.json", {
     "_comment_stage_pause": "A settling beat before every new stage of a cast goes live, rolled fresh each time somewhere between these two numbers - long enough to see what the stage is asking for before it starts timing you, short enough that it never feels like waiting. Presses during it are ignored. (Roadmap 4, phase 54.)",
     "stage_pause_min_ms": 350,
     "stage_pause_max_ms": 550,
-    "perfect_hookset_stamina_multiplier": 0.7,
+    "_comment_perfect_hookset": "A perfect hook set makes the rest of the fight slightly easier: the fish starts Wear it out with perfect_hookset_stamina_multiplier of its stamina, and a band perfect_hookset_band_bonus wider - and sells for perfect_hookset_value_bonus more. (Roadmap 4, phase 58 softened the stamina cut from 0.7 to 0.85 and added the band.)",
+    "perfect_hookset_stamina_multiplier": 0.85,
+    "perfect_hookset_band_bonus": 0.1,
     "perfect_hookset_value_bonus": 1.15,
     "tension_rise_per_second": 0.9,
     "tension_fall_per_second": 0.7,
-    "wrong_direction_tension_multiplier": 1.8,
     "_comment_tension_speed": "A rare fish has a very narrow safe band. If the meter moved at the same speed for everyone, that band would be physically impossible to sit inside. So the meter slows down as the band narrows - but not all the way, which is what makes rare fish demand real precision instead of luck. Reference band is the width that runs at full speed; the exponent decides how much narrower bands slow down. 1 would make every tier equally easy, 0 would make the top tiers impossible.",
     "tension_speed_reference_band": 0.5,
     "tension_speed_band_exponent": 0.6,
@@ -10374,10 +10350,25 @@ defineContent("game_config.json", {
     "danger_fill_per_second": 1,
     "danger_drain_per_second": 1.5,
     "land_seconds": 3,
-    "_comment_drag": "A reel's own drag_lb sets the PACE of the fight, not whether it is winnable - that is still only ever the rod/line size check in findGearFailure (js/game/cast.js). The reel's drag is compared against drag_reference_lb to make a multiplier, clamped to [drag_multiplier_min, drag_multiplier_max], then applied to BOTH tension_rise_per_second and stamina_drain_per_second. A high-drag reel makes tension climb faster (more pressure on the fish, easier to overshoot into a snap) and tires the fish out faster - a quicker, more aggressive fight either way. (Roadmap 3, phase 38.)",
-    "drag_reference_lb": 15,
-    "drag_multiplier_min": 0.85,
-    "drag_multiplier_max": 1.4,
+    "_comment_drag": "Wear it out and the DRAG SETTING. The player sets the drag on each reel before casting (0 to 1 of the reel's own drag_lb, never below min_drag_fraction; a reel never set sits at default_drag_fraction; fallback_max_drag_lb is only for a setup with no reel drag at all). The fight compares that drag with the fish's own weight. Heavier drag tires the fish faster (drag ratio to the power drag_drain_power, clamped to drag_drain_min..max - also how fast tension climbs) but narrows the green band (ratio to the power -drag_band_power, clamped to drag_band_min..max). Lighter drag is the other way round - and the fish RUNS more often: run_base_per_second, times (0.5 + the fish's aggression), times the ratio to the power -run_ratio_power (clamped to run_ratio_min..max). A run lasts run_seconds_min..max: the fish takes line, gets run_stamina_recovery of its full stamina back per second, and hauls on the tension (run_tension_push_per_second, harder against a heavier drag). Pulling too tight fills the danger bar faster when the drag is heavier than the line, and faster again when the fish outweighs the line - so a fish up to heavy_fish_line_multiple times the line's strength can be landed, with a light drag and a careful hand; heavier than that and the line snaps. See computeDragEffects, js/game/fight.js. (Roadmap 4, phase 58.)",
+    "default_drag_fraction": 0.5,
+    "min_drag_fraction": 0.1,
+    "fallback_max_drag_lb": 15,
+    "drag_drain_power": 0.5,
+    "drag_drain_min": 0.6,
+    "drag_drain_max": 1.6,
+    "drag_band_power": 0.35,
+    "drag_band_min": 0.7,
+    "drag_band_max": 1.4,
+    "run_base_per_second": 0.12,
+    "run_ratio_power": 0.6,
+    "run_ratio_min": 0.5,
+    "run_ratio_max": 2.5,
+    "run_seconds_min": 0.8,
+    "run_seconds_max": 1.6,
+    "run_stamina_recovery": 0.12,
+    "run_tension_push_per_second": 0.6,
+    "heavy_fish_line_multiple": 2,
     "_comment_mismatched_reel_penalty": "How wearing the wrong family of reel on a rod shows up in a fight - not whether it is winnable, only how efficiently it runs. Applied to a reel's own retrieve_speed and drag_lb alike, only when computeSetupFitness (js/engine/conditions.js) finds the equipped reel's family is not one this rod's own type accepts. A matched pair is completely unaffected - this multiplier never touches anything when rod_type_fit_table already says yes. (Roadmap 3, phase 42.)",
     "mismatched_reel_penalty": 0.85
   },
@@ -14424,6 +14415,24 @@ defineContent("sounds.json", [
     "file": "assets/sounds/rod_pull_hit.wav",
     "base_volume": 0.6,
     "description": "A Rod pull press right on the beat - a low thunk, the rod loading against the fish."
+  },
+  {
+    "id": "fish_run",
+    "name": "Fish runs",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_run.wav",
+    "base_volume": 0.55,
+    "description": "A fish making a run during Wear it out - the drag giving line. The cue to ease off."
+  },
+  {
+    "id": "fish_exhausted",
+    "name": "Fish spent",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_exhausted.wav",
+    "base_volume": 0.6,
+    "description": "The fish has nothing left - Wear it out is won and it is time to bring it in. A gentle falling two-note chime."
   },
   {
     "id": "hookset_snap",
