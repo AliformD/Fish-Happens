@@ -1,10 +1,16 @@
 // ---------------------------------------------------------------------------
 // minigame-wear-out.js
-// The fight, and bringing the fish in once it is beaten: a tension meter
-// with a safe band, a stamina bar, and - for rare fish - pulling against the
-// direction the fish is running. (Design spec 6.4 and 6.5.)
+// Stage 6: Wear it out, and bringing the fish in once it is beaten.
+// (Design spec 6.4 and 6.5; roadmap 4, phase 58.)
 //
-// The rules all live in js/game/fight.js (createFightSession, advanceFight).
+// One button: hold it to pull, let go to ease off, and keep the tension
+// marker inside the green band until the fish has nothing left. The drag the
+// player set before casting decides how wide that band is, how fast the fish
+// tires and how often it RUNS - surging off with line, getting some of its
+// strength back. Easing off while it runs is the skill.
+//
+// The rules all live in js/game/fight.js (createFightSession, advanceFight,
+// computeDragEffects).
 //
 // Runs inside the shell in view-minigame.js - see that file for what "run" is.
 // ---------------------------------------------------------------------------
@@ -41,7 +47,7 @@ function beginFightOrFinish(run, hooksetQuality, staminaRelief, note) {
 
     run.fightSession = createFightSession(
         store, castSession.catchResult, castSession.gear, plan,
-        hooksetQuality, staminaRelief, castSession.gearFailure);
+        hooksetQuality, staminaRelief, castSession.gearFailure, castSession.dragLb);
 
     run.enterStage(MINIGAME_FIGHT_STAGE, note);
 }
@@ -93,7 +99,18 @@ function advanceFightFrame(run, now, deltaSeconds, stageIsLive) {
         run.state.lastReelClickAt = now;
     }
 
+    const wasRunning = fightSession.running > 0;
     const stageNow = advanceFight(fightSession, deltaSeconds, run.playerInput);
+
+    // The fish just started a run: the drag screams, the panel says so.
+    const isRunning = fightSession.running > 0;
+    if (isRunning && !wasRunning) {
+        playSound(run.app, "fish_run");
+    }
+    run.panel.classList.toggle("fish-running", isRunning);
+    if (run.state.runNote) {
+        run.state.runNote.textContent = isRunning ? "It's running! Ease off and let it take line." : "";
+    }
 
     // The strain sound only fires on the moment the marker actually leaves
     // the safe band, not on every frame it stays out.
@@ -114,6 +131,8 @@ function advanceFightFrame(run, now, deltaSeconds, stageIsLive) {
     }
 
     if (stageNow === "land" && run.currentStage === "fight") {
+        playSound(run.app, "fish_exhausted");
+        run.panel.classList.remove("fish-running");
         run.enterStage(MINIGAME_LAND_STAGE);
         return;
     }
@@ -146,43 +165,36 @@ function drawFightMeters(run) {
         state.landFill.style.width = (fightSession.landProgress * 100) + "%";
     }
 
-    if (state.directionArrow && fightSession.style === "full") {
-        const fishGoingLeft = fightSession.fishDirection === -1;
-        state.directionArrow.textContent = fishGoingLeft
-            ? "Fish is running LEFT - pull RIGHT"
-            : "Fish is running RIGHT - pull LEFT";
-        state.directionArrow.className = "direction-arrow " + (fishGoingLeft ? "runs-left" : "runs-right");
-    }
 }
 
 const MINIGAME_FIGHT_STAGE = {
 
-    begin: function (run, note) {
-        const isFullFight = run.fightSession.style === "full";
+    // The action button is held through this stage, not tapped - see the
+    // shell's key handling in view-minigame.js.
+    holdsPrimary: true,
 
-        run.setStage("fight", "Wear it out", "Fight",
-            (note || "") + (isFullFight
-                ? "Pull AGAINST the fish. Keep the marker inside the green band."
-                : "Hold to reel. Keep the marker inside the green band."));
+    begin: function (run, note) {
+        run.setStage("fight", "Wear it out", "Wear it out",
+            (note || "") + "Hold to pull, let go to ease off. Keep the marker in the green band"
+            + " until the fish is spent.");
 
         // A fresh fight always starts dead-centre of the safe band (see
         // createFightSession), so "was inside the band" starts true.
         run.state.wasInsideSafeBand = true;
 
+        const fightSession = run.fightSession;
+        run.graphics.appendChild(makeElement("div", "fight-drag-readout",
+            "Drag " + fightSession.dragLb.toFixed(1) + " lb"));
+
         buildTensionMeter(run);
 
-        run.graphics.appendChild(makeElement("div", "meter-label", "Fish stamina"));
+        run.graphics.appendChild(makeElement("div", "meter-label", "Fish energy"));
         run.state.staminaFill = run.addBar("stamina-bar");
 
-        if (isFullFight) {
-            run.state.directionArrow = makeElement("div", "direction-arrow", "");
-            run.graphics.appendChild(run.state.directionArrow);
+        run.state.runNote = makeElement("div", "run-note", "");
+        run.graphics.appendChild(run.state.runNote);
 
-            run.addHoldButton("◀ PULL LEFT", "pull-left", -1);
-            run.addHoldButton("PULL RIGHT ▶", "pull-right", 1);
-        } else {
-            run.addHoldButton("HOLD TO REEL", "pull-single", 1);
-        }
+        run.addHoldButton("HOLD TO PULL", "pull-single");
     },
 
     frame: advanceFightFrame
@@ -190,9 +202,11 @@ const MINIGAME_FIGHT_STAGE = {
 
 const MINIGAME_LAND_STAGE = {
 
+    holdsPrimary: true,
+
     begin: function (run) {
         run.setStage("land", "Bring it in", "Bring it in",
-            "Almost. Hold the tension steady while you reel.");
+            "It's spent. Hold the tension steady while you reel.");
 
         run.state.wasInsideSafeBand = true;
         buildTensionMeter(run);
@@ -200,11 +214,7 @@ const MINIGAME_LAND_STAGE = {
         run.graphics.appendChild(makeElement("div", "meter-label", "Distance"));
         run.state.landFill = run.addBar("land-bar");
 
-        run.addHoldButton("HOLD TO REEL", "pull-single", run.fightSession.style === "full" ? 0 : 1);
-
-        // Landing never tests direction - it is a last steady hand, not a
-        // second fight.
-        run.fightSession.style = "tension";
+        run.addHoldButton("HOLD TO REEL", "pull-single");
     },
 
     frame: advanceFightFrame

@@ -199,9 +199,7 @@ function createNewGameState(store) {
             // See getKeyBindings() in view-minigame.js for the fallback used
             // when a save predates this setting or a binding is missing.
             keyBindings: {
-                primary: "Space",
-                pullLeft: "ArrowLeft",
-                pullRight: "ArrowRight"
+                primary: "Space"
             },
 
             // Master, effects and music volume, each 0 to 1. Read by

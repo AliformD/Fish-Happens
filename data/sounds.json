@@ -76,6 +76,24 @@
     "description": "A Rod pull press right on the beat - a low thunk, the rod loading against the fish."
   },
   {
+    "id": "fish_run",
+    "name": "Fish runs",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_run.wav",
+    "base_volume": 0.55,
+    "description": "A fish making a run during Wear it out - the drag giving line. The cue to ease off."
+  },
+  {
+    "id": "fish_exhausted",
+    "name": "Fish spent",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_exhausted.wav",
+    "base_volume": 0.6,
+    "description": "The fish has nothing left - Wear it out is won and it is time to bring it in. A gentle falling two-note chime."
+  },
+  {
     "id": "hookset_snap",
     "name": "Hookset",
     "category": "effects",

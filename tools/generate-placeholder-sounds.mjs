@@ -254,6 +254,32 @@ const SOUNDS = {
         ]
     },
 
+    // Wear it out (roadmap 4, phase 58). A fish making a run - the drag
+    // giving line in a longer, softer burst than the bite's, over muffled
+    // hiss - and the fish finally spent: a gentle falling two-note chime.
+    // Both kept out of the harsh 2-5kHz band, like the bite sound.
+    fish_run: {
+        duration: 0.5,
+        layers: buildDragRatchet().map(click => Object.assign({}, click, { gain: click.gain * 1.6 }))
+            .concat(buildDragRatchet().map(click => Object.assign({}, click,
+                { startAt: click.startAt + 0.2, gain: click.gain * 1.2 })))
+            .concat([
+                { type: "noise", startAt: 0, duration: 0.48, attack: 0.04, curve: "linear", lowpass: 0.85, gain: 0.35 }
+            ])
+    },
+
+    fish_exhausted: {
+        duration: 0.7,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.32, attack: 0.01, curve: "exp",
+              frequency: 783.99, gain: 0.4 },
+            { type: "tone", wave: "sine", startAt: 0.16, duration: 0.5, attack: 0.01, curve: "exp",
+              frequency: 523.25, gain: 0.45 },
+            { type: "tone", wave: "sine", startAt: 0.16, duration: 0.5, attack: 0.015, curve: "exp",
+              frequency: 261.63, gain: 0.2 }
+        ]
+    },
+
     // Setting the hook - a decisive, positive snap.
     hookset_snap: {
         duration: 0.14,

@@ -1053,16 +1053,6 @@
     box-shadow: 0 0 0 2px rgba(84, 201, 141, 0.4), var(--shadow-cast);
 }
 
-.pull-left,
-.pull-right {
-    background: linear-gradient(170deg, #3a8fc4, #1d4e78);
-}
-
-.pull-left.held,
-.pull-right.held {
-    background: linear-gradient(170deg, #5ed9b6, #2f9c7c);
-}
-
 /* --- Bars ----------------------------------------------------------------*/
 
 .bar-track {
@@ -1300,12 +1290,26 @@
     background-color: var(--colour-bad);
 }
 
-.direction-arrow {
+/* Wear it out: the drag the player set, and the alert while a fish runs.
+   (Roadmap 4, phase 58.) */
+.fight-drag-readout {
+    text-align: right;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--colour-text-faint);
+    margin-bottom: 4px;
+}
+
+.run-note {
+    min-height: 1.4em;
     text-align: center;
     font-weight: 800;
-    font-size: 1rem;
-    padding: 8px 0;
     color: var(--colour-warn);
+    padding: 4px 0 8px;
+}
+
+.minigame-panel.fish-running {
+    box-shadow: 0 0 0 2px rgba(215, 165, 68, 0.55), var(--shadow-raised);
 }
 
 /* --- The wait ------------------------------------------------------------*/
@@ -1452,6 +1456,38 @@
 }
 
 /* --- Volume sliders ---------------------------------------------------- */
+
+/* The drag setting on the Fish screen's "Your setup" panel.
+   (Roadmap 4, phase 58.) */
+.drag-control {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 6px 0 10px;
+}
+
+.drag-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.drag-readout {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.drag-slider {
+    width: 100%;
+}
+
+.drag-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--colour-text-faint);
+    margin-top: -6px;
+}
 
 .volume-slider-wrap {
     display: flex;

@@ -219,7 +219,7 @@ demon — add a `fight_override`. Only the fields you list change; the rest stil
 come from the tier.
 
 ```json
-"fight_override": { "stamina": 12, "erratic": 5 }
+"fight_override": { "stamina": 12, "aggression": 0.8 }
 ```
 
 Leave it out entirely (or write `null`) for the normal case.
@@ -237,20 +237,13 @@ Leave it out entirely (or write `null`) for the normal case.
 | `tension_band_width` | How wide the safe band is. Narrower is harder |
 | `min_tension_floor` | Where the bottom of the band sits. Higher means you must keep real pressure on |
 | `stamina_recovery_rate` | How fast the fish recovers when the line goes slack |
-| `erratic` | How unpredictable the direction changes are |
-| `direction_change_ms` | How often it changes direction |
-| `fight_style` | `none`, `tension` or `full` — see below |
-| `skip_fight_under_rod_fraction` | Skip the fight for a fish this small relative to the rod |
+| `aggression` | How fierce the fish is, 0 to 1 - how often it runs, jumps and dives. Each fish rolls its own around this |
 
-`fight_style` decides which stages a fish of that rarity actually runs:
-
-- **`none`** — it just comes in once the hook is set
-- **`tension`** — short fight, tension meter only
-- **`full`** — tension meter plus pulling against the fish's direction
-
-This is the dial that decides how much of the game is a reflex test. If you
-wanted every fish to fight, set every tier to `full`. If you wanted the game to
-be pure collecting, set them all to `none`. Neither needs a code change.
+`catch_after_hookset` and `catch_after_rod_pull` are the dials that decide how
+much of the game is a reflex test: they decide how many fish are simply caught
+early instead of being worn out. Set them to 1 and every fish of that rarity
+comes straight in; set them to 0 and every one has to be fought to the end.
+Neither needs a code change.
 
 ### If fights feel wrong
 
@@ -403,11 +396,11 @@ gives no real numbers for that family, so they lean on `fly`'s row in
 `reel_family_table` rather than guessing at data that doesn't exist. Both
 fields have a real, live effect on a fight (`js/game/fight.js`):
 `retrieve_speed` scales how long the "land" stage takes once the fish is
-worn down, and `drag_lb` (compared against `drag_reference_lb` and clamped
-between `drag_multiplier_min`/`drag_multiplier_max`) speeds up or slows down
-both the tension climb and the fish's stamina drain — a higher-drag reel
-makes for a quicker, more aggressive fight, with more risk of overshooting
-into a snap.
+worn down, and `drag_lb` is the top of the **drag setting** the player
+chooses on the Fish screen before casting. The fight compares that setting
+with the fish's own weight: heavier drag tires the fish faster but narrows
+the green band, lighter drag is forgiving but the fish runs more often - see
+the `fight` block in `game_config.json` for every number.
 
 Four things worth knowing:
 

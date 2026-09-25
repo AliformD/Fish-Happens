@@ -482,11 +482,78 @@ function makeSetupSummary(app) {
         children.push(derived);
     }
 
+    if (problems.length === 0) {
+        children.push(makeDragControl(app, gear));
+    }
+
     children.push(makeButton("Change gear", "secondary-button", function () {
         app.showScreen("gear");
     }));
 
     return makePanel("Your setup", children);
+}
+
+/**
+ * The drag setting for the equipped reel: a slider from light to heavy, the
+ * pounds it stands for, and a warning when it is set heavier than the line.
+ * Kept on the reel copy itself, so every reel remembers its own. Set before
+ * the cast - the fight reads it. (Roadmap 4, phase 58.)
+ */
+function makeDragControl(app, gear) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const maxDragLb = computeMaxDragLb(store, gear);
+    const lineLb = computeEffectiveLineStrength(gear);
+    const minPercent = Math.round(((store.gameConfig.fight || {}).min_drag_fraction || 0.1) * 100);
+
+    const wrap = makeElement("div", "drag-control");
+
+    const heading = makeElement("div", "drag-heading");
+    heading.appendChild(makeElement("span", "stat-label", "Drag"));
+    const readout = makeElement("span", "drag-readout", "");
+    heading.appendChild(readout);
+    wrap.appendChild(heading);
+
+    const slider = makeElement("input", "volume-slider drag-slider");
+    slider.type = "range";
+    slider.min = String(minPercent);
+    slider.max = "100";
+    slider.step = "5";
+    slider.value = String(Math.round(getDragFraction(store, gameState) * 100));
+    slider.setAttribute("aria-label", "Drag setting");
+
+    const ends = makeElement("div", "drag-ends");
+    ends.appendChild(makeElement("span", null, "Light"));
+    ends.appendChild(makeElement("span", null, "Heavy"));
+
+    const warning = makeElement("p", "warn-line drag-warning", "");
+
+    function showSetting() {
+        const dragLb = (Number(slider.value) / 100) * maxDragLb;
+        readout.textContent = dragLb.toFixed(1) + " lb of " + maxDragLb.toFixed(1) + " lb";
+        const tooHeavy = lineLb > 0 && dragLb > lineLb;
+        warning.textContent = tooHeavy
+            ? "Heavier than your " + lineLb + "lb line - a hard run could snap it."
+            : "";
+        warning.style.display = tooHeavy ? "" : "none";
+    }
+
+    slider.addEventListener("input", showSetting);
+    slider.addEventListener("change", function () {
+        setDragFraction(store, gameState, Number(slider.value) / 100);
+        app.save();
+    });
+    showSetting();
+
+    wrap.appendChild(slider);
+    wrap.appendChild(ends);
+    wrap.appendChild(warning);
+    wrap.appendChild(makeElement("p", "hint",
+        "Heavy drag tires a fish fast but narrows the green band. Light drag is forgiving,"
+        + " but fish run more - and it's how you land one heavier than your line."));
+
+    return wrap;
 }
 
 /**

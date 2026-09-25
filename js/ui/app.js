@@ -222,7 +222,7 @@ function makeSettingRow(app, settingName, title, explanation, onLabel, offLabel)
  * nothing else already uses that key, saves it.
  *
  * bindingName is one of the fields on gameState.settings.keyBindings:
- * "primary", "pullLeft" or "pullRight". Clicking always works in the
+ * "primary" - the one action button. Clicking always works in the
  * minigame too - this only adds an optional keyboard shortcut on top of it.
  */
 function makeKeyBindingRow(app, bindingName, title, explanation) {
@@ -359,18 +359,13 @@ function drawMoreScreen(app, container) {
         + " natural to reach for."));
 
     controlsPanel.appendChild(makeKeyBindingRow(app, "primary", "Main action",
-        "Stops the cast bar, sets the hook, and drives it home."));
-    controlsPanel.appendChild(makeKeyBindingRow(app, "pullLeft", "Pull left",
-        "During a full fight, pulls the rod to the left."));
-    controlsPanel.appendChild(makeKeyBindingRow(app, "pullRight", "Pull right",
-        "During a full fight, pulls the rod to the right. Also reels when a"
-        + " fight only asks you to hold one direction."));
+        "Every part of a catch runs on this one button: stop the cast bar, set"
+        + " the hook, pull in rhythm, and hold it down to pull while you wear a"
+        + " fish out. Enter always works too."));
 
-    controlsPanel.appendChild(makeButton("Reset to Space and arrow keys", "link-button", function () {
+    controlsPanel.appendChild(makeButton("Reset to Space", "link-button", function () {
         app.gameState.settings.keyBindings = {
-            primary: "Space",
-            pullLeft: "ArrowLeft",
-            pullRight: "ArrowRight"
+            primary: "Space"
         };
         app.save();
         app.refresh();
