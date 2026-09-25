@@ -253,6 +253,8 @@ function finishCastLost(store, gameState, castSession, failure) {
  * The catch is in hand. Records it and stows it.
  *
  * valueBonus is the reward for a perfect hookset, or 1 for an ordinary one.
+ * Anything won on a Heads up! during the encounter (castSession
+ * .headsUpValueBonus, js/game/heads-up.js) is multiplied in on top.
  */
 function finishCastLanded(store, gameState, castSession, valueBonus) {
     const catchResult = castSession.catchResult;
@@ -307,8 +309,10 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
 
     const storedItem = addToLivewell(store, gameState, catchResult);
 
-    if (storedItem && typeof valueBonus === "number" && valueBonus !== 1) {
-        storedItem.valueBonus = valueBonus;
+    const totalValueBonus = (typeof valueBonus === "number" && valueBonus > 0 ? valueBonus : 1)
+        * (typeof castSession.headsUpValueBonus === "number" ? castSession.headsUpValueBonus : 1);
+    if (storedItem && totalValueBonus !== 1) {
+        storedItem.valueBonus = totalValueBonus;
     }
 
     const sizeText = typeof catchResult.sizeInPounds === "number"

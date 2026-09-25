@@ -44,7 +44,7 @@ A random 350–550ms pause sits between every stage.
 | 57 | Stage 5 Rod pull | built |
 | 58 | Stage 6 Wear it out + drag | built |
 | 59 | Stage 7 Reel it in | built |
-| 60 | Stage 8 Heads up! | |
+| 60 | Stage 8 Heads up! | built |
 | 61 | Tuning and wrap-up | |
 
 Every phase leaves the game fully playable: until a stage is rebuilt, the old
@@ -479,5 +479,76 @@ fish.
   - Tapping straight through a jump or dive lost the fish with the right
     message.
   - Junk went straight to Reel it in with no jumps or dives and was landed.
+  - No console errors, no horizontal overflow.
+
+## Phase 60 — built
+
+**Stage 8: Heads up!**, a surprise bonus.
+
+- **When.** Rod pull, Wear it out and Reel it in are now entered through
+  `enterStageWithHeadsUp` (`js/ui/minigame-heads-up.js`).
+  - That gives a Heads up! a `heads_up.trigger_chance` (15%) chance to
+    interrupt as the stage starts (`shouldTriggerHeadsUp`).
+  - It never triggers with Simplified Fights on.
+  - Nothing after Reel it in goes through that helper, so it can never pop
+    up once the fish is caught.
+- **How it plays.** A "HEADS UP!" alert (the bite's flash and shake, with a
+  new `heads_up` call) interrupts the stage. Then the player taps for 5, 10
+  or 15 seconds.
+  - A half-circle dial shows the live tap rate, with no numbers. The rate is
+    the taps in the last 2s, counted over at least 1s so two quick first
+    taps can't spike it (`computeHeadsUpRate`).
+  - The hidden target is marked green on the dial, and the needle turns
+    green while it's inside the target.
+  - While the rate is in the target, a bar fills. It needs 45% of the time
+    (`required_share`), with a time bar running down underneath.
+- **Targets** (taps a minute, `target_apm_by_rarity`):
+
+  | Rarity | Target |
+  |---|---|
+  | common | 80–120 |
+  | uncommon | 100–150 |
+  | rare | 130–180 |
+  | epic | 160–210 |
+  | legendary | 190–240 |
+  | mythic | 210–250 |
+
+  Every earlier Heads up! in the same encounter raises both ends by 55
+  (`castSession.headsUpCount`).
+- **Win:** "Nailed it! It'll sell for N% more." The fish's sell value goes up
+  by a random 2–6% (`awardHeadsUpWin`). The bonus is kept on the cast
+  session, stacks with a second win, and is multiplied into the stored
+  catch's `valueBonus` alongside the perfect-hook-set bonus when it's landed
+  (`finishCastLanded`). A log line records it.
+- **Loss:** a fresh random 3–15% chance the fish escapes
+  (`rollHeadsUpLoseEscape`, "It slipped away."). Otherwise "Missed it... But
+  it's still on!"
+- **After either result,** the interrupted stage starts as if nothing
+  happened.
+
+**Verified.**
+- **Self-tests:** 721/721 in `tools/self-test.mjs`, stable across repeated
+  runs. The new "Heads up!" group has 13 checks, plus 1 for the landed
+  bonus. They cover:
+  - never with Simplified Fights, and about 15% otherwise
+  - the per-rarity targets and the +55 repeats
+  - the durations and the needed fill
+  - the rate window and its 1s minimum
+  - filling only in the target
+  - a steady tapper at the target winning for every rarity, first time and
+    on a third repeat, even in 5 seconds
+  - tapping far too slow or as fast as possible losing
+  - the win bonus range and stacking
+  - the loss escape range and its real rate
+- **Mutation testing:** 18 deliberate breaks, all caught.
+- **Content check:** `check-content.mjs` clean.
+- **Sound:** the new sound sits entirely under 2kHz.
+- **Browser check:** a real Playwright check from `file://` at 360px and
+  1200px, with the trigger forced:
+  - A keyboard tapper at the target won, and the encounter carried on into
+    Rod pull. The landed fish carried the bonus: ×1.219, exactly the perfect
+    hook set's 1.15 × a 6% win.
+  - A loss that kept the fish carried on.
+  - A loss that didn't showed the "It slipped away." card.
   - No console errors, no horizontal overflow.
 

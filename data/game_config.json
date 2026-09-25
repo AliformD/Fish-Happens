@@ -286,6 +286,28 @@
     "perfect_event_gap_multiplier": 1.33,
     "perfect_hook_out_multiplier": 0.6
   },
+  "_comment_heads_up": "Stage 8 of a cast - Heads up!, a surprise. As Rod pull, Wear it out or Reel it in starts, trigger_chance of the time (never with Simplified Fights on) the player must tap at the right speed for one of durations_seconds. A dial shows their taps per minute - the taps in the last rate_window_seconds (never counted over less than rate_minimum_window_seconds, so two quick first taps cannot spike it) - with the hidden target from target_apm_by_rarity marked green, no numbers. Every earlier Heads up! in the same encounter raises both ends by repeat_step_apm. While the needle is in the green a bar fills; it needs required_share of the time. Win: the fish sells for win_bonus_min..max more. Lose: a fresh random lose_escape_min..max chance it gets away. See js/game/heads-up.js. (Roadmap 4, phase 60.)",
+  "heads_up": {
+    "trigger_chance": 0.15,
+    "durations_seconds": [5, 10, 15],
+    "target_apm_by_rarity": {
+      "common":    [80, 120],
+      "uncommon":  [100, 150],
+      "rare":      [130, 180],
+      "epic":      [160, 210],
+      "legendary": [190, 240],
+      "mythic":    [210, 250]
+    },
+    "default_target_apm": [80, 120],
+    "repeat_step_apm": 55,
+    "required_share": 0.45,
+    "rate_window_seconds": 2,
+    "rate_minimum_window_seconds": 1,
+    "win_bonus_min": 0.02,
+    "win_bonus_max": 0.06,
+    "lose_escape_min": 0.03,
+    "lose_escape_max": 0.15
+  },
   "_comment_bite": "Stages 2 and 3 of a cast - Waiting, and Will it bite? Up to fish_per_cast fish swim by the bait, each chosen by venue, depth and season. Each checks the time of day, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it (presentation_size_table). The first one that is happy bites; one that is not swims off and leaves a hint. leave_after_ms is how long after the last fish swims off before the cast ends with nothing. size_falloff_power is how fast the odds drop outside a bait's size range: at twice its top weight a fish bites (1/2)^power of the time. aggression_size_bonus and aggression_luck shape each fish's aggression on top of its tier's own (difficulty_tiers.json). See js/game/bite.js. (Roadmap 4, phase 55.)",
   "bite": {
     "fish_per_cast": 3,

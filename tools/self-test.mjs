@@ -35,6 +35,9 @@ const {
     createFightSession, advanceFight, describeFightLoss,
     computeRetrieveSpeed, getReelInConfig, createReelInSession, advanceReelIn, reelInTap,
     computeReelInHookOutChance, computeReelInFillRate, isReelInEventActive,
+    getHeadsUpConfig, shouldTriggerHeadsUp, computeHeadsUpTarget, createHeadsUpSession,
+    computeHeadsUpRate, isHeadsUpRateInTarget, headsUpTap, advanceHeadsUp,
+    awardHeadsUpWin, rollHeadsUpLoseEscape,
     depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
     findReachableDepths, rollWaitMilliseconds,
     computeMaxDurability, startingConditionFor, getGearCondition, describeConditionFraction,
@@ -1382,6 +1385,146 @@ check("tapping straight through jumps and dives loses a real share of fish", (fu
         if (playReelIn(reelFish("rare", 0.6), false).stage === "lost") { lost += 1; }
     }
     return lost / 200 > 0.2;
+})());
+
+// ---------------------------------------------------------------------------
+group("Heads up! (roadmap 4, phase 60)");
+
+const headsUpConfig = store.gameConfig.heads_up;
+
+// A cast session with just enough in it for a Heads up!.
+function headsUpCast(rarity) {
+    return { catchResult: fakeCatch("fish", rarity || "common", 5) };
+}
+
+/**
+ * Plays a Heads up! tapping steadily at tapsPerMinute from the moment it
+ * starts. Returns how it ended and when.
+ */
+function playHeadsUp(session, tapsPerMinute) {
+    const frame = 1 / 60;
+    const gap = 60 / tapsPerMinute;
+    let nextTapAt = 0;
+    while (session.stage === "tapping") {
+        if (session.elapsedSeconds >= nextTapAt) {
+            headsUpTap(session);
+            nextTapAt += gap;
+        }
+        advanceHeadsUp(session, frame);
+    }
+    return { stage: session.stage, seconds: session.elapsedSeconds };
+}
+
+check("never with Simplified Fights on", (function () {
+    for (let index = 0; index < 500; index++) {
+        if (shouldTriggerHeadsUp(store, fakeGameState(true))) { return false; }
+    }
+    return true;
+})());
+check("otherwise it interrupts about 15% of the stages it can", (function () {
+    let hits = 0;
+    for (let index = 0; index < 6000; index++) {
+        if (shouldTriggerHeadsUp(store, fakeGameState(false))) { hits += 1; }
+    }
+    return Math.abs(hits / 6000 - headsUpConfig.trigger_chance) < 0.02;
+})());
+check("the hidden target comes from the fish's rarity", store.vocabulary.rarities.every(function (rarity) {
+    const target = computeHeadsUpTarget(store, rarity, 0);
+    return target[0] === headsUpConfig.target_apm_by_rarity[rarity][0]
+        && target[1] === headsUpConfig.target_apm_by_rarity[rarity][1];
+}) && computeHeadsUpTarget(store, "common", 0)[0] === 80 && computeHeadsUpTarget(store, "mythic", 0)[1] === 250);
+check("each repeat in the same encounter raises both ends by 55", (function () {
+    const cast = headsUpCast("rare");
+    const first = createHeadsUpSession(store, cast);
+    const second = createHeadsUpSession(store, cast);
+    const third = createHeadsUpSession(store, cast);
+    return cast.headsUpCount === 3
+        && second.targetFrom === first.targetFrom + 55 && second.targetTo === first.targetTo + 55
+        && third.targetFrom === first.targetFrom + 110 && third.targetTo === first.targetTo + 110;
+})());
+check("it lasts 5, 10 or 15 seconds, and the bar needs required_share of that in the green", (function () {
+    const seen = new Set();
+    for (let index = 0; index < 200; index++) {
+        const session = createHeadsUpSession(store, headsUpCast());
+        if (Math.abs(session.fillNeededSeconds - session.durationSeconds * headsUpConfig.required_share) > 1e-9) {
+            return false;
+        }
+        seen.add(session.durationSeconds);
+    }
+    return seen.size === 3 && seen.has(5) && seen.has(10) && seen.has(15);
+})());
+check("the rate counts the taps in the last rate_window_seconds", (function () {
+    const session = createHeadsUpSession(store, headsUpCast());
+    session.elapsedSeconds = 5;
+    session.tapTimes = [2.9, 3.5, 4, 4.5, 5];
+    // 4 taps inside the last 2 seconds: 120 a minute. 2.9 is too old.
+    return Math.abs(computeHeadsUpRate(session) - 120) < 1e-9;
+})());
+check("two quick first taps cannot spike the rate - it is never counted over less than a second", (function () {
+    const session = createHeadsUpSession(store, headsUpCast());
+    headsUpTap(session);
+    session.elapsedSeconds = 0.1;
+    headsUpTap(session);
+    return Math.abs(computeHeadsUpRate(session) - 2 * 60 / headsUpConfig.rate_minimum_window_seconds) < 1e-9;
+})());
+check("the bar fills only while the rate is in the target", (function () {
+    const session = createHeadsUpSession(store, headsUpCast());
+    session.durationSeconds = 100;
+    session.elapsedSeconds = 3;
+    session.tapTimes = [1.5, 2, 2.5, 3];
+    const inside = isHeadsUpRateInTarget(session, computeHeadsUpRate(session));
+    advanceHeadsUp(session, 0.01);
+    const filledInside = session.filledSeconds;
+    session.tapTimes = [];
+    advanceHeadsUp(session, 0.5);
+    return inside && Math.abs(filledInside - 0.01) < 1e-9 && session.filledSeconds === filledInside;
+})());
+check("tapping steadily at the target wins, for every rarity, the first time and on a third repeat", (function () {
+    return store.vocabulary.rarities.every(function (rarity) {
+        const cast = headsUpCast(rarity);
+        const first = createHeadsUpSession(store, cast);
+        createHeadsUpSession(store, cast);
+        const third = createHeadsUpSession(store, cast);
+        first.durationSeconds = third.durationSeconds = 5;
+        first.fillNeededSeconds = third.fillNeededSeconds = 5 * headsUpConfig.required_share;
+        return playHeadsUp(first, (first.targetFrom + first.targetTo) / 2).stage === "won"
+            && playHeadsUp(third, (third.targetFrom + third.targetTo) / 2).stage === "won";
+    });
+})(), "even on the shortest, 5-second Heads up!");
+check("tapping far too slowly, or as fast as possible, runs out the clock and loses", (function () {
+    const slow = createHeadsUpSession(store, headsUpCast("rare"));
+    const frantic = createHeadsUpSession(store, headsUpCast("common"));
+    const slowOutcome = playHeadsUp(slow, 40);
+    const franticOutcome = playHeadsUp(frantic, 480);
+    return slowOutcome.stage === "lost" && franticOutcome.stage === "lost"
+        && Math.abs(slowOutcome.seconds - slow.durationSeconds) < 0.05;
+})());
+check("a tap once it is over does nothing", (function () {
+    const session = createHeadsUpSession(store, headsUpCast());
+    session.stage = "won";
+    headsUpTap(session);
+    return session.tapTimes.length === 0 && advanceHeadsUp(session, 1) === "won";
+})());
+check("a win adds 2-6% to the sell value, and a second win stacks on the first", (function () {
+    for (let index = 0; index < 200; index++) {
+        const cast = headsUpCast();
+        const first = awardHeadsUpWin(store, cast);
+        const second = awardHeadsUpWin(store, cast);
+        if (first < 1.02 - 1e-9 || first > 1.06 + 1e-9 || Math.abs(cast.headsUpValueBonus - first * second) > 1e-9) {
+            return false;
+        }
+    }
+    return true;
+})());
+check("a loss rolls a fresh 3-15% escape chance, and about that share of fish get away", (function () {
+    let escaped = 0, total = 0;
+    for (let index = 0; index < 8000; index++) {
+        const roll = rollHeadsUpLoseEscape(store);
+        if (roll.chance < 0.03 - 1e-9 || roll.chance > 0.15 + 1e-9) { return false; }
+        total += roll.chance;
+        if (roll.escaped) { escaped += 1; }
+    }
+    return Math.abs(escaped / 8000 - total / 8000) < 0.015 && Math.abs(total / 8000 - 0.09) < 0.01;
 })());
 
 // ---------------------------------------------------------------------------
@@ -5088,6 +5231,19 @@ check("finishCastLanded flags justMasteredVenue on exactly the catch that comple
             { catchResult: makeLandedCatchResult(lastFish), baitMessage: null, gearMessages: [] }, 1);
 
         return firstOutcome.justMasteredVenue === true && secondOutcome.justMasteredVenue === false;
+    })());
+
+check("a Heads up! win reaches the fish in the livewell, multiplied with the perfect hook set's bonus (roadmap 4, phase 60)",
+    venueFishList.length === 0 ? false : (function () {
+        const state = richPlayer();
+        state.world.location = A_PLACE;
+        const outcome = finishCastLanded(store, state,
+            { catchResult: makeLandedCatchResult(venueFishList[0]), baitMessage: null, gearMessages: [],
+              headsUpValueBonus: 1.04 }, 1.15);
+        const plain = finishCastLanded(store, state,
+            { catchResult: makeLandedCatchResult(venueFishList[0]), baitMessage: null, gearMessages: [] }, 1);
+        return outcome.storedItem && Math.abs(outcome.storedItem.valueBonus - 1.15 * 1.04) < 1e-9
+            && plain.storedItem && plain.storedItem.valueBonus === undefined;
     })());
 
 // ---------------------------------------------------------------------------

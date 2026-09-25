@@ -1268,6 +1268,41 @@
     }
 }
 
+/* --- Heads up! (roadmap 4, phase 60) ---------------------------------------*/
+
+/* A half-circle dial: grey track, the hidden target in green, and a needle
+   that shows how fast the player is tapping. No numbers, on purpose. */
+.heads-up-dial {
+    display: block;
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto 10px;
+}
+
+.heads-up-dial .dial-track,
+.heads-up-dial .dial-target {
+    fill: none;
+    stroke-width: 16;
+    stroke-linecap: butt;
+}
+
+.heads-up-dial .dial-track  { stroke: var(--colour-raised); }
+.heads-up-dial .dial-target { stroke: var(--colour-good); opacity: 0.55; }
+.heads-up-dial.in-target .dial-target { opacity: 1; }
+
+.heads-up-dial .dial-needle {
+    stroke: var(--colour-text);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.heads-up-dial.in-target .dial-needle { stroke: var(--colour-good); }
+.heads-up-dial .dial-hub { fill: var(--colour-text); }
+
+.heads-up-bar .bar-fill  { background-color: var(--colour-good); }
+.heads-up-time           { height: 8px; }
+.heads-up-time .bar-fill { background-color: var(--colour-warn); }
+
 /* --- Rod pull: the rhythm circles ------------------------------------------*/
 
 /* A row of circles. Each flashes once to show the rhythm, then a white ring

@@ -107,7 +107,7 @@ const MINIGAME_HOOKSET_STAGE = {
             beginFightOrFinish(run, quality, 0, note);
             return;
         }
-        run.enterStage(MINIGAME_ROD_PULL_STAGE, quality, note);
+        enterStageWithHeadsUp(run, MINIGAME_ROD_PULL_STAGE, quality, note);
     },
 
     /**
