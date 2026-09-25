@@ -1007,7 +1007,6 @@ defineContent("fish.json", [
       "bait_tags": [
         "minnow",
         "spinner",
-        "glow",
         "crankbait"
       ],
       "min_line_lb": 12
@@ -1182,8 +1181,7 @@ defineContent("fish.json", [
       ],
       "bait_tags": [
         "minnow",
-        "cutbait",
-        "glow"
+        "cutbait"
       ],
       "min_line_lb": 30,
       "max_line_visibility": 2
@@ -2155,7 +2153,6 @@ defineContent("fish.json", [
         "night"
       ],
       "bait_tags": [
-        "glow",
         "baitfish",
         "deep",
         "saltwater"

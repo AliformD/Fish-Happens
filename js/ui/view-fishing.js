@@ -2,22 +2,14 @@
 // view-fishing.js
 // The Fish screen: where you cast, and where the result is shown.
 //
-// It also carries two things that exist mainly for you rather than the player:
-//   - the Conditions panel, which stands in for the time and weather systems
-//     until Phase 3 builds them
-//   - the Pool panel, which shows exactly what the current setup can catch and
-//     what it cannot, which is how you test whether a setup change is doing
-//     what you intended
+// It also carries the "What's out there" panel: what the player has caught at
+// this venue so far and how often, built only from their own catches, so it
+// never gives away anything they have not found for themselves.
 // ---------------------------------------------------------------------------
 
 // Screen state that does not belong in the save file.
 let lastOutcome = null;
 let poolIsExpanded = false;
-let showUnreachable = false;
-
-// Which depth the "what's out there" panel is previewing. Depth is chosen by
-// how hard you cast now, so the panel has to be told which one to show.
-let previewDepth = null;
 let travelIsOpen = false;
 
 /**
@@ -353,7 +345,6 @@ function makeTravelCard(app, location) {
                     window.alert(result.message);
                     return;
                 }
-                previewDepth = null;
                 travelIsOpen = false;
                 app.save();
                 app.refresh();
@@ -379,7 +370,6 @@ function makeTravelCard(app, location) {
                     if (!travelResult.ok) {
                         window.alert(travelResult.message);
                     } else {
-                        previewDepth = null;
                         travelIsOpen = false;
                     }
                 } else {
@@ -480,22 +470,19 @@ function makeSetupSummary(app) {
 }
 
 /**
- * The pool panel: everything this setup could catch right now, and why the
- * rest is out of reach. This is the panel that makes the design legible.
+ * A warning about the current setup at this venue, or null when there is
+ * nothing to warn about. Only ever talks about the gear - never names a
+ * single thing in the water, so it gives nothing away.
  */
-function makePoolPanel(app) {
+function describeSetupReachProblem(app) {
     const store = app.store;
     const gear = resolveSetupGear(store, app.gameState);
 
+    // An unfinished setup is already spelled out in the "Your setup" panel.
     if (findSetupProblems(gear).length > 0) {
-        return makePanel("What's out there", [
-            makeElement("p", "hint", "Finish your setup to see what it can reach.")
-        ]);
+        return null;
     }
 
-    // Work out which depths this setup can actually reach, and which one to
-    // preview. A cast that lands shallow sees a completely different pool from
-    // one that reaches the channel, so showing only one at a time is honest.
     const location = findById(store, app.gameState.world.location);
     const fishableDepths = listFishableDepths(app.gameState.world, location);
     const reachableDepths = findReachableDepths(store, gear, fishableDepths);
@@ -506,131 +493,104 @@ function makePoolPanel(app) {
             && Array.isArray(location.available_depths)
             && location.available_depths.every(depth => boatOnly.includes(depth));
 
-        const message = everythingIsBoatGated
+        return everythingIsBoatGated
             ? "Nothing here is reachable without a boat. Rent one below to fish this water."
             : "This rod cannot reach any of the water here. Try another location or another rod.";
-
-        return makePanel("What's out there", [
-            makeElement("p", "warn-line", message)
-        ]);
-    }
-
-    const boatOnlyDepths = (location && Array.isArray(location.boat_only_depths)) ? location.boat_only_depths : [];
-    const goneWithoutBoat = boatOnlyDepths.filter(depth => !reachableDepths.includes(depth)
-        && Array.isArray(location.available_depths) && location.available_depths.includes(depth));
-
-    if (previewDepth === null || !reachableDepths.includes(previewDepth)) {
-        previewDepth = reachableDepths[reachableDepths.length - 1];
     }
 
     // A full copy of the world (see the same fix in cast.js's beginCast) so
-    // buildConditionSet's own depth re-check still sees boatRental and day,
-    // rather than silently treating an active rental as if it did not exist.
-    const previewWorld = Object.assign({}, app.gameState.world, { depth: previewDepth });
+    // buildConditionSet's own depth re-check still sees boatRental and day.
+    const anythingBites = reachableDepths.some(function (depthName) {
+        const previewWorld = Object.assign({}, app.gameState.world, { depth: depthName });
+        return previewPool(store, gear, previewWorld, false).weighted.length > 0;
+    });
 
-    const pool = previewPool(store, gear, previewWorld, true);
-    const children = [];
+    return anythingBites
+        ? null
+        : "Nothing in the water matches this setup. Every cast will bring up junk.";
+}
 
-    // One chip per depth this setup can reach.
-    if (reachableDepths.length > 1) {
-        const depthChips = reachableDepths.map(function (depthName) {
-            return makeButton(
-                capitaliseFirstLetter(depthName),
-                depthName === previewDepth ? "chip chip-on" : "chip",
-                function () {
-                    previewDepth = depthName;
-                    app.refresh();
-                }
-            );
-        });
-        children.push(makeBox("div", "chip-row", depthChips));
-        children.push(makeElement("p", "hint",
-            "How hard you cast decides which of these you land in."));
+/**
+ * "What's out there": what YOU have pulled out of this water, and how often.
+ *
+ * Built only from your own catches here, so a new venue starts empty and
+ * fills in as you fish it - it never lists something you have not caught.
+ * The percentage is that thing's share of everything you have landed here.
+ * The corner count says how much of this venue you have seen, out of
+ * everything (fish, junk and special items) that can turn up here.
+ */
+function makePoolPanel(app) {
+    const store = app.store;
+    const locationId = app.gameState.world.location;
+    const location = findById(store, locationId);
+    const placeName = location ? location.name : "this venue";
+
+    const history = computeCatchHistoryAtLocation(store, app.gameState, locationId);
+    const possibleHere = listCatchablesAtLocation(store, locationId).length;
+
+    const panel = makePanel(null, []);
+
+    const titleRow = makeElement("div", "panel-title-row");
+    titleRow.appendChild(makeElement("h2", "panel-title", "What's out there"));
+    titleRow.appendChild(makeElement("span", "panel-corner-count",
+        "Unique catches: " + history.rows.length + " of " + possibleHere));
+    panel.appendChild(titleRow);
+
+    const reachProblem = describeSetupReachProblem(app);
+    if (reachProblem) {
+        panel.appendChild(makeElement("p", "warn-line", reachProblem));
     }
 
-    if (goneWithoutBoat.length > 0) {
-        children.push(makeElement("p", "hint",
-            goneWithoutBoat.map(d => capitaliseFirstLetter(d)).join(" and ")
-            + " water needs a rented boat - see below."));
+    if (history.rows.length === 0) {
+        panel.appendChild(makeElement("p", "hint",
+            "Nothing caught here yet. Whatever you land at " + placeName + " will show up here."));
+        return panel;
     }
 
-    if (pool.weighted.length === 0) {
-        children.push(makeElement("p", "warn-line",
-            "Nothing in the water matches this setup. Every cast will bring up junk."));
-    } else {
-        children.push(makeElement("p", "hint",
-            pool.weighted.length + " different things can bite right now."
-            + " The percentage is the chance per cast."));
+    const visibleCount = poolIsExpanded ? history.rows.length : Math.min(8, history.rows.length);
+    const widestShare = history.rows[0].share;
+    const rows = [];
 
-        const visibleCount = poolIsExpanded ? pool.weighted.length : Math.min(8, pool.weighted.length);
-        const rows = [];
+    for (let index = 0; index < visibleCount; index++) {
+        const item = history.rows[index];
+        const percent = item.share * 100;
 
-        for (let index = 0; index < visibleCount; index++) {
-            const item = pool.weighted[index];
-            const percent = (item.finalWeight / pool.totalWeight) * 100;
+        const row = makeElement("div", "pool-row");
 
-            const row = makeElement("div", "pool-row");
+        row.appendChild(makeElement("span", "pool-name",
+            item.catchable.name + "  \u00D7" + item.count));
+        row.appendChild(makeTag(capitaliseFirstLetter(item.catchable.rarity), item.catchable.rarity));
+        row.appendChild(makeElement("span", "pool-percent",
+            percent >= 1 ? percent.toFixed(1) + "%" : percent.toFixed(2) + "%"));
 
-            const nameCell = makeElement("span", "pool-name", item.catchable.name);
-            const rarityTag = makeTag(capitaliseFirstLetter(item.catchable.rarity), item.catchable.rarity);
+        // A bar makes the long tail of rare things visible at a glance.
+        const barTrack = makeElement("div", "pool-bar-track");
+        const barFill = makeElement("div", "pool-bar-fill");
+        barFill.style.width = Math.max(1, (item.share / widestShare) * 100) + "%";
+        barTrack.appendChild(barFill);
+        row.appendChild(barTrack);
 
-            const percentText = percent >= 1
-                ? percent.toFixed(1) + "%"
-                : percent < 0.01 ? "under 0.01%" : percent.toFixed(2) + "%";
-
-            row.appendChild(nameCell);
-            row.appendChild(rarityTag);
-            row.appendChild(makeElement("span", "pool-percent", percentText));
-
-            // A bar makes the long tail of rare things visible at a glance.
-            const barTrack = makeElement("div", "pool-bar-track");
-            const barFill = makeElement("div", "pool-bar-fill");
-            const widestPercent = (pool.weighted[0].finalWeight / pool.totalWeight) * 100;
-            barFill.style.width = Math.max(1, (percent / widestPercent) * 100) + "%";
-            barTrack.appendChild(barFill);
-            row.appendChild(barTrack);
-
-            rows.push(row);
-        }
-
-        children.push(makeBox("div", "pool-list", rows));
-
-        if (pool.weighted.length > 8) {
-            children.push(makeButton(
-                poolIsExpanded ? "Show fewer" : "Show all " + pool.weighted.length,
-                "link-button",
-                function () {
-                    poolIsExpanded = !poolIsExpanded;
-                    app.refresh();
-                }
-            ));
-        }
+        rows.push(row);
     }
 
-    // The out-of-reach list, which is where the design becomes teachable.
-    children.push(makeButton(
-        showUnreachable ? "Hide what you're missing" : "Show what you're missing (" + pool.rejected.length + ")",
-        "link-button",
-        function () {
-            showUnreachable = !showUnreachable;
-            app.refresh();
-        }
-    ));
+    panel.appendChild(makeBox("div", "pool-list", rows));
 
-    if (showUnreachable) {
-        const missingRows = pool.rejected.map(function (rejection) {
-            const row = makeElement("div", "missing-row");
-            row.appendChild(makeElement("span", "missing-name", rejection.catchable.name));
-            row.appendChild(makeElement("span", "missing-reason", rejection.reason));
-            return row;
-        });
-        children.push(makeBox("div", "missing-list", missingRows));
-        children.push(makeElement("p", "hint",
-            "This list is a development aid. Phase 6 replaces it with the journal's hint system,"
-            + " where the player has to work these out rather than being told."));
+    if (history.rows.length > 8) {
+        panel.appendChild(makeButton(
+            poolIsExpanded ? "Show fewer" : "Show all " + history.rows.length,
+            "link-button",
+            function () {
+                poolIsExpanded = !poolIsExpanded;
+                app.refresh();
+            }
+        ));
     }
 
-    return makePanel("What's out there", children);
+    panel.appendChild(makeElement("p", "hint",
+        "Based on your " + history.totalCatches
+        + (history.totalCatches === 1 ? " catch" : " catches") + " here."));
+
+    return panel;
 }
 
 function makeActivityPanel(app) {

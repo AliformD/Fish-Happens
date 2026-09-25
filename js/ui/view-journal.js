@@ -13,8 +13,15 @@
 // ---------------------------------------------------------------------------
 
 // Screen state. None of this belongs in the save file.
+let journalSection = "venues";
 let journalFilter = "all";
 let expandedEntryId = null;
+
+// Which venue folders are open, by location id. Starts as null so the first
+// draw can open just the venue the player is standing at; see syncOpenVenues.
+let openVenueIds = null;
+let lastJournalLocationId = null;
+const ANYWHERE_SECTION_KEY = "__anywhere__";
 
 /**
  * Turns one recorded set of conditions into a readable sentence.
@@ -304,15 +311,14 @@ function makeUnknownCard(app, catchable) {
 }
 
 /**
- * Draws the whole Journal screen.
+ * The Collection tab: overall progress, and one line per family the player
+ * has actually caught something from. A family with nothing caught yet is
+ * left out entirely, so the list grows as you play instead of opening on a
+ * wall of "0 of 2".
  */
-function renderJournalScreen(app, container) {
-    clearChildren(container);
+function renderCollectionSection(app, container) {
+    const completion = computeCompletion(app.store, app.gameState);
 
-    const store = app.store;
-    const completion = computeCompletion(store, app.gameState);
-
-    // --- Completion -------------------------------------------------------
     const progressTrack = makeElement("div", "progress-track");
     const progressFill = makeElement("div", "progress-fill");
     // The bar can show a sliver for a single catch out of hundreds; the number
@@ -320,37 +326,96 @@ function renderJournalScreen(app, container) {
     progressFill.style.width = Math.min(100, completion.percentComplete) + "%";
     progressTrack.appendChild(progressFill);
 
-    const familyRows = completion.byFamily.map(function (familyRow) {
-        return makeStatRow(
-            capitaliseFirstLetter(readableId(familyRow.familyName)),
-            familyRow.caught + " of " + familyRow.total
-        );
-    });
+    const familyRows = completion.byFamily
+        .filter(familyRow => familyRow.caught > 0)
+        .map(function (familyRow) {
+            return makeStatRow(
+                capitaliseFirstLetter(readableId(familyRow.familyName)),
+                familyRow.caught + " of " + familyRow.total
+            );
+        });
 
     container.appendChild(makePanel("Collection", [
         makeElement("p", "big-number",
             completion.caughtCount + " of " + completion.totalCatchables
             + "  (" + completion.percentLabel + ")"),
         progressTrack,
-        makeBox("div", "stat-list", familyRows)
+        familyRows.length > 0
+            ? makeBox("div", "stat-list", familyRows)
+            : makeElement("p", "hint",
+                "Nothing caught yet. Every kind of fish you land starts its own line here.")
     ]));
+}
 
-    // --- By venue -----------------------------------------------------------
-    // Fish only - the count decides whether a venue is mastered
-    // (isVenueMastered, js/game/journal.js) exactly the same way here as on
-    // every section header below, not a mix of species and whatever junk
-    // turned up. (Roadmap 2, phase 32.)
-    const completionByLocation = computeCompletionByLocation(store, app.gameState);
-    const locationRows = completionByLocation.map(function (row) {
-        const mastered = row.total > 0 && row.caught >= row.total;
-        return makeStatRow(row.locationName,
-            row.caught + " of " + row.total + (mastered ? " — Mastered" : ""),
-            mastered ? "stat-bonus" : undefined);
+/**
+ * Opens the venue the player is standing at, the first time the Journal is
+ * drawn and again whenever they have travelled since. Everything else they
+ * opened or closed is left exactly as they left it.
+ */
+function syncOpenVenues(app) {
+    const hereId = app.gameState.world.location;
+    if (openVenueIds === null) {
+        openVenueIds = [];
+    }
+    if (hereId !== lastJournalLocationId) {
+        lastJournalLocationId = hereId;
+        if (hereId && !openVenueIds.includes(hereId)) {
+            openVenueIds.push(hereId);
+        }
+    }
+}
+
+/**
+ * The key a venue section is remembered by - the "Anywhere" group has no
+ * location id of its own.
+ */
+function venueSectionKey(section) {
+    return section.locationId === null ? ANYWHERE_SECTION_KEY : section.locationId;
+}
+
+/**
+ * One venue's tappable header bar: arrow, name, "You are here", and how
+ * many of its fish have been found. Tapping it opens or closes the venue.
+ */
+function makeVenueToggle(app, section, venueStats, isOpen) {
+    const key = venueSectionKey(section);
+
+    const button = makeButton("", "venue-toggle" + (isOpen ? " venue-toggle-open" : ""), function () {
+        if (openVenueIds.includes(key)) {
+            openVenueIds = openVenueIds.filter(id => id !== key);
+        } else {
+            openVenueIds.push(key);
+        }
+        app.refresh();
     });
+    button.setAttribute("aria-expanded", isOpen ? "true" : "false");
 
-    container.appendChild(makePanel("By venue", [
-        makeBox("div", "stat-list", locationRows)
-    ]));
+    const titleBlock = makeElement("span", "venue-toggle-title");
+    titleBlock.appendChild(makeElement("span", "venue-toggle-arrow", isOpen ? "\u25BE" : "\u25B8"));
+    titleBlock.appendChild(makeElement("span", "venue-toggle-name", section.locationName));
+    if (section.locationId !== null && section.locationId === app.gameState.world.location) {
+        titleBlock.appendChild(makeTag("You are here", "here"));
+    }
+    button.appendChild(titleBlock);
+
+    if (venueStats) {
+        const mastered = venueStats.total > 0 && venueStats.caught >= venueStats.total;
+        button.appendChild(makeElement("span", "venue-toggle-count",
+            venueStats.caught + " of " + venueStats.total + " fish found"
+            + (mastered ? " \u2014 Mastered" : "")));
+    }
+
+    return button;
+}
+
+/**
+ * The Venues tab: the filters, then every venue as a folder that opens and
+ * closes. Venues you have been to come first, then the ones you have not.
+ * Each folder holds everything that can turn up there, including the things
+ * found anywhere.
+ */
+function renderVenuesSection(app, container) {
+    const store = app.store;
 
     // --- Filters ----------------------------------------------------------
     // The type names come from the vocabulary rather than a list written here,
@@ -387,7 +452,7 @@ function renderJournalScreen(app, container) {
 
         container.appendChild(makePanel("Catchable now", [
             makeElement("p", "hint",
-                "Everything the rod in your hands can reach at " 
+                "Everything the rod in your hands can reach at "
                 + (findById(store, app.gameState.world.location) || { name: "here" }).name
                 + ", right now, at this time of day and in this weather."
                 + " Change any of those and this list changes with it.")
@@ -416,10 +481,7 @@ function renderJournalScreen(app, container) {
     }
 
     // "Catchable now" is already scoped to one venue - the player's current
-    // one - so a venue header on top of a single-venue list would be noise.
-    // Every other filter gets grouped, including "All", so the whole point of
-    // this screen (which venues have you cleared, and which have not) is
-    // visible no matter what you are filtering for.
+    // one - so folders on top of a single-venue list would be noise.
     if (journalFilter === "reachable") {
         sortCaughtFirst(app.gameState, entriesToShow);
         const cards = entriesToShow.map(catchable => makeJournalCard(app, catchable));
@@ -427,20 +489,69 @@ function renderJournalScreen(app, container) {
         return;
     }
 
-    const sections = groupCatchablesByLocation(store, entriesToShow);
+    syncOpenVenues(app);
+
+    const sections = orderVenueSectionsForJournal(store, app.gameState,
+        groupCatchablesByLocation(store, entriesToShow, true));
+    const completionByLocation = computeCompletionByLocation(store, app.gameState);
+
+    // Open all / Close all. "Open all" only when everything is shut, so the
+    // one button always does the obvious thing.
+    const anyOpen = sections.some(section => openVenueIds.includes(venueSectionKey(section)));
+    container.appendChild(makeBox("div", "venue-toolbar", [
+        makeButton(anyOpen ? "Close all" : "Open all", "link-button", function () {
+            openVenueIds = anyOpen ? [] : sections.map(venueSectionKey);
+            app.refresh();
+        })
+    ]));
+
+    const venueList = makeElement("div", "venue-list");
+    let dividerDrawn = false;
 
     for (const section of sections) {
+        if (!section.isVisited && !dividerDrawn) {
+            venueList.appendChild(makeElement("p", "venue-divider", "Places you haven't fished yet"));
+            dividerDrawn = true;
+        }
+
         const venueStats = completionByLocation.find(row => row.locationId === section.locationId);
-        const venueMastered = venueStats && venueStats.total > 0 && venueStats.caught >= venueStats.total;
+        const isOpen = openVenueIds.includes(venueSectionKey(section));
 
-        container.appendChild(makeSectionHeader(section.locationName,
-            venueStats
-                ? venueStats.caught + " of " + venueStats.total + " found" + (venueMastered ? " — Mastered" : "")
-                : null));
+        const group = makeElement("div", "venue-group");
+        group.appendChild(makeVenueToggle(app, section, venueStats, isOpen));
 
-        sortCaughtFirst(app.gameState, section.catchables);
-        const cards = section.catchables.map(catchable => makeJournalCard(app, catchable));
-        container.appendChild(makeBox("div", "journal-list", cards));
+        if (isOpen) {
+            sortCaughtFirst(app.gameState, section.catchables);
+            const cards = section.catchables.map(catchable => makeJournalCard(app, catchable));
+            group.appendChild(makeBox("div", "journal-list", cards));
+        }
+
+        venueList.appendChild(group);
+    }
+
+    container.appendChild(venueList);
+}
+
+/**
+ * Draws the whole Journal screen: the Venues tab first, Collection second.
+ */
+function renderJournalScreen(app, container) {
+    clearChildren(container);
+
+    const sections = [
+        { name: "venues",     label: "Venues" },
+        { name: "collection", label: "Collection" }
+    ];
+
+    container.appendChild(makeChipRow(sections, journalSection, function (chosenName) {
+        journalSection = chosenName;
+        app.refresh();
+    }));
+
+    if (journalSection === "collection") {
+        renderCollectionSection(app, container);
+    } else {
+        renderVenuesSection(app, container);
     }
 }
 

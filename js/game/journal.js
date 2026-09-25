@@ -388,8 +388,15 @@ function computeCompletionByLocation(store, gameState) {
  * into one trailing "Anywhere" group instead of being repeated into every
  * single venue, which would only be clutter. Sections nothing matched are
  * left out entirely.
+ *
+ * Pass everywhereInEachVenue as true to put those no-location catchables
+ * into every venue's section instead, with no "Anywhere" group. The
+ * Journal's venue folders do this: each folder is closed until opened, so
+ * repeating them is no longer clutter, and a venue with nothing of its own
+ * (a starter creek whose whole list is the everywhere items) still gets a
+ * folder of its own. (Phase 53.)
  */
-function groupCatchablesByLocation(store, catchables) {
+function groupCatchablesByLocation(store, catchables, everywhereInEachVenue) {
     const sections = store.lists.locations.map(function (location) {
         return { locationId: location.id, locationName: location.name, catchables: [] };
     });
@@ -400,13 +407,13 @@ function groupCatchablesByLocation(store, catchables) {
             ? catchable.requires.locations
             : [];
 
-        if (wantedLocations.length === 0) {
+        if (wantedLocations.length === 0 && !everywhereInEachVenue) {
             everywhere.push(catchable);
             continue;
         }
 
         for (const section of sections) {
-            if (wantedLocations.includes(section.locationId)) {
+            if (wantedLocations.length === 0 || wantedLocations.includes(section.locationId)) {
                 section.catchables.push(catchable);
             }
         }
@@ -417,6 +424,142 @@ function groupCatchablesByLocation(store, catchables) {
     }
 
     return sections.filter(function (section) { return section.catchables.length > 0; });
+}
+
+/**
+ * The location ids a catchable asks for, or an empty list when it turns up
+ * anywhere. One place for the "no requires.locations means everywhere" rule
+ * the functions below all share.
+ */
+function listWantedLocations(catchable) {
+    return (catchable.requires && Array.isArray(catchable.requires.locations))
+        ? catchable.requires.locations
+        : [];
+}
+
+/**
+ * Everything that can turn up at one venue - fish, junk and special items
+ * alike - counting the ones with no location requirement at all, since those
+ * turn up everywhere. This is the "of 16" in the Fish screen's "Unique
+ * catches: 1 of 16". Unlike computeCompletionByLocation it is not fish-only:
+ * the question here is "how much of this water have I seen", not "have I
+ * mastered it".
+ */
+function listCatchablesAtLocation(store, locationId) {
+    return store.lists.catchables.filter(function (catchable) {
+        const wanted = listWantedLocations(catchable);
+        return wanted.length === 0 || wanted.includes(locationId);
+    });
+}
+
+/**
+ * What the player has actually landed at one venue, and how often - built
+ * from the conditions every catch already records (recordCatch above), so
+ * an existing save shows its whole history with no migration.
+ *
+ * share is this catchable's slice of every catch made here, so the rows
+ * always add up to 1. Misses and lost fish never reach the journal, so they
+ * do not count - this is "what you have pulled out of this water", not a
+ * per-cast rate.
+ *
+ * Returns { rows: [{ catchable, count, share }], totalCatches }, most-caught
+ * first, ties alphabetical. A journal entry for content that no longer
+ * exists is skipped rather than crashing.
+ */
+function computeCatchHistoryAtLocation(store, gameState, locationId) {
+    const rows = [];
+    let totalCatches = 0;
+
+    for (const contentId of Object.keys(gameState.journal || {})) {
+        const catchable = store.byId[contentId];
+        const entry = gameState.journal[contentId];
+        if (!catchable || !entry || !Array.isArray(entry.conditionsSeen)) {
+            continue;
+        }
+
+        let count = 0;
+        for (const conditionRow of entry.conditionsSeen) {
+            if (conditionRow.location === locationId) {
+                count += typeof conditionRow.timesSeen === "number" ? conditionRow.timesSeen : 1;
+            }
+        }
+
+        if (count > 0) {
+            rows.push({ catchable: catchable, count: count, share: 0 });
+            totalCatches += count;
+        }
+    }
+
+    for (const row of rows) {
+        row.share = row.count / totalCatches;
+    }
+
+    rows.sort(function (first, second) {
+        if (first.count !== second.count) {
+            return second.count - first.count;
+        }
+        return first.catchable.name.localeCompare(second.catchable.name);
+    });
+
+    return { rows: rows, totalCatches: totalCatches };
+}
+
+/**
+ * Has the player actually been to this venue? True when they are standing
+ * there now, have cast there, or - for a save older than the cast history -
+ * have a catch recorded there.
+ *
+ * Deliberately NOT "has caught a fish that also lives there": a bass landed
+ * at one creek says nothing about a river you have never visited.
+ */
+function hasVisitedLocation(gameState, locationId) {
+    if (!locationId) {
+        return false;
+    }
+    if (gameState.world && gameState.world.location === locationId) {
+        return true;
+    }
+    if (((gameState.castsAtLocation || {})[locationId] || 0) > 0) {
+        return true;
+    }
+
+    for (const contentId of Object.keys(gameState.journal || {})) {
+        const entry = gameState.journal[contentId];
+        if (entry && Array.isArray(entry.conditionsSeen)
+            && entry.conditionsSeen.some(row => row.location === locationId)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Puts the Journal's venue sections (from groupCatchablesByLocation) in the
+ * order the player wants to read them: every venue they have been to first,
+ * A to Z, then every venue they have not, A to Z, then an "Anywhere" group
+ * (if the sections were grouped with one) last. Each section comes back with isVisited set, so the screen knows
+ * where to draw the "not fished yet" divider. Returns a new list.
+ */
+function orderVenueSectionsForJournal(store, gameState, sections) {
+    const visited = [];
+    const unvisited = [];
+    const anywhere = [];
+
+    for (const section of sections) {
+        if (section.locationId === null) {
+            anywhere.push(Object.assign({}, section, { isVisited: true }));
+        } else if (hasVisitedLocation(gameState, section.locationId)) {
+            visited.push(Object.assign({}, section, { isVisited: true }));
+        } else {
+            unvisited.push(Object.assign({}, section, { isVisited: false }));
+        }
+    }
+
+    const byName = (first, second) => first.locationName.localeCompare(second.locationName);
+    visited.sort(byName);
+    unvisited.sort(byName);
+
+    return visited.concat(unvisited, anywhere);
 }
 
 /**

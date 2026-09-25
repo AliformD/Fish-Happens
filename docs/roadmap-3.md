@@ -2368,3 +2368,61 @@ with Minnow bait showed Southern Bluefin Tuna, and the same rod with
 Cut Bait showed Shortfin Mako Shark - both of this phase's new
 endgame-tier fish confirmed live on the first try. No console errors,
 no 360px overflow.
+
+## Phase 53 — built
+
+**Journal and Fish-screen readability pass, plus the `glow` warnings.**
+Asked for directly after play-testing: the Journal opened on a wall of
+"0 of 2" family rows, repeated itself in a "By venue" panel, and made
+you scroll through every venue's "?????" cards; the Fish screen's "What's
+out there" gave away the true odds of things never caught, and its "Show
+what you're missing" listed what was missing everywhere.
+
+- **`glow` removed from Walleye, Moonlit Gar and Swordfish.** No bait,
+  lure or rig ever supplied it, and every one of the three kept other
+  working tags, so bait tags being any-match (`js/engine/filter.js`)
+  means no catch odds changed. `check-content.mjs` now reports 0
+  warnings, and a new self-test keeps an unsupplied bait tag from
+  creeping back in unnoticed.
+- **Journal has two tabs, Venues (first) and Collection**, using the
+  same `makeChipRow` the Shop and Livewell use. Collection only lists a
+  family once something in it has been caught; an empty save gets one
+  friendly line instead. The "By venue" panel is gone.
+- **Venues are folders.** Each is a tappable header (arrow, name, "You
+  are here", "X of Y fish found — Mastered") with Open all / Close all.
+  Only the venue you are standing at starts open, and travelling opens
+  the new one. Open state is screen state, never saved.
+- **Venue order: visited first, A to Z, then a "Places you haven't
+  fished yet" divider, then the rest A to Z.** "Visited" is
+  `hasVisitedLocation` - here now, cast here (`castsAtLocation`), or a
+  journal catch recorded here for older saves. A fish caught at one
+  venue that also lives at another never marks that other one visited.
+- **A real gap found while building it:** Sawmill Creek (the starting
+  venue) and Cattail Creek have no fish of their own - everything there
+  is an everywhere item - so `groupCatchablesByLocation` never gave them
+  a section at all. It now takes an optional `everywhereInEachVenue`
+  flag; the Journal passes it, so every venue folder holds everything
+  that can turn up there and the separate "Anywhere" group is dropped
+  from this screen. The default behaviour (and its existing tests) is
+  unchanged.
+- **"What's out there" is now the player's own history at this venue**
+  (`computeCatchHistoryAtLocation`, built from the `conditionsSeen`
+  every catch already records - no save change, old saves show their
+  whole history). Percent is each thing's share of your catches here,
+  so rows add to 100%; misses and lost fish never reach the journal.
+  "Unique catches: X of Y" sits in the corner, Y being everything
+  (fish, junk, special) that can turn up here
+  (`listCatchablesAtLocation`). "Show what you're missing" and the
+  per-depth preview chips are gone; the gear-only warnings (rod can't
+  reach, boat needed, nothing matches this setup) stay.
+
+**Verified** with 620/620 in `tools/self-test.mjs` - ten new checks,
+each confirmed load-bearing by breaking the code it guards and watching
+it fail. `check-content.mjs` clean with 0 errors and 0 warnings. A real
+Playwright check from `file://` at 360px and 1200px: a new save opens
+the Journal on Venues with Sawmill Creek on top and open and every other
+venue shut; open/close, Open all/Close all and filters all work;
+Collection shows only the empty line, then exactly the caught families;
+the Fish screen shows "Unique catches: 0 of 16" with an empty list, then
+"Stray Minnow ×3 75%, Old Boot ×1 25%, 2 of 16" after four catches. No
+console errors, no horizontal overflow.

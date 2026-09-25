@@ -57,7 +57,8 @@ const {
     computeFamiliarityRank, computeFamiliarityBonusFraction,
     computeSizeRollModifiers, computeSpeciesBonus,
     listMountedItemsForSpecies, computeMountedTrophyBonus, listSpeciesBonusesApplying,
-    isVenueMastered, CONTENT_FILES, CATEGORY_TABLES, recordEvent
+    isVenueMastered, listCatchablesAtLocation, computeCatchHistoryAtLocation,
+    hasVisitedLocation, orderVenueSectionsForJournal, CONTENT_FILES, CATEGORY_TABLES, recordEvent
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -3393,6 +3394,126 @@ check("the Anywhere group, when present, comes last",
         const sections = groupCatchablesByLocation(store, [oneVenueFish, anywhereFish]);
         return sections[sections.length - 1].locationId === null;
     })());
+
+// ---------------------------------------------------------------------------
+group("Journal folders and the Fish screen's own catch history (phase 53)");
+
+// A catch recorded exactly the way finishCastLanded records one.
+function recordTestCatch(state, catchable, locationId) {
+    recordCatch(store, state, {
+        catchable: catchable,
+        sizeInPounds: typeof catchable.size_lb === "object" ? catchable.size_lb.min : null,
+        conditions: { location: locationId, depth: "shallow", time: "day", weather: "clear", season: "spring", tags: [] }
+    });
+}
+
+const historyVenueId = oneVenueFish.requires.locations[0];
+const startVenueId = createNewGameState(store).world.location;
+const otherVenueId = store.lists.locations.find(location =>
+    location.id !== historyVenueId && location.id !== startVenueId).id;
+const anywhereJunk = store.lists.catchables.find(catchable => catchable.type === "junk"
+    && (!catchable.requires || !Array.isArray(catchable.requires.locations) || catchable.requires.locations.length === 0));
+const elsewhereFish = store.lists.fish.find(fish => fish.requires && Array.isArray(fish.requires.locations)
+    && fish.requires.locations.length > 0 && !fish.requires.locations.includes(historyVenueId));
+
+check("a new save has no catch history at any venue",
+    store.lists.locations.every(location =>
+        computeCatchHistoryAtLocation(store, createNewGameState(store), location.id).rows.length === 0));
+
+check("one catch at a venue is one row there at 100%, and nothing anywhere else",
+    (function () {
+        const state = createNewGameState(store);
+        recordTestCatch(state, oneVenueFish, historyVenueId);
+        const here = computeCatchHistoryAtLocation(store, state, historyVenueId);
+        const there = computeCatchHistoryAtLocation(store, state, otherVenueId);
+        return here.rows.length === 1 && here.rows[0].catchable === oneVenueFish
+            && here.rows[0].count === 1 && here.rows[0].share === 1 && here.totalCatches === 1
+            && there.rows.length === 0 && there.totalCatches === 0;
+    })());
+
+check("shares at a venue are each thing's slice of your catches there, adding up to 100%, most-caught first",
+    (function () {
+        const state = createNewGameState(store);
+        recordTestCatch(state, oneVenueFish, historyVenueId);
+        recordTestCatch(state, oneVenueFish, historyVenueId);
+        recordTestCatch(state, oneVenueFish, historyVenueId);
+        recordTestCatch(state, anywhereJunk, historyVenueId);
+        const history = computeCatchHistoryAtLocation(store, state, historyVenueId);
+        const total = history.rows.reduce((sum, row) => sum + row.share, 0);
+        return history.rows.length === 2 && history.totalCatches === 4
+            && history.rows[0].catchable === oneVenueFish && history.rows[0].share === 0.75
+            && Math.abs(total - 1) < 1e-9;
+    })());
+
+check("listCatchablesAtLocation counts fish, junk and special items that can turn up there - and only those",
+    (function () {
+        const here = listCatchablesAtLocation(store, historyVenueId);
+        const types = new Set(here.map(catchable => catchable.type));
+        return here.includes(oneVenueFish) && here.includes(anywhereJunk) && !here.includes(elsewhereFish)
+            && types.has("fish") && types.has("junk");
+    })());
+
+check("on a new save only the starting venue counts as visited",
+    (function () {
+        const state = createNewGameState(store);
+        return store.lists.locations.every(location =>
+            hasVisitedLocation(state, location.id) === (location.id === state.world.location));
+    })());
+
+check("catching a fish that also lives somewhere else does not mark that other venue visited - casting there does",
+    (function () {
+        const state = createNewGameState(store);
+        const unvisited = multiVenueFish.requires.locations.find(id => id !== state.world.location);
+        const caughtAt = state.world.location;
+        recordTestCatch(state, multiVenueFish, caughtAt);
+        const stillUnvisited = !hasVisitedLocation(state, unvisited);
+        recordCastAtLocation(state, unvisited);
+        return stillUnvisited && hasVisitedLocation(state, unvisited);
+    })());
+
+check("an older save with a catch recorded at a venue but no cast history still counts it as visited",
+    (function () {
+        const state = createNewGameState(store);
+        recordTestCatch(state, oneVenueFish, otherVenueId);
+        state.castsAtLocation = {};
+        return hasVisitedLocation(state, otherVenueId);
+    })());
+
+check("Journal venue order: visited A to Z, then unvisited A to Z, then Anywhere last - the starting venue on top of a new save",
+    (function () {
+        const state = createNewGameState(store);
+        recordCastAtLocation(state, otherVenueId);
+        const ordered = orderVenueSectionsForJournal(store, state,
+            groupCatchablesByLocation(store, store.lists.catchables, true).concat(
+                groupCatchablesByLocation(store, [anywhereFish]))); // plus a lone Anywhere group
+
+        const visited = ordered.filter(section => section.locationId !== null && section.isVisited);
+        const unvisited = ordered.filter(section => !section.isVisited);
+        const isSorted = list => list.every((section, index) =>
+            index === 0 || list[index - 1].locationName.localeCompare(section.locationName) <= 0);
+        const firstUnvisitedIndex = ordered.findIndex(section => !section.isVisited);
+        const lastVisitedIndex = ordered.map(section => section.locationId !== null && section.isVisited).lastIndexOf(true);
+
+        const freshOrder = orderVenueSectionsForJournal(store, createNewGameState(store),
+            groupCatchablesByLocation(store, store.lists.catchables, true));
+
+        return visited.length === 2 && isSorted(visited) && isSorted(unvisited)
+            && lastVisitedIndex < firstUnvisitedIndex
+            && ordered[ordered.length - 1].locationId === null
+            && freshOrder[0].locationId === createNewGameState(store).world.location;
+    })());
+
+check("with everywhereInEachVenue, every venue gets a folder - even one with nothing of its own - holding exactly what can turn up there, and there is no Anywhere group",
+    (function () {
+        const sections = groupCatchablesByLocation(store, store.lists.catchables, true);
+        return sections.length === store.lists.locations.length
+            && sections.every(section => section.locationId !== null
+                && section.catchables.length === listCatchablesAtLocation(store, section.locationId).length);
+    })());
+
+check("no fish asks for a bait tag that no bait, lure or rig supplies (the old \"glow\" warnings stay gone)",
+    validationResult.problems.filter(problem =>
+        problem.severity === "warning" && /No bait, lure or rig currently has the tag/.test(problem.message || problem.problem || "")).length === 0);
 
 // ---------------------------------------------------------------------------
 group("Silhouettes are generated, not drawn (design pillar: no art)");

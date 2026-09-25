@@ -32,6 +32,30 @@
     font-weight: 700;
 }
 
+/* A panel title with a small figure pinned to its right - "Unique catches:
+   1 of 16" on the Fish screen. Wraps under the title on a narrow phone
+   rather than pushing the page sideways. */
+.panel-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 10px;
+    margin-bottom: 10px;
+}
+
+.panel-title-row .panel-title {
+    margin-bottom: 0;
+}
+
+.panel-corner-count {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--colour-text-quiet);
+    font-variant-numeric: tabular-nums;
+}
+
 .hint {
     color: var(--colour-text-quiet);
     font-size: 0.86rem;
@@ -280,6 +304,92 @@
     color: var(--colour-text-quiet);
 }
 
+/* --- Journal venue folders (a header you tap to open or close) --------- */
+
+.venue-toolbar {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.venue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.venue-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.venue-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    width: 100%;
+    min-height: var(--tap-target);
+    padding: 8px 12px;
+
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    color: var(--colour-text);
+    text-align: left;
+
+    transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .venue-toggle:hover {
+        border-color: var(--colour-accent);
+    }
+}
+
+.venue-toggle-open {
+    border-color: var(--colour-accent);
+}
+
+.venue-toggle-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.venue-toggle-arrow {
+    width: 1em;
+    color: var(--colour-accent);
+}
+
+.venue-toggle-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.venue-toggle-count {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--colour-text-quiet);
+}
+
+.venue-divider {
+    margin-top: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--colour-line);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--colour-text-faint);
+}
+
 /* --- Form fields -------------------------------------------------------- */
 
 /* minmax(0, 1fr) rather than a bare 1fr: a grid track's minimum is its
@@ -508,7 +618,6 @@
 /* --- The pool panel ----------------------------------------------------- */
 
 .pool-list,
-.missing-list,
 .log-list,
 .condition-list {
     display: flex;
@@ -550,23 +659,6 @@
 @keyframes bar-grow {
     from { transform: scaleX(0); }
     to   { transform: scaleX(1); }
-}
-
-.missing-row {
-    display: flex;
-    flex-direction: column;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--colour-line);
-}
-
-.missing-name {
-    font-size: 0.88rem;
-    color: var(--colour-text-quiet);
-}
-
-.missing-reason {
-    font-size: 0.8rem;
-    color: var(--colour-text-faint);
 }
 
 /* --- The activity log --------------------------------------------------- */
