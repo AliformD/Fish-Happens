@@ -10879,11 +10879,6 @@ defineContent("game_config.json", {
       "lake",
       "ocean"
     ],
-    "fight_styles": [
-      "none",
-      "tension",
-      "full"
-    ],
     "inventory_stores": [
       "gear",
       "bait",

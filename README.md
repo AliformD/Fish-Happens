@@ -68,6 +68,8 @@ docs/                 spec, content guide, phase status
 ```
 node tools/check-content.mjs     check your content for mistakes
 node tools/simulate.mjs          cast 5,000 times and see what comes up
+node tools/simulate-encounter.mjs  play thousands of catches with computer players
+                                   and print the catch rate for every rarity
 node tools/self-test.mjs         check the code still obeys the design spec
 ```
 
@@ -94,6 +96,13 @@ a silhouette for everything you have not found yet, and sells hints about them.
 **All seven phases are complete.** The engine has been tested at 512 catchables
 — it validates in 90ms and resolves a cast in 0.083ms — so what is left is
 writing content, which needs no code changes at all.
+
+**Catching a fish has eight stages** (roadmap 4): Power (the cast), Waiting,
+Will it bite?, Fish Happens (setting the hook), Rod pull, Wear it out and
+Reel it in, plus Heads up!, a surprise that can pop up along the way. Most
+common fish are caught at the hook set; rarer ones are fought all the way in.
+Section 6 of the [design spec](docs/design-spec.md) describes them all, and
+[docs/roadmap-4.md](docs/roadmap-4.md) how each was built and tuned.
 
 There is a **Simplified Fights** setting under **More → Settings** for anyone
 who wants the collection without the reflex test.

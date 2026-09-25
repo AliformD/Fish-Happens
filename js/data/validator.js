@@ -23,7 +23,6 @@ const FALLBACK_VOCABULARY = {
     weather_states: ["clear", "cloudy", "rain", "storm", "fog"],
     seasons: ["spring", "summer", "fall", "winter"],
     water_types: ["freshwater", "saltwater", "brackish"],
-    fight_styles: ["none", "tension", "full"],
     inventory_stores: ["gear", "bait", "livewell", "display_creek", "display_river", "display_lake", "display_ocean"],
 
     // The gear category words. These matter here more than most: gear is

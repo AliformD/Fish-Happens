@@ -33,7 +33,7 @@
  *
  * Numbers 2 and 3 are the size axis. Number 1 is a property of the species.
  * A tiny legendary and a huge common should fail in visibly different ways.
- * (Design spec section 6.4.)
+ * (Design spec section 6.5.)
  *
  * Returns null when nothing broke.
  */
