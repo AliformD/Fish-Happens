@@ -96,7 +96,9 @@ const NAMES_THE_TOOLS_USE = [
     "computeFamiliarityRank", "computeFamiliarityBonusFraction",
     "computeSizeRollModifiers", "computeSpeciesBonus",
     "listMountedItemsForSpecies", "computeMountedTrophyBonus",
-    "listSpeciesBonusesApplying", "isVenueMastered"
+    "listSpeciesBonusesApplying", "isVenueMastered",
+    "listCatchablesAtLocation", "computeCatchHistoryAtLocation",
+    "hasVisitedLocation", "orderVenueSectionsForJournal"
 ];
 
 /**
