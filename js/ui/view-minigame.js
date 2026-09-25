@@ -218,6 +218,10 @@ function startMinigame(app, whenFinished) {
         // (js/game/fight.js). (Roadmap 4, phase 54.)
         run.stageStartedAt = performance.now() + rollStagePauseMs(run.store);
 
+        // Effects one stage puts on the whole panel - the bite's flash, the
+        // wait's stirring water - end with that stage.
+        panel.classList.remove("fish-happens-alert", "about-to-bite");
+
         stageLabel.textContent = labelText;
         headline.textContent = headlineText;
         subtitle.textContent = subtitleText || "";

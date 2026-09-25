@@ -230,6 +230,30 @@ const SOUNDS = {
         ])
     },
 
+    // Rod pull (roadmap 4, phase 57). The tick that shows each beat of the
+    // rhythm - a soft woodblock, quiet and round so a string of them never
+    // grates - and the thunk of a well-timed pull, felt more than heard.
+    rod_pull_tick: {
+        duration: 0.07,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.06, attack: 0.002, curve: "exp",
+              frequency: 880, frequencyEnd: 800, gain: 0.6 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.05, attack: 0.002, curve: "exp",
+              frequency: 1320, gain: 0.12 }
+        ]
+    },
+
+    rod_pull_hit: {
+        duration: 0.2,
+        layers: [
+            { type: "noise", startAt: 0, duration: 0.03, attack: 0.001, curve: "exp", lowpass: 0.85, gain: 0.35 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.18, attack: 0.002, curve: "exp",
+              frequency: 190, frequencyEnd: 95, gain: 0.9 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.07, attack: 0.002, curve: "exp",
+              frequency: 660, gain: 0.2 }
+        ]
+    },
+
     // Setting the hook - a decisive, positive snap.
     hookset_snap: {
         duration: 0.14,

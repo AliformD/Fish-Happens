@@ -409,6 +409,8 @@ defineContent("difficulty_tiers.json", {
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.2,
     "catch_after_hookset": 0.85,
+    "rod_pull_beats": 3,
+    "catch_after_rod_pull": 0.95,
     "stamina": 3,
     "tension_band_width": 0.45,
     "min_tension_floor": 0.1,
@@ -423,6 +425,8 @@ defineContent("difficulty_tiers.json", {
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.3,
     "catch_after_hookset": 0.85,
+    "rod_pull_beats": 4,
+    "catch_after_rod_pull": 0.95,
     "stamina": 5,
     "tension_band_width": 0.34,
     "min_tension_floor": 0.2,
@@ -437,6 +441,8 @@ defineContent("difficulty_tiers.json", {
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.45,
     "catch_after_hookset": 0,
+    "rod_pull_beats": 5,
+    "catch_after_rod_pull": 0.14,
     "stamina": 7,
     "tension_band_width": 0.24,
     "min_tension_floor": 0.3,
@@ -451,6 +457,8 @@ defineContent("difficulty_tiers.json", {
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.55,
     "catch_after_hookset": 0,
+    "rod_pull_beats": 6,
+    "catch_after_rod_pull": 0.07,
     "stamina": 10,
     "tension_band_width": 0.18,
     "min_tension_floor": 0.39,
@@ -465,6 +473,8 @@ defineContent("difficulty_tiers.json", {
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.65,
     "catch_after_hookset": 0,
+    "rod_pull_beats": 7,
+    "catch_after_rod_pull": 0,
     "stamina": 14,
     "tension_band_width": 0.12,
     "min_tension_floor": 0.48,
@@ -479,6 +489,8 @@ defineContent("difficulty_tiers.json", {
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.75,
     "catch_after_hookset": 0,
+    "rod_pull_beats": 7,
+    "catch_after_rod_pull": 0,
     "stamina": 20,
     "tension_band_width": 0.08,
     "min_tension_floor": 0.55,
@@ -10435,6 +10447,21 @@ defineContent("game_config.json", {
     "escape_chance_cap": 0.95,
     "non_fish_catch_after_hookset": 0.85
   },
+  "_comment_rod_pull": "Stage 5 of a cast - Rod pull. A row of circles flashes once in a rhythm, then a ring closes in on each one in the same rhythm and the player presses as it lands. How many beats is the fish tier's rod_pull_beats; the gap before each beat is picked at random from beat_gaps_ms. A press within grace_ms of a beat is a hit; a little further out, up to off_beat_ms, it is a miss on that beat; further than that it is ignored. A beat that passes without a press is a miss. approach_ms is how long a ring takes to close. The first miss in an encounter loses the fish first_miss_escape of the time, and every miss after that adds escape_per_extra_miss. Once the rhythm is done, junk and special items are caught non_fish_catch_after of the time; fish use their tier's catch_after_rod_pull. See js/game/rod-pull.js. (Roadmap 4, phase 57.)",
+  "rod_pull": {
+    "beat_gaps_ms": [
+      320,
+      480,
+      640
+    ],
+    "default_beats": 3,
+    "grace_ms": 120,
+    "off_beat_ms": 250,
+    "approach_ms": 700,
+    "first_miss_escape": 0.25,
+    "escape_per_extra_miss": 0.28,
+    "non_fish_catch_after": 0.95
+  },
   "_comment_bite": "Stages 2 and 3 of a cast - Waiting, and Will it bite? Up to fish_per_cast fish swim by the bait, each chosen by venue, depth and season. Each checks the time of day, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it (presentation_size_table). The first one that is happy bites; one that is not swims off and leaves a hint. leave_after_ms is how long after the last fish swims off before the cast ends with nothing. size_falloff_power is how fast the odds drop outside a bait's size range: at twice its top weight a fish bites (1/2)^power of the time. aggression_size_bonus and aggression_luck shape each fish's aggression on top of its tier's own (difficulty_tiers.json). See js/game/bite.js. (Roadmap 4, phase 55.)",
   "bite": {
     "fish_per_cast": 3,
@@ -14379,6 +14406,24 @@ defineContent("sounds.json", [
     "file": "assets/sounds/fish_happens.wav",
     "base_volume": 0.8,
     "description": "THE bite - the game's signature sound, and the cue to set the hook. A reel's drag ratcheting, a deep thump and a rising two-note chime: distinct, but kept out of the harsh 2-5kHz range so it never stings at full volume."
+  },
+  {
+    "id": "rod_pull_tick",
+    "name": "Rod pull - rhythm tick",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/rod_pull_tick.wav",
+    "base_volume": 0.45,
+    "description": "One beat of the Rod pull rhythm, as each circle flashes to show it. Soft and round, so a run of them never grates."
+  },
+  {
+    "id": "rod_pull_hit",
+    "name": "Rod pull - good pull",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/rod_pull_hit.wav",
+    "base_volume": 0.6,
+    "description": "A Rod pull press right on the beat - a low thunk, the rod loading against the fish."
   },
   {
     "id": "hookset_snap",
