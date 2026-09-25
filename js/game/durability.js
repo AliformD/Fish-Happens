@@ -47,6 +47,29 @@ function effectiveGearRarity(contentEntry, instance) {
 }
 
 /**
+ * The rarity of whatever is equipped in one setup slot right now - the rolled
+ * rarity of that exact copy when it has one, otherwise the content entry's
+ * own. Bait lives in stacks rather than copies, so it always reads the
+ * content entry. Returns undefined for an empty slot or a rarity-less item.
+ * (Roadmap 4, phase 54 - the cast bar reads the rod's; the hook set will read
+ * the bait's, lure's and rig's.)
+ */
+function equippedGearRarity(store, gameState, slotName) {
+    const storedValue = gameState.equippedSetup ? gameState.equippedSetup[slotName] : null;
+    if (!storedValue) {
+        return undefined;
+    }
+    if (slotName === "bait") {
+        const bait = findById(store, storedValue);
+        return bait ? bait.rarity : undefined;
+    }
+
+    const instance = gameState.inventory.gear.find(item => item.instanceId === storedValue);
+    const contentEntry = instance ? findById(store, instance.contentId) : null;
+    return contentEntry ? effectiveGearRarity(contentEntry, instance) : undefined;
+}
+
+/**
  * The starting - and maximum - condition for a piece of gear, purely from its
  * rarity. Missing config or an unrecognised rarity reads as indestructible
  * rather than crashing or breaking the instance immediately.

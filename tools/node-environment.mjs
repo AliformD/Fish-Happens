@@ -98,7 +98,9 @@ const NAMES_THE_TOOLS_USE = [
     "listMountedItemsForSpecies", "computeMountedTrophyBonus",
     "listSpeciesBonusesApplying", "isVenueMastered",
     "listCatchablesAtLocation", "computeCatchHistoryAtLocation",
-    "hasVisitedLocation", "orderVenueSectionsForJournal"
+    "hasVisitedLocation", "orderVenueSectionsForJournal",
+    "rollStagePauseMs", "getCastBarSettings", "computeCastBarPosition",
+    "computeCastReachBonus", "listCastDepthZones", "equippedGearRarity"
 ];
 
 /**

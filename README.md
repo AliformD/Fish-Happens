@@ -41,6 +41,7 @@ been built wrong.
 - [The full design spec](docs/design-spec.md)
 - [What is built so far](docs/phase-status.md)
 - [What is planned next](docs/roadmap.md)
+- [The fishing encounter rework](docs/roadmap-4.md)
 
 ---
 
