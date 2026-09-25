@@ -14806,7 +14806,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "bait_bucket",
     "name": "Bait Bucket",
-    "cost": 80,
+    "cost": 45,
     "slots": 2,
     "guaranteed": [
       {
@@ -14831,7 +14831,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "lure_tin",
     "name": "Lure Tin",
-    "cost": 120,
+    "cost": 55,
     "slots": 2,
     "guaranteed": [
       {
@@ -14856,7 +14856,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "sinker_satchel",
     "name": "Sinker Satchel",
-    "cost": 140,
+    "cost": 60,
     "slots": 2,
     "guaranteed": [
       {
@@ -14882,7 +14882,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "line_spool_box",
     "name": "Line Spool Box",
-    "cost": 180,
+    "cost": 55,
     "slots": 2,
     "guaranteed": [
       {
@@ -14912,7 +14912,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "starter_box",
     "name": "Starter Tackle Box",
-    "cost": 200,
+    "cost": 100,
     "slots": 3,
     "guaranteed": [
       {
@@ -14922,8 +14922,8 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 78,
-      "uncommon": 19,
+      "common": 85,
+      "uncommon": 15,
       "rare": 2.8,
       "epic": 0.2
     },
@@ -14936,7 +14936,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "standard_box",
     "name": "Standard Tackle Box",
-    "cost": 500,
+    "cost": 165,
     "slots": 4,
     "guaranteed": [
       {
@@ -14951,15 +14951,15 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 60,
-      "uncommon": 27,
+      "common": 50,
+      "uncommon": 32,
       "rare": 10,
       "epic": 2.5,
       "legendary": 0.5
     },
     "pity": {
       "rarity": "rare",
-      "after_boxes": 8
+      "after_boxes": 7
     },
     "description": "The workhorse box. A guaranteed uncommon in the last slot."
   },
@@ -14997,7 +14997,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "reel_case",
     "name": "Reel Case",
-    "cost": 640,
+    "cost": 100,
     "slots": 2,
     "guaranteed": [
       {
@@ -15011,7 +15011,7 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 35,
+      "common": 30,
       "rare": 40,
       "epic": 20,
       "legendary": 5
@@ -15025,7 +15025,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "rod_rack",
     "name": "Rod Rack",
-    "cost": 760,
+    "cost": 180,
     "slots": 2,
     "guaranteed": [
       {
@@ -15039,7 +15039,7 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 30,
+      "common": 35,
       "rare": 25,
       "epic": 20,
       "legendary": 20,
@@ -15054,7 +15054,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "deep_sea_crate",
     "name": "Deep Sea Crate",
-    "cost": 4400,
+    "cost": 500,
     "slots": 6,
     "guaranteed": [
       {
@@ -15089,7 +15089,7 @@ defineContent("upgrades.json", [
     "id": "tackle_tray",
     "name": "Extra Tackle Tray",
     "description": "A second tray for the box. Five more places to put things you will never use.",
-    "cost": 1050,
+    "cost": 500,
     "grows_store": "gear",
     "extra_slots": 5
   },
@@ -15097,7 +15097,7 @@ defineContent("upgrades.json", [
     "id": "gear_bag",
     "name": "Shoulder Gear Bag",
     "description": "Canvas, waterproof, and far heavier than it looks once it is full.",
-    "cost": 3600,
+    "cost": 1100,
     "grows_store": "gear",
     "extra_slots": 6,
     "requires_upgrade": "tackle_tray"
@@ -15106,7 +15106,7 @@ defineContent("upgrades.json", [
     "id": "rolling_gear_case",
     "name": "Rolling Gear Case",
     "description": "You have become the sort of person who wheels their fishing gear around.",
-    "cost": 12000,
+    "cost": 6000,
     "grows_store": "gear",
     "extra_slots": 8,
     "requires_upgrade": "gear_bag"
@@ -15123,7 +15123,7 @@ defineContent("upgrades.json", [
     "id": "aerated_bait_tank",
     "name": "Aerated Bait Tank",
     "description": "Bubbles. Somehow this counts as equipment.",
-    "cost": 4500,
+    "cost": 2000,
     "grows_store": "bait",
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"
@@ -15132,7 +15132,7 @@ defineContent("upgrades.json", [
     "id": "bucket_and_stringer",
     "name": "Bucket and Stringer",
     "description": "Low technology, high capacity. Five more fish before you have to walk back.",
-    "cost": 1350,
+    "cost": 600,
     "grows_store": "livewell",
     "extra_slots": 5
   },
@@ -15140,7 +15140,7 @@ defineContent("upgrades.json", [
     "id": "portable_livewell",
     "name": "Portable Livewell",
     "description": "A battery, a pump, and a lid that never quite shuts.",
-    "cost": 5400,
+    "cost": 2300,
     "grows_store": "livewell",
     "extra_slots": 6,
     "requires_upgrade": "bucket_and_stringer"
@@ -15149,7 +15149,7 @@ defineContent("upgrades.json", [
     "id": "insulated_hauler",
     "name": "Insulated Hauler",
     "description": "You can now stay out until the fish run out instead of the space.",
-    "cost": 16500,
+    "cost": 8200,
     "grows_store": "livewell",
     "extra_slots": 8,
     "requires_upgrade": "portable_livewell"
