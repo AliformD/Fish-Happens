@@ -14922,7 +14922,7 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 85,
+      "common": 82,
       "uncommon": 15,
       "rare": 2.8,
       "epic": 0.2
@@ -14952,7 +14952,7 @@ defineContent("tackleboxes.json", [
     ],
     "rarity_odds": {
       "common": 50,
-      "uncommon": 32,
+      "uncommon": 37,
       "rare": 10,
       "epic": 2.5,
       "legendary": 0.5
@@ -15011,7 +15011,7 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 30,
+      "common": 35,
       "rare": 40,
       "epic": 20,
       "legendary": 5
@@ -15039,7 +15039,7 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 35,
+      "common": 40,
       "rare": 25,
       "epic": 20,
       "legendary": 20,
