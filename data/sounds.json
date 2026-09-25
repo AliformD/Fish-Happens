@@ -94,6 +94,33 @@
     "description": "The fish has nothing left - Wear it out is won and it is time to bring it in. A gentle falling two-note chime."
   },
   {
+    "id": "reel_tap",
+    "name": "Reel tap",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/reel_tap.wav",
+    "base_volume": 0.4,
+    "description": "One tap of the reel during Reel it in. Soft and rounded, since it plays several times a second."
+  },
+  {
+    "id": "fish_jump",
+    "name": "Fish jumps",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_jump.wav",
+    "base_volume": 0.6,
+    "description": "The fish leaps during Reel it in - a muffled splash out and back. The cue to stop tapping until it settles."
+  },
+  {
+    "id": "fish_dive",
+    "name": "Fish dives",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_dive.wav",
+    "base_volume": 0.65,
+    "description": "The fish dives hard during Reel it in - a deep falling whoomp. The cue to stop tapping until it settles."
+  },
+  {
     "id": "hookset_snap",
     "name": "Hookset",
     "category": "effects",

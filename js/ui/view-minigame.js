@@ -223,7 +223,8 @@ function startMinigame(app, whenFinished) {
 
         // Effects one stage puts on the whole panel - the bite's flash, the
         // wait's stirring water - end with that stage.
-        panel.classList.remove("fish-happens-alert", "about-to-bite");
+        panel.classList.remove("fish-happens-alert", "about-to-bite",
+            "reel-warning", "reel-jumping", "reel-diving", "reel-risky");
 
         stageLabel.textContent = labelText;
         headline.textContent = headlineText;

@@ -1210,6 +1210,64 @@
     }
 }
 
+/* --- Reel it in (roadmap 4, phase 59) --------------------------------------*/
+
+/* The line bar: the green range, its bright centre, and the marker the fish
+   keeps pulling back. The bar's own fill is not used. */
+.reel-bar .bar-fill { display: none; }
+
+.reel-range {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(84, 201, 141, 0.28);
+    border-left: 2px solid var(--colour-good);
+    border-right: 2px solid var(--colour-good);
+}
+
+.reel-centre {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(84, 201, 141, 0.55);
+}
+
+/* The warning before a jump or dive: a pulsing amber edge. While it is
+   happening: a steady one, and a nudge if the player taps through it. */
+.minigame-panel.reel-warning {
+    animation: reel-warning-pulse 450ms var(--ease-out);
+}
+
+.minigame-panel.reel-jumping,
+.minigame-panel.reel-diving {
+    box-shadow: 0 0 0 3px var(--colour-warn), var(--shadow-raised);
+}
+
+.minigame-panel.reel-diving .reel-marker {
+    background-color: var(--colour-warn);
+}
+
+.minigame-panel.reel-risky {
+    animation: fish-happens-shake 260ms var(--ease-out);
+}
+
+.reel-event-note {
+    font-size: 1.05rem;
+    min-height: 2.8em;   /* room for a two-line warning on a phone, so the panel never jumps */
+}
+
+@keyframes reel-warning-pulse {
+    0%   { box-shadow: 0 0 0 4px var(--colour-warn), 0 0 30px rgba(215, 165, 68, 0.7); }
+    50%  { box-shadow: 0 0 0 1px var(--colour-warn), var(--shadow-raised); }
+    100% { box-shadow: 0 0 0 4px var(--colour-warn), 0 0 30px rgba(215, 165, 68, 0.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .minigame-panel.reel-risky {
+        animation: none;
+    }
+}
+
 /* --- Rod pull: the rhythm circles ------------------------------------------*/
 
 /* A row of circles. Each flashes once to show the rhythm, then a white ring

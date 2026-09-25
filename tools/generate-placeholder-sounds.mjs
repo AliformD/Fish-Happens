@@ -280,6 +280,46 @@ const SOUNDS = {
         ]
     },
 
+    // Reel it in (roadmap 4, phase 59). The fish JUMPS - a muffled splash
+    // out and a second one back down over a soft low thump - or DIVES - a
+    // deep falling "whoomp". Both are cues to stop tapping, so they have to
+    // cut through, but like the bite sound they stay out of the harsh
+    // 2-5kHz band: heavily muffled noise and low sine tones only.
+    fish_jump: {
+        duration: 0.55,
+        layers: [
+            { type: "noise", startAt: 0, duration: 0.16, attack: 0.01, curve: "exp", lowpass: 0.88, gain: 0.7 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.2, attack: 0.006, curve: "exp",
+              frequency: 240, frequencyEnd: 150, gain: 0.45 },
+            { type: "noise", startAt: 0.26, duration: 0.26, attack: 0.008, curve: "exp", lowpass: 0.9, gain: 0.85 },
+            { type: "tone", wave: "sine", startAt: 0.26, duration: 0.26, attack: 0.004, curve: "exp",
+              frequency: 150, frequencyEnd: 70, gain: 0.75 }
+        ]
+    },
+
+    // One tap of the reel handle - played on every tap, several a second, so
+    // it is a soft, rounded tick rather than reel_click's dry square-wave one.
+    reel_tap: {
+        duration: 0.08,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.05, attack: 0.002, curve: "exp",
+              frequency: 620, frequencyEnd: 520, gain: 0.5 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.07, attack: 0.002, curve: "exp",
+              frequency: 210, frequencyEnd: 160, gain: 0.45 }
+        ]
+    },
+
+    fish_dive: {
+        duration: 0.5,
+        layers: [
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.46, attack: 0.04, curve: "exp",
+              frequency: 180, frequencyEnd: 55, gain: 0.95 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.3, attack: 0.03, curve: "exp",
+              frequency: 360, frequencyEnd: 110, gain: 0.2 },
+            { type: "noise", startAt: 0, duration: 0.36, attack: 0.05, curve: "exp", lowpass: 0.93, gain: 0.35 }
+        ]
+    },
+
     // Setting the hook - a decisive, positive snap.
     hookset_snap: {
         duration: 0.14,
