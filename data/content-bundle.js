@@ -10278,11 +10278,43 @@ defineContent("game_config.json", {
   },
   "_comment_fight": "Every number that controls how the fishing minigame FEELS. Tension and stamina are measured 0 to 1 and in stamina points per second. If fights feel too twitchy or too slow, this is the block to edit.",
   "fight": {
+    "_comment_cast_bar": "How the cast bar moves, by the RARITY of the rod copy in your hands. sweep_ms is how long one pass from empty to full takes (higher is slower and easier to aim). wobble is how unsteady it is, 0 to 0.9: 0.35 means its speed swings anywhere from 65% to 135% of normal, so a common rod is quick AND hard to stop where you meant to, while a rare one moves at a steady, controlled pace. cast_bar_sweep_ms is only the fallback for a rod with no rarity at all. (Roadmap 4, phase 54.)",
     "cast_bar_sweep_ms": 1400,
+    "cast_bar_by_rod_rarity": {
+      "common": {
+        "sweep_ms": 900,
+        "wobble": 0.35
+      },
+      "uncommon": {
+        "sweep_ms": 1050,
+        "wobble": 0.2
+      },
+      "rare": {
+        "sweep_ms": 1200,
+        "wobble": 0.1
+      },
+      "epic": {
+        "sweep_ms": 1350,
+        "wobble": 0
+      },
+      "legendary": {
+        "sweep_ms": 1450,
+        "wobble": 0
+      },
+      "mythic": {
+        "sweep_ms": 1550,
+        "wobble": 0
+      }
+    },
+    "_comment_line_cast": "Heavy line casts shorter. Anything stronger than line_cast_free_up_to_lb loses line_cast_penalty_per_10_lb of reach for every 10lb over, up to line_cast_penalty_max. Reach is on the same 0-1 scale as the cast bar, so 0.1 is a tenth of the bar. Each line's material adds its own cast_reach_bonus on top - see line_material_table. (Roadmap 4, phase 54.)",
+    "line_cast_free_up_to_lb": 20,
+    "line_cast_penalty_per_10_lb": 0.01,
+    "line_cast_penalty_max": 0.1,
     "wait_minimum_ms": 2000,
     "wait_maximum_ms": 15000,
-    "_comment_stage_pause": "A short settling beat before every new stage of a cast goes live - long enough to read what the stage is asking for before it starts timing you, short enough that it never feels like waiting.",
-    "stage_pause_ms": 300,
+    "_comment_stage_pause": "A settling beat before every new stage of a cast goes live, rolled fresh each time somewhere between these two numbers - long enough to see what the stage is asking for before it starts timing you, short enough that it never feels like waiting. Presses during it are ignored. (Roadmap 4, phase 54.)",
+    "stage_pause_min_ms": 350,
+    "stage_pause_max_ms": 550,
     "hookset_minimum_window_ms": 150,
     "set_the_hook_taps": 3,
     "set_the_hook_window_ms": 2500,
@@ -10580,27 +10612,32 @@ defineContent("game_config.json", {
       "electric"
     ]
   },
-  "_comment_line_material_table": "What a line is MADE OF. visibility is 1 to 5 where 1 is the hardest for a fish to see, and tension_forgiveness is how much the line stretches and so how much slack the fight forgives - above 1 is forgiving, below 1 is unforgiving. A line's strength_lb is deliberately NOT in here: that is the number that separates one spool of mono from the next, so it stays written on the item itself. Braid is the strongest for its thickness and the easiest to see, which is the whole reason a leader exists.",
+  "_comment_line_material_table": "What a line is MADE OF. visibility is 1 to 5 where 1 is the hardest for a fish to see, and tension_forgiveness is how much the line stretches and so how much slack the fight forgives - above 1 is forgiving, below 1 is unforgiving. cast_reach_bonus is how much further (or shorter) a line of this material casts, on the cast bar's own 0-1 scale: thin, slick braid flies furthest, stiff wire drags the most. It adds to the rod's own length bonus. (Roadmap 4, phase 54.) A line's strength_lb is deliberately NOT in here: that is the number that separates one spool of mono from the next, so it stays written on the item itself. Braid is the strongest for its thickness and the easiest to see, which is the whole reason a leader exists.",
   "line_material_table": {
     "monofilament": {
       "visibility": 4,
-      "tension_forgiveness": 1.25
+      "tension_forgiveness": 1.25,
+      "cast_reach_bonus": 0
     },
     "copolymer": {
       "visibility": 3,
-      "tension_forgiveness": 1.1
+      "tension_forgiveness": 1.1,
+      "cast_reach_bonus": 0.02
     },
     "fluorocarbon": {
       "visibility": 1,
-      "tension_forgiveness": 1
+      "tension_forgiveness": 1,
+      "cast_reach_bonus": -0.02
     },
     "braid": {
       "visibility": 5,
-      "tension_forgiveness": 0.7
+      "tension_forgiveness": 0.7,
+      "cast_reach_bonus": 0.05
     },
     "wire": {
       "visibility": 5,
-      "tension_forgiveness": 0.6
+      "tension_forgiveness": 0.6,
+      "cast_reach_bonus": -0.1
     }
   },
   "_comment_vocabulary": "The allowed words for each condition field. If you want a new season or a new depth band, add it here first, then the validator will stop complaining about it in your fish files.",

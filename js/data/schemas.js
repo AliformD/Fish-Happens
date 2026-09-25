@@ -176,7 +176,12 @@ const SCHEMAS = {
         material:            { required: false, kind: "word", vocabulary: "line_materials" },
         strength_lb:         { required: true,  kind: "number", minimum: 0 },
         visibility:          { required: true,  kind: "number", minimum: 1, maximum: 5 },
-        tension_forgiveness: { required: true,  kind: "number", minimum: 0 }
+        tension_forgiveness: { required: true,  kind: "number", minimum: 0 },
+
+        // How much further (or shorter) this line casts. Usually filled in
+        // from line_material_table by the material word - see
+        // computeCastReachBonus, js/game/fight.js. (Roadmap 4, phase 54.)
+        cast_reach_bonus:    { required: false, kind: "number" }
     }),
 
     bait: buildGearSchema("bait", {

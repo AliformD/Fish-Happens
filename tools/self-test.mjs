@@ -58,7 +58,9 @@ const {
     computeSizeRollModifiers, computeSpeciesBonus,
     listMountedItemsForSpecies, computeMountedTrophyBonus, listSpeciesBonusesApplying,
     isVenueMastered, listCatchablesAtLocation, computeCatchHistoryAtLocation,
-    hasVisitedLocation, orderVenueSectionsForJournal, CONTENT_FILES, CATEGORY_TABLES, recordEvent
+    hasVisitedLocation, orderVenueSectionsForJournal,
+    rollStagePauseMs, getCastBarSettings, computeCastBarPosition,
+    computeCastReachBonus, listCastDepthZones, equippedGearRarity, CONTENT_FILES, CATEGORY_TABLES, recordEvent
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -1013,6 +1015,154 @@ check("an enormous bonus still cannot reach past the furthest band the rod can r
     depthFromCastPower(store, longRodGear, testLocation.available_depths, 1.0) === "deep");
 check("an enormous penalty still cannot fall short of the nearest band",
     depthFromCastPower(store, shortRodGear, testLocation.available_depths, 0.0) === "shallow");
+
+// ---------------------------------------------------------------------------
+group("The cast bar and the pause between stages (roadmap 4, phase 54)");
+
+check("the pause before each stage is always somewhere from 350 to 550ms, and really does vary", (function () {
+    const rolls = [];
+    for (let index = 0; index < 500; index++) {
+        rolls.push(rollStagePauseMs(store));
+    }
+    return rolls.every(ms => ms >= 350 && ms <= 550)
+        && Math.max(...rolls) - Math.min(...rolls) > 100;
+})());
+
+const rarityOrder = store.vocabulary.rarities;
+const castBarByRarity = rarityOrder.map(rarity => getCastBarSettings(store, rarity));
+
+check("a rarer rod's cast bar sweeps more slowly - every step up the rarity ladder",
+    castBarByRarity.every((settings, index) =>
+        index === 0 || settings.sweepMs > castBarByRarity[index - 1].sweepMs),
+    castBarByRarity.map(settings => settings.sweepMs).join(" < "));
+check("and more steadily - common wobbles the most, epic and above not at all",
+    castBarByRarity.every((settings, index) =>
+        index === 0 || settings.wobble <= castBarByRarity[index - 1].wobble)
+        && castBarByRarity[0].wobble > 0
+        && ["epic", "legendary", "mythic"].every(rarity => getCastBarSettings(store, rarity).wobble === 0));
+check("a rod with no rarity at all falls back to the plain sweep with no wobble", (function () {
+    const settings = getCastBarSettings(store, undefined);
+    return settings.sweepMs === store.gameConfig.fight.cast_bar_sweep_ms && settings.wobble === 0;
+})());
+
+check("a steady bar fills and empties exactly like the old one did", (function () {
+    const steady = { sweepMs: 1000, wobble: 0 };
+    return computeCastBarPosition(steady, 0, 0.3) === 0
+        && computeCastBarPosition(steady, 1000, 0.3) === 1
+        && Math.abs(computeCastBarPosition(steady, 500, 0.3) - 0.5) < 1e-9
+        && Math.abs(computeCastBarPosition(steady, 1500, 0.3) - 0.5) < 1e-9;
+})());
+
+check("a wobbly bar speeds up and slows down, but always starts at zero, stays on the bar and never runs backwards on the way out", (function () {
+    const wobbly = { sweepMs: 1000, wobble: 0.35 };
+    const steady = { sweepMs: 1000, wobble: 0 };
+    let previous = 0;
+    let differs = false;
+    for (let ms = 1; ms <= 3000; ms++) {
+        const position = computeCastBarPosition(wobbly, ms, 0.42);
+        if (position < 0 || position > 1) {
+            return false;
+        }
+        if (Math.abs(position - computeCastBarPosition(steady, ms, 0.42)) > 0.02) {
+            differs = true;
+        }
+        // On the way out it only ever climbs, until it reaches the end.
+        if (previous < 0.999 && position < previous && ms < 600) {
+            return false;
+        }
+        previous = position;
+    }
+    return computeCastBarPosition(wobbly, 0, 0.42) === 0 && differs;
+})());
+
+check("two casts on the same wobbly rod wobble differently", (function () {
+    const wobbly = { sweepMs: 1000, wobble: 0.35 };
+    return Math.abs(computeCastBarPosition(wobbly, 700, 0.1) - computeCastBarPosition(wobbly, 700, 0.6)) > 0.01;
+})());
+
+const materialTable = store.gameConfig.line_material_table;
+function castLineGear(material, strengthLb, rodBonus) {
+    return {
+        rod: { id: "r", depth_reach: ["shallow", "mid", "deep"], max_fish_lb: 50, cast_reach_bonus: rodBonus || 0 },
+        line: { id: "l", strength_lb: strengthLb, cast_reach_bonus: materialTable[material].cast_reach_bonus }
+    };
+}
+
+check("thin braid casts further than mono, and wire the shortest of all",
+    computeCastReachBonus(store, castLineGear("braid", 10)) > computeCastReachBonus(store, castLineGear("monofilament", 10))
+        && computeCastReachBonus(store, castLineGear("monofilament", 10)) > computeCastReachBonus(store, castLineGear("wire", 10)));
+check("line up to 20lb costs nothing extra, heavier line costs a little per 10lb, never more than the cap", (function () {
+    const fight = store.gameConfig.fight;
+    const light = computeCastReachBonus(store, castLineGear("monofilament", 20));
+    const sixty = computeCastReachBonus(store, castLineGear("monofilament", 60));
+    const huge = computeCastReachBonus(store, castLineGear("monofilament", 5000));
+    return light === 0
+        && Math.abs(sixty - (-4 * fight.line_cast_penalty_per_10_lb)) < 1e-9
+        && Math.abs(huge - (-fight.line_cast_penalty_max)) < 1e-9;
+})());
+check("the rod's length and the line add together",
+    Math.abs(computeCastReachBonus(store, castLineGear("braid", 10, 0.1)) - (0.1 + materialTable.braid.cast_reach_bonus)) < 1e-9);
+check("every real line gets its material's cast_reach_bonus filled in",
+    store.lists.lines.every(line => typeof line.cast_reach_bonus === "number"
+        && (!line.material || line.cast_reach_bonus === materialTable[line.material].cast_reach_bonus)));
+
+check("the line really moves where a cast lands - the same stop on the bar reaches deeper on braid than on wire", (function () {
+    const depths = ["shallow", "mid", "deep"];
+    const onBraid = depthFromCastPower(store, castLineGear("braid", 10, 0.1), depths, 0.63);
+    const onWire = depthFromCastPower(store, castLineGear("wire", 10, 0.1), depths, 0.63);
+    return onBraid === "deep" && onWire === "mid";
+})());
+
+check("the zones drawn on the cast bar match where a cast really lands, for every kind of setup", (function () {
+    const setups = [
+        castLineGear("monofilament", 10), castLineGear("braid", 10, 0.2), castLineGear("wire", 400, -0.15),
+        castLineGear("fluorocarbon", 30, 0.1),
+        { rod: { id: "r", depth_reach: ["mid", "deep"], max_fish_lb: 50 }, line: { id: "l", strength_lb: 8 } }
+    ];
+    const depths = ["shallow", "mid", "deep"];
+    for (const gear of setups) {
+        const zones = listCastDepthZones(store, gear, depths);
+        if (zones.length === 0 || zones[0].from !== 0 || zones[zones.length - 1].to !== 1) {
+            return false;
+        }
+        for (let index = 1; index < zones.length; index++) {
+            if (Math.abs(zones[index].from - zones[index - 1].to) > 1e-9) {
+                return false;
+            }
+        }
+        for (let step = 0; step <= 400; step++) {
+            const power = step / 400;
+            let zoneHere = null;
+            for (const zone of zones) {
+                if (power >= zone.from) {
+                    zoneHere = zone;
+                }
+            }
+            if (!zoneHere || zoneHere.depth !== depthFromCastPower(store, gear, depths, power)) {
+                return false;
+            }
+        }
+    }
+    return true;
+})());
+check("a setup that can reach nowhere draws no zones at all",
+    listCastDepthZones(store, castLineGear("monofilament", 10), []).length === 0);
+
+check("the rod's rarity comes from the copy in your hands, falling back to the content entry", (function () {
+    const state = createNewGameState(store);
+    const rodInstance = state.inventory.gear.find(item => item.instanceId === state.equippedSetup.rod);
+    const plain = equippedGearRarity(store, state, "rod");
+    rodInstance.rarity = "legendary";
+    const rolled = equippedGearRarity(store, state, "rod");
+    return plain === store.byId[rodInstance.contentId].rarity && rolled === "legendary";
+})());
+check("bait reads its own entry's rarity, and an empty slot has none", (function () {
+    const state = createNewGameState(store);
+    const baitRarity = equippedGearRarity(store, state, "bait");
+    state.equippedSetup.lure = null;
+    return baitRarity === store.byId[state.equippedSetup.bait].rarity
+        && equippedGearRarity(store, state, "lure") === undefined;
+})());
 
 // ---------------------------------------------------------------------------
 group("The clock and the calendar (design spec 7.1 and 7.3)");

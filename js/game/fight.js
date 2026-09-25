@@ -31,6 +31,17 @@ function getFightConfig(store) {
     return {
         castBarSweepMs: numberOr("cast_bar_sweep_ms", 1400),
 
+        // The settling beat before each stage goes live, rolled fresh for
+        // every stage somewhere in this range. (Roadmap 4, phase 54.)
+        stagePauseMinimumMs: numberOr("stage_pause_min_ms", 350),
+        stagePauseMaximumMs: numberOr("stage_pause_max_ms", 550),
+
+        // How much a line costs a cast for being heavy. See
+        // computeCastReachBonus below. (Roadmap 4, phase 54.)
+        lineCastFreeUpToLb: numberOr("line_cast_free_up_to_lb", 20),
+        lineCastPenaltyPer10Lb: numberOr("line_cast_penalty_per_10_lb", 0.01),
+        lineCastPenaltyMax: numberOr("line_cast_penalty_max", 0.1),
+
         waitMinimumMs: numberOr("wait_minimum_ms", 2000),
         waitMaximumMs: numberOr("wait_maximum_ms", 15000),
 
@@ -69,24 +80,123 @@ function getFightConfig(store) {
     };
 }
 
+/**
+ * How long the settling beat before one stage lasts: a fresh roll every
+ * time, somewhere between stage_pause_min_ms and stage_pause_max_ms. Long
+ * enough to see what the next stage is asking for before it starts timing
+ * you. (Roadmap 4, phase 54.)
+ */
+function rollStagePauseMs(store) {
+    const fightConfig = getFightConfig(store);
+    const low = Math.min(fightConfig.stagePauseMinimumMs, fightConfig.stagePauseMaximumMs);
+    const high = Math.max(fightConfig.stagePauseMinimumMs, fightConfig.stagePauseMaximumMs);
+    return randomBetween(low, high);
+}
+
 // ---------------------------------------------------------------------------
 // Stage 1 - the cast
 // ---------------------------------------------------------------------------
 
 /**
+ * How the cast bar moves for a rod of this rarity: how long one sweep takes,
+ * and how much it wobbles. A common rod is quick and unsteady, which makes
+ * it hard to stop exactly where you meant to; a rare one moves at a steady,
+ * controlled pace. Read from fight.cast_bar_by_rod_rarity in
+ * game_config.json. A rod with no rarity at all falls back to the plain
+ * cast_bar_sweep_ms with no wobble. (Roadmap 4, phase 54.)
+ *
+ * Returns { sweepMs, wobble }. wobble is 0 to 1: how far the bar's speed
+ * swings either side of its average (0.3 means anywhere from 70% to 130%).
+ */
+function getCastBarSettings(store, rodRarity) {
+    const fightConfig = getFightConfig(store);
+    const byRarity = (store.gameConfig.fight || {}).cast_bar_by_rod_rarity || {};
+    const row = rodRarity ? byRarity[rodRarity] : undefined;
+
+    const sweepMs = (row && typeof row.sweep_ms === "number" && row.sweep_ms > 0)
+        ? row.sweep_ms : fightConfig.castBarSweepMs;
+    const rawWobble = (row && typeof row.wobble === "number") ? row.wobble : 0;
+
+    // Above 0.9 the bar could all but stop, or run backwards - never useful.
+    return { sweepMs: sweepMs, wobble: Math.max(0, Math.min(0.9, rawWobble)) };
+}
+
+/**
+ * Where the cast bar is, 0 to 1, a given time into the stage.
+ *
+ * It fills and empties like a bouncing ball. A wobbly bar does not move at
+ * a constant speed: its clock is bent by two slow waves that never line up
+ * with the sweep, so it speeds up and slows down at slightly different
+ * points every time. The bending never runs time backwards, so the bar
+ * always keeps moving the same way until it turns round at an end.
+ *
+ * wobblePhase is any number (roll one per cast with randomFraction) - it
+ * shifts where the waves sit, so no two casts wobble the same way.
+ */
+function computeCastBarPosition(settings, elapsedMs, wobblePhase) {
+    const sweepMs = settings.sweepMs;
+    let bentMs = Math.max(0, elapsedMs);
+
+    if (settings.wobble > 0) {
+        // Two waves, one faster than a sweep and one slower. Their speeds
+        // add up to exactly `wobble`, so the bar's speed stays within
+        // 1 - wobble and 1 + wobble of its average.
+        const phase = (typeof wobblePhase === "number" ? wobblePhase : 0) * Math.PI * 2;
+        const fastWave = (Math.PI * 2) / (sweepMs * 0.73);
+        const slowWave = (Math.PI * 2) / (sweepMs * 1.91);
+        const fastShare = 0.6 * settings.wobble;
+        const slowShare = 0.4 * settings.wobble;
+
+        bentMs += (fastShare / fastWave) * (Math.sin(fastWave * bentMs + phase) - Math.sin(phase))
+            + (slowShare / slowWave) * (Math.sin(slowWave * bentMs + phase * 1.7) - Math.sin(phase * 1.7));
+    }
+
+    const position = (bentMs % (sweepMs * 2)) / sweepMs;
+    return position <= 1 ? position : (2 - position);
+}
+
+/**
+ * How much further (or shorter) this setup casts than the bar alone says -
+ * added to the bar's result before it picks a depth band.
+ *
+ * Two things add up: the rod's length (cast_reach_bonus, filled in from
+ * rod_length_table - roadmap 3 phase 37) and the line. A line's own
+ * cast_reach_bonus comes from its material (line_material_table: thin braid
+ * flies, stiff wire drags), and anything heavier than line_cast_free_up_to_lb
+ * loses a little more on top, up to line_cast_penalty_max. (Roadmap 4,
+ * phase 54.)
+ */
+function computeCastReachBonus(store, gear) {
+    const fightConfig = getFightConfig(store);
+
+    let bonus = (gear.rod && typeof gear.rod.cast_reach_bonus === "number")
+        ? gear.rod.cast_reach_bonus : 0;
+
+    if (gear.line) {
+        if (typeof gear.line.cast_reach_bonus === "number") {
+            bonus += gear.line.cast_reach_bonus;
+        }
+        if (typeof gear.line.strength_lb === "number" && gear.line.strength_lb > fightConfig.lineCastFreeUpToLb) {
+            const extraTens = (gear.line.strength_lb - fightConfig.lineCastFreeUpToLb) / 10;
+            bonus -= Math.min(fightConfig.lineCastPenaltyMax, extraTens * fightConfig.lineCastPenaltyPer10Lb);
+        }
+    }
+
+    return bonus;
+}
+
+/**
  * Turns how hard you cast into how deep the bait ends up.
  *
  * A weak cast lands in the nearest band this setup can reach, a full-power cast
- * in the furthest. Accuracy is never tested - this is a choice, not a skill
- * check. (Design spec 6.1.)
+ * in the furthest. (Design spec 6.1.)
  *
- * castPowerFraction is 0 to 1. The rod's own cast_reach_bonus - filled in
- * from rod_length_table by its length word, roadmap 3 phase 37 - is added on
- * top before that fraction picks a band: a long rod turns a mediocre cast
- * into one that still reaches deep water, a short rod makes even a good cast
- * fall short. This never needs its own clamp - the same overflow/underflow
- * guards below that already exist for a cast_power_fraction of 0 or 1 catch
- * it just as well.
+ * castPowerFraction is 0 to 1. computeCastReachBonus above - rod length and
+ * line - is added on top before that fraction picks a band: a long rod on
+ * thin line turns a mediocre cast into one that still reaches deep water, a
+ * short rod on heavy line makes even a good cast fall short. This never needs
+ * its own clamp - the same overflow/underflow guards below that already exist
+ * for a cast_power_fraction of 0 or 1 catch it just as well.
  */
 function depthFromCastPower(store, gear, fishableDepths, castPowerFraction) {
     const reachableDepths = findReachableDepths(store, gear, fishableDepths);
@@ -95,8 +205,7 @@ function depthFromCastPower(store, gear, fishableDepths, castPowerFraction) {
         return null;
     }
 
-    const reachBonus = (gear.rod && typeof gear.rod.cast_reach_bonus === "number")
-        ? gear.rod.cast_reach_bonus : 0;
+    const reachBonus = computeCastReachBonus(store, gear);
 
     let index = Math.floor((castPowerFraction + reachBonus) * reachableDepths.length);
 
@@ -108,6 +217,43 @@ function depthFromCastPower(store, gear, fishableDepths, castPowerFraction) {
     }
 
     return reachableDepths[index];
+}
+
+/**
+ * The depth zones to draw along the cast bar: which stretch of the bar lands
+ * in which depth, for this exact setup. Worked out from the same rule
+ * depthFromCastPower uses, so where a zone is drawn is exactly where a cast
+ * lands - reach bonus included, which is why a long rod's zones sit further
+ * left than a short rod's.
+ *
+ * Returns a list of { depth, from, to } with from and to as 0-1 bar
+ * positions, in order along the bar. A depth the reach bonus pushes
+ * entirely off the bar is left out. An empty list means nowhere to cast.
+ * (Roadmap 4, phase 54.)
+ */
+function listCastDepthZones(store, gear, fishableDepths) {
+    const reachableDepths = findReachableDepths(store, gear, fishableDepths);
+    const count = reachableDepths.length;
+    if (count === 0) {
+        return [];
+    }
+
+    const reachBonus = computeCastReachBonus(store, gear);
+    const zones = [];
+
+    for (let index = 0; index < count; index++) {
+        // Band `index` is where floor((power + bonus) * count) === index.
+        // The nearest band also catches everything below it, the furthest
+        // everything above - the same clamps depthFromCastPower applies.
+        const from = index === 0 ? 0 : Math.max(0, (index / count) - reachBonus);
+        const to = index === count - 1 ? 1 : Math.min(1, ((index + 1) / count) - reachBonus);
+
+        if (to > from) {
+            zones.push({ depth: reachableDepths[index], from: from, to: to });
+        }
+    }
+
+    return zones;
 }
 
 // ---------------------------------------------------------------------------
