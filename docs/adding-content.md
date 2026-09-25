@@ -228,8 +228,9 @@ Leave it out entirely (or write `null`) for the normal case.
 
 | Field | What it changes |
 |---|---|
-| `hookset_window_ms` | How long you get to react to the bite |
-| `perfect_window_ms` | The bright band in the middle of that window |
+| `hookset_bar_ms` | How long the hook-set bar takes to fill once the fish bites |
+| `hookset_miss_escape` | The chance a missed hook set loses the fish (0 to 1) |
+| `catch_after_hookset` | The chance a clean hook set simply lands it, no fight (0 to 1) |
 | `stamina` | How long the fight lasts |
 | `tension_band_width` | How wide the safe band is. Narrower is harder |
 | `min_tension_floor` | Where the bottom of the band sits. Higher means you must keep real pressure on |

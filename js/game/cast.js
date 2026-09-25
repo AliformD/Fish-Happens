@@ -86,9 +86,9 @@ function findGearFailure(store, gear, catchResult) {
  * Returns either:
  *   { ok: false, setupProblems: [ ... ] }
  * or a cast session:
- *   { ok: true, gear, catchResult, passers, noBite, waitMs, windows, plan,
+ *   { ok: true, gear, catchResult, passers, noBite, waitMs, hooksetBar, plan,
  *     gearFailure, baitMessage, gearMessages }
- * catchResult is null (and windows, plan and gearFailure are missing) when
+ * catchResult is null (and hooksetBar, plan and gearFailure are missing) when
  * nothing bit.
  */
 function beginCast(store, gameState, castPowerFraction) {
@@ -180,7 +180,7 @@ function beginCast(store, gameState, castPowerFraction) {
 
     // Only something that bit has a hookset, a fight or gear to break.
     if (catchResult !== null) {
-        castSession.windows = computeHooksetWindows(store, catchResult.catchable, gear);
+        castSession.hooksetBar = buildHooksetBar(store, gameState, gear, catchResult.catchable);
         castSession.plan = planFightStages(store, gameState, catchResult, gear);
         castSession.gearFailure = findGearFailure(store, gear, catchResult);
     }

@@ -1,8 +1,13 @@
 // ---------------------------------------------------------------------------
 // minigame-hookset.js
-// Setting the hook: a reaction window with a bright perfect zone in the
-// middle, then - after an ordinary set - a few quick taps to drive the hook
-// home. (Design spec 6.3.)
+// Stage 4: Fish Happens. The bite hits - the signature sound, a flash and a
+// shake - and the hook-set bar starts to fill. Stop it inside the target;
+// the bright strip in the middle is a perfect set. (Roadmap 4, phase 56.)
+//
+// The bar itself was rolled when the cast landed (buildHooksetBar,
+// js/game/fight.js): how fast it fills, and where its target sits. What a
+// hit or a miss MEANS - is it caught, does it get away, does the fight go
+// on - is decided in js/game/encounter.js.
 //
 // Runs inside the shell in view-minigame.js - see that file for what "run" is.
 // ---------------------------------------------------------------------------
@@ -10,28 +15,41 @@
 const MINIGAME_HOOKSET_STAGE = {
 
     begin: function (run) {
-        run.setStage("hookset", "Set the hook", "SET THE HOOK",
-            "Tap now. The bright band in the middle is a perfect set.");
+        run.setStage("hookset", "Fish Happens", "FISH HAPPENS!",
+            "Stop the bar inside the target. The bright strip is a perfect set.");
 
-        const windows = run.castSession.windows;
+        // The bite itself: the sound, a flash and a shake, all at once.
+        playSound(run.app, "fish_happens");
+        run.panel.classList.remove("fish-happens-alert");
+        void run.panel.offsetWidth;
+        run.panel.classList.add("fish-happens-alert");
 
-        // Mark where the perfect window sits inside the whole window.
-        const perfectZone = makeElement("div", "perfect-zone");
-        perfectZone.style.left = ((windows.perfectStartMs / windows.windowMs) * 100) + "%";
-        perfectZone.style.width = ((windows.perfectMs / windows.windowMs) * 100) + "%";
+        const bar = run.castSession.hooksetBar;
 
-        run.state.fill = run.addBar("hookset-bar", [perfectZone]);
+        const target = makeElement("div", "hookset-target");
+        target.style.left = (bar.targetFrom * 100) + "%";
+        target.style.width = ((bar.targetTo - bar.targetFrom) * 100) + "%";
+
+        const perfect = makeElement("div", "hookset-perfect");
+        perfect.style.left = (bar.perfectFrom * 100) + "%";
+        perfect.style.width = ((bar.perfectTo - bar.perfectFrom) * 100) + "%";
+
+        run.state.fill = run.addBar("hookset-bar", [target, perfect]);
         run.state.taken = false;
 
         run.addBigButton("SET", function () { run.pressPrimary(); });
     },
 
-    frame: function (run, now) {
-        const windows = run.castSession.windows;
-        const elapsed = Math.max(0, now - run.stageStartedAt);
-        run.state.fill.style.width = Math.min(100, (elapsed / windows.windowMs) * 100) + "%";
+    frame: function (run, now, deltaSeconds, stageIsLive) {
+        if (!stageIsLive || run.state.taken) {
+            return;
+        }
 
-        if (elapsed > windows.windowMs && !run.state.taken) {
+        const position = MINIGAME_HOOKSET_STAGE.positionAt(run, now);
+        run.state.fill.style.width = Math.min(100, position * 100) + "%";
+
+        // The bar ran out with no press at all.
+        if (position >= 1) {
             run.state.taken = true;
             MINIGAME_HOOKSET_STAGE.miss(run);
         }
@@ -43,94 +61,61 @@ const MINIGAME_HOOKSET_STAGE = {
         }
         run.state.taken = true;
 
-        const quality = judgeHookset(run.castSession.windows, pressedAt - run.stageStartedAt);
+        // Judged at the moment the press arrived.
+        const position = MINIGAME_HOOKSET_STAGE.positionAt(run, pressedAt);
+        run.state.fill.style.width = Math.min(100, position * 100) + "%";
 
+        const quality = judgeHooksetBar(run.castSession.hooksetBar, position);
         if (quality === "missed") {
             MINIGAME_HOOKSET_STAGE.miss(run);
             return;
         }
 
         playSound(run.app, "hookset_snap");
+        MINIGAME_HOOKSET_STAGE.hooked(run, quality === "perfect" ? "perfect" : "normal");
+    },
 
-        if (quality === "perfect") {
-            beginFightOrFinish(run, "perfect", 0);
+    positionAt: function (run, now) {
+        return Math.max(0, now - run.stageStartedAt) / run.castSession.hooksetBar.fillMs;
+    },
+
+    /**
+     * A clean set. Common and uncommon fish, junk and special items are
+     * usually caught right here; everything else goes on to be fought.
+     */
+    hooked: function (run, quality) {
+        const store = run.store;
+        const castSession = run.castSession;
+
+        if (decideCatchAfterHookset(store, castSession)) {
+            const bonus = quality === "perfect"
+                ? ((store.gameConfig.fight || {}).perfect_hookset_value_bonus || 1)
+                : 1;
+            run.finish(finishCastLanded(store, run.gameState, castSession, bonus));
             return;
         }
 
-        run.enterStage(MINIGAME_SETTING_STAGE);
+        beginFightOrFinish(run, quality, 0);
     },
 
+    /**
+     * A missed set. The fish might be gone - rarer and bigger ones are likelier
+     * to run - or it might still be on, barely, in which case it always has
+     * to be fought.
+     */
     miss: function (run) {
         const store = run.store;
-        const gameState = run.gameState;
         const castSession = run.castSession;
 
         playSound(run.app, "hookset_miss");
-        recordEvent(store, gameState, "Missed the hookset. Whatever it was, it's gone.", "warn");
 
-        // The one loss route that never reaches finishCastLost, so it needs
-        // its own roll for the equipped lure/rig - never a line-snap here,
-        // since nothing was ever hooked to snap the line against.
-        const lossMessages = rollLureRigLossOnFailure(store, gameState, false);
-
-        run.finish({
-            kind: "missed",
-            catchResult: castSession.catchResult,
-            baitMessage: castSession.baitMessage,
-            gearMessages: (castSession.gearMessages || []).concat(lossMessages),
-            worldChanges: castSession.worldChanges
-        });
-    }
-};
-
-/**
- * Driving the hook home after an ordinary (not perfect) set: a few quick
- * taps. Too slow is never a failure - it just earns less of the bonus.
- */
-const MINIGAME_SETTING_STAGE = {
-
-    begin: function (run) {
-        const fightConfig = run.store.gameConfig.fight || {};
-        run.state.tapsWanted = typeof fightConfig.set_the_hook_taps === "number" ? fightConfig.set_the_hook_taps : 3;
-        run.state.windowMs = typeof fightConfig.set_the_hook_window_ms === "number"
-            ? fightConfig.set_the_hook_window_ms : 2500;
-        run.state.tapsTaken = 0;
-
-        run.setStage("setting", "Set the hook", "Drive it home",
-            "Tap " + run.state.tapsWanted + " times, quickly.");
-
-        const pips = makeElement("div", "tap-pips");
-        for (let index = 0; index < run.state.tapsWanted; index++) {
-            pips.appendChild(makeElement("div", "tap-pip", ""));
-        }
-        run.graphics.appendChild(pips);
-
-        run.addBigButton("SET", function () { run.pressPrimary(); });
-    },
-
-    frame: function (run, now) {
-        const elapsed = Math.max(0, now - run.stageStartedAt);
-        if (elapsed >= run.state.windowMs) {
-            beginFightOrFinish(run, "normal", run.state.tapsTaken / run.state.tapsWanted);
-        }
-    },
-
-    press: function (run) {
-        if (run.currentStage !== "setting" || !run.isStageLive()) {
+        if (rollHooksetMissEscape(store, castSession.catchResult)) {
+            run.finish(finishCastEscaped(store, run.gameState, castSession,
+                "It spat the hook.",
+                "You missed the hook set, and it was gone before you could try again."));
             return;
         }
 
-        run.state.tapsTaken += 1;
-
-        const pips = run.graphics.querySelectorAll(".tap-pip");
-        for (let index = 0; index < pips.length; index++) {
-            if (index < run.state.tapsTaken) {
-                pips[index].classList.add("tap-pip-done");
-            }
-        }
-
-        if (run.state.tapsTaken >= run.state.tapsWanted) {
-            beginFightOrFinish(run, "normal", 1);
-        }
+        beginFightOrFinish(run, "normal", 0, "Still on - barely! ");
     }
 };

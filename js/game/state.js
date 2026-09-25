@@ -193,6 +193,7 @@ function createNewGameState(store) {
         settings: {
             simplifiedFights: false,
 
+
             // Which key does what in the minigame. Click always works too -
             // these are an optional shortcut, not the only way to play.
             // See getKeyBindings() in view-minigame.js for the fallback used

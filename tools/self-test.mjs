@@ -26,7 +26,9 @@ const {
     slotStorageKey, listSlots, createNewSlot, copySlot, deleteSlot, renameSlot,
     loadSlot, peekSlotSummary, importSlotFromText, decideStartupSlot,
     requestSlotPickerOnNextLoad,
-    planFightStages, computeHooksetWindows, judgeHookset,
+    planFightStages, buildHooksetBar, judgeHooksetBar, computeHooksetGrace,
+    computeHooksetMissEscapeChance, rollHooksetMissEscape, computeCatchAfterHooksetChance,
+    decideCatchAfterHookset, finishCastEscaped,
     createFightSession, advanceFight, describeFightLoss,
     depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
     findReachableDepths, rollWaitMilliseconds,
@@ -610,32 +612,146 @@ check("rare and above get the full fight with direction",
         planFightStages(store, fakeGameState(), fakeCatch("fish", rarity, 4), fightTestGear).style === "full"));
 
 // ---------------------------------------------------------------------------
-group("The hookset window (design spec 6.3)");
+group("Fish Happens: setting the hook (roadmap 4, phase 56)");
 
-const commonWindows = computeHooksetWindows(store, { rarity: "common" }, fightTestGear);
-const legendaryWindows = computeHooksetWindows(store, { rarity: "legendary" }, fightTestGear);
+const hooksetConfig = store.gameConfig.hookset;
 
-check("a rarer fish gives you less time to react",
-    legendaryWindows.windowMs < commonWindows.windowMs,
-    commonWindows.windowMs + "ms vs " + legendaryWindows.windowMs + "ms");
-check("and a much smaller perfect zone inside it",
-    legendaryWindows.perfectMs < commonWindows.perfectMs);
-check("the perfect zone sits in the middle of the window",
-    Math.abs((commonWindows.perfectStartMs + commonWindows.perfectEndMs) / 2 - commonWindows.windowMs / 2) < 0.001);
+check("the hook-set bar takes the fish tier's own time to fill, and a sensitive rod slows it down", (function () {
+    const tierMs = store.difficultyTiers.common.hookset_bar_ms;
+    const state = createNewGameState(store);
+    const plain = buildHooksetBar(store, state, fightTestGear, { rarity: "common", type: "fish" });
+    const sensitive = buildHooksetBar(store, state,
+        Object.assign({}, fightTestGear, { rod: Object.assign({}, fightTestGear.rod, { hookset_window_mod: 120 }) }),
+        { rarity: "common", type: "fish" });
+    const dull = buildHooksetBar(store, state,
+        Object.assign({}, fightTestGear, { rod: Object.assign({}, fightTestGear.rod, { hookset_window_mod: -5000 }) }),
+        { rarity: "common", type: "fish" });
+    return plain.fillMs === tierMs && sensitive.fillMs === tierMs + 120
+        && dull.fillMs === hooksetConfig.minimum_fill_ms;
+})());
 
-const forgivingRod = Object.assign({}, fightTestGear, {
-    rod: Object.assign({}, fightTestGear.rod, { hookset_window_mod: 200 })
-});
-check("a rod's hookset_window_mod widens the window",
-    computeHooksetWindows(store, { rarity: "common" }, forgivingRod).windowMs
-        === commonWindows.windowMs + 200);
+check("the target's size comes from the tackle: the rarer of bait and lure, plus the rig on top", (function () {
+    const state = createNewGameState(store);
+    const baitOnly = computeHooksetGrace(store, state);
+    state.equippedSetup.lure = addGear(store, state, "spoon_lure", "epic").instanceId;
+    const withLure = computeHooksetGrace(store, state);
+    state.equippedSetup.rig = addGear(store, state, "split_shot_rig", "legendary").instanceId;
+    const withRig = computeHooksetGrace(store, state);
+    const baitRarity = store.byId[state.equippedSetup.bait].rarity;
+    return Math.abs(baitOnly - hooksetConfig.grace_by_rarity[baitRarity]) < 1e-9
+        && Math.abs(withLure - hooksetConfig.grace_by_rarity.epic) < 1e-9
+        && Math.abs(withRig - (hooksetConfig.grace_by_rarity.epic + hooksetConfig.rig_grace_by_rarity.legendary)) < 1e-9;
+})());
 
-check("tapping in the middle is a perfect set",
-    judgeHookset(commonWindows, commonWindows.windowMs / 2) === "perfect");
-check("tapping early but inside is a normal set",
-    judgeHookset(commonWindows, 10) === "normal");
-check("tapping after the window closes is a miss",
-    judgeHookset(commonWindows, commonWindows.windowMs + 1) === "missed");
+check("the target always lands somewhere from 40% to 100% of the bar, with the perfect strip as its middle third", (function () {
+    const state = createNewGameState(store);
+    const width = computeHooksetGrace(store, state);
+    let lowest = 1;
+    let highest = 0;
+    for (let index = 0; index < 1000; index++) {
+        const bar = buildHooksetBar(store, state, fightTestGear, { rarity: "rare", type: "fish" });
+        if (bar.targetFrom < hooksetConfig.target_min_position - 1e-9 || bar.targetTo > 1 + 1e-9
+            || Math.abs((bar.targetTo - bar.targetFrom) - width) > 1e-9) {
+            return false;
+        }
+        const perfectMiddle = (bar.perfectFrom + bar.perfectTo) / 2;
+        const targetMiddle = (bar.targetFrom + bar.targetTo) / 2;
+        if (Math.abs(perfectMiddle - targetMiddle) > 1e-9
+            || Math.abs((bar.perfectTo - bar.perfectFrom) - width * hooksetConfig.perfect_share) > 1e-9) {
+            return false;
+        }
+        lowest = Math.min(lowest, bar.targetFrom);
+        highest = Math.max(highest, bar.targetTo);
+    }
+    // And it really does move around - not parked in one place.
+    return lowest < 0.45 && highest > 0.95;
+})());
+
+check("stopping the bar: the strip is perfect, the rest of the target a hit, anywhere else - or running out - a miss", (function () {
+    const bar = { targetFrom: 0.5, targetTo: 0.62, perfectFrom: 0.54, perfectTo: 0.58 };
+    return judgeHooksetBar(bar, 0.56) === "perfect"
+        && judgeHooksetBar(bar, 0.51) === "hit"
+        && judgeHooksetBar(bar, 0.61) === "hit"
+        && judgeHooksetBar(bar, 0.49) === "missed"
+        && judgeHooksetBar(bar, 0.63) === "missed"
+        && judgeHooksetBar(bar, 1.01) === "missed";
+})());
+
+check("a missed hook set loses rarer fish more often, and bigger ones more often still - never past the cap", (function () {
+    const chances = store.vocabulary.rarities.map(rarity =>
+        computeHooksetMissEscapeChance(store, { catchable: { rarity: rarity, type: "fish" }, fractionOfRange: 0 }));
+    const smallRare = computeHooksetMissEscapeChance(store, { catchable: { rarity: "rare", type: "fish" }, fractionOfRange: 0 });
+    const hugeRare = computeHooksetMissEscapeChance(store, { catchable: { rarity: "rare", type: "fish" }, fractionOfRange: 1 });
+    const recordMythic = computeHooksetMissEscapeChance(store, { catchable: { rarity: "mythic", type: "fish" }, fractionOfRange: 3 });
+    // A fish whose own override would push it past certain still stops at the cap.
+    const overCap = computeHooksetMissEscapeChance(store,
+        { catchable: { rarity: "mythic", type: "fish", fight_override: { hookset_miss_escape: 0.9 } }, fractionOfRange: 1 });
+    return chances.every((chance, index) => index === 0 || chance > chances[index - 1])
+        && Math.abs(chances[0] - store.difficultyTiers.common.hookset_miss_escape) < 1e-9
+        && Math.abs(hugeRare - smallRare - hooksetConfig.miss_size_escape_bonus) < 1e-9
+        && recordMythic <= hooksetConfig.escape_chance_cap
+        && overCap === hooksetConfig.escape_chance_cap;
+})());
+check("and the roll really follows that chance", (function () {
+    const catchResult = { catchable: { rarity: "epic", type: "fish" }, fractionOfRange: 0.5 };
+    const expected = computeHooksetMissEscapeChance(store, catchResult);
+    let escapes = 0;
+    for (let index = 0; index < 4000; index++) {
+        if (rollHooksetMissEscape(store, catchResult)) { escapes += 1; }
+    }
+    return Math.abs(escapes / 4000 - expected) < 0.03;
+})());
+
+function hooksetSession(type, rarity, sizeInPounds, extras) {
+    return Object.assign({
+        catchResult: { catchable: { type: type, rarity: rarity }, sizeInPounds: sizeInPounds },
+        gear: fightTestGear,
+        gearFailure: null
+    }, extras || {});
+}
+check("after a clean hook set, common and uncommon fish and junk are usually caught right there - rarer fish never are",
+    computeCatchAfterHooksetChance(store, hooksetSession("fish", "common", 2)) === 0.85
+        && computeCatchAfterHooksetChance(store, hooksetSession("fish", "uncommon", 2)) === 0.85
+        && computeCatchAfterHooksetChance(store, hooksetSession("junk", "common", null)) === hooksetConfig.non_fish_catch_after_hookset
+        && ["rare", "epic", "legendary", "mythic"].every(rarity =>
+            computeCatchAfterHooksetChance(store, hooksetSession("fish", rarity, 2)) === 0));
+check("but never when the gear is about to fail, or the fish outweighs the line - those always have to be fought",
+    computeCatchAfterHooksetChance(store, hooksetSession("fish", "common", 2, { gearFailure: { headline: "x" } })) === 0
+        && computeCatchAfterHooksetChance(store, hooksetSession("fish", "common", fightTestGear.line.strength_lb + 1)) === 0);
+check("the instant catch comes up about 85% of the time", (function () {
+    let caught = 0;
+    for (let index = 0; index < 4000; index++) {
+        if (decideCatchAfterHookset(store, hooksetSession("fish", "common", 2))) { caught += 1; }
+    }
+    return Math.abs(caught / 4000 - 0.85) < 0.025;
+})());
+
+check("a fish that gets away is an escaped outcome, and nothing goes in the journal", (function () {
+    const state = createNewGameState(store);
+    const outcome = finishCastEscaped(store, state, { catchResult: { catchable: { id: "x" } }, gearMessages: [] },
+        "It spat the hook.", "Gone.");
+    return outcome.kind === "escaped" && outcome.failure.headline === "It spat the hook."
+        && Object.keys(state.journal).length === 0;
+})());
+
+check("a cast that bites carries its hook-set bar, rolled when the cast landed", (function () {
+    for (let index = 0; index < 40; index++) {
+        const state = createNewGameState(store);
+        const session = beginCast(store, state, 0.5);
+        if (session.ok && !session.noBite) {
+            return typeof session.hooksetBar.fillMs === "number"
+                && session.hooksetBar.targetFrom >= hooksetConfig.target_min_position;
+        }
+    }
+    return false;
+})());
+
+check("every difficulty tier sets its own hook-set bar, miss escape and instant-catch chance, and the old tap-to-set numbers are gone",
+    store.vocabulary.rarities.every(rarity => {
+        const tier = store.difficultyTiers[rarity];
+        return typeof tier.hookset_bar_ms === "number" && typeof tier.hookset_miss_escape === "number"
+            && typeof tier.catch_after_hookset === "number" && tier.hookset_window_ms === undefined;
+    }) && store.gameConfig.fight.set_the_hook_taps === undefined);
 
 // ---------------------------------------------------------------------------
 group("The fight (design spec 6.4)");

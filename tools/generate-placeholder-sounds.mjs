@@ -9,7 +9,9 @@
 //
 // HOW TO RUN IT:  node tools/generate-placeholder-sounds.mjs
 // Writes into assets/sounds/ by default; pass a different folder as the
-// first argument to write somewhere else.
+// first argument to write somewhere else. Add --only=id,id to write just
+// those sounds - every noise layer is random, so rewriting all of them
+// changes every file, not just the one you meant to touch.
 //
 // TO CHANGE A SOUND: edit its entry in the SOUNDS table below and re-run.
 // TO ADD ONE: add a new entry - id becomes <id>.wav - then add a matching
@@ -143,8 +145,31 @@ function renderSound(durationSeconds, layers) {
     return Buffer.concat([header, dataBuffer]);
 }
 
-const outDir = process.argv[2] || defaultOutDir;
+const plainArguments = process.argv.slice(2).filter(argument => !argument.startsWith("--"));
+const onlyArgument = process.argv.slice(2).find(argument => argument.startsWith("--only="));
+const onlyIds = onlyArgument ? onlyArgument.slice("--only=".length).split(",").filter(Boolean) : null;
+const outDir = plainArguments[0] || defaultOutDir;
 mkdirSync(outDir, { recursive: true });
+
+/**
+ * The drag of a reel giving line, as a list of layers: short, rounded clicks
+ * that start slow and speed up, each a touch higher than the last - the
+ * "zzzzt" of line ripping off. Used by the Fish Happens bite sound.
+ */
+function buildDragRatchet() {
+    const clicks = [];
+    let at = 0;
+    let gap = 0.034;
+    let pitch = 900;
+    while (at < 0.25) {
+        clicks.push({ type: "tone", wave: "sine", startAt: at, duration: 0.016, attack: 0.002, curve: "exp",
+            frequency: pitch, frequencyEnd: pitch * 0.92, gain: 0.26 + at * 0.5 });
+        at += gap;
+        gap = Math.max(0.013, gap * 0.86);
+        pitch = Math.min(1400, pitch * 1.045);
+    }
+    return clicks;
+}
 
 const SOUNDS = {
     // The rod swinging - a rising-then-falling filtered noise sweep.
@@ -173,6 +198,36 @@ const SOUNDS = {
             { type: "tone", wave: "square", startAt: 0, duration: 0.03, attack: 0.001, curve: "exp",
               frequency: 1400, gain: 0.35 }
         ]
+    },
+
+    // FISH HAPPENS - the bite. The most important sound in the game: the
+    // moment the player has to react. The "reel scream": the line ripping off
+    // the drag, a deep thump as the rod loads, and a rising two-note chime -
+    // "ding-DING, go!". (Roadmap 4, phase 56 - picked by the designer from
+    // three candidates, then retuned to stay satisfying at full volume.)
+    //
+    // Tuned to be distinct without being harsh at full volume: the drag is a
+    // ratchet of short, rounded clicks that speed up, pitched 0.9-1.4kHz
+    // rather than a buzzy sawtooth sweep, over a heavily muffled line hiss;
+    // the chime's notes sit at or under 1.6kHz with soft (8ms) onsets and
+    // only a whisper of overtone, keeping energy out of the 2-5kHz band ears
+    // are most sensitive to. The low thump is what makes it feel satisfying.
+    fish_happens: {
+        duration: 1.05,
+        layers: buildDragRatchet().concat([
+            { type: "noise", startAt: 0, duration: 0.26, attack: 0.03, curve: "linear", lowpass: 0.8, gain: 0.16 },
+            { type: "tone", wave: "sine", startAt: 0.24, duration: 0.34, attack: 0.003, curve: "exp",
+              frequency: 130, frequencyEnd: 48, gain: 0.95 },
+            { type: "noise", startAt: 0.24, duration: 0.07, attack: 0.002, curve: "exp", lowpass: 0.9, gain: 0.3 },
+            { type: "tone", wave: "sine", startAt: 0.27, duration: 0.5, attack: 0.008, curve: "exp",
+              frequency: 1046.5, gain: 0.3 },
+            { type: "tone", wave: "sine", startAt: 0.27, duration: 0.3, attack: 0.008, curve: "exp",
+              frequency: 2093, gain: 0.04 },
+            { type: "tone", wave: "sine", startAt: 0.37, duration: 0.66, attack: 0.008, curve: "exp",
+              frequency: 1567.98, gain: 0.36 },
+            { type: "tone", wave: "sine", startAt: 0.37, duration: 0.66, attack: 0.012, curve: "exp",
+              frequency: 783.99, gain: 0.14 }
+        ])
     },
 
     // Setting the hook - a decisive, positive snap.
@@ -391,6 +446,9 @@ const SOUNDS = {
 };
 
 for (const [name, spec] of Object.entries(SOUNDS)) {
+    if (onlyIds && !onlyIds.includes(name)) {
+        continue;
+    }
     const wav = renderSound(spec.duration, spec.layers);
     const outPath = outDir + "/" + name + ".wav";
     writeFileSync(outPath, wav);
