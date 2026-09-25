@@ -326,8 +326,12 @@ const SCHEMAS = {
         friendlyName: "difficulty tier",
         isSingleObject: true,
         fields: {
-            hookset_window_ms:     { required: true, kind: "number", minimum: 0 },
-            perfect_window_ms:     { required: true, kind: "number", minimum: 0 },
+            // Setting the hook (roadmap 4, phase 56): how long the hook-set bar
+            // takes to fill, the chance a missed set loses the fish, and the
+            // chance a clean set simply lands it with no fight at all.
+            hookset_bar_ms:        { required: true, kind: "number", minimum: 0 },
+            hookset_miss_escape:   { required: true, kind: "number", minimum: 0, maximum: 1 },
+            catch_after_hookset:   { required: true, kind: "number", minimum: 0, maximum: 1 },
             stamina:               { required: true, kind: "number", minimum: 0 },
             tension_band_width:    { required: true, kind: "number", minimum: 0, maximum: 1 },
             min_tension_floor:     { required: true, kind: "number", minimum: 0, maximum: 1 },

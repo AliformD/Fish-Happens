@@ -45,9 +45,6 @@ function getFightConfig(store) {
         waitMinimumMs: numberOr("wait_minimum_ms", 2000),
         waitMaximumMs: numberOr("wait_maximum_ms", 15000),
 
-        hooksetMinimumWindowMs: numberOr("hookset_minimum_window_ms", 150),
-        setTheHookTaps: numberOr("set_the_hook_taps", 3),
-        setTheHookWindowMs: numberOr("set_the_hook_window_ms", 2500),
         perfectHooksetStaminaMultiplier: numberOr("perfect_hookset_stamina_multiplier", 0.7),
         perfectHooksetValueBonus: numberOr("perfect_hookset_value_bonus", 1.15),
 
@@ -284,58 +281,120 @@ function rollWaitMilliseconds(store, gear) {
 }
 
 // ---------------------------------------------------------------------------
-// Stage 3 - the hookset
+// Stage 4 of the encounter - Fish Happens: setting the hook
 // ---------------------------------------------------------------------------
 
 /**
- * How long you get to react, and where the perfect moment sits inside it.
- *
- * Both come from the fish's difficulty tier, then the rod adjusts the outer
- * window. A rare fish gives you less time AND a much smaller perfect zone
- * inside that time. (Design spec 6.3.)
+ * Reads the hookset tuning block out of game_config, with sane fallbacks so
+ * a half-written config never stops a cast. (Roadmap 4, phase 56.)
  */
-function computeHooksetWindows(store, catchable, gear) {
-    const tier = getFightSettings(store, catchable);
-    const fightConfig = getFightConfig(store);
+function getHooksetConfig(store) {
+    const config = store.gameConfig.hookset || {};
 
-    const rodModifier = (gear.rod && typeof gear.rod.hookset_window_mod === "number")
-        ? gear.rod.hookset_window_mod
-        : 0;
-
-    let windowMs = (typeof tier.hookset_window_ms === "number" ? tier.hookset_window_ms : 800)
-        + rodModifier;
-
-    if (windowMs < fightConfig.hooksetMinimumWindowMs) {
-        windowMs = fightConfig.hooksetMinimumWindowMs;
+    function numberOr(fieldName, fallback) {
+        return typeof config[fieldName] === "number" ? config[fieldName] : fallback;
     }
-
-    let perfectMs = typeof tier.perfect_window_ms === "number" ? tier.perfect_window_ms : 200;
-    if (perfectMs > windowMs) {
-        perfectMs = windowMs;
-    }
-
-    // The perfect moment sits in the middle of the window.
-    const perfectStartMs = (windowMs - perfectMs) / 2;
 
     return {
-        windowMs: windowMs,
-        perfectMs: perfectMs,
-        perfectStartMs: perfectStartMs,
-        perfectEndMs: perfectStartMs + perfectMs
+        graceByRarity: config.grace_by_rarity || {},
+        rigGraceByRarity: config.rig_grace_by_rarity || {},
+        defaultGrace: numberOr("default_grace", 0.1),
+        targetMinPosition: numberOr("target_min_position", 0.4),
+        targetMaxPosition: numberOr("target_max_position", 1),
+        perfectShare: numberOr("perfect_share", 1 / 3),
+        defaultFillMs: numberOr("default_fill_ms", 1200),
+        minimumFillMs: numberOr("minimum_fill_ms", 400),
+        missSizeEscapeBonus: numberOr("miss_size_escape_bonus", 0.2),
+        escapeChanceCap: numberOr("escape_chance_cap", 0.95),
+        nonFishCatchAfterHookset: numberOr("non_fish_catch_after_hookset", 0.85)
     };
 }
 
 /**
- * Judges a tap. Returns "perfect", "normal", or "missed".
+ * How wide the hook-set target is, as a share of the bar - its "grace".
+ *
+ * It comes from the tackle, not the fish: the rarer of the bait and the lure
+ * sets the base (hookset.grace_by_rarity), and a rig adds its own on top
+ * (hookset.rig_grace_by_rarity). Rarity is the rolled rarity of the exact
+ * copies equipped, the same way the cast bar reads the rod's
+ * (equippedGearRarity, js/game/durability.js). No bait or lure rarity at all
+ * falls back to hookset.default_grace. (Roadmap 4, phase 56.)
  */
-function judgeHookset(windows, tapAtMs) {
-    if (tapAtMs > windows.windowMs) {
+function computeHooksetGrace(store, gameState) {
+    const hooksetConfig = getHooksetConfig(store);
+    const rarityOrder = store.vocabulary.rarities || [];
+
+    let bestRarity = null;
+    for (const slotName of ["bait", "lure"]) {
+        const rarity = equippedGearRarity(store, gameState, slotName);
+        if (rarity && (bestRarity === null || rarityOrder.indexOf(rarity) > rarityOrder.indexOf(bestRarity))) {
+            bestRarity = rarity;
+        }
+    }
+
+    let grace = (bestRarity && typeof hooksetConfig.graceByRarity[bestRarity] === "number")
+        ? hooksetConfig.graceByRarity[bestRarity]
+        : hooksetConfig.defaultGrace;
+
+    const rigRarity = equippedGearRarity(store, gameState, "rig");
+    if (rigRarity && typeof hooksetConfig.rigGraceByRarity[rigRarity] === "number") {
+        grace += hooksetConfig.rigGraceByRarity[rigRarity];
+    }
+
+    return Math.max(0.02, Math.min(grace, hooksetConfig.targetMaxPosition - hooksetConfig.targetMinPosition));
+}
+
+/**
+ * The hook-set bar for one bite: how long it takes to fill, and where its
+ * target zone and perfect strip sit.
+ *
+ * The bar fills once, 0 to 1, over fillMs - the fish's own tier's
+ * hookset_bar_ms, slowed down by a sensitive rod (its action's
+ * hookset_window_mod, in milliseconds - a fast tip telegraphs the bite and
+ * gives you longer) or sped up by a slow one. The target is a zone of the
+ * grace's width, dropped at a random spot between hookset.target_min_position
+ * and target_max_position (40% to 100% of the bar), with the perfect strip as
+ * its middle share. Rolled once per bite, in beginCast. (Roadmap 4, phase 56.)
+ *
+ * Returns { fillMs, targetFrom, targetTo, perfectFrom, perfectTo } with
+ * positions as 0-1 fractions of the bar.
+ */
+function buildHooksetBar(store, gameState, gear, catchable) {
+    const hooksetConfig = getHooksetConfig(store);
+    const tier = getFightSettings(store, catchable);
+
+    const rodModifier = (gear.rod && typeof gear.rod.hookset_window_mod === "number")
+        ? gear.rod.hookset_window_mod : 0;
+    const baseFillMs = typeof tier.hookset_bar_ms === "number" ? tier.hookset_bar_ms : hooksetConfig.defaultFillMs;
+    const fillMs = Math.max(hooksetConfig.minimumFillMs, baseFillMs + rodModifier);
+
+    const width = computeHooksetGrace(store, gameState);
+    const targetFrom = randomBetween(hooksetConfig.targetMinPosition, hooksetConfig.targetMaxPosition - width);
+    const perfectWidth = width * hooksetConfig.perfectShare;
+    const perfectFrom = targetFrom + (width - perfectWidth) / 2;
+
+    return {
+        fillMs: fillMs,
+        targetFrom: targetFrom,
+        targetTo: targetFrom + width,
+        perfectFrom: perfectFrom,
+        perfectTo: perfectFrom + perfectWidth
+    };
+}
+
+/**
+ * Judges where the player stopped the hook-set bar, 0 to 1. Returns
+ * "perfect", "hit" or "missed". Anything past the end of the bar - it ran
+ * out without a press - is a miss.
+ */
+function judgeHooksetBar(bar, position) {
+    if (position > 1 || position < bar.targetFrom || position > bar.targetTo) {
         return "missed";
     }
-    if (tapAtMs >= windows.perfectStartMs && tapAtMs <= windows.perfectEndMs) {
+    if (position >= bar.perfectFrom && position <= bar.perfectTo) {
         return "perfect";
     }
-    return "normal";
+    return "hit";
 }
 
 // ---------------------------------------------------------------------------

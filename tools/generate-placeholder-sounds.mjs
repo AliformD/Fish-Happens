@@ -9,7 +9,9 @@
 //
 // HOW TO RUN IT:  node tools/generate-placeholder-sounds.mjs
 // Writes into assets/sounds/ by default; pass a different folder as the
-// first argument to write somewhere else.
+// first argument to write somewhere else. Add --only=id,id to write just
+// those sounds - every noise layer is random, so rewriting all of them
+// changes every file, not just the one you meant to touch.
 //
 // TO CHANGE A SOUND: edit its entry in the SOUNDS table below and re-run.
 // TO ADD ONE: add a new entry - id becomes <id>.wav - then add a matching
@@ -143,7 +145,10 @@ function renderSound(durationSeconds, layers) {
     return Buffer.concat([header, dataBuffer]);
 }
 
-const outDir = process.argv[2] || defaultOutDir;
+const plainArguments = process.argv.slice(2).filter(argument => !argument.startsWith("--"));
+const onlyArgument = process.argv.slice(2).find(argument => argument.startsWith("--only="));
+const onlyIds = onlyArgument ? onlyArgument.slice("--only=".length).split(",").filter(Boolean) : null;
+const outDir = plainArguments[0] || defaultOutDir;
 mkdirSync(outDir, { recursive: true });
 
 const SOUNDS = {
@@ -172,6 +177,66 @@ const SOUNDS = {
             { type: "noise", startAt: 0, duration: 0.02, attack: 0.001, curve: "exp", lowpass: 0.05, gain: 0.5 },
             { type: "tone", wave: "square", startAt: 0, duration: 0.03, attack: 0.001, curve: "exp",
               frequency: 1400, gain: 0.35 }
+        ]
+    },
+
+    // FISH HAPPENS - the bite. The most important sound in the game: the
+    // moment the player has to react. Three candidates while the designer
+    // picks one (roadmap 4, phase 56); each is short, loud at the front and
+    // unmistakable over anything else playing.
+
+    // A - "Reel scream": line ripping off the drag, a deep thump as the rod
+    // loads, and a bright bell ringing out over the top.
+    fish_happens_a: {
+        duration: 0.9,
+        layers: [
+            { type: "tone", wave: "saw", startAt: 0, duration: 0.28, attack: 0.005, curve: "linear",
+              frequency: 900, frequencyEnd: 2600, gain: 0.32 },
+            { type: "noise", startAt: 0, duration: 0.28, attack: 0.005, curve: "linear", lowpass: 0.3, gain: 0.3 },
+            { type: "tone", wave: "sine", startAt: 0.22, duration: 0.35, attack: 0.003, curve: "exp",
+              frequency: 110, frequencyEnd: 45, gain: 1.0 },
+            { type: "tone", wave: "sine", startAt: 0.24, duration: 0.62, attack: 0.004, curve: "exp",
+              frequency: 1760, gain: 0.45 },
+            { type: "tone", wave: "sine", startAt: 0.24, duration: 0.5, attack: 0.004, curve: "exp",
+              frequency: 2637, gain: 0.22 }
+        ]
+    },
+
+    // B - "Bite bell": the classic bell clipped to a rod tip, rung twice as
+    // the fish takes it, with a small splash under the first ring.
+    fish_happens_b: {
+        duration: 0.8,
+        layers: [
+            { type: "noise", startAt: 0.01, duration: 0.12, attack: 0.003, curve: "exp", lowpass: 0.2, gain: 0.45 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.45, attack: 0.002, curve: "exp",
+              frequency: 1318.51, gain: 0.55 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.35, attack: 0.002, curve: "exp",
+              frequency: 2637.02, gain: 0.25 },
+            { type: "tone", wave: "sine", startAt: 0.16, duration: 0.6, attack: 0.002, curve: "exp",
+              frequency: 1318.51, gain: 0.6 },
+            { type: "tone", wave: "sine", startAt: 0.16, duration: 0.5, attack: 0.002, curve: "exp",
+              frequency: 2637.02, gain: 0.28 },
+            { type: "tone", wave: "sine", startAt: 0.16, duration: 0.4, attack: 0.002, curve: "exp",
+              frequency: 3955.53, gain: 0.12 },
+            { type: "tone", wave: "sine", startAt: 0, duration: 0.14, attack: 0.002, curve: "exp",
+              frequency: 220, frequencyEnd: 150, gain: 0.45 }
+        ]
+    },
+
+    // C - "Line twang": the line snapping tight like a plucked string, a
+    // punchy low hit, and a crack of spray on top.
+    fish_happens_c: {
+        duration: 0.62,
+        layers: [
+            { type: "noise", startAt: 0, duration: 0.03, attack: 0.001, curve: "exp", lowpass: 0, gain: 0.55 },
+            { type: "tone", wave: "saw", startAt: 0, duration: 0.55, attack: 0.001, curve: "exp",
+              frequency: 196, frequencyEnd: 182, gain: 0.5 },
+            { type: "tone", wave: "square", startAt: 0, duration: 0.09, attack: 0.001, curve: "exp",
+              frequency: 392, gain: 0.3 },
+            { type: "tone", wave: "sine", startAt: 0.02, duration: 0.28, attack: 0.002, curve: "exp",
+              frequency: 95, frequencyEnd: 40, gain: 1.0 },
+            { type: "tone", wave: "sine", startAt: 0.05, duration: 0.3, attack: 0.003, curve: "exp",
+              frequency: 1174.66, gain: 0.22 }
         ]
     },
 
@@ -391,6 +456,9 @@ const SOUNDS = {
 };
 
 for (const [name, spec] of Object.entries(SOUNDS)) {
+    if (onlyIds && !onlyIds.includes(name)) {
+        continue;
+    }
     const wav = renderSound(spec.duration, spec.layers);
     const outPath = outDir + "/" + name + ".wav";
     writeFileSync(outPath, wav);

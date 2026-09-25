@@ -339,6 +339,24 @@ function drawMoreScreen(app, container) {
         "Nothing uses this yet. It is here so adding music later needs no change"
         + " to this screen."));
 
+    // The signature bite sound - three candidates while the designer picks
+    // the one the game keeps. Choosing one plays it. (Roadmap 4, phase 56.)
+    const biteSoundText = makeElement("div", "setting-text");
+    biteSoundText.appendChild(makeElement("span", "setting-name", "Bite sound"));
+    biteSoundText.appendChild(makeElement("span", "setting-explanation",
+        "The sound when a fish bites - the moment to set the hook. Tap one to hear it and use it."));
+    soundPanel.appendChild(biteSoundText);
+    soundPanel.appendChild(makeChipRow([
+        { name: "fish_happens_a", label: "A: Reel scream" },
+        { name: "fish_happens_b", label: "B: Bite bell" },
+        { name: "fish_happens_c", label: "C: Line twang" }
+    ], chosenBiteSound(app.gameState), function (chosenName) {
+        app.gameState.settings.biteSound = chosenName;
+        playSound(app, chosenName);
+        app.save();
+        app.refresh();
+    }));
+
     const testButtons = makeElement("div", "button-row");
     testButtons.appendChild(makeButton("Play a test sound", "secondary-button", function () {
         playSound(app, "ui_confirm");

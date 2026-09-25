@@ -406,8 +406,9 @@ defineContent("boats.json", [
 defineContent("difficulty_tiers.json", {
   "common": {
     "aggression": 0.15,
-    "hookset_window_ms": 900,
-    "perfect_window_ms": 320,
+    "hookset_bar_ms": 1200,
+    "hookset_miss_escape": 0.2,
+    "catch_after_hookset": 0.85,
     "stamina": 3,
     "tension_band_width": 0.45,
     "min_tension_floor": 0.1,
@@ -419,8 +420,9 @@ defineContent("difficulty_tiers.json", {
   },
   "uncommon": {
     "aggression": 0.25,
-    "hookset_window_ms": 690,
-    "perfect_window_ms": 220,
+    "hookset_bar_ms": 1200,
+    "hookset_miss_escape": 0.3,
+    "catch_after_hookset": 0.85,
     "stamina": 5,
     "tension_band_width": 0.34,
     "min_tension_floor": 0.2,
@@ -432,8 +434,9 @@ defineContent("difficulty_tiers.json", {
   },
   "rare": {
     "aggression": 0.4,
-    "hookset_window_ms": 480,
-    "perfect_window_ms": 120,
+    "hookset_bar_ms": 1200,
+    "hookset_miss_escape": 0.45,
+    "catch_after_hookset": 0,
     "stamina": 7,
     "tension_band_width": 0.24,
     "min_tension_floor": 0.3,
@@ -445,8 +448,9 @@ defineContent("difficulty_tiers.json", {
   },
   "epic": {
     "aggression": 0.55,
-    "hookset_window_ms": 370,
-    "perfect_window_ms": 88,
+    "hookset_bar_ms": 1200,
+    "hookset_miss_escape": 0.55,
+    "catch_after_hookset": 0,
     "stamina": 10,
     "tension_band_width": 0.18,
     "min_tension_floor": 0.39,
@@ -458,8 +462,9 @@ defineContent("difficulty_tiers.json", {
   },
   "legendary": {
     "aggression": 0.7,
-    "hookset_window_ms": 260,
-    "perfect_window_ms": 55,
+    "hookset_bar_ms": 1200,
+    "hookset_miss_escape": 0.65,
+    "catch_after_hookset": 0,
     "stamina": 14,
     "tension_band_width": 0.12,
     "min_tension_floor": 0.48,
@@ -471,8 +476,9 @@ defineContent("difficulty_tiers.json", {
   },
   "mythic": {
     "aggression": 0.8,
-    "hookset_window_ms": 190,
-    "perfect_window_ms": 38,
+    "hookset_bar_ms": 1200,
+    "hookset_miss_escape": 0.75,
+    "catch_after_hookset": 0,
     "stamina": 20,
     "tension_band_width": 0.08,
     "min_tension_floor": 0.55,
@@ -10342,9 +10348,6 @@ defineContent("game_config.json", {
     "_comment_stage_pause": "A settling beat before every new stage of a cast goes live, rolled fresh each time somewhere between these two numbers - long enough to see what the stage is asking for before it starts timing you, short enough that it never feels like waiting. Presses during it are ignored. (Roadmap 4, phase 54.)",
     "stage_pause_min_ms": 350,
     "stage_pause_max_ms": 550,
-    "hookset_minimum_window_ms": 150,
-    "set_the_hook_taps": 3,
-    "set_the_hook_window_ms": 2500,
     "perfect_hookset_stamina_multiplier": 0.7,
     "perfect_hookset_value_bonus": 1.15,
     "tension_rise_per_second": 0.9,
@@ -10403,6 +10406,34 @@ defineContent("game_config.json", {
     "junk_sells_at": 1,
     "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, rig, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
     "perfect_setup_bonus_per_field": 1.15
+  },
+  "_comment_hookset": "Stage 4 of a cast - Fish Happens, setting the hook. The hook-set bar fills once, 0 to 1, over the fish's own tier's hookset_bar_ms (difficulty_tiers.json), plus the rod action's hookset_window_mod in milliseconds. The target zone lands at a random spot between target_min_position and target_max_position; its width is its GRACE, from the tackle: grace_by_rarity for the rarer of the bait and lure, plus rig_grace_by_rarity for the rig (all as shares of the bar). The perfect strip is the middle perfect_share of the target. A miss loses the fish at its tier's hookset_miss_escape chance, plus up to miss_size_escape_bonus more for a fish near its species' maximum size, never above escape_chance_cap. A clean set on junk or a special item lands it right there non_fish_catch_after_hookset of the time; fish use their tier's catch_after_hookset. See js/game/fight.js (buildHooksetBar) and js/game/encounter.js. (Roadmap 4, phase 56.)",
+  "hookset": {
+    "grace_by_rarity": {
+      "common": 0.1,
+      "uncommon": 0.12,
+      "rare": 0.14,
+      "epic": 0.16,
+      "legendary": 0.18,
+      "mythic": 0.2
+    },
+    "rig_grace_by_rarity": {
+      "common": 0.01,
+      "uncommon": 0.02,
+      "rare": 0.03,
+      "epic": 0.04,
+      "legendary": 0.05,
+      "mythic": 0.06
+    },
+    "default_grace": 0.1,
+    "target_min_position": 0.4,
+    "target_max_position": 1,
+    "perfect_share": 0.3333,
+    "default_fill_ms": 1200,
+    "minimum_fill_ms": 400,
+    "miss_size_escape_bonus": 0.2,
+    "escape_chance_cap": 0.95,
+    "non_fish_catch_after_hookset": 0.85
   },
   "_comment_bite": "Stages 2 and 3 of a cast - Waiting, and Will it bite? Up to fish_per_cast fish swim by the bait, each chosen by venue, depth and season. Each checks the time of day, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it (presentation_size_table). The first one that is happy bites; one that is not swims off and leaves a hint. leave_after_ms is how long after the last fish swims off before the cast ends with nothing. size_falloff_power is how fast the odds drop outside a bait's size range: at twice its top weight a fish bites (1/2)^power of the time. aggression_size_bonus and aggression_luck shape each fish's aggression on top of its tier's own (difficulty_tiers.json). See js/game/bite.js. (Roadmap 4, phase 55.)",
   "bite": {
@@ -10605,7 +10636,7 @@ defineContent("game_config.json", {
       "cast_reach_bonus": 0.2
     }
   },
-  "_comment_rod_action_table": "ACTION is where the rod bends, which is really how much of a bite you feel. A fast tip telegraphs everything and widens the hookset window (hookset_window_mod is in milliseconds, added to the window the fight gives you); a slow rod bends deep and tells you almost nothing until the fish is already going. The trade for a sensitive action is paid in power and price, not here - see the carbon finesse rod, which reads every bite and can still only lift twelve pounds.",
+  "_comment_rod_action_table": "ACTION is where the rod bends, which is really how much of a bite you feel. A fast tip telegraphs everything and gives you longer to set the hook (hookset_window_mod is in milliseconds, added to how long the hook-set bar takes to fill - roadmap 4, phase 56); a slow rod bends deep and tells you almost nothing until the fish is already going, so its bar runs faster. The trade for a sensitive action is paid in power and price, not here - see the carbon finesse rod, which reads every bite and can still only lift twelve pounds.",
   "rod_action_table": {
     "slow": {
       "hookset_window_mod": -60
@@ -14339,6 +14370,33 @@ defineContent("sounds.json", [
     "file": "assets/sounds/reel_click.wav",
     "base_volume": 0.4,
     "description": "One click of the reel under load, repeated while holding to reel in a fight."
+  },
+  {
+    "id": "fish_happens_a",
+    "name": "Fish Happens - reel scream",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_happens_a.wav",
+    "base_volume": 0.85,
+    "description": "Line ripping off the drag, a deep thump as the rod loads, and a bright bell. One of three candidates for the game's signature bite sound - pick one under More > Sound."
+  },
+  {
+    "id": "fish_happens_b",
+    "name": "Fish Happens - bite bell",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_happens_b.wav",
+    "base_volume": 0.85,
+    "description": "The classic rod-tip bell rung twice, with a splash under the first ring. One of three candidates for the game's signature bite sound - pick one under More > Sound."
+  },
+  {
+    "id": "fish_happens_c",
+    "name": "Fish Happens - line twang",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/fish_happens_c.wav",
+    "base_volume": 0.85,
+    "description": "The line snapping tight like a plucked string, a punchy low hit and a crack of spray. One of three candidates for the game's signature bite sound - pick one under More > Sound."
   },
   {
     "id": "hookset_snap",

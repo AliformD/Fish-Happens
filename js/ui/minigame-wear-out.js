@@ -15,9 +15,10 @@ const REEL_CLICK_INTERVAL_MS = 180;
 
 /**
  * Either starts a fight, or skips straight to the result when this catch
- * does not warrant one.
+ * does not warrant one. note, when given, leads the fight's instructions -
+ * "Still on - barely!" after a missed hook set the fish survived.
  */
-function beginFightOrFinish(run, hooksetQuality, staminaRelief) {
+function beginFightOrFinish(run, hooksetQuality, staminaRelief, note) {
     const store = run.store;
     const gameState = run.gameState;
     const castSession = run.castSession;
@@ -42,7 +43,7 @@ function beginFightOrFinish(run, hooksetQuality, staminaRelief) {
         store, castSession.catchResult, castSession.gear, plan,
         hooksetQuality, staminaRelief, castSession.gearFailure);
 
-    run.enterStage(MINIGAME_FIGHT_STAGE);
+    run.enterStage(MINIGAME_FIGHT_STAGE, note);
 }
 
 /**
@@ -156,13 +157,13 @@ function drawFightMeters(run) {
 
 const MINIGAME_FIGHT_STAGE = {
 
-    begin: function (run) {
+    begin: function (run, note) {
         const isFullFight = run.fightSession.style === "full";
 
         run.setStage("fight", "Wear it out", "Fight",
-            isFullFight
+            (note || "") + (isFullFight
                 ? "Pull AGAINST the fish. Keep the marker inside the green band."
-                : "Hold to reel. Keep the marker inside the green band.");
+                : "Hold to reel. Keep the marker inside the green band."));
 
         // A fresh fight always starts dead-centre of the safe band (see
         // createFightSession), so "was inside the band" starts true.

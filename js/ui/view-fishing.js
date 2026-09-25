@@ -89,19 +89,9 @@ function makeOutcomeCard(app, outcome) {
         return card;
     }
 
-    if (outcome.kind === "missed") {
-        const card = makeElement("div", "outcome outcome-bad");
-        card.appendChild(makeElement("h3", "outcome-headline", "You missed it."));
-        card.appendChild(makeElement("p", "outcome-line",
-            "Something took the bait and spat it out before you set the hook."));
-        card.appendChild(makeElement("p", "outcome-hint",
-            "You never saw what it was, so it does not go in the journal."
-            + " The bait is gone either way."));
-        appendGearMessages(card, outcome);
-        return card;
-    }
-
-    if (outcome.kind === "lost") {
+    // Lost to the fight or the gear, or simply got away off the hook (roadmap
+    // 4, phase 56) - either way it was never landed, so never seen.
+    if (outcome.kind === "lost" || outcome.kind === "escaped") {
         const card = makeElement("div", "outcome outcome-bad");
         card.appendChild(makeElement("h3", "outcome-headline", outcome.failure.headline));
         card.appendChild(makeElement("p", "outcome-line", outcome.failure.explanation));
@@ -111,7 +101,7 @@ function makeOutcomeCard(app, outcome) {
         // Losing a fight is a different thing from the gear giving way, and
         // there is a setting for people who would rather not play that part.
         const wasGearFailure = outcome.failure.componentThatFailed !== undefined;
-        if (!wasGearFailure && !app.gameState.settings.simplifiedFights) {
+        if (outcome.kind === "lost" && !wasGearFailure && !app.gameState.settings.simplifiedFights) {
             const link = makeButton("Fights feel too twitchy? Turn on Simplified Fights",
                 "link-button", function () {
                     app.showScreen("more");
