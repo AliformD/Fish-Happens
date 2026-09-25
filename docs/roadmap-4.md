@@ -45,7 +45,7 @@ A random 350–550ms pause sits between every stage.
 | 58 | Stage 6 Wear it out + drag | built |
 | 59 | Stage 7 Reel it in | built |
 | 60 | Stage 8 Heads up! | built |
-| 61 | Tuning and wrap-up | |
+| 61 | Tuning and wrap-up | built |
 
 Every phase leaves the game fully playable: until a stage is rebuilt, the old
 one it replaces keeps running in its place.
@@ -551,4 +551,66 @@ fish.
   - A loss that kept the fish carried on.
   - A loss that didn't showed the "It slipped away." card.
   - No console errors, no horizontal overflow.
+
+## Phase 61 — built
+
+**Tuning and wrap-up.**
+
+- **New `tools/simulate-encounter.mjs`.** It plays thousands of encounters
+  from the bite onward.
+  - It uses the game's real rules for Fish Happens, Rod pull, Wear it out,
+    Reel it in and every Heads up!. Only the player is pretend.
+  - There are three computer players:
+    - **skilled:** quick and accurate, eases off runs, stops tapping the
+      moment a jump or dive is announced
+    - **average:** a little slower and less precise at everything
+    - **sloppy:** late and wobbly, never eases off, keeps tapping into jumps
+      and dives
+  - Every catch is a 5lb fish on a sound setup (`--lb=` changes the weight),
+    so gear failure never decides anything.
+  - It prints caught / escaped / lost for every rarity, how often the hook
+    set was perfect, Heads up! wins, average seconds of play, and which stage
+    the escapes happened in.
+- **The catch-rate table** (4,000 encounters per rarity per player):
+
+  | Rarity | Skilled | Average | Sloppy |
+  |---|---|---|---|
+  | common | 97% | 86% | 68% |
+  | uncommon | 95% | 79% | 58% |
+  | rare | 91% | 64% | 35% |
+  | epic | 90% | 57% | 26% |
+  | legendary | 88% | 52% | 17% |
+  | mythic | 86% | 48% | 15% |
+
+  - A catch takes about 3s of play for a common and 20–40s for a mythic.
+  - Most escapes happen at the hook set: an average player loses 9–37%
+    there, rising with rarity.
+  - Rod pull comes next: 3–17% for an average player, up to 34% for a
+    sloppy one.
+  - Heads up! and Reel it in cost about 1% each.
+  - Wear it out almost never loses a fish in these runs: the bots read the
+    tension meter exactly, just late.
+  - No numbers were changed. These are the designer's to judge, and the
+    simulator is there for when they do.
+- **Retired fields removed:** the `fight_styles` vocabulary, from
+  `game_config.json` and the checker's fallback list. Nothing had read it
+  since phase 58. A fight-override test still checked the removed `erratic`
+  field and passed without testing anything; it checks `aggression` now.
+  `catch.junk_sells_at` is also unread, but it's older than this rework and
+  set to 1 (no effect), so it was left alone and flagged.
+- **Docs:**
+  - Section 6 of `docs/design-spec.md` is rewritten for the eight stages,
+    with a flow diagram, each stage's rules, escapes, Simplified Fights and
+    the simulator.
+  - Its difficulty-tier example (§4.5) now shows the real fields.
+  - The spec section numbers quoted in code comments and self-test names
+    follow the new numbering.
+  - The README lists the new tool and describes the eight stages.
+
+**Verified.**
+- **Self-tests:** 721/721 in `tools/self-test.mjs`.
+- **Content check:** `check-content.mjs` clean.
+- **Browser check:** the game loaded from `file://` at 360px and 1200px with
+  no content problems, no console errors or warnings, and no horizontal
+  overflow, and a real cast went through to the wait.
 

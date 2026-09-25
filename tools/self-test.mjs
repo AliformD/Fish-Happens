@@ -566,10 +566,11 @@ const inherited = getFightSettings(store, plainCommon);
 const commonTier = store.difficultyTiers.common;
 
 check("a fish with no override inherits the whole tier",
-    inherited.stamina === commonTier.stamina && inherited.erratic === commonTier.erratic);
+    inherited.stamina === commonTier.stamina && inherited.aggression === commonTier.aggression
+        && typeof commonTier.aggression === "number");
 
-const overridden = getFightSettings(store, { rarity: "common", fight_override: { erratic: 9 } });
-check("an override replaces only the field it names", overridden.erratic === 9);
+const overridden = getFightSettings(store, { rarity: "common", fight_override: { aggression: 0.9 } });
+check("an override replaces only the field it names", overridden.aggression === 0.9);
 check("unlisted fields still inherit alongside an override",
     overridden.stamina === commonTier.stamina,
     "stamina came back as " + overridden.stamina);
@@ -578,7 +579,7 @@ check("every rarity in the vocabulary has a difficulty tier",
     store.vocabulary.rarities.every(rarityName => store.difficultyTiers[rarityName] !== undefined));
 
 // ---------------------------------------------------------------------------
-group("Which stages a catch runs (design spec 6.4)");
+group("Which stages a catch runs (design spec 6.5)");
 
 const fightTestGear = {
     rod:  { id: "r", name: "Test Rod", depth_reach: ["shallow", "mid"], max_fish_lb: 20, hookset_window_mod: 0 },
@@ -603,7 +604,7 @@ check("junk never fights - it skips Wear it out and is just reeled in (roadmap 4
     planFightStages(store, fakeGameState(), fakeCatch("junk", "common", null), fightTestGear).style === "reel"
         && planFightStages(store, fakeGameState(), fakeCatch("junk", "common", null), fightTestGear).wearOut === false);
 
-check("Simplified Fights turns every fight off (spec 6.6)",
+check("Simplified Fights turns every fight off (spec 6.9)",
     planFightStages(store, fakeGameState(true), fakeCatch("fish", "legendary", 10), fightTestGear).style === "none");
 
 check("a small fish on a strong rod still has to be worn out once it gets this far - the hook set and Rod pull do the skipping now (roadmap 4, phase 58)",
@@ -829,7 +830,7 @@ check("never when the gear is about to fail, or the fish outweighs the line",
         && computeCatchAfterRodPullChance(store, hooksetSession("fish", "common", fightTestGear.line.strength_lb + 1)) === 0);
 
 // ---------------------------------------------------------------------------
-group("The fight (design spec 6.4)");
+group("The fight (design spec 6.5)");
 
 /**
  * Plays a whole fight with a given way of deciding what to do each frame.
@@ -914,7 +915,7 @@ const softLineGear = Object.assign({}, fightTestGear, {
 const plan = { style: "full", wearOut: true };
 const stiffBand = createFightSession(store, fakeCatch("fish", "rare", 5), stiffLineGear, plan, "normal", 0, null);
 const softBand = createFightSession(store, fakeCatch("fish", "rare", 5), softLineGear, plan, "normal", 0, null);
-check("a more forgiving line widens the safe band (spec 6.4)",
+check("a more forgiving line widens the safe band (spec 6.5)",
     (softBand.bandTop - softBand.bandFloor) > (stiffBand.bandTop - stiffBand.bandFloor));
 
 // The narrow bands must still be physically controllable.

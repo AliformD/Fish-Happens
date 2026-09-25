@@ -215,34 +215,40 @@ Fight difficulty is **inherited from rarity**, not written per fish. Each fish d
 ```json
 {
   "common": {
-    "hookset_window_ms": 900,
-    "perfect_window_ms": 320,
+    "aggression": 0.15,
+    "hookset_bar_ms": 1200,
+    "hookset_miss_escape": 0.2,
+    "catch_after_hookset": 0.85,
+    "rod_pull_beats": 3,
+    "catch_after_rod_pull": 0.95,
     "stamina": 3,
     "tension_band_width": 0.45,
-    "min_tension_floor": 0.10,
-    "erratic": 1,
-    "direction_change_ms": 2200,
+    "min_tension_floor": 0.1,
     "stamina_recovery_rate": 0.5
   },
   "rare": {
-    "hookset_window_ms": 480,
-    "perfect_window_ms": 120,
+    "aggression": 0.4,
+    "hookset_bar_ms": 1200,
+    "hookset_miss_escape": 0.45,
+    "catch_after_hookset": 0,
+    "rod_pull_beats": 5,
+    "catch_after_rod_pull": 0.14,
     "stamina": 7,
     "tension_band_width": 0.24,
-    "min_tension_floor": 0.30,
-    "erratic": 3,
-    "direction_change_ms": 1100,
+    "min_tension_floor": 0.3,
     "stamina_recovery_rate": 1.2
   },
   "legendary": {
-    "hookset_window_ms": 260,
-    "perfect_window_ms": 55,
+    "aggression": 0.7,
+    "hookset_bar_ms": 1200,
+    "hookset_miss_escape": 0.65,
+    "catch_after_hookset": 0,
+    "rod_pull_beats": 7,
+    "catch_after_rod_pull": 0,
     "stamina": 14,
     "tension_band_width": 0.12,
     "min_tension_floor": 0.48,
-    "erratic": 5,
-    "direction_change_ms": 550,
-    "stamina_recovery_rate": 2.0
+    "stamina_recovery_rate": 2
   }
 }
 ```
@@ -252,6 +258,9 @@ Define an entry for every rarity tier. The curve above shows three of them; fill
 **Why this lives in its own file:** it lets you retune the entire game's difficulty by editing one small file instead of hunting through hundreds of fish entries. It also keeps a typical fish entry down to four or five lines.
 
 **Field notes:**
+- `aggression` — 0 to 1. How often the fish runs in Wear it out and jumps or dives in Reel it in. Each fish's own is this, plus a little for size and luck.
+- `hookset_bar_ms`, `hookset_miss_escape`, `catch_after_hookset` — how fast the hook-set bar fills, the chance a missed hook set loses the fish, and the chance a clean one simply lands it (§6.3).
+- `rod_pull_beats`, `catch_after_rod_pull` — how many circles the Rod pull rhythm has, and the chance the fish is caught once it is played (§6.4).
 - `tension_band_width` — the size of the safe zone, as a fraction of the meter. Narrower = harder.
 - `min_tension_floor` — where the bottom of the safe band sits. Higher = you must actively keep pressure on or lose the hook.
 - `stamina_recovery_rate` — how fast the fish recovers when you ease off. High values punish passive play, which is what makes legendary fights tense rather than just long.
@@ -301,69 +310,89 @@ A fish that only appears at night, in rain, in summer, on deep tackle with shrim
 
 ## 6. Fishing Minigame
 
-Five stages. **Critically, stages are skipped based on what was hooked** — this is what keeps the game from having a learning curve while still offering depth on big catches.
+Eight stages, rebuilt in roadmap 4 (see `docs/roadmap-4.md` for how each was built and measured). **Most catches never see all of them** — common fish are usually caught at the hook set, and only the rarer ones are fought all the way in. That is what keeps the game free of a learning curve while still giving big catches real depth. Every number below lives in `data/difficulty_tiers.json` (per rarity) or `data/game_config.json` (everything else).
 
-### 6.1 Stage 1 — Cast (always runs)
+**Between every stage** there is a random 350–550ms settling pause: the next stage is visible but ignores presses until it goes live. Every stage uses **one action button** (tap or hold; Space or Enter on a keyboard).
 
-A power bar oscillates left-right. The player taps to lock it. Power maps to distance, distance maps to a depth band within the rod's `depth_reach`. Accuracy is not tested — this is a choice, not a skill check.
+```
+1 Power -> 2 Waiting -> 3 Will it bite?
+                          |- nobody bites -> "Nothing bit" + hints          (end)
+                          '- BITE! -> 4 Fish Happens (set the hook)
+                                        |- missed -> maybe it escapes        (end)
+                                        |- common/uncommon/junk: 85% caught  (end)
+                                        '- 5 Rod pull
+                                              |- misses -> maybe it escapes  (end)
+                                              |- caught: common/uncommon/junk 95%,
+                                              |          rare 14%, epic 7%   (end)
+                                              '- 6 Wear it out (fish only) -> 7 Reel it in -> CAUGHT
+   8 Heads up!: a 15% chance as stages 5, 6 and 7 start - never once the fish is caught
+```
 
-### 6.2 Stage 2 — Wait (always runs)
+### 6.1 Stage 1 — Power (the cast)
 
-Random delay, 2–15 seconds, divided by the bait's `bite_speed_mod`. Show subtle escalating "tells" before the bite so the moment is readable. **The catch is rolled at the start of this stage**, not the end — the game already knows what's on the line and can scale the remaining stages.
+A bar fills and empties; the player taps to stop it. Where it stops decides how far the cast goes, and that decides the depth. The depth zones (Shallow | Mid | Deep) are drawn on the bar so the player can aim. The **rod's rarity** sets how fast the bar sweeps and how much it wobbles (a common rod is quick and unsteady, an epic one slow and smooth); rod length stretches the cast, thin line casts further and heavy line shorter.
 
-### 6.3 Stage 3 — Hookset (always runs)
+### 6.2 Stages 2 and 3 — Waiting, and Will it bite?
 
-A reaction window opens.
+Up to **three fish swim by** during the wait, at random moments 2–25 seconds in, sooner with better bait. Which can be there depends on the venue, the depth reached and the season, weighted by rarity, bait/lure/rig attraction, perfect-setup matches, and up to +15% for a mounted trophy or high familiarity. Each is given its size and its **aggression** the moment it appears.
 
-- Tap inside the **perfect window** (small, centered) → *Perfect Hookset*: fish starts the fight with reduced stamina and a value bonus.
-- Tap inside the **normal window** → proceed to a brief tap-to-set sequence, then the fight.
-- Miss entirely → the catch escapes. Bait is consumed.
+Each fish checks, in turn: its feeding time, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it. The first one that is happy bites. One that is not swims off and leaves a hint that never names it ("Something big circled, but it isn't feeding at this hour"). If none bite, the cast ends with **"Nothing bit"** and the hints. A **Reel in** button gives up on a quiet cast. Junk and special items are simply snagged.
 
-Both window sizes come from the fish's difficulty tier (`hookset_window_ms` and `perfect_window_ms`), then adjust by the rod's `hookset_window_mod`. Rare fish give you less time to react *and* a much smaller perfect zone inside it.
+### 6.3 Stage 4 — Fish Happens (setting the hook)
 
-### 6.4 Stage 4 — Fight (SCALES — sometimes skipped)
+The bite hits with the signature sound, a flash and a shake. The hook-set bar fills once, 0 to 100%; a target zone sits somewhere between 40% and 100%, with a brighter **perfect** strip in its middle third. Stop the bar inside the zone to set the hook; letting it run out is a miss.
+
+- The zone's size comes from the **tackle's rarity**: the rarer of bait and lure (10% of the bar for common up to 20% for mythic), plus the rig (+1% to +6%). A sensitive rod slows the bar a little.
+- A **perfect** set sells the fish for 15% more and makes Wear it out and Reel it in a little easier.
+- A **miss** may lose the fish: 20% for common up to 75% for mythic, plus up to +20% for a fish near its species' maximum size. One that stays on is "Still on — barely!" and always goes on to Rod pull.
+- After a clean set, common and uncommon fish, junk and special items are **caught right there 85% of the time**.
+
+### 6.4 Stage 5 — Rod pull
+
+A row of circles (3 for common up to 7 for legendary and mythic) flashes once in a rhythm; then a ring closes on each one in the same rhythm, and the player presses as it lands (120ms grace either side). The first miss in an encounter loses the fish 25% of the time, and each miss after that adds 28%. Once the rhythm is played, common, uncommon and junk are caught 95% of the time, rare 14%, epic 7%, legendary and mythic never.
+
+### 6.5 Stage 6 — Wear it out (fish only)
+
+Hold to pull, let go to ease off, and keep the tension marker in the green band until the fish's energy is gone. Below the band the hook works loose; above it the line parts.
+
+- **The drag setting.** A slider on the Fish screen, set before casting and remembered per reel. Against this fish's weight, heavier drag tires it faster but narrows the band; lighter drag widens the band but lets the fish **run** more — taking line and some of its energy back. Aggressive fish run more.
+- **Line strength.** Pulling too tight stresses the line faster when the drag is heavy for it, and faster again when the fish outweighs it. That is how a fish up to **2x the line's strength** can still be landed — with a light drag and a careful hand.
+- The band from the tier is widened by the line's `tension_forgiveness`, and a perfect hook set gives back a little more.
 
 #### Two independent difficulty axes
 
-This is the core rule of the fight system. **Rarity and size are separate, and must never be merged.**
+This is still the core rule. **Rarity and size are separate, and must never be merged.**
 
 | Axis | Driven by | Controls |
 |---|---|---|
-| **Skill** | `rarity` → difficulty tier | Hookset windows, stamina, tension band width, erratic rate |
+| **Skill** | `rarity` → difficulty tier | Hook-set speed and escape, Rod pull beats, stamina, band width, aggression |
 | **Gear** | `size_lb` → gear check | Whether the line snaps or the rod fails |
 
-Keeping these apart is what produces the variety you want: a small legendary fish can be brutal to land on perfectly adequate tackle, while a fat common catfish just needs a strong enough rod and is otherwise easy. If the two axes were combined, every hard fish would also be a heavy fish, and half the design space would disappear.
-
-#### When the fight is skipped
-
-| Catch profile | Behavior |
-|---|---|
-| Junk items | **Skipped entirely.** Auto-lands after hookset. |
-| Common fish under 30% of rod's `max_fish_lb` | **Skipped.** Auto-lands. |
-| Common / uncommon | Short fight, tension meter only, no direction mechanic |
-| Rare and above | Full fight: tension meter + directional pull |
-
-#### Full fight rules
-
-- **The safe band narrows from both sides as rarity climbs.** Below `min_tension_floor`, the hook works loose and the fish escapes. Above the band, the line snaps. Rare fish leave you very little room between those two failures — this single rule covers both "reduced tension band" and "higher chance of running away if tension isn't high enough."
-- The fish pulls in a direction; the player pulls opposite to drain stamina, which raises tension.
-- Releasing pressure lowers tension but lets stamina recover at `stamina_recovery_rate`. On high tiers, recovery is fast enough that passive play loses the fish outright.
-- Direction changes fire at `direction_change_ms`, jittered by `erratic`.
-- The band width from the tier is then **widened** by the line's `tension_forgiveness` — better line is how the player earns back the margin that rarity took away.
+A small legendary can be brutal to land on perfectly adequate tackle, while a fat common catfish just needs a strong enough rod.
 
 #### Gear failure (the size axis)
 
-**If `size_lb` exceeds the rod's `max_fish_lb` or the line's `strength_lb`, the break is not random — it is a designed lesson.** Show a clear message naming which component failed: *"Your 8lb line snapped — that fish was over 12lb."* This is a primary discovery mechanic. The player learns their gear's limits by losing fish to them, which is exactly what sends them back to the tackle boxes.
+A fish heavier than the rod's `max_fish_lb` breaks the rod; a species that needs heavier line than the player has, or a fish more than 2x the line's strength, snaps it. **The break is a designed lesson, not a random one:** it happens a moment into Rod pull, so the fish is felt first, and the message names what failed — *"Your 8lb line snapped — that fish was over 12lb."*
 
-Note that a fish can fail either check independently. Losing a tiny legendary to a snapped tension band and losing a huge common to an underrated rod should read as two clearly different failures on screen.
+### 6.6 Stage 7 — Reel it in
 
-### 6.5 Stage 5 — Land (runs only if Stage 4 ran)
+Every tap pushes a marker along a bar; the fish keeps pulling it back (harder if it is aggressive). With the marker in the green range the fish comes in — fastest at the centre, slower at the edges, not at all outside — at the reel's `retrieve_speed`. Every few seconds the fish **JUMPS** or **DIVES**, after a short warning: stop tapping until it settles. Each tap during one has a 5% chance the hook pulls free, +3% for every extra tap. A jump also costs a little progress; a dive drags the marker back hard. A perfect hook set makes them rarer and the hook less likely to pull. Junk and special items skip Wear it out and come straight here, with no jumps or dives.
 
-Reel in while keeping tension in the safe band. Short. A last chance to lose it.
+### 6.7 Stage 8 — Heads up!
 
-### 6.6 Accessibility requirement
+A surprise with a 15% chance as Rod pull, Wear it out or Reel it in starts. Tap at the right speed for 5, 10 or 15 seconds: a dial shows the live taps per minute, with the hidden target in green and no numbers, and a bar fills while the needle is in the green. The target comes from the fish's rarity (80–120 for common up to 210–250 for mythic) and rises by 55 each time it comes up again in the same encounter. **Win:** the fish sells for 2–6% more. **Lose:** a random 3–15% chance it gets away.
 
-Include a settings toggle for **"Simplified Fights"** that reduces every catch to hookset only. Some players will want the collection, not the reflex test — and this also protects the "no learning curve" pillar.
+### 6.8 Escapes
+
+Each way of losing a fish has its own message ("It spat the hook.", "It threw the hook on the jump!", "It slipped away."). A fish that gets away is never written in the journal — the player never saw it — and the lure or rig can be lost, as with any failed cast.
+
+### 6.9 Accessibility requirement
+
+A settings toggle for **"Simplified Fights"** reduces every catch to cast, wait and hook set: no Rod pull, Wear it out, Reel it in or Heads up!. Because there is no fight to win it in, any fish heavier than the line snaps it. Some players want the collection, not the reflex test — and this protects the "no learning curve" pillar.
+
+### 6.10 Checking the balance
+
+`node tools/simulate-encounter.mjs` plays thousands of encounters with a skilled, an average and a sloppy computer player and prints the catch rate for every rarity, and where the escapes happen. Run it after any change to the numbers above.
 
 ---
 
@@ -518,7 +547,7 @@ Build in this order. Do not skip ahead — each phase should be playable.
 **Gate: is "one more cast" fun with 12 fish and no minigame?** If not, stop and fix the design before continuing.
 
 ### Phase 2 — The fishing minigame
-- All five stages with the scaling rules from §6
+- The minigame stages with the scaling rules from §6 (rebuilt as eight stages in roadmap 4)
 - Line-snap and rod-limit failure messages
 - Simplified Fights toggle
 

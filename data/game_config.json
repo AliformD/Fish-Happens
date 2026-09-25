@@ -547,11 +547,6 @@
       "lake",
       "ocean"
     ],
-    "fight_styles": [
-      "none",
-      "tension",
-      "full"
-    ],
     "inventory_stores": [
       "gear",
       "bait",

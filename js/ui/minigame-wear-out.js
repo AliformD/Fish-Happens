@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // minigame-wear-out.js
-// Stage 6: Wear it out. (Design spec 6.4; roadmap 4, phase 58.) Once the
+// Stage 6: Wear it out. (Design spec 6.5; roadmap 4, phase 58.) Once the
 // fish is spent, Reel it in takes over (js/ui/minigame-reel-in.js).
 //
 // One button: hold it to pull, let go to ease off, and keep the tension
@@ -67,7 +67,7 @@ function beginFightOrFinish(run, hooksetQuality, staminaRelief, note) {
 /**
  * The tension meter, with the safe band drawn on it. The band is where the
  * whole fight lives: below it the hook works loose, above it the line
- * parts. (Design spec 6.4.)
+ * parts. (Design spec 6.5.)
  */
 function buildTensionMeter(run) {
     const fightSession = run.fightSession;

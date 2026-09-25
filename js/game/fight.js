@@ -10,7 +10,7 @@
 // see tools/self-test.mjs, which plays a fight perfectly and then badly and
 // checks that the right thing happens each time.
 //
-// TWO INDEPENDENT AXES (design spec 6.4). Keep these apart in your head:
+// TWO INDEPENDENT AXES (design spec 6.5). Keep these apart in your head:
 //   Skill  - rarity decides the difficulty tier: stamina, band width, aggression
 //   Gear   - size decides whether the rod or the line simply fails
 // A small legendary is brutal on good tackle. A fat common just needs a
@@ -432,7 +432,7 @@ function judgeHooksetBar(bar, position) {
 function planFightStages(store, gameState, catchResult, gear) {
     // The accessibility setting. Some players want the collection, not the
     // reflex test, and this also protects the "no learning curve" pillar.
-    // (Design spec 6.6.)
+    // (Design spec 6.9.)
     if (gameState.settings && gameState.settings.simplifiedFights) {
         return { style: "none", wearOut: false, reasonSkipped: "simplified" };
     }
@@ -577,7 +577,7 @@ function computeDragEffects(store, dragLb, fishLb, lineLb, aggression) {
  * gearFailure, when given, means the rod or line is going to give way. Rather
  * than refusing the fight, the fight runs and then breaks a second or two in,
  * because feeling the fish before losing it is the entire lesson.
- * (Design spec 4.1 and 6.4.)
+ * (Design spec 4.1 and 6.5.)
  *
  * dragLb is the drag the player set (computeDragSettingLb); left out, the
  * reel sits at its default setting.
@@ -594,7 +594,7 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         catchResult.aggression);
 
     // The safe band. The tier decides how narrow it is; better line and reel
-    // widen it back out (design spec 6.4); the drag widens or narrows it from
+    // widen it back out (design spec 6.5); the drag widens or narrows it from
     // there; a perfect hook set gives a little back.
     const forgiveness = (gear.line && typeof gear.line.tension_forgiveness === "number")
         ? gear.line.tension_forgiveness
