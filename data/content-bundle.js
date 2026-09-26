@@ -10445,7 +10445,7 @@ defineContent("game_config.json", {
       640
     ],
     "default_beats": 3,
-    "grace_ms": 120,
+    "grace_ms": 160,
     "off_beat_ms": 250,
     "approach_ms": 700,
     "first_miss_escape": 0.25,
