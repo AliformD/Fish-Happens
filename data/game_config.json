@@ -335,17 +335,17 @@
   "durability": {
     "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity.",
     "max_by_rarity": {
-      "common": 60,
-      "uncommon": 90,
-      "rare": 130,
-      "epic": 190,
-      "legendary": 260,
-      "mythic": 350
+      "common": 90,
+      "uncommon": 132,
+      "rare": 180,
+      "epic": 395,
+      "legendary": 552,
+      "mythic": 960
     },
     "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, rigs and bait are not listed here - they do not use this mechanic at all.",
     "wear_per_cast": {
-      "rods": 1,
-      "reels": 1,
+      "rods": 2,
+      "reels": 2,
       "lines": 3
     },
     "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
