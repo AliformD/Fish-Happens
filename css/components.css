@@ -1336,6 +1336,18 @@
     pointer-events: none;
 }
 
+/* The still target the closing ring is aiming for - drawn at the exact spot
+   the ring lands on a perfectly-timed press, so there is always something on
+   screen showing where "now" is, not just a ring shrinking toward a guess. */
+.rod-pull-target {
+    position: absolute;
+    inset: -3px;
+    border: 2px solid var(--colour-accent);
+    border-radius: 50%;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
 .rod-pull-circle.rod-pull-flash {
     background-color: var(--colour-gold);
     border-color: var(--colour-gold);

@@ -54,6 +54,12 @@ const MINIGAME_ROD_PULL_STAGE = {
         const row = makeElement("div", "rod-pull-row");
         run.state.circles = pattern.offsets.map(function (offset, index) {
             const circle = makeElement("div", "rod-pull-circle");
+
+            // A still ring at the exact spot the closing ring is headed -
+            // press when the two line up, rather than guessing.
+            const target = makeElement("div", "rod-pull-target");
+            circle.appendChild(target);
+
             const ring = makeElement("div", "rod-pull-ring");
             circle.appendChild(ring);
 
@@ -61,7 +67,7 @@ const MINIGAME_ROD_PULL_STAGE = {
             // browser checks in tools, never by the game itself.
             circle.dataset.beatAt = String(run.state.beatTimes[index]);
             row.appendChild(circle);
-            return { circle: circle, ring: ring };
+            return { circle: circle, ring: ring, target: target };
         });
         run.graphics.appendChild(row);
 
@@ -90,6 +96,7 @@ const MINIGAME_ROD_PULL_STAGE = {
             const ring = state.circles[index].ring;
             if (state.judged[index]) {
                 ring.style.opacity = "0";
+                state.circles[index].target.style.opacity = "0";
                 continue;
             }
             const untilBeat = state.beatTimes[index] - now;
