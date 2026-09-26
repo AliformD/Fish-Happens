@@ -10961,69 +10961,114 @@ defineContent("junk.json", [
     "name": "Old Boot",
     "type": "junk",
     "family": "refuse",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 28,
-    "base_value": 1,
+    "base_value": 0,
     "description": "Size eleven. Still laced.",
-    "requires": {}
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow"
+      ]
+    }
   },
   {
     "id": "rusty_can",
     "name": "Rusty Can",
     "type": "junk",
     "family": "refuse",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 32,
-    "base_value": 1,
+    "base_value": 0,
     "description": "The label came off decades ago. The rust did not.",
-    "requires": {}
+    "requires": {
+      "locations": [
+        "river_bend",
+        "sawmill_creek",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow"
+      ]
+    }
   },
   {
     "id": "waterlogged_branch",
     "name": "Waterlogged Branch",
     "type": "junk",
     "family": "debris",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 26,
     "base_value": 0,
     "description": "For one glorious second you thought it was fighting back.",
-    "requires": {}
+    "requires": {
+      "locations": [
+        "lake_pier"
+      ],
+      "depth": [
+        "shallow"
+      ]
+    }
   },
   {
     "id": "plastic_bag",
     "name": "Plastic Bag",
     "type": "junk",
     "family": "refuse",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 24,
     "base_value": 0,
     "description": "Drifting like a jellyfish. Fooled you, fooled the fish.",
-    "requires": {}
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "cypress_creek_texas",
+        "sawmill_creek"
+      ],
+      "depth": [
+        "shallow"
+      ]
+    }
   },
   {
     "id": "tangled_line",
     "name": "Someone Else's Tangled Line",
     "type": "junk",
     "family": "refuse",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 18,
-    "base_value": 2,
+    "base_value": 1,
     "description": "A bird's nest of monofilament with a rusted hook still tied on.",
-    "requires": {}
+    "requires": {
+      "locations": [
+        "nile_river_egypt",
+        "amazon_river_brazil",
+        "lake_pier",
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ]
+    }
   },
   {
     "id": "sunken_tire",
     "name": "Sunken Tire",
     "type": "junk",
     "family": "debris",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 14,
-    "base_value": 3,
+    "base_value": 2,
     "description": "Heavy enough to feel like the fish of a lifetime for about four seconds.",
     "requires": {
+      "locations": [
+        "caspian_sea",
+        "osaka_bay"
+      ],
       "depth": [
-        "mid",
-        "deep"
+        "shallow"
       ]
     }
   },
@@ -11032,13 +11077,17 @@ defineContent("junk.json", [
     "name": "Barnacled Bottle",
     "type": "junk",
     "family": "refuse",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 20,
-    "base_value": 2,
+    "base_value": 1,
     "description": "Empty. Not the interesting kind of bottle.",
     "requires": {
       "locations": [
-        "salt_jetty"
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid"
       ]
     }
   },
@@ -11047,13 +11096,16 @@ defineContent("junk.json", [
     "name": "Shopping Cart",
     "type": "junk",
     "family": "debris",
-    "rarity": "uncommon",
+    "rarity": "rare",
     "weight": 5,
-    "base_value": 8,
+    "base_value": 6,
     "description": "How. How did it get out this far.",
     "requires": {
+      "locations": [
+        "lake_erie",
+        "caspian_sea"
+      ],
       "depth": [
-        "mid",
         "deep"
       ],
       "min_line_lb": 15
@@ -11064,9 +11116,9 @@ defineContent("junk.json", [
     "name": "Derelict Crab Trap",
     "type": "junk",
     "family": "debris",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 16,
-    "base_value": 4,
+    "base_value": 3,
     "description": "Still fishing, years after anybody stopped checking it.",
     "requires": {
       "locations": [
@@ -11084,9 +11136,9 @@ defineContent("junk.json", [
     "name": "Rusted Hull Plate",
     "type": "junk",
     "family": "debris",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 22,
-    "base_value": 2,
+    "base_value": 1,
     "description": "A piece of the wreck itself, come loose at last.",
     "requires": {
       "locations": [
@@ -11099,9 +11151,9 @@ defineContent("junk.json", [
     "name": "Tangled Net",
     "type": "junk",
     "family": "refuse",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 18,
-    "base_value": 3,
+    "base_value": 2,
     "description": "Half a mile of monofilament that somebody cut loose rather than deal with.",
     "requires": {
       "locations": [
@@ -11116,7 +11168,7 @@ defineContent("junk.json", [
     "name": "Sole of a Boot",
     "type": "junk",
     "family": "refuse",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 20,
     "base_value": 0,
     "description": "Just the sole. You find yourself wondering about the rest.",
@@ -11127,22 +11179,34 @@ defineContent("junk.json", [
     "name": "Chip Bag",
     "type": "junk",
     "family": "refuse",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 24,
     "base_value": 0,
     "description": "Silver on the inside, sun-bleached on the outside. Fish investigate everything shiny once.",
-    "requires": {}
+    "requires": {
+      "locations": [
+        "cypress_creek_texas",
+        "sawmill_creek",
+        "caspian_sea"
+      ]
+    }
   },
   {
     "id": "lost_lure",
     "name": "Someone Else's Lure",
     "type": "junk",
     "family": "refuse",
-    "rarity": "common",
+    "rarity": "rare",
     "weight": 16,
-    "base_value": 3,
+    "base_value": 2,
     "description": "A bad cast from years ago, still hooked to a foot of abandoned line.",
-    "requires": {}
+    "requires": {
+      "locations": [
+        "river_bend",
+        "nile_river_egypt",
+        "amazon_river_brazil"
+      ]
+    }
   }
 ]);
 
@@ -11511,23 +11575,9 @@ defineContent("locations.json", [
     "weather_profile": "inland_humid",
     "unlock_cost": 0,
     "tier": "creek",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 0,
+    "travel_fee_same_tier": 10,
+    "travel_fee_up_tier": 10,
     "description": "A skinny creek behind the old sawmill lot. Barely deep enough to get your knees wet, and that suits what lives in it just fine. Where everyone starts."
-  },
-  {
-    "id": "cattail_creek",
-    "name": "Cattail Creek",
-    "water_type": "freshwater",
-    "available_depths": [
-      "shallow"
-    ],
-    "weather_profile": "inland_humid",
-    "unlock_cost": 0,
-    "tier": "creek",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 0,
-    "description": "Thick with cattails and mosquito hum. The kind of water nobody bothers unlocking a boat for."
   },
   {
     "id": "cypress_creek_texas",
@@ -11539,10 +11589,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 45,
     "tier": "creek",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 0,
+    "travel_fee_same_tier": 10,
+    "travel_fee_up_tier": 25,
     "boat_only_depths": [
       "deep"
     ],
@@ -11559,7 +11609,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 35,
     "tier": "river",
     "travel_fee_same_tier": 0,
     "travel_fee_up_tier": 40,
@@ -11575,9 +11625,9 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 100,
     "tier": "river",
-    "travel_fee_same_tier": 0,
+    "travel_fee_same_tier": 20,
     "travel_fee_up_tier": 40,
     "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
   },
@@ -11591,10 +11641,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 125,
     "tier": "river",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 40,
+    "travel_fee_same_tier": 30,
+    "travel_fee_up_tier": 20,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
   },
   {
@@ -11606,14 +11656,14 @@ defineContent("locations.json", [
       "mid"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 150,
     "tier": "lake",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 90,
+    "travel_fee_same_tier": 10,
+    "travel_fee_up_tier": 30,
     "boat_only_depths": [
       "mid"
     ],
-    "boat_rental_cost": 25,
+    "boat_rental_cost": 85,
     "description": "A worn public pier on the town lake."
   },
   {
@@ -11626,15 +11676,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 200,
     "tier": "lake",
-    "travel_fee_same_tier": 0,
+    "travel_fee_same_tier": 10,
     "travel_fee_up_tier": 90,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 40,
+    "boat_rental_cost": 90,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
@@ -11647,10 +11697,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 250,
     "tier": "lake",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 90,
+    "travel_fee_same_tier": 50,
+    "travel_fee_up_tier": 95,
     "boat_only_depths": [
       "deep"
     ],
@@ -11667,14 +11717,14 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 300,
     "tier": "lake",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 90,
+    "travel_fee_same_tier": 75,
+    "travel_fee_up_tier": 130,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 30,
+    "boat_rental_cost": 20,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
   },
   {
@@ -11687,15 +11737,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 45,
+    "unlock_cost": 350,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 220,
+    "travel_fee_same_tier": 70,
+    "travel_fee_up_tier": 250,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 120,
+    "boat_rental_cost": 160,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
@@ -11714,7 +11764,7 @@ defineContent("locations.json", [
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 80,
+    "boat_rental_cost": 140,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -11725,14 +11775,14 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 0,
+    "unlock_cost": 50,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 220,
+    "travel_fee_same_tier": 95,
+    "travel_fee_up_tier": 230,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 150,
+    "boat_rental_cost": 270,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   },
   {
@@ -11753,7 +11803,7 @@ defineContent("locations.json", [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 120,
+    "boat_rental_cost": 450,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11766,15 +11816,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 85,
+    "unlock_cost": 400,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 220,
+    "travel_fee_same_tier": 50,
+    "travel_fee_up_tier": 80,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 120,
+    "boat_rental_cost": 20,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11787,15 +11837,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 45,
+    "unlock_cost": 600,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 220,
+    "travel_fee_same_tier": 200,
+    "travel_fee_up_tier": 300,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 120,
+    "boat_rental_cost": 420,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
   }
 ]);
@@ -14806,7 +14856,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "bait_bucket",
     "name": "Bait Bucket",
-    "cost": 45,
+    "cost": 80,
     "slots": 2,
     "guaranteed": [
       {
@@ -14831,7 +14881,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "lure_tin",
     "name": "Lure Tin",
-    "cost": 55,
+    "cost": 120,
     "slots": 2,
     "guaranteed": [
       {
@@ -14856,7 +14906,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "sinker_satchel",
     "name": "Sinker Satchel",
-    "cost": 60,
+    "cost": 140,
     "slots": 2,
     "guaranteed": [
       {
@@ -14882,7 +14932,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "line_spool_box",
     "name": "Line Spool Box",
-    "cost": 55,
+    "cost": 180,
     "slots": 2,
     "guaranteed": [
       {
@@ -14912,7 +14962,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "starter_box",
     "name": "Starter Tackle Box",
-    "cost": 100,
+    "cost": 200,
     "slots": 3,
     "guaranteed": [
       {
@@ -14922,8 +14972,8 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 82,
-      "uncommon": 15,
+      "common": 78,
+      "uncommon": 19,
       "rare": 2.8,
       "epic": 0.2
     },
@@ -14936,7 +14986,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "standard_box",
     "name": "Standard Tackle Box",
-    "cost": 165,
+    "cost": 500,
     "slots": 4,
     "guaranteed": [
       {
@@ -14951,15 +15001,15 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 50,
-      "uncommon": 37,
+      "common": 60,
+      "uncommon": 27,
       "rare": 10,
       "epic": 2.5,
       "legendary": 0.5
     },
     "pity": {
       "rarity": "rare",
-      "after_boxes": 7
+      "after_boxes": 8
     },
     "description": "The workhorse box. A guaranteed uncommon in the last slot."
   },
@@ -14997,7 +15047,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "reel_case",
     "name": "Reel Case",
-    "cost": 100,
+    "cost": 640,
     "slots": 2,
     "guaranteed": [
       {
@@ -15025,7 +15075,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "rod_rack",
     "name": "Rod Rack",
-    "cost": 180,
+    "cost": 760,
     "slots": 2,
     "guaranteed": [
       {
@@ -15054,7 +15104,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "deep_sea_crate",
     "name": "Deep Sea Crate",
-    "cost": 500,
+    "cost": 4400,
     "slots": 6,
     "guaranteed": [
       {
@@ -15089,7 +15139,7 @@ defineContent("upgrades.json", [
     "id": "tackle_tray",
     "name": "Extra Tackle Tray",
     "description": "A second tray for the box. Five more places to put things you will never use.",
-    "cost": 500,
+    "cost": 1050,
     "grows_store": "gear",
     "extra_slots": 5
   },
@@ -15097,7 +15147,7 @@ defineContent("upgrades.json", [
     "id": "gear_bag",
     "name": "Shoulder Gear Bag",
     "description": "Canvas, waterproof, and far heavier than it looks once it is full.",
-    "cost": 1100,
+    "cost": 3600,
     "grows_store": "gear",
     "extra_slots": 6,
     "requires_upgrade": "tackle_tray"
@@ -15106,7 +15156,7 @@ defineContent("upgrades.json", [
     "id": "rolling_gear_case",
     "name": "Rolling Gear Case",
     "description": "You have become the sort of person who wheels their fishing gear around.",
-    "cost": 6000,
+    "cost": 12000,
     "grows_store": "gear",
     "extra_slots": 8,
     "requires_upgrade": "gear_bag"
@@ -15123,7 +15173,7 @@ defineContent("upgrades.json", [
     "id": "aerated_bait_tank",
     "name": "Aerated Bait Tank",
     "description": "Bubbles. Somehow this counts as equipment.",
-    "cost": 2000,
+    "cost": 4500,
     "grows_store": "bait",
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"
@@ -15132,7 +15182,7 @@ defineContent("upgrades.json", [
     "id": "bucket_and_stringer",
     "name": "Bucket and Stringer",
     "description": "Low technology, high capacity. Five more fish before you have to walk back.",
-    "cost": 600,
+    "cost": 1350,
     "grows_store": "livewell",
     "extra_slots": 5
   },
@@ -15140,7 +15190,7 @@ defineContent("upgrades.json", [
     "id": "portable_livewell",
     "name": "Portable Livewell",
     "description": "A battery, a pump, and a lid that never quite shuts.",
-    "cost": 2300,
+    "cost": 5400,
     "grows_store": "livewell",
     "extra_slots": 6,
     "requires_upgrade": "bucket_and_stringer"
@@ -15149,7 +15199,7 @@ defineContent("upgrades.json", [
     "id": "insulated_hauler",
     "name": "Insulated Hauler",
     "description": "You can now stay out until the fish run out instead of the space.",
-    "cost": 8200,
+    "cost": 16500,
     "grows_store": "livewell",
     "extra_slots": 8,
     "requires_upgrade": "portable_livewell"
