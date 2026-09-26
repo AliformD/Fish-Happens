@@ -4,11 +4,16 @@
     "name": "Message in a Bottle",
     "type": "special",
     "family": "curiosity",
-    "rarity": "uncommon",
+    "rarity": "rare",
     "weight": 6,
     "base_value": 45,
     "description": "Corked and dry inside. Somebody had things to say.",
-    "requires": {}
+    "requires": {
+      "depth": [
+        "shallow"
+        
+      ]
+    }
   },
   {
     "id": "waterlogged_wallet",
@@ -17,7 +22,7 @@
     "family": "curiosity",
     "rarity": "uncommon",
     "weight": 4,
-    "base_value": 70,
+    "base_value": 40,
     "description": "The cash dried out better than the photographs did.",
     "requires": {
       "depth": [
