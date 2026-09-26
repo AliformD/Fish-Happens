@@ -2,7 +2,7 @@
   {
     "id": "bait_bucket",
     "name": "Bait Bucket",
-    "cost": 80,
+    "cost": 30,
     "slots": 2,
     "guaranteed": [
       {
@@ -15,19 +15,20 @@
       }
     ],
     "rarity_odds": {
-      "common": 60,
-      "uncommon": 40
+      "common": 50,
+      "uncommon": 45,
+      "rare": 5
     },
     "pity": {
       "rarity": "uncommon",
-      "after_boxes": 3
+      "after_boxes": 5
     },
     "description": "Nothing but bait. The cheapest way to try something your worm and bread never attract."
   },
   {
     "id": "lure_tin",
     "name": "Lure Tin",
-    "cost": 120,
+    "cost": 50,
     "slots": 2,
     "guaranteed": [
       {
@@ -40,19 +41,20 @@
       }
     ],
     "rarity_odds": {
-      "uncommon": 65,
-      "rare": 35
+      "common": 50,
+      "uncommon": 45,
+      "rare": 5
     },
     "pity": {
       "rarity": "rare",
-      "after_boxes": 4
+      "after_boxes": 6
     },
     "description": "Reusable, never runs out, never in the bait box you already own. Lures only."
   },
   {
     "id": "sinker_satchel",
     "name": "Sinker Satchel",
-    "cost": 140,
+    "cost": 70,
     "slots": 2,
     "guaranteed": [
       {
@@ -66,19 +68,19 @@
     ],
     "rarity_odds": {
       "common": 55,
-      "uncommon": 30,
-      "rare": 15
+      "uncommon": 40,
+      "rare": 5
     },
     "pity": {
       "rarity": "rare",
-      "after_boxes": 5
+      "after_boxes": 6
     },
     "description": "Small extras for the tackle slot. Nothing here casts or reels, everything here changes what bites."
   },
   {
     "id": "line_spool_box",
     "name": "Line Spool Box",
-    "cost": 180,
+    "cost": 40,
     "slots": 2,
     "guaranteed": [
       {
@@ -92,23 +94,23 @@
       }
     ],
     "rarity_odds": {
-      "common": 45,
+      "common": 60,
       "uncommon": 20,
-      "rare": 15,
-      "epic": 15,
-      "legendary": 4,
-      "mythic": 1
+      "rare": 10,
+      "epic": 5,
+      "legendary": 3,
+      "mythic": 2
     },
     "pity": {
       "rarity": "epic",
-      "after_boxes": 6
+      "after_boxes": 8
     },
     "description": "Every spool in here is line. Solves one problem - your line isn't strong enough, or isn't quiet enough - without gambling on a rod you don't need."
   },
   {
     "id": "starter_box",
     "name": "Starter Tackle Box",
-    "cost": 200,
+    "cost": 115,
     "slots": 3,
     "guaranteed": [
       {
@@ -118,22 +120,22 @@
       }
     ],
     "rarity_odds": {
-      "common": 78,
-      "uncommon": 19,
-      "rare": 2.8,
-      "epic": 0.2
+      "common": 75,
+      "uncommon": 15,
+      "rare": 7,
+      "epic": 3
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 4
+      "rarity": "rare",
+      "after_boxes": 10
     },
     "description": "Cardboard and hope. Mostly line and sinkers, but everyone starts here."
   },
   {
     "id": "standard_box",
     "name": "Standard Tackle Box",
-    "cost": 500,
-    "slots": 4,
+    "cost": 150,
+    "slots": 5,
     "guaranteed": [
       {
         "slot": 1,
@@ -147,9 +149,9 @@
       }
     ],
     "rarity_odds": {
-      "common": 60,
-      "uncommon": 27,
-      "rare": 10,
+      "common": 66,
+      "uncommon": 24,
+      "rare": 7,
       "epic": 2.5,
       "legendary": 0.5
     },
@@ -162,8 +164,8 @@
   {
     "id": "pro_box",
     "name": "Pro Series Tackle Box",
-    "cost": 1800,
-    "slots": 5,
+    "cost": 600,
+    "slots": 7,
     "guaranteed": [
       {
         "slot": 1,
@@ -177,33 +179,33 @@
       }
     ],
     "rarity_odds": {
-      "common": 30,
-      "uncommon": 38,
-      "rare": 24,
+      "common": 25,
+      "uncommon": 40,
+      "rare": 26,
       "epic": 6.5,
       "legendary": 1.4,
       "mythic": 0.1
     },
     "pity": {
       "rarity": "epic",
-      "after_boxes": 10
+      "after_boxes": 9
     },
     "description": "Sealed hard case. A guaranteed rare in the last slot, and the only box that can hold a mythic."
   },
   {
     "id": "reel_case",
     "name": "Reel Case",
-    "cost": 640,
-    "slots": 2,
+    "cost": 85,
+    "slots": 3,
     "guaranteed": [
       {
         "slot": 1,
         "pool": "reels"
       },
       {
-        "slot": 2,
+        "slot": 3,
         "pool": "reels",
-        "min_rarity": "rare"
+        "min_rarity": "uncommon"
       }
     ],
     "rarity_odds": {
@@ -214,24 +216,24 @@
     },
     "pity": {
       "rarity": "epic",
-      "after_boxes": 5
+      "after_boxes": 7
     },
     "description": "Nothing but reels, with a rare or better guaranteed in the second slot. For when the rod is fine and the reel is holding you back."
   },
   {
     "id": "rod_rack",
     "name": "Rod Rack",
-    "cost": 760,
-    "slots": 2,
+    "cost": 160,
+    "slots": 3,
     "guaranteed": [
       {
         "slot": 1,
         "pool": "rods"
       },
       {
-        "slot": 2,
+        "slot": 3,
         "pool": "rods",
-        "min_rarity": "rare"
+        "min_rarity": "uncommon"
       }
     ],
     "rarity_odds": {
@@ -242,16 +244,16 @@
       "mythic": 5
     },
     "pity": {
-      "rarity": "legendary",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 5
     },
     "description": "Nothing but rods, with a rare or better guaranteed in the second slot. Deep water and big fish both start here."
   },
   {
     "id": "deep_sea_crate",
     "name": "Deep Sea Crate",
-    "cost": 4400,
-    "slots": 6,
+    "cost": 480,
+    "slots": 5,
     "guaranteed": [
       {
         "slot": 1,
@@ -274,7 +276,7 @@
     },
     "pity": {
       "rarity": "legendary",
-      "after_boxes": 6
+      "after_boxes": 4
     },
     "description": "The serious purchase. Six slots, a guaranteed epic in the last one, and better odds at every tier than anything cheaper."
   }
