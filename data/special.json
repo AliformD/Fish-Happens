@@ -59,7 +59,7 @@
     "type": "special",
     "family": "cache",
     "rarity": "epic",
-    "weight": 0.7,
+    "weight": 8,
     "base_value": 600,
     "description": "Iron banded and swollen shut. Whatever is inside has been waiting.",
     "grants": {
