@@ -3,7 +3,7 @@
     "id": "tackle_tray",
     "name": "Extra Tackle Tray",
     "description": "A second tray for the box. Five more places to put things you will never use.",
-    "cost": 1050,
+    "cost": 350,
     "grows_store": "gear",
     "extra_slots": 5
   },
@@ -11,7 +11,7 @@
     "id": "gear_bag",
     "name": "Shoulder Gear Bag",
     "description": "Canvas, waterproof, and far heavier than it looks once it is full.",
-    "cost": 3600,
+    "cost": 450,
     "grows_store": "gear",
     "extra_slots": 6,
     "requires_upgrade": "tackle_tray"
@@ -20,7 +20,7 @@
     "id": "rolling_gear_case",
     "name": "Rolling Gear Case",
     "description": "You have become the sort of person who wheels their fishing gear around.",
-    "cost": 12000,
+    "cost": 550,
     "grows_store": "gear",
     "extra_slots": 8,
     "requires_upgrade": "gear_bag"
@@ -29,7 +29,7 @@
     "id": "bait_cooler",
     "name": "Bait Cooler",
     "description": "Keeps live bait alive and cut bait from becoming a problem.",
-    "cost": 900,
+    "cost": 150,
     "grows_store": "bait",
     "extra_slots": 4
   },
@@ -37,7 +37,7 @@
     "id": "aerated_bait_tank",
     "name": "Aerated Bait Tank",
     "description": "Bubbles. Somehow this counts as equipment.",
-    "cost": 4500,
+    "cost": 150,
     "grows_store": "bait",
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"
@@ -46,7 +46,7 @@
     "id": "bucket_and_stringer",
     "name": "Bucket and Stringer",
     "description": "Low technology, high capacity. Five more fish before you have to walk back.",
-    "cost": 1350,
+    "cost": 300,
     "grows_store": "livewell",
     "extra_slots": 5
   },
@@ -54,7 +54,7 @@
     "id": "portable_livewell",
     "name": "Portable Livewell",
     "description": "A battery, a pump, and a lid that never quite shuts.",
-    "cost": 5400,
+    "cost": 400,
     "grows_store": "livewell",
     "extra_slots": 6,
     "requires_upgrade": "bucket_and_stringer"
@@ -63,7 +63,7 @@
     "id": "insulated_hauler",
     "name": "Insulated Hauler",
     "description": "You can now stay out until the fish run out instead of the space.",
-    "cost": 16500,
+    "cost": 500,
     "grows_store": "livewell",
     "extra_slots": 8,
     "requires_upgrade": "portable_livewell"
