@@ -9,23 +9,9 @@
     "weather_profile": "inland_humid",
     "unlock_cost": 0,
     "tier": "creek",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 0,
+    "travel_fee_same_tier": 10,
+    "travel_fee_up_tier": 10,
     "description": "A skinny creek behind the old sawmill lot. Barely deep enough to get your knees wet, and that suits what lives in it just fine. Where everyone starts."
-  },
-  {
-    "id": "cattail_creek",
-    "name": "Cattail Creek",
-    "water_type": "freshwater",
-    "available_depths": [
-      "shallow"
-    ],
-    "weather_profile": "inland_humid",
-    "unlock_cost": 0,
-    "tier": "creek",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 0,
-    "description": "Thick with cattails and mosquito hum. The kind of water nobody bothers unlocking a boat for."
   },
   {
     "id": "cypress_creek_texas",
@@ -37,10 +23,10 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 45,
     "tier": "creek",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 0,
+    "travel_fee_same_tier": 10,
+    "travel_fee_up_tier": 25,
     "boat_only_depths": [
       "deep"
     ],
@@ -57,7 +43,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 35,
     "tier": "river",
     "travel_fee_same_tier": 0,
     "travel_fee_up_tier": 40,
@@ -73,9 +59,9 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 100,
     "tier": "river",
-    "travel_fee_same_tier": 0,
+    "travel_fee_same_tier": 20,
     "travel_fee_up_tier": 40,
     "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
   },
@@ -89,10 +75,10 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 125,
     "tier": "river",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 40,
+    "travel_fee_same_tier": 30,
+    "travel_fee_up_tier": 20,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
   },
   {
@@ -104,14 +90,14 @@
       "mid"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 150,
     "tier": "lake",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 90,
+    "travel_fee_same_tier": 10,
+    "travel_fee_up_tier": 30,
     "boat_only_depths": [
       "mid"
     ],
-    "boat_rental_cost": 25,
+    "boat_rental_cost": 85,
     "description": "A worn public pier on the town lake."
   },
   {
@@ -124,15 +110,15 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 200,
     "tier": "lake",
-    "travel_fee_same_tier": 0,
+    "travel_fee_same_tier": 10,
     "travel_fee_up_tier": 90,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 40,
+    "boat_rental_cost": 90,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
@@ -145,10 +131,10 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 250,
     "tier": "lake",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 90,
+    "travel_fee_same_tier":50,
+    "travel_fee_up_tier": 95,
     "boat_only_depths": [
       "deep"
     ],
@@ -165,14 +151,14 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 0,
+    "unlock_cost": 300,
     "tier": "lake",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 90,
+    "travel_fee_same_tier": 75,
+    "travel_fee_up_tier": 130,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 30,
+    "boat_rental_cost": 20,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
   },
   {
@@ -185,15 +171,15 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 45,
+    "unlock_cost": 350,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 220,
+    "travel_fee_same_tier": 70,
+    "travel_fee_up_tier": 250,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 120,
+    "boat_rental_cost": 160,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
@@ -212,7 +198,7 @@
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 80,
+    "boat_rental_cost": 140,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -223,14 +209,14 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 0,
+    "unlock_cost": 50,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 220,
+    "travel_fee_same_tier": 95,
+    "travel_fee_up_tier": 230,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 150,
+    "boat_rental_cost": 270,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   },
   {
@@ -251,7 +237,7 @@
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 120,
+    "boat_rental_cost": 450,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -264,15 +250,15 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 85,
+    "unlock_cost": 400,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 220,
+    "travel_fee_same_tier": 50,
+    "travel_fee_up_tier": 80,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 120,
+    "boat_rental_cost": 20,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -285,15 +271,15 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 45,
+    "unlock_cost": 600,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 220,
+    "travel_fee_same_tier": 200,
+    "travel_fee_up_tier": 300,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 120,
+    "boat_rental_cost": 420,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
   }
 ]
