@@ -43,6 +43,16 @@ There's a walkthrough of adding your first fish in
 Edit a file in `data/`, save it, then **refresh the browser** (`F5`, or
 `Ctrl` + `F5` if it seems stuck on the old version). That's the whole loop.
 
+To rebuild the content and launch in one step, double-click `play.bat` on
+Windows or `play.command` on a Mac.
+
+**On a Mac, the first time:** macOS may say `play.command` "cannot be opened".
+Right-click it → **Open**, then **Open** again (on newer macOS: System Settings
+→ Privacy & Security → **Open Anyway**). If it says you don't have permission
+instead (this happens when the folder was copied from Windows), open Terminal,
+type `chmod +x ` (with the space), drag `play.command` into the window, and
+press Return. Both are one-time fixes.
+
 ---
 
 ## If something looks wrong
