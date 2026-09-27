@@ -121,7 +121,7 @@ save, and refresh the browser. That fish is now in the game everywhere.
 | `family` | Your own grouping, e.g. `bass`, `catfish`. Lures can favour a family, and the journal groups by it. Invent whatever families you like. |
 | `rarity` | `common`, `uncommon`, `rare`, `epic`, `legendary`, `mythic`. This also decides how hard the fish is to fight — see below. |
 | `weight` | How **often** it comes up, not how heavy it is. `100` is common, `1` is very rare. |
-| `base_value` | What it sells for before size and market effects. |
+| `base_value` | What it sells for **at a creek**, before size and market effects. Where it is caught multiplies this — see "What a fish sells for" under Tuning the market. |
 | `size_lb` | How heavy it can be. Most catches land near the bottom of this range. |
 
 > **`weight` versus `size_lb` catches everyone out once.**
@@ -302,6 +302,17 @@ Same idea, different files. `rods.json`, `reels.json`, `lines.json`,
 
 Gear is **a key, not a power number.** A rod does not make you better at
 fishing — it changes which fish are on the table at all.
+
+**Every piece of gear names a `tier`**: `creek`, `river`, `lake` or `ocean`.
+That is the tier's tackle boxes it mostly comes out of. A creek box is almost
+all creek gear, with only a tiny chance of something bigger. Pick the lowest
+tier where the gear is the right tool: a light spinning rod is creek gear, a
+catfish rod is river gear, a trolling rod is lake gear, a stand-up offshore rod
+is ocean gear. Gear with no `tier` can come out of any box.
+
+After adding gear or fish, run `node tools/check-gear-tiers.mjs`. It lists any
+fish a player can't land with their own tier's gear, and any rare fish creek
+gear can land outside the creek.
 
 The most useful fields:
 
@@ -540,6 +551,17 @@ work, it will just show up in an odd spot on those screens.
 `unlock_cost` of `0` means it is open from the start. Anything higher has to be
 bought before the player can fish there.
 
+**`gateway`** (optional, `true`) marks the one place in each tier the player has
+to unlock first. A gateway needs the gateway of the tier below it, and every
+other place in a tier needs that tier's own gateway. Give each tier exactly one
+gateway, and make it the expensive unlock — it is the big step up. The other
+places in the tier should be cheaper, because once you're in a tier, moving
+around it is about collecting different fish.
+
+**`sell_price_multiplier`** (optional) nudges what fish caught here sell for, on
+top of the tier's own multiplier. It is how every place in one tier is tuned to
+earn about the same. Leave it off for x1.
+
 **`tier`** is one word from `vocabulary.location_tiers` (creek, river, lake,
 ocean, low to high) — the ladder the player climbs. **`travel_fee_same_tier`**
 and **`travel_fee_up_tier`** are what this place charges to travel to, per
@@ -631,16 +653,18 @@ node tools/simulate.mjs --casts=50000 --time=night --weather=fog
 
 ## Adding a tackle box
 
-`data/tackleboxes.json`.
+`data/tackleboxes.json`. Each tier has two boxes that give **one item each**:
+a Tackle Box (rods, reels or lines) and a Bait Box (baits, lures or rigs).
 
 ```json
 {
   "id": "night_box",
   "name": "Night Fisher's Box",
-  "cost": 1400,
-  "slots": 4,
+  "cost": 400,
+  "tier": "lake",
+  "slots": 1,
   "guaranteed": [
-    { "slot": 4, "pool": "any_gear", "min_rarity": "rare" }
+    { "slot": 1, "pool": "baits_lures_rigs" }
   ],
   "rarity_odds": {
     "common": 40, "uncommon": 35, "rare": 20, "epic": 4.5, "legendary": 0.5
@@ -649,6 +673,15 @@ node tools/simulate.mjs --casts=50000 --time=night --weather=fog
   "description": "Everything in it glows, rattles, or smells."
 }
 ```
+
+- **`tier`** says which tier's gear the box mostly holds. How often it hands out
+  gear from other tiers is set once for every box, in `game_config.json` under
+  `gear_tier_odds`.
+- **`pool`** can be `any_gear`, one gear file (`rods`, `lures`...), or one of the
+  two groups `rods_reels_lines` and `baits_lures_rigs`.
+- **Price a box by what a player at that tier earns**, not by what is inside.
+  Selling what comes out should get back less than the box cost, or opening
+  boxes becomes a way to make money.
 
 - **`rarity_odds`** are the real odds, and the shop prints them on the card.
   They are relative weights, so they do not have to total 100 — but the checker
@@ -715,8 +748,9 @@ gear inventory is what forces the player to decide what a setup is actually
 
 ## Making a special item hand over gear
 
-Give it a `grants` block. It rolls evenly across everything at or above the
-rarity it names.
+Give it a `grants` block. It rolls like one pull from the tackle box of the
+tier it was caught in — the same rarity and gear tier odds — with `min_rarity`
+as a floor. So a cache pulled up at a creek holds creek gear.
 
 ```json
 {
@@ -726,7 +760,7 @@ rarity it names.
   "rarity": "legendary",
   "weight": 0.3,
   "base_value": 900,
-  "grants": { "pool": "any_gear", "count": 4, "min_rarity": "epic" },
+  "grants": { "pool": "any_gear", "count": 1, "min_rarity": "epic" },
   "requires": { "depth": ["deep"], "min_line_lb": 30 }
 }
 ```
@@ -737,6 +771,27 @@ anything else, so both kinds are fine to write.
 ---
 
 ## Tuning the market
+
+### What a fish sells for
+
+A fish's `base_value` is what it is worth at a creek. The tier of the place it
+was **caught** multiplies that, from `economy.tier_price_multipliers` in
+`game_config.json`, and a place can nudge its own prices with
+`sell_price_multiplier`. The sell screen shows it as a "Caught at ..." line.
+Junk and special items are not multiplied — they keep their own prices.
+
+The targets these are tuned to, in money per game day (about 73 casts) with
+gear from that tier or below: creek about 200, river about 700, lake about
+2,500, ocean about 8,000. To check a place, run the simulator with a real setup
+and look at "per day":
+
+```
+node tools/simulate.mjs --location=lake_erie --days=30 --boat --depth=deep --rod=big_lake_rod --reel=big_water_70_reel --line=sturgeon_mono_line --bait=large_baitfish_bait
+```
+
+`--boat` pretends you own a boat, so boat-only depths are open.
+
+### Sale bonuses
 
 There is no content file for sale bonuses — they build themselves from what is
 already in your fish and location files. What a bonus can *be about* is set in

@@ -263,6 +263,10 @@ const SCHEMAS = {
             // findUnlockBlocker in js/game/world.js.
             gateway:               { required: false, kind: "boolean" },
 
+            // Nudges what fish caught here sell for, on top of the tier's own
+            // multiplier - see computeVenueMultiplier in js/game/economy.js.
+            sell_price_multiplier: { required: false, kind: "number", minimum: 0 },
+
             travel_fee_same_tier:  { required: true,  kind: "number", minimum: 0 },
             travel_fee_up_tier:    { required: true,  kind: "number", minimum: 0 },
             boat_only_depths:      { required: false, kind: "wordList", vocabulary: "depths" },

@@ -506,7 +506,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "primitive",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 40,
       "max": 360
@@ -538,7 +538,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1050,
+    "base_value": 104,
     "size_lb": {
       "min": 45,
       "max": 340
@@ -570,7 +570,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "common",
     "weight": 130,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 8.6
@@ -599,7 +599,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 32,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 11
@@ -628,7 +628,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "common",
     "weight": 65,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 5,
       "max": 88
@@ -657,7 +657,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "cichlid",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 38,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 29
@@ -686,7 +686,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "stingray",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 36,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 75
@@ -715,7 +715,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "knifefish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 105,
+    "base_value": 11,
     "size_lb": {
       "min": 5,
       "max": 48
@@ -747,7 +747,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 95,
+    "base_value": 12,
     "size_lb": {
       "min": 8,
       "max": 97
@@ -779,7 +779,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 29,
-    "base_value": 40,
+    "base_value": 5,
     "size_lb": {
       "min": 3,
       "max": 37
@@ -808,7 +808,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 110,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.4
@@ -836,7 +836,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.02,
       "max": 0.3
@@ -866,7 +866,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 140,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.15
@@ -894,7 +894,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 75,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 2.6
@@ -922,7 +922,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "primitive",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 34,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 22
@@ -951,7 +951,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 85,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 10
@@ -980,7 +980,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "common",
     "weight": 80,
-    "base_value": 18,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 8.4
@@ -1009,7 +1009,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "cichlid",
     "rarity": "common",
     "weight": 100,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 3.5
@@ -1063,7 +1063,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "common",
     "weight": 115,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.6
@@ -1091,7 +1091,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "leaffish",
     "rarity": "uncommon",
     "weight": 23,
-    "base_value": 26,
+    "base_value": 3,
     "size_lb": {
       "min": 0.02,
       "max": 0.15
@@ -1118,7 +1118,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "knifefish",
     "rarity": "uncommon",
     "weight": 27,
-    "base_value": 30,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -1149,7 +1149,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "knifefish",
     "rarity": "common",
     "weight": 95,
-    "base_value": 12,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 2
@@ -1177,7 +1177,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "cichlid",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 75,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 6.5
@@ -1206,7 +1206,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 90,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 1.4
@@ -1237,7 +1237,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 120,
       "max": 1100
@@ -1270,7 +1270,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1000,
+    "base_value": 104,
     "size_lb": {
       "min": 50,
       "max": 507
@@ -1302,7 +1302,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 380,
+    "base_value": 25,
     "size_lb": {
       "min": 20,
       "max": 154
@@ -1330,7 +1330,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.3,
-    "base_value": 360,
+    "base_value": 25,
     "size_lb": {
       "min": 20,
       "max": 176
@@ -1359,7 +1359,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 120,
+    "base_value": 10,
     "size_lb": {
       "min": 2,
       "max": 37
@@ -1388,7 +1388,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 400,
+    "base_value": 25,
     "size_lb": {
       "min": 25,
       "max": 264
@@ -1416,7 +1416,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "cyprinid",
     "rarity": "common",
     "weight": 90,
-    "base_value": 10,
+    "base_value": 3,
     "size_lb": {
       "min": 1,
       "max": 11
@@ -1444,7 +1444,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "cyprinid",
     "rarity": "common",
     "weight": 130,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 4.4
@@ -1472,7 +1472,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "cyprinid",
     "rarity": "common",
     "weight": 80,
-    "base_value": 12,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 25
@@ -1502,7 +1502,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 110,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.55
@@ -1556,7 +1556,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "baitfish",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.2,
       "max": 1.03
@@ -1610,7 +1610,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "percid",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 50,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 44
@@ -1640,7 +1640,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "percid",
     "rarity": "common",
     "weight": 95,
-    "base_value": 5,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 8.3
@@ -1668,7 +1668,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "goby",
     "rarity": "common",
     "weight": 110,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.55
@@ -1723,7 +1723,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "goby",
     "rarity": "common",
     "weight": 120,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.22
@@ -1749,7 +1749,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "goby",
     "rarity": "common",
     "weight": 100,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.11
@@ -1828,7 +1828,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "cyprinid",
     "rarity": "common",
     "weight": 85,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 1.1
@@ -1857,7 +1857,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "carp",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 33
@@ -1908,7 +1908,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.15,
       "max": 1.6
@@ -1942,7 +1942,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 80,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 1.5
@@ -1972,7 +1972,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 70,
-    "base_value": 7,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -2001,7 +2001,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 85,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.8
@@ -2029,7 +2029,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "bass",
     "rarity": "common",
     "weight": 100,
-    "base_value": 12,
+    "base_value": 2,
     "size_lb": {
       "min": 1,
       "max": 8
@@ -2081,7 +2081,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "uncommon",
     "weight": 45,
-    "base_value": 14,
+    "base_value": 3,
     "size_lb": {
       "min": 0.4,
       "max": 3.5
@@ -2114,7 +2114,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 70,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 25
@@ -2153,7 +2153,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "primitive",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 28,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 18
@@ -2184,7 +2184,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "bass",
     "rarity": "uncommon",
     "weight": 40,
-    "base_value": 24,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 6
@@ -2220,7 +2220,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "drum",
     "rarity": "common",
     "weight": 58,
-    "base_value": 9,
+    "base_value": 3,
     "size_lb": {
       "min": 1,
       "max": 15
@@ -2250,7 +2250,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "uncommon",
     "weight": 42,
-    "base_value": 15,
+    "base_value": 4,
     "size_lb": {
       "min": 0.3,
       "max": 5.2
@@ -2277,7 +2277,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 18,
+    "base_value": 3,
     "size_lb": {
       "min": 0.05,
       "max": 1.75
@@ -2303,7 +2303,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "bass",
     "rarity": "uncommon",
     "weight": 36,
-    "base_value": 26,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 11
@@ -2333,7 +2333,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "cichlid",
     "rarity": "uncommon",
     "weight": 34,
-    "base_value": 22,
+    "base_value": 3,
     "size_lb": {
       "min": 0.1,
       "max": 2.1
@@ -2361,7 +2361,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "gar",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1050,
+    "base_value": 104,
     "size_lb": {
       "min": 10,
       "max": 200
@@ -2394,7 +2394,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "primitive",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 900,
+    "base_value": 104,
     "size_lb": {
       "min": 15,
       "max": 170
@@ -2425,7 +2425,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "bonefish",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 460,
+    "base_value": 17,
     "size_lb": {
       "min": 1,
       "max": 16
@@ -2454,7 +2454,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snook",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 150,
+    "base_value": 11,
     "size_lb": {
       "min": 2,
       "max": 53.63
@@ -2482,7 +2482,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "drum",
     "rarity": "common",
     "weight": 70,
-    "base_value": 22,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 17.44
@@ -2510,7 +2510,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "common",
     "weight": 75,
-    "base_value": 14,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 7.7
@@ -2538,7 +2538,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "common",
     "weight": 65,
-    "base_value": 10,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 66.13
@@ -2566,7 +2566,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "common",
     "weight": 80,
-    "base_value": 8,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 11.24
@@ -2594,7 +2594,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "ladyfish",
     "rarity": "common",
     "weight": 70,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 8
@@ -2623,7 +2623,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 20,
+    "base_value": 4,
     "size_lb": {
       "min": 0.1,
       "max": 4.63
@@ -2650,7 +2650,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "needlefish",
     "rarity": "common",
     "weight": 60,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 5.07
@@ -2677,7 +2677,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 65,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 8.25
@@ -2705,7 +2705,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "tripletail",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 95,
+    "base_value": 10,
     "size_lb": {
       "min": 1,
       "max": 42.31
@@ -2733,7 +2733,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 65,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 11
@@ -2762,7 +2762,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "barracuda",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 25,
+    "base_value": 7,
     "size_lb": {
       "min": 2,
       "max": 101.19
@@ -2793,7 +2793,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "billfish",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 480,
+    "base_value": 25,
     "size_lb": {
       "min": 20,
       "max": 142.38
@@ -2823,7 +2823,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "billfish",
     "rarity": "epic",
     "weight": 1.6,
-    "base_value": 460,
+    "base_value": 25,
     "size_lb": {
       "min": 25,
       "max": 181.88
@@ -2852,7 +2852,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "tuna",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 55,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 50.06
@@ -2880,7 +2880,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "wahoo",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 160,
+    "base_value": 12,
     "size_lb": {
       "min": 5,
       "max": 184
@@ -2911,7 +2911,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "mackerel",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 35,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 18
@@ -2940,7 +2940,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 20,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 32
@@ -2968,7 +2968,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 110,
+    "base_value": 11,
     "size_lb": {
       "min": 2,
       "max": 50.5
@@ -2998,7 +2998,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 140,
+    "base_value": 12,
     "size_lb": {
       "min": 3,
       "max": 124.75
@@ -3027,7 +3027,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 30.4
@@ -3056,7 +3056,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 31.88
@@ -3085,7 +3085,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 150,
+    "base_value": 12,
     "size_lb": {
       "min": 5,
       "max": 124.13
@@ -3114,7 +3114,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 20,
-    "base_value": 85,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 80.38
@@ -3143,7 +3143,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 420,
+    "base_value": 22,
     "size_lb": {
       "min": 3,
       "max": 55.1
@@ -3171,7 +3171,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 65,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 32
@@ -3199,7 +3199,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "wrasse",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 130,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 21.94
@@ -3227,7 +3227,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "triggerfish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 45,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 14.19
@@ -3254,7 +3254,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "triggerfish",
     "rarity": "common",
     "weight": 55,
-    "base_value": 18,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 13.56
@@ -3281,7 +3281,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 450,
+    "base_value": 25,
     "size_lb": {
       "min": 20,
       "max": 368
@@ -3312,7 +3312,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 160,
+    "base_value": 12,
     "size_lb": {
       "min": 30,
       "max": 763
@@ -3343,7 +3343,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 70,
+    "base_value": 7,
     "size_lb": {
       "min": 4,
       "max": 270.56
@@ -3372,7 +3372,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 150,
+    "base_value": 12,
     "size_lb": {
       "min": 40,
       "max": 697.75
@@ -3402,7 +3402,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 45,
       "max": 1140
@@ -3432,7 +3432,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 50,
       "max": 1200
@@ -3463,7 +3463,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 120,
+    "base_value": 12,
     "size_lb": {
       "min": 15,
       "max": 405
@@ -3493,7 +3493,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 60,
+    "base_value": 7,
     "size_lb": {
       "min": 4,
       "max": 154
@@ -3521,7 +3521,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "tuna",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 400,
+    "base_value": 25,
     "size_lb": {
       "min": 15,
       "max": 392.38
@@ -3551,7 +3551,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 130,
+    "base_value": 12,
     "size_lb": {
       "min": 20,
       "max": 528
@@ -3582,7 +3582,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "deepsea_shark",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 45,
       "max": 1180
@@ -3613,7 +3613,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 175,
+    "base_value": 12,
     "size_lb": {
       "min": 40,
       "max": 802
@@ -3643,7 +3643,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 90,
+    "base_value": 9,
     "size_lb": {
       "min": 4,
       "max": 25
@@ -3673,7 +3673,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 85,
+    "base_value": 9,
     "size_lb": {
       "min": 3,
       "max": 22
@@ -3702,7 +3702,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 95,
+    "base_value": 10,
     "size_lb": {
       "min": 5,
       "max": 30
@@ -3732,7 +3732,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "hairtail",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 58,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 66
@@ -3761,7 +3761,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snake_mackerel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 110,
+    "base_value": 12,
     "size_lb": {
       "min": 5,
       "max": 140
@@ -3790,7 +3790,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snake_mackerel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 115,
+    "base_value": 12,
     "size_lb": {
       "min": 5,
       "max": 173.8
@@ -3820,7 +3820,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "lancetfish",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 40,
+    "base_value": 9,
     "size_lb": {
       "min": 2,
       "max": 19.8
@@ -3849,7 +3849,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1050,
+    "base_value": 104,
     "size_lb": {
       "min": 25,
       "max": 436.75
@@ -3878,7 +3878,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 20,
-    "base_value": 70,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 70.44
@@ -3907,7 +3907,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 30.5
@@ -3936,7 +3936,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 50,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 18.3
@@ -3964,7 +3964,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "stingray",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 380,
+    "base_value": 25,
     "size_lb": {
       "min": 20,
       "max": 405
@@ -3997,7 +3997,7 @@ defineContent("fish_lake_erie.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 95,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.15,
       "max": 1.2
@@ -4024,7 +4024,7 @@ defineContent("fish_lake_erie.json", [
     "family": "carp",
     "rarity": "epic",
     "weight": 3,
-    "base_value": 240,
+    "base_value": 18,
     "size_lb": {
       "min": 3,
       "max": 18
@@ -4060,7 +4060,7 @@ defineContent("fish_lake_erie.json", [
     "rarity": "mythic",
     "_note_weight": "At 0.08 this worked out at one sighting every seven in-game years, which is not a chase, it is a rumour. 0.4 puts it at roughly one a year for someone fishing normally, and much sooner for anyone who deliberately hunts foggy nights. Lower it if that feels too generous.",
     "weight": 0.4,
-    "base_value": 3200,
+    "base_value": 223,
     "size_lb": {
       "min": 1,
       "max": 60
@@ -4087,7 +4087,7 @@ defineContent("fish_lake_erie.json", [
     "family": "trout",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 140,
+    "base_value": 12,
     "size_lb": {
       "min": 2,
       "max": 72
@@ -4115,7 +4115,7 @@ defineContent("fish_lake_erie.json", [
     "family": "whitefish",
     "rarity": "uncommon",
     "weight": 32,
-    "base_value": 30,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 14.4
@@ -4143,7 +4143,7 @@ defineContent("fish_lake_erie.json", [
     "family": "burbot",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 95,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 25.1
@@ -4175,7 +4175,7 @@ defineContent("fish_lake_erie.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 100,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.15,
       "max": 3
@@ -4203,7 +4203,7 @@ defineContent("fish_lake_erie.json", [
     "family": "bass",
     "rarity": "common",
     "weight": 80,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 4.9
@@ -4320,7 +4320,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cichlid",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 80,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 2.4
@@ -4350,7 +4350,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cichlid",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 75,
+    "base_value": 6,
     "size_lb": {
       "min": 0.25,
       "max": 2.09
@@ -4381,7 +4381,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cichlid",
     "rarity": "common",
     "weight": 140,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.01,
       "max": 0.07
@@ -4409,7 +4409,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "mbuna",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 16,
+    "base_value": 3,
     "size_lb": {
       "min": 0.005,
       "max": 0.03
@@ -4437,7 +4437,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "mbuna",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.03,
       "max": 0.21
@@ -4465,7 +4465,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "mbuna",
     "rarity": "common",
     "weight": 135,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.01,
       "max": 0.04
@@ -4493,7 +4493,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "mbuna",
     "rarity": "common",
     "weight": 125,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.003,
       "max": 0.02
@@ -4521,7 +4521,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cichlid",
     "rarity": "uncommon",
     "weight": 32,
-    "base_value": 35,
+    "base_value": 3,
     "size_lb": {
       "min": 0.1,
       "max": 0.55
@@ -4549,7 +4549,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "catfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 110,
+    "base_value": 9,
     "size_lb": {
       "min": 2,
       "max": 21
@@ -4581,7 +4581,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "mormyrid",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 95,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 10
@@ -4614,7 +4614,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cyprinid",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 50,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 6
@@ -4643,7 +4643,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cyprinid",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.1,
       "max": 0.67
@@ -4671,7 +4671,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cyprinid",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 85,
+    "base_value": 5,
     "size_lb": {
       "min": 0.15,
       "max": 1
@@ -4703,7 +4703,7 @@ defineContent("fish_mozambique.json", [
     "family": "grunter",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 21
@@ -4732,7 +4732,7 @@ defineContent("fish_mozambique.json", [
     "family": "porgy",
     "rarity": "common",
     "weight": 100,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 6.6
@@ -4762,7 +4762,7 @@ defineContent("fish_mozambique.json", [
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 35,
+    "base_value": 5,
     "size_lb": {
       "min": 0.3,
       "max": 17.1
@@ -4792,7 +4792,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 26.5
@@ -4822,7 +4822,7 @@ defineContent("fish_mozambique.json", [
     "family": "milkfish",
     "rarity": "common",
     "weight": 55,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 43.4
@@ -4851,7 +4851,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 150,
+    "base_value": 12,
     "size_lb": {
       "min": 2,
       "max": 160.6
@@ -4882,7 +4882,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 29.2
@@ -4913,7 +4913,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 27,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 38.5
@@ -4944,7 +4944,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 65,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 39.4
@@ -4975,7 +4975,7 @@ defineContent("fish_mozambique.json", [
     "family": "ladyfish",
     "rarity": "common",
     "weight": 60,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 23.8
@@ -5004,7 +5004,7 @@ defineContent("fish_mozambique.json", [
     "family": "needlefish",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 25,
+    "base_value": 4,
     "size_lb": {
       "min": 0.3,
       "max": 10.75
@@ -5033,7 +5033,7 @@ defineContent("fish_mozambique.json", [
     "family": "mullet",
     "rarity": "common",
     "weight": 110,
-    "base_value": 6,
+    "base_value": 3,
     "size_lb": {
       "min": 0.2,
       "max": 17.1
@@ -5063,7 +5063,7 @@ defineContent("fish_mozambique.json", [
     "family": "porgy",
     "rarity": "common",
     "weight": 90,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 5.3
@@ -5092,7 +5092,7 @@ defineContent("fish_mozambique.json", [
     "family": "drum",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 140,
+    "base_value": 12,
     "size_lb": {
       "min": 1,
       "max": 162
@@ -5126,7 +5126,7 @@ defineContent("fish_mozambique.json", [
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 15,
+    "base_value": 4,
     "size_lb": {
       "min": 0.2,
       "max": 7
@@ -5155,7 +5155,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "common",
     "weight": 85,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 3.3
@@ -5185,7 +5185,7 @@ defineContent("fish_mozambique.json", [
     "family": "barracuda",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 30,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 25.4
@@ -5216,7 +5216,7 @@ defineContent("fish_mozambique.json", [
     "family": "porgy",
     "rarity": "common",
     "weight": 80,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 6.6
@@ -5246,7 +5246,7 @@ defineContent("fish_mozambique.json", [
     "family": "tuna",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 300,
+    "base_value": 25,
     "size_lb": {
       "min": 5,
       "max": 236.9
@@ -5277,7 +5277,7 @@ defineContent("fish_mozambique.json", [
     "family": "tuna",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 50,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 79.1
@@ -5307,7 +5307,7 @@ defineContent("fish_mozambique.json", [
     "family": "mackerel",
     "rarity": "rare",
     "weight": 12,
-    "base_value": 120,
+    "base_value": 12,
     "size_lb": {
       "min": 2,
       "max": 102.5
@@ -5336,7 +5336,7 @@ defineContent("fish_mozambique.json", [
     "family": "billfish",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 60,
       "max": 1180
@@ -5367,7 +5367,7 @@ defineContent("fish_mozambique.json", [
     "family": "billfish",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 420,
+    "base_value": 25,
     "size_lb": {
       "min": 40,
       "max": 494
@@ -5397,7 +5397,7 @@ defineContent("fish_mozambique.json", [
     "family": "billfish",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 160,
+    "base_value": 12,
     "size_lb": {
       "min": 10,
       "max": 101
@@ -5427,7 +5427,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 40,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 37.6
@@ -5457,7 +5457,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 130,
+    "base_value": 12,
     "size_lb": {
       "min": 2,
       "max": 114.6
@@ -5488,7 +5488,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 55,
+    "base_value": 6,
     "size_lb": {
       "min": 1,
       "max": 44.5
@@ -5518,7 +5518,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 70,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 72
@@ -5548,7 +5548,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "common",
     "weight": 55,
-    "base_value": 30,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 17
@@ -5578,7 +5578,7 @@ defineContent("fish_mozambique.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 32.1
@@ -5608,7 +5608,7 @@ defineContent("fish_mozambique.json", [
     "family": "grouper",
     "rarity": "epic",
     "weight": 2.5,
-    "base_value": 260,
+    "base_value": 25,
     "size_lb": {
       "min": 5,
       "max": 242
@@ -5638,7 +5638,7 @@ defineContent("fish_mozambique.json", [
     "family": "grouper",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 900,
+    "base_value": 104,
     "size_lb": {
       "min": 10,
       "max": 395
@@ -5668,7 +5668,7 @@ defineContent("fish_mozambique.json", [
     "family": "wrasse",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 400,
+    "base_value": 25,
     "size_lb": {
       "min": 10,
       "max": 421
@@ -5698,7 +5698,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 100,
+    "base_value": 11,
     "size_lb": {
       "min": 2,
       "max": 55
@@ -5727,7 +5727,7 @@ defineContent("fish_mozambique.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 65,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 33
@@ -5757,7 +5757,7 @@ defineContent("fish_mozambique.json", [
     "family": "emperor",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 21.2
@@ -5787,7 +5787,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "rare",
     "weight": 12,
-    "base_value": 90,
+    "base_value": 10,
     "size_lb": {
       "min": 1,
       "max": 31.5
@@ -5818,7 +5818,7 @@ defineContent("fish_mozambique.json", [
     "family": "hake",
     "rarity": "common",
     "weight": 90,
-    "base_value": 12,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 17.6
@@ -5847,7 +5847,7 @@ defineContent("fish_mozambique.json", [
     "family": "hake",
     "rarity": "common",
     "weight": 95,
-    "base_value": 14,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 26.5
@@ -5877,7 +5877,7 @@ defineContent("fish_mozambique.json", [
     "family": "kingklip",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 75,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 33
@@ -5907,7 +5907,7 @@ defineContent("fish_mozambique.json", [
     "family": "wreckfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 140,
+    "base_value": 12,
     "size_lb": {
       "min": 5,
       "max": 190
@@ -5937,7 +5937,7 @@ defineContent("fish_mozambique.json", [
     "family": "shark",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 100,
       "max": 1190
@@ -5967,7 +5967,7 @@ defineContent("fish_mozambique.json", [
     "family": "roughy",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 95,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 15.4
@@ -5997,7 +5997,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 105,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 18
@@ -6026,7 +6026,7 @@ defineContent("fish_mozambique.json", [
     "family": "cardinalfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 70,
+    "base_value": 5,
     "size_lb": {
       "min": 0.2,
       "max": 1.2
@@ -6056,7 +6056,7 @@ defineContent("fish_mozambique.json", [
     "family": "grenadier",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 65,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -6086,7 +6086,7 @@ defineContent("fish_mozambique.json", [
     "family": "snake_mackerel",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 55,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 6
@@ -6116,7 +6116,7 @@ defineContent("fish_mozambique.json", [
     "family": "anglerfish",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 85,
+    "base_value": 7,
     "size_lb": {
       "min": 1,
       "max": 7
@@ -6146,7 +6146,7 @@ defineContent("fish_mozambique.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 70,
+    "base_value": 6,
     "size_lb": {
       "min": 0.5,
       "max": 4
@@ -6176,7 +6176,7 @@ defineContent("fish_mozambique.json", [
     "family": "stingray",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 350,
+    "base_value": 25,
     "size_lb": {
       "min": 10,
       "max": 150
@@ -6205,7 +6205,7 @@ defineContent("fish_mozambique.json", [
     "family": "eel",
     "rarity": "common",
     "weight": 55,
-    "base_value": 25,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 15
@@ -6238,7 +6238,7 @@ defineContent("fish_new_zealand.json", [
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 37.94
@@ -6268,7 +6268,7 @@ defineContent("fish_new_zealand.json", [
     "family": "kahawai",
     "rarity": "common",
     "weight": 110,
-    "base_value": 8,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 19.27
@@ -6298,7 +6298,7 @@ defineContent("fish_new_zealand.json", [
     "family": "mullet",
     "rarity": "common",
     "weight": 130,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 2.09
@@ -6326,7 +6326,7 @@ defineContent("fish_new_zealand.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 33.56
@@ -6357,7 +6357,7 @@ defineContent("fish_new_zealand.json", [
     "family": "halfbeak",
     "rarity": "common",
     "weight": 100,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 1.5
@@ -6384,7 +6384,7 @@ defineContent("fish_new_zealand.json", [
     "family": "gurnard",
     "rarity": "common",
     "weight": 90,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 4.4
@@ -6413,7 +6413,7 @@ defineContent("fish_new_zealand.json", [
     "family": "houndshark",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 70,
+    "base_value": 9,
     "size_lb": {
       "min": 2,
       "max": 17
@@ -6442,7 +6442,7 @@ defineContent("fish_new_zealand.json", [
     "family": "houndshark",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 90,
+    "base_value": 11,
     "size_lb": {
       "min": 3,
       "max": 62
@@ -6471,7 +6471,7 @@ defineContent("fish_new_zealand.json", [
     "family": "flatfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 1.76
@@ -6499,7 +6499,7 @@ defineContent("fish_new_zealand.json", [
     "family": "grubfish",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 35,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 9.5
@@ -6528,7 +6528,7 @@ defineContent("fish_new_zealand.json", [
     "family": "trumpeter",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 30,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 13.2
@@ -6557,7 +6557,7 @@ defineContent("fish_new_zealand.json", [
     "family": "wreckfish",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 130,
+    "base_value": 12,
     "size_lb": {
       "min": 3,
       "max": 220.5
@@ -6588,7 +6588,7 @@ defineContent("fish_new_zealand.json", [
     "family": "dory",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 40,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 9.06
@@ -6618,7 +6618,7 @@ defineContent("fish_new_zealand.json", [
     "family": "warehou",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 140,
+    "base_value": 12,
     "size_lb": {
       "min": 3,
       "max": 138.9
@@ -6649,7 +6649,7 @@ defineContent("fish_new_zealand.json", [
     "family": "trumpeter",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 32,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 20.06
@@ -6678,7 +6678,7 @@ defineContent("fish_new_zealand.json", [
     "family": "trumpeter",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 45,
+    "base_value": 6,
     "size_lb": {
       "min": 1,
       "max": 55.1
@@ -6709,7 +6709,7 @@ defineContent("fish_new_zealand.json", [
     "family": "morid",
     "rarity": "common",
     "weight": 80,
-    "base_value": 12,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 6.6
@@ -6739,7 +6739,7 @@ defineContent("fish_new_zealand.json", [
     "family": "warehou",
     "rarity": "common",
     "weight": 75,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 15.4
@@ -6769,7 +6769,7 @@ defineContent("fish_new_zealand.json", [
     "family": "snake_mackerel",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 50,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 24.69
@@ -6800,7 +6800,7 @@ defineContent("fish_new_zealand.json", [
     "family": "snake_mackerel",
     "rarity": "common",
     "weight": 95,
-    "base_value": 10,
+    "base_value": 3,
     "size_lb": {
       "min": 1,
       "max": 15.4
@@ -6830,7 +6830,7 @@ defineContent("fish_new_zealand.json", [
     "family": "tuna",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 1050,
+    "base_value": 104,
     "size_lb": {
       "min": 20,
       "max": 382.75
@@ -6861,7 +6861,7 @@ defineContent("fish_new_zealand.json", [
     "family": "shark",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 950,
+    "base_value": 104,
     "size_lb": {
       "min": 15,
       "max": 1190
@@ -6891,7 +6891,7 @@ defineContent("fish_new_zealand.json", [
     "family": "hake",
     "rarity": "common",
     "weight": 100,
-    "base_value": 10,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 13.2
@@ -6922,7 +6922,7 @@ defineContent("fish_new_zealand.json", [
     "family": "cusk_eel",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 42,
+    "base_value": 6,
     "size_lb": {
       "min": 1,
       "max": 50.7
@@ -6952,7 +6952,7 @@ defineContent("fish_new_zealand.json", [
     "family": "hake",
     "rarity": "common",
     "weight": 85,
-    "base_value": 14,
+    "base_value": 3,
     "size_lb": {
       "min": 1,
       "max": 39.7
@@ -6983,7 +6983,7 @@ defineContent("fish_new_zealand.json", [
     "family": "oreo",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 60,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 11.02
@@ -7012,7 +7012,7 @@ defineContent("fish_new_zealand.json", [
     "family": "oreo",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 65,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 3.3
@@ -7042,7 +7042,7 @@ defineContent("fish_new_zealand.json", [
     "family": "oreo",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 60,
+    "base_value": 7,
     "size_lb": {
       "min": 0.3,
       "max": 4.4
@@ -7072,7 +7072,7 @@ defineContent("fish_new_zealand.json", [
     "family": "grenadier",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 0.2,
       "max": 1.5
@@ -7102,7 +7102,7 @@ defineContent("fish_new_zealand.json", [
     "family": "cardinalfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 75,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 6.6
@@ -7132,7 +7132,7 @@ defineContent("fish_new_zealand.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 95,
+    "base_value": 9,
     "size_lb": {
       "min": 3,
       "max": 24
@@ -7161,7 +7161,7 @@ defineContent("fish_new_zealand.json", [
     "family": "eel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 55,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 11
@@ -7190,7 +7190,7 @@ defineContent("fish_new_zealand.json", [
     "family": "dory",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 38,
+    "base_value": 4,
     "size_lb": {
       "min": 0.3,
       "max": 4.4
@@ -7223,7 +7223,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "perch",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 55,
+    "base_value": 7,
     "size_lb": {
       "min": 3,
       "max": 200
@@ -7283,7 +7283,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 55,
-    "base_value": 24,
+    "base_value": 4,
     "size_lb": {
       "min": 2,
       "max": 130
@@ -7314,7 +7314,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "characin",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 95,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 9
@@ -7344,7 +7344,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 900,
+    "base_value": 90,
     "size_lb": {
       "min": 10,
       "max": 51
@@ -7376,7 +7376,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "mormyrid",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 26,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 9.3
@@ -7408,7 +7408,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "carp",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 65,
+    "base_value": 8,
     "size_lb": {
       "min": 2,
       "max": 15
@@ -7442,7 +7442,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "carp",
     "rarity": "common",
     "weight": 130,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 1.8
@@ -7471,7 +7471,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "knifefish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 28,
+    "base_value": 3,
     "size_lb": {
       "min": 0.1,
       "max": 1
@@ -7502,7 +7502,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 38,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 77
@@ -7531,7 +7531,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 32,
-    "base_value": 18,
+    "base_value": 3,
     "size_lb": {
       "min": 0.2,
       "max": 2
@@ -7586,7 +7586,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 58,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 33
@@ -7615,7 +7615,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "legendary",
     "weight": 0.8,
-    "base_value": 950,
+    "base_value": 104,
     "size_lb": {
       "min": 20,
       "max": 121
@@ -7647,7 +7647,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.55
@@ -7702,7 +7702,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "characin",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 70,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 9
@@ -7732,7 +7732,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "primitive",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 90,
+    "base_value": 7,
     "size_lb": {
       "min": 1,
       "max": 6
@@ -7764,7 +7764,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "primitive",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 30,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 4
@@ -7794,7 +7794,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "primitive",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 110,
+    "base_value": 10,
     "size_lb": {
       "min": 5,
       "max": 37
@@ -7826,7 +7826,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "primitive",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 32,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 8.8
@@ -7854,7 +7854,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "cichlid",
     "rarity": "common",
     "weight": 110,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.66
@@ -7882,7 +7882,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "cichlid",
     "rarity": "common",
     "weight": 95,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 3.5
@@ -7911,7 +7911,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "mormyrid",
     "rarity": "common",
     "weight": 130,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.4
@@ -7938,7 +7938,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "primitive",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 100,
+    "base_value": 9,
     "size_lb": {
       "min": 3,
       "max": 22
@@ -7970,7 +7970,7 @@ defineContent("fish_offshore_wreck.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 88,
+    "base_value": 5,
     "size_lb": {
       "min": 4,
       "max": 40
@@ -7997,7 +7997,7 @@ defineContent("fish_offshore_wreck.json", [
     "family": "jack",
     "rarity": "rare",
     "weight": 11,
-    "base_value": 150,
+    "base_value": 10,
     "size_lb": {
       "min": 5,
       "max": 35
@@ -8025,7 +8025,7 @@ defineContent("fish_offshore_wreck.json", [
     "family": "grouper",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 80,
       "max": 250
@@ -8058,7 +8058,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 29,
-    "base_value": 75,
+    "base_value": 6,
     "size_lb": {
       "min": 10,
       "max": 70
@@ -8087,7 +8087,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "billfish",
     "rarity": "mythic",
     "weight": 0.25,
-    "base_value": 4200,
+    "base_value": 250,
     "size_lb": {
       "min": 60,
       "max": 260
@@ -8119,7 +8119,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "seabass",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 20.7
@@ -8148,7 +8148,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "porgy",
     "rarity": "common",
     "weight": 60,
-    "base_value": 20,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 7.05
@@ -8176,7 +8176,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "rockfish",
     "rarity": "common",
     "weight": 70,
-    "base_value": 12,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 1.76
@@ -8203,7 +8203,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "greenling",
     "rarity": "common",
     "weight": 65,
-    "base_value": 18,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 5.3
@@ -8230,7 +8230,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "flatfish",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 20.1
@@ -8258,7 +8258,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "whiting",
     "rarity": "common",
     "weight": 90,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.4
@@ -8284,7 +8284,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "halfbeak",
     "rarity": "common",
     "weight": 75,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.9
@@ -8310,7 +8310,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "mackerel",
     "rarity": "common",
     "weight": 55,
-    "base_value": 15,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 3.5
@@ -8339,7 +8339,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "jack",
     "rarity": "common",
     "weight": 60,
-    "base_value": 14,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 2.9
@@ -8368,7 +8368,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 70,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 88.2
@@ -8399,7 +8399,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "tuna",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 40,
       "max": 907.4
@@ -8430,7 +8430,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "tuna",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 950,
+    "base_value": 104,
     "size_lb": {
       "min": 15,
       "max": 427
@@ -8463,7 +8463,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "tuna",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 100,
+    "base_value": 12,
     "size_lb": {
       "min": 3,
       "max": 88
@@ -8494,7 +8494,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "tuna",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 40,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 46.3
@@ -8526,7 +8526,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "mackerel",
     "rarity": "rare",
     "weight": 12,
-    "base_value": 90,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 23.3
@@ -8556,7 +8556,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "billfish",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 50,
       "max": 1150
@@ -8589,7 +8589,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "dolphinfish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 65,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 88
@@ -8620,7 +8620,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 130,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.22
@@ -8647,7 +8647,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 80,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 25.6
@@ -8677,7 +8677,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "tilefish",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 45,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 2.9
@@ -8704,7 +8704,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "cod",
     "rarity": "common",
     "weight": 50,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 2,
       "max": 50
@@ -8734,7 +8734,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "cod",
     "rarity": "common",
     "weight": 60,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 8.6
@@ -8763,7 +8763,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "hairtail",
     "rarity": "common",
     "weight": 55,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 13.2
@@ -8798,7 +8798,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "alfonsino",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 130,
+    "base_value": 8,
     "size_lb": {
       "min": 0.5,
       "max": 8.8
@@ -8830,7 +8830,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "sablefish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 60,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 55.1
@@ -8859,7 +8859,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "seaperch",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 100,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 5
@@ -8889,7 +8889,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "hairtail",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 17.6
@@ -8919,7 +8919,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "butterfish",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 22.5
@@ -8947,7 +8947,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "armorhead",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 120,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 2.6
@@ -8977,7 +8977,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "greeneye",
     "rarity": "common",
     "weight": 100,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.3
@@ -9006,7 +9006,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.15
@@ -9034,7 +9034,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "thornyhead",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 110,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 3.5
@@ -9063,7 +9063,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "rockfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 115,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 4.4
@@ -9093,7 +9093,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "anglerfish",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 105,
+    "base_value": 7,
     "size_lb": {
       "min": 1,
       "max": 7.7
@@ -9126,7 +9126,7 @@ defineContent("fish_river_bend.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 90,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 2
@@ -9155,7 +9155,7 @@ defineContent("fish_river_bend.json", [
     "family": "pike",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 7
@@ -9186,7 +9186,7 @@ defineContent("fish_river_bend.json", [
     "family": "carp",
     "rarity": "common",
     "weight": 65,
-    "base_value": 16,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 30
@@ -9217,7 +9217,7 @@ defineContent("fish_river_bend.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 60,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.4,
       "max": 3.5
@@ -9247,7 +9247,7 @@ defineContent("fish_river_bend.json", [
     "family": "pike",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 40,
+    "base_value": 5,
     "size_lb": {
       "min": 3,
       "max": 22
@@ -9283,7 +9283,7 @@ defineContent("fish_river_bend.json", [
     "family": "walleye",
     "rarity": "rare",
     "weight": 14,
-    "base_value": 55,
+    "base_value": 8,
     "size_lb": {
       "min": 1.5,
       "max": 12
@@ -9317,7 +9317,7 @@ defineContent("fish_river_bend.json", [
     "family": "gar",
     "rarity": "rare",
     "weight": 11,
-    "base_value": 65,
+    "base_value": 10,
     "size_lb": {
       "min": 3,
       "max": 28
@@ -9350,7 +9350,7 @@ defineContent("fish_river_bend.json", [
     "family": "pike",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 110,
+    "base_value": 11,
     "size_lb": {
       "min": 8,
       "max": 45
@@ -9384,7 +9384,7 @@ defineContent("fish_river_bend.json", [
     "family": "catfish",
     "rarity": "epic",
     "weight": 2.5,
-    "base_value": 280,
+    "base_value": 21,
     "size_lb": {
       "min": 10,
       "max": 45
@@ -9415,7 +9415,7 @@ defineContent("fish_river_bend.json", [
     "family": "gar",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 750,
+    "base_value": 84,
     "size_lb": {
       "min": 6,
       "max": 35
@@ -9457,7 +9457,7 @@ defineContent("fish_river_bend.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 95,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 2.5
@@ -9486,7 +9486,7 @@ defineContent("fish_river_bend.json", [
     "family": "bass",
     "rarity": "common",
     "weight": 72,
-    "base_value": 11,
+    "base_value": 2,
     "size_lb": {
       "min": 0.5,
       "max": 4
@@ -9515,7 +9515,7 @@ defineContent("fish_river_bend.json", [
     "family": "bass",
     "rarity": "uncommon",
     "weight": 34,
-    "base_value": 38,
+    "base_value": 5,
     "size_lb": {
       "min": 3,
       "max": 30
@@ -9546,7 +9546,7 @@ defineContent("fish_river_bend.json", [
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 55,
+    "base_value": 6,
     "size_lb": {
       "min": 5,
       "max": 55
@@ -9577,7 +9577,7 @@ defineContent("fish_river_bend.json", [
     "family": "trout",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 26,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 4
@@ -9614,7 +9614,7 @@ defineContent("fish_river_bend.json", [
     "family": "trout",
     "rarity": "uncommon",
     "weight": 36,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 8
@@ -9645,7 +9645,7 @@ defineContent("fish_river_bend.json", [
     "family": "pike",
     "rarity": "common",
     "weight": 54,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 1.6
@@ -9673,7 +9673,7 @@ defineContent("fish_river_bend.json", [
     "family": "catfish",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 95,
+    "base_value": 12,
     "size_lb": {
       "min": 8,
       "max": 70
@@ -9701,7 +9701,7 @@ defineContent("fish_river_bend.json", [
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 420,
+    "base_value": 24,
     "size_lb": {
       "min": 15,
       "max": 90
@@ -9730,7 +9730,7 @@ defineContent("fish_river_bend.json", [
     "family": "eel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 80,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 9
@@ -9765,7 +9765,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "drum",
     "rarity": "common",
     "weight": 55,
-    "base_value": 30,
+    "base_value": 3,
     "size_lb": {
       "min": 3,
       "max": 40
@@ -9791,7 +9791,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 32,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 20
@@ -9821,7 +9821,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "porgy",
     "rarity": "common",
     "weight": 115,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.8
@@ -9845,7 +9845,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "drum",
     "rarity": "common",
     "weight": 88,
-    "base_value": 7,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -9869,7 +9869,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "snapper",
     "rarity": "common",
     "weight": 64,
-    "base_value": 18,
+    "base_value": 2,
     "size_lb": {
       "min": 0.5,
       "max": 8
@@ -9900,7 +9900,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "seabass",
     "rarity": "common",
     "weight": 60,
-    "base_value": 20,
+    "base_value": 2,
     "size_lb": {
       "min": 0.5,
       "max": 7
@@ -9929,7 +9929,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "flatfish",
     "rarity": "common",
     "weight": 52,
-    "base_value": 24,
+    "base_value": 3,
     "size_lb": {
       "min": 0.8,
       "max": 14
@@ -9958,7 +9958,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 34,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 15
@@ -9983,7 +9983,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "mackerel",
     "rarity": "uncommon",
     "weight": 33,
-    "base_value": 30,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 9
@@ -10015,7 +10015,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "bluefish",
     "rarity": "uncommon",
     "weight": 31,
-    "base_value": 26,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 16
@@ -10041,7 +10041,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "drum",
     "rarity": "rare",
     "weight": 13,
-    "base_value": 85,
+    "base_value": 11,
     "size_lb": {
       "min": 3,
       "max": 45
@@ -10078,7 +10078,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "mackerel",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 140,
+    "base_value": 11,
     "size_lb": {
       "min": 8,
       "max": 60
@@ -10109,7 +10109,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "cobia",
     "rarity": "rare",
     "weight": 6,
-    "base_value": 175,
+    "base_value": 12,
     "size_lb": {
       "min": 10,
       "max": 80
@@ -10145,7 +10145,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "jack",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 480,
+    "base_value": 21,
     "size_lb": {
       "min": 5,
       "max": 40
@@ -10179,7 +10179,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "tarpon",
     "rarity": "legendary",
     "weight": 0.9,
-    "base_value": 900,
+    "base_value": 104,
     "size_lb": {
       "min": 30,
       "max": 170
@@ -10334,7 +10334,14 @@ defineContent("game_config.json", {
     "decay_step_per_sale": 0.05,
     "decay_floor": 0.25,
     "_comment_recovery": "The market forgets. Every species wins back one 'sold' step after this many in-game days without being sold, so old fish become worth selling again. Without this the player eventually runs out of profitable things to catch.",
-    "decay_recovery_days": 3
+    "decay_recovery_days": 3,
+    "_comment_tier_prices": "A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
+    "tier_price_multipliers": {
+      "creek": 1,
+      "river": 1.03,
+      "lake": 10.11,
+      "ocean": 17.38
+    }
   },
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
   "bonuses": {
@@ -11746,6 +11753,7 @@ defineContent("locations.json", [
     "gateway": true,
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
+    "sell_price_multiplier": 0.9,
     "description": "Slow brown water under old cypress. The current hides deeper channels."
   },
   {
@@ -11762,6 +11770,7 @@ defineContent("locations.json", [
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
+    "sell_price_multiplier": 1.14,
     "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
   },
   {
@@ -11778,6 +11787,7 @@ defineContent("locations.json", [
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
+    "sell_price_multiplier": 0.97,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
   },
   {
@@ -11799,6 +11809,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
+    "sell_price_multiplier": 0.89,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
@@ -11820,6 +11831,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
+    "sell_price_multiplier": 1.17,
     "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
   },
   {
@@ -11840,6 +11852,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
+    "sell_price_multiplier": 0.96,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
   },
   {
@@ -11861,6 +11874,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
+    "sell_price_multiplier": 1.1,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
@@ -11881,6 +11895,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
+    "sell_price_multiplier": 1.59,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -11899,6 +11914,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
+    "sell_price_multiplier": 1.13,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   },
   {
@@ -11920,6 +11936,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
+    "sell_price_multiplier": 0.52,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11941,6 +11958,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
+    "sell_price_multiplier": 0.69,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11962,6 +11980,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
+    "sell_price_multiplier": 1.41,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
   }
 ]);
@@ -15417,7 +15436,7 @@ defineContent("upgrades.json", [
     "id": "aerated_bait_tank",
     "name": "Aerated Bait Tank",
     "description": "Bubbles. Somehow this counts as equipment.",
-    "cost": 150,
+    "cost": 200,
     "grows_store": "bait",
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"

@@ -6,7 +6,7 @@
     "family": "drum",
     "rarity": "common",
     "weight": 55,
-    "base_value": 30,
+    "base_value": 3,
     "size_lb": {
       "min": 3,
       "max": 40
@@ -32,7 +32,7 @@
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 32,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 20
@@ -62,7 +62,7 @@
     "family": "porgy",
     "rarity": "common",
     "weight": 115,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.8
@@ -86,7 +86,7 @@
     "family": "drum",
     "rarity": "common",
     "weight": 88,
-    "base_value": 7,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -110,7 +110,7 @@
     "family": "snapper",
     "rarity": "common",
     "weight": 64,
-    "base_value": 18,
+    "base_value": 2,
     "size_lb": {
       "min": 0.5,
       "max": 8
@@ -141,7 +141,7 @@
     "family": "seabass",
     "rarity": "common",
     "weight": 60,
-    "base_value": 20,
+    "base_value": 2,
     "size_lb": {
       "min": 0.5,
       "max": 7
@@ -170,7 +170,7 @@
     "family": "flatfish",
     "rarity": "common",
     "weight": 52,
-    "base_value": 24,
+    "base_value": 3,
     "size_lb": {
       "min": 0.8,
       "max": 14
@@ -199,7 +199,7 @@
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 34,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 15
@@ -224,7 +224,7 @@
     "family": "mackerel",
     "rarity": "uncommon",
     "weight": 33,
-    "base_value": 30,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 9
@@ -256,7 +256,7 @@
     "family": "bluefish",
     "rarity": "uncommon",
     "weight": 31,
-    "base_value": 26,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 16
@@ -282,7 +282,7 @@
     "family": "drum",
     "rarity": "rare",
     "weight": 13,
-    "base_value": 85,
+    "base_value": 11,
     "size_lb": {
       "min": 3,
       "max": 45
@@ -319,7 +319,7 @@
     "family": "mackerel",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 140,
+    "base_value": 11,
     "size_lb": {
       "min": 8,
       "max": 60
@@ -350,7 +350,7 @@
     "family": "cobia",
     "rarity": "rare",
     "weight": 6,
-    "base_value": 175,
+    "base_value": 12,
     "size_lb": {
       "min": 10,
       "max": 80
@@ -386,7 +386,7 @@
     "family": "jack",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 480,
+    "base_value": 21,
     "size_lb": {
       "min": 5,
       "max": 40
@@ -420,7 +420,7 @@
     "family": "tarpon",
     "rarity": "legendary",
     "weight": 0.9,
-    "base_value": 900,
+    "base_value": 104,
     "size_lb": {
       "min": 30,
       "max": 170

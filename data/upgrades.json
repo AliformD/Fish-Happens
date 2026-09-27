@@ -37,7 +37,7 @@
     "id": "aerated_bait_tank",
     "name": "Aerated Bait Tank",
     "description": "Bubbles. Somehow this counts as equipment.",
-    "cost": 150,
+    "cost": 200,
     "grows_store": "bait",
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"

@@ -33,7 +33,7 @@
     "family": "cichlid",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 80,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 2.4
@@ -63,7 +63,7 @@
     "family": "cichlid",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 75,
+    "base_value": 6,
     "size_lb": {
       "min": 0.25,
       "max": 2.09
@@ -94,7 +94,7 @@
     "family": "cichlid",
     "rarity": "common",
     "weight": 140,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.01,
       "max": 0.07
@@ -122,7 +122,7 @@
     "family": "mbuna",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 16,
+    "base_value": 3,
     "size_lb": {
       "min": 0.005,
       "max": 0.03
@@ -150,7 +150,7 @@
     "family": "mbuna",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.03,
       "max": 0.21
@@ -178,7 +178,7 @@
     "family": "mbuna",
     "rarity": "common",
     "weight": 135,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.01,
       "max": 0.04
@@ -206,7 +206,7 @@
     "family": "mbuna",
     "rarity": "common",
     "weight": 125,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.003,
       "max": 0.02
@@ -234,7 +234,7 @@
     "family": "cichlid",
     "rarity": "uncommon",
     "weight": 32,
-    "base_value": 35,
+    "base_value": 3,
     "size_lb": {
       "min": 0.1,
       "max": 0.55
@@ -262,7 +262,7 @@
     "family": "catfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 110,
+    "base_value": 9,
     "size_lb": {
       "min": 2,
       "max": 21
@@ -294,7 +294,7 @@
     "family": "mormyrid",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 95,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 10
@@ -327,7 +327,7 @@
     "family": "cyprinid",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 50,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 6
@@ -356,7 +356,7 @@
     "family": "cyprinid",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.1,
       "max": 0.67
@@ -384,7 +384,7 @@
     "family": "cyprinid",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 85,
+    "base_value": 5,
     "size_lb": {
       "min": 0.15,
       "max": 1.0

@@ -109,7 +109,14 @@
     "decay_step_per_sale": 0.05,
     "decay_floor": 0.25,
     "_comment_recovery": "The market forgets. Every species wins back one 'sold' step after this many in-game days without being sold, so old fish become worth selling again. Without this the player eventually runs out of profitable things to catch.",
-    "decay_recovery_days": 3
+    "decay_recovery_days": 3,
+    "_comment_tier_prices": "A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
+    "tier_price_multipliers": {
+      "creek": 1.0,
+      "river": 1.03,
+      "lake": 10.11,
+      "ocean": 17.38
+    }
   },
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
   "bonuses": {

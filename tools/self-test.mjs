@@ -2807,6 +2807,53 @@ check("on average, selling what comes out of a Tackle Box gets back less than th
     })());
 
 // ---------------------------------------------------------------------------
+group("Fish sell for more further up the ladder");
+
+check("each tier's price multiplier is higher than the tier below's",
+    (function () {
+        const multipliers = store.gameConfig.economy.tier_price_multipliers;
+        let last = 0;
+        for (const tierName of tierLadderForBoxes) {
+            if (!(multipliers[tierName] > last)) { return false; }
+            last = multipliers[tierName];
+        }
+        return true;
+    })());
+
+check("the same fish sells for more caught at a lake than caught at the creek, and the sell screen names where",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const fishEntry = store.lists.fish.find(f => (f.requires.locations || []).includes(findTierGateway(store, "lake").id)
+            && (f.requires.locations || []).includes(findTierGateway(store, "creek").id));
+        if (!fishEntry) { return false; }
+        const atCreek = computeSellPrice(store, state, { contentId: fishEntry.id, sizeInPounds: fishEntry.size_lb.min,
+            caughtAtLocation: findTierGateway(store, "creek").id });
+        const atLake = computeSellPrice(store, state, { contentId: fishEntry.id, sizeInPounds: fishEntry.size_lb.min,
+            caughtAtLocation: findTierGateway(store, "lake").id });
+        return atLake.finalPrice > atCreek.finalPrice * 3 && atLake.venueName === findTierGateway(store, "lake").name;
+    })());
+
+check("junk keeps its own price wherever it is caught",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const junkEntry = store.lists.junk.find(j => j.base_value > 0);
+        const price = computeSellPrice(store, state, { contentId: junkEntry.id,
+            caughtAtLocation: findTierGateway(store, "ocean").id });
+        return price.venueMultiplier === 1;
+    })());
+
+check("a catch from an old save with no location sells at x1 rather than breaking",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const fishEntry = store.lists.fish[0];
+        return computeSellPrice(store, state, { contentId: fishEntry.id, sizeInPounds: fishEntry.size_lb.min })
+            .venueMultiplier === 1;
+    })());
+
+// ---------------------------------------------------------------------------
 group("Gateway locations - one way into each tier");
 
 check("every tier has exactly one gateway",
