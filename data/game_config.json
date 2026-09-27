@@ -121,12 +121,12 @@
     "repeat_sale_cap": 1.5,
     "_comment_recovery": "The buyer forgets. A species loses one remembered sale (one repeat_sale_step of its bonus) after this many in-game days without being sold, so the bonus has to be kept up by selling that fish regularly.",
     "decay_recovery_days": 3,
-    "_comment_tier_prices": "Creek raised 0.5 to 0.75 and river 0.55 to 0.85 on 2026-09-27 (Angel): the start should be forgiving (most creek fish were selling for 1), and every river must still pay at least the creek price for the same fish. Lakes and oceans were left alone. A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
+    "_comment_tier_prices": "Retuned 2026-09-27 (Angel): creek 0.75 so the start is forgiving, then river 1.9, lake 5.0 and ocean 5.5 so each step up is clearly bigger. Measured with node tools/simulate-tiers.mjs --boat (150 random own-tier setups a place, net of gear, bait and boat): a player who has found a good setup earns about 280 a day at the creek, 750-800 at a river, 2,200-3,100 at a lake and 7,700-8,200 at the ocean. Each place nudges its own price with sell_price_multiplier in locations.json to land near those. A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
     "tier_price_multipliers": {
       "creek": 0.75,
-      "river": 0.85,
-      "lake": 1.89,
-      "ocean": 3.96
+      "river": 1.9,
+      "lake": 5.0,
+      "ocean": 5.5
     },
     "_comment_junk_value": "Junk sells for this share of the cheapest fish that lives where it was pulled up (at an ordinary size, with that place's tier price) - so a boot from the ocean is worth more than one from the creek. Angel, 2026-09-27: junk is a silly surprise, never worth nothing. A junk item's own base_value is only used for a catch with no recorded location.",
     "junk_value_share_of_cheapest_fish": 0.25
