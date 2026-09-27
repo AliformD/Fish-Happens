@@ -74,7 +74,11 @@ const MINIGAME_CAST_STAGE = {
         // Judged at the moment the press arrived, not whenever the next frame
         // happens to be drawn.
         const power = MINIGAME_CAST_STAGE.powerAt(run, pressedAt);
-        run.castSession = beginCast(run.store, run.gameState, power);
+
+        // Developer mode's Practice a catch swaps in its own cast, with a
+        // chosen fish that always bites (js/ui/dev-practice.js).
+        const beginThisCast = run.app.practiceCast || beginCast;
+        run.castSession = beginThisCast(run.store, run.gameState, power);
 
         if (!run.castSession.ok) {
             run.finish({ kind: "invalid_setup", setupProblems: run.castSession.setupProblems });

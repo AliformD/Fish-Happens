@@ -284,7 +284,8 @@ function makeVolumeSliderRow(app, sliderName, title, explanation) {
     row.appendChild(textBlock);
 
     const sound = app.gameState.settings.sound || {};
-    const currentPercent = Math.round((typeof sound[sliderName] === "number" ? sound[sliderName] : 1) * 100);
+    const defaultVolume = sliderName === "master" ? 0.5 : 1;
+    const currentPercent = Math.round((typeof sound[sliderName] === "number" ? sound[sliderName] : defaultVolume) * 100);
 
     const slider = makeElement("input", "volume-slider");
     slider.type = "range";
@@ -472,6 +473,21 @@ function drawMoreScreen(app, container) {
 
     savePanel.appendChild(resetButton);
     container.appendChild(savePanel);
+
+    // --- Developer ----------------------------------------------------------
+    // Tools for testing the game itself. Everything here stays hidden until
+    // Developer mode is switched on.
+    const developerPanel = makeElement("section", "panel");
+    developerPanel.appendChild(makeElement("h2", "panel-title", "Developer"));
+    developerPanel.appendChild(makeSettingRow(app, "devMode",
+        "Developer mode",
+        "Shows tools for testing the game, like practising a catch.",
+        "ON", "OFF"));
+    container.appendChild(developerPanel);
+
+    if (app.gameState.settings.devMode === true) {
+        container.appendChild(makePracticePanel(app));
+    }
 }
 
 /**
