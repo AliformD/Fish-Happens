@@ -258,6 +258,11 @@ const SCHEMAS = {
             weather_profile:       { required: false, kind: "id", references: "weatherProfiles" },
             unlock_cost:           { required: true,  kind: "number", minimum: 0 },
             tier:                  { required: true,  kind: "word", vocabulary: "location_tiers" },
+
+            // The one place per tier you have to unlock first - see
+            // findUnlockBlocker in js/game/world.js.
+            gateway:               { required: false, kind: "boolean" },
+
             travel_fee_same_tier:  { required: true,  kind: "number", minimum: 0 },
             travel_fee_up_tier:    { required: true,  kind: "number", minimum: 0 },
             boat_only_depths:      { required: false, kind: "wordList", vocabulary: "depths" },

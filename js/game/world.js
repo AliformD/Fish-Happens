@@ -436,6 +436,46 @@ function isLocationUnlocked(store, gameState, locationId) {
 }
 
 /**
+ * The gateway location of a tier - the one marked "gateway": true in
+ * locations.json - or null if that tier has none.
+ */
+function findTierGateway(store, tierName) {
+    for (const place of store.lists.locations) {
+        if (place.tier === tierName && place.gateway === true) {
+            return place;
+        }
+    }
+    return null;
+}
+
+/**
+ * The place that has to be unlocked before this one can be, or null if
+ * nothing stands in the way.
+ *
+ * Each tier has one gateway. The gateway is the big, expensive step into a
+ * new tier, and it needs the gateway of the tier below it first. Every other
+ * place in a tier needs that tier's own gateway first. So the way up is
+ * always creek, then river, then lake, then ocean, and once you have made
+ * it into a tier, the rest of it is cheap to open up.
+ */
+function findUnlockBlocker(store, gameState, location) {
+    const tierLadder = store.vocabulary.location_tiers || [];
+
+    let needed = null;
+    if (location.gateway === true) {
+        const tierBelow = tierLadder[tierLadder.indexOf(location.tier) - 1];
+        needed = tierBelow ? findTierGateway(store, tierBelow) : null;
+    } else {
+        needed = findTierGateway(store, location.tier);
+    }
+
+    if (!needed || needed.id === location.id || isLocationUnlocked(store, gameState, needed.id)) {
+        return null;
+    }
+    return needed;
+}
+
+/**
  * Buys a location. Returns a short message saying what happened.
  */
 function unlockLocation(store, gameState, locationId) {
@@ -446,6 +486,11 @@ function unlockLocation(store, gameState, locationId) {
     }
     if (isLocationUnlocked(store, gameState, locationId)) {
         return { ok: false, message: "You can already fish there." };
+    }
+
+    const blocker = findUnlockBlocker(store, gameState, location);
+    if (blocker) {
+        return { ok: false, message: "You need to unlock " + blocker.name + " first." };
     }
 
     const cost = typeof location.unlock_cost === "number" ? location.unlock_cost : 0;

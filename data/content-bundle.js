@@ -393,7 +393,7 @@ defineContent("boats.json", [
     "id": "jon_boat",
     "name": "Aluminum Jon Boat",
     "description": "Flat-bottomed, a little dented, and no longer at the mercy of the rental dock's hours.",
-    "cost": 15000,
+    "cost": 6000,
     "grows": {
       "gear": 5,
       "livewell": 6
@@ -403,7 +403,7 @@ defineContent("boats.json", [
     "id": "bay_boat",
     "name": "Center Console Bay Boat",
     "description": "Room to move around, and a livewell that actually keeps up with you.",
-    "cost": 45000,
+    "cost": 20000,
     "grows": {
       "gear": 10,
       "livewell": 10
@@ -414,7 +414,7 @@ defineContent("boats.json", [
     "id": "sport_fisher",
     "name": "Offshore Sport Fisher",
     "description": "The kind of boat other people on the dock ask you about.",
-    "cost": 112500,
+    "cost": 60000,
     "grows": {
       "gear": 20,
       "livewell": 16
@@ -10220,7 +10220,7 @@ defineContent("fish_salt_jetty.json", [
 
 defineContent("game_config.json", {
   "_comment": "Global tuning numbers. The code reads these instead of hardcoding values, so you can retune the game by editing this one file. Any line starting with an underscore is a note to yourself and is ignored by the game.",
-  "starting_money": 300,
+  "starting_money": 100,
   "starting_location": "cypress_creek_texas",
   "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
   "starter_setup": {
@@ -11672,12 +11672,13 @@ defineContent("locations.json", [
     "weather_profile": "inland_humid",
     "unlock_cost": 0,
     "tier": "creek",
-    "travel_fee_same_tier": 10,
-    "travel_fee_up_tier": 25,
+    "gateway": true,
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 0,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 15,
+    "boat_rental_cost": 30,
     "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it. Where everyone starts."
   },
   {
@@ -11690,10 +11691,11 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 35,
+    "unlock_cost": 1500,
     "tier": "river",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 40,
+    "gateway": true,
+    "travel_fee_same_tier": 25,
+    "travel_fee_up_tier": 100,
     "description": "Slow brown water under old cypress. The current hides deeper channels."
   },
   {
@@ -11706,10 +11708,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 100,
+    "unlock_cost": 1000,
     "tier": "river",
-    "travel_fee_same_tier": 20,
-    "travel_fee_up_tier": 40,
+    "travel_fee_same_tier": 25,
+    "travel_fee_up_tier": 100,
     "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
   },
   {
@@ -11722,10 +11724,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 125,
+    "unlock_cost": 1000,
     "tier": "river",
-    "travel_fee_same_tier": 30,
-    "travel_fee_up_tier": 20,
+    "travel_fee_same_tier": 25,
+    "travel_fee_up_tier": 100,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
   },
   {
@@ -11738,15 +11740,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 200,
+    "unlock_cost": 4000,
     "tier": "lake",
-    "travel_fee_same_tier": 10,
-    "travel_fee_up_tier": 90,
+    "travel_fee_same_tier": 100,
+    "travel_fee_up_tier": 400,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 90,
+    "boat_rental_cost": 250,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
@@ -11759,14 +11761,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 250,
+    "unlock_cost": 12000,
     "tier": "lake",
-    "travel_fee_same_tier": 50,
-    "travel_fee_up_tier": 95,
+    "gateway": true,
+    "travel_fee_same_tier": 100,
+    "travel_fee_up_tier": 400,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 35,
+    "boat_rental_cost": 250,
     "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
   },
   {
@@ -11779,14 +11782,14 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 300,
+    "unlock_cost": 4000,
     "tier": "lake",
-    "travel_fee_same_tier": 75,
-    "travel_fee_up_tier": 130,
+    "travel_fee_same_tier": 100,
+    "travel_fee_up_tier": 400,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 20,
+    "boat_rental_cost": 250,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
   },
   {
@@ -11799,15 +11802,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 350,
+    "unlock_cost": 15000,
     "tier": "ocean",
-    "travel_fee_same_tier": 70,
-    "travel_fee_up_tier": 250,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 160,
+    "boat_rental_cost": 800,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
@@ -11819,14 +11822,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 0,
+    "unlock_cost": 60000,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 150,
+    "gateway": true,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 140,
+    "boat_rental_cost": 800,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -11837,14 +11841,14 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 50,
+    "unlock_cost": 15000,
     "tier": "ocean",
-    "travel_fee_same_tier": 95,
-    "travel_fee_up_tier": 230,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 270,
+    "boat_rental_cost": 800,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   },
   {
@@ -11857,15 +11861,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 75,
+    "unlock_cost": 15000,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 220,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 450,
+    "boat_rental_cost": 800,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11878,15 +11882,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 400,
+    "unlock_cost": 15000,
     "tier": "ocean",
-    "travel_fee_same_tier": 50,
-    "travel_fee_up_tier": 80,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 20,
+    "boat_rental_cost": 800,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11899,15 +11903,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 600,
+    "unlock_cost": 15000,
     "tier": "ocean",
-    "travel_fee_same_tier": 200,
-    "travel_fee_up_tier": 300,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 420,
+    "boat_rental_cost": 800,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
   }
 ]);

@@ -82,7 +82,7 @@ const NAMES_THE_TOOLS_USE = [
     "findReachableDepths", "getFightSettings",
     "refreshWorld", "advanceTimeAfterCast", "findTimeBandForHour", "formatClock",
     "rollDayType", "rollWeatherBlock", "findWeatherProfile", "describeWeather",
-    "isLocationUnlocked", "unlockLocation", "travelToLocation", "computeTravelFee", "describeSeasonProgress",
+    "isLocationUnlocked", "unlockLocation", "findTierGateway", "findUnlockBlocker", "travelToLocation", "computeTravelFee", "describeSeasonProgress",
     "isBoatRentalActive", "listFishableDepths", "refreshBoatRental", "refreshBoatOwnership", "rentBoat",
     "openTackleBox", "rollTackleBoxContents", "boxesUntilPity", "rollSpecialGrants",
     "findGearOfRarity", "pickGearOfRarity", "rollRarity", "rarityToStampOnInstance",

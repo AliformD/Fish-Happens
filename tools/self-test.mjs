@@ -45,7 +45,7 @@ const {
     tickWearForCast, rollLureRigLossOnFailure, GEAR_STORE_FOR_SLOT,
     refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
     rollDayType, rollWeatherBlock, findWeatherProfile,
-    isLocationUnlocked, unlockLocation, travelToLocation, computeTravelFee,
+    isLocationUnlocked, unlockLocation, travelToLocation, computeTravelFee, findTierGateway, findUnlockBlocker,
     isBoatRentalActive, listFishableDepths, rentBoat,
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
     findGearOfRarity, pickGearOfRarity, rollRarity, rarityToStampOnInstance, rollGearTier, GEAR_POOL_GROUPS,
@@ -2784,6 +2784,72 @@ check("rarer gear gets likelier with every tier - the rare-or-better share climb
         }
         return true;
     })());
+
+// ---------------------------------------------------------------------------
+group("Gateway locations - one way into each tier");
+
+check("every tier has exactly one gateway",
+    tierLadderForBoxes.every(tierName =>
+        store.lists.locations.filter(place => place.tier === tierName && place.gateway === true).length === 1));
+
+check("the creek gateway is free and is where a new game starts",
+    (function () {
+        const creekGateway = findTierGateway(store, "creek");
+        return creekGateway.unlock_cost === 0 && creekGateway.id === store.gameConfig.starting_location;
+    })());
+
+check("each gateway costs more than the one below it, and more than any other spot in its own tier",
+    (function () {
+        let lastGatewayCost = -1;
+        for (const tierName of tierLadderForBoxes) {
+            const gateway = findTierGateway(store, tierName);
+            if (gateway.unlock_cost <= lastGatewayCost) {
+                return false;
+            }
+            const others = store.lists.locations.filter(place => place.tier === tierName && place !== gateway);
+            if (others.some(place => place.unlock_cost >= gateway.unlock_cost)) {
+                return false;
+            }
+            lastGatewayCost = gateway.unlock_cost;
+        }
+        return true;
+    })());
+
+check("no spot outside the creek is free - a free spot would be open from the very first day",
+    store.lists.locations.every(place => place.tier === "creek" || place.unlock_cost > 0));
+
+check("a river spot that is not the gateway can't be unlocked before the river gateway",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.money = 10000000;
+        const riverGateway = findTierGateway(store, "river");
+        const otherRiver = store.lists.locations.find(place => place.tier === "river" && place !== riverGateway);
+        const refused = unlockLocation(store, state, otherRiver.id);
+        const gatewayResult = unlockLocation(store, state, riverGateway.id);
+        const allowed = unlockLocation(store, state, otherRiver.id);
+        return refused.ok === false && gatewayResult.ok === true && allowed.ok === true;
+    })());
+
+check("a gateway can't be unlocked before the gateway of the tier below it",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.money = 10000000;
+        const lakeGateway = findTierGateway(store, "lake");
+        const blocker = findUnlockBlocker(store, state, lakeGateway);
+        const refused = unlockLocation(store, state, lakeGateway.id);
+        return blocker !== null && blocker.id === findTierGateway(store, "river").id && refused.ok === false;
+    })());
+
+check("travel and boat rental fees are the same across every spot in a tier",
+    tierLadderForBoxes.every(tierName => {
+        const places = store.lists.locations.filter(place => place.tier === tierName);
+        const same = (field) => new Set(places.map(place => place[field])).size === 1;
+        const rentals = new Set(places.filter(place => typeof place.boat_rental_cost === "number")
+            .map(place => place.boat_rental_cost));
+        return same("travel_fee_same_tier") && same("travel_fee_up_tier") && rentals.size <= 1;
+    }));
 
 // ---------------------------------------------------------------------------
 group("Buying, selling and overflow");
@@ -6543,9 +6609,10 @@ check("a real boat rental at Osaka Bay works end to end - the same mechanism lak
     return result.ok === true && isBoatRentalActive(state.world, "osaka_bay") === true;
 })());
 
-check("unlocking Osaka Bay for real works end to end - it is the first real location the unlock-cost gate (roadmap 2, phase 26) actually applies to, proven here with its own real unlock_cost of 45 rather than the mechanism's synthetic stand-in", (function () {
+check("unlocking Osaka Bay for real works end to end, once the ocean gateway is open - an ocean spot that is not the gateway needs the gateway unlocked first (see findUnlockBlocker)", (function () {
     const state = createNewGameState(store);
     refreshWorld(store, state);
+    state.unlockedLocations.push(findTierGateway(store, "ocean").id);
     state.money = 10;
     const tooPoor = travelToLocation(store, state, "osaka_bay");
     state.money = osakaBay.unlock_cost + 20;
@@ -6661,9 +6728,10 @@ check("a real boat rental at Key West works end to end - the same mechanism ever
     return result.ok === true && isBoatRentalActive(state.world, "key_west_florida") === true;
 })());
 
-check("unlocking Key West for real works end to end - it is the second real location the unlock-cost gate (roadmap 2, phase 26) applies to, after Osaka Bay, proven here with its own real unlock_cost of 75", (function () {
+check("unlocking Key West for real works end to end, once the ocean gateway is open - an ocean spot that is not the gateway needs the gateway unlocked first (see findUnlockBlocker)", (function () {
     const state = createNewGameState(store);
     refreshWorld(store, state);
+    state.unlockedLocations.push(findTierGateway(store, "ocean").id);
     state.money = 10;
     const tooPoor = travelToLocation(store, state, "key_west_florida");
     state.money = keyWest.unlock_cost + 20;
@@ -6790,9 +6858,10 @@ check("a real boat rental at Mozambique works end to end - the same mechanism ev
     return result.ok === true && isBoatRentalActive(state.world, "mozambique") === true;
 })());
 
-check("unlocking Mozambique for real works end to end - it is the third real location the unlock-cost gate (roadmap 2, phase 26) applies to, after Osaka Bay and Key West, proven here with its own real unlock_cost of 85", (function () {
+check("unlocking Mozambique for real works end to end, once the ocean gateway is open - an ocean spot that is not the gateway needs the gateway unlocked first (see findUnlockBlocker)", (function () {
     const state = createNewGameState(store);
     refreshWorld(store, state);
+    state.unlockedLocations.push(findTierGateway(store, "ocean").id);
     state.money = 10;
     const tooPoor = travelToLocation(store, state, "mozambique");
     state.money = mozambique.unlock_cost + 20;
@@ -6922,9 +6991,10 @@ check("a real boat rental at New Zealand works end to end - the same mechanism e
     return result.ok === true && isBoatRentalActive(state.world, "new_zealand") === true;
 })());
 
-check("unlocking New Zealand for real works end to end - it is the fourth real location the unlock-cost gate (roadmap 2, phase 26) applies to, after Osaka Bay, Key West and Mozambique, proven here with its own real unlock_cost of 45 (matching Osaka Bay's, per the user's own figure)", (function () {
+check("unlocking New Zealand for real works end to end, once the ocean gateway is open - an ocean spot that is not the gateway needs the gateway unlocked first (see findUnlockBlocker)", (function () {
     const state = createNewGameState(store);
     refreshWorld(store, state);
+    state.unlockedLocations.push(findTierGateway(store, "ocean").id);
     state.money = 10;
     const tooPoor = travelToLocation(store, state, "new_zealand");
     state.money = newZealand.unlock_cost + 20;

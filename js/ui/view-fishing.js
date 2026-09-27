@@ -378,11 +378,18 @@ function makeTravelCard(app, location) {
         card.appendChild(makeBox("div", "stat-list", statRows));
 
         const cost = typeof location.unlock_cost === "number" ? location.unlock_cost : 0;
+        const blocker = findUnlockBlocker(store, gameState, location);
         const canAfford = gameState.money >= cost;
+
+        if (location.gateway === true) {
+            card.appendChild(makeElement("p", "hint",
+                "The way into the " + location.tier + " tier. Unlocking it opens up the other "
+                + location.tier + " spots."));
+        }
 
         const unlockButton = makeButton(
             "Unlock for " + formatMoney(cost),
-            canAfford ? "primary-button" : "secondary-button",
+            canAfford && !blocker ? "primary-button" : "secondary-button",
             function () {
                 const result = unlockLocation(store, gameState, location.id);
                 if (result.ok) {
@@ -401,7 +408,9 @@ function makeTravelCard(app, location) {
 
         card.appendChild(unlockButton);
 
-        if (!canAfford) {
+        if (blocker) {
+            card.appendChild(makeElement("p", "hint", "Unlock " + blocker.name + " first."));
+        } else if (!canAfford) {
             card.appendChild(makeElement("p", "hint",
                 "You need " + formatMoney(cost - gameState.money) + " more."));
         }
