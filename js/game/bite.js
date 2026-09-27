@@ -362,18 +362,58 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
     }
     arrivals.sort((first, second) => first - second);
 
-    // Nothing could possibly be here - the design spec's fallback rule. The
-    // first arrival snags a piece of junk, the same as the old empty pool did.
-    if (pool.weighted.length === 0) {
-        const fallback = resolveCatch(store, gear, worldState, gameState);
-        fallback.fractionOfRange = 0;
-        fallback.aggression = 0;
+    // Junk is rolled on its own, once per cast, before any fish comes by -
+    // so it turns up at the same rare rate whether the setup is perfect for
+    // this water or useless for it (Angel, 2026-09-27; see getJunkChance in
+    // catch-engine.js). It is never weighed against the fish, so a setup the
+    // fish all refuse brings up nothing, not a string of boots.
+    const junkChance = getJunkChance(store, worldState);
+    const junkPool = pool.weighted.filter(item => item.catchable.type === "junk");
+    const fishPool = pool.weighted.filter(item => item.catchable.type !== "junk");
+
+    if (junkPool.length > 0 && chanceSucceeds(junkChance)) {
+        const junkTotal = sumWeights(junkPool);
+        const junk = pickWeightedEntry(junkPool, junkTotal);
+        let junkWeight = 0;
+        for (const item of junkPool) {
+            if (item.catchable === junk) {
+                junkWeight = item.finalWeight;
+            }
+        }
         return {
             conditions: pool.conditions,
-            passers: [{ catchable: fallback.catchable, sizeInPounds: null, refusal: null, hint: null, arriveAtMs: arrivals[0] }],
-            hooked: fallback,
+            passers: [{ catchable: junk, sizeInPounds: null, refusal: null, hint: null, arriveAtMs: arrivals[0] }],
+            hooked: {
+                catchable: junk,
+                sizeInPounds: null,
+                isTrophy: false,
+                isWorldRecord: false,
+                sizeBandId: null,
+                fractionOfRange: 0,
+                aggression: 0,
+                conditions: pool.conditions,
+                wasFallback: false,
+                poolSize: pool.weighted.length,
+                chanceOfThisCatch: junkTotal > 0 ? junkChance * junkWeight / junkTotal : 0,
+                isPerfectSetupMatch: false
+            },
             biteAtMs: arrivals[0],
             endsAtMs: arrivals[0]
+        };
+    }
+
+    pool.weighted = fishPool;
+    pool.totalWeight = sumWeights(fishPool);
+
+    // Nothing but junk could be here, and the junk roll missed: nothing
+    // comes by at all this cast.
+    if (fishPool.length === 0) {
+        return {
+            conditions: pool.conditions,
+            passers: [],
+            hooked: null,
+            biteAtMs: null,
+            endsAtMs: arrivals[arrivals.length - 1] + biteConfig.leaveAfterMs
         };
     }
 
@@ -429,7 +469,7 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
                 conditions: pool.conditions,
                 wasFallback: false,
                 poolSize: pool.weighted.length,
-                chanceOfThisCatch: hookableWeight > 0 ? weightOfThis / hookableWeight : 0,
+                chanceOfThisCatch: hookableWeight > 0 ? (1 - (junkPool.length > 0 ? junkChance : 0)) * weightOfThis / hookableWeight : 0,
                 isPerfectSetupMatch: perfectSetupFullyMatches(catchable, pool.perfectSetupContext)
             },
             biteAtMs: arriveAtMs,

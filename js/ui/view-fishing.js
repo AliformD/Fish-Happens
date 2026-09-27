@@ -119,7 +119,7 @@ function makeOutcomeCard(app, outcome) {
     const catchable = catchResult.catchable;
 
     const toneClass = outcome.isFirstEver ? "outcome outcome-new" : "outcome outcome-good";
-    const card = makeElement("div", toneClass);
+    const card = makeElement("div", toneClass + " outcome-with-count");
 
     if (catchResult.wasFallback) {
         card.appendChild(makeElement("h3", "outcome-headline", "Nothing's biting here."));
@@ -138,8 +138,14 @@ function makeOutcomeCard(app, outcome) {
         card.appendChild(makeElement("div", "outcome-flag", "Venue mastered!"));
     }
 
-    const heading = makeElement("h3", "outcome-headline", catchable.name);
-    card.appendChild(heading);
+    // The fish itself beside its name, the same picture the Livewell and
+    // the journal draw (Angel, 2026-09-27).
+    const top = makeElement("div", "outcome-catch-top");
+    top.appendChild(makeCatchArt(catchable, 72));
+    const titleBlock = makeElement("div", "outcome-catch-title");
+    titleBlock.appendChild(makeElement("h3", "outcome-headline", catchable.name));
+    top.appendChild(titleBlock);
+    card.appendChild(top);
 
     const tagRow = makeElement("div", "tag-row");
     tagRow.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
@@ -153,10 +159,14 @@ function makeOutcomeCard(app, outcome) {
     if (catchResult.isWorldRecord) {
         tagRow.appendChild(makeTag("World Record", "trophy"));
     }
-    card.appendChild(tagRow);
+    titleBlock.appendChild(tagRow);
 
     if (typeof catchResult.sizeInPounds === "number") {
         card.appendChild(makeElement("p", "outcome-size", formatWeightInPounds(catchResult.sizeInPounds)));
+    }
+    const sizeGauge = makeSizeGauge(catchable, catchResult.sizeInPounds);
+    if (sizeGauge) {
+        card.appendChild(sizeGauge);
     }
 
     if (catchable.description) {
@@ -187,6 +197,9 @@ function makeOutcomeCard(app, outcome) {
         card.appendChild(makeElement("p", "outcome-hint", outcome.baitMessage));
     }
     appendGearMessages(card, outcome);
+
+    // How many of these you have caught, at a glance, in the corner.
+    card.appendChild(makeCatchCountBadge(app.gameState, catchable.id));
 
     return card;
 }
@@ -649,14 +662,16 @@ function describeSetupReachProblem(app) {
 
     // A full copy of the world (see the same fix in cast.js's beginCast) so
     // buildConditionSet's own depth re-check still sees boatRental and day.
+    // Junk does not count: it turns up now and then whatever the setup.
     const anythingBites = reachableDepths.some(function (depthName) {
         const previewWorld = Object.assign({}, app.gameState.world, { depth: depthName });
-        return previewPool(store, gear, previewWorld, false).weighted.length > 0;
+        return previewPool(store, gear, previewWorld, false).weighted
+            .some(item => item.catchable.type !== "junk");
     });
 
     return anythingBites
         ? null
-        : "Nothing in the water matches this setup. Every cast will bring up junk.";
+        : "Nothing in the water matches this setup, so nothing will bite. Try another bait, depth or place.";
 }
 
 /**
@@ -836,6 +851,11 @@ function renderFishingScreen(app, container) {
             lastOutcome = outcome;
             app.save();
             app.refresh();
+
+            // A catch gets its moment: the card pops up front and centre,
+            // and once it is closed the smaller card under the Cast button
+            // stays as a reminder. (Angel, 2026-09-27.)
+            showCatchPopup(app, outcome);
         });
     });
 
