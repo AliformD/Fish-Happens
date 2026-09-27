@@ -3,7 +3,7 @@
 // The Livewell screen: what you have caught and not yet sold.
 //
 // The price breakdown is shown in full rather than as a single number, because
-// price decay only teaches the player anything if they can see it happening.
+// a price bonus only teaches the player anything if they can see it happening.
 // ---------------------------------------------------------------------------
 
 // Which half of the screen is showing.
@@ -100,11 +100,11 @@ function makeLivewellCard(app, storedItem) {
     if (priceDetails.sizeMultiplier !== 1) {
         breakdownRows.push(makeStatRow("Size", "x" + priceDetails.sizeMultiplier.toFixed(2)));
     }
-    if (priceDetails.decayMultiplier !== 1) {
+    if (priceDetails.repeatSaleMultiplier !== 1) {
         breakdownRows.push(makeStatRow(
-            "Market (sold " + priceDetails.timesSold + " before)",
-            "x" + priceDetails.decayMultiplier.toFixed(2),
-            "stat-decay"
+            "Regular buyer (sold " + priceDetails.timesSold + " before)",
+            "x" + priceDetails.repeatSaleMultiplier.toFixed(2),
+            "stat-bonus"
         ));
     }
     // Name each bonus that is paying out, rather than showing one number the
@@ -131,12 +131,13 @@ function makeLivewellCard(app, storedItem) {
 
     card.appendChild(makeBox("div", "stat-list", breakdownRows));
 
-    // When the market will start paying properly for this species again.
+    // How long the repeat-sale bonus lasts without selling another one.
     if (typeof priceDetails.daysUntilRecovery === "number") {
         card.appendChild(makeElement("p", "recovery-note",
-            "The market forgets one sale of these in "
+            "Sell another within "
             + priceDetails.daysUntilRecovery
-            + (priceDetails.daysUntilRecovery === 1 ? " day." : " days.")));
+            + (priceDetails.daysUntilRecovery === 1 ? " day" : " days")
+            + " or the buyer forgets one sale and the bonus drops a step."));
     }
 
     const buttonRow = makeBox("div", "button-row", [
@@ -307,8 +308,9 @@ function renderLivewellSection(app, container) {
     container.appendChild(makePanel("Livewell (" + used + " of " + capacity + ")", [
         sellAllButton,
         makeElement("p", "hint",
-            "Selling the same species over and over drops its price, and the market wins"
-            + " one step of that back every few days. Variety pays either way.")
+            "The more of one fish you sell, the more the buyer pays for it - up to x"
+            + (app.store.gameConfig.economy.repeat_sale_cap || 1.5) + ". Stop selling it"
+            + " for a few days and the buyer starts to forget.")
     ]));
 
     const cards = livewell.map(storedItem => makeLivewellCard(app, storedItem));

@@ -10338,19 +10338,20 @@ defineContent("game_config.json", {
     ]
   },
   "economy": {
-    "_comment": "final_price = base_value x size_multiplier x decay_multiplier x bonus_multiplier",
+    "_comment": "final_price = base_value x size_multiplier x repeat_sale_multiplier x bonus_multiplier",
     "size_multiplier_at_min_size": 0.7,
     "size_multiplier_at_max_size": 2.5,
-    "decay_step_per_sale": 0.05,
-    "decay_floor": 0.25,
-    "_comment_recovery": "The market forgets. Every species wins back one 'sold' step after this many in-game days without being sold, so old fish become worth selling again. Without this the player eventually runs out of profitable things to catch.",
+    "_comment_repeat_sale": "The more of one fish you sell, the more the buyer pays for it (Angel, 2026-09-27). Every sale adds repeat_sale_step to that species' price multiplier, up to repeat_sale_cap - at 0.03 and 1.5 that is +3% a sale, maxing out after about 17 sales.",
+    "repeat_sale_step": 0.03,
+    "repeat_sale_cap": 1.5,
+    "_comment_recovery": "The buyer forgets. A species loses one remembered sale (one repeat_sale_step of its bonus) after this many in-game days without being sold, so the bonus has to be kept up by selling that fish regularly.",
     "decay_recovery_days": 3,
     "_comment_tier_prices": "A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
     "tier_price_multipliers": {
-      "creek": 1,
-      "river": 1.03,
-      "lake": 10.11,
-      "ocean": 17.38
+      "creek": 0.5,
+      "river": 0.55,
+      "lake": 1.89,
+      "ocean": 3.96
     }
   },
   "_comment_journal_cards": "The Journal's four card phases (Angel, 2026-09-27). Phase 1 is '?????'. Phase 2 comes from a glimpse - a fish that swam off from your bait or got away on the line - and shows its name jumbled up plus the hints it left. Phase 3 is the first catch: the real name and your first-found details. Phase 4 comes at full_info_catches catches and shows everything the fish needs (place, depth, time, bait, line and so on); the catches in between reveal those one bit at a time. From phase 2 on the player can pay to jump ahead to phase 3 or 4 - the price is the fish's value times buy_basic_info_multiplier or buy_full_info_multiplier, never below min_price. Paying only buys the information, not the catch. The fish's value is its base_value times the tier price of the first place it lives.",
@@ -11781,7 +11782,7 @@ defineContent("locations.json", [
     "gateway": true,
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
-    "sell_price_multiplier": 0.9,
+    "sell_price_multiplier": 0.95,
     "description": "Slow brown water under old cypress. The current hides deeper channels."
   },
   {
@@ -11798,7 +11799,7 @@ defineContent("locations.json", [
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
-    "sell_price_multiplier": 1.14,
+    "sell_price_multiplier": 1.2,
     "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
   },
   {
@@ -11815,7 +11816,7 @@ defineContent("locations.json", [
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
-    "sell_price_multiplier": 0.97,
+    "sell_price_multiplier": 0.9,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
   },
   {
@@ -11837,7 +11838,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 1,
+    "sell_price_multiplier": 0.99,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
@@ -11859,7 +11860,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 0.95,
+    "sell_price_multiplier": 1.14,
     "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
   },
   {
@@ -11880,7 +11881,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 0.75,
+    "sell_price_multiplier": 0.69,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
   },
   {
@@ -11902,7 +11903,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.02,
+    "sell_price_multiplier": 1.25,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
@@ -11923,7 +11924,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.22,
+    "sell_price_multiplier": 0.99,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -11942,7 +11943,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.79,
+    "sell_price_multiplier": 0.96,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   },
   {
@@ -11964,7 +11965,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.54,
+    "sell_price_multiplier": 0.56,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11986,7 +11987,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.65,
+    "sell_price_multiplier": 0.85,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -12008,7 +12009,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.03,
+    "sell_price_multiplier": 0.96,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
   }
 ]);
