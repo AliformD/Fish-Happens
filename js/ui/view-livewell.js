@@ -29,6 +29,42 @@ function sellOneItem(app, storedItem) {
 }
 
 /**
+ * A base value at creek prices can be a half (a base of 3 at x0.5 is 1.5),
+ * so show one decimal when it is not a whole number rather than rounding
+ * 1.5 up to a "2" the rest of the sum does not add up to.
+ */
+function formatBaseValue(amount) {
+    return Number.isInteger(Math.round(amount * 10) / 10) ? formatMoney(amount) : amount.toFixed(1);
+}
+
+/**
+ * The hover text for the Size line: where this fish sits between the smallest
+ * and biggest of its kind, and what that does to the price.
+ */
+function describeSizeMultiplier(store, catchable, sizeInPounds) {
+    const range = catchable.size_lb;
+    const economyConfig = store.gameConfig.economy || {};
+    const low = typeof economyConfig.size_multiplier_at_min_size === "number"
+        ? economyConfig.size_multiplier_at_min_size : 0.7;
+    const high = typeof economyConfig.size_multiplier_at_max_size === "number"
+        ? economyConfig.size_multiplier_at_max_size : 2.5;
+
+    let text = "Bigger fish are worth more. The smallest " + catchable.name
+        + " sells at x" + low.toFixed(2) + " and the biggest at x" + high.toFixed(2) + ".";
+
+    if (range && typeof range.min === "number" && typeof range.max === "number"
+            && range.max > range.min && typeof sizeInPounds === "number") {
+        const percent = Math.max(0, Math.round((sizeInPounds - range.min) / (range.max - range.min) * 100));
+        text += " They run from " + formatWeightInPounds(range.min) + " to "
+            + formatWeightInPounds(range.max) + ". This one sits " + percent
+            + "% of the way from the smallest to the biggest, so its price sits"
+            + " that far along too. Anything past about "
+            + Math.round((1 - low) / (high - low) * 100) + "% of the way beats x1.00.";
+    }
+    return text;
+}
+
+/**
  * One row in the livewell, with the whole price calculation laid out.
  */
 function makeLivewellCard(app, storedItem) {
@@ -90,16 +126,34 @@ function makeLivewellCard(app, storedItem) {
     card.appendChild(makeCatchCountBadge(app.gameState, catchable.id));
 
     // The breakdown. Each line is one multiplier from design spec section 8.1.
+    //
+    // A fish's base value is shown at creek prices, and "Caught at" as how
+    // much more that place pays than the creek - so the starting creek never
+    // shows a scary x0.50, and the multiplied-out total is unchanged.
+    // See computeStartingPriceMultiplier in economy.js.
+    const isPricedByPlace = catchable.type === "fish" && Boolean(priceDetails.venueName);
+    const startingMultiplier = isPricedByPlace ? computeStartingPriceMultiplier(store) : 1;
+    const shownBaseValue = priceDetails.baseValue * startingMultiplier;
+    const shownPlaceMultiplier = priceDetails.venueMultiplier / startingMultiplier;
+
     const breakdownRows = [
-        makeStatRow("Base value", formatMoney(priceDetails.baseValue))
+        makeStatRowWithTip("Base value", formatBaseValue(shownBaseValue),
+            "What an ordinary-sized " + catchable.name + " is worth at Cypress Creek."
+            + " Rarer and heavier kinds of fish start higher.")
     ];
 
-    if (priceDetails.venueMultiplier !== 1 && priceDetails.venueName) {
-        breakdownRows.push(makeStatRow("Caught at " + priceDetails.venueName,
-            "x" + priceDetails.venueMultiplier.toFixed(2)));
+    // Hidden when the place pays the same as the creek (it rounds to x1.00).
+    if (isPricedByPlace && shownPlaceMultiplier.toFixed(2) !== "1.00") {
+        breakdownRows.push(makeStatRowWithTip("Caught at " + priceDetails.venueName,
+            "x" + shownPlaceMultiplier.toFixed(2),
+            "Fish sell for more the further you travel: rivers, then lakes, then the ocean."
+            + " It is where you CAUGHT the fish that counts, so the same kind of fish"
+            + " pulled out of a lake sells for lake money.",
+            shownPlaceMultiplier > 1 ? "stat-bonus" : ""));
     }
     if (priceDetails.sizeMultiplier !== 1) {
-        breakdownRows.push(makeStatRow("Size", "x" + priceDetails.sizeMultiplier.toFixed(2)));
+        breakdownRows.push(makeStatRowWithTip("Size", "x" + priceDetails.sizeMultiplier.toFixed(2),
+            describeSizeMultiplier(store, catchable, storedItem.sizeInPounds)));
     }
     if (priceDetails.repeatSaleMultiplier !== 1) {
         breakdownRows.push(makeStatRow(
