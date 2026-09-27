@@ -490,10 +490,29 @@ function rollSpecialGrants(store, gameState, catchable) {
     const minimumRarity = grants.min_rarity || null;
     const poolName = grants.pool || "any_gear";
 
+    // A cache pulled up at a creek holds creek gear, and one pulled up
+    // offshore holds ocean gear. It rolls exactly like one pull from that
+    // tier's own tackle box - the same rarity odds, the same gear tier
+    // odds - with the grant's min_rarity as a floor.
+    const location = gameState.world ? findById(store, gameState.world.location) : null;
+    const tierBox = location && Array.isArray(store.lists.tackleboxes)
+        ? store.lists.tackleboxes.find(box => box.tier === location.tier) || null
+        : null;
+
     const results = [];
 
     for (let index = 0; index < count; index++) {
-        // A grant has no odds table of its own, so it rolls evenly across
+        if (tierBox) {
+            const rarityName = rollRarity(store, tierBox, minimumRarity);
+            const rolledTier = rollGearTier(store, tierBox);
+            const picked = pickGearOfRarity(store, poolName, rarityName, tierChoicesFor(rolledTier, tierBox));
+            if (picked) {
+                results.push({ gear: picked.gear, rarityGiven: picked.rarityGiven, wasGuaranteed: false, wasPity: false });
+            }
+            continue;
+        }
+
+        // No tier box to borrow odds from, so a grant rolls evenly across
         // everything at or above the minimum rarity it promises.
         const ladder = store.vocabulary.rarities || [];
         const minimumRank = minimumRarity ? rarityRank(store, minimumRarity) : 0;

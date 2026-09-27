@@ -2785,6 +2785,27 @@ check("rarer gear gets likelier with every tier - the rare-or-better share climb
         return true;
     })());
 
+check("a rarer copy of the same gear sells for more",
+    (function () {
+        const rod = store.lists.rods.find(r => r.value > 0 && r.excluded_from_boxes !== true);
+        return gearSellPrice(store, rod, "legendary") > gearSellPrice(store, rod, "rare")
+            && gearSellPrice(store, rod, "rare") > gearSellPrice(store, rod, "common");
+    })());
+
+check("on average, selling what comes out of a Tackle Box gets back less than the box cost",
+    (function () {
+        const state = richPlayer();
+        return store.lists.tackleboxes.every(box => {
+            let total = 0;
+            const rolls = 1500;
+            for (let attempt = 0; attempt < rolls; attempt++) {
+                const result = rollTackleBoxContents(store, state, box)[0];
+                total += gearSellPrice(store, result.gear, result.rarityGiven);
+            }
+            return total / rolls < box.cost * 0.8;
+        });
+    })());
+
 // ---------------------------------------------------------------------------
 group("Gateway locations - one way into each tier");
 
@@ -3329,6 +3350,25 @@ check("and never below the rarity it promises",
 
 check("a special with no grants block hands over nothing",
     rollSpecialGrants(store, createNewGameState(store), { id: "plain", type: "special" }).length === 0);
+
+check("a cache pulled up at the creek holds creek gear, and one pulled up at the ocean holds ocean gear",
+    (function () {
+        const state = createNewGameState(store);
+        const shareOfTier = (locationId, tierName) => {
+            state.world.location = locationId;
+            let matching = 0;
+            let total = 0;
+            for (let attempt = 0; attempt < 600; attempt++) {
+                for (const grant of rollSpecialGrants(store, state, grantingSpecial)) {
+                    total += 1;
+                    if (grant.gear.tier === tierName) { matching += 1; }
+                }
+            }
+            return matching / total;
+        };
+        return shareOfTier(findTierGateway(store, "creek").id, "creek") > 0.9
+            && shareOfTier(findTierGateway(store, "ocean").id, "ocean") > 0.8;
+    })());
 
 // ---------------------------------------------------------------------------
 group("Saved setups (design spec 9.2)");

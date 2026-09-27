@@ -31,7 +31,16 @@
   "_comment_shop": "The shop. See design spec section 14 - these are the open questions, answered.",
   "shop": {
     "_comment_gear_sell": "Question 1: gear IS sellable, at a fraction of its value. That is what stops a full inventory becoming a dead end. Set to 0 to make gear unsellable.",
-    "gear_sells_for_fraction": 0.4,
+    "gear_sells_for_fraction": 0.3,
+    "_comment_gear_sell_rarity": "A rarer copy of the same gear sells for more: its value, times gear_sells_for_fraction, times the multiplier for its rarity here.",
+    "gear_sell_rarity_multipliers": {
+      "common": 1,
+      "uncommon": 1.3,
+      "rare": 1.7,
+      "epic": 2.5,
+      "legendary": 4,
+      "mythic": 7
+    },
     "_comment_bait": "Question 2: bait IS purchasable directly, so running out is never a dead end. This multiplies the bait's value to get its shelf price.",
     "bait_price_multiplier": 1,
     "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."

@@ -395,13 +395,20 @@ function claimEmergencyGear(store, gameState, slotName) {
  * value. That fraction is in game_config under shop.gear_sells_for_fraction -
  * set it to 0 if you decide gear should not be sellable after all.
  */
-function gearSellPrice(store, gearEntry) {
+function gearSellPrice(store, gearEntry, rarityName) {
     const shopConfig = store.gameConfig.shop || {};
     const fraction = typeof shopConfig.gear_sells_for_fraction === "number"
         ? shopConfig.gear_sells_for_fraction : 0;
 
+    // A rarer copy of the same gear sells for more. rarityName is the copy's
+    // own rarity (effectiveGearRarity) when there is one; shop's
+    // gear_sell_rarity_multipliers says how much more each rarity is worth.
+    const multipliers = shopConfig.gear_sell_rarity_multipliers || {};
+    const rarityMultiplier = rarityName && typeof multipliers[rarityName] === "number"
+        ? multipliers[rarityName] : 1;
+
     const value = typeof gearEntry.value === "number" ? gearEntry.value : 0;
-    return Math.max(0, Math.round(value * fraction));
+    return Math.max(0, Math.round(value * fraction * rarityMultiplier));
 }
 
 function gearCanBeSold(store) {
@@ -438,7 +445,7 @@ function sellGear(store, gameState, instanceId) {
         return { ok: true, message: "Threw away something the game no longer recognises.", earned: 0 };
     }
 
-    const price = gearSellPrice(store, gearEntry);
+    const price = gearSellPrice(store, gearEntry, effectiveGearRarity(gearEntry, instance));
     inventory.splice(foundIndex, 1);
     gameState.money += price;
 

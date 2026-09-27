@@ -401,7 +401,7 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
     // end. Set shop.gear_sells_for_fraction to 0 in game_config to turn this
     // off entirely.
     if (sellableInstanceId && gearCanBeSold(app.store)) {
-        const price = gearSellPrice(app.store, entry);
+        const price = gearSellPrice(app.store, entry, displayRarity);
 
         card.appendChild(makeButton("Sell one for " + formatMoney(price),
             "secondary-button", function () {

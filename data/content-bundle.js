@@ -10256,7 +10256,16 @@ defineContent("game_config.json", {
   "_comment_shop": "The shop. See design spec section 14 - these are the open questions, answered.",
   "shop": {
     "_comment_gear_sell": "Question 1: gear IS sellable, at a fraction of its value. That is what stops a full inventory becoming a dead end. Set to 0 to make gear unsellable.",
-    "gear_sells_for_fraction": 0.4,
+    "gear_sells_for_fraction": 0.3,
+    "_comment_gear_sell_rarity": "A rarer copy of the same gear sells for more: its value, times gear_sells_for_fraction, times the multiplier for its rarity here.",
+    "gear_sell_rarity_multipliers": {
+      "common": 1,
+      "uncommon": 1.3,
+      "rare": 1.7,
+      "epic": 2.5,
+      "legendary": 4,
+      "mythic": 7
+    },
     "_comment_bait": "Question 2: bait IS purchasable directly, so running out is never a dead end. This multiplies the bait's value to get its shelf price.",
     "bait_price_multiplier": 1,
     "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."
@@ -15063,8 +15072,8 @@ defineContent("special.json", [
     "type": "special",
     "family": "curiosity",
     "rarity": "rare",
-    "weight": 6,
-    "base_value": 45,
+    "weight": 2,
+    "base_value": 20,
     "description": "Corked and dry inside. Somebody had things to say.",
     "requires": {
       "depth": [
@@ -15078,8 +15087,8 @@ defineContent("special.json", [
     "type": "special",
     "family": "curiosity",
     "rarity": "uncommon",
-    "weight": 4,
-    "base_value": 40,
+    "weight": 1.5,
+    "base_value": 25,
     "description": "The cash dried out better than the photographs did.",
     "requires": {
       "depth": [
@@ -15094,12 +15103,12 @@ defineContent("special.json", [
     "type": "special",
     "family": "cache",
     "rarity": "rare",
-    "weight": 2,
+    "weight": 1,
     "base_value": 150,
     "description": "Somebody's whole afternoon, dropped off the end of the pier and never recovered.",
     "grants": {
       "pool": "any_gear",
-      "count": 2,
+      "count": 1,
       "min_rarity": "common"
     },
     "requires": {
@@ -15116,12 +15125,12 @@ defineContent("special.json", [
     "type": "special",
     "family": "cache",
     "rarity": "epic",
-    "weight": 8,
+    "weight": 0.5,
     "base_value": 600,
     "description": "Iron banded and swollen shut. Whatever is inside has been waiting.",
     "grants": {
       "pool": "any_gear",
-      "count": 3,
+      "count": 1,
       "min_rarity": "rare"
     },
     "requires": {
@@ -15157,7 +15166,7 @@ defineContent("special.json", [
     "base_value": 1500,
     "grants": {
       "pool": "any_gear",
-      "count": 4,
+      "count": 1,
       "min_rarity": "epic"
     },
     "description": "Sixty years underwater and the lock still holds. The hinges do not.",
@@ -15244,7 +15253,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "river_bait_box",
     "name": "River Bait Box",
-    "cost": 75,
+    "cost": 50,
     "tier": "river",
     "slots": 1,
     "guaranteed": [
@@ -15293,7 +15302,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "lake_bait_box",
     "name": "Lake Bait Box",
-    "cost": 250,
+    "cost": 150,
     "tier": "lake",
     "slots": 1,
     "guaranteed": [
@@ -15344,7 +15353,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "ocean_bait_box",
     "name": "Saltwater Bait Cooler",
-    "cost": 800,
+    "cost": 250,
     "tier": "ocean",
     "slots": 1,
     "guaranteed": [

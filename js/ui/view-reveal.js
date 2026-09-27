@@ -141,7 +141,7 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
             card.appendChild(makeElement("p", "warn-line",
                 "No room in your gear inventory."));
 
-            const price = gearSellPrice(store, gearEntry);
+            const price = gearSellPrice(store, gearEntry, result.rarityGiven);
             const sellButton = makeButton("Sell it for " + formatMoney(price),
                 "secondary-button", function () {
                     app.gameState.money += price;

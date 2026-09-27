@@ -72,7 +72,7 @@
   {
     "id": "river_bait_box",
     "name": "River Bait Box",
-    "cost": 75,
+    "cost": 50,
     "tier": "river",
     "slots": 1,
     "guaranteed": [
@@ -121,7 +121,7 @@
   {
     "id": "lake_bait_box",
     "name": "Lake Bait Box",
-    "cost": 250,
+    "cost": 150,
     "tier": "lake",
     "slots": 1,
     "guaranteed": [
@@ -172,7 +172,7 @@
   {
     "id": "ocean_bait_box",
     "name": "Saltwater Bait Cooler",
-    "cost": 800,
+    "cost": 250,
     "tier": "ocean",
     "slots": 1,
     "guaranteed": [
