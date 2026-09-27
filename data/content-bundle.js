@@ -10346,10 +10346,10 @@ defineContent("game_config.json", {
     "repeat_sale_cap": 1.5,
     "_comment_recovery": "The buyer forgets. A species loses one remembered sale (one repeat_sale_step of its bonus) after this many in-game days without being sold, so the bonus has to be kept up by selling that fish regularly.",
     "decay_recovery_days": 3,
-    "_comment_tier_prices": "A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
+    "_comment_tier_prices": "Creek raised 0.5 to 0.75 and river 0.55 to 0.85 on 2026-09-27 (Angel): the start should be forgiving (most creek fish were selling for 1), and every river must still pay at least the creek price for the same fish. Lakes and oceans were left alone. A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
     "tier_price_multipliers": {
-      "creek": 0.5,
-      "river": 0.55,
+      "creek": 0.75,
+      "river": 0.85,
       "lake": 1.89,
       "ocean": 3.96
     },
@@ -10684,14 +10684,14 @@ defineContent("game_config.json", {
   },
   "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
   "durability": {
-    "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity. Raised 5x on 2026-09-27 (Angel): at the old values a common rod lasted 45 casts and a line 30, so replacing gear from boxes cost about as much as a creek day earned. Now a common rod lasts about 3 in-game days of fishing and a line about 2.",
+    "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity. Raised 3x on 2026-09-27 (Angel): at the old values a common rod lasted 45 casts and a line 30, so replacing gear from boxes cost about as much as a creek day earned. Now a common rod lasts about 135 casts (5 or so 25-cast sittings) and a line about 90, so something needs replacing every couple of sittings - often enough that opening boxes stays exciting, cheap enough that it never eats the whole day. Check with node tools/simulate-career.mjs.",
     "max_by_rarity": {
-      "common": 450,
-      "uncommon": 660,
-      "rare": 900,
-      "epic": 1975,
-      "legendary": 2760,
-      "mythic": 4800
+      "common": 270,
+      "uncommon": 396,
+      "rare": 540,
+      "epic": 1185,
+      "legendary": 1656,
+      "mythic": 2880
     },
     "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, rigs and bait are not listed here - they do not use this mechanic at all.",
     "wear_per_cast": {
@@ -15293,7 +15293,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "creek_tackle_box",
     "name": "Creek Tackle Box",
-    "cost": 40,
+    "cost": 25,
     "tier": "creek",
     "slots": 1,
     "guaranteed": [

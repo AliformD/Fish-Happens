@@ -2842,7 +2842,18 @@ check("the same fish sells for more caught at a lake than caught at the creek, a
             caughtAtLocation: findTierGateway(store, "creek").id });
         const atLake = computeSellPrice(store, state, { contentId: fishEntry.id, sizeInPounds: fishEntry.size_lb.min,
             caughtAtLocation: findTierGateway(store, "lake").id });
-        return atLake.finalPrice > atCreek.finalPrice * 3 && atLake.venueName === findTierGateway(store, "lake").name;
+        // Over twice - the creek was raised to be kinder to new players
+        // (Angel, 2026-09-27), so the lake's lead is no longer 3x per fish.
+        return atLake.finalPrice > atCreek.finalPrice * 2 && atLake.venueName === findTierGateway(store, "lake").name;
+    })());
+
+check("no place pays less for a fish than the creek does - early fishing never out-earns later (Angel, 2026-09-27)",
+    (function () {
+        const multipliers = store.gameConfig.economy.tier_price_multipliers;
+        const creekPrice = multipliers.creek;
+        return store.lists.locations.every(place => place.tier === "creek"
+            || multipliers[place.tier] * (typeof place.sell_price_multiplier === "number"
+                ? place.sell_price_multiplier : 1) >= creekPrice);
     })());
 
 check("junk keeps its own price wherever it is caught",
