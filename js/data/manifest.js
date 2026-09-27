@@ -35,17 +35,13 @@ const CONTENT_FILES = [
     // exactly what swims at each place while balancing the game.
     //
     // A fish found at more than one location goes in the file for whichever
-    // of its locations comes FIRST in locations.json. A fish with no
-    // requires.locations lives everywhere, so it goes in fish_anywhere.json.
-    // Which file a fish is in changes nothing in the game; where it can be
-    // caught is still decided by its own requires.locations.
-    { fileName: "fish_anywhere.json",              shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
-    { fileName: "fish_sawmill_creek.json",         shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    // of its locations comes FIRST in locations.json. Which file a fish is in
+    // changes nothing in the game; where it can be caught is still decided by
+    // its own requires.locations.
     { fileName: "fish_cypress_creek_texas.json",   shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
     { fileName: "fish_river_bend.json",            shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
     { fileName: "fish_nile_river_egypt.json",      shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
     { fileName: "fish_amazon_river_brazil.json",   shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
-    { fileName: "fish_lake_pier.json",             shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
     { fileName: "fish_caspian_sea.json",           shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
     { fileName: "fish_lake_erie.json",             shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
     { fileName: "fish_lake_malawi.json",           shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },

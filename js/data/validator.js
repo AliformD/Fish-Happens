@@ -1384,7 +1384,7 @@ function validatePresentationSizeTable(report, context) {
  * Returns:
  *   {
  *     problems: [ { severity, fileName, entryLabel, fieldPath, message, suggestion } ],
- *     acceptedByFile: { "fish_anywhere.json": [ ...entries that passed... ], ... },
+ *     acceptedByFile: { "fish_cypress_creek_texas.json": [ ...entries that passed... ], ... },
  *     vocabulary: { ... }
  *   }
  */

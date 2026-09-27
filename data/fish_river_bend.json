@@ -14,9 +14,8 @@
     "description": "Banded gold. Travels in schools, so where there is one there are forty.",
     "requires": {
       "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
+        "lake_erie",
+        "river_bend"
       ],
       "depth": [
         "shallow",
@@ -44,7 +43,7 @@
     "description": "A green dagger with a chain-link pattern. All teeth, no patience.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend"
       ],
       "depth": [
@@ -75,10 +74,9 @@
     "description": "Heavy, sullen, and stronger than it has any right to be.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend",
-        "caspian_sea",
-        "lake_erie"
+        "caspian_sea"
       ],
       "depth": [
         "shallow",
@@ -107,9 +105,8 @@
     "description": "A small catfish that bites at night and stabs you with a fin while you unhook it.",
     "requires": {
       "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
+        "lake_erie",
+        "river_bend"
       ],
       "time": [
         "dusk",
@@ -139,7 +136,6 @@
     "requires": {
       "locations": [
         "river_bend",
-        "lake_pier",
         "lake_erie",
         "caspian_sea"
       ],
@@ -175,9 +171,8 @@
     "description": "Glassy-eyed and light-shy. Feeds in the dark, which is the whole trick.",
     "requires": {
       "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
+        "lake_erie",
+        "river_bend"
       ],
       "depth": [
         "mid",
@@ -210,7 +205,7 @@
     "description": "An armoured tube with a beak full of needles. Hooks do not set easily in bone.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend"
       ],
       "depth": [
@@ -277,7 +272,7 @@
     "description": "A pale shape that comes up out of the channel like a submarine surfacing.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend"
       ],
       "depth": [
@@ -311,7 +306,7 @@
     "description": "It only surfaces on still summer nights, and it does not like being seen.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend"
       ],
       "depth": [
@@ -350,9 +345,8 @@
     "description": "Filter feeder that travels in clouds. Everything with teeth follows them around.",
     "requires": {
       "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
+        "lake_erie",
+        "river_bend"
       ],
       "depth": [
         "shallow",
@@ -381,7 +375,6 @@
     "requires": {
       "locations": [
         "lake_erie",
-        "lake_pier",
         "river_bend"
       ],
       "depth": [
@@ -540,7 +533,7 @@
     "description": "A chain pickerel that never grew up, and just as bad tempered.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend"
       ],
       "depth": [

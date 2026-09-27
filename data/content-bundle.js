@@ -1209,49 +1209,6 @@ defineContent("fish_amazon_river_brazil.json", [
   }
 ]);
 
-defineContent("fish_anywhere.json", [
-  {
-    "id": "stray_minnow",
-    "name": "Stray Minnow",
-    "type": "fish",
-    "family": "baitfish",
-    "rarity": "common",
-    "weight": 150,
-    "base_value": 2,
-    "size_lb": {
-      "min": 0.05,
-      "max": 0.4
-    },
-    "description": "Barely a mouthful. It bit anyway.",
-    "requires": {}
-  },
-  {
-    "id": "golden_shiner",
-    "name": "Golden Shiner",
-    "type": "fish",
-    "family": "baitfish",
-    "rarity": "common",
-    "weight": 85,
-    "base_value": 3,
-    "size_lb": {
-      "min": 0.1,
-      "max": 0.8
-    },
-    "description": "A flash of brass in the shallows. Worth more as bait than as dinner.",
-    "requires": {
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "dough",
-        "insect"
-      ]
-    }
-  }
-]);
-
 defineContent("fish_caspian_sea.json", [
   {
     "id": "beluga_sturgeon",
@@ -1906,6 +1863,25 @@ defineContent("fish_caspian_sea.json", [
 
 defineContent("fish_cypress_creek_texas.json", [
   {
+    "id": "stray_minnow",
+    "name": "Stray Minnow",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 150,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.4
+    },
+    "description": "Barely a mouthful. It bit anyway.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ]
+    }
+  },
+  {
     "id": "bluegill",
     "name": "Bluegill",
     "type": "fish",
@@ -1920,10 +1896,9 @@ defineContent("fish_cypress_creek_texas.json", [
     "description": "Blue-cheeked and fearless. Will attack a hook twice its size.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
+        "cypress_creek_texas"
       ],
       "depth": [
         "shallow",
@@ -1955,7 +1930,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "description": "A panfish with the attitude of something much larger.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend",
         "cypress_creek_texas"
       ],
@@ -1985,7 +1960,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "description": "The shellcracker. Grinds snails flat with plates in its throat.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "cypress_creek_texas"
       ],
       "depth": [
@@ -1995,6 +1970,34 @@ defineContent("fish_cypress_creek_texas.json", [
       "bait_tags": [
         "worm",
         "crustacean",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "golden_shiner",
+    "name": "Golden Shiner",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 85,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.8
+    },
+    "description": "A flash of brass in the shallows. Worth more as bait than as dinner.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "dough",
         "insect"
       ]
     }
@@ -2014,10 +2017,9 @@ defineContent("fish_cypress_creek_texas.json", [
     "description": "A broad-mouthed ambush predator common to warm freshwater.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
+        "cypress_creek_texas"
       ],
       "depth": [
         "shallow",
@@ -2067,10 +2069,9 @@ defineContent("fish_cypress_creek_texas.json", [
     "description": "Papermouth. Hooks tear free if you pull too hard.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid"
@@ -2101,10 +2102,9 @@ defineContent("fish_cypress_creek_texas.json", [
     "description": "Whiskered and patient. Feeds by smell, which is why it finds the worst bait you own.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid",
@@ -2141,10 +2141,9 @@ defineContent("fish_cypress_creek_texas.json", [
     "description": "A living fossil that breathes air and holds a grudge.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid",
@@ -3972,6 +3971,96 @@ defineContent("fish_key_west_florida.json", [
 
 defineContent("fish_lake_erie.json", [
   {
+    "id": "pumpkinseed",
+    "name": "Pumpkinseed",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.15,
+      "max": 1.2
+    },
+    "description": "Orange-bellied and painted like a stained glass window.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "golden_koi",
+    "name": "Golden Koi",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "epic",
+    "weight": 3,
+    "base_value": 240,
+    "size_lb": {
+      "min": 3,
+      "max": 18
+    },
+    "description": "Somebody's pond overflowed years ago. It has been eating well ever since.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "day"
+      ],
+      "weather": [
+        "clear"
+      ],
+      "bait_tags": [
+        "dough",
+        "corn",
+        "bread"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "the_pier_ghost",
+    "name": "The Pier Ghost",
+    "type": "fish",
+    "family": "unknown",
+    "rarity": "mythic",
+    "_note_weight": "At 0.08 this worked out at one sighting every seven in-game years, which is not a chase, it is a rumour. 0.4 puts it at roughly one a year for someone fishing normally, and much sooner for anyone who deliberately hunts foggy nights. Lower it if that feels too generous.",
+    "weight": 0.4,
+    "base_value": 3200,
+    "size_lb": {
+      "min": 1,
+      "max": 60
+    },
+    "description": "Nobody agrees on what it is. Everybody agrees it was there.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "fog"
+      ],
+      "min_line_lb": 40,
+      "max_line_visibility": 2
+    }
+  },
+  {
     "id": "lake_trout",
     "name": "Lake Trout",
     "type": "fish",
@@ -4579,100 +4668,6 @@ defineContent("fish_lake_malawi.json", [
         "dough",
         "corn"
       ]
-    }
-  }
-]);
-
-defineContent("fish_lake_pier.json", [
-  {
-    "id": "pumpkinseed",
-    "name": "Pumpkinseed",
-    "type": "fish",
-    "family": "panfish",
-    "rarity": "common",
-    "weight": 95,
-    "base_value": 5,
-    "size_lb": {
-      "min": 0.15,
-      "max": 1.2
-    },
-    "description": "Orange-bellied and painted like a stained glass window.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "golden_koi",
-    "name": "Golden Koi",
-    "type": "fish",
-    "family": "carp",
-    "rarity": "epic",
-    "weight": 3,
-    "base_value": 240,
-    "size_lb": {
-      "min": 3,
-      "max": 18
-    },
-    "description": "Somebody's pond overflowed years ago. It has been eating well ever since.",
-    "requires": {
-      "locations": [
-        "lake_pier"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "time": [
-        "day"
-      ],
-      "weather": [
-        "clear"
-      ],
-      "bait_tags": [
-        "dough",
-        "corn",
-        "bread"
-      ],
-      "min_line_lb": 12
-    }
-  },
-  {
-    "id": "the_pier_ghost",
-    "name": "The Pier Ghost",
-    "type": "fish",
-    "family": "unknown",
-    "rarity": "mythic",
-    "_note_weight": "At 0.08 this worked out at one sighting every seven in-game years, which is not a chase, it is a rumour. 0.4 puts it at roughly one a year for someone fishing normally, and much sooner for anyone who deliberately hunts foggy nights. Lower it if that feels too generous.",
-    "weight": 0.4,
-    "base_value": 3200,
-    "size_lb": {
-      "min": 1,
-      "max": 60
-    },
-    "description": "Nobody agrees on what it is. Everybody agrees it was there.",
-    "requires": {
-      "locations": [
-        "lake_pier"
-      ],
-      "time": [
-        "night"
-      ],
-      "weather": [
-        "fog"
-      ],
-      "min_line_lb": 40,
-      "max_line_visibility": 2
     }
   }
 ]);
@@ -9115,9 +9110,8 @@ defineContent("fish_river_bend.json", [
     "description": "Banded gold. Travels in schools, so where there is one there are forty.",
     "requires": {
       "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
+        "lake_erie",
+        "river_bend"
       ],
       "depth": [
         "shallow",
@@ -9145,7 +9139,7 @@ defineContent("fish_river_bend.json", [
     "description": "A green dagger with a chain-link pattern. All teeth, no patience.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend"
       ],
       "depth": [
@@ -9176,10 +9170,9 @@ defineContent("fish_river_bend.json", [
     "description": "Heavy, sullen, and stronger than it has any right to be.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend",
-        "caspian_sea",
-        "lake_erie"
+        "caspian_sea"
       ],
       "depth": [
         "shallow",
@@ -9208,9 +9201,8 @@ defineContent("fish_river_bend.json", [
     "description": "A small catfish that bites at night and stabs you with a fin while you unhook it.",
     "requires": {
       "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
+        "lake_erie",
+        "river_bend"
       ],
       "time": [
         "dusk",
@@ -9240,7 +9232,6 @@ defineContent("fish_river_bend.json", [
     "requires": {
       "locations": [
         "river_bend",
-        "lake_pier",
         "lake_erie",
         "caspian_sea"
       ],
@@ -9276,9 +9267,8 @@ defineContent("fish_river_bend.json", [
     "description": "Glassy-eyed and light-shy. Feeds in the dark, which is the whole trick.",
     "requires": {
       "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
+        "lake_erie",
+        "river_bend"
       ],
       "depth": [
         "mid",
@@ -9311,7 +9301,7 @@ defineContent("fish_river_bend.json", [
     "description": "An armoured tube with a beak full of needles. Hooks do not set easily in bone.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend"
       ],
       "depth": [
@@ -9378,7 +9368,7 @@ defineContent("fish_river_bend.json", [
     "description": "A pale shape that comes up out of the channel like a submarine surfacing.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend"
       ],
       "depth": [
@@ -9412,7 +9402,7 @@ defineContent("fish_river_bend.json", [
     "description": "It only surfaces on still summer nights, and it does not like being seen.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend"
       ],
       "depth": [
@@ -9451,9 +9441,8 @@ defineContent("fish_river_bend.json", [
     "description": "Filter feeder that travels in clouds. Everything with teeth follows them around.",
     "requires": {
       "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
+        "lake_erie",
+        "river_bend"
       ],
       "depth": [
         "shallow",
@@ -9482,7 +9471,6 @@ defineContent("fish_river_bend.json", [
     "requires": {
       "locations": [
         "lake_erie",
-        "lake_pier",
         "river_bend"
       ],
       "depth": [
@@ -9641,7 +9629,7 @@ defineContent("fish_river_bend.json", [
     "description": "A chain pickerel that never grew up, and just as bad tempered.",
     "requires": {
       "locations": [
-        "lake_pier",
+        "lake_erie",
         "river_bend"
       ],
       "depth": [
@@ -10210,12 +10198,10 @@ defineContent("fish_salt_jetty.json", [
   }
 ]);
 
-defineContent("fish_sawmill_creek.json", []);
-
 defineContent("game_config.json", {
   "_comment": "Global tuning numbers. The code reads these instead of hardcoding values, so you can retune the game by editing this one file. Any line starting with an underscore is a note to yourself and is ignored by the game.",
   "starting_money": 300,
-  "starting_location": "sawmill_creek",
+  "starting_location": "cypress_creek_texas",
   "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
   "starter_setup": {
     "rod": "creek_finesse_rod",
@@ -11030,7 +11016,6 @@ defineContent("junk.json", [
     "requires": {
       "locations": [
         "river_bend",
-        "sawmill_creek",
         "cypress_creek_texas"
       ],
       "depth": [
@@ -11049,7 +11034,7 @@ defineContent("junk.json", [
     "description": "For one glorious second you thought it was fighting back.",
     "requires": {
       "locations": [
-        "lake_pier"
+        "lake_erie"
       ],
       "depth": [
         "shallow"
@@ -11068,8 +11053,7 @@ defineContent("junk.json", [
     "requires": {
       "locations": [
         "lake_erie",
-        "cypress_creek_texas",
-        "sawmill_creek"
+        "cypress_creek_texas"
       ],
       "depth": [
         "shallow"
@@ -11089,7 +11073,7 @@ defineContent("junk.json", [
       "locations": [
         "nile_river_egypt",
         "amazon_river_brazil",
-        "lake_pier",
+        "lake_erie",
         "lake_malawi"
       ],
       "depth": [
@@ -11230,7 +11214,6 @@ defineContent("junk.json", [
     "requires": {
       "locations": [
         "cypress_creek_texas",
-        "sawmill_creek",
         "caspian_sea"
       ]
     }
@@ -11610,20 +11593,6 @@ defineContent("lines.json", [
 
 defineContent("locations.json", [
   {
-    "id": "sawmill_creek",
-    "name": "Sawmill Creek",
-    "water_type": "freshwater",
-    "available_depths": [
-      "shallow"
-    ],
-    "weather_profile": "inland_humid",
-    "unlock_cost": 0,
-    "tier": "creek",
-    "travel_fee_same_tier": 10,
-    "travel_fee_up_tier": 10,
-    "description": "A skinny creek behind the old sawmill lot. Barely deep enough to get your knees wet, and that suits what lives in it just fine. Where everyone starts."
-  },
-  {
     "id": "cypress_creek_texas",
     "name": "Cypress Creek, Texas",
     "water_type": "freshwater",
@@ -11633,7 +11602,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 45,
+    "unlock_cost": 0,
     "tier": "creek",
     "travel_fee_same_tier": 10,
     "travel_fee_up_tier": 25,
@@ -11641,7 +11610,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 15,
-    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it."
+    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it. Where everyone starts."
   },
   {
     "id": "river_bend",
@@ -11690,25 +11659,6 @@ defineContent("locations.json", [
     "travel_fee_same_tier": 30,
     "travel_fee_up_tier": 20,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
-  },
-  {
-    "id": "lake_pier",
-    "name": "Municipal Lake Pier",
-    "water_type": "freshwater",
-    "available_depths": [
-      "shallow",
-      "mid"
-    ],
-    "weather_profile": "inland_humid",
-    "unlock_cost": 150,
-    "tier": "lake",
-    "travel_fee_same_tier": 10,
-    "travel_fee_up_tier": 30,
-    "boat_only_depths": [
-      "mid"
-    ],
-    "boat_rental_cost": 85,
-    "description": "A worn public pier on the town lake."
   },
   {
     "id": "caspian_sea",

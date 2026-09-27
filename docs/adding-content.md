@@ -60,12 +60,12 @@ location's id in `locations.json`. For example:
 | `data/fish_cypress_creek_texas.json` | fish at Cypress Creek, Texas |
 | `data/fish_osaka_bay.json`           | fish at Osaka Bay |
 | `data/fish_key_west_florida.json`    | fish at Key West, Florida |
-| `data/fish_anywhere.json`            | fish with no `requires.locations`, which live everywhere |
 
 A fish that lives at more than one location goes in the file for whichever
 of its locations comes **first** in `locations.json`. A Bluegill lives at
-Cypress Creek, River Bend, the Lake Pier and Lake Erie, so it sits in
-`fish_cypress_creek_texas.json`. Which file a fish is in changes nothing in
+Cypress Creek, River Bend and Lake Erie, so it sits in
+`fish_cypress_creek_texas.json`. A fish with no `requires.locations` at all
+lives everywhere, so it goes in the file for the first location. Which file a fish is in changes nothing in
 the game - where it can be caught is still decided by its own
 `requires.locations` - but the self-test checks the rule so every fish stays
 easy to find.
@@ -154,7 +154,7 @@ Add a `requires` block. Every field inside it is optional.
   "base_value": 70,
   "size_lb": { "min": 1.0, "max": 9.0 },
   "requires": {
-    "locations": ["lake_pier"],
+    "locations": ["lake_erie"],
     "depth": ["deep"],
     "time": ["night"],
     "weather": ["rain", "storm"],

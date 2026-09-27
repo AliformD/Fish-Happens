@@ -1,19 +1,5 @@
 [
   {
-    "id": "sawmill_creek",
-    "name": "Sawmill Creek",
-    "water_type": "freshwater",
-    "available_depths": [
-      "shallow"
-    ],
-    "weather_profile": "inland_humid",
-    "unlock_cost": 0,
-    "tier": "creek",
-    "travel_fee_same_tier": 10,
-    "travel_fee_up_tier": 10,
-    "description": "A skinny creek behind the old sawmill lot. Barely deep enough to get your knees wet, and that suits what lives in it just fine. Where everyone starts."
-  },
-  {
     "id": "cypress_creek_texas",
     "name": "Cypress Creek, Texas",
     "water_type": "freshwater",
@@ -23,7 +9,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 45,
+    "unlock_cost": 0,
     "tier": "creek",
     "travel_fee_same_tier": 10,
     "travel_fee_up_tier": 25,
@@ -31,7 +17,7 @@
       "deep"
     ],
     "boat_rental_cost": 15,
-    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it."
+    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it. Where everyone starts."
   },
   {
     "id": "river_bend",
@@ -80,25 +66,6 @@
     "travel_fee_same_tier": 30,
     "travel_fee_up_tier": 20,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
-  },
-  {
-    "id": "lake_pier",
-    "name": "Municipal Lake Pier",
-    "water_type": "freshwater",
-    "available_depths": [
-      "shallow",
-      "mid"
-    ],
-    "weather_profile": "inland_humid",
-    "unlock_cost": 150,
-    "tier": "lake",
-    "travel_fee_same_tier": 10,
-    "travel_fee_up_tier": 30,
-    "boat_only_depths": [
-      "mid"
-    ],
-    "boat_rental_cost": 85,
-    "description": "A worn public pier on the town lake."
   },
   {
     "id": "caspian_sea",
