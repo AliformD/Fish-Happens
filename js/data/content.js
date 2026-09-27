@@ -42,8 +42,15 @@ function buildContentStore(acceptedByFile, vocabulary) {
 
         const entries = Array.isArray(accepted) ? accepted : [];
 
-        // Its own named list, for example store.lists.rods
-        store.lists[fileEntry.storeAs] = entries;
+        // Its own named list, for example store.lists.rods. Added to rather
+        // than replaced, because several files can share one list - the four
+        // fish files all fill store.lists.fish.
+        if (!store.lists[fileEntry.storeAs]) {
+            store.lists[fileEntry.storeAs] = [];
+        }
+        for (const entry of entries) {
+            store.lists[fileEntry.storeAs].push(entry);
+        }
 
         // The shared pool it feeds, for example store.lists.catchables
         if (fileEntry.mergeInto) {

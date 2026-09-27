@@ -12,6 +12,10 @@
 // - mergeInto   : optional. Several files can pour into one shared pool.
 //                 fish, junk and special all merge into "catchables" because
 //                 the catch engine treats them identically (design spec 4.1).
+//
+// Several files can also share one storeAs. The fish are split into one file
+// per location, but they all pour into the same store.lists.fish, so the rest
+// of the game still sees one list of fish.
 // ---------------------------------------------------------------------------
 
 const CONTENT_FILES = [
@@ -25,8 +29,28 @@ const CONTENT_FILES = [
     { fileName: "locations.json",         shape: "list",   schemaName: "location",        storeAs: "locations" },
 
     // Everything that can end up on the end of the line.
-    // All three use the same schema and the same engine.
-    { fileName: "fish.json",              shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    // All of these use the same schema and the same engine.
+    //
+    // The fish are split up with one file per location, so you can see
+    // exactly what swims at each place while balancing the game.
+    //
+    // A fish found at more than one location goes in the file for whichever
+    // of its locations comes FIRST in locations.json. Which file a fish is in
+    // changes nothing in the game; where it can be caught is still decided by
+    // its own requires.locations.
+    { fileName: "fish_cypress_creek_texas.json",   shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_river_bend.json",            shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_nile_river_egypt.json",      shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_amazon_river_brazil.json",   shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_caspian_sea.json",           shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_lake_erie.json",             shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_lake_malawi.json",           shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_osaka_bay.json",             shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_salt_jetty.json",            shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_offshore_wreck.json",        shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_key_west_florida.json",      shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_mozambique.json",            shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
+    { fileName: "fish_new_zealand.json",           shape: "list",   schemaName: "catchable",       storeAs: "fish",    mergeInto: "catchables" },
     { fileName: "junk.json",              shape: "list",   schemaName: "catchable",       storeAs: "junk",    mergeInto: "catchables" },
     { fileName: "special.json",           shape: "list",   schemaName: "catchable",       storeAs: "special", mergeInto: "catchables" },
 

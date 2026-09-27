@@ -1,0 +1,535 @@
+[
+  {
+    "id": "stray_minnow",
+    "name": "Stray Minnow",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 150,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.4
+    },
+    "description": "Barely a mouthful. It bit anyway.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ]
+    }
+  },
+  {
+    "id": "bluegill",
+    "name": "Bluegill",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 120,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.15,
+      "max": 1.6
+    },
+    "description": "Blue-cheeked and fearless. Will attack a hook twice its size.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "dough"
+      ]
+    },
+    "perfect_setup": {
+      "bait": "worm_bait",
+      "depth": "shallow"
+    }
+  },
+  {
+    "id": "warmouth",
+    "name": "Warmouth",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.2,
+      "max": 1.5
+    },
+    "description": "A panfish with the attitude of something much larger.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "redear_sunfish",
+    "name": "Redear Sunfish",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 70,
+    "base_value": 7,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3
+    },
+    "description": "The shellcracker. Grinds snails flat with plates in its throat.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "golden_shiner",
+    "name": "Golden Shiner",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 85,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.8
+    },
+    "description": "A flash of brass in the shallows. Worth more as bait than as dinner.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "dough",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "largemouth_bass",
+    "name": "Largemouth Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 12,
+    "size_lb": {
+      "min": 1,
+      "max": 8
+    },
+    "description": "A broad-mouthed ambush predator common to warm freshwater.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "dawn",
+        "day",
+        "dusk"
+      ],
+      "weather": [
+        "clear",
+        "cloudy",
+        "rain"
+      ],
+      "seasons": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "bait_tags": [
+        "worm",
+        "minnow",
+        "spinner",
+        "crankbait"
+      ],
+      "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "rod": "finesse_bass_rod",
+      "lure": "inline_spinner_lure",
+      "depth": "mid"
+    }
+  },
+  {
+    "id": "black_crappie",
+    "name": "Black Crappie",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "uncommon",
+    "weight": 45,
+    "base_value": 14,
+    "size_lb": {
+      "min": 0.4,
+      "max": 3.5
+    },
+    "description": "Papermouth. Hooks tear free if you pull too hard.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "time": [
+        "dawn",
+        "dusk"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "channel_catfish",
+    "name": "Channel Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 70,
+    "base_value": 15,
+    "size_lb": {
+      "min": 2,
+      "max": 25
+    },
+    "description": "Whiskered and patient. Feeds by smell, which is why it finds the worst bait you own.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "stinkbait",
+        "cutbait"
+      ],
+      "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "bait": "chicken_liver_bait",
+      "depth": "deep"
+    }
+  },
+  {
+    "id": "bowfin",
+    "name": "Bowfin",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 28,
+    "size_lb": {
+      "min": 2,
+      "max": 18
+    },
+    "description": "A living fossil that breathes air and holds a grudge.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "minnow",
+        "worm"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "smallmouth_bass",
+    "name": "Smallmouth Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "uncommon",
+    "weight": 40,
+    "base_value": 24,
+    "size_lb": {
+      "min": 1,
+      "max": 6
+    },
+    "description": "Bronze and furious. Pound for pound it out-fights everything in the river.",
+    "requires": {
+      "locations": [
+        "river_bend",
+        "cypress_creek_texas",
+        "lake_erie"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "weather": [
+        "clear",
+        "cloudy"
+      ],
+      "bait_tags": [
+        "minnow",
+        "crankbait",
+        "spinner",
+        "crustacean"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "freshwater_drum",
+    "name": "Freshwater Drum",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "common",
+    "weight": 58,
+    "base_value": 9,
+    "size_lb": {
+      "min": 1,
+      "max": 15
+    },
+    "description": "Grunts at you from the bottom of the boat. Nobody is quite sure why.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "cutbait"
+      ]
+    }
+  },
+  {
+    "id": "white_crappie",
+    "name": "White Crappie",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "uncommon",
+    "weight": 42,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.3,
+      "max": 5.2
+    },
+    "description": "Silver cousin to the black crappie. Schools deep, scatters at the first splash.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "longear_sunfish",
+    "name": "Longear Sunfish",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "uncommon",
+    "weight": 38,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.05,
+      "max": 1.75
+    },
+    "description": "Small enough to laugh at, colored like it knows better. Every fin's got a reason to be that bright.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "spotted_bass",
+    "name": "Spotted Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "uncommon",
+    "weight": 36,
+    "base_value": 26,
+    "size_lb": {
+      "min": 0.5,
+      "max": 11
+    },
+    "description": "Looks like a smallmouth, fights like a largemouth, settles for neither's reputation.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "crankbait",
+        "spinner",
+        "crustacean"
+      ],
+      "min_line_lb": 8
+    }
+  },
+  {
+    "id": "rio_grande_cichlid",
+    "name": "Rio Grande Cichlid",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "uncommon",
+    "weight": 34,
+    "base_value": 22,
+    "size_lb": {
+      "min": 0.1,
+      "max": 2.1
+    },
+    "description": "South Texas' own. Territorial enough to charge a bait twice its size out of spite.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "crustacean"
+      ]
+    }
+  },
+  {
+    "id": "alligator_gar",
+    "name": "Alligator Gar",
+    "type": "fish",
+    "family": "gar",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 1050,
+    "size_lb": {
+      "min": 15,
+      "max": 280
+    },
+    "description": "Older than the river it swims in. Armor-plated, ambush-built, and considerably larger than the boat.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "minnow",
+        "stinkbait"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "paddlefish",
+    "name": "Paddlefish",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 900,
+    "size_lb": {
+      "min": 15,
+      "max": 170
+    },
+    "description": "A prehistoric filter-feeder with a paddle for a nose and no interest whatsoever in your lure - until, somehow, it bites anyway.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait"
+      ],
+      "min_line_lb": 30
+    }
+  }
+]

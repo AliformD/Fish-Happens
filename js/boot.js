@@ -22,7 +22,7 @@ var GameContent = {
 /**
  * Called once per content file by data/content-bundle.js.
  *
- * fileName is the .json file's own name, e.g. "fish.json".
+ * fileName is the .json file's own name, e.g. "fish_cypress_creek_texas.json".
  * data is the list or block that file holds.
  */
 function defineContent(fileName, data) {

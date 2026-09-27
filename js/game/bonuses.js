@@ -13,7 +13,7 @@
 // prominently rather than tucked away on a shop screen.
 //
 // Nothing here names a family, a rarity or a place. The targets are read out
-// of the loaded content, so writing a new family into fish.json means bonuses
+// of the loaded content, so writing a new family into a fish file means bonuses
 // start appearing for it with no code change.
 // ---------------------------------------------------------------------------
 

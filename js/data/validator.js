@@ -651,7 +651,9 @@ function buildValidationContext(rawFiles) {
                 }
             }
         }
-        idsByStore[fileEntry.storeAs] = ids;
+        // Added to rather than replaced, because several files can share one
+        // store (the fish files, one per location, all fill "fish").
+        idsByStore[fileEntry.storeAs] = (idsByStore[fileEntry.storeAs] || []).concat(ids);
 
         if (fileEntry.mergeInto) {
             if (!idsByStore[fileEntry.mergeInto]) {
@@ -1382,7 +1384,7 @@ function validatePresentationSizeTable(report, context) {
  * Returns:
  *   {
  *     problems: [ { severity, fileName, entryLabel, fieldPath, message, suggestion } ],
- *     acceptedByFile: { "fish.json": [ ...entries that passed... ], ... },
+ *     acceptedByFile: { "fish_cypress_creek_texas.json": [ ...entries that passed... ], ... },
  *     vocabulary: { ... }
  *   }
  */

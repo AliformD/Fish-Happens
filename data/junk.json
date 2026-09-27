@@ -29,7 +29,6 @@
     "requires": {
       "locations": [
         "river_bend",
-        "sawmill_creek",
         "cypress_creek_texas"
       ],
       "depth": [
@@ -48,7 +47,7 @@
     "description": "For one glorious second you thought it was fighting back.",
     "requires": {
       "locations": [
-        "lake_pier"
+        "lake_erie"
       ],
       "depth": [
         "shallow"
@@ -67,8 +66,7 @@
     "requires": {
       "locations": [
         "lake_erie",
-        "cypress_creek_texas",
-        "sawmill_creek"
+        "cypress_creek_texas"
       ],
       "depth": [
         "shallow"
@@ -88,7 +86,7 @@
       "locations": [
         "nile_river_egypt",
         "amazon_river_brazil",
-        "lake_pier",
+        "lake_erie",
         "lake_malawi"
       ],
       "depth": [
@@ -229,7 +227,6 @@
     "requires": {
       "locations": [
         "cypress_creek_texas",
-        "sawmill_creek",
         "caspian_sea"
       ]
     }

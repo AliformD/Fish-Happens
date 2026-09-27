@@ -1,0 +1,746 @@
+[
+  {
+    "id": "nile_perch",
+    "name": "Nile Perch",
+    "type": "fish",
+    "family": "perch",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 55,
+    "size_lb": {
+      "min": 3,
+      "max": 230
+    },
+    "description": "The Nile's apex predator, and abundant enough that introducing it to Lake Victoria wiped out most of the lake's native cichlids within a generation.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "minnow",
+        "spinner"
+      ],
+      "min_line_lb": 45
+    }
+  },
+  {
+    "id": "nile_tilapia",
+    "name": "Nile Tilapia",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "common",
+    "weight": 140,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.3,
+      "max": 9.5
+    },
+    "description": "The most farmed fish on the planet - and long before anyone farmed it, it was already here.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt",
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "corn",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "african_catfish",
+    "name": "African Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 24,
+    "size_lb": {
+      "min": 2,
+      "max": 130
+    },
+    "description": "Whiskered, air-gulping, and willing to eat almost anything - including, on a bad day, each other.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt",
+        "lake_malawi"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "stinkbait",
+        "cutbait",
+        "worm",
+        "crustacean"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "tigerfish",
+    "name": "Tigerfish",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 95,
+    "size_lb": {
+      "min": 1,
+      "max": 9
+    },
+    "description": "Interlocking, razor teeth and a reputation for striking anything that moves - lure included, and often before the lure has even landed.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "spinner",
+        "crankbait",
+        "baitfish",
+        "cutbait"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "electric_catfish",
+    "name": "Electric Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "legendary",
+    "weight": 0.7,
+    "base_value": 900,
+    "size_lb": {
+      "min": 10,
+      "max": 51
+    },
+    "description": "Delivers a jolt strong enough to stun prey twice its size, and spends its days hidden in rock crevices avoiding exactly the kind of attention you're about to give it.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "worm"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "elephant_fish",
+    "name": "Elephantfish",
+    "type": "fish",
+    "family": "mormyrid",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 26,
+    "size_lb": {
+      "min": 0.5,
+      "max": 9.3
+    },
+    "description": "Navigates muddy water with a weak electric field instead of eyesight - the long, trunk-like chin is doing more work than the eyes ever do.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "giant_nile_barb",
+    "name": "Giant Nile Barb",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 65,
+    "size_lb": {
+      "min": 2,
+      "max": 15
+    },
+    "description": "A river carp built at scale, running upstream in a flood-season push that only lasts a few weeks a year.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "seasons": [
+        "summer",
+        "fall"
+      ],
+      "bait_tags": [
+        "dough",
+        "corn",
+        "worm",
+        "crustacean"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "african_barb",
+    "name": "African Barb",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.1,
+      "max": 1.8
+    },
+    "description": "A small, hardy generalist that's everywhere and eats everything - the Nile's answer to the minnow.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "dough",
+        "corn"
+      ]
+    }
+  },
+  {
+    "id": "african_knifefish",
+    "name": "African Knifefish",
+    "type": "fish",
+    "family": "knifefish",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 28,
+    "size_lb": {
+      "min": 0.1,
+      "max": 1
+    },
+    "description": "Swims by rippling one long fin down its whole underside - backward as easily as forward.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "bagrus_catfish",
+    "name": "Bagrus Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 38,
+    "size_lb": {
+      "min": 3,
+      "max": 77
+    },
+    "description": "Known locally as semutundu - an important commercial catch wherever it turns up, but never in the numbers of its smaller cousins.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "minnow"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "squeaker_catfish",
+    "name": "Squeaker Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "uncommon",
+    "weight": 32,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.2,
+      "max": 2
+    },
+    "description": "Named for the sound it makes rubbing its pectoral spines - you'll hear it in your hand before you understand why it's called that.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "upside_down_catfish",
+    "name": "Upside-Down Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 135,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.3
+    },
+    "description": "Spends most of its life swimming belly-up, which turns out to be the correct orientation for feeding off the underside of things.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "sharptooth_catfish",
+    "name": "Sharptooth Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 58,
+    "base_value": 20,
+    "size_lb": {
+      "min": 2,
+      "max": 33
+    },
+    "description": "A close cousin of the more famous African Catfish, sharing the same taste for anything it can fit in its mouth.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "stinkbait",
+        "cutbait",
+        "worm"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "vundu_catfish",
+    "name": "Vundu Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "legendary",
+    "weight": 0.8,
+    "base_value": 950,
+    "size_lb": {
+      "min": 20,
+      "max": 121
+    },
+    "description": "The largest true catfish in this stretch of river, and one that prefers the deep, still pools nobody bothers to check.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "minnow"
+      ],
+      "min_line_lb": 50
+    }
+  },
+  {
+    "id": "african_butter_catfish",
+    "name": "African Butter Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 120,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.55
+    },
+    "description": "Travels in tight schools near the surface, silver flashes that scatter the instant a shadow crosses the water.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "african_glass_catfish",
+    "name": "African Glass Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 125,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.2
+    },
+    "description": "Nearly see-through, and never alone - where there's one, there are usually thirty more just out of sight.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "african_pike",
+    "name": "African Pike",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 70,
+    "size_lb": {
+      "min": 1,
+      "max": 9
+    },
+    "description": "An ambush predator built like a spear, with a bite to match its name even though it isn't related to a real pike at all.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "crankbait",
+        "spinner",
+        "cutbait"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "bichir",
+    "name": "Bichir",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 90,
+    "size_lb": {
+      "min": 1,
+      "max": 6
+    },
+    "description": "An armored, air-breathing throwback that looks like it swam straight out of the fossil record - because it basically did.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "minnow"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "senegal_bichir",
+    "name": "Senegal Bichir",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 30,
+    "size_lb": {
+      "min": 0.3,
+      "max": 4
+    },
+    "description": "The smallest and most common of the river's living fossils - still built like something out of the Paleozoic.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait"
+      ]
+    }
+  },
+  {
+    "id": "marbled_lungfish",
+    "name": "Marbled Lungfish",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 110,
+    "size_lb": {
+      "min": 5,
+      "max": 37
+    },
+    "description": "Breathes air, burrows into mud to survive the dry season, and can outlast a drought that kills everything else sharing its pool.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "crustacean"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "african_lungfish",
+    "name": "African Lungfish",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 32,
+    "size_lb": {
+      "min": 1,
+      "max": 8.8
+    },
+    "description": "A smaller cousin of the marbled lungfish, with the same trick for surviving a river that isn't always there.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "crustacean"
+      ]
+    }
+  },
+  {
+    "id": "redbelly_tilapia",
+    "name": "Redbelly Tilapia",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "common",
+    "weight": 110,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.66
+    },
+    "description": "A hardy, fast-breeding cichlid that turns up in nearly every quiet backwater along the river.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "corn",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "mango_tilapia",
+    "name": "Mango Tilapia",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.2,
+      "max": 3.5
+    },
+    "description": "Mouthbroods its young the way most tilapia do, and turns up often enough that nobody here calls it special.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "corn",
+        "worm"
+      ]
+    }
+  },
+  {
+    "id": "nile_mormyrid",
+    "name": "Nile Mormyrid",
+    "type": "fish",
+    "family": "mormyrid",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.4
+    },
+    "description": "A small relative of the elephantfish, using the same weak electric sense to find food in water too murky to see through.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "african_arowana",
+    "name": "African Arowana",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 100,
+    "size_lb": {
+      "min": 3,
+      "max": 22
+    },
+    "description": "Builds a floating nest of plant matter and guards it fiercely - a genuine living fossil that hasn't changed much in millions of years.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait",
+        "insect"
+      ],
+      "min_line_lb": 18
+    }
+  }
+]

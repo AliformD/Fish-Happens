@@ -80,7 +80,7 @@ const {
 // Read once, for the "content is JSON" group near the bottom of this file.
 const builtBundle = await buildBundleText();
 const indexHtmlText = await readFile(path.join(projectFolder, "index.html"), "utf8");
-const rawFishJsonText = await readFile(path.join(projectFolder, "data/fish.json"), "utf8");
+const rawFishJsonText = await readFile(path.join(projectFolder, "data/fish_cypress_creek_texas.json"), "utf8");
 
 const ESCAPE = String.fromCharCode(27);
 const useColour = process.stdout.isTTY;
@@ -2325,8 +2325,12 @@ const startingLocation = store.byId[store.gameConfig.starting_location] || null;
 check("a new player starts in the easiest (first) tier of the ladder",
     startingLocation !== null && startingLocation.tier === tierLadder[0]);
 
-const sameTierNeighbour = store.lists.locations.find(
-    place => place.tier === startingLocation.tier && place.id !== startingLocation.id);
+// The starting tier may hold only one place (Cypress Creek is the only creek),
+// so the same-tier pair comes from whichever tier first has two places.
+const sameTierStart = store.lists.locations.find(place =>
+    store.lists.locations.some(other => other.tier === place.tier && other.id !== place.id));
+const sameTierNeighbour = sameTierStart && store.lists.locations.find(
+    place => place.tier === sameTierStart.tier && place.id !== sameTierStart.id);
 const higherTierPlace = store.lists.locations.find(
     place => tierLadder.indexOf(place.tier) > tierLadder.indexOf(startingLocation.tier));
 const highestTierPlace = store.lists.locations.slice()
@@ -2342,7 +2346,11 @@ feeState.unlockedLocations = store.lists.locations.map(place => place.id);
 check("travelling to your own current location costs nothing",
     computeTravelFee(store, feeState, startingLocation) === 0);
 check("moving to a same-tier neighbour costs its configured same-tier fee",
-    computeTravelFee(store, feeState, sameTierNeighbour) === sameTierNeighbour.travel_fee_same_tier);
+    (function () {
+        const atSameTierStart = Object.assign({}, feeState,
+            { world: Object.assign({}, feeState.world, { location: sameTierStart.id }) });
+        return computeTravelFee(store, atSameTierStart, sameTierNeighbour) === sameTierNeighbour.travel_fee_same_tier;
+    })());
 check("moving to a strictly higher tier costs its configured up-tier fee",
     computeTravelFee(store, feeState, higherTierPlace) === higherTierPlace.travel_fee_up_tier);
 check("jumping straight to the highest tier pays only that place's own fee - no compounding across the tiers skipped",
@@ -2426,7 +2434,9 @@ function boatTestState() {
 }
 
 const noBoatHereState = boatTestState();
-noBoatHereState.world.location = startingLocation.id;
+// Any real place with no boat-only water. (The starting creek has a boat now.)
+noBoatHereState.world.location = store.lists.locations.find(place =>
+    !Array.isArray(place.boat_only_depths) || place.boat_only_depths.length === 0).id;
 check("renting where there is nothing to rent a boat for is refused",
     rentBoat(store, noBoatHereState).ok === false);
 
@@ -4379,10 +4389,16 @@ check("computeCompletionByLocation returns one row per venue, in order",
 
 // A fish tied to exactly one location, and one with no location requirement
 // at all, found rather than named - this keeps working as the content grows.
+// Every real fish has a location list at the moment, so when none is found
+// the "anywhere" fish is a made-up one, used only by the checks below.
 const oneVenueFish = store.lists.fish.find(fish =>
     fish.requires && Array.isArray(fish.requires.locations) && fish.requires.locations.length === 1);
-const anywhereFish = store.lists.fish.find(fish =>
+const realAnywhereFish = store.lists.fish.find(fish =>
     !fish.requires || !Array.isArray(fish.requires.locations) || fish.requires.locations.length === 0);
+const anywhereFish = realAnywhereFish || {
+    id: "test_anywhere_fish", name: "Test Anywhere Fish", type: "fish",
+    rarity: "common", weight: 1, base_value: 1, requires: {}
+};
 const multiVenueFish = store.lists.fish.find(fish =>
     fish.requires && Array.isArray(fish.requires.locations) && fish.requires.locations.length >= 2);
 
@@ -4405,8 +4421,16 @@ check("a venue's total matches a hand-count of fish that can be found there",
 
 check("a fish with no requires.locations counts toward every venue's total",
     (function () {
-        const rows = computeCompletionByLocation(store, createNewGameState(store));
-        return rows.every(row => row.total >= 1);
+        const before = computeCompletionByLocation(store, createNewGameState(store));
+        if (!realAnywhereFish) {
+            store.lists.fish.push(anywhereFish);
+        }
+        const after = computeCompletionByLocation(store, createNewGameState(store));
+        if (!realAnywhereFish) {
+            store.lists.fish.pop();
+        }
+        const added = realAnywhereFish ? 0 : 1;
+        return after.every((row, index) => row.total >= 1 && row.total === before[index].total + added);
     })(),
     "at minimum, the fish with no location requirement should be counted everywhere");
 
@@ -4778,13 +4802,13 @@ function hasProblemMentioning(problems, severity, fragment) {
 }
 
 const misspelledRarity = validateFakeContent({
-    "fish.json": [{ id: "typo_fish", name: "Typo Fish", type: "fish", rarity: "commmon", weight: 10, base_value: 1 }]
+    "fish_cypress_creek_texas.json": [{ id: "typo_fish", name: "Typo Fish", type: "fish", rarity: "commmon", weight: 10, base_value: 1 }]
 });
 check("a misspelled rarity is an error", hasProblemMentioning(misspelledRarity, "error", "not one of the allowed words"));
 check("and it suggests the right spelling", hasProblemMentioning(misspelledRarity, "error", 'did you mean "common"'));
 
 const missingField = validateFakeContent({
-    "fish.json": [{ id: "no_weight", name: "No Weight", type: "fish", rarity: "common", base_value: 1 }]
+    "fish_cypress_creek_texas.json": [{ id: "no_weight", name: "No Weight", type: "fish", rarity: "common", base_value: 1 }]
 });
 check("a missing required field is an error", hasProblemMentioning(missingField, "error", "required and it is missing"));
 
@@ -4796,7 +4820,7 @@ const misspelledPlace = A_PLACE.slice(0, -2)
     + A_PLACE.charAt(A_PLACE.length - 2);
 
 const badLocation = validateFakeContent({
-    "fish.json": [{ id: "bad_loc", name: "Bad Loc", type: "fish", rarity: "common", weight: 10, base_value: 1,
+    "fish_cypress_creek_texas.json": [{ id: "bad_loc", name: "Bad Loc", type: "fish", rarity: "common", weight: 10, base_value: 1,
         requires: { locations: [misspelledPlace] } }]
 });
 check("a misspelled location reference is an error", hasProblemMentioning(badLocation, "error", "there is no location with the id"));
@@ -4805,13 +4829,13 @@ check("and it suggests the real location",
     "typed " + misspelledPlace + ", should be offered " + A_PLACE);
 
 const quotedNumber = validateFakeContent({
-    "fish.json": [{ id: "quoted", name: "Quoted", type: "fish", rarity: "common", weight: "10", base_value: 1 }]
+    "fish_cypress_creek_texas.json": [{ id: "quoted", name: "Quoted", type: "fish", rarity: "common", weight: "10", base_value: 1 }]
 });
 check("a number wrapped in quotes is caught and explained",
     hasProblemMentioning(quotedNumber, "error", "remove the quotes"));
 
 const duplicateIds = validateFakeContent({
-    "fish.json": [
+    "fish_cypress_creek_texas.json": [
         { id: "twice", name: "One", type: "fish", rarity: "common", weight: 10, base_value: 1 },
         { id: "twice", name: "Two", type: "fish", rarity: "common", weight: 10, base_value: 1 }
     ]
@@ -4819,28 +4843,28 @@ const duplicateIds = validateFakeContent({
 check("a duplicate id in one file is an error", hasProblemMentioning(duplicateIds, "error", "used more than once"));
 
 const strayField = validateFakeContent({
-    "fish.json": [{ id: "stray", name: "Stray", type: "fish", rarity: "common", weight: 10, base_value: 1, raritty: "rare" }]
+    "fish_cypress_creek_texas.json": [{ id: "stray", name: "Stray", type: "fish", rarity: "common", weight: 10, base_value: 1, raritty: "rare" }]
 });
 check("a stray field is a note, not an error", hasProblemMentioning(strayField, "note", "does not use a field called"));
 check("and the stray field suggests the field it looks like",
     hasProblemMentioning(strayField, "note", 'did you mean "rarity"'));
 
 const badTag = validateFakeContent({
-    "fish.json": [{ id: "bad_tag", name: "Bad Tag", type: "fish", rarity: "common", weight: 10, base_value: 1,
+    "fish_cypress_creek_texas.json": [{ id: "bad_tag", name: "Bad Tag", type: "fish", rarity: "common", weight: 10, base_value: 1,
         requires: { bait_tags: ["wrom"] } }]
 });
 check("a misspelled bait tag is a warning", hasProblemMentioning(badTag, "warning", "no bait, lure or rig currently has the tag"));
 check("and it suggests the real tag", hasProblemMentioning(badTag, "warning", 'did you mean "worm"'));
 
 const impossibleLine = validateFakeContent({
-    "fish.json": [{ id: "impossible", name: "Impossible", type: "fish", rarity: "legendary", weight: 1, base_value: 1,
+    "fish_cypress_creek_texas.json": [{ id: "impossible", name: "Impossible", type: "fish", rarity: "legendary", weight: 1, base_value: 1,
         requires: { min_line_lb: 500, max_line_visibility: 1 } }]
 });
 check("a fish demanding line that does not exist is a warning",
     hasProblemMentioning(impossibleLine, "warning", "no line in lines.json"));
 
 const tooHeavyForAnyRod = validateFakeContent({
-    "fish.json": [{ id: "unliftable", name: "Unliftable", type: "fish", rarity: "common",
+    "fish_cypress_creek_texas.json": [{ id: "unliftable", name: "Unliftable", type: "fish", rarity: "common",
         weight: 10, base_value: 1, size_lb: { min: 5000, max: 9000 } }]
 });
 check("a fish too heavy for any rod even at its smallest is a warning",
@@ -4850,7 +4874,7 @@ check("a fish too heavy for any rod even at its smallest is a warning",
 check("a fish that merely CAN outgrow the rods is fine",
     (function () {
         const canOutgrow = validateFakeContent({
-            "fish.json": [{ id: "sometimes_big", name: "Sometimes Big", type: "fish", rarity: "common",
+            "fish_cypress_creek_texas.json": [{ id: "sometimes_big", name: "Sometimes Big", type: "fish", rarity: "common",
                 weight: 10, base_value: 1, size_lb: { min: 1, max: 9000 } }]
         });
         return !hasProblemMentioning(canOutgrow, "warning", "strongest rod in the game");
@@ -4858,14 +4882,14 @@ check("a fish that merely CAN outgrow the rods is fine",
     "outgrowing your gear is the whole point of the gear axis");
 
 const backwardsRange = validateFakeContent({
-    "fish.json": [{ id: "backwards", name: "Backwards", type: "fish", rarity: "common", weight: 10, base_value: 1,
+    "fish_cypress_creek_texas.json": [{ id: "backwards", name: "Backwards", type: "fish", rarity: "common", weight: 10, base_value: 1,
         size_lb: { min: 20, max: 2 } }]
 });
 check("a min larger than a max is caught",
     hasProblemMentioning(backwardsRange, "error", "wrong way round"));
 
 const unreachablePerfectDepth = validateFakeContent({
-    "fish.json": [{ id: "shallow_only", name: "Shallow Only", type: "fish", rarity: "common",
+    "fish_cypress_creek_texas.json": [{ id: "shallow_only", name: "Shallow Only", type: "fish", rarity: "common",
         weight: 10, base_value: 1, requires: { depth: ["shallow"] }, perfect_setup: { depth: "deep" } }]
 });
 check("a perfect_setup depth outside the fish's own requires.depth is caught",
@@ -4874,14 +4898,14 @@ check("a perfect_setup depth outside the fish's own requires.depth is caught",
 check("a perfect_setup depth that IS one of requires.depth is fine",
     (function () {
         const consistent = validateFakeContent({
-            "fish.json": [{ id: "shallow_perfect", name: "Shallow Perfect", type: "fish", rarity: "common",
+            "fish_cypress_creek_texas.json": [{ id: "shallow_perfect", name: "Shallow Perfect", type: "fish", rarity: "common",
                 weight: 10, base_value: 1, requires: { depth: ["shallow", "mid"] },
                 perfect_setup: { depth: "shallow" } }]
         });
         return !hasProblemMentioning(consistent, "error", "could never actually apply");
     })());
 
-const brokenJson = validateAllContent({}, [{ fileName: "fish.json", problem: "This file is not valid JSON." }]).problems;
+const brokenJson = validateAllContent({}, [{ fileName: "fish_cypress_creek_texas.json", problem: "This file is not valid JSON." }]).problems;
 check("a file that failed to load is reported as an error",
     hasProblemMentioning(brokenJson, "error", "not valid json"));
 
@@ -5353,6 +5377,45 @@ check("the content the tools load really came from the .json files",
         return firstFromStore !== undefined
             && firstFromStore.name === firstFromDisk.name
             && firstFromStore.base_value === firstFromDisk.base_value;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Fish are split into one file per location");
+
+// The fish files, in the same order as the manifest lists them.
+const FISH_FILE_NAMES = CONTENT_FILES
+    .filter(entry => entry.storeAs === "fish")
+    .map(entry => entry.fileName);
+
+check("there is one fish file per location",
+    (function () {
+        const expected = store.lists.locations.map(location => "fish_" + location.id + ".json");
+        return JSON.stringify(FISH_FILE_NAMES) === JSON.stringify(expected);
+    })());
+
+check("all the fish files pour into the one fish list, with nothing lost",
+    (function () {
+        const totalInFiles = FISH_FILE_NAMES.reduce(
+            (sum, name) => sum + (loadResult.rawFiles[name] || []).length, 0);
+        return totalInFiles === store.lists.fish.length
+            && store.lists.fish.every(fish => fish._storeName === "fish");
+    })());
+
+check("every fish sits in the file for the first of its locations in locations.json",
+    (function () {
+        const locationOrder = store.lists.locations.map(location => location.id);
+        return FISH_FILE_NAMES.every(function (fileName) {
+            return (loadResult.rawFiles[fileName] || []).every(function (fish) {
+                const places = (fish.requires && fish.requires.locations) || [];
+                // A fish with no location list can be caught anywhere, so it
+                // belongs with the very first location.
+                if (places.length === 0) {
+                    return fileName === "fish_" + locationOrder[0] + ".json";
+                }
+                const firstPlace = locationOrder[Math.min(...places.map(id => locationOrder.indexOf(id)))];
+                return fileName === "fish_" + firstPlace + ".json";
+            });
+        });
     })());
 
 // ---------------------------------------------------------------------------

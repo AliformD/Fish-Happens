@@ -478,2624 +478,7 @@ defineContent("difficulty_tiers.json", {
   }
 });
 
-defineContent("fish.json", [
-  {
-    "id": "stray_minnow",
-    "name": "Stray Minnow",
-    "type": "fish",
-    "family": "baitfish",
-    "rarity": "common",
-    "weight": 150,
-    "base_value": 2,
-    "size_lb": {
-      "min": 0.05,
-      "max": 0.4
-    },
-    "description": "Barely a mouthful. It bit anyway.",
-    "requires": {}
-  },
-  {
-    "id": "bluegill",
-    "name": "Bluegill",
-    "type": "fish",
-    "family": "panfish",
-    "rarity": "common",
-    "weight": 120,
-    "base_value": 4,
-    "size_lb": {
-      "min": 0.15,
-      "max": 1.6
-    },
-    "description": "Blue-cheeked and fearless. Will attack a hook twice its size.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "dough"
-      ]
-    },
-    "perfect_setup": {
-      "bait": "worm_bait",
-      "depth": "shallow"
-    }
-  },
-  {
-    "id": "pumpkinseed",
-    "name": "Pumpkinseed",
-    "type": "fish",
-    "family": "panfish",
-    "rarity": "common",
-    "weight": 95,
-    "base_value": 5,
-    "size_lb": {
-      "min": 0.15,
-      "max": 1.2
-    },
-    "description": "Orange-bellied and painted like a stained glass window.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "warmouth",
-    "name": "Warmouth",
-    "type": "fish",
-    "family": "panfish",
-    "rarity": "common",
-    "weight": 80,
-    "base_value": 6,
-    "size_lb": {
-      "min": 0.2,
-      "max": 1.5
-    },
-    "description": "A panfish with the attitude of something much larger.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "cypress_creek_texas"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "minnow"
-      ]
-    }
-  },
-  {
-    "id": "yellow_perch",
-    "name": "Yellow Perch",
-    "type": "fish",
-    "family": "panfish",
-    "rarity": "common",
-    "weight": 90,
-    "base_value": 5,
-    "size_lb": {
-      "min": 0.2,
-      "max": 2
-    },
-    "description": "Banded gold. Travels in schools, so where there is one there are forty.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "minnow"
-      ]
-    }
-  },
-  {
-    "id": "redear_sunfish",
-    "name": "Redear Sunfish",
-    "type": "fish",
-    "family": "panfish",
-    "rarity": "common",
-    "weight": 70,
-    "base_value": 7,
-    "size_lb": {
-      "min": 0.3,
-      "max": 3
-    },
-    "description": "The shellcracker. Grinds snails flat with plates in its throat.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "cypress_creek_texas"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "crustacean",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "golden_shiner",
-    "name": "Golden Shiner",
-    "type": "fish",
-    "family": "baitfish",
-    "rarity": "common",
-    "weight": 85,
-    "base_value": 3,
-    "size_lb": {
-      "min": 0.1,
-      "max": 0.8
-    },
-    "description": "A flash of brass in the shallows. Worth more as bait than as dinner.",
-    "requires": {
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "dough",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "largemouth_bass",
-    "name": "Largemouth Bass",
-    "type": "fish",
-    "family": "bass",
-    "rarity": "common",
-    "weight": 100,
-    "base_value": 12,
-    "size_lb": {
-      "min": 1,
-      "max": 8
-    },
-    "description": "A broad-mouthed ambush predator common to warm freshwater.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "time": [
-        "dawn",
-        "day",
-        "dusk"
-      ],
-      "weather": [
-        "clear",
-        "cloudy",
-        "rain"
-      ],
-      "seasons": [
-        "spring",
-        "summer",
-        "fall"
-      ],
-      "bait_tags": [
-        "worm",
-        "minnow",
-        "spinner",
-        "crankbait"
-      ],
-      "min_line_lb": 8
-    },
-    "perfect_setup": {
-      "rod": "finesse_bass_rod",
-      "lure": "inline_spinner_lure",
-      "depth": "mid"
-    }
-  },
-  {
-    "id": "black_crappie",
-    "name": "Black Crappie",
-    "type": "fish",
-    "family": "panfish",
-    "rarity": "uncommon",
-    "weight": 45,
-    "base_value": 14,
-    "size_lb": {
-      "min": 0.4,
-      "max": 3.5
-    },
-    "description": "Papermouth. Hooks tear free if you pull too hard.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
-      ],
-      "depth": [
-        "mid"
-      ],
-      "time": [
-        "dawn",
-        "dusk"
-      ],
-      "bait_tags": [
-        "minnow",
-        "worm",
-        "spinner"
-      ]
-    }
-  },
-  {
-    "id": "chain_pickerel",
-    "name": "Chain Pickerel",
-    "type": "fish",
-    "family": "pike",
-    "rarity": "uncommon",
-    "weight": 38,
-    "base_value": 22,
-    "size_lb": {
-      "min": 1,
-      "max": 7
-    },
-    "description": "A green dagger with a chain-link pattern. All teeth, no patience.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "minnow",
-        "worm",
-        "spinner",
-        "spoon"
-      ],
-      "min_line_lb": 10
-    }
-  },
-  {
-    "id": "common_carp",
-    "name": "Common Carp",
-    "type": "fish",
-    "family": "carp",
-    "rarity": "common",
-    "weight": 65,
-    "base_value": 16,
-    "size_lb": {
-      "min": 2,
-      "max": 30
-    },
-    "description": "Heavy, sullen, and stronger than it has any right to be.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "caspian_sea",
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "dough",
-        "corn",
-        "bread"
-      ],
-      "min_line_lb": 10
-    }
-  },
-  {
-    "id": "channel_catfish",
-    "name": "Channel Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "common",
-    "weight": 70,
-    "base_value": 15,
-    "size_lb": {
-      "min": 2,
-      "max": 25
-    },
-    "description": "Whiskered and patient. Feeds by smell, which is why it finds the worst bait you own.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "time": [
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "worm",
-        "stinkbait",
-        "cutbait"
-      ],
-      "min_line_lb": 10
-    },
-    "perfect_setup": {
-      "bait": "chicken_liver_bait",
-      "depth": "deep"
-    }
-  },
-  {
-    "id": "brown_bullhead",
-    "name": "Brown Bullhead",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "common",
-    "weight": 60,
-    "base_value": 6,
-    "size_lb": {
-      "min": 0.4,
-      "max": 3.5
-    },
-    "description": "A small catfish that bites at night and stabs you with a fin while you unhook it.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
-      ],
-      "time": [
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "worm",
-        "stinkbait",
-        "cutbait",
-        "dough"
-      ]
-    }
-  },
-  {
-    "id": "bowfin",
-    "name": "Bowfin",
-    "type": "fish",
-    "family": "primitive",
-    "rarity": "uncommon",
-    "weight": 30,
-    "base_value": 28,
-    "size_lb": {
-      "min": 2,
-      "max": 18
-    },
-    "description": "A living fossil that breathes air and holds a grudge.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "minnow",
-        "worm"
-      ],
-      "min_line_lb": 12
-    }
-  },
-  {
-    "id": "smallmouth_bass",
-    "name": "Smallmouth Bass",
-    "type": "fish",
-    "family": "bass",
-    "rarity": "uncommon",
-    "weight": 40,
-    "base_value": 24,
-    "size_lb": {
-      "min": 1,
-      "max": 6
-    },
-    "description": "Bronze and furious. Pound for pound it out-fights everything in the river.",
-    "requires": {
-      "locations": [
-        "river_bend",
-        "cypress_creek_texas",
-        "lake_erie"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "weather": [
-        "clear",
-        "cloudy"
-      ],
-      "bait_tags": [
-        "minnow",
-        "crankbait",
-        "spinner",
-        "crustacean"
-      ],
-      "min_line_lb": 10
-    }
-  },
-  {
-    "id": "northern_pike",
-    "name": "Northern Pike",
-    "type": "fish",
-    "family": "pike",
-    "rarity": "uncommon",
-    "weight": 26,
-    "base_value": 40,
-    "size_lb": {
-      "min": 3,
-      "max": 22
-    },
-    "description": "The water wolf. Follows the lure to the rod tip, then decides.",
-    "requires": {
-      "locations": [
-        "river_bend",
-        "lake_pier",
-        "lake_erie",
-        "caspian_sea"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "seasons": [
-        "spring",
-        "fall",
-        "winter"
-      ],
-      "bait_tags": [
-        "minnow",
-        "spoon",
-        "crankbait"
-      ],
-      "min_line_lb": 14
-    }
-  },
-  {
-    "id": "walleye",
-    "name": "Walleye",
-    "type": "fish",
-    "family": "walleye",
-    "rarity": "rare",
-    "weight": 14,
-    "base_value": 55,
-    "size_lb": {
-      "min": 1.5,
-      "max": 12
-    },
-    "description": "Glassy-eyed and light-shy. Feeds in the dark, which is the whole trick.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "time": [
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "minnow",
-        "spinner",
-        "crankbait"
-      ],
-      "min_line_lb": 12
-    }
-  },
-  {
-    "id": "longnose_gar",
-    "name": "Longnose Gar",
-    "type": "fish",
-    "family": "gar",
-    "rarity": "rare",
-    "weight": 11,
-    "base_value": 65,
-    "size_lb": {
-      "min": 3,
-      "max": 28
-    },
-    "description": "An armoured tube with a beak full of needles. Hooks do not set easily in bone.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "seasons": [
-        "spring",
-        "summer"
-      ],
-      "bait_tags": [
-        "minnow",
-        "cutbait"
-      ],
-      "min_line_lb": 20
-    }
-  },
-  {
-    "id": "muskellunge",
-    "name": "Muskellunge",
-    "type": "fish",
-    "family": "pike",
-    "rarity": "rare",
-    "weight": 7,
-    "base_value": 110,
-    "size_lb": {
-      "min": 8,
-      "max": 45
-    },
-    "description": "The fish of ten thousand casts. It has been following you for a while.",
-    "requires": {
-      "locations": [
-        "river_bend",
-        "lake_erie"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "weather": [
-        "cloudy",
-        "rain",
-        "storm"
-      ],
-      "bait_tags": [
-        "spoon",
-        "crankbait",
-        "minnow"
-      ],
-      "min_line_lb": 20
-    }
-  },
-  {
-    "id": "golden_koi",
-    "name": "Golden Koi",
-    "type": "fish",
-    "family": "carp",
-    "rarity": "epic",
-    "weight": 3,
-    "base_value": 240,
-    "size_lb": {
-      "min": 3,
-      "max": 18
-    },
-    "description": "Somebody's pond overflowed years ago. It has been eating well ever since.",
-    "requires": {
-      "locations": [
-        "lake_pier"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "time": [
-        "day"
-      ],
-      "weather": [
-        "clear"
-      ],
-      "bait_tags": [
-        "dough",
-        "corn",
-        "bread"
-      ],
-      "min_line_lb": 12
-    }
-  },
-  {
-    "id": "albino_channel_cat",
-    "name": "Albino Channel Cat",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "epic",
-    "weight": 2.5,
-    "base_value": 280,
-    "size_lb": {
-      "min": 10,
-      "max": 45
-    },
-    "description": "A pale shape that comes up out of the channel like a submarine surfacing.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "time": [
-        "night"
-      ],
-      "bait_tags": [
-        "stinkbait",
-        "cutbait"
-      ],
-      "min_line_lb": 25
-    }
-  },
-  {
-    "id": "moonlit_gar",
-    "name": "Moonlit Gar",
-    "type": "fish",
-    "family": "gar",
-    "rarity": "legendary",
-    "weight": 0.6,
-    "base_value": 750,
-    "size_lb": {
-      "min": 6,
-      "max": 35
-    },
-    "fight_override": {
-      "aggression": 0.85
-    },
-    "description": "It only surfaces on still summer nights, and it does not like being seen.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "time": [
-        "night"
-      ],
-      "weather": [
-        "clear"
-      ],
-      "seasons": [
-        "summer"
-      ],
-      "bait_tags": [
-        "minnow",
-        "cutbait"
-      ],
-      "min_line_lb": 30,
-      "max_line_visibility": 2
-    }
-  },
-  {
-    "id": "the_pier_ghost",
-    "name": "The Pier Ghost",
-    "type": "fish",
-    "family": "unknown",
-    "rarity": "mythic",
-    "_note_weight": "At 0.08 this worked out at one sighting every seven in-game years, which is not a chase, it is a rumour. 0.4 puts it at roughly one a year for someone fishing normally, and much sooner for anyone who deliberately hunts foggy nights. Lower it if that feels too generous.",
-    "weight": 0.4,
-    "base_value": 3200,
-    "size_lb": {
-      "min": 1,
-      "max": 60
-    },
-    "description": "Nobody agrees on what it is. Everybody agrees it was there.",
-    "requires": {
-      "locations": [
-        "lake_pier"
-      ],
-      "time": [
-        "night"
-      ],
-      "weather": [
-        "fog"
-      ],
-      "min_line_lb": 40,
-      "max_line_visibility": 2
-    }
-  },
-  {
-    "id": "black_drum",
-    "name": "Black Drum",
-    "type": "fish",
-    "family": "drum",
-    "rarity": "common",
-    "weight": 55,
-    "base_value": 30,
-    "size_lb": {
-      "min": 3,
-      "max": 40
-    },
-    "description": "You hear it before you land it. A low croak through the hull of the world.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "key_west_florida"
-      ],
-      "bait_tags": [
-        "crustacean",
-        "shrimp",
-        "cutbait"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "red_snapper",
-    "name": "Red Snapper",
-    "type": "fish",
-    "family": "snapper",
-    "rarity": "uncommon",
-    "weight": 32,
-    "base_value": 60,
-    "size_lb": {
-      "min": 2,
-      "max": 20
-    },
-    "description": "Rose-coloured and structure-bound. Comes up fighting the whole way.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "key_west_florida"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "bait_tags": [
-        "shrimp",
-        "minnow",
-        "cutbait",
-        "crustacean"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "gizzard_shad",
-    "name": "Gizzard Shad",
-    "type": "fish",
-    "family": "baitfish",
-    "rarity": "common",
-    "weight": 95,
-    "base_value": 3,
-    "size_lb": {
-      "min": 0.2,
-      "max": 2.5
-    },
-    "description": "Filter feeder that travels in clouds. Everything with teeth follows them around.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend",
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "dough",
-        "bread",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "white_bass",
-    "name": "White Bass",
-    "type": "fish",
-    "family": "bass",
-    "rarity": "common",
-    "weight": 72,
-    "base_value": 11,
-    "size_lb": {
-      "min": 0.5,
-      "max": 4
-    },
-    "description": "Silver and striped. When they push bait to the surface the whole bay boils.",
-    "requires": {
-      "locations": [
-        "lake_erie",
-        "lake_pier",
-        "river_bend"
-      ],
-      "depth": [
-        "mid"
-      ],
-      "bait_tags": [
-        "minnow",
-        "baitfish",
-        "spinner",
-        "flash"
-      ]
-    }
-  },
-  {
-    "id": "striped_bass",
-    "name": "Striped Bass",
-    "type": "fish",
-    "family": "bass",
-    "rarity": "uncommon",
-    "weight": 34,
-    "base_value": 38,
-    "size_lb": {
-      "min": 3,
-      "max": 30
-    },
-    "description": "Runs bait down in open water and does not stop when hooked.",
-    "requires": {
-      "locations": [
-        "river_bend",
-        "salt_jetty"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "minnow",
-        "baitfish",
-        "spoon",
-        "flash"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "freshwater_drum",
-    "name": "Freshwater Drum",
-    "type": "fish",
-    "family": "drum",
-    "rarity": "common",
-    "weight": 58,
-    "base_value": 9,
-    "size_lb": {
-      "min": 1,
-      "max": 15
-    },
-    "description": "Grunts at you from the bottom of the boat. Nobody is quite sure why.",
-    "requires": {
-      "locations": [
-        "lake_erie",
-        "river_bend",
-        "cypress_creek_texas"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "worm",
-        "crustacean",
-        "cutbait"
-      ]
-    }
-  },
-  {
-    "id": "flathead_catfish",
-    "name": "Flathead Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "uncommon",
-    "weight": 22,
-    "base_value": 55,
-    "size_lb": {
-      "min": 5,
-      "max": 55
-    },
-    "description": "Will not touch anything dead. Wants it alive, wants it big, wants it now.",
-    "requires": {
-      "locations": [
-        "river_bend"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "time": [
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "minnow",
-        "baitfish"
-      ],
-      "min_line_lb": 25
-    }
-  },
-  {
-    "id": "brook_trout",
-    "name": "Brook Trout",
-    "type": "fish",
-    "family": "trout",
-    "rarity": "uncommon",
-    "weight": 30,
-    "base_value": 26,
-    "size_lb": {
-      "min": 0.3,
-      "max": 4
-    },
-    "description": "Wants cold, clean water and will not forgive a heavy line.",
-    "requires": {
-      "locations": [
-        "river_bend"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "seasons": [
-        "winter",
-        "spring"
-      ],
-      "weather": [
-        "clear",
-        "cloudy"
-      ],
-      "bait_tags": [
-        "insect",
-        "worm",
-        "spinner"
-      ],
-      "max_line_visibility": 2
-    }
-  },
-  {
-    "id": "rainbow_trout",
-    "name": "Rainbow Trout",
-    "type": "fish",
-    "family": "trout",
-    "rarity": "uncommon",
-    "weight": 36,
-    "base_value": 22,
-    "size_lb": {
-      "min": 0.5,
-      "max": 8
-    },
-    "description": "A stocked fish that has forgotten it was ever stocked.",
-    "requires": {
-      "locations": [
-        "river_bend",
-        "lake_erie"
-      ],
-      "seasons": [
-        "winter",
-        "spring",
-        "fall"
-      ],
-      "bait_tags": [
-        "insect",
-        "worm",
-        "spinner",
-        "dough"
-      ]
-    }
-  },
-  {
-    "id": "redfin_pickerel",
-    "name": "Redfin Pickerel",
-    "type": "fish",
-    "family": "pike",
-    "rarity": "common",
-    "weight": 54,
-    "base_value": 8,
-    "size_lb": {
-      "min": 0.2,
-      "max": 1.6
-    },
-    "description": "A chain pickerel that never grew up, and just as bad tempered.",
-    "requires": {
-      "locations": [
-        "lake_pier",
-        "river_bend"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "minnow",
-        "worm",
-        "spinner"
-      ]
-    }
-  },
-  {
-    "id": "deep_channel_blue",
-    "name": "Blue Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "rare",
-    "weight": 10,
-    "base_value": 95,
-    "size_lb": {
-      "min": 8,
-      "max": 70
-    },
-    "description": "Holds in the old river channel where the current has cut deepest.",
-    "requires": {
-      "locations": [
-        "river_bend"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "stinkbait",
-        "deep"
-      ],
-      "min_line_lb": 30
-    }
-  },
-  {
-    "id": "lake_sturgeon",
-    "name": "Lake Sturgeon",
-    "type": "fish",
-    "family": "sturgeon",
-    "rarity": "epic",
-    "weight": 2.2,
-    "base_value": 420,
-    "size_lb": {
-      "min": 15,
-      "max": 90
-    },
-    "description": "Armour plated and older than the pier. Bottom feeding since before the dinosaurs.",
-    "requires": {
-      "locations": [
-        "river_bend",
-        "lake_erie"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "bait_tags": [
-        "worm",
-        "cutbait",
-        "crustacean"
-      ],
-      "min_line_lb": 40
-    }
-  },
-  {
-    "id": "american_eel",
-    "name": "American Eel",
-    "type": "fish",
-    "family": "eel",
-    "rarity": "rare",
-    "weight": 9,
-    "base_value": 80,
-    "size_lb": {
-      "min": 1,
-      "max": 9
-    },
-    "description": "Ties itself and your line into the same knot. Born in the sea, dies in the sea.",
-    "requires": {
-      "locations": [
-        "river_bend",
-        "salt_jetty"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "time": [
-        "night"
-      ],
-      "bait_tags": [
-        "worm",
-        "cutbait"
-      ]
-    }
-  },
-  {
-    "id": "pinfish",
-    "name": "Pinfish",
-    "type": "fish",
-    "family": "porgy",
-    "rarity": "common",
-    "weight": 115,
-    "base_value": 3,
-    "size_lb": {
-      "min": 0.1,
-      "max": 0.8
-    },
-    "description": "Steals bait faster than you can put it on. Better used as bait itself.",
-    "requires": {
-      "locations": [
-        "salt_jetty"
-      ],
-      "bait_tags": [
-        "shrimp",
-        "crustacean",
-        "worm"
-      ]
-    }
-  },
-  {
-    "id": "atlantic_croaker",
-    "name": "Atlantic Croaker",
-    "type": "fish",
-    "family": "drum",
-    "rarity": "common",
-    "weight": 88,
-    "base_value": 7,
-    "size_lb": {
-      "min": 0.3,
-      "max": 3
-    },
-    "description": "Croaks in the bucket all the way home.",
-    "requires": {
-      "locations": [
-        "salt_jetty"
-      ],
-      "bait_tags": [
-        "shrimp",
-        "worm",
-        "cutbait"
-      ]
-    }
-  },
-  {
-    "id": "gray_snapper",
-    "name": "Gray Snapper",
-    "type": "fish",
-    "family": "snapper",
-    "rarity": "common",
-    "weight": 64,
-    "base_value": 18,
-    "size_lb": {
-      "min": 0.5,
-      "max": 8
-    },
-    "description": "Also called the mangrove snapper. Clever enough to be annoying about it.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "key_west_florida"
-      ],
-      "depth": [
-        "shallow",
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "shrimp",
-        "minnow",
-        "crustacean"
-      ],
-      "min_line_lb": 12
-    }
-  },
-  {
-    "id": "black_sea_bass",
-    "name": "Black Sea Bass",
-    "type": "fish",
-    "family": "seabass",
-    "rarity": "common",
-    "weight": 60,
-    "base_value": 20,
-    "size_lb": {
-      "min": 0.5,
-      "max": 7
-    },
-    "description": "Structure loving and endlessly curious about anything shiny.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "offshore_wreck"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "bait_tags": [
-        "shrimp",
-        "cutbait",
-        "jig",
-        "crustacean"
-      ]
-    }
-  },
-  {
-    "id": "southern_flounder",
-    "name": "Southern Flounder",
-    "type": "fish",
-    "family": "flatfish",
-    "rarity": "common",
-    "weight": 52,
-    "base_value": 24,
-    "size_lb": {
-      "min": 0.8,
-      "max": 14
-    },
-    "description": "Lies flat in the sand with both eyes on the same side, waiting.",
-    "requires": {
-      "locations": [
-        "salt_jetty"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "minnow",
-        "baitfish",
-        "shrimp",
-        "jig"
-      ]
-    }
-  },
-  {
-    "id": "sheepshead",
-    "name": "Sheepshead",
-    "type": "fish",
-    "family": "porgy",
-    "rarity": "uncommon",
-    "weight": 38,
-    "base_value": 34,
-    "size_lb": {
-      "min": 1,
-      "max": 15
-    },
-    "description": "Has human teeth. Uses them on barnacles, and on your hook before you notice.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "key_west_florida"
-      ],
-      "bait_tags": [
-        "crustacean",
-        "shrimp"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "spanish_mackerel",
-    "name": "Spanish Mackerel",
-    "type": "fish",
-    "family": "mackerel",
-    "rarity": "uncommon",
-    "weight": 33,
-    "base_value": 30,
-    "size_lb": {
-      "min": 1,
-      "max": 9
-    },
-    "description": "Comes through in a fast silver wave and is gone again in a minute.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "offshore_wreck",
-        "key_west_florida"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "flash",
-        "spoon",
-        "minnow",
-        "baitfish"
-      ],
-      "min_line_lb": 12
-    }
-  },
-  {
-    "id": "bluefish",
-    "name": "Bluefish",
-    "type": "fish",
-    "family": "bluefish",
-    "rarity": "uncommon",
-    "weight": 31,
-    "base_value": 26,
-    "size_lb": {
-      "min": 1,
-      "max": 16
-    },
-    "description": "Bites through line, leader and occasionally the fish it was already eating.",
-    "requires": {
-      "locations": [
-        "salt_jetty"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "flash",
-        "spoon",
-        "saltwater"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "red_drum",
-    "name": "Red Drum",
-    "type": "fish",
-    "family": "drum",
-    "rarity": "rare",
-    "weight": 13,
-    "base_value": 85,
-    "size_lb": {
-      "min": 3,
-      "max": 45
-    },
-    "description": "Copper flanked with a black spot on the tail, so the sharks bite the wrong end.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "key_west_florida"
-      ],
-      "depth": [
-        "shallow",
-        "mid",
-        "deep"
-      ],
-      "time": [
-        "dawn",
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "crustacean",
-        "shrimp",
-        "cutbait",
-        "saltwater"
-      ],
-      "min_line_lb": 20
-    }
-  },
-  {
-    "id": "king_mackerel",
-    "name": "King Mackerel",
-    "type": "fish",
-    "family": "mackerel",
-    "rarity": "rare",
-    "weight": 8,
-    "base_value": 140,
-    "size_lb": {
-      "min": 8,
-      "max": 60
-    },
-    "description": "Takes a bait at forty miles an hour and empties half your spool doing it.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "offshore_wreck",
-        "key_west_florida"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "bait_tags": [
-        "flash",
-        "spoon",
-        "baitfish",
-        "saltwater"
-      ],
-      "min_line_lb": 25
-    }
-  },
-  {
-    "id": "cobia",
-    "name": "Cobia",
-    "type": "fish",
-    "family": "cobia",
-    "rarity": "rare",
-    "weight": 6,
-    "base_value": 175,
-    "size_lb": {
-      "min": 10,
-      "max": 80
-    },
-    "description": "Follows rays and turtles around, and will happily follow your boat instead.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "offshore_wreck",
-        "key_west_florida",
-        "mozambique"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "weather": [
-        "clear",
-        "cloudy"
-      ],
-      "bait_tags": [
-        "crustacean",
-        "cutbait",
-        "jig"
-      ],
-      "min_line_lb": 30
-    }
-  },
-  {
-    "id": "permit",
-    "name": "Permit",
-    "type": "fish",
-    "family": "jack",
-    "rarity": "epic",
-    "weight": 1.8,
-    "base_value": 480,
-    "size_lb": {
-      "min": 5,
-      "max": 40
-    },
-    "description": "The most refusals of anything that swims. It has seen your leader and it is not impressed.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "key_west_florida"
-      ],
-      "depth": [
-        "shallow",
-        "mid",
-        "deep"
-      ],
-      "weather": [
-        "clear"
-      ],
-      "bait_tags": [
-        "crustacean",
-        "shrimp"
-      ],
-      "min_line_lb": 20,
-      "max_line_visibility": 2
-    }
-  },
-  {
-    "id": "amberjack",
-    "name": "Greater Amberjack",
-    "type": "fish",
-    "family": "jack",
-    "rarity": "uncommon",
-    "weight": 29,
-    "base_value": 75,
-    "size_lb": {
-      "min": 10,
-      "max": 70
-    },
-    "description": "Reef donkey. Dives straight back down into the wreck the second it feels the hook.",
-    "requires": {
-      "locations": [
-        "offshore_wreck",
-        "osaka_bay",
-        "key_west_florida",
-        "mozambique"
-      ],
-      "bait_tags": [
-        "baitfish",
-        "jig",
-        "cutbait",
-        "flash"
-      ],
-      "min_line_lb": 30
-    }
-  },
-  {
-    "id": "red_grouper",
-    "name": "Red Grouper",
-    "type": "fish",
-    "family": "grouper",
-    "rarity": "uncommon",
-    "weight": 26,
-    "base_value": 88,
-    "size_lb": {
-      "min": 4,
-      "max": 40
-    },
-    "description": "Sits in a hole and pulls straight down. Winning is a matter of the first three seconds.",
-    "requires": {
-      "locations": [
-        "offshore_wreck",
-        "key_west_florida"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "baitfish",
-        "jig",
-        "deep"
-      ],
-      "min_line_lb": 30
-    }
-  },
-  {
-    "id": "almaco_jack",
-    "name": "Almaco Jack",
-    "type": "fish",
-    "family": "jack",
-    "rarity": "rare",
-    "weight": 11,
-    "base_value": 150,
-    "size_lb": {
-      "min": 5,
-      "max": 35
-    },
-    "description": "Comes up out of the blue in a wolf pack and takes whatever is nearest.",
-    "requires": {
-      "locations": [
-        "offshore_wreck",
-        "key_west_florida",
-        "mozambique"
-      ],
-      "bait_tags": [
-        "flash",
-        "jig",
-        "baitfish",
-        "spoon"
-      ],
-      "min_line_lb": 25
-    }
-  },
-  {
-    "id": "tarpon",
-    "name": "Tarpon",
-    "type": "fish",
-    "family": "tarpon",
-    "rarity": "legendary",
-    "weight": 0.9,
-    "base_value": 900,
-    "size_lb": {
-      "min": 30,
-      "max": 170
-    },
-    "fight_override": {
-      "aggression": 0.9
-    },
-    "description": "The silver king. Jumps clear of the water, shakes its head, and is gone before the splash lands.",
-    "requires": {
-      "locations": [
-        "salt_jetty",
-        "offshore_wreck",
-        "key_west_florida"
-      ],
-      "depth": [
-        "shallow",
-        "mid",
-        "deep"
-      ],
-      "time": [
-        "dawn",
-        "dusk",
-        "night"
-      ],
-      "seasons": [
-        "spring",
-        "summer"
-      ],
-      "bait_tags": [
-        "saltwater",
-        "cutbait",
-        "baitfish"
-      ],
-      "min_line_lb": 50
-    },
-    "perfect_setup": {
-      "rod": "offshore_stand_up_rod",
-      "line": "extreme_braid_line",
-      "depth": "deep"
-    }
-  },
-  {
-    "id": "goliath_grouper",
-    "name": "Goliath Grouper",
-    "type": "fish",
-    "family": "grouper",
-    "rarity": "legendary",
-    "weight": 0.7,
-    "base_value": 1100,
-    "size_lb": {
-      "min": 80,
-      "max": 250
-    },
-    "fight_override": {
-      "stamina": 18,
-      "stamina_recovery_rate": 1.2
-    },
-    "description": "A fish the size of a car door. It does not run. It simply goes down, and you go with it.",
-    "requires": {
-      "locations": [
-        "offshore_wreck",
-        "key_west_florida"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "baitfish",
-        "deep"
-      ],
-      "min_line_lb": 80
-    }
-  },
-  {
-    "id": "swordfish",
-    "name": "Broadbill Swordfish",
-    "type": "fish",
-    "family": "billfish",
-    "rarity": "mythic",
-    "weight": 0.25,
-    "base_value": 4200,
-    "size_lb": {
-      "min": 60,
-      "max": 260
-    },
-    "description": "Comes up from a thousand feet in the dark to feed, and goes back down with your whole rig.",
-    "requires": {
-      "locations": [
-        "offshore_wreck",
-        "osaka_bay",
-        "key_west_florida",
-        "new_zealand"
-      ],
-      "time": [
-        "night"
-      ],
-      "bait_tags": [
-        "baitfish",
-        "deep",
-        "saltwater"
-      ],
-      "min_line_lb": 80,
-      "max_line_visibility": 3
-    }
-  },
-  {
-    "id": "white_crappie",
-    "name": "White Crappie",
-    "type": "fish",
-    "family": "panfish",
-    "rarity": "uncommon",
-    "weight": 42,
-    "base_value": 15,
-    "size_lb": {
-      "min": 0.3,
-      "max": 5.2
-    },
-    "description": "Silver cousin to the black crappie. Schools deep, scatters at the first splash.",
-    "requires": {
-      "locations": [
-        "cypress_creek_texas"
-      ],
-      "depth": [
-        "mid"
-      ],
-      "bait_tags": [
-        "minnow",
-        "worm",
-        "spinner"
-      ]
-    }
-  },
-  {
-    "id": "longear_sunfish",
-    "name": "Longear Sunfish",
-    "type": "fish",
-    "family": "panfish",
-    "rarity": "uncommon",
-    "weight": 38,
-    "base_value": 18,
-    "size_lb": {
-      "min": 0.05,
-      "max": 1.75
-    },
-    "description": "Small enough to laugh at, colored like it knows better. Every fin's got a reason to be that bright.",
-    "requires": {
-      "locations": [
-        "cypress_creek_texas"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "spotted_bass",
-    "name": "Spotted Bass",
-    "type": "fish",
-    "family": "bass",
-    "rarity": "uncommon",
-    "weight": 36,
-    "base_value": 26,
-    "size_lb": {
-      "min": 0.5,
-      "max": 11
-    },
-    "description": "Looks like a smallmouth, fights like a largemouth, settles for neither's reputation.",
-    "requires": {
-      "locations": [
-        "cypress_creek_texas"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "minnow",
-        "crankbait",
-        "spinner",
-        "crustacean"
-      ],
-      "min_line_lb": 8
-    }
-  },
-  {
-    "id": "rio_grande_cichlid",
-    "name": "Rio Grande Cichlid",
-    "type": "fish",
-    "family": "cichlid",
-    "rarity": "uncommon",
-    "weight": 34,
-    "base_value": 22,
-    "size_lb": {
-      "min": 0.1,
-      "max": 2.1
-    },
-    "description": "South Texas' own. Territorial enough to charge a bait twice its size out of spite.",
-    "requires": {
-      "locations": [
-        "cypress_creek_texas"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "crustacean"
-      ]
-    }
-  },
-  {
-    "id": "alligator_gar",
-    "name": "Alligator Gar",
-    "type": "fish",
-    "family": "gar",
-    "rarity": "legendary",
-    "weight": 0.6,
-    "base_value": 1050,
-    "size_lb": {
-      "min": 15,
-      "max": 280
-    },
-    "description": "Older than the river it swims in. Armor-plated, ambush-built, and considerably larger than the boat.",
-    "requires": {
-      "locations": [
-        "cypress_creek_texas"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "time": [
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "minnow",
-        "stinkbait"
-      ],
-      "min_line_lb": 40
-    }
-  },
-  {
-    "id": "paddlefish",
-    "name": "Paddlefish",
-    "type": "fish",
-    "family": "primitive",
-    "rarity": "legendary",
-    "weight": 0.65,
-    "base_value": 900,
-    "size_lb": {
-      "min": 15,
-      "max": 170
-    },
-    "description": "A prehistoric filter-feeder with a paddle for a nose and no interest whatsoever in your lure - until, somehow, it bites anyway.",
-    "requires": {
-      "locations": [
-        "cypress_creek_texas"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "minnow",
-        "cutbait"
-      ],
-      "min_line_lb": 30
-    }
-  },
-  {
-    "id": "nile_perch",
-    "name": "Nile Perch",
-    "type": "fish",
-    "family": "perch",
-    "rarity": "uncommon",
-    "weight": 30,
-    "base_value": 55,
-    "size_lb": {
-      "min": 3,
-      "max": 230
-    },
-    "description": "The Nile's apex predator, and abundant enough that introducing it to Lake Victoria wiped out most of the lake's native cichlids within a generation.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "baitfish",
-        "minnow",
-        "spinner"
-      ],
-      "min_line_lb": 45
-    }
-  },
-  {
-    "id": "nile_tilapia",
-    "name": "Nile Tilapia",
-    "type": "fish",
-    "family": "cichlid",
-    "rarity": "common",
-    "weight": 140,
-    "base_value": 3,
-    "size_lb": {
-      "min": 0.3,
-      "max": 9.5
-    },
-    "description": "The most farmed fish on the planet - and long before anyone farmed it, it was already here.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt",
-        "lake_malawi"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "dough",
-        "bread",
-        "corn",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "african_catfish",
-    "name": "African Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "common",
-    "weight": 55,
-    "base_value": 24,
-    "size_lb": {
-      "min": 2,
-      "max": 130
-    },
-    "description": "Whiskered, air-gulping, and willing to eat almost anything - including, on a bad day, each other.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt",
-        "lake_malawi"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "stinkbait",
-        "cutbait",
-        "worm",
-        "crustacean"
-      ],
-      "min_line_lb": 30
-    }
-  },
-  {
-    "id": "tigerfish",
-    "name": "Tigerfish",
-    "type": "fish",
-    "family": "characin",
-    "rarity": "rare",
-    "weight": 9,
-    "base_value": 95,
-    "size_lb": {
-      "min": 1,
-      "max": 9
-    },
-    "description": "Interlocking, razor teeth and a reputation for striking anything that moves - lure included, and often before the lure has even landed.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "spinner",
-        "crankbait",
-        "baitfish",
-        "cutbait"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "electric_catfish",
-    "name": "Electric Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "legendary",
-    "weight": 0.7,
-    "base_value": 900,
-    "size_lb": {
-      "min": 10,
-      "max": 51
-    },
-    "description": "Delivers a jolt strong enough to stun prey twice its size, and spends its days hidden in rock crevices avoiding exactly the kind of attention you're about to give it.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "time": [
-        "night"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "stinkbait",
-        "worm"
-      ],
-      "min_line_lb": 30
-    }
-  },
-  {
-    "id": "elephant_fish",
-    "name": "Elephantfish",
-    "type": "fish",
-    "family": "mormyrid",
-    "rarity": "uncommon",
-    "weight": 28,
-    "base_value": 26,
-    "size_lb": {
-      "min": 0.5,
-      "max": 9.3
-    },
-    "description": "Navigates muddy water with a weak electric field instead of eyesight - the long, trunk-like chin is doing more work than the eyes ever do.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "time": [
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "worm",
-        "crustacean",
-        "shrimp"
-      ]
-    }
-  },
-  {
-    "id": "giant_nile_barb",
-    "name": "Giant Nile Barb",
-    "type": "fish",
-    "family": "carp",
-    "rarity": "rare",
-    "weight": 10,
-    "base_value": 65,
-    "size_lb": {
-      "min": 2,
-      "max": 15
-    },
-    "description": "A river carp built at scale, running upstream in a flood-season push that only lasts a few weeks a year.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "seasons": [
-        "summer",
-        "fall"
-      ],
-      "bait_tags": [
-        "dough",
-        "corn",
-        "worm",
-        "crustacean"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "african_barb",
-    "name": "African Barb",
-    "type": "fish",
-    "family": "carp",
-    "rarity": "common",
-    "weight": 130,
-    "base_value": 3,
-    "size_lb": {
-      "min": 0.1,
-      "max": 1.8
-    },
-    "description": "A small, hardy generalist that's everywhere and eats everything - the Nile's answer to the minnow.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "dough",
-        "corn"
-      ]
-    }
-  },
-  {
-    "id": "african_knifefish",
-    "name": "African Knifefish",
-    "type": "fish",
-    "family": "knifefish",
-    "rarity": "uncommon",
-    "weight": 25,
-    "base_value": 28,
-    "size_lb": {
-      "min": 0.1,
-      "max": 1
-    },
-    "description": "Swims by rippling one long fin down its whole underside - backward as easily as forward.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "time": [
-        "night"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "shrimp"
-      ]
-    }
-  },
-  {
-    "id": "bagrus_catfish",
-    "name": "Bagrus Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "uncommon",
-    "weight": 22,
-    "base_value": 38,
-    "size_lb": {
-      "min": 3,
-      "max": 77
-    },
-    "description": "Known locally as semutundu - an important commercial catch wherever it turns up, but never in the numbers of its smaller cousins.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "stinkbait",
-        "minnow"
-      ],
-      "min_line_lb": 25
-    }
-  },
-  {
-    "id": "squeaker_catfish",
-    "name": "Squeaker Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "uncommon",
-    "weight": 32,
-    "base_value": 18,
-    "size_lb": {
-      "min": 0.2,
-      "max": 2
-    },
-    "description": "Named for the sound it makes rubbing its pectoral spines - you'll hear it in your hand before you understand why it's called that.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "shrimp"
-      ]
-    }
-  },
-  {
-    "id": "upside_down_catfish",
-    "name": "Upside-Down Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "common",
-    "weight": 135,
-    "base_value": 2,
-    "size_lb": {
-      "min": 0.05,
-      "max": 0.3
-    },
-    "description": "Spends most of its life swimming belly-up, which turns out to be the correct orientation for feeding off the underside of things.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "sharptooth_catfish",
-    "name": "Sharptooth Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "common",
-    "weight": 58,
-    "base_value": 20,
-    "size_lb": {
-      "min": 2,
-      "max": 33
-    },
-    "description": "A close cousin of the more famous African Catfish, sharing the same taste for anything it can fit in its mouth.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "stinkbait",
-        "cutbait",
-        "worm"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "vundu_catfish",
-    "name": "Vundu Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "legendary",
-    "weight": 0.8,
-    "base_value": 950,
-    "size_lb": {
-      "min": 20,
-      "max": 121
-    },
-    "description": "The largest true catfish in this stretch of river, and one that prefers the deep, still pools nobody bothers to check.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "time": [
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "stinkbait",
-        "minnow"
-      ],
-      "min_line_lb": 50
-    }
-  },
-  {
-    "id": "african_butter_catfish",
-    "name": "African Butter Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "common",
-    "weight": 120,
-    "base_value": 4,
-    "size_lb": {
-      "min": 0.1,
-      "max": 0.55
-    },
-    "description": "Travels in tight schools near the surface, silver flashes that scatter the instant a shadow crosses the water.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "minnow"
-      ]
-    }
-  },
-  {
-    "id": "african_glass_catfish",
-    "name": "African Glass Catfish",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "common",
-    "weight": 125,
-    "base_value": 2,
-    "size_lb": {
-      "min": 0.02,
-      "max": 0.2
-    },
-    "description": "Nearly see-through, and never alone - where there's one, there are usually thirty more just out of sight.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "african_pike",
-    "name": "African Pike",
-    "type": "fish",
-    "family": "characin",
-    "rarity": "rare",
-    "weight": 9,
-    "base_value": 70,
-    "size_lb": {
-      "min": 1,
-      "max": 9
-    },
-    "description": "An ambush predator built like a spear, with a bite to match its name even though it isn't related to a real pike at all.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "minnow",
-        "crankbait",
-        "spinner",
-        "cutbait"
-      ],
-      "min_line_lb": 12
-    }
-  },
-  {
-    "id": "bichir",
-    "name": "Bichir",
-    "type": "fish",
-    "family": "primitive",
-    "rarity": "rare",
-    "weight": 8,
-    "base_value": 90,
-    "size_lb": {
-      "min": 1,
-      "max": 6
-    },
-    "description": "An armored, air-breathing throwback that looks like it swam straight out of the fossil record - because it basically did.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "time": [
-        "night"
-      ],
-      "bait_tags": [
-        "worm",
-        "cutbait",
-        "minnow"
-      ],
-      "min_line_lb": 10
-    }
-  },
-  {
-    "id": "senegal_bichir",
-    "name": "Senegal Bichir",
-    "type": "fish",
-    "family": "primitive",
-    "rarity": "uncommon",
-    "weight": 26,
-    "base_value": 30,
-    "size_lb": {
-      "min": 0.3,
-      "max": 4
-    },
-    "description": "The smallest and most common of the river's living fossils - still built like something out of the Paleozoic.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "time": [
-        "night"
-      ],
-      "bait_tags": [
-        "worm",
-        "cutbait"
-      ]
-    }
-  },
-  {
-    "id": "marbled_lungfish",
-    "name": "Marbled Lungfish",
-    "type": "fish",
-    "family": "primitive",
-    "rarity": "rare",
-    "weight": 7,
-    "base_value": 110,
-    "size_lb": {
-      "min": 5,
-      "max": 37
-    },
-    "description": "Breathes air, burrows into mud to survive the dry season, and can outlast a drought that kills everything else sharing its pool.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "time": [
-        "night"
-      ],
-      "bait_tags": [
-        "worm",
-        "cutbait",
-        "crustacean"
-      ],
-      "min_line_lb": 20
-    }
-  },
-  {
-    "id": "african_lungfish",
-    "name": "African Lungfish",
-    "type": "fish",
-    "family": "primitive",
-    "rarity": "uncommon",
-    "weight": 24,
-    "base_value": 32,
-    "size_lb": {
-      "min": 1,
-      "max": 8.8
-    },
-    "description": "A smaller cousin of the marbled lungfish, with the same trick for surviving a river that isn't always there.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "cutbait",
-        "crustacean"
-      ]
-    }
-  },
-  {
-    "id": "redbelly_tilapia",
-    "name": "Redbelly Tilapia",
-    "type": "fish",
-    "family": "cichlid",
-    "rarity": "common",
-    "weight": 110,
-    "base_value": 4,
-    "size_lb": {
-      "min": 0.1,
-      "max": 0.66
-    },
-    "description": "A hardy, fast-breeding cichlid that turns up in nearly every quiet backwater along the river.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "dough",
-        "bread",
-        "corn",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "mango_tilapia",
-    "name": "Mango Tilapia",
-    "type": "fish",
-    "family": "cichlid",
-    "rarity": "common",
-    "weight": 95,
-    "base_value": 6,
-    "size_lb": {
-      "min": 0.2,
-      "max": 3.5
-    },
-    "description": "Mouthbroods its young the way most tilapia do, and turns up often enough that nobody here calls it special.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "dough",
-        "bread",
-        "corn",
-        "worm"
-      ]
-    }
-  },
-  {
-    "id": "nile_mormyrid",
-    "name": "Nile Mormyrid",
-    "type": "fish",
-    "family": "mormyrid",
-    "rarity": "common",
-    "weight": 130,
-    "base_value": 3,
-    "size_lb": {
-      "min": 0.05,
-      "max": 0.4
-    },
-    "description": "A small relative of the elephantfish, using the same weak electric sense to find food in water too murky to see through.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "african_arowana",
-    "name": "African Arowana",
-    "type": "fish",
-    "family": "primitive",
-    "rarity": "rare",
-    "weight": 8,
-    "base_value": 100,
-    "size_lb": {
-      "min": 3,
-      "max": 22
-    },
-    "description": "Builds a floating nest of plant matter and guards it fiercely - a genuine living fossil that hasn't changed much in millions of years.",
-    "requires": {
-      "locations": [
-        "nile_river_egypt"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "minnow",
-        "cutbait",
-        "insect"
-      ],
-      "min_line_lb": 18
-    }
-  },
+defineContent("fish_amazon_river_brazil.json", [
   {
     "id": "arapaima",
     "name": "Arapaima",
@@ -3823,7 +1206,10 @@ defineContent("fish.json", [
         "insect"
       ]
     }
-  },
+  }
+]);
+
+defineContent("fish_caspian_sea.json", [
   {
     "id": "beluga_sturgeon",
     "name": "Beluga Sturgeon",
@@ -4472,1275 +1858,253 @@ defineContent("fish.json", [
       ],
       "min_line_lb": 15
     }
-  },
+  }
+]);
+
+defineContent("fish_cypress_creek_texas.json", [
   {
-    "id": "lake_trout",
-    "name": "Lake Trout",
-    "type": "fish",
-    "family": "trout",
-    "rarity": "rare",
-    "weight": 10,
-    "base_value": 140,
-    "size_lb": {
-      "min": 2,
-      "max": 72
-    },
-    "description": "Pulled back from local extinction one stocked fingerling at a time. Erie's eastern basin only saw them spawning on their own again in 2021, the first time in more than sixty years.",
-    "requires": {
-      "locations": [
-        "lake_erie"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "bait_tags": [
-        "minnow",
-        "spoon",
-        "crankbait"
-      ],
-      "min_line_lb": 25
-    }
-  },
-  {
-    "id": "lake_whitefish",
-    "name": "Lake Whitefish",
-    "type": "fish",
-    "family": "whitefish",
-    "rarity": "uncommon",
-    "weight": 32,
-    "base_value": 30,
-    "size_lb": {
-      "min": 0.5,
-      "max": 14.4
-    },
-    "description": "A soft-mouthed bottom feeder that once filled commercial nets by the million pounds a year. Warmer winters and less ice cover have it sliding again just as it looked like it might come all the way back.",
-    "requires": {
-      "locations": [
-        "lake_erie"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "jig"
-      ]
-    }
-  },
-  {
-    "id": "burbot",
-    "name": "Burbot",
-    "type": "fish",
-    "family": "burbot",
-    "rarity": "rare",
-    "weight": 9,
-    "base_value": 95,
-    "size_lb": {
-      "min": 1,
-      "max": 25.1
-    },
-    "description": "The only freshwater member of the cod family, and built like one - eel-bodied, one chin whisker, and never seen unless you're fishing the bottom after dark.",
-    "requires": {
-      "locations": [
-        "lake_erie"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "time": [
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "minnow",
-        "worm"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "rock_bass",
-    "name": "Rock Bass",
-    "type": "fish",
-    "family": "panfish",
-    "rarity": "common",
-    "weight": 100,
-    "base_value": 5,
-    "size_lb": {
-      "min": 0.15,
-      "max": 3
-    },
-    "description": "Red-eyed and rock-hugging. One of the two tied world records for the species came out of this very lake.",
-    "requires": {
-      "locations": [
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "minnow"
-      ]
-    }
-  },
-  {
-    "id": "white_perch",
-    "name": "White Perch",
-    "type": "fish",
-    "family": "bass",
-    "rarity": "common",
-    "weight": 80,
-    "base_value": 8,
-    "size_lb": {
-      "min": 0.2,
-      "max": 4.9
-    },
-    "description": "Not a true perch at all - closer kin to the White Bass than to the Yellow Perch. Spread through the lake thoroughly enough that most anglers call it a nuisance.",
-    "requires": {
-      "locations": [
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "minnow",
-        "worm",
-        "spinner"
-      ]
-    }
-  },
-  {
-    "id": "rainbow_smelt",
-    "name": "Rainbow Smelt",
-    "type": "fish",
-    "family": "baitfish",
-    "rarity": "common",
-    "weight": 130,
-    "base_value": 2,
-    "size_lb": {
-      "min": 0.05,
-      "max": 0.4
-    },
-    "description": "Runs upriver by the thousands every spring, thin enough that the light shows through it.",
-    "requires": {
-      "locations": [
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "seasons": [
-        "spring"
-      ],
-      "bait_tags": [
-        "insect",
-        "worm",
-        "dough"
-      ]
-    }
-  },
-  {
-    "id": "emerald_shiner",
-    "name": "Emerald Shiner",
-    "type": "fish",
-    "family": "baitfish",
-    "rarity": "common",
-    "weight": 145,
-    "base_value": 2,
-    "size_lb": {
-      "min": 0.01,
-      "max": 0.05
-    },
-    "description": "Barely bigger than a fingernail, and the single most important meal in the whole lake - everything with a mouth big enough eats these.",
-    "requires": {
-      "locations": [
-        "lake_erie"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "insect",
-        "dough",
-        "worm"
-      ]
-    }
-  },
-  {
-    "id": "usipa",
-    "name": "Usipa",
+    "id": "stray_minnow",
+    "name": "Stray Minnow",
     "type": "fish",
     "family": "baitfish",
     "rarity": "common",
     "weight": 150,
     "base_value": 2,
     "size_lb": {
-      "min": 0.01,
-      "max": 0.04
-    },
-    "description": "A finger-length cyprinid that schools by the billions - Lake Malawi's single biggest fishery by weight, outweighing every other species in the lake combined.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "dough",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "kasawala_chambo",
-    "name": "Kasawala Chambo",
-    "type": "fish",
-    "family": "cichlid",
-    "rarity": "rare",
-    "weight": 9,
-    "base_value": 80,
-    "size_lb": {
-      "min": 0.3,
-      "max": 2.4
-    },
-    "description": "One of the Oreochromis species that make up Chambo, once the backbone of Malawi's fishing economy. Decades of overfishing have put it on the IUCN Red List as Critically Endangered.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "dough",
-        "bread",
-        "corn",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "lidole_chambo",
-    "name": "Lidole Chambo",
-    "type": "fish",
-    "family": "cichlid",
-    "rarity": "rare",
-    "weight": 8,
-    "base_value": 75,
-    "size_lb": {
-      "min": 0.25,
-      "max": 2.09
-    },
-    "description": "A second chambo species, smaller than its Kasawala cousin and just as hard-hit - chambo landings have fallen so far that the fishery they built is now on the edge of collapse.",
-    "_note_taxonomy": "A third recognized chambo species, Oreochromis karongae (now synonymized with the once-separate O. saka), is real and also Critically Endangered, but no max-weight record independent of these two was found - rather than invent one, it's left out rather than added as a guess.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "dough",
-        "bread",
-        "corn",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "utaka",
-    "name": "Utaka",
-    "type": "fish",
-    "family": "cichlid",
-    "rarity": "common",
-    "weight": 140,
-    "base_value": 4,
-    "size_lb": {
-      "min": 0.01,
-      "max": 0.07
-    },
-    "description": "Not one species but dozens - small, mouthbrooding, plankton-feeding cichlids across two genera, netted and sold as a single commercial catch-all.",
-    "_note_size": "No single utaka species has a formal catch record as a group; size uses Copadichromis virginalis (13.2cm TL, the best-documented utaka species) run through its own published length-weight regression.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "mid"
-      ],
-      "bait_tags": [
-        "insect",
-        "dough",
-        "worm"
-      ]
-    }
-  },
-  {
-    "id": "bumblebee_cichlid",
-    "name": "Bumblebee Cichlid",
-    "type": "fish",
-    "family": "mbuna",
-    "rarity": "uncommon",
-    "weight": 30,
-    "base_value": 16,
-    "size_lb": {
-      "min": 0.005,
-      "max": 0.03
-    },
-    "description": "Banded like its namesake and just as willing to make a scene - a rock-dwelling cichlid that holds one patch of reef and picks fights well above its size.",
-    "_note_size": "Aquarium-trade sources claim 15-20cm, but the best-documented wild max length record is only 9.4cm SL; weight uses that figure through the species' own published regression rather than the larger, captive-fed aquarium figure.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "dough",
-        "bread",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "blue_mbuna",
-    "name": "Blue Mbuna",
-    "type": "fish",
-    "family": "mbuna",
-    "rarity": "uncommon",
-    "weight": 28,
-    "base_value": 15,
-    "size_lb": {
-      "min": 0.03,
-      "max": 0.21
-    },
-    "description": "A blunt-headed rock-scraper that spends its whole life grazing algae off the same stretch of boulders.",
-    "_note_size": "One outlying source lists a 30cm SL max that no corroborating source repeats; used the well-corroborated 17cm TL max instead, through the species' own published regression.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "dough",
-        "bread",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "auratus_cichlid",
-    "name": "Auratus Cichlid",
-    "type": "fish",
-    "family": "mbuna",
-    "rarity": "common",
-    "weight": 135,
-    "base_value": 5,
-    "size_lb": {
-      "min": 0.01,
-      "max": 0.04
-    },
-    "description": "One of the hardiest, most widespread mbuna in the lake, and one of the first Malawi cichlids ever kept in a home aquarium.",
-    "_note_size": "Max length 11cm TL, run through the species' own published regression.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "dough",
-        "bread",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "red_zebra_cichlid",
-    "name": "Red Zebra Cichlid",
-    "type": "fish",
-    "family": "mbuna",
-    "rarity": "common",
-    "weight": 125,
-    "base_value": 6,
-    "size_lb": {
-      "min": 0.003,
-      "max": 0.02
-    },
-    "description": "Comes in more color morphs than almost any fish in the lake - the reddish-orange form that gave it its name is just one of several.",
-    "_note_size": "Wild max length is 7.9cm SL (males), notably smaller than aquarium-trade claims of 10-12.7cm; run through the species' own published regression.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "dough",
-        "bread",
-        "insect"
-      ]
-    }
-  },
-  {
-    "id": "malawi_tigerfish",
-    "name": "Malawi Tigerfish",
-    "type": "fish",
-    "family": "cichlid",
-    "rarity": "uncommon",
-    "weight": 32,
-    "base_value": 35,
-    "size_lb": {
-      "min": 0.1,
-      "max": 0.55
-    },
-    "description": "A slender, silver, open-water predator built like a torpedo - colored and shaped enough like a true tigerfish to earn the name, but no closer relative of one than any other cichlid in the lake.",
-    "_note_size": "Max length 28cm TL run through the species' own published regression.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "minnow",
-        "spinner"
-      ]
-    }
-  },
-  {
-    "id": "kampango",
-    "name": "Kampango",
-    "type": "fish",
-    "family": "catfish",
-    "rarity": "rare",
-    "weight": 8,
-    "base_value": 110,
-    "size_lb": {
-      "min": 2,
-      "max": 21
-    },
-    "description": "The lake's largest true catfish, and Critically Endangered - its population fell more than 90 percent between 2006 and 2016. Hunts at night, and is blamed for eating more small cichlids than anything else in the lake.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "time": [
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "stinkbait",
-        "minnow"
-      ],
-      "min_line_lb": 14
-    }
-  },
-  {
-    "id": "cornish_jack",
-    "name": "Cornish Jack",
-    "type": "fish",
-    "family": "mormyrid",
-    "rarity": "rare",
-    "weight": 7,
-    "base_value": 95,
-    "size_lb": {
-      "min": 1,
-      "max": 10
-    },
-    "description": "The largest of the lake's six mormyrid species, and an electric one - it reads its surroundings through weak pulses instead of eyesight. Small groups shelter together in caves by day and hunt cichlids over the reefs at night.",
-    "_note_size": "10lb/4.5kg is this species' own documented Lake Malawi maximum; elsewhere in Africa it grows much larger (up to 15kg/33lb), but that record wasn't caught in this lake, so it's not used here.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "time": [
-        "dusk",
-        "night"
-      ],
-      "bait_tags": [
-        "minnow",
-        "cutbait",
-        "spinner"
-      ],
-      "min_line_lb": 10
-    }
-  },
-  {
-    "id": "mpasa",
-    "name": "Mpasa",
-    "type": "fish",
-    "family": "cyprinid",
-    "rarity": "uncommon",
-    "weight": 25,
-    "base_value": 50,
-    "size_lb": {
-      "min": 0.5,
-      "max": 6
-    },
-    "description": "Shaped and colored enough like a trout to earn the nickname Lake Salmon, though it's a true cyprinid with no relation to one. Runs up the lake's inflow rivers to spawn, and is prized by anglers for it.",
-    "_note_size": "Sources disagree sharply on this species' real size - one commonly-cited max length is only 47cm TL, but field studies of actual spawning runs report a 60cm mean length and a widely cited 70cm max. Weight here uses the higher, field-consistent 70cm figure through the species' own published regression, not an unsourced ~8.8lb figure some secondary sources repeat.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "worm",
-        "insect",
-        "spinner"
-      ]
-    }
-  },
-  {
-    "id": "sanjika",
-    "name": "Sanjika",
-    "type": "fish",
-    "family": "cyprinid",
-    "rarity": "uncommon",
-    "weight": 38,
-    "base_value": 20,
-    "size_lb": {
-      "min": 0.1,
-      "max": 0.67
-    },
-    "description": "Mpasa's smaller, more heavily barred cousin, and a predator in its own right - Usipa make up a good share of its diet.",
-    "_note_size": "No formal max-weight record was found; weight uses this species' own max length (34cm TL) through Mpasa's own published regression (same genus).",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "insect",
-        "minnow"
-      ]
-    }
-  },
-  {
-    "id": "malawi_labeo",
-    "name": "Malawi Labeo",
-    "type": "fish",
-    "family": "cyprinid",
-    "rarity": "rare",
-    "weight": 9,
-    "base_value": 85,
-    "size_lb": {
-      "min": 0.15,
-      "max": 1
-    },
-    "description": "A sandy-bottom grazer that once filled seine nets by the thousand along sheltered shorelines. Formerly one of the most abundant fish in the lake, it's Critically Endangered now - the same overfishing that gutted Chambo.",
-    "_note_size": "No formal max-weight record was found for this species; weight uses its Lake-Malawi-specific max length (35cm TL, smaller than the species' overall 39cm max elsewhere) through a genus-level regression.",
-    "requires": {
-      "locations": [
-        "lake_malawi"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "worm",
-        "dough",
-        "corn"
-      ]
-    }
-  },
-  {
-    "id": "suzuki",
-    "name": "Japanese Sea Bass / Suzuki",
-    "type": "fish",
-    "family": "seabass",
-    "rarity": "uncommon",
-    "weight": 30,
-    "base_value": 45,
-    "size_lb": {
-      "min": 1,
-      "max": 20.7
-    },
-    "description": "Prized as much for the name change as the fish - Japanese anglers call it something different at every size it grows into.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "minnow",
-        "baitfish",
-        "spinner",
-        "jig"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "kurodai",
-    "name": "Japanese Black Seabream / Kurodai",
-    "type": "fish",
-    "family": "porgy",
-    "rarity": "common",
-    "weight": 60,
-    "base_value": 20,
-    "size_lb": {
-      "min": 0.3,
-      "max": 7.05
-    },
-    "description": "Wary and omnivorous enough to take sweet corn off a hook, a real technique Japanese anglers swear by.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "worm",
-        "crustacean",
-        "dough",
-        "corn"
-      ]
-    }
-  },
-  {
-    "id": "mebaru",
-    "name": "Japanese Rockfish / Mebaru",
-    "type": "fish",
-    "family": "rockfish",
-    "rarity": "common",
-    "weight": 70,
-    "base_value": 12,
-    "size_lb": {
-      "min": 0.1,
-      "max": 1.76
-    },
-    "description": "Big-eyed and rock-bound, out hunting the breakwater at first light.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "worm",
-        "shrimp",
-        "minnow"
-      ]
-    }
-  },
-  {
-    "id": "ainame",
-    "name": "Fat Greenling / Ainame",
-    "type": "fish",
-    "family": "greenling",
-    "rarity": "common",
-    "weight": 65,
-    "base_value": 18,
-    "size_lb": {
-      "min": 0.3,
-      "max": 5.3
-    },
-    "description": "Sedentary and territorial over one patch of rock its whole life.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "worm",
-        "crustacean",
-        "jig"
-      ]
-    }
-  },
-  {
-    "id": "hirame",
-    "name": "Japanese Flounder / Hirame",
-    "type": "fish",
-    "family": "flatfish",
-    "rarity": "uncommon",
-    "weight": 35,
-    "base_value": 55,
-    "size_lb": {
-      "min": 0.5,
-      "max": 20.1
-    },
-    "description": "Lies flat on the sand with both eyes on top, ambushing anything that swims over it. The biggest wild ones, over 4kg, earn the nickname 'zabuton hirame' - cushion flounder.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "minnow",
-        "baitfish",
-        "jig"
-      ]
-    }
-  },
-  {
-    "id": "kisu",
-    "name": "Japanese Whiting / Kisu",
-    "type": "fish",
-    "family": "whiting",
-    "rarity": "common",
-    "weight": 90,
-    "base_value": 8,
-    "size_lb": {
-      "min": 0.02,
+      "min": 0.05,
       "max": 0.4
     },
-    "description": "Small, silver, and so common off sandy beaches that it's most children's first saltwater catch.",
+    "description": "Barely a mouthful. It bit anyway.",
     "requires": {
       "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "shallow"
-      ],
-      "bait_tags": [
-        "worm",
-        "shrimp"
+        "cypress_creek_texas"
       ]
     }
   },
   {
-    "id": "japanese_halfbeak",
-    "name": "Japanese Halfbeak",
+    "id": "bluegill",
+    "name": "Bluegill",
     "type": "fish",
-    "family": "halfbeak",
+    "family": "panfish",
     "rarity": "common",
-    "weight": 75,
-    "base_value": 10,
+    "weight": 120,
+    "base_value": 4,
     "size_lb": {
-      "min": 0.1,
-      "max": 0.9
+      "min": 0.15,
+      "max": 1.6
     },
-    "description": "The lower jaw runs out twice as far as the upper one, built for skimming the surface film.",
+    "description": "Blue-cheeked and fearless. Will attack a hook twice its size.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
-        "shallow"
+        "shallow",
+        "mid"
       ],
       "bait_tags": [
         "worm",
+        "insect",
+        "dough"
+      ]
+    },
+    "perfect_setup": {
+      "bait": "worm_bait",
+      "depth": "shallow"
+    }
+  },
+  {
+    "id": "warmouth",
+    "name": "Warmouth",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.2,
+      "max": 1.5
+    },
+    "description": "A panfish with the attitude of something much larger.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "redear_sunfish",
+    "name": "Redear Sunfish",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 70,
+    "base_value": 7,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3
+    },
+    "description": "The shellcracker. Grinds snails flat with plates in its throat.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
         "insect"
       ]
     }
   },
   {
-    "id": "saba",
-    "name": "Japanese Mackerel / Saba",
-    "type": "fish",
-    "family": "mackerel",
-    "rarity": "common",
-    "weight": 55,
-    "base_value": 15,
-    "size_lb": {
-      "min": 0.3,
-      "max": 3.5
-    },
-    "description": "Runs in numbers thick enough to darken the water, and spoils fast enough that it's eaten same-day or not at all.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "spoon",
-        "jig",
-        "flash",
-        "minnow"
-      ]
-    }
-  },
-  {
-    "id": "aji",
-    "name": "Japanese Jack Mackerel / Aji",
-    "type": "fish",
-    "family": "jack",
-    "rarity": "common",
-    "weight": 60,
-    "base_value": 14,
-    "size_lb": {
-      "min": 0.2,
-      "max": 2.9
-    },
-    "description": "The bread-and-butter catch off every pier in the bay, and the reason sabiki rigs exist.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "jig",
-        "spinner",
-        "minnow",
-        "flash"
-      ]
-    }
-  },
-  {
-    "id": "buri",
-    "name": "Japanese Amberjack / Buri",
-    "type": "fish",
-    "family": "jack",
-    "rarity": "uncommon",
-    "weight": 28,
-    "base_value": 70,
-    "size_lb": {
-      "min": 2,
-      "max": 88.2
-    },
-    "_note_size": "40.0kg is FishBase's published max weight, the more authoritative figure over the lower IGFA sport-record.",
-    "description": "Called something different at every stage of growth, and the fish behind more farmed sashimi than any other species in Japan.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "shallow",
-        "mid"
-      ],
-      "bait_tags": [
-        "jig",
-        "minnow",
-        "baitfish",
-        "spoon"
-      ],
-      "min_line_lb": 25
-    }
-  },
-  {
-    "id": "bluefin_tuna",
-    "name": "Pacific Bluefin Tuna",
-    "type": "fish",
-    "family": "tuna",
-    "rarity": "legendary",
-    "weight": 0.7,
-    "base_value": 1100,
-    "size_lb": {
-      "min": 40,
-      "max": 907.4
-    },
-    "_note_size": "907lb 6oz, Donna Pascoe, Three Kings, New Zealand, 2014 - the IGFA all-tackle record. Not caught in Japan, but used directly since Pacific Bluefin is one genuinely interconnected migratory population, not a case needing venue-specific trimming.",
-    "description": "Near Threatened, and still recovering from under 5% of its original biomass. Runs the whole width of the Pacific in a single migration.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "baitfish",
-        "cutbait",
-        "jig",
-        "saltwater"
-      ],
-      "min_line_lb": 100
-    }
-  },
-  {
-    "id": "yellowfin_tuna",
-    "name": "Yellowfin Tuna",
-    "type": "fish",
-    "family": "tuna",
-    "rarity": "legendary",
-    "weight": 0.65,
-    "base_value": 950,
-    "size_lb": {
-      "min": 15,
-      "max": 427
-    },
-    "_note_size": "427lb, Mike Livingston, Cabo San Lucas, 2012 - IGFA all-tackle record.",
-    "description": "Bright-finned and built for speed, and the tuna behind most of the world's sashimi counters.",
-    "requires": {
-      "locations": [
-        "osaka_bay",
-        "key_west_florida",
-        "mozambique"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "baitfish",
-        "jig",
-        "flash",
-        "saltwater"
-      ],
-      "min_line_lb": 60
-    }
-  },
-  {
-    "id": "albacore_tuna",
-    "name": "Albacore Tuna",
-    "type": "fish",
-    "family": "tuna",
-    "rarity": "rare",
-    "weight": 10,
-    "base_value": 100,
-    "size_lb": {
-      "min": 3,
-      "max": 88
-    },
-    "description": "Long-finned and pale-fleshed, canned more than any other tuna on Earth.",
-    "requires": {
-      "locations": [
-        "osaka_bay",
-        "new_zealand"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "jig",
-        "spoon",
-        "flash",
-        "minnow"
-      ],
-      "min_line_lb": 20
-    }
-  },
-  {
-    "id": "skipjack_tuna",
-    "name": "Skipjack Tuna / Bonito",
-    "type": "fish",
-    "family": "tuna",
-    "rarity": "uncommon",
-    "weight": 30,
-    "base_value": 40,
-    "size_lb": {
-      "min": 2,
-      "max": 46.3
-    },
-    "description": "Fast, small, and the tuna behind katsuobushi - the shaved bonito flakes on every bowl of dashi.",
-    "requires": {
-      "locations": [
-        "osaka_bay",
-        "key_west_florida",
-        "mozambique",
-        "new_zealand"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "jig",
-        "spoon",
-        "minnow"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "japanese_spanish_mackerel",
-    "name": "Japanese Spanish Mackerel",
-    "type": "fish",
-    "family": "mackerel",
-    "rarity": "rare",
-    "weight": 12,
-    "base_value": 90,
-    "size_lb": {
-      "min": 1,
-      "max": 23.3
-    },
-    "description": "Near Threatened from decades of heavy fishing pressure across its range.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "spoon",
-        "flash",
-        "minnow",
-        "jig"
-      ],
-      "min_line_lb": 20
-    }
-  },
-  {
-    "id": "blue_marlin",
-    "name": "Blue Marlin",
-    "type": "fish",
-    "family": "billfish",
-    "rarity": "legendary",
-    "weight": 0.6,
-    "base_value": 1150,
-    "size_lb": {
-      "min": 50,
-      "max": 1150
-    },
-    "_note_size": "The real IGFA all-tackle record (1,376lb, Jay de Beaubien, Hawaii, 1982) clears monster's 1200lb ceiling - capped here the same way Beluga Sturgeon's real record was, rather than transcribed.",
-    "description": "Cobalt-backed and built to outrun anything in the water, including the boat.",
-    "requires": {
-      "locations": [
-        "osaka_bay",
-        "key_west_florida",
-        "mozambique"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "baitfish",
-        "cutbait",
-        "flash",
-        "saltwater"
-      ],
-      "min_line_lb": 100
-    }
-  },
-  {
-    "id": "mahi_mahi",
-    "name": "Mahi-Mahi",
-    "type": "fish",
-    "family": "dolphinfish",
-    "rarity": "uncommon",
-    "weight": 25,
-    "base_value": 65,
-    "size_lb": {
-      "min": 3,
-      "max": 88
-    },
-    "description": "Grows faster than almost any fish in the sea, and loses its color within minutes of coming aboard.",
-    "requires": {
-      "locations": [
-        "osaka_bay",
-        "key_west_florida",
-        "mozambique"
-      ],
-      "depth": [
-        "mid"
-      ],
-      "bait_tags": [
-        "jig",
-        "spoon",
-        "flash",
-        "baitfish"
-      ],
-      "min_line_lb": 20
-    }
-  },
-  {
-    "id": "japanese_sardine",
-    "name": "Japanese Sardine",
+    "id": "golden_shiner",
+    "name": "Golden Shiner",
     "type": "fish",
     "family": "baitfish",
     "rarity": "common",
-    "weight": 130,
+    "weight": 85,
     "base_value": 3,
     "size_lb": {
-      "min": 0.05,
-      "max": 0.22
+      "min": 0.1,
+      "max": 0.8
     },
-    "description": "Schools by the million, and everything bigger in the bay eats it.",
+    "description": "A flash of brass in the shallows. Worth more as bait than as dinner.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "cypress_creek_texas"
       ],
       "depth": [
+        "shallow",
         "mid"
       ],
       "bait_tags": [
+        "worm",
         "dough",
-        "insect",
-        "shrimp"
+        "insect"
       ]
     }
   },
   {
-    "id": "madai",
-    "name": "Red Seabream / Madai",
+    "id": "largemouth_bass",
+    "name": "Largemouth Bass",
     "type": "fish",
-    "family": "porgy",
-    "rarity": "uncommon",
-    "weight": 25,
-    "base_value": 80,
+    "family": "bass",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 12,
     "size_lb": {
       "min": 1,
-      "max": 25.6
+      "max": 8
     },
-    "_note_size": "11.60kg, Kashima Nada, Ibaraki, August 2020 - Japan's own national game-fishing record.",
-    "description": "Served whole at New Year and weddings alike - the fish of celebration in Japan.",
+    "description": "A broad-mouthed ambush predator common to warm freshwater.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
+        "shallow",
         "mid"
       ],
-      "bait_tags": [
-        "shrimp",
-        "crustacean",
-        "worm",
-        "jig"
+      "time": [
+        "dawn",
+        "day",
+        "dusk"
       ],
-      "min_line_lb": 20
+      "weather": [
+        "clear",
+        "cloudy",
+        "rain"
+      ],
+      "seasons": [
+        "spring",
+        "summer",
+        "fall"
+      ],
+      "bait_tags": [
+        "worm",
+        "minnow",
+        "spinner",
+        "crankbait"
+      ],
+      "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "rod": "finesse_bass_rod",
+      "lure": "inline_spinner_lure",
+      "depth": "mid"
     }
   },
   {
-    "id": "amadai",
-    "name": "Horsehead Tilefish / Amadai",
+    "id": "black_crappie",
+    "name": "Black Crappie",
     "type": "fish",
-    "family": "tilefish",
+    "family": "panfish",
     "rarity": "uncommon",
-    "weight": 30,
-    "base_value": 45,
+    "weight": 45,
+    "base_value": 14,
     "size_lb": {
-      "min": 0.3,
-      "max": 2.9
+      "min": 0.4,
+      "max": 3.5
     },
-    "description": "Digs a burrow in soft sand and rarely strays far from the door.",
+    "description": "Papermouth. Hooks tear free if you pull too hard.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid"
       ],
+      "time": [
+        "dawn",
+        "dusk"
+      ],
       "bait_tags": [
+        "minnow",
         "worm",
-        "shrimp",
-        "crustacean"
+        "spinner"
       ]
     }
   },
   {
-    "id": "pacific_cod",
-    "name": "Pacific Cod",
+    "id": "channel_catfish",
+    "name": "Channel Catfish",
     "type": "fish",
-    "family": "cod",
+    "family": "catfish",
     "rarity": "common",
-    "weight": 50,
-    "base_value": 22,
-    "size_lb": {
-      "min": 2,
-      "max": 50
-    },
-    "description": "A cold-water bottom feeder that will eat almost anything that fits in its mouth.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "worm",
-        "jig",
-        "baitfish"
-      ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "walleye_pollock",
-    "name": "Walleye Pollock",
-    "type": "fish",
-    "family": "cod",
-    "rarity": "common",
-    "weight": 60,
+    "weight": 70,
     "base_value": 15,
     "size_lb": {
-      "min": 0.5,
-      "max": 8.6
+      "min": 2,
+      "max": 25
     },
-    "_note_size": "IUCN lists this species Near Threatened, driven by one historically-collapsed Aleutian Basin stock - but it remains one of the most heavily and sustainably fished whitefish on Earth elsewhere in its range, hence common rather than rare here.",
-    "description": "The single most-landed whitefish in the world, and the fish behind most imitation crab.",
+    "description": "Whiskered and patient. Feeds by smell, which is why it finds the worst bait you own.",
     "requires": {
       "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "jig",
-        "minnow",
-        "worm"
-      ]
-    }
-  },
-  {
-    "id": "tachiuo",
-    "name": "Japanese Hairtail / Tachiuo",
-    "type": "fish",
-    "family": "hairtail",
-    "rarity": "common",
-    "weight": 55,
-    "base_value": 20,
-    "size_lb": {
-      "min": 0.5,
-      "max": 13.2
-    },
-    "_note_size": "Paired with Trichiurus japonicus specifically - a real, distinct species resolved from Japanese specimens, not the circumglobal T. lepturus 'Largehead Hairtail' the English name usually points to.",
-    "description": "A blade of silver over two meters long and barely wider than a hand, hunting head-up in the water column at dusk.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid",
@@ -5751,92 +2115,35 @@ defineContent("fish.json", [
         "night"
       ],
       "bait_tags": [
-        "minnow",
-        "baitfish",
-        "jig",
-        "flash"
+        "worm",
+        "stinkbait",
+        "cutbait"
       ],
-      "min_line_lb": 15
-    }
-  },
-  {
-    "id": "kinmedai",
-    "name": "Alfonsino",
-    "type": "fish",
-    "family": "alfonsino",
-    "rarity": "rare",
-    "weight": 10,
-    "base_value": 130,
-    "size_lb": {
-      "min": 0.5,
-      "max": 8.8
+      "min_line_lb": 10
     },
-    "_note_size": "4.0kg, FishBase's published max weight. Given at mid+deep rather than deep-only, both for the real range (25-1250m, usually 400-600m) and because 8.8lb clears the heavy rod tier's 8lb floor with only real margin.",
-    "description": "Bright red and huge-eyed, hauled up from hundreds of meters down for New Year's sushi.",
-    "requires": {
-      "locations": [
-        "osaka_bay",
-        "mozambique",
-        "new_zealand"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "shrimp",
-        "cutbait",
-        "jig"
-      ],
-      "min_line_lb": 6
+    "perfect_setup": {
+      "bait": "chicken_liver_bait",
+      "depth": "deep"
     }
   },
   {
-    "id": "sablefish",
-    "name": "Sablefish / Gindara",
+    "id": "bowfin",
+    "name": "Bowfin",
     "type": "fish",
-    "family": "sablefish",
+    "family": "primitive",
     "rarity": "uncommon",
-    "weight": 25,
-    "base_value": 60,
+    "weight": 30,
+    "base_value": 28,
     "size_lb": {
       "min": 2,
-      "max": 55.1
+      "max": 18
     },
-    "_note_size": "Corrected from the source list's 'Longspine Sablefish' - no such species or qualifier exists in Anoplopomatidae (only two species total worldwide). Plain sablefish's own range genuinely reaches southern Japan.",
-    "description": "Black-skinned and buttery, best known in Japan marinated in miso as gindara.",
+    "description": "A living fossil that breathes air and holds a grudge.",
     "requires": {
       "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "jig",
-        "worm"
-      ],
-      "min_line_lb": 25
-    }
-  },
-  {
-    "id": "akamutsu",
-    "name": "Blackthroat Seaperch / Akamutsu",
-    "type": "fish",
-    "family": "seaperch",
-    "rarity": "rare",
-    "weight": 9,
-    "base_value": 100,
-    "size_lb": {
-      "min": 0.5,
-      "max": 5
-    },
-    "_note_size": "No formal max-weight record was found; weight uses Mebaru's (Sebastes inermis, 35.9cm/800g) own published regression against this species' own 40-60cm length range.",
-    "description": "The black lining of its throat gives it away when the mouth opens - the rest of the fish is bright rose-red.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid",
@@ -5844,245 +2151,253 @@ defineContent("fish.json", [
       ],
       "bait_tags": [
         "cutbait",
-        "shrimp",
-        "jig"
-      ],
-      "min_line_lb": 6
-    }
-  },
-  {
-    "id": "silver_scabbardfish",
-    "name": "Silver Scabbardfish",
-    "type": "fish",
-    "family": "hairtail",
-    "rarity": "uncommon",
-    "weight": 22,
-    "base_value": 55,
-    "size_lb": {
-      "min": 1,
-      "max": 17.6
-    },
-    "_note_size": "Replaces the source list's unverifiable 'Japanese Scabbardfish (Lepidopus japonicus)', which does not appear in FishBase, WoRMS or Eschmeyer's Catalog under that name. Lepidopus caudatus is real and FishBase explicitly documents it reaching Japan.",
-    "description": "Ribbon-bodied and silver, close enough in shape to Tachiuo to share a family, just from deeper water.",
-    "requires": {
-      "locations": [
-        "osaka_bay",
-        "mozambique"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "baitfish",
-        "jig"
+        "minnow",
+        "worm"
       ],
       "min_line_lb": 12
     }
   },
   {
-    "id": "japanese_butterfish",
-    "name": "Japanese Butterfish",
+    "id": "smallmouth_bass",
+    "name": "Smallmouth Bass",
     "type": "fish",
-    "family": "butterfish",
+    "family": "bass",
     "rarity": "uncommon",
-    "weight": 24,
-    "base_value": 60,
+    "weight": 40,
+    "base_value": 24,
     "size_lb": {
       "min": 1,
-      "max": 22.5
+      "max": 6
     },
-    "description": "Also called Pacific barrelfish - round-bodied and rich enough to earn the name.",
+    "description": "Bronze and furious. Pound for pound it out-fights everything in the river.",
     "requires": {
       "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "deep"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "jig",
-        "shrimp"
-      ],
-      "min_line_lb": 14
-    }
-  },
-  {
-    "id": "pacific_armorhead",
-    "name": "Pacific Armorhead",
-    "type": "fish",
-    "family": "armorhead",
-    "rarity": "rare",
-    "weight": 8,
-    "base_value": 120,
-    "size_lb": {
-      "min": 0.3,
-      "max": 2.6
-    },
-    "_note_size": "Corrected to Pentaceros wheeleri, the real Japan-adjacent species (Emperor Seamounts) - the source list's Pseudopentaceros richardsoni is a Southern Hemisphere species with no Japan record at all. Given at mid+deep: juveniles are genuinely epipelagic before settling on seamounts as adults.",
-    "description": "Boom-and-bust by nature - dense, unpredictable aggregations on seamounts that collapsed under 1970s-80s trawling and still haven't fully recovered.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
+        "river_bend",
+        "cypress_creek_texas",
+        "lake_erie"
       ],
       "depth": [
         "mid",
         "deep"
       ],
-      "bait_tags": [
-        "shrimp",
-        "jig",
-        "minnow"
-      ]
-    }
-  },
-  {
-    "id": "greeneye",
-    "name": "Big-eyed Greeneye",
-    "type": "fish",
-    "family": "greeneye",
-    "rarity": "common",
-    "weight": 100,
-    "base_value": 5,
-    "size_lb": {
-      "min": 0.05,
-      "max": 0.3
-    },
-    "_note_size": "Real depth citation (300-350m) is narrower than this venue's other mid+deep fish - kept mid+deep rather than excluded or deep-only (which would be mechanically uncatchable at 0.3lb).",
-    "description": "Named for its eyes, which glow green in a diver's light. Bathydemersal and rarely seen alive.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "mid",
-        "deep"
+      "weather": [
+        "clear",
+        "cloudy"
       ],
       "bait_tags": [
-        "shrimp",
-        "worm",
-        "minnow"
-      ]
-    }
-  },
-  {
-    "id": "deep_sea_smelt",
-    "name": "Deep-sea Smelt",
-    "type": "fish",
-    "family": "baitfish",
-    "rarity": "common",
-    "weight": 120,
-    "base_value": 4,
-    "size_lb": {
-      "min": 0.02,
-      "max": 0.15
-    },
-    "description": "Barely bigger than a finger, and a staple in the diet of everything larger down here.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "dough",
-        "insect",
-        "shrimp"
-      ]
-    }
-  },
-  {
-    "id": "broadbanded_thornyhead",
-    "name": "Broadbanded Thornyhead",
-    "type": "fish",
-    "family": "thornyhead",
-    "rarity": "rare",
-    "weight": 8,
-    "base_value": 110,
-    "size_lb": {
-      "min": 0.3,
-      "max": 3.5
-    },
-    "_note_size": "Stands in for the source list's generic 'Deep-sea Rockfish (Sebastolobus spp.)' - Sebastolobus macrochir is the real single species documented specifically off Japan (Sagami Bay to the Kuril Islands), unlike S. alascanus/altivelis, which are North American Pacific species. No formal weight record found; estimated via Mebaru's own regression. Its real depth range (257-1537m) is deeper than this venue's other mid+deep fish.",
-    "description": "Spine-crowned and slow-growing, hauled up from well past where sunlight reaches.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "cutbait",
-        "shrimp",
-        "jig"
-      ]
-    }
-  },
-  {
-    "id": "baramenuke",
-    "name": "Brickred Rockfish / Baramenuke",
-    "type": "fish",
-    "family": "rockfish",
-    "rarity": "rare",
-    "weight": 8,
-    "base_value": 115,
-    "size_lb": {
-      "min": 0.5,
-      "max": 4.4
-    },
-    "_note_size": "Replaces the source list's 'Blackbelly Rosefish / Sebastes spp.' - Blackbelly Rosefish is the real common name of Helicolenus dactylopterus, an Atlantic-only species not even in genus Sebastes. Sebastes baramenuke is a real Sebastes documented in northern Japan. No formal weight record found; estimated via Mebaru's own regression.",
-    "description": "Deep, slow-growing, and viviparous - it bears live young rather than laying eggs.",
-    "requires": {
-      "locations": [
-        "osaka_bay"
-      ],
-      "depth": [
-        "mid",
-        "deep"
-      ],
-      "bait_tags": [
-        "shrimp",
-        "worm",
-        "jig"
+        "minnow",
+        "crankbait",
+        "spinner",
+        "crustacean"
       ],
       "min_line_lb": 10
     }
   },
   {
-    "id": "anglerfish_monkfish",
-    "name": "Anglerfish / Monkfish",
+    "id": "freshwater_drum",
+    "name": "Freshwater Drum",
     "type": "fish",
-    "family": "anglerfish",
-    "rarity": "rare",
-    "weight": 9,
-    "base_value": 105,
+    "family": "drum",
+    "rarity": "common",
+    "weight": 58,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
-      "max": 7.7
+      "max": 15
     },
-    "_note_size": "3.5kg/7.7lb, FishBase's published max weight - under the heavy rod tier's 8lb floor. Given at mid+deep rather than deep-only to stay genuinely catchable, matching the Phase 47 Burbot fix; also biologically real, since Lophius litulon ranges across a wide shelf depth, not just the seafloor's deepest reach.",
-    "description": "Almost entirely mouth, with a lure of skin dangling in front of it to bring dinner within striking range.",
+    "description": "Grunts at you from the bottom of the boat. Nobody is quite sure why.",
     "requires": {
       "locations": [
-        "osaka_bay"
+        "lake_erie",
+        "river_bend",
+        "cypress_creek_texas"
       ],
       "depth": [
         "mid",
         "deep"
       ],
       "bait_tags": [
-        "cutbait",
-        "baitfish",
-        "jig"
+        "worm",
+        "crustacean",
+        "cutbait"
+      ]
+    }
+  },
+  {
+    "id": "white_crappie",
+    "name": "White Crappie",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "uncommon",
+    "weight": 42,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.3,
+      "max": 5.2
+    },
+    "description": "Silver cousin to the black crappie. Schools deep, scatters at the first splash.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "longear_sunfish",
+    "name": "Longear Sunfish",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "uncommon",
+    "weight": 38,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.05,
+      "max": 1.75
+    },
+    "description": "Small enough to laugh at, colored like it knows better. Every fin's got a reason to be that bright.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "spotted_bass",
+    "name": "Spotted Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "uncommon",
+    "weight": 36,
+    "base_value": 26,
+    "size_lb": {
+      "min": 0.5,
+      "max": 11
+    },
+    "description": "Looks like a smallmouth, fights like a largemouth, settles for neither's reputation.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "crankbait",
+        "spinner",
+        "crustacean"
       ],
       "min_line_lb": 8
     }
   },
+  {
+    "id": "rio_grande_cichlid",
+    "name": "Rio Grande Cichlid",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "uncommon",
+    "weight": 34,
+    "base_value": 22,
+    "size_lb": {
+      "min": 0.1,
+      "max": 2.1
+    },
+    "description": "South Texas' own. Territorial enough to charge a bait twice its size out of spite.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "crustacean"
+      ]
+    }
+  },
+  {
+    "id": "alligator_gar",
+    "name": "Alligator Gar",
+    "type": "fish",
+    "family": "gar",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 1050,
+    "size_lb": {
+      "min": 15,
+      "max": 280
+    },
+    "description": "Older than the river it swims in. Armor-plated, ambush-built, and considerably larger than the boat.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "minnow",
+        "stinkbait"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "paddlefish",
+    "name": "Paddlefish",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 900,
+    "size_lb": {
+      "min": 15,
+      "max": 170
+    },
+    "description": "A prehistoric filter-feeder with a paddle for a nose and no interest whatsoever in your lure - until, somehow, it bites anyway.",
+    "requires": {
+      "locations": [
+        "cypress_creek_texas"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait"
+      ],
+      "min_line_lb": 30
+    }
+  }
+]);
+
+defineContent("fish_key_west_florida.json", [
   {
     "id": "bonefish",
     "name": "Bonefish",
@@ -7651,7 +3966,713 @@ defineContent("fish.json", [
       ],
       "min_line_lb": 80
     }
+  }
+]);
+
+defineContent("fish_lake_erie.json", [
+  {
+    "id": "pumpkinseed",
+    "name": "Pumpkinseed",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.15,
+      "max": 1.2
+    },
+    "description": "Orange-bellied and painted like a stained glass window.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
   },
+  {
+    "id": "golden_koi",
+    "name": "Golden Koi",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "epic",
+    "weight": 3,
+    "base_value": 240,
+    "size_lb": {
+      "min": 3,
+      "max": 18
+    },
+    "description": "Somebody's pond overflowed years ago. It has been eating well ever since.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "day"
+      ],
+      "weather": [
+        "clear"
+      ],
+      "bait_tags": [
+        "dough",
+        "corn",
+        "bread"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "the_pier_ghost",
+    "name": "The Pier Ghost",
+    "type": "fish",
+    "family": "unknown",
+    "rarity": "mythic",
+    "_note_weight": "At 0.08 this worked out at one sighting every seven in-game years, which is not a chase, it is a rumour. 0.4 puts it at roughly one a year for someone fishing normally, and much sooner for anyone who deliberately hunts foggy nights. Lower it if that feels too generous.",
+    "weight": 0.4,
+    "base_value": 3200,
+    "size_lb": {
+      "min": 1,
+      "max": 60
+    },
+    "description": "Nobody agrees on what it is. Everybody agrees it was there.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "fog"
+      ],
+      "min_line_lb": 40,
+      "max_line_visibility": 2
+    }
+  },
+  {
+    "id": "lake_trout",
+    "name": "Lake Trout",
+    "type": "fish",
+    "family": "trout",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 140,
+    "size_lb": {
+      "min": 2,
+      "max": 72
+    },
+    "description": "Pulled back from local extinction one stocked fingerling at a time. Erie's eastern basin only saw them spawning on their own again in 2021, the first time in more than sixty years.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "spoon",
+        "crankbait"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "lake_whitefish",
+    "name": "Lake Whitefish",
+    "type": "fish",
+    "family": "whitefish",
+    "rarity": "uncommon",
+    "weight": 32,
+    "base_value": 30,
+    "size_lb": {
+      "min": 0.5,
+      "max": 14.4
+    },
+    "description": "A soft-mouthed bottom feeder that once filled commercial nets by the million pounds a year. Warmer winters and less ice cover have it sliding again just as it looked like it might come all the way back.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "burbot",
+    "name": "Burbot",
+    "type": "fish",
+    "family": "burbot",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 95,
+    "size_lb": {
+      "min": 1,
+      "max": 25.1
+    },
+    "description": "The only freshwater member of the cod family, and built like one - eel-bodied, one chin whisker, and never seen unless you're fishing the bottom after dark.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "minnow",
+        "worm"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "rock_bass",
+    "name": "Rock Bass",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.15,
+      "max": 3
+    },
+    "description": "Red-eyed and rock-hugging. One of the two tied world records for the species came out of this very lake.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "white_perch",
+    "name": "White Perch",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.2,
+      "max": 4.9
+    },
+    "description": "Not a true perch at all - closer kin to the White Bass than to the Yellow Perch. Spread through the lake thoroughly enough that most anglers call it a nuisance.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "rainbow_smelt",
+    "name": "Rainbow Smelt",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.4
+    },
+    "description": "Runs upriver by the thousands every spring, thin enough that the light shows through it.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "seasons": [
+        "spring"
+      ],
+      "bait_tags": [
+        "insect",
+        "worm",
+        "dough"
+      ]
+    }
+  },
+  {
+    "id": "emerald_shiner",
+    "name": "Emerald Shiner",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 145,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.05
+    },
+    "description": "Barely bigger than a fingernail, and the single most important meal in the whole lake - everything with a mouth big enough eats these.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "insect",
+        "dough",
+        "worm"
+      ]
+    }
+  }
+]);
+
+defineContent("fish_lake_malawi.json", [
+  {
+    "id": "usipa",
+    "name": "Usipa",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 150,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.04
+    },
+    "description": "A finger-length cyprinid that schools by the billions - Lake Malawi's single biggest fishery by weight, outweighing every other species in the lake combined.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "kasawala_chambo",
+    "name": "Kasawala Chambo",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 80,
+    "size_lb": {
+      "min": 0.3,
+      "max": 2.4
+    },
+    "description": "One of the Oreochromis species that make up Chambo, once the backbone of Malawi's fishing economy. Decades of overfishing have put it on the IUCN Red List as Critically Endangered.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "corn",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "lidole_chambo",
+    "name": "Lidole Chambo",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 75,
+    "size_lb": {
+      "min": 0.25,
+      "max": 2.09
+    },
+    "description": "A second chambo species, smaller than its Kasawala cousin and just as hard-hit - chambo landings have fallen so far that the fishery they built is now on the edge of collapse.",
+    "_note_taxonomy": "A third recognized chambo species, Oreochromis karongae (now synonymized with the once-separate O. saka), is real and also Critically Endangered, but no max-weight record independent of these two was found - rather than invent one, it's left out rather than added as a guess.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "corn",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "utaka",
+    "name": "Utaka",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "common",
+    "weight": 140,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.07
+    },
+    "description": "Not one species but dozens - small, mouthbrooding, plankton-feeding cichlids across two genera, netted and sold as a single commercial catch-all.",
+    "_note_size": "No single utaka species has a formal catch record as a group; size uses Copadichromis virginalis (13.2cm TL, the best-documented utaka species) run through its own published length-weight regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "insect",
+        "dough",
+        "worm"
+      ]
+    }
+  },
+  {
+    "id": "bumblebee_cichlid",
+    "name": "Bumblebee Cichlid",
+    "type": "fish",
+    "family": "mbuna",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 16,
+    "size_lb": {
+      "min": 0.005,
+      "max": 0.03
+    },
+    "description": "Banded like its namesake and just as willing to make a scene - a rock-dwelling cichlid that holds one patch of reef and picks fights well above its size.",
+    "_note_size": "Aquarium-trade sources claim 15-20cm, but the best-documented wild max length record is only 9.4cm SL; weight uses that figure through the species' own published regression rather than the larger, captive-fed aquarium figure.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "blue_mbuna",
+    "name": "Blue Mbuna",
+    "type": "fish",
+    "family": "mbuna",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.03,
+      "max": 0.21
+    },
+    "description": "A blunt-headed rock-scraper that spends its whole life grazing algae off the same stretch of boulders.",
+    "_note_size": "One outlying source lists a 30cm SL max that no corroborating source repeats; used the well-corroborated 17cm TL max instead, through the species' own published regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "auratus_cichlid",
+    "name": "Auratus Cichlid",
+    "type": "fish",
+    "family": "mbuna",
+    "rarity": "common",
+    "weight": 135,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.04
+    },
+    "description": "One of the hardiest, most widespread mbuna in the lake, and one of the first Malawi cichlids ever kept in a home aquarium.",
+    "_note_size": "Max length 11cm TL, run through the species' own published regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "red_zebra_cichlid",
+    "name": "Red Zebra Cichlid",
+    "type": "fish",
+    "family": "mbuna",
+    "rarity": "common",
+    "weight": 125,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.003,
+      "max": 0.02
+    },
+    "description": "Comes in more color morphs than almost any fish in the lake - the reddish-orange form that gave it its name is just one of several.",
+    "_note_size": "Wild max length is 7.9cm SL (males), notably smaller than aquarium-trade claims of 10-12.7cm; run through the species' own published regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "malawi_tigerfish",
+    "name": "Malawi Tigerfish",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "uncommon",
+    "weight": 32,
+    "base_value": 35,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.55
+    },
+    "description": "A slender, silver, open-water predator built like a torpedo - colored and shaped enough like a true tigerfish to earn the name, but no closer relative of one than any other cichlid in the lake.",
+    "_note_size": "Max length 28cm TL run through the species' own published regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "kampango",
+    "name": "Kampango",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 110,
+    "size_lb": {
+      "min": 2,
+      "max": 21
+    },
+    "description": "The lake's largest true catfish, and Critically Endangered - its population fell more than 90 percent between 2006 and 2016. Hunts at night, and is blamed for eating more small cichlids than anything else in the lake.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "minnow"
+      ],
+      "min_line_lb": 14
+    }
+  },
+  {
+    "id": "cornish_jack",
+    "name": "Cornish Jack",
+    "type": "fish",
+    "family": "mormyrid",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 95,
+    "size_lb": {
+      "min": 1,
+      "max": 10
+    },
+    "description": "The largest of the lake's six mormyrid species, and an electric one - it reads its surroundings through weak pulses instead of eyesight. Small groups shelter together in caves by day and hunt cichlids over the reefs at night.",
+    "_note_size": "10lb/4.5kg is this species' own documented Lake Malawi maximum; elsewhere in Africa it grows much larger (up to 15kg/33lb), but that record wasn't caught in this lake, so it's not used here.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait",
+        "spinner"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "mpasa",
+    "name": "Mpasa",
+    "type": "fish",
+    "family": "cyprinid",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 50,
+    "size_lb": {
+      "min": 0.5,
+      "max": 6
+    },
+    "description": "Shaped and colored enough like a trout to earn the nickname Lake Salmon, though it's a true cyprinid with no relation to one. Runs up the lake's inflow rivers to spawn, and is prized by anglers for it.",
+    "_note_size": "Sources disagree sharply on this species' real size - one commonly-cited max length is only 47cm TL, but field studies of actual spawning runs report a 60cm mean length and a widely cited 70cm max. Weight here uses the higher, field-consistent 70cm figure through the species' own published regression, not an unsourced ~8.8lb figure some secondary sources repeat.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "sanjika",
+    "name": "Sanjika",
+    "type": "fish",
+    "family": "cyprinid",
+    "rarity": "uncommon",
+    "weight": 38,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.67
+    },
+    "description": "Mpasa's smaller, more heavily barred cousin, and a predator in its own right - Usipa make up a good share of its diet.",
+    "_note_size": "No formal max-weight record was found; weight uses this species' own max length (34cm TL) through Mpasa's own published regression (same genus).",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "malawi_labeo",
+    "name": "Malawi Labeo",
+    "type": "fish",
+    "family": "cyprinid",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 85,
+    "size_lb": {
+      "min": 0.15,
+      "max": 1
+    },
+    "description": "A sandy-bottom grazer that once filled seine nets by the thousand along sheltered shorelines. Formerly one of the most abundant fish in the lake, it's Critically Endangered now - the same overfishing that gutted Chambo.",
+    "_note_size": "No formal max-weight record was found for this species; weight uses its Lake-Malawi-specific max length (35cm TL, smaller than the species' overall 39cm max elsewhere) through a genus-level regression.",
+    "requires": {
+      "locations": [
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "dough",
+        "corn"
+      ]
+    }
+  }
+]);
+
+defineContent("fish_mozambique.json", [
   {
     "id": "spotted_grunter",
     "name": "Spotted Grunter",
@@ -9183,7 +6204,10 @@ defineContent("fish.json", [
       ],
       "min_line_lb": 15
     }
-  },
+  }
+]);
+
+defineContent("fish_new_zealand.json", [
   {
     "id": "nz_snapper",
     "name": "Snapper",
@@ -10168,10 +7192,3016 @@ defineContent("fish.json", [
   }
 ]);
 
+defineContent("fish_nile_river_egypt.json", [
+  {
+    "id": "nile_perch",
+    "name": "Nile Perch",
+    "type": "fish",
+    "family": "perch",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 55,
+    "size_lb": {
+      "min": 3,
+      "max": 230
+    },
+    "description": "The Nile's apex predator, and abundant enough that introducing it to Lake Victoria wiped out most of the lake's native cichlids within a generation.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "minnow",
+        "spinner"
+      ],
+      "min_line_lb": 45
+    }
+  },
+  {
+    "id": "nile_tilapia",
+    "name": "Nile Tilapia",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "common",
+    "weight": 140,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.3,
+      "max": 9.5
+    },
+    "description": "The most farmed fish on the planet - and long before anyone farmed it, it was already here.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt",
+        "lake_malawi"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "corn",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "african_catfish",
+    "name": "African Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 24,
+    "size_lb": {
+      "min": 2,
+      "max": 130
+    },
+    "description": "Whiskered, air-gulping, and willing to eat almost anything - including, on a bad day, each other.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt",
+        "lake_malawi"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "stinkbait",
+        "cutbait",
+        "worm",
+        "crustacean"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "tigerfish",
+    "name": "Tigerfish",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 95,
+    "size_lb": {
+      "min": 1,
+      "max": 9
+    },
+    "description": "Interlocking, razor teeth and a reputation for striking anything that moves - lure included, and often before the lure has even landed.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "spinner",
+        "crankbait",
+        "baitfish",
+        "cutbait"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "electric_catfish",
+    "name": "Electric Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "legendary",
+    "weight": 0.7,
+    "base_value": 900,
+    "size_lb": {
+      "min": 10,
+      "max": 51
+    },
+    "description": "Delivers a jolt strong enough to stun prey twice its size, and spends its days hidden in rock crevices avoiding exactly the kind of attention you're about to give it.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "worm"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "elephant_fish",
+    "name": "Elephantfish",
+    "type": "fish",
+    "family": "mormyrid",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 26,
+    "size_lb": {
+      "min": 0.5,
+      "max": 9.3
+    },
+    "description": "Navigates muddy water with a weak electric field instead of eyesight - the long, trunk-like chin is doing more work than the eyes ever do.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "giant_nile_barb",
+    "name": "Giant Nile Barb",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 65,
+    "size_lb": {
+      "min": 2,
+      "max": 15
+    },
+    "description": "A river carp built at scale, running upstream in a flood-season push that only lasts a few weeks a year.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "seasons": [
+        "summer",
+        "fall"
+      ],
+      "bait_tags": [
+        "dough",
+        "corn",
+        "worm",
+        "crustacean"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "african_barb",
+    "name": "African Barb",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.1,
+      "max": 1.8
+    },
+    "description": "A small, hardy generalist that's everywhere and eats everything - the Nile's answer to the minnow.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "dough",
+        "corn"
+      ]
+    }
+  },
+  {
+    "id": "african_knifefish",
+    "name": "African Knifefish",
+    "type": "fish",
+    "family": "knifefish",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 28,
+    "size_lb": {
+      "min": 0.1,
+      "max": 1
+    },
+    "description": "Swims by rippling one long fin down its whole underside - backward as easily as forward.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "bagrus_catfish",
+    "name": "Bagrus Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 38,
+    "size_lb": {
+      "min": 3,
+      "max": 77
+    },
+    "description": "Known locally as semutundu - an important commercial catch wherever it turns up, but never in the numbers of its smaller cousins.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "minnow"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "squeaker_catfish",
+    "name": "Squeaker Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "uncommon",
+    "weight": 32,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.2,
+      "max": 2
+    },
+    "description": "Named for the sound it makes rubbing its pectoral spines - you'll hear it in your hand before you understand why it's called that.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "upside_down_catfish",
+    "name": "Upside-Down Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 135,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.3
+    },
+    "description": "Spends most of its life swimming belly-up, which turns out to be the correct orientation for feeding off the underside of things.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "sharptooth_catfish",
+    "name": "Sharptooth Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 58,
+    "base_value": 20,
+    "size_lb": {
+      "min": 2,
+      "max": 33
+    },
+    "description": "A close cousin of the more famous African Catfish, sharing the same taste for anything it can fit in its mouth.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "stinkbait",
+        "cutbait",
+        "worm"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "vundu_catfish",
+    "name": "Vundu Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "legendary",
+    "weight": 0.8,
+    "base_value": 950,
+    "size_lb": {
+      "min": 20,
+      "max": 121
+    },
+    "description": "The largest true catfish in this stretch of river, and one that prefers the deep, still pools nobody bothers to check.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "minnow"
+      ],
+      "min_line_lb": 50
+    }
+  },
+  {
+    "id": "african_butter_catfish",
+    "name": "African Butter Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 120,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.55
+    },
+    "description": "Travels in tight schools near the surface, silver flashes that scatter the instant a shadow crosses the water.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "african_glass_catfish",
+    "name": "African Glass Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 125,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.2
+    },
+    "description": "Nearly see-through, and never alone - where there's one, there are usually thirty more just out of sight.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "african_pike",
+    "name": "African Pike",
+    "type": "fish",
+    "family": "characin",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 70,
+    "size_lb": {
+      "min": 1,
+      "max": 9
+    },
+    "description": "An ambush predator built like a spear, with a bite to match its name even though it isn't related to a real pike at all.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "crankbait",
+        "spinner",
+        "cutbait"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "bichir",
+    "name": "Bichir",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 90,
+    "size_lb": {
+      "min": 1,
+      "max": 6
+    },
+    "description": "An armored, air-breathing throwback that looks like it swam straight out of the fossil record - because it basically did.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "minnow"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "senegal_bichir",
+    "name": "Senegal Bichir",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 30,
+    "size_lb": {
+      "min": 0.3,
+      "max": 4
+    },
+    "description": "The smallest and most common of the river's living fossils - still built like something out of the Paleozoic.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait"
+      ]
+    }
+  },
+  {
+    "id": "marbled_lungfish",
+    "name": "Marbled Lungfish",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 110,
+    "size_lb": {
+      "min": 5,
+      "max": 37
+    },
+    "description": "Breathes air, burrows into mud to survive the dry season, and can outlast a drought that kills everything else sharing its pool.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "crustacean"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "african_lungfish",
+    "name": "African Lungfish",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 32,
+    "size_lb": {
+      "min": 1,
+      "max": 8.8
+    },
+    "description": "A smaller cousin of the marbled lungfish, with the same trick for surviving a river that isn't always there.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "crustacean"
+      ]
+    }
+  },
+  {
+    "id": "redbelly_tilapia",
+    "name": "Redbelly Tilapia",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "common",
+    "weight": 110,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.66
+    },
+    "description": "A hardy, fast-breeding cichlid that turns up in nearly every quiet backwater along the river.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "corn",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "mango_tilapia",
+    "name": "Mango Tilapia",
+    "type": "fish",
+    "family": "cichlid",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.2,
+      "max": 3.5
+    },
+    "description": "Mouthbroods its young the way most tilapia do, and turns up often enough that nobody here calls it special.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "corn",
+        "worm"
+      ]
+    }
+  },
+  {
+    "id": "nile_mormyrid",
+    "name": "Nile Mormyrid",
+    "type": "fish",
+    "family": "mormyrid",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.4
+    },
+    "description": "A small relative of the elephantfish, using the same weak electric sense to find food in water too murky to see through.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "african_arowana",
+    "name": "African Arowana",
+    "type": "fish",
+    "family": "primitive",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 100,
+    "size_lb": {
+      "min": 3,
+      "max": 22
+    },
+    "description": "Builds a floating nest of plant matter and guards it fiercely - a genuine living fossil that hasn't changed much in millions of years.",
+    "requires": {
+      "locations": [
+        "nile_river_egypt"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait",
+        "insect"
+      ],
+      "min_line_lb": 18
+    }
+  }
+]);
+
+defineContent("fish_offshore_wreck.json", [
+  {
+    "id": "red_grouper",
+    "name": "Red Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 88,
+    "size_lb": {
+      "min": 4,
+      "max": 40
+    },
+    "description": "Sits in a hole and pulls straight down. Winning is a matter of the first three seconds.",
+    "requires": {
+      "locations": [
+        "offshore_wreck",
+        "key_west_florida"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig",
+        "deep"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "almaco_jack",
+    "name": "Almaco Jack",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "rare",
+    "weight": 11,
+    "base_value": 150,
+    "size_lb": {
+      "min": 5,
+      "max": 35
+    },
+    "description": "Comes up out of the blue in a wolf pack and takes whatever is nearest.",
+    "requires": {
+      "locations": [
+        "offshore_wreck",
+        "key_west_florida",
+        "mozambique"
+      ],
+      "bait_tags": [
+        "flash",
+        "jig",
+        "baitfish",
+        "spoon"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "goliath_grouper",
+    "name": "Goliath Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "legendary",
+    "weight": 0.7,
+    "base_value": 1100,
+    "size_lb": {
+      "min": 80,
+      "max": 250
+    },
+    "fight_override": {
+      "stamina": 18,
+      "stamina_recovery_rate": 1.2
+    },
+    "description": "A fish the size of a car door. It does not run. It simply goes down, and you go with it.",
+    "requires": {
+      "locations": [
+        "offshore_wreck",
+        "key_west_florida"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 80
+    }
+  }
+]);
+
+defineContent("fish_osaka_bay.json", [
+  {
+    "id": "amberjack",
+    "name": "Greater Amberjack",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 29,
+    "base_value": 75,
+    "size_lb": {
+      "min": 10,
+      "max": 70
+    },
+    "description": "Reef donkey. Dives straight back down into the wreck the second it feels the hook.",
+    "requires": {
+      "locations": [
+        "offshore_wreck",
+        "osaka_bay",
+        "key_west_florida",
+        "mozambique"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "cutbait",
+        "flash"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "swordfish",
+    "name": "Broadbill Swordfish",
+    "type": "fish",
+    "family": "billfish",
+    "rarity": "mythic",
+    "weight": 0.25,
+    "base_value": 4200,
+    "size_lb": {
+      "min": 60,
+      "max": 260
+    },
+    "description": "Comes up from a thousand feet in the dark to feed, and goes back down with your whole rig.",
+    "requires": {
+      "locations": [
+        "offshore_wreck",
+        "osaka_bay",
+        "key_west_florida",
+        "new_zealand"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "deep",
+        "saltwater"
+      ],
+      "min_line_lb": 80,
+      "max_line_visibility": 3
+    }
+  },
+  {
+    "id": "suzuki",
+    "name": "Japanese Sea Bass / Suzuki",
+    "type": "fish",
+    "family": "seabass",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 45,
+    "size_lb": {
+      "min": 1,
+      "max": 20.7
+    },
+    "description": "Prized as much for the name change as the fish - Japanese anglers call it something different at every size it grows into.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "spinner",
+        "jig"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "kurodai",
+    "name": "Japanese Black Seabream / Kurodai",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.3,
+      "max": 7.05
+    },
+    "description": "Wary and omnivorous enough to take sweet corn off a hook, a real technique Japanese anglers swear by.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "dough",
+        "corn"
+      ]
+    }
+  },
+  {
+    "id": "mebaru",
+    "name": "Japanese Rockfish / Mebaru",
+    "type": "fish",
+    "family": "rockfish",
+    "rarity": "common",
+    "weight": 70,
+    "base_value": 12,
+    "size_lb": {
+      "min": 0.1,
+      "max": 1.76
+    },
+    "description": "Big-eyed and rock-bound, out hunting the breakwater at first light.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "shrimp",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "ainame",
+    "name": "Fat Greenling / Ainame",
+    "type": "fish",
+    "family": "greenling",
+    "rarity": "common",
+    "weight": 65,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.3,
+      "max": 5.3
+    },
+    "description": "Sedentary and territorial over one patch of rock its whole life.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "crustacean",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "hirame",
+    "name": "Japanese Flounder / Hirame",
+    "type": "fish",
+    "family": "flatfish",
+    "rarity": "uncommon",
+    "weight": 35,
+    "base_value": 55,
+    "size_lb": {
+      "min": 0.5,
+      "max": 20.1
+    },
+    "description": "Lies flat on the sand with both eyes on top, ambushing anything that swims over it. The biggest wild ones, over 4kg, earn the nickname 'zabuton hirame' - cushion flounder.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "kisu",
+    "name": "Japanese Whiting / Kisu",
+    "type": "fish",
+    "family": "whiting",
+    "rarity": "common",
+    "weight": 90,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.4
+    },
+    "description": "Small, silver, and so common off sandy beaches that it's most children's first saltwater catch.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "japanese_halfbeak",
+    "name": "Japanese Halfbeak",
+    "type": "fish",
+    "family": "halfbeak",
+    "rarity": "common",
+    "weight": 75,
+    "base_value": 10,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.9
+    },
+    "description": "The lower jaw runs out twice as far as the upper one, built for skimming the surface film.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "saba",
+    "name": "Japanese Mackerel / Saba",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3.5
+    },
+    "description": "Runs in numbers thick enough to darken the water, and spoils fast enough that it's eaten same-day or not at all.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "spoon",
+        "jig",
+        "flash",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "aji",
+    "name": "Japanese Jack Mackerel / Aji",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 14,
+    "size_lb": {
+      "min": 0.2,
+      "max": 2.9
+    },
+    "description": "The bread-and-butter catch off every pier in the bay, and the reason sabiki rigs exist.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "spinner",
+        "minnow",
+        "flash"
+      ]
+    }
+  },
+  {
+    "id": "buri",
+    "name": "Japanese Amberjack / Buri",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "uncommon",
+    "weight": 28,
+    "base_value": 70,
+    "size_lb": {
+      "min": 2,
+      "max": 88.2
+    },
+    "_note_size": "40.0kg is FishBase's published max weight, the more authoritative figure over the lower IGFA sport-record.",
+    "description": "Called something different at every stage of growth, and the fish behind more farmed sashimi than any other species in Japan.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "minnow",
+        "baitfish",
+        "spoon"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "bluefin_tuna",
+    "name": "Pacific Bluefin Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "legendary",
+    "weight": 0.7,
+    "base_value": 1100,
+    "size_lb": {
+      "min": 40,
+      "max": 907.4
+    },
+    "_note_size": "907lb 6oz, Donna Pascoe, Three Kings, New Zealand, 2014 - the IGFA all-tackle record. Not caught in Japan, but used directly since Pacific Bluefin is one genuinely interconnected migratory population, not a case needing venue-specific trimming.",
+    "description": "Near Threatened, and still recovering from under 5% of its original biomass. Runs the whole width of the Pacific in a single migration.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "cutbait",
+        "jig",
+        "saltwater"
+      ],
+      "min_line_lb": 100
+    }
+  },
+  {
+    "id": "yellowfin_tuna",
+    "name": "Yellowfin Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "legendary",
+    "weight": 0.65,
+    "base_value": 950,
+    "size_lb": {
+      "min": 15,
+      "max": 427
+    },
+    "_note_size": "427lb, Mike Livingston, Cabo San Lucas, 2012 - IGFA all-tackle record.",
+    "description": "Bright-finned and built for speed, and the tuna behind most of the world's sashimi counters.",
+    "requires": {
+      "locations": [
+        "osaka_bay",
+        "key_west_florida",
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "jig",
+        "flash",
+        "saltwater"
+      ],
+      "min_line_lb": 60
+    }
+  },
+  {
+    "id": "albacore_tuna",
+    "name": "Albacore Tuna",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 100,
+    "size_lb": {
+      "min": 3,
+      "max": 88
+    },
+    "description": "Long-finned and pale-fleshed, canned more than any other tuna on Earth.",
+    "requires": {
+      "locations": [
+        "osaka_bay",
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "flash",
+        "minnow"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "skipjack_tuna",
+    "name": "Skipjack Tuna / Bonito",
+    "type": "fish",
+    "family": "tuna",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 40,
+    "size_lb": {
+      "min": 2,
+      "max": 46.3
+    },
+    "description": "Fast, small, and the tuna behind katsuobushi - the shaved bonito flakes on every bowl of dashi.",
+    "requires": {
+      "locations": [
+        "osaka_bay",
+        "key_west_florida",
+        "mozambique",
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "minnow"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "japanese_spanish_mackerel",
+    "name": "Japanese Spanish Mackerel",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "rare",
+    "weight": 12,
+    "base_value": 90,
+    "size_lb": {
+      "min": 1,
+      "max": 23.3
+    },
+    "description": "Near Threatened from decades of heavy fishing pressure across its range.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "spoon",
+        "flash",
+        "minnow",
+        "jig"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "blue_marlin",
+    "name": "Blue Marlin",
+    "type": "fish",
+    "family": "billfish",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 1150,
+    "size_lb": {
+      "min": 50,
+      "max": 1150
+    },
+    "_note_size": "The real IGFA all-tackle record (1,376lb, Jay de Beaubien, Hawaii, 1982) clears monster's 1200lb ceiling - capped here the same way Beluga Sturgeon's real record was, rather than transcribed.",
+    "description": "Cobalt-backed and built to outrun anything in the water, including the boat.",
+    "requires": {
+      "locations": [
+        "osaka_bay",
+        "key_west_florida",
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "baitfish",
+        "cutbait",
+        "flash",
+        "saltwater"
+      ],
+      "min_line_lb": 100
+    }
+  },
+  {
+    "id": "mahi_mahi",
+    "name": "Mahi-Mahi",
+    "type": "fish",
+    "family": "dolphinfish",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 65,
+    "size_lb": {
+      "min": 3,
+      "max": 88
+    },
+    "description": "Grows faster than almost any fish in the sea, and loses its color within minutes of coming aboard.",
+    "requires": {
+      "locations": [
+        "osaka_bay",
+        "key_west_florida",
+        "mozambique"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "jig",
+        "spoon",
+        "flash",
+        "baitfish"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "japanese_sardine",
+    "name": "Japanese Sardine",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.22
+    },
+    "description": "Schools by the million, and everything bigger in the bay eats it.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "insect",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "madai",
+    "name": "Red Seabream / Madai",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 80,
+    "size_lb": {
+      "min": 1,
+      "max": 25.6
+    },
+    "_note_size": "11.60kg, Kashima Nada, Ibaraki, August 2020 - Japan's own national game-fishing record.",
+    "description": "Served whole at New Year and weddings alike - the fish of celebration in Japan.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "worm",
+        "jig"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "amadai",
+    "name": "Horsehead Tilefish / Amadai",
+    "type": "fish",
+    "family": "tilefish",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 45,
+    "size_lb": {
+      "min": 0.3,
+      "max": 2.9
+    },
+    "description": "Digs a burrow in soft sand and rarely strays far from the door.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "shrimp",
+        "crustacean"
+      ]
+    }
+  },
+  {
+    "id": "pacific_cod",
+    "name": "Pacific Cod",
+    "type": "fish",
+    "family": "cod",
+    "rarity": "common",
+    "weight": 50,
+    "base_value": 22,
+    "size_lb": {
+      "min": 2,
+      "max": 50
+    },
+    "description": "A cold-water bottom feeder that will eat almost anything that fits in its mouth.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "worm",
+        "jig",
+        "baitfish"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "walleye_pollock",
+    "name": "Walleye Pollock",
+    "type": "fish",
+    "family": "cod",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 15,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8.6
+    },
+    "_note_size": "IUCN lists this species Near Threatened, driven by one historically-collapsed Aleutian Basin stock - but it remains one of the most heavily and sustainably fished whitefish on Earth elsewhere in its range, hence common rather than rare here.",
+    "description": "The single most-landed whitefish in the world, and the fish behind most imitation crab.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "jig",
+        "minnow",
+        "worm"
+      ]
+    }
+  },
+  {
+    "id": "tachiuo",
+    "name": "Japanese Hairtail / Tachiuo",
+    "type": "fish",
+    "family": "hairtail",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.5,
+      "max": 13.2
+    },
+    "_note_size": "Paired with Trichiurus japonicus specifically - a real, distinct species resolved from Japanese specimens, not the circumglobal T. lepturus 'Largehead Hairtail' the English name usually points to.",
+    "description": "A blade of silver over two meters long and barely wider than a hand, hunting head-up in the water column at dusk.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "jig",
+        "flash"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "kinmedai",
+    "name": "Alfonsino",
+    "type": "fish",
+    "family": "alfonsino",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 130,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8.8
+    },
+    "_note_size": "4.0kg, FishBase's published max weight. Given at mid+deep rather than deep-only, both for the real range (25-1250m, usually 400-600m) and because 8.8lb clears the heavy rod tier's 8lb floor with only real margin.",
+    "description": "Bright red and huge-eyed, hauled up from hundreds of meters down for New Year's sushi.",
+    "requires": {
+      "locations": [
+        "osaka_bay",
+        "mozambique",
+        "new_zealand"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "cutbait",
+        "jig"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "sablefish",
+    "name": "Sablefish / Gindara",
+    "type": "fish",
+    "family": "sablefish",
+    "rarity": "uncommon",
+    "weight": 25,
+    "base_value": 60,
+    "size_lb": {
+      "min": 2,
+      "max": 55.1
+    },
+    "_note_size": "Corrected from the source list's 'Longspine Sablefish' - no such species or qualifier exists in Anoplopomatidae (only two species total worldwide). Plain sablefish's own range genuinely reaches southern Japan.",
+    "description": "Black-skinned and buttery, best known in Japan marinated in miso as gindara.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "jig",
+        "worm"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "akamutsu",
+    "name": "Blackthroat Seaperch / Akamutsu",
+    "type": "fish",
+    "family": "seaperch",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 100,
+    "size_lb": {
+      "min": 0.5,
+      "max": 5
+    },
+    "_note_size": "No formal max-weight record was found; weight uses Mebaru's (Sebastes inermis, 35.9cm/800g) own published regression against this species' own 40-60cm length range.",
+    "description": "The black lining of its throat gives it away when the mouth opens - the rest of the fish is bright rose-red.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "shrimp",
+        "jig"
+      ],
+      "min_line_lb": 6
+    }
+  },
+  {
+    "id": "silver_scabbardfish",
+    "name": "Silver Scabbardfish",
+    "type": "fish",
+    "family": "hairtail",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1,
+      "max": 17.6
+    },
+    "_note_size": "Replaces the source list's unverifiable 'Japanese Scabbardfish (Lepidopus japonicus)', which does not appear in FishBase, WoRMS or Eschmeyer's Catalog under that name. Lepidopus caudatus is real and FishBase explicitly documents it reaching Japan.",
+    "description": "Ribbon-bodied and silver, close enough in shape to Tachiuo to share a family, just from deeper water.",
+    "requires": {
+      "locations": [
+        "osaka_bay",
+        "mozambique"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "japanese_butterfish",
+    "name": "Japanese Butterfish",
+    "type": "fish",
+    "family": "butterfish",
+    "rarity": "uncommon",
+    "weight": 24,
+    "base_value": 60,
+    "size_lb": {
+      "min": 1,
+      "max": 22.5
+    },
+    "description": "Also called Pacific barrelfish - round-bodied and rich enough to earn the name.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "jig",
+        "shrimp"
+      ],
+      "min_line_lb": 14
+    }
+  },
+  {
+    "id": "pacific_armorhead",
+    "name": "Pacific Armorhead",
+    "type": "fish",
+    "family": "armorhead",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 120,
+    "size_lb": {
+      "min": 0.3,
+      "max": 2.6
+    },
+    "_note_size": "Corrected to Pentaceros wheeleri, the real Japan-adjacent species (Emperor Seamounts) - the source list's Pseudopentaceros richardsoni is a Southern Hemisphere species with no Japan record at all. Given at mid+deep: juveniles are genuinely epipelagic before settling on seamounts as adults.",
+    "description": "Boom-and-bust by nature - dense, unpredictable aggregations on seamounts that collapsed under 1970s-80s trawling and still haven't fully recovered.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "jig",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "greeneye",
+    "name": "Big-eyed Greeneye",
+    "type": "fish",
+    "family": "greeneye",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.3
+    },
+    "_note_size": "Real depth citation (300-350m) is narrower than this venue's other mid+deep fish - kept mid+deep rather than excluded or deep-only (which would be mechanically uncatchable at 0.3lb).",
+    "description": "Named for its eyes, which glow green in a diver's light. Bathydemersal and rarely seen alive.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "worm",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "deep_sea_smelt",
+    "name": "Deep-sea Smelt",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 120,
+    "base_value": 4,
+    "size_lb": {
+      "min": 0.02,
+      "max": 0.15
+    },
+    "description": "Barely bigger than a finger, and a staple in the diet of everything larger down here.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "dough",
+        "insect",
+        "shrimp"
+      ]
+    }
+  },
+  {
+    "id": "broadbanded_thornyhead",
+    "name": "Broadbanded Thornyhead",
+    "type": "fish",
+    "family": "thornyhead",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 110,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3.5
+    },
+    "_note_size": "Stands in for the source list's generic 'Deep-sea Rockfish (Sebastolobus spp.)' - Sebastolobus macrochir is the real single species documented specifically off Japan (Sagami Bay to the Kuril Islands), unlike S. alascanus/altivelis, which are North American Pacific species. No formal weight record found; estimated via Mebaru's own regression. Its real depth range (257-1537m) is deeper than this venue's other mid+deep fish.",
+    "description": "Spine-crowned and slow-growing, hauled up from well past where sunlight reaches.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "shrimp",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "baramenuke",
+    "name": "Brickred Rockfish / Baramenuke",
+    "type": "fish",
+    "family": "rockfish",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 115,
+    "size_lb": {
+      "min": 0.5,
+      "max": 4.4
+    },
+    "_note_size": "Replaces the source list's 'Blackbelly Rosefish / Sebastes spp.' - Blackbelly Rosefish is the real common name of Helicolenus dactylopterus, an Atlantic-only species not even in genus Sebastes. Sebastes baramenuke is a real Sebastes documented in northern Japan. No formal weight record found; estimated via Mebaru's own regression.",
+    "description": "Deep, slow-growing, and viviparous - it bears live young rather than laying eggs.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "worm",
+        "jig"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "anglerfish_monkfish",
+    "name": "Anglerfish / Monkfish",
+    "type": "fish",
+    "family": "anglerfish",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 105,
+    "size_lb": {
+      "min": 1,
+      "max": 7.7
+    },
+    "_note_size": "3.5kg/7.7lb, FishBase's published max weight - under the heavy rod tier's 8lb floor. Given at mid+deep rather than deep-only to stay genuinely catchable, matching the Phase 47 Burbot fix; also biologically real, since Lophius litulon ranges across a wide shelf depth, not just the seafloor's deepest reach.",
+    "description": "Almost entirely mouth, with a lure of skin dangling in front of it to bring dinner within striking range.",
+    "requires": {
+      "locations": [
+        "osaka_bay"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig"
+      ],
+      "min_line_lb": 8
+    }
+  }
+]);
+
+defineContent("fish_river_bend.json", [
+  {
+    "id": "yellow_perch",
+    "name": "Yellow Perch",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 90,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.2,
+      "max": 2
+    },
+    "description": "Banded gold. Travels in schools, so where there is one there are forty.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "chain_pickerel",
+    "name": "Chain Pickerel",
+    "type": "fish",
+    "family": "pike",
+    "rarity": "uncommon",
+    "weight": 38,
+    "base_value": 22,
+    "size_lb": {
+      "min": 1,
+      "max": 7
+    },
+    "description": "A green dagger with a chain-link pattern. All teeth, no patience.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner",
+        "spoon"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "common_carp",
+    "name": "Common Carp",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "common",
+    "weight": 65,
+    "base_value": 16,
+    "size_lb": {
+      "min": 2,
+      "max": 30
+    },
+    "description": "Heavy, sullen, and stronger than it has any right to be.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend",
+        "caspian_sea"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "corn",
+        "bread"
+      ],
+      "min_line_lb": 10
+    }
+  },
+  {
+    "id": "brown_bullhead",
+    "name": "Brown Bullhead",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 6,
+    "size_lb": {
+      "min": 0.4,
+      "max": 3.5
+    },
+    "description": "A small catfish that bites at night and stabs you with a fin while you unhook it.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "stinkbait",
+        "cutbait",
+        "dough"
+      ]
+    }
+  },
+  {
+    "id": "northern_pike",
+    "name": "Northern Pike",
+    "type": "fish",
+    "family": "pike",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 40,
+    "size_lb": {
+      "min": 3,
+      "max": 22
+    },
+    "description": "The water wolf. Follows the lure to the rod tip, then decides.",
+    "requires": {
+      "locations": [
+        "river_bend",
+        "lake_erie",
+        "caspian_sea"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "seasons": [
+        "spring",
+        "fall",
+        "winter"
+      ],
+      "bait_tags": [
+        "minnow",
+        "spoon",
+        "crankbait"
+      ],
+      "min_line_lb": 14
+    }
+  },
+  {
+    "id": "walleye",
+    "name": "Walleye",
+    "type": "fish",
+    "family": "walleye",
+    "rarity": "rare",
+    "weight": 14,
+    "base_value": 55,
+    "size_lb": {
+      "min": 1.5,
+      "max": 12
+    },
+    "description": "Glassy-eyed and light-shy. Feeds in the dark, which is the whole trick.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "minnow",
+        "spinner",
+        "crankbait"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "longnose_gar",
+    "name": "Longnose Gar",
+    "type": "fish",
+    "family": "gar",
+    "rarity": "rare",
+    "weight": 11,
+    "base_value": 65,
+    "size_lb": {
+      "min": 3,
+      "max": 28
+    },
+    "description": "An armoured tube with a beak full of needles. Hooks do not set easily in bone.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "seasons": [
+        "spring",
+        "summer"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "muskellunge",
+    "name": "Muskellunge",
+    "type": "fish",
+    "family": "pike",
+    "rarity": "rare",
+    "weight": 7,
+    "base_value": 110,
+    "size_lb": {
+      "min": 8,
+      "max": 45
+    },
+    "description": "The fish of ten thousand casts. It has been following you for a while.",
+    "requires": {
+      "locations": [
+        "river_bend",
+        "lake_erie"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "weather": [
+        "cloudy",
+        "rain",
+        "storm"
+      ],
+      "bait_tags": [
+        "spoon",
+        "crankbait",
+        "minnow"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "albino_channel_cat",
+    "name": "Albino Channel Cat",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "epic",
+    "weight": 2.5,
+    "base_value": 280,
+    "size_lb": {
+      "min": 10,
+      "max": 45
+    },
+    "description": "A pale shape that comes up out of the channel like a submarine surfacing.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "stinkbait",
+        "cutbait"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "moonlit_gar",
+    "name": "Moonlit Gar",
+    "type": "fish",
+    "family": "gar",
+    "rarity": "legendary",
+    "weight": 0.6,
+    "base_value": 750,
+    "size_lb": {
+      "min": 6,
+      "max": 35
+    },
+    "fight_override": {
+      "aggression": 0.85
+    },
+    "description": "It only surfaces on still summer nights, and it does not like being seen.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "clear"
+      ],
+      "seasons": [
+        "summer"
+      ],
+      "bait_tags": [
+        "minnow",
+        "cutbait"
+      ],
+      "min_line_lb": 30,
+      "max_line_visibility": 2
+    }
+  },
+  {
+    "id": "gizzard_shad",
+    "name": "Gizzard Shad",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.2,
+      "max": 2.5
+    },
+    "description": "Filter feeder that travels in clouds. Everything with teeth follows them around.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "dough",
+        "bread",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "white_bass",
+    "name": "White Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "common",
+    "weight": 72,
+    "base_value": 11,
+    "size_lb": {
+      "min": 0.5,
+      "max": 4
+    },
+    "description": "Silver and striped. When they push bait to the surface the whole bay boils.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend"
+      ],
+      "depth": [
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "spinner",
+        "flash"
+      ]
+    }
+  },
+  {
+    "id": "striped_bass",
+    "name": "Striped Bass",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "uncommon",
+    "weight": 34,
+    "base_value": 38,
+    "size_lb": {
+      "min": 3,
+      "max": 30
+    },
+    "description": "Runs bait down in open water and does not stop when hooked.",
+    "requires": {
+      "locations": [
+        "river_bend",
+        "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "spoon",
+        "flash"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "flathead_catfish",
+    "name": "Flathead Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "uncommon",
+    "weight": 22,
+    "base_value": 55,
+    "size_lb": {
+      "min": 5,
+      "max": 55
+    },
+    "description": "Will not touch anything dead. Wants it alive, wants it big, wants it now.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "brook_trout",
+    "name": "Brook Trout",
+    "type": "fish",
+    "family": "trout",
+    "rarity": "uncommon",
+    "weight": 30,
+    "base_value": 26,
+    "size_lb": {
+      "min": 0.3,
+      "max": 4
+    },
+    "description": "Wants cold, clean water and will not forgive a heavy line.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "seasons": [
+        "winter",
+        "spring"
+      ],
+      "weather": [
+        "clear",
+        "cloudy"
+      ],
+      "bait_tags": [
+        "insect",
+        "worm",
+        "spinner"
+      ],
+      "max_line_visibility": 2
+    }
+  },
+  {
+    "id": "rainbow_trout",
+    "name": "Rainbow Trout",
+    "type": "fish",
+    "family": "trout",
+    "rarity": "uncommon",
+    "weight": 36,
+    "base_value": 22,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8
+    },
+    "description": "A stocked fish that has forgotten it was ever stocked.",
+    "requires": {
+      "locations": [
+        "river_bend",
+        "lake_erie"
+      ],
+      "seasons": [
+        "winter",
+        "spring",
+        "fall"
+      ],
+      "bait_tags": [
+        "insect",
+        "worm",
+        "spinner",
+        "dough"
+      ]
+    }
+  },
+  {
+    "id": "redfin_pickerel",
+    "name": "Redfin Pickerel",
+    "type": "fish",
+    "family": "pike",
+    "rarity": "common",
+    "weight": 54,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.2,
+      "max": 1.6
+    },
+    "description": "A chain pickerel that never grew up, and just as bad tempered.",
+    "requires": {
+      "locations": [
+        "lake_erie",
+        "river_bend"
+      ],
+      "depth": [
+        "shallow"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "deep_channel_blue",
+    "name": "Blue Catfish",
+    "type": "fish",
+    "family": "catfish",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 95,
+    "size_lb": {
+      "min": 8,
+      "max": 70
+    },
+    "description": "Holds in the old river channel where the current has cut deepest.",
+    "requires": {
+      "locations": [
+        "river_bend"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "stinkbait",
+        "deep"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "lake_sturgeon",
+    "name": "Lake Sturgeon",
+    "type": "fish",
+    "family": "sturgeon",
+    "rarity": "epic",
+    "weight": 2.2,
+    "base_value": 420,
+    "size_lb": {
+      "min": 15,
+      "max": 90
+    },
+    "description": "Armour plated and older than the pier. Bottom feeding since before the dinosaurs.",
+    "requires": {
+      "locations": [
+        "river_bend",
+        "lake_erie"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait",
+        "crustacean"
+      ],
+      "min_line_lb": 40
+    }
+  },
+  {
+    "id": "american_eel",
+    "name": "American Eel",
+    "type": "fish",
+    "family": "eel",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 80,
+    "size_lb": {
+      "min": 1,
+      "max": 9
+    },
+    "description": "Ties itself and your line into the same knot. Born in the sea, dies in the sea.",
+    "requires": {
+      "locations": [
+        "river_bend",
+        "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "night"
+      ],
+      "bait_tags": [
+        "worm",
+        "cutbait"
+      ]
+    }
+  }
+]);
+
+defineContent("fish_salt_jetty.json", [
+  {
+    "id": "black_drum",
+    "name": "Black Drum",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 30,
+    "size_lb": {
+      "min": 3,
+      "max": 40
+    },
+    "description": "You hear it before you land it. A low croak through the hull of the world.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp",
+        "cutbait"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "red_snapper",
+    "name": "Red Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 32,
+    "base_value": 60,
+    "size_lb": {
+      "min": 2,
+      "max": 20
+    },
+    "description": "Rose-coloured and structure-bound. Comes up fighting the whole way.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "minnow",
+        "cutbait",
+        "crustacean"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "pinfish",
+    "name": "Pinfish",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "common",
+    "weight": 115,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.8
+    },
+    "description": "Steals bait faster than you can put it on. Better used as bait itself.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "worm"
+      ]
+    }
+  },
+  {
+    "id": "atlantic_croaker",
+    "name": "Atlantic Croaker",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "common",
+    "weight": 88,
+    "base_value": 7,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3
+    },
+    "description": "Croaks in the bucket all the way home.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "worm",
+        "cutbait"
+      ]
+    }
+  },
+  {
+    "id": "gray_snapper",
+    "name": "Gray Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "common",
+    "weight": 64,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8
+    },
+    "description": "Also called the mangrove snapper. Clever enough to be annoying about it.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "minnow",
+        "crustacean"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "black_sea_bass",
+    "name": "Black Sea Bass",
+    "type": "fish",
+    "family": "seabass",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.5,
+      "max": 7
+    },
+    "description": "Structure loving and endlessly curious about anything shiny.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "cutbait",
+        "jig",
+        "crustacean"
+      ]
+    }
+  },
+  {
+    "id": "southern_flounder",
+    "name": "Southern Flounder",
+    "type": "fish",
+    "family": "flatfish",
+    "rarity": "common",
+    "weight": 52,
+    "base_value": 24,
+    "size_lb": {
+      "min": 0.8,
+      "max": 14
+    },
+    "description": "Lies flat in the sand with both eyes on the same side, waiting.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "shrimp",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "sheepshead",
+    "name": "Sheepshead",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "uncommon",
+    "weight": 38,
+    "base_value": 34,
+    "size_lb": {
+      "min": 1,
+      "max": 15
+    },
+    "description": "Has human teeth. Uses them on barnacles, and on your hook before you notice.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "spanish_mackerel",
+    "name": "Spanish Mackerel",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "uncommon",
+    "weight": 33,
+    "base_value": 30,
+    "size_lb": {
+      "min": 1,
+      "max": 9
+    },
+    "description": "Comes through in a fast silver wave and is gone again in a minute.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck",
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "minnow",
+        "baitfish"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "bluefish",
+    "name": "Bluefish",
+    "type": "fish",
+    "family": "bluefish",
+    "rarity": "uncommon",
+    "weight": 31,
+    "base_value": 26,
+    "size_lb": {
+      "min": 1,
+      "max": 16
+    },
+    "description": "Bites through line, leader and occasionally the fish it was already eating.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "flash",
+        "spoon",
+        "saltwater"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "red_drum",
+    "name": "Red Drum",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "rare",
+    "weight": 13,
+    "base_value": 85,
+    "size_lb": {
+      "min": 3,
+      "max": 45
+    },
+    "description": "Copper flanked with a black spot on the tail, so the sharks bite the wrong end.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dawn",
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp",
+        "cutbait",
+        "saltwater"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "king_mackerel",
+    "name": "King Mackerel",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 140,
+    "size_lb": {
+      "min": 8,
+      "max": 60
+    },
+    "description": "Takes a bait at forty miles an hour and empties half your spool doing it.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck",
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "cobia",
+    "name": "Cobia",
+    "type": "fish",
+    "family": "cobia",
+    "rarity": "rare",
+    "weight": 6,
+    "base_value": 175,
+    "size_lb": {
+      "min": 10,
+      "max": 80
+    },
+    "description": "Follows rays and turtles around, and will happily follow your boat instead.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck",
+        "key_west_florida",
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "weather": [
+        "clear",
+        "cloudy"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "cutbait",
+        "jig"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "permit",
+    "name": "Permit",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "epic",
+    "weight": 1.8,
+    "base_value": 480,
+    "size_lb": {
+      "min": 5,
+      "max": 40
+    },
+    "description": "The most refusals of anything that swims. It has seen your leader and it is not impressed.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
+      "weather": [
+        "clear"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp"
+      ],
+      "min_line_lb": 20,
+      "max_line_visibility": 2
+    }
+  },
+  {
+    "id": "tarpon",
+    "name": "Tarpon",
+    "type": "fish",
+    "family": "tarpon",
+    "rarity": "legendary",
+    "weight": 0.9,
+    "base_value": 900,
+    "size_lb": {
+      "min": 30,
+      "max": 170
+    },
+    "fight_override": {
+      "aggression": 0.9
+    },
+    "description": "The silver king. Jumps clear of the water, shakes its head, and is gone before the splash lands.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck",
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dawn",
+        "dusk",
+        "night"
+      ],
+      "seasons": [
+        "spring",
+        "summer"
+      ],
+      "bait_tags": [
+        "saltwater",
+        "cutbait",
+        "baitfish"
+      ],
+      "min_line_lb": 50
+    },
+    "perfect_setup": {
+      "rod": "offshore_stand_up_rod",
+      "line": "extreme_braid_line",
+      "depth": "deep"
+    }
+  }
+]);
+
 defineContent("game_config.json", {
   "_comment": "Global tuning numbers. The code reads these instead of hardcoding values, so you can retune the game by editing this one file. Any line starting with an underscore is a note to yourself and is ignored by the game.",
   "starting_money": 300,
-  "starting_location": "sawmill_creek",
+  "starting_location": "cypress_creek_texas",
   "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
   "starter_setup": {
     "rod": "creek_finesse_rod",
@@ -10566,17 +10596,17 @@ defineContent("game_config.json", {
   "durability": {
     "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity.",
     "max_by_rarity": {
-      "common": 60,
-      "uncommon": 90,
-      "rare": 130,
-      "epic": 190,
-      "legendary": 260,
-      "mythic": 350
+      "common": 90,
+      "uncommon": 132,
+      "rare": 180,
+      "epic": 395,
+      "legendary": 552,
+      "mythic": 960
     },
     "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, rigs and bait are not listed here - they do not use this mechanic at all.",
     "wear_per_cast": {
-      "rods": 1,
-      "reels": 1,
+      "rods": 2,
+      "reels": 2,
       "lines": 3
     },
     "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
@@ -10986,7 +11016,6 @@ defineContent("junk.json", [
     "requires": {
       "locations": [
         "river_bend",
-        "sawmill_creek",
         "cypress_creek_texas"
       ],
       "depth": [
@@ -11005,7 +11034,7 @@ defineContent("junk.json", [
     "description": "For one glorious second you thought it was fighting back.",
     "requires": {
       "locations": [
-        "lake_pier"
+        "lake_erie"
       ],
       "depth": [
         "shallow"
@@ -11024,8 +11053,7 @@ defineContent("junk.json", [
     "requires": {
       "locations": [
         "lake_erie",
-        "cypress_creek_texas",
-        "sawmill_creek"
+        "cypress_creek_texas"
       ],
       "depth": [
         "shallow"
@@ -11045,7 +11073,7 @@ defineContent("junk.json", [
       "locations": [
         "nile_river_egypt",
         "amazon_river_brazil",
-        "lake_pier",
+        "lake_erie",
         "lake_malawi"
       ],
       "depth": [
@@ -11186,7 +11214,6 @@ defineContent("junk.json", [
     "requires": {
       "locations": [
         "cypress_creek_texas",
-        "sawmill_creek",
         "caspian_sea"
       ]
     }
@@ -11566,20 +11593,6 @@ defineContent("lines.json", [
 
 defineContent("locations.json", [
   {
-    "id": "sawmill_creek",
-    "name": "Sawmill Creek",
-    "water_type": "freshwater",
-    "available_depths": [
-      "shallow"
-    ],
-    "weather_profile": "inland_humid",
-    "unlock_cost": 0,
-    "tier": "creek",
-    "travel_fee_same_tier": 10,
-    "travel_fee_up_tier": 10,
-    "description": "A skinny creek behind the old sawmill lot. Barely deep enough to get your knees wet, and that suits what lives in it just fine. Where everyone starts."
-  },
-  {
     "id": "cypress_creek_texas",
     "name": "Cypress Creek, Texas",
     "water_type": "freshwater",
@@ -11589,7 +11602,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 45,
+    "unlock_cost": 0,
     "tier": "creek",
     "travel_fee_same_tier": 10,
     "travel_fee_up_tier": 25,
@@ -11597,7 +11610,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 15,
-    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it."
+    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it. Where everyone starts."
   },
   {
     "id": "river_bend",
@@ -11646,25 +11659,6 @@ defineContent("locations.json", [
     "travel_fee_same_tier": 30,
     "travel_fee_up_tier": 20,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
-  },
-  {
-    "id": "lake_pier",
-    "name": "Municipal Lake Pier",
-    "water_type": "freshwater",
-    "available_depths": [
-      "shallow",
-      "mid"
-    ],
-    "weather_profile": "inland_humid",
-    "unlock_cost": 150,
-    "tier": "lake",
-    "travel_fee_same_tier": 10,
-    "travel_fee_up_tier": 30,
-    "boat_only_depths": [
-      "mid"
-    ],
-    "boat_rental_cost": 85,
-    "description": "A worn public pier on the town lake."
   },
   {
     "id": "caspian_sea",
@@ -14748,11 +14742,15 @@ defineContent("special.json", [
     "name": "Message in a Bottle",
     "type": "special",
     "family": "curiosity",
-    "rarity": "uncommon",
+    "rarity": "rare",
     "weight": 6,
     "base_value": 45,
     "description": "Corked and dry inside. Somebody had things to say.",
-    "requires": {}
+    "requires": {
+      "depth": [
+        "shallow"
+      ]
+    }
   },
   {
     "id": "waterlogged_wallet",
@@ -14761,7 +14759,7 @@ defineContent("special.json", [
     "family": "curiosity",
     "rarity": "uncommon",
     "weight": 4,
-    "base_value": 70,
+    "base_value": 40,
     "description": "The cash dried out better than the photographs did.",
     "requires": {
       "depth": [
@@ -14798,7 +14796,7 @@ defineContent("special.json", [
     "type": "special",
     "family": "cache",
     "rarity": "epic",
-    "weight": 0.7,
+    "weight": 8,
     "base_value": 600,
     "description": "Iron banded and swollen shut. Whatever is inside has been waiting.",
     "grants": {
@@ -14856,7 +14854,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "bait_bucket",
     "name": "Bait Bucket",
-    "cost": 80,
+    "cost": 30,
     "slots": 2,
     "guaranteed": [
       {
@@ -14869,19 +14867,20 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 60,
-      "uncommon": 40
+      "common": 50,
+      "uncommon": 45,
+      "rare": 5
     },
     "pity": {
       "rarity": "uncommon",
-      "after_boxes": 3
+      "after_boxes": 5
     },
     "description": "Nothing but bait. The cheapest way to try something your worm and bread never attract."
   },
   {
     "id": "lure_tin",
     "name": "Lure Tin",
-    "cost": 120,
+    "cost": 50,
     "slots": 2,
     "guaranteed": [
       {
@@ -14894,19 +14893,20 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "uncommon": 65,
-      "rare": 35
+      "common": 50,
+      "uncommon": 45,
+      "rare": 5
     },
     "pity": {
       "rarity": "rare",
-      "after_boxes": 4
+      "after_boxes": 6
     },
     "description": "Reusable, never runs out, never in the bait box you already own. Lures only."
   },
   {
     "id": "sinker_satchel",
     "name": "Sinker Satchel",
-    "cost": 140,
+    "cost": 70,
     "slots": 2,
     "guaranteed": [
       {
@@ -14920,19 +14920,19 @@ defineContent("tackleboxes.json", [
     ],
     "rarity_odds": {
       "common": 55,
-      "uncommon": 30,
-      "rare": 15
+      "uncommon": 40,
+      "rare": 5
     },
     "pity": {
       "rarity": "rare",
-      "after_boxes": 5
+      "after_boxes": 6
     },
     "description": "Small extras for the tackle slot. Nothing here casts or reels, everything here changes what bites."
   },
   {
     "id": "line_spool_box",
     "name": "Line Spool Box",
-    "cost": 180,
+    "cost": 40,
     "slots": 2,
     "guaranteed": [
       {
@@ -14946,23 +14946,23 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 45,
+      "common": 60,
       "uncommon": 20,
-      "rare": 15,
-      "epic": 15,
-      "legendary": 4,
-      "mythic": 1
+      "rare": 10,
+      "epic": 5,
+      "legendary": 3,
+      "mythic": 2
     },
     "pity": {
       "rarity": "epic",
-      "after_boxes": 6
+      "after_boxes": 8
     },
     "description": "Every spool in here is line. Solves one problem - your line isn't strong enough, or isn't quiet enough - without gambling on a rod you don't need."
   },
   {
     "id": "starter_box",
     "name": "Starter Tackle Box",
-    "cost": 200,
+    "cost": 115,
     "slots": 3,
     "guaranteed": [
       {
@@ -14972,22 +14972,22 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 78,
-      "uncommon": 19,
-      "rare": 2.8,
-      "epic": 0.2
+      "common": 75,
+      "uncommon": 15,
+      "rare": 7,
+      "epic": 3
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 4
+      "rarity": "rare",
+      "after_boxes": 10
     },
     "description": "Cardboard and hope. Mostly line and sinkers, but everyone starts here."
   },
   {
     "id": "standard_box",
     "name": "Standard Tackle Box",
-    "cost": 500,
-    "slots": 4,
+    "cost": 150,
+    "slots": 5,
     "guaranteed": [
       {
         "slot": 1,
@@ -15001,9 +15001,9 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 60,
-      "uncommon": 27,
-      "rare": 10,
+      "common": 66,
+      "uncommon": 24,
+      "rare": 7,
       "epic": 2.5,
       "legendary": 0.5
     },
@@ -15016,8 +15016,8 @@ defineContent("tackleboxes.json", [
   {
     "id": "pro_box",
     "name": "Pro Series Tackle Box",
-    "cost": 1800,
-    "slots": 5,
+    "cost": 600,
+    "slots": 7,
     "guaranteed": [
       {
         "slot": 1,
@@ -15031,33 +15031,33 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 30,
-      "uncommon": 38,
-      "rare": 24,
+      "common": 25,
+      "uncommon": 40,
+      "rare": 26,
       "epic": 6.5,
-      "legendary": 1.4,
+      "legendary": 2.4,
       "mythic": 0.1
     },
     "pity": {
       "rarity": "epic",
-      "after_boxes": 10
+      "after_boxes": 9
     },
     "description": "Sealed hard case. A guaranteed rare in the last slot, and the only box that can hold a mythic."
   },
   {
     "id": "reel_case",
     "name": "Reel Case",
-    "cost": 640,
-    "slots": 2,
+    "cost": 85,
+    "slots": 3,
     "guaranteed": [
       {
         "slot": 1,
         "pool": "reels"
       },
       {
-        "slot": 2,
+        "slot": 3,
         "pool": "reels",
-        "min_rarity": "rare"
+        "min_rarity": "uncommon"
       }
     ],
     "rarity_odds": {
@@ -15068,24 +15068,24 @@ defineContent("tackleboxes.json", [
     },
     "pity": {
       "rarity": "epic",
-      "after_boxes": 5
+      "after_boxes": 7
     },
     "description": "Nothing but reels, with a rare or better guaranteed in the second slot. For when the rod is fine and the reel is holding you back."
   },
   {
     "id": "rod_rack",
     "name": "Rod Rack",
-    "cost": 760,
-    "slots": 2,
+    "cost": 160,
+    "slots": 3,
     "guaranteed": [
       {
         "slot": 1,
         "pool": "rods"
       },
       {
-        "slot": 2,
+        "slot": 3,
         "pool": "rods",
-        "min_rarity": "rare"
+        "min_rarity": "uncommon"
       }
     ],
     "rarity_odds": {
@@ -15096,16 +15096,16 @@ defineContent("tackleboxes.json", [
       "mythic": 5
     },
     "pity": {
-      "rarity": "legendary",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 5
     },
     "description": "Nothing but rods, with a rare or better guaranteed in the second slot. Deep water and big fish both start here."
   },
   {
     "id": "deep_sea_crate",
     "name": "Deep Sea Crate",
-    "cost": 4400,
-    "slots": 6,
+    "cost": 480,
+    "slots": 5,
     "guaranteed": [
       {
         "slot": 1,
@@ -15128,7 +15128,7 @@ defineContent("tackleboxes.json", [
     },
     "pity": {
       "rarity": "legendary",
-      "after_boxes": 6
+      "after_boxes": 4
     },
     "description": "The serious purchase. Six slots, a guaranteed epic in the last one, and better odds at every tier than anything cheaper."
   }
@@ -15139,7 +15139,7 @@ defineContent("upgrades.json", [
     "id": "tackle_tray",
     "name": "Extra Tackle Tray",
     "description": "A second tray for the box. Five more places to put things you will never use.",
-    "cost": 1050,
+    "cost": 350,
     "grows_store": "gear",
     "extra_slots": 5
   },
@@ -15147,7 +15147,7 @@ defineContent("upgrades.json", [
     "id": "gear_bag",
     "name": "Shoulder Gear Bag",
     "description": "Canvas, waterproof, and far heavier than it looks once it is full.",
-    "cost": 3600,
+    "cost": 450,
     "grows_store": "gear",
     "extra_slots": 6,
     "requires_upgrade": "tackle_tray"
@@ -15156,7 +15156,7 @@ defineContent("upgrades.json", [
     "id": "rolling_gear_case",
     "name": "Rolling Gear Case",
     "description": "You have become the sort of person who wheels their fishing gear around.",
-    "cost": 12000,
+    "cost": 550,
     "grows_store": "gear",
     "extra_slots": 8,
     "requires_upgrade": "gear_bag"
@@ -15165,7 +15165,7 @@ defineContent("upgrades.json", [
     "id": "bait_cooler",
     "name": "Bait Cooler",
     "description": "Keeps live bait alive and cut bait from becoming a problem.",
-    "cost": 900,
+    "cost": 150,
     "grows_store": "bait",
     "extra_slots": 4
   },
@@ -15173,7 +15173,7 @@ defineContent("upgrades.json", [
     "id": "aerated_bait_tank",
     "name": "Aerated Bait Tank",
     "description": "Bubbles. Somehow this counts as equipment.",
-    "cost": 4500,
+    "cost": 150,
     "grows_store": "bait",
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"
@@ -15182,7 +15182,7 @@ defineContent("upgrades.json", [
     "id": "bucket_and_stringer",
     "name": "Bucket and Stringer",
     "description": "Low technology, high capacity. Five more fish before you have to walk back.",
-    "cost": 1350,
+    "cost": 300,
     "grows_store": "livewell",
     "extra_slots": 5
   },
@@ -15190,7 +15190,7 @@ defineContent("upgrades.json", [
     "id": "portable_livewell",
     "name": "Portable Livewell",
     "description": "A battery, a pump, and a lid that never quite shuts.",
-    "cost": 5400,
+    "cost": 400,
     "grows_store": "livewell",
     "extra_slots": 6,
     "requires_upgrade": "bucket_and_stringer"
@@ -15199,7 +15199,7 @@ defineContent("upgrades.json", [
     "id": "insulated_hauler",
     "name": "Insulated Hauler",
     "description": "You can now stay out until the fish run out instead of the space.",
-    "cost": 16500,
+    "cost": 500,
     "grows_store": "livewell",
     "extra_slots": 8,
     "requires_upgrade": "portable_livewell"

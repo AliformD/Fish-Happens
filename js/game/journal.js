@@ -271,7 +271,7 @@ function recordCatch(store, gameState, catchResult) {
  * Overall and per-family completion.
  *
  * Note there is no hardcoded list of families anywhere - the families are
- * discovered by reading the content, so adding a new family to fish.json makes
+ * discovered by reading the content, so adding a new family to a fish file makes
  * a new row appear here with no code change.
  */
 function computeCompletion(store, gameState) {

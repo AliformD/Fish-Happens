@@ -52,9 +52,31 @@ That is why 500 fish is a realistic goal by hand.
 
 ## Your first fish
 
-Open `data/fish.json`.
+The fish are split up with **one file per location**, named after the
+location's id in `locations.json`. For example:
 
-It is an ordinary JSON list: it starts with `[`, ends with `]`, and every fish
+| File | What goes in it |
+|---|---|
+| `data/fish_cypress_creek_texas.json` | fish at Cypress Creek, Texas |
+| `data/fish_osaka_bay.json`           | fish at Osaka Bay |
+| `data/fish_key_west_florida.json`    | fish at Key West, Florida |
+
+A fish that lives at more than one location goes in the file for whichever
+of its locations comes **first** in `locations.json`. A Bluegill lives at
+Cypress Creek, River Bend and Lake Erie, so it sits in
+`fish_cypress_creek_texas.json`. A fish with no `requires.locations` at all
+lives everywhere, so it goes in the file for the first location. Which file a fish is in changes nothing in
+the game - where it can be caught is still decided by its own
+`requires.locations` - but the self-test checks the rule so every fish stays
+easy to find.
+
+**Adding a new location?** Add a matching `fish_<location id>.json` file
+(it can start as just `[]`) and one line for it in `CONTENT_FILES` in
+`js/data/manifest.js`, in the same order as `locations.json`.
+
+Open the file your new fish belongs in.
+
+Each one is an ordinary JSON list: it starts with `[`, ends with `]`, and every fish
 sits inside `{ }` with a comma between them.
 
 ```json
@@ -132,7 +154,7 @@ Add a `requires` block. Every field inside it is optional.
   "base_value": 70,
   "size_lb": { "min": 1.0, "max": 9.0 },
   "requires": {
-    "locations": ["lake_pier"],
+    "locations": ["lake_erie"],
     "depth": ["deep"],
     "time": ["night"],
     "weather": ["rain", "storm"],
@@ -739,7 +761,7 @@ Every kind reads the content rather than a written list:
 - **trophy** — anything caught at or above `trophy_min_fraction` of its own
   size range
 
-So **writing a new family into `fish.json` makes bonuses start appearing for it**
+So **writing a new family into one of the fish files makes bonuses start appearing for it**
 with no other change. Remove a kind from `kinds` and that sort of bonus stops
 being rolled.
 
@@ -808,7 +830,7 @@ It will tell you the file, the entry, the field, and what is wrong — and if it
 looks like a spelling slip, it suggests what you probably meant:
 
 ```
-x  fish.json > midnight_eel > requires.bait_tags[0]
+x  fish_lake_erie.json > midnight_eel > requires.bait_tags[0]
      No bait, lure or rig currently has the tag "cutbat",
      so nothing you own can catch this yet.
      Did you mean "cutbait"?

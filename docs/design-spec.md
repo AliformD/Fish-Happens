@@ -77,9 +77,9 @@ This is the most important section of the spec. Get this boundary wrong and the 
 
 ## 4. Data Schemas
 
-### 4.1 Catchables (`fish.json`, `junk.json`, `special.json`)
+### 4.1 Catchables (`fish_<location>.json`, `junk.json`, `special.json`)
 
-All three use the **same schema and the same engine**. The `type` field is the only difference. This means one filter and one roll handles everything.
+All of them use the **same schema and the same engine**. The fish are split into one file per location purely to keep them easy to find; they all pour into one fish list. The `type` field is the only difference. This means one filter and one roll handles everything.
 
 ```json
 {

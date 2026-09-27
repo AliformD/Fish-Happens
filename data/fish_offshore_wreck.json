@@ -1,0 +1,87 @@
+[
+  {
+    "id": "red_grouper",
+    "name": "Red Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "uncommon",
+    "weight": 26,
+    "base_value": 88,
+    "size_lb": {
+      "min": 4,
+      "max": 40
+    },
+    "description": "Sits in a hole and pulls straight down. Winning is a matter of the first three seconds.",
+    "requires": {
+      "locations": [
+        "offshore_wreck",
+        "key_west_florida"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "jig",
+        "deep"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "almaco_jack",
+    "name": "Almaco Jack",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "rare",
+    "weight": 11,
+    "base_value": 150,
+    "size_lb": {
+      "min": 5,
+      "max": 35
+    },
+    "description": "Comes up out of the blue in a wolf pack and takes whatever is nearest.",
+    "requires": {
+      "locations": [
+        "offshore_wreck",
+        "key_west_florida",
+        "mozambique"
+      ],
+      "bait_tags": [
+        "flash",
+        "jig",
+        "baitfish",
+        "spoon"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "goliath_grouper",
+    "name": "Goliath Grouper",
+    "type": "fish",
+    "family": "grouper",
+    "rarity": "legendary",
+    "weight": 0.7,
+    "base_value": 1100,
+    "size_lb": {
+      "min": 80,
+      "max": 250
+    },
+    "fight_override": {
+      "stamina": 18,
+      "stamina_recovery_rate": 1.2
+    },
+    "description": "A fish the size of a car door. It does not run. It simply goes down, and you go with it.",
+    "requires": {
+      "locations": [
+        "offshore_wreck",
+        "key_west_florida"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "baitfish",
+        "deep"
+      ],
+      "min_line_lb": 80
+    }
+  }
+]
