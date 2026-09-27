@@ -6,7 +6,7 @@
     "family": "panfish",
     "rarity": "common",
     "weight": 90,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 2
@@ -35,7 +35,7 @@
     "family": "pike",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 7
@@ -66,7 +66,7 @@
     "family": "carp",
     "rarity": "common",
     "weight": 65,
-    "base_value": 16,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 30
@@ -97,7 +97,7 @@
     "family": "catfish",
     "rarity": "common",
     "weight": 60,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.4,
       "max": 3.5
@@ -127,7 +127,7 @@
     "family": "pike",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 40,
+    "base_value": 5,
     "size_lb": {
       "min": 3,
       "max": 22
@@ -163,7 +163,7 @@
     "family": "walleye",
     "rarity": "rare",
     "weight": 14,
-    "base_value": 55,
+    "base_value": 8,
     "size_lb": {
       "min": 1.5,
       "max": 12
@@ -187,7 +187,7 @@
         "spinner",
         "crankbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -197,7 +197,7 @@
     "family": "gar",
     "rarity": "rare",
     "weight": 11,
-    "base_value": 65,
+    "base_value": 10,
     "size_lb": {
       "min": 3,
       "max": 28
@@ -230,7 +230,7 @@
     "family": "pike",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 110,
+    "base_value": 11,
     "size_lb": {
       "min": 8,
       "max": 45
@@ -264,7 +264,7 @@
     "family": "catfish",
     "rarity": "epic",
     "weight": 2.5,
-    "base_value": 280,
+    "base_value": 21,
     "size_lb": {
       "min": 10,
       "max": 45
@@ -295,7 +295,7 @@
     "family": "gar",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 750,
+    "base_value": 84,
     "size_lb": {
       "min": 6,
       "max": 35
@@ -337,7 +337,7 @@
     "family": "baitfish",
     "rarity": "common",
     "weight": 95,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 2.5
@@ -366,7 +366,7 @@
     "family": "bass",
     "rarity": "common",
     "weight": 72,
-    "base_value": 11,
+    "base_value": 2,
     "size_lb": {
       "min": 0.5,
       "max": 4
@@ -395,7 +395,7 @@
     "family": "bass",
     "rarity": "uncommon",
     "weight": 34,
-    "base_value": 38,
+    "base_value": 5,
     "size_lb": {
       "min": 3,
       "max": 30
@@ -426,7 +426,7 @@
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 55,
+    "base_value": 6,
     "size_lb": {
       "min": 5,
       "max": 55
@@ -457,7 +457,7 @@
     "family": "trout",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 26,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 4
@@ -494,7 +494,7 @@
     "family": "trout",
     "rarity": "uncommon",
     "weight": 36,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 8
@@ -525,7 +525,7 @@
     "family": "pike",
     "rarity": "common",
     "weight": 54,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 1.6
@@ -553,7 +553,7 @@
     "family": "catfish",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 95,
+    "base_value": 12,
     "size_lb": {
       "min": 8,
       "max": 70
@@ -581,7 +581,7 @@
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 420,
+    "base_value": 24,
     "size_lb": {
       "min": 15,
       "max": 90
@@ -610,7 +610,7 @@
     "family": "eel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 80,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 9
@@ -631,7 +631,8 @@
       "bait_tags": [
         "worm",
         "cutbait"
-      ]
+      ],
+      "min_line_lb": 15
     }
   }
 ]

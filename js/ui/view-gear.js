@@ -247,6 +247,11 @@ function describeGearStats(entry) {
     // above already say what a "medium_heavy" or "fast" MEANS, but the word
     // is what lets the player recognise it again on the next rod they pull,
     // and type has no number at all to stand in for it yet.
+    // Which tier's water it was built for. At lakes and oceans, a rod, reel
+    // or line from a lower tier loses fish (outclassed_gear in game_config).
+    if (typeof entry.tier === "string") {
+        rows.push(makeStatRow("Built for", capitaliseFirstLetter(entry.tier) + " fishing"));
+    }
     if (typeof entry.power === "string") {
         rows.push(makeStatRow("Power", capitaliseFirstLetter(readableId(entry.power))));
     }
@@ -401,7 +406,7 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
     // end. Set shop.gear_sells_for_fraction to 0 in game_config to turn this
     // off entirely.
     if (sellableInstanceId && gearCanBeSold(app.store)) {
-        const price = gearSellPrice(app.store, entry);
+        const price = gearSellPrice(app.store, entry, displayRarity);
 
         card.appendChild(makeButton("Sell one for " + formatMoney(price),
             "secondary-button", function () {

@@ -1,6 +1,6 @@
 {
   "_comment": "Global tuning numbers. The code reads these instead of hardcoding values, so you can retune the game by editing this one file. Any line starting with an underscore is a note to yourself and is ignored by the game.",
-  "starting_money": 300,
+  "starting_money": 100,
   "starting_location": "cypress_creek_texas",
   "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
   "starter_setup": {
@@ -31,10 +31,36 @@
   "_comment_shop": "The shop. See design spec section 14 - these are the open questions, answered.",
   "shop": {
     "_comment_gear_sell": "Question 1: gear IS sellable, at a fraction of its value. That is what stops a full inventory becoming a dead end. Set to 0 to make gear unsellable.",
-    "gear_sells_for_fraction": 0.4,
+    "gear_sells_for_fraction": 0.3,
+    "_comment_gear_sell_rarity": "A rarer copy of the same gear sells for more: its value, times gear_sells_for_fraction, times the multiplier for its rarity here.",
+    "gear_sell_rarity_multipliers": {
+      "common": 1,
+      "uncommon": 1.3,
+      "rare": 1.7,
+      "epic": 2.5,
+      "legendary": 4,
+      "mythic": 7
+    },
     "_comment_bait": "Question 2: bait IS purchasable directly, so running out is never a dead end. This multiplies the bait's value to get its shelf price.",
     "bait_price_multiplier": 1,
     "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."
+  },
+  "_comment_gear_tier_odds": "Which tier's gear a tackle box hands out. Every box in tackleboxes.json names its own tier, and every piece of gear names the tier it belongs to. These are relative weights, not percentages that must add to 100: same_tier is the box's own tier, one_tier_down and one_tier_up are the tiers either side of it, and further is shared between every tier two or more steps away. A tier that does not exist (nothing is below creek) just drops out, so a creek box is about 98% creek gear, 2% river gear and a tiny chance of lake or ocean gear.",
+  "gear_tier_odds": {
+    "same_tier": 90,
+    "one_tier_down": 8,
+    "one_tier_up": 1.8,
+    "further": 0.2
+  },
+  "_comment_outclassed_gear": "Bigger water needs gear built for it. When a fish is hooked at a venue, every rod, reel and line from a LOWER tier than the venue adds a chance that the fish gets away (js/game/cast.js, computeOutclassedGear). chance_per_piece_per_tier_below is read by the VENUE's tier, and counts once for every tier the piece is below it: at 0.25, a river reel at a lake adds 0.25, and the same reel at an ocean venue adds 0.5. Gear from the venue's own tier or higher adds nothing, and so does gear with no tier. Bait, lures and rigs never count. max_chance caps the total. 0 turns it off for venues of that tier - creek and river venues are off, so moving between them works exactly as before.",
+  "outclassed_gear": {
+    "chance_per_piece_per_tier_below": {
+      "creek": 0,
+      "river": 0,
+      "lake": 0.25,
+      "ocean": 0.25
+    },
+    "max_chance": 0.95
   },
   "_comment_display_caps": "Four separate trophy walls, one per location tier, base capacity before any upgrade. See vocabulary.inventory_stores and data/upgrades.js. (Roadmap 2, phase 31.)",
   "inventory_caps": {
@@ -93,7 +119,14 @@
     "decay_step_per_sale": 0.05,
     "decay_floor": 0.25,
     "_comment_recovery": "The market forgets. Every species wins back one 'sold' step after this many in-game days without being sold, so old fish become worth selling again. Without this the player eventually runs out of profitable things to catch.",
-    "decay_recovery_days": 3
+    "decay_recovery_days": 3,
+    "_comment_tier_prices": "A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
+    "tier_price_multipliers": {
+      "creek": 1.0,
+      "river": 1.03,
+      "lake": 10.11,
+      "ocean": 17.38
+    }
   },
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
   "bonuses": {

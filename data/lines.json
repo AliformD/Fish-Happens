@@ -2,6 +2,7 @@
   {
     "id": "feather_mono_line",
     "name": "Feather Mono",
+    "tier": "creek",
     "material": "monofilament",
     "strength_lb": 2,
     "tension_forgiveness": 1.35,
@@ -11,6 +12,7 @@
   {
     "id": "trout_mono_line",
     "name": "Trout Mono",
+    "tier": "creek",
     "material": "monofilament",
     "strength_lb": 4,
     "value": 14,
@@ -19,6 +21,7 @@
   {
     "id": "light_mono_line",
     "name": "Light Mono",
+    "tier": "creek",
     "material": "monofilament",
     "strength_lb": 6,
     "value": 25,
@@ -27,6 +30,7 @@
   {
     "id": "finesse_mono_line",
     "name": "Finesse Mono",
+    "tier": "creek",
     "rarity": "common",
     "material": "monofilament",
     "strength_lb": 8,
@@ -36,6 +40,7 @@
   {
     "id": "general_mono_line",
     "name": "General Mono",
+    "tier": "creek",
     "material": "monofilament",
     "strength_lb": 10,
     "value": 49,
@@ -44,6 +49,7 @@
   {
     "id": "bass_mono_line",
     "name": "Bass Mono",
+    "tier": "creek",
     "rarity": "common",
     "material": "monofilament",
     "strength_lb": 12,
@@ -54,6 +60,7 @@
   {
     "id": "heavy_bass_mono_line",
     "name": "Heavy Bass Mono",
+    "tier": "river",
     "material": "monofilament",
     "strength_lb": 15,
     "tension_forgiveness": 1.1,
@@ -63,6 +70,7 @@
   {
     "id": "predator_mono_line",
     "name": "Predator Mono",
+    "tier": "river",
     "material": "monofilament",
     "strength_lb": 20,
     "tension_forgiveness": 0.95,
@@ -72,6 +80,7 @@
   {
     "id": "heavy_mono_line",
     "name": "Heavy Mono",
+    "tier": "river",
     "material": "monofilament",
     "strength_lb": 25,
     "tension_forgiveness": 0.95,
@@ -81,6 +90,7 @@
   {
     "id": "big_game_mono_line",
     "name": "Big Game Mono",
+    "tier": "river",
     "material": "monofilament",
     "strength_lb": 40,
     "tension_forgiveness": 0.95,
@@ -90,6 +100,7 @@
   {
     "id": "finesse_braid_line",
     "name": "Finesse Braid",
+    "tier": "creek",
     "material": "braid",
     "strength_lb": 6,
     "visibility": 2,
@@ -99,6 +110,7 @@
   {
     "id": "light_braid_line",
     "name": "Light Braid",
+    "tier": "creek",
     "material": "braid",
     "strength_lb": 10,
     "visibility": 2,
@@ -108,6 +120,7 @@
   {
     "id": "bass_braid_line",
     "name": "Bass Braid",
+    "tier": "river",
     "material": "braid",
     "strength_lb": 15,
     "visibility": 2,
@@ -117,6 +130,7 @@
   {
     "id": "power_braid_line",
     "name": "Power Braid",
+    "tier": "river",
     "material": "braid",
     "strength_lb": 20,
     "visibility": 3,
@@ -126,6 +140,7 @@
   {
     "id": "structure_braid_line",
     "name": "Structure Braid",
+    "tier": "river",
     "material": "braid",
     "strength_lb": 30,
     "visibility": 3,
@@ -135,6 +150,7 @@
   {
     "id": "predator_braid_line",
     "name": "Predator Braid",
+    "tier": "lake",
     "material": "braid",
     "strength_lb": 40,
     "visibility": 3,
@@ -144,6 +160,7 @@
   {
     "id": "heavy_braid_line",
     "name": "Heavy Braid",
+    "tier": "river",
     "material": "braid",
     "strength_lb": 50,
     "visibility": 3,
@@ -153,6 +170,7 @@
   {
     "id": "monster_braid_line",
     "name": "Monster Braid",
+    "tier": "lake",
     "material": "braid",
     "strength_lb": 65,
     "visibility": 3,
@@ -162,6 +180,7 @@
   {
     "id": "big_game_braid_line",
     "name": "Big Game Braid",
+    "tier": "ocean",
     "material": "braid",
     "strength_lb": 80,
     "visibility": 3,
@@ -171,6 +190,7 @@
   {
     "id": "extreme_braid_line",
     "name": "Extreme Braid",
+    "tier": "ocean",
     "material": "braid",
     "strength_lb": 100,
     "visibility": 3,
@@ -178,8 +198,18 @@
     "description": "Heavy offshore"
   },
   {
+    "id": "saltwater_fluoro_line",
+    "name": "Saltwater Fluoro",
+    "tier": "ocean",
+    "material": "fluorocarbon",
+    "strength_lb": 60,
+    "value": 1300,
+    "description": "Clear, tough leader for spooky flats fish - permit, bonefish, tarpon."
+  },
+  {
     "id": "clear_finesse_line",
     "name": "Clear Finesse",
+    "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 4,
     "value": 36,
@@ -188,6 +218,7 @@
   {
     "id": "finesse_fluoro_line",
     "name": "Finesse Fluoro",
+    "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 6,
     "value": 62,
@@ -196,6 +227,7 @@
   {
     "id": "light_fluoro_line",
     "name": "Light Fluoro",
+    "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 8,
     "value": 91,
@@ -204,6 +236,7 @@
   {
     "id": "bass_fluoro_line",
     "name": "Bass Fluoro",
+    "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 10,
     "value": 123,
@@ -212,6 +245,7 @@
   {
     "id": "heavy_bass_fluoro_line",
     "name": "Heavy Bass Fluoro",
+    "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 12,
     "value": 157,
@@ -220,6 +254,7 @@
   {
     "id": "structure_fluoro_line",
     "name": "Structure Fluoro",
+    "tier": "river",
     "material": "fluorocarbon",
     "strength_lb": 15,
     "value": 213,
@@ -228,6 +263,7 @@
   {
     "id": "predator_fluoro_line",
     "name": "Predator Fluoro",
+    "tier": "river",
     "material": "fluorocarbon",
     "strength_lb": 20,
     "value": 314,
@@ -236,6 +272,7 @@
   {
     "id": "heavy_fluoro_line",
     "name": "Heavy Fluoro",
+    "tier": "river",
     "material": "fluorocarbon",
     "strength_lb": 25,
     "value": 424,
@@ -244,6 +281,7 @@
   {
     "id": "big_fluoro_line",
     "name": "Big Fluoro",
+    "tier": "river",
     "material": "fluorocarbon",
     "strength_lb": 30,
     "value": 543,
@@ -252,6 +290,7 @@
   {
     "id": "monster_fluoro_line",
     "name": "Monster Fluoro",
+    "tier": "lake",
     "material": "fluorocarbon",
     "strength_lb": 40,
     "value": 800,
@@ -260,6 +299,7 @@
   {
     "id": "light_copolymer_line",
     "name": "Light Copolymer",
+    "tier": "creek",
     "material": "copolymer",
     "strength_lb": 4,
     "tension_forgiveness": 1.2,
@@ -269,6 +309,7 @@
   {
     "id": "finesse_copolymer_line",
     "name": "Finesse Copolymer",
+    "tier": "creek",
     "material": "copolymer",
     "strength_lb": 6,
     "value": 34,
@@ -277,6 +318,7 @@
   {
     "id": "general_copolymer_line",
     "name": "General Copolymer",
+    "tier": "creek",
     "material": "copolymer",
     "strength_lb": 8,
     "value": 50,
@@ -285,6 +327,7 @@
   {
     "id": "bass_copolymer_line",
     "name": "Bass Copolymer",
+    "tier": "creek",
     "material": "copolymer",
     "strength_lb": 10,
     "value": 67,
@@ -293,6 +336,7 @@
   {
     "id": "heavy_copolymer_line",
     "name": "Heavy Copolymer",
+    "tier": "creek",
     "material": "copolymer",
     "strength_lb": 12,
     "value": 86,
@@ -301,6 +345,7 @@
   {
     "id": "predator_copolymer_line",
     "name": "Predator Copolymer",
+    "tier": "river",
     "material": "copolymer",
     "strength_lb": 15,
     "value": 116,
@@ -309,6 +354,7 @@
   {
     "id": "heavy_predator_line",
     "name": "Heavy Predator",
+    "tier": "river",
     "material": "copolymer",
     "strength_lb": 20,
     "value": 171,
@@ -317,6 +363,7 @@
   {
     "id": "big_copolymer_line",
     "name": "Big Copolymer",
+    "tier": "river",
     "material": "copolymer",
     "strength_lb": 25,
     "value": 231,
@@ -325,6 +372,7 @@
   {
     "id": "game_copolymer_line",
     "name": "Game Copolymer",
+    "tier": "river",
     "material": "copolymer",
     "strength_lb": 30,
     "value": 296,
@@ -333,14 +381,52 @@
   {
     "id": "heavy_game_copolymer_line",
     "name": "Heavy Game Copolymer",
+    "tier": "lake",
     "material": "copolymer",
     "strength_lb": 40,
     "value": 436,
     "description": "Big fish"
   },
   {
+    "id": "sturgeon_mono_line",
+    "name": "Sturgeon Mono",
+    "tier": "lake",
+    "material": "monofilament",
+    "strength_lb": 80,
+    "value": 640,
+    "description": "Lake sturgeon, river giants. Thick, stretchy and very hard to break."
+  },
+  {
+    "id": "tournament_braid_line",
+    "name": "Tournament Braid",
+    "tier": "ocean",
+    "material": "braid",
+    "strength_lb": 130,
+    "value": 2700,
+    "description": "Big sharks, marlin. The heaviest braid anyone sells."
+  },
+  {
+    "id": "wind_on_leader_line",
+    "name": "Wind-On Leader",
+    "tier": "ocean",
+    "material": "monofilament",
+    "strength_lb": 200,
+    "value": 3400,
+    "description": "Giant sharks, billfish. Heavy leader line that winds right onto the reel."
+  },
+  {
+    "id": "unlimited_class_line",
+    "name": "Unlimited Class",
+    "tier": "ocean",
+    "material": "monofilament",
+    "strength_lb": 300,
+    "value": 4800,
+    "description": "Record-class monsters. No line class, no limits, no excuses."
+  },
+  {
     "id": "loaner_line",
     "name": "Borrowed Line",
+    "tier": "creek",
     "rarity": "common",
     "material": "monofilament",
     "strength_lb": 5,

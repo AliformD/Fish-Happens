@@ -15,6 +15,7 @@ defineContent("baits.json", [
   {
     "id": "worm_bait",
     "name": "Worm",
+    "tier": "creek",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -35,6 +36,7 @@ defineContent("baits.json", [
   {
     "id": "nightcrawler_bait",
     "name": "Nightcrawler",
+    "tier": "creek",
     "size": "medium",
     "rarity": "common",
     "tags": [
@@ -58,6 +60,7 @@ defineContent("baits.json", [
   {
     "id": "maggots_bait",
     "name": "Maggots",
+    "tier": "creek",
     "size": "tiny",
     "rarity": "common",
     "tags": [
@@ -76,6 +79,7 @@ defineContent("baits.json", [
   {
     "id": "crickets_bait",
     "name": "Crickets",
+    "tier": "creek",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -94,6 +98,7 @@ defineContent("baits.json", [
   {
     "id": "grasshoppers_bait",
     "name": "Grasshoppers",
+    "tier": "creek",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -112,6 +117,7 @@ defineContent("baits.json", [
   {
     "id": "leeches_bait",
     "name": "Leeches",
+    "tier": "river",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -131,6 +137,7 @@ defineContent("baits.json", [
   {
     "id": "minnow_bait",
     "name": "Minnow",
+    "tier": "creek",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -150,6 +157,7 @@ defineContent("baits.json", [
   {
     "id": "shiner_bait",
     "name": "Shiner",
+    "tier": "river",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -170,6 +178,7 @@ defineContent("baits.json", [
   {
     "id": "small_baitfish_bait",
     "name": "Small Baitfish",
+    "tier": "river",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -184,6 +193,7 @@ defineContent("baits.json", [
   {
     "id": "large_baitfish_bait",
     "name": "Large Baitfish",
+    "tier": "lake",
     "size": "huge",
     "rarity": "rare",
     "tags": [
@@ -202,6 +212,7 @@ defineContent("baits.json", [
   {
     "id": "shrimp_bait",
     "name": "Shrimp",
+    "tier": "ocean",
     "size": "small",
     "rarity": "uncommon",
     "tags": [
@@ -217,6 +228,7 @@ defineContent("baits.json", [
   {
     "id": "squid_strip_bait",
     "name": "Squid Strip",
+    "tier": "ocean",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -231,6 +243,7 @@ defineContent("baits.json", [
   {
     "id": "mackerel_strip_bait",
     "name": "Mackerel Strip",
+    "tier": "ocean",
     "size": "huge",
     "rarity": "uncommon",
     "tags": [
@@ -245,6 +258,7 @@ defineContent("baits.json", [
   {
     "id": "sardine_bait",
     "name": "Sardine",
+    "tier": "ocean",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -260,6 +274,7 @@ defineContent("baits.json", [
   {
     "id": "anchovy_bait",
     "name": "Anchovy",
+    "tier": "ocean",
     "size": "small",
     "rarity": "uncommon",
     "tags": [
@@ -275,6 +290,7 @@ defineContent("baits.json", [
   {
     "id": "crab_bait",
     "name": "Crab",
+    "tier": "ocean",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -290,6 +306,7 @@ defineContent("baits.json", [
   {
     "id": "mussel_bait",
     "name": "Mussel",
+    "tier": "ocean",
     "size": "small",
     "rarity": "uncommon",
     "tags": [
@@ -305,6 +322,7 @@ defineContent("baits.json", [
   {
     "id": "cut_bait",
     "name": "Cut Bait",
+    "tier": "ocean",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -326,6 +344,7 @@ defineContent("baits.json", [
   {
     "id": "dead_baitfish_bait",
     "name": "Dead Baitfish",
+    "tier": "river",
     "size": "large",
     "rarity": "rare",
     "tags": [
@@ -348,6 +367,7 @@ defineContent("baits.json", [
   {
     "id": "chicken_liver_bait",
     "name": "Chicken/Liver Bait",
+    "tier": "river",
     "size": "medium",
     "rarity": "rare",
     "tags": [
@@ -373,7 +393,7 @@ defineContent("boats.json", [
     "id": "jon_boat",
     "name": "Aluminum Jon Boat",
     "description": "Flat-bottomed, a little dented, and no longer at the mercy of the rental dock's hours.",
-    "cost": 15000,
+    "cost": 6000,
     "grows": {
       "gear": 5,
       "livewell": 6
@@ -383,7 +403,7 @@ defineContent("boats.json", [
     "id": "bay_boat",
     "name": "Center Console Bay Boat",
     "description": "Room to move around, and a livewell that actually keeps up with you.",
-    "cost": 45000,
+    "cost": 20000,
     "grows": {
       "gear": 10,
       "livewell": 10
@@ -394,7 +414,7 @@ defineContent("boats.json", [
     "id": "sport_fisher",
     "name": "Offshore Sport Fisher",
     "description": "The kind of boat other people on the dock ask you about.",
-    "cost": 112500,
+    "cost": 60000,
     "grows": {
       "gear": 20,
       "livewell": 16
@@ -486,10 +506,10 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "primitive",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 40,
-      "max": 400
+      "max": 360
     },
     "description": "Air-breathing, ancient, and genuinely scarce where people have fished it hard for a century - a real giant, not a myth.",
     "requires": {
@@ -518,10 +538,10 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1050,
+    "base_value": 104,
     "size_lb": {
       "min": 45,
-      "max": 440
+      "max": 340
     },
     "description": "Locals reserve the name for anything over a hundred pounds. Everything smaller just gets called a catfish.",
     "requires": {
@@ -540,7 +560,7 @@ defineContent("fish_amazon_river_brazil.json", [
         "stinkbait",
         "deep"
       ],
-      "min_line_lb": 95
+      "min_line_lb": 90
     }
   },
   {
@@ -550,7 +570,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "common",
     "weight": 130,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 8.6
@@ -579,7 +599,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 32,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 11
@@ -608,7 +628,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "common",
     "weight": 65,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 5,
       "max": 88
@@ -637,7 +657,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "cichlid",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 38,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 29
@@ -666,7 +686,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "stingray",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 36,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 75
@@ -695,7 +715,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "knifefish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 105,
+    "base_value": 11,
     "size_lb": {
       "min": 5,
       "max": 48
@@ -727,7 +747,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 95,
+    "base_value": 12,
     "size_lb": {
       "min": 8,
       "max": 97
@@ -759,7 +779,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 29,
-    "base_value": 40,
+    "base_value": 5,
     "size_lb": {
       "min": 3,
       "max": 37
@@ -788,7 +808,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 110,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.4
@@ -816,7 +836,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.02,
       "max": 0.3
@@ -846,7 +866,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 140,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.15
@@ -874,7 +894,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 75,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 2.6
@@ -902,7 +922,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "primitive",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 34,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 22
@@ -931,7 +951,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 85,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 10
@@ -950,7 +970,7 @@ defineContent("fish_amazon_river_brazil.json", [
         "baitfish",
         "cutbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -960,7 +980,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "common",
     "weight": 80,
-    "base_value": 18,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 8.4
@@ -989,7 +1009,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "cichlid",
     "rarity": "common",
     "weight": 100,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 3.5
@@ -1043,7 +1063,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "characin",
     "rarity": "common",
     "weight": 115,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.6
@@ -1071,7 +1091,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "leaffish",
     "rarity": "uncommon",
     "weight": 23,
-    "base_value": 26,
+    "base_value": 3,
     "size_lb": {
       "min": 0.02,
       "max": 0.15
@@ -1098,7 +1118,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "knifefish",
     "rarity": "uncommon",
     "weight": 27,
-    "base_value": 30,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -1129,7 +1149,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "knifefish",
     "rarity": "common",
     "weight": 95,
-    "base_value": 12,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 2
@@ -1157,7 +1177,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "cichlid",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 75,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 6.5
@@ -1176,7 +1196,7 @@ defineContent("fish_amazon_river_brazil.json", [
         "crankbait",
         "spinner"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -1186,7 +1206,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 90,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 1.4
@@ -1217,7 +1237,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 120,
       "max": 1100
@@ -1250,7 +1270,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1000,
+    "base_value": 104,
     "size_lb": {
       "min": 50,
       "max": 507
@@ -1282,7 +1302,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 380,
+    "base_value": 25,
     "size_lb": {
       "min": 20,
       "max": 154
@@ -1310,7 +1330,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.3,
-    "base_value": 360,
+    "base_value": 25,
     "size_lb": {
       "min": 20,
       "max": 176
@@ -1339,7 +1359,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 120,
+    "base_value": 10,
     "size_lb": {
       "min": 2,
       "max": 37
@@ -1368,7 +1388,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 400,
+    "base_value": 25,
     "size_lb": {
       "min": 25,
       "max": 264
@@ -1396,7 +1416,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "cyprinid",
     "rarity": "common",
     "weight": 90,
-    "base_value": 10,
+    "base_value": 3,
     "size_lb": {
       "min": 1,
       "max": 11
@@ -1424,7 +1444,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "cyprinid",
     "rarity": "common",
     "weight": 130,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 4.4
@@ -1452,7 +1472,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "cyprinid",
     "rarity": "common",
     "weight": 80,
-    "base_value": 12,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 25
@@ -1482,7 +1502,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 110,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.55
@@ -1536,7 +1556,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "baitfish",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.2,
       "max": 1.03
@@ -1590,7 +1610,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "percid",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 50,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 44
@@ -1620,7 +1640,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "percid",
     "rarity": "common",
     "weight": 95,
-    "base_value": 5,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 8.3
@@ -1648,7 +1668,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "goby",
     "rarity": "common",
     "weight": 110,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.55
@@ -1703,7 +1723,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "goby",
     "rarity": "common",
     "weight": 120,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.22
@@ -1729,7 +1749,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "goby",
     "rarity": "common",
     "weight": 100,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.11
@@ -1808,7 +1828,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "cyprinid",
     "rarity": "common",
     "weight": 85,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 1.1
@@ -1837,7 +1857,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "carp",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 33
@@ -1888,7 +1908,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.15,
       "max": 1.6
@@ -1922,7 +1942,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 80,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 1.5
@@ -1952,7 +1972,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 70,
-    "base_value": 7,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -1981,7 +2001,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 85,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.8
@@ -2009,7 +2029,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "bass",
     "rarity": "common",
     "weight": 100,
-    "base_value": 12,
+    "base_value": 2,
     "size_lb": {
       "min": 1,
       "max": 8
@@ -2061,7 +2081,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "uncommon",
     "weight": 45,
-    "base_value": 14,
+    "base_value": 3,
     "size_lb": {
       "min": 0.4,
       "max": 3.5
@@ -2094,7 +2114,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 70,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 25
@@ -2133,7 +2153,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "primitive",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 28,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 18
@@ -2164,7 +2184,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "bass",
     "rarity": "uncommon",
     "weight": 40,
-    "base_value": 24,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 6
@@ -2200,7 +2220,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "drum",
     "rarity": "common",
     "weight": 58,
-    "base_value": 9,
+    "base_value": 3,
     "size_lb": {
       "min": 1,
       "max": 15
@@ -2230,7 +2250,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "uncommon",
     "weight": 42,
-    "base_value": 15,
+    "base_value": 4,
     "size_lb": {
       "min": 0.3,
       "max": 5.2
@@ -2257,7 +2277,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 18,
+    "base_value": 3,
     "size_lb": {
       "min": 0.05,
       "max": 1.75
@@ -2283,7 +2303,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "bass",
     "rarity": "uncommon",
     "weight": 36,
-    "base_value": 26,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 11
@@ -2313,7 +2333,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "cichlid",
     "rarity": "uncommon",
     "weight": 34,
-    "base_value": 22,
+    "base_value": 3,
     "size_lb": {
       "min": 0.1,
       "max": 2.1
@@ -2341,10 +2361,10 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "gar",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1050,
+    "base_value": 104,
     "size_lb": {
-      "min": 15,
-      "max": 280
+      "min": 10,
+      "max": 200
     },
     "description": "Older than the river it swims in. Armor-plated, ambush-built, and considerably larger than the boat.",
     "requires": {
@@ -2374,7 +2394,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "primitive",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 900,
+    "base_value": 104,
     "size_lb": {
       "min": 15,
       "max": 170
@@ -2405,7 +2425,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "bonefish",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 460,
+    "base_value": 17,
     "size_lb": {
       "min": 1,
       "max": 16
@@ -2424,7 +2444,7 @@ defineContent("fish_key_west_florida.json", [
         "crustacean",
         "minnow"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -2434,7 +2454,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snook",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 150,
+    "base_value": 11,
     "size_lb": {
       "min": 2,
       "max": 53.63
@@ -2462,7 +2482,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "drum",
     "rarity": "common",
     "weight": 70,
-    "base_value": 22,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 17.44
@@ -2490,7 +2510,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "common",
     "weight": 75,
-    "base_value": 14,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 7.7
@@ -2518,7 +2538,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "common",
     "weight": 65,
-    "base_value": 10,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 66.13
@@ -2546,7 +2566,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "common",
     "weight": 80,
-    "base_value": 8,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 11.24
@@ -2574,7 +2594,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "ladyfish",
     "rarity": "common",
     "weight": 70,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 8
@@ -2603,7 +2623,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 20,
+    "base_value": 4,
     "size_lb": {
       "min": 0.1,
       "max": 4.63
@@ -2630,7 +2650,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "needlefish",
     "rarity": "common",
     "weight": 60,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 5.07
@@ -2657,7 +2677,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 65,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 8.25
@@ -2685,7 +2705,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "tripletail",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 95,
+    "base_value": 10,
     "size_lb": {
       "min": 1,
       "max": 42.31
@@ -2713,7 +2733,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 65,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 11
@@ -2742,7 +2762,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "barracuda",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 25,
+    "base_value": 7,
     "size_lb": {
       "min": 2,
       "max": 101.19
@@ -2773,7 +2793,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "billfish",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 480,
+    "base_value": 25,
     "size_lb": {
       "min": 20,
       "max": 142.38
@@ -2803,7 +2823,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "billfish",
     "rarity": "epic",
     "weight": 1.6,
-    "base_value": 460,
+    "base_value": 25,
     "size_lb": {
       "min": 25,
       "max": 181.88
@@ -2832,7 +2852,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "tuna",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 55,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 50.06
@@ -2860,7 +2880,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "wahoo",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 160,
+    "base_value": 12,
     "size_lb": {
       "min": 5,
       "max": 184
@@ -2891,7 +2911,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "mackerel",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 35,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 18
@@ -2920,7 +2940,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 20,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 32
@@ -2948,7 +2968,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "jack",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 110,
+    "base_value": 11,
     "size_lb": {
       "min": 2,
       "max": 50.5
@@ -2978,7 +2998,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 140,
+    "base_value": 12,
     "size_lb": {
       "min": 3,
       "max": 124.75
@@ -3007,7 +3027,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 30.4
@@ -3036,7 +3056,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 31.88
@@ -3065,7 +3085,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 150,
+    "base_value": 12,
     "size_lb": {
       "min": 5,
       "max": 124.13
@@ -3094,7 +3114,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 20,
-    "base_value": 85,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 80.38
@@ -3123,7 +3143,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 420,
+    "base_value": 22,
     "size_lb": {
       "min": 3,
       "max": 55.1
@@ -3151,7 +3171,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 65,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 32
@@ -3179,7 +3199,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "wrasse",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 130,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 21.94
@@ -3207,7 +3227,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "triggerfish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 45,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 14.19
@@ -3234,7 +3254,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "triggerfish",
     "rarity": "common",
     "weight": 55,
-    "base_value": 18,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 13.56
@@ -3261,7 +3281,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 450,
+    "base_value": 25,
     "size_lb": {
       "min": 20,
       "max": 368
@@ -3292,7 +3312,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 160,
+    "base_value": 12,
     "size_lb": {
       "min": 30,
       "max": 763
@@ -3323,7 +3343,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 70,
+    "base_value": 7,
     "size_lb": {
       "min": 4,
       "max": 270.56
@@ -3352,7 +3372,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 150,
+    "base_value": 12,
     "size_lb": {
       "min": 40,
       "max": 697.75
@@ -3382,7 +3402,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 45,
       "max": 1140
@@ -3412,7 +3432,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 50,
       "max": 1200
@@ -3443,7 +3463,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 120,
+    "base_value": 12,
     "size_lb": {
       "min": 15,
       "max": 405
@@ -3473,7 +3493,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 60,
+    "base_value": 7,
     "size_lb": {
       "min": 4,
       "max": 154
@@ -3501,7 +3521,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "tuna",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 400,
+    "base_value": 25,
     "size_lb": {
       "min": 15,
       "max": 392.38
@@ -3531,7 +3551,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "shark",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 130,
+    "base_value": 12,
     "size_lb": {
       "min": 20,
       "max": 528
@@ -3562,7 +3582,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "deepsea_shark",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 45,
       "max": 1180
@@ -3593,7 +3613,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 175,
+    "base_value": 12,
     "size_lb": {
       "min": 40,
       "max": 802
@@ -3623,7 +3643,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 90,
+    "base_value": 9,
     "size_lb": {
       "min": 4,
       "max": 25
@@ -3653,7 +3673,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 85,
+    "base_value": 9,
     "size_lb": {
       "min": 3,
       "max": 22
@@ -3682,7 +3702,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 95,
+    "base_value": 10,
     "size_lb": {
       "min": 5,
       "max": 30
@@ -3712,7 +3732,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "hairtail",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 58,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 66
@@ -3741,7 +3761,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snake_mackerel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 110,
+    "base_value": 12,
     "size_lb": {
       "min": 5,
       "max": 140
@@ -3770,7 +3790,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snake_mackerel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 115,
+    "base_value": 12,
     "size_lb": {
       "min": 5,
       "max": 173.8
@@ -3800,7 +3820,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "lancetfish",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 40,
+    "base_value": 9,
     "size_lb": {
       "min": 2,
       "max": 19.8
@@ -3829,7 +3849,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1050,
+    "base_value": 104,
     "size_lb": {
       "min": 25,
       "max": 436.75
@@ -3858,7 +3878,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 20,
-    "base_value": 70,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 70.44
@@ -3887,7 +3907,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 30.5
@@ -3916,7 +3936,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 50,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 18.3
@@ -3944,7 +3964,7 @@ defineContent("fish_key_west_florida.json", [
     "family": "stingray",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 380,
+    "base_value": 25,
     "size_lb": {
       "min": 20,
       "max": 405
@@ -3977,7 +3997,7 @@ defineContent("fish_lake_erie.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 95,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.15,
       "max": 1.2
@@ -4004,7 +4024,7 @@ defineContent("fish_lake_erie.json", [
     "family": "carp",
     "rarity": "epic",
     "weight": 3,
-    "base_value": 240,
+    "base_value": 18,
     "size_lb": {
       "min": 3,
       "max": 18
@@ -4029,7 +4049,7 @@ defineContent("fish_lake_erie.json", [
         "corn",
         "bread"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -4040,7 +4060,7 @@ defineContent("fish_lake_erie.json", [
     "rarity": "mythic",
     "_note_weight": "At 0.08 this worked out at one sighting every seven in-game years, which is not a chase, it is a rumour. 0.4 puts it at roughly one a year for someone fishing normally, and much sooner for anyone who deliberately hunts foggy nights. Lower it if that feels too generous.",
     "weight": 0.4,
-    "base_value": 3200,
+    "base_value": 223,
     "size_lb": {
       "min": 1,
       "max": 60
@@ -4067,7 +4087,7 @@ defineContent("fish_lake_erie.json", [
     "family": "trout",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 140,
+    "base_value": 12,
     "size_lb": {
       "min": 2,
       "max": 72
@@ -4095,7 +4115,7 @@ defineContent("fish_lake_erie.json", [
     "family": "whitefish",
     "rarity": "uncommon",
     "weight": 32,
-    "base_value": 30,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 14.4
@@ -4123,7 +4143,7 @@ defineContent("fish_lake_erie.json", [
     "family": "burbot",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 95,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 25.1
@@ -4155,7 +4175,7 @@ defineContent("fish_lake_erie.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 100,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.15,
       "max": 3
@@ -4183,7 +4203,7 @@ defineContent("fish_lake_erie.json", [
     "family": "bass",
     "rarity": "common",
     "weight": 80,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 4.9
@@ -4300,7 +4320,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cichlid",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 80,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 2.4
@@ -4319,7 +4339,8 @@ defineContent("fish_lake_malawi.json", [
         "bread",
         "corn",
         "insect"
-      ]
+      ],
+      "min_line_lb": 15
     }
   },
   {
@@ -4329,7 +4350,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cichlid",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 75,
+    "base_value": 6,
     "size_lb": {
       "min": 0.25,
       "max": 2.09
@@ -4349,7 +4370,8 @@ defineContent("fish_lake_malawi.json", [
         "bread",
         "corn",
         "insect"
-      ]
+      ],
+      "min_line_lb": 15
     }
   },
   {
@@ -4359,7 +4381,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cichlid",
     "rarity": "common",
     "weight": 140,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.01,
       "max": 0.07
@@ -4387,7 +4409,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "mbuna",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 16,
+    "base_value": 3,
     "size_lb": {
       "min": 0.005,
       "max": 0.03
@@ -4415,7 +4437,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "mbuna",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.03,
       "max": 0.21
@@ -4443,7 +4465,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "mbuna",
     "rarity": "common",
     "weight": 135,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.01,
       "max": 0.04
@@ -4471,7 +4493,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "mbuna",
     "rarity": "common",
     "weight": 125,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.003,
       "max": 0.02
@@ -4499,7 +4521,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cichlid",
     "rarity": "uncommon",
     "weight": 32,
-    "base_value": 35,
+    "base_value": 3,
     "size_lb": {
       "min": 0.1,
       "max": 0.55
@@ -4527,7 +4549,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "catfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 110,
+    "base_value": 9,
     "size_lb": {
       "min": 2,
       "max": 21
@@ -4559,7 +4581,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "mormyrid",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 95,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 10
@@ -4592,7 +4614,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cyprinid",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 50,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 6
@@ -4621,7 +4643,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cyprinid",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.1,
       "max": 0.67
@@ -4649,7 +4671,7 @@ defineContent("fish_lake_malawi.json", [
     "family": "cyprinid",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 85,
+    "base_value": 5,
     "size_lb": {
       "min": 0.15,
       "max": 1
@@ -4667,7 +4689,8 @@ defineContent("fish_lake_malawi.json", [
         "worm",
         "dough",
         "corn"
-      ]
+      ],
+      "min_line_lb": 15
     }
   }
 ]);
@@ -4680,7 +4703,7 @@ defineContent("fish_mozambique.json", [
     "family": "grunter",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 21
@@ -4709,7 +4732,7 @@ defineContent("fish_mozambique.json", [
     "family": "porgy",
     "rarity": "common",
     "weight": 100,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 6.6
@@ -4739,7 +4762,7 @@ defineContent("fish_mozambique.json", [
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 35,
+    "base_value": 5,
     "size_lb": {
       "min": 0.3,
       "max": 17.1
@@ -4769,7 +4792,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 26.5
@@ -4799,7 +4822,7 @@ defineContent("fish_mozambique.json", [
     "family": "milkfish",
     "rarity": "common",
     "weight": 55,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 43.4
@@ -4828,7 +4851,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 150,
+    "base_value": 12,
     "size_lb": {
       "min": 2,
       "max": 160.6
@@ -4859,7 +4882,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 29.2
@@ -4890,7 +4913,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 27,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 38.5
@@ -4921,7 +4944,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 65,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 39.4
@@ -4952,7 +4975,7 @@ defineContent("fish_mozambique.json", [
     "family": "ladyfish",
     "rarity": "common",
     "weight": 60,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 23.8
@@ -4981,7 +5004,7 @@ defineContent("fish_mozambique.json", [
     "family": "needlefish",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 25,
+    "base_value": 4,
     "size_lb": {
       "min": 0.3,
       "max": 10.75
@@ -5010,7 +5033,7 @@ defineContent("fish_mozambique.json", [
     "family": "mullet",
     "rarity": "common",
     "weight": 110,
-    "base_value": 6,
+    "base_value": 3,
     "size_lb": {
       "min": 0.2,
       "max": 17.1
@@ -5040,7 +5063,7 @@ defineContent("fish_mozambique.json", [
     "family": "porgy",
     "rarity": "common",
     "weight": 90,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 5.3
@@ -5069,7 +5092,7 @@ defineContent("fish_mozambique.json", [
     "family": "drum",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 140,
+    "base_value": 12,
     "size_lb": {
       "min": 1,
       "max": 162
@@ -5103,7 +5126,7 @@ defineContent("fish_mozambique.json", [
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 15,
+    "base_value": 4,
     "size_lb": {
       "min": 0.2,
       "max": 7
@@ -5132,7 +5155,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "common",
     "weight": 85,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 3.3
@@ -5162,7 +5185,7 @@ defineContent("fish_mozambique.json", [
     "family": "barracuda",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 30,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 25.4
@@ -5193,7 +5216,7 @@ defineContent("fish_mozambique.json", [
     "family": "porgy",
     "rarity": "common",
     "weight": 80,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 6.6
@@ -5223,7 +5246,7 @@ defineContent("fish_mozambique.json", [
     "family": "tuna",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 300,
+    "base_value": 25,
     "size_lb": {
       "min": 5,
       "max": 236.9
@@ -5254,7 +5277,7 @@ defineContent("fish_mozambique.json", [
     "family": "tuna",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 50,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 79.1
@@ -5284,7 +5307,7 @@ defineContent("fish_mozambique.json", [
     "family": "mackerel",
     "rarity": "rare",
     "weight": 12,
-    "base_value": 120,
+    "base_value": 12,
     "size_lb": {
       "min": 2,
       "max": 102.5
@@ -5313,7 +5336,7 @@ defineContent("fish_mozambique.json", [
     "family": "billfish",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 60,
       "max": 1180
@@ -5344,7 +5367,7 @@ defineContent("fish_mozambique.json", [
     "family": "billfish",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 420,
+    "base_value": 25,
     "size_lb": {
       "min": 40,
       "max": 494
@@ -5374,7 +5397,7 @@ defineContent("fish_mozambique.json", [
     "family": "billfish",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 160,
+    "base_value": 12,
     "size_lb": {
       "min": 10,
       "max": 101
@@ -5404,7 +5427,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 40,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 37.6
@@ -5434,7 +5457,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 130,
+    "base_value": 12,
     "size_lb": {
       "min": 2,
       "max": 114.6
@@ -5465,7 +5488,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 55,
+    "base_value": 6,
     "size_lb": {
       "min": 1,
       "max": 44.5
@@ -5495,7 +5518,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 70,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 72
@@ -5525,7 +5548,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "common",
     "weight": 55,
-    "base_value": 30,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 17
@@ -5555,7 +5578,7 @@ defineContent("fish_mozambique.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 32.1
@@ -5585,7 +5608,7 @@ defineContent("fish_mozambique.json", [
     "family": "grouper",
     "rarity": "epic",
     "weight": 2.5,
-    "base_value": 260,
+    "base_value": 25,
     "size_lb": {
       "min": 5,
       "max": 242
@@ -5615,7 +5638,7 @@ defineContent("fish_mozambique.json", [
     "family": "grouper",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 900,
+    "base_value": 104,
     "size_lb": {
       "min": 10,
       "max": 395
@@ -5645,7 +5668,7 @@ defineContent("fish_mozambique.json", [
     "family": "wrasse",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 400,
+    "base_value": 25,
     "size_lb": {
       "min": 10,
       "max": 421
@@ -5675,7 +5698,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 100,
+    "base_value": 11,
     "size_lb": {
       "min": 2,
       "max": 55
@@ -5704,7 +5727,7 @@ defineContent("fish_mozambique.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 65,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 33
@@ -5734,7 +5757,7 @@ defineContent("fish_mozambique.json", [
     "family": "emperor",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 21.2
@@ -5764,7 +5787,7 @@ defineContent("fish_mozambique.json", [
     "family": "jack",
     "rarity": "rare",
     "weight": 12,
-    "base_value": 90,
+    "base_value": 10,
     "size_lb": {
       "min": 1,
       "max": 31.5
@@ -5795,7 +5818,7 @@ defineContent("fish_mozambique.json", [
     "family": "hake",
     "rarity": "common",
     "weight": 90,
-    "base_value": 12,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 17.6
@@ -5824,7 +5847,7 @@ defineContent("fish_mozambique.json", [
     "family": "hake",
     "rarity": "common",
     "weight": 95,
-    "base_value": 14,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 26.5
@@ -5854,7 +5877,7 @@ defineContent("fish_mozambique.json", [
     "family": "kingklip",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 75,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 33
@@ -5884,7 +5907,7 @@ defineContent("fish_mozambique.json", [
     "family": "wreckfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 140,
+    "base_value": 12,
     "size_lb": {
       "min": 5,
       "max": 190
@@ -5914,7 +5937,7 @@ defineContent("fish_mozambique.json", [
     "family": "shark",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 100,
       "max": 1190
@@ -5944,7 +5967,7 @@ defineContent("fish_mozambique.json", [
     "family": "roughy",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 95,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 15.4
@@ -5974,7 +5997,7 @@ defineContent("fish_mozambique.json", [
     "family": "snapper",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 105,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 18
@@ -6003,7 +6026,7 @@ defineContent("fish_mozambique.json", [
     "family": "cardinalfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 70,
+    "base_value": 5,
     "size_lb": {
       "min": 0.2,
       "max": 1.2
@@ -6033,7 +6056,7 @@ defineContent("fish_mozambique.json", [
     "family": "grenadier",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 65,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -6063,7 +6086,7 @@ defineContent("fish_mozambique.json", [
     "family": "snake_mackerel",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 55,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 6
@@ -6093,7 +6116,7 @@ defineContent("fish_mozambique.json", [
     "family": "anglerfish",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 85,
+    "base_value": 7,
     "size_lb": {
       "min": 1,
       "max": 7
@@ -6123,7 +6146,7 @@ defineContent("fish_mozambique.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 70,
+    "base_value": 6,
     "size_lb": {
       "min": 0.5,
       "max": 4
@@ -6153,7 +6176,7 @@ defineContent("fish_mozambique.json", [
     "family": "stingray",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 350,
+    "base_value": 25,
     "size_lb": {
       "min": 10,
       "max": 150
@@ -6182,7 +6205,7 @@ defineContent("fish_mozambique.json", [
     "family": "eel",
     "rarity": "common",
     "weight": 55,
-    "base_value": 25,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 15
@@ -6215,7 +6238,7 @@ defineContent("fish_new_zealand.json", [
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 37.94
@@ -6245,7 +6268,7 @@ defineContent("fish_new_zealand.json", [
     "family": "kahawai",
     "rarity": "common",
     "weight": 110,
-    "base_value": 8,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 19.27
@@ -6275,7 +6298,7 @@ defineContent("fish_new_zealand.json", [
     "family": "mullet",
     "rarity": "common",
     "weight": 130,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 2.09
@@ -6303,7 +6326,7 @@ defineContent("fish_new_zealand.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 33.56
@@ -6334,7 +6357,7 @@ defineContent("fish_new_zealand.json", [
     "family": "halfbeak",
     "rarity": "common",
     "weight": 100,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 1.5
@@ -6361,7 +6384,7 @@ defineContent("fish_new_zealand.json", [
     "family": "gurnard",
     "rarity": "common",
     "weight": 90,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 4.4
@@ -6390,7 +6413,7 @@ defineContent("fish_new_zealand.json", [
     "family": "houndshark",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 70,
+    "base_value": 9,
     "size_lb": {
       "min": 2,
       "max": 17
@@ -6419,7 +6442,7 @@ defineContent("fish_new_zealand.json", [
     "family": "houndshark",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 90,
+    "base_value": 11,
     "size_lb": {
       "min": 3,
       "max": 62
@@ -6448,7 +6471,7 @@ defineContent("fish_new_zealand.json", [
     "family": "flatfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 1.76
@@ -6476,7 +6499,7 @@ defineContent("fish_new_zealand.json", [
     "family": "grubfish",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 35,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 9.5
@@ -6505,7 +6528,7 @@ defineContent("fish_new_zealand.json", [
     "family": "trumpeter",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 30,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 13.2
@@ -6534,7 +6557,7 @@ defineContent("fish_new_zealand.json", [
     "family": "wreckfish",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 130,
+    "base_value": 12,
     "size_lb": {
       "min": 3,
       "max": 220.5
@@ -6565,7 +6588,7 @@ defineContent("fish_new_zealand.json", [
     "family": "dory",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 40,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 9.06
@@ -6595,7 +6618,7 @@ defineContent("fish_new_zealand.json", [
     "family": "warehou",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 140,
+    "base_value": 12,
     "size_lb": {
       "min": 3,
       "max": 138.9
@@ -6626,7 +6649,7 @@ defineContent("fish_new_zealand.json", [
     "family": "trumpeter",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 32,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 20.06
@@ -6655,7 +6678,7 @@ defineContent("fish_new_zealand.json", [
     "family": "trumpeter",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 45,
+    "base_value": 6,
     "size_lb": {
       "min": 1,
       "max": 55.1
@@ -6686,7 +6709,7 @@ defineContent("fish_new_zealand.json", [
     "family": "morid",
     "rarity": "common",
     "weight": 80,
-    "base_value": 12,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 6.6
@@ -6716,7 +6739,7 @@ defineContent("fish_new_zealand.json", [
     "family": "warehou",
     "rarity": "common",
     "weight": 75,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 15.4
@@ -6746,7 +6769,7 @@ defineContent("fish_new_zealand.json", [
     "family": "snake_mackerel",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 50,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 24.69
@@ -6777,7 +6800,7 @@ defineContent("fish_new_zealand.json", [
     "family": "snake_mackerel",
     "rarity": "common",
     "weight": 95,
-    "base_value": 10,
+    "base_value": 3,
     "size_lb": {
       "min": 1,
       "max": 15.4
@@ -6807,7 +6830,7 @@ defineContent("fish_new_zealand.json", [
     "family": "tuna",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 1050,
+    "base_value": 104,
     "size_lb": {
       "min": 20,
       "max": 382.75
@@ -6838,7 +6861,7 @@ defineContent("fish_new_zealand.json", [
     "family": "shark",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 950,
+    "base_value": 104,
     "size_lb": {
       "min": 15,
       "max": 1190
@@ -6868,7 +6891,7 @@ defineContent("fish_new_zealand.json", [
     "family": "hake",
     "rarity": "common",
     "weight": 100,
-    "base_value": 10,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 13.2
@@ -6899,7 +6922,7 @@ defineContent("fish_new_zealand.json", [
     "family": "cusk_eel",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 42,
+    "base_value": 6,
     "size_lb": {
       "min": 1,
       "max": 50.7
@@ -6929,7 +6952,7 @@ defineContent("fish_new_zealand.json", [
     "family": "hake",
     "rarity": "common",
     "weight": 85,
-    "base_value": 14,
+    "base_value": 3,
     "size_lb": {
       "min": 1,
       "max": 39.7
@@ -6960,7 +6983,7 @@ defineContent("fish_new_zealand.json", [
     "family": "oreo",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 60,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 11.02
@@ -6989,7 +7012,7 @@ defineContent("fish_new_zealand.json", [
     "family": "oreo",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 65,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 3.3
@@ -7019,7 +7042,7 @@ defineContent("fish_new_zealand.json", [
     "family": "oreo",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 60,
+    "base_value": 7,
     "size_lb": {
       "min": 0.3,
       "max": 4.4
@@ -7049,7 +7072,7 @@ defineContent("fish_new_zealand.json", [
     "family": "grenadier",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 0.2,
       "max": 1.5
@@ -7079,7 +7102,7 @@ defineContent("fish_new_zealand.json", [
     "family": "cardinalfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 75,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 6.6
@@ -7109,7 +7132,7 @@ defineContent("fish_new_zealand.json", [
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 95,
+    "base_value": 9,
     "size_lb": {
       "min": 3,
       "max": 24
@@ -7138,7 +7161,7 @@ defineContent("fish_new_zealand.json", [
     "family": "eel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 55,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 11
@@ -7167,7 +7190,7 @@ defineContent("fish_new_zealand.json", [
     "family": "dory",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 38,
+    "base_value": 4,
     "size_lb": {
       "min": 0.3,
       "max": 4.4
@@ -7200,10 +7223,10 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "perch",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 55,
+    "base_value": 7,
     "size_lb": {
       "min": 3,
-      "max": 230
+      "max": 200
     },
     "description": "The Nile's apex predator, and abundant enough that introducing it to Lake Victoria wiped out most of the lake's native cichlids within a generation.",
     "requires": {
@@ -7260,7 +7283,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 55,
-    "base_value": 24,
+    "base_value": 4,
     "size_lb": {
       "min": 2,
       "max": 130
@@ -7291,7 +7314,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "characin",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 95,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 9
@@ -7321,7 +7344,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 900,
+    "base_value": 90,
     "size_lb": {
       "min": 10,
       "max": 51
@@ -7353,7 +7376,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "mormyrid",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 26,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 9.3
@@ -7385,7 +7408,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "carp",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 65,
+    "base_value": 8,
     "size_lb": {
       "min": 2,
       "max": 15
@@ -7419,7 +7442,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "carp",
     "rarity": "common",
     "weight": 130,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 1.8
@@ -7448,7 +7471,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "knifefish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 28,
+    "base_value": 3,
     "size_lb": {
       "min": 0.1,
       "max": 1
@@ -7479,7 +7502,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 38,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 77
@@ -7508,7 +7531,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 32,
-    "base_value": 18,
+    "base_value": 3,
     "size_lb": {
       "min": 0.2,
       "max": 2
@@ -7563,7 +7586,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 58,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 33
@@ -7592,7 +7615,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "legendary",
     "weight": 0.8,
-    "base_value": 950,
+    "base_value": 104,
     "size_lb": {
       "min": 20,
       "max": 121
@@ -7624,7 +7647,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.55
@@ -7679,7 +7702,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "characin",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 70,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 9
@@ -7699,7 +7722,7 @@ defineContent("fish_nile_river_egypt.json", [
         "spinner",
         "cutbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -7709,7 +7732,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "primitive",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 90,
+    "base_value": 7,
     "size_lb": {
       "min": 1,
       "max": 6
@@ -7731,7 +7754,7 @@ defineContent("fish_nile_river_egypt.json", [
         "cutbait",
         "minnow"
       ],
-      "min_line_lb": 10
+      "min_line_lb": 15
     }
   },
   {
@@ -7741,7 +7764,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "primitive",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 30,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 4
@@ -7771,7 +7794,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "primitive",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 110,
+    "base_value": 10,
     "size_lb": {
       "min": 5,
       "max": 37
@@ -7803,7 +7826,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "primitive",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 32,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 8.8
@@ -7831,7 +7854,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "cichlid",
     "rarity": "common",
     "weight": 110,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.66
@@ -7859,7 +7882,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "cichlid",
     "rarity": "common",
     "weight": 95,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 3.5
@@ -7888,7 +7911,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "mormyrid",
     "rarity": "common",
     "weight": 130,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.4
@@ -7915,7 +7938,7 @@ defineContent("fish_nile_river_egypt.json", [
     "family": "primitive",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 100,
+    "base_value": 9,
     "size_lb": {
       "min": 3,
       "max": 22
@@ -7947,7 +7970,7 @@ defineContent("fish_offshore_wreck.json", [
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 88,
+    "base_value": 5,
     "size_lb": {
       "min": 4,
       "max": 40
@@ -7974,7 +7997,7 @@ defineContent("fish_offshore_wreck.json", [
     "family": "jack",
     "rarity": "rare",
     "weight": 11,
-    "base_value": 150,
+    "base_value": 10,
     "size_lb": {
       "min": 5,
       "max": 35
@@ -8002,7 +8025,7 @@ defineContent("fish_offshore_wreck.json", [
     "family": "grouper",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 80,
       "max": 250
@@ -8035,7 +8058,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 29,
-    "base_value": 75,
+    "base_value": 6,
     "size_lb": {
       "min": 10,
       "max": 70
@@ -8064,7 +8087,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "billfish",
     "rarity": "mythic",
     "weight": 0.25,
-    "base_value": 4200,
+    "base_value": 250,
     "size_lb": {
       "min": 60,
       "max": 260
@@ -8096,7 +8119,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "seabass",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 20.7
@@ -8125,7 +8148,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "porgy",
     "rarity": "common",
     "weight": 60,
-    "base_value": 20,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 7.05
@@ -8153,7 +8176,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "rockfish",
     "rarity": "common",
     "weight": 70,
-    "base_value": 12,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 1.76
@@ -8180,7 +8203,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "greenling",
     "rarity": "common",
     "weight": 65,
-    "base_value": 18,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 5.3
@@ -8207,7 +8230,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "flatfish",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 20.1
@@ -8235,7 +8258,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "whiting",
     "rarity": "common",
     "weight": 90,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.4
@@ -8261,7 +8284,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "halfbeak",
     "rarity": "common",
     "weight": 75,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.9
@@ -8287,7 +8310,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "mackerel",
     "rarity": "common",
     "weight": 55,
-    "base_value": 15,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 3.5
@@ -8316,7 +8339,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "jack",
     "rarity": "common",
     "weight": 60,
-    "base_value": 14,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 2.9
@@ -8345,7 +8368,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "jack",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 70,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 88.2
@@ -8376,7 +8399,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "tuna",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 40,
       "max": 907.4
@@ -8407,7 +8430,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "tuna",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 950,
+    "base_value": 104,
     "size_lb": {
       "min": 15,
       "max": 427
@@ -8440,7 +8463,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "tuna",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 100,
+    "base_value": 12,
     "size_lb": {
       "min": 3,
       "max": 88
@@ -8471,7 +8494,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "tuna",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 40,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 46.3
@@ -8503,7 +8526,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "mackerel",
     "rarity": "rare",
     "weight": 12,
-    "base_value": 90,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 23.3
@@ -8533,7 +8556,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "billfish",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 50,
       "max": 1150
@@ -8566,7 +8589,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "dolphinfish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 65,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 88
@@ -8597,7 +8620,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 130,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.22
@@ -8624,7 +8647,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 80,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 25.6
@@ -8654,7 +8677,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "tilefish",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 45,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 2.9
@@ -8681,7 +8704,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "cod",
     "rarity": "common",
     "weight": 50,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 2,
       "max": 50
@@ -8711,7 +8734,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "cod",
     "rarity": "common",
     "weight": 60,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 8.6
@@ -8740,7 +8763,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "hairtail",
     "rarity": "common",
     "weight": 55,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 13.2
@@ -8775,7 +8798,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "alfonsino",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 130,
+    "base_value": 8,
     "size_lb": {
       "min": 0.5,
       "max": 8.8
@@ -8807,7 +8830,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "sablefish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 60,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 55.1
@@ -8836,7 +8859,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "seaperch",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 100,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 5
@@ -8866,7 +8889,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "hairtail",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 17.6
@@ -8896,7 +8919,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "butterfish",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 22.5
@@ -8924,7 +8947,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "armorhead",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 120,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 2.6
@@ -8943,7 +8966,8 @@ defineContent("fish_osaka_bay.json", [
         "shrimp",
         "jig",
         "minnow"
-      ]
+      ],
+      "min_line_lb": 15
     }
   },
   {
@@ -8953,7 +8977,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "greeneye",
     "rarity": "common",
     "weight": 100,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.3
@@ -8982,7 +9006,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.15
@@ -9010,7 +9034,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "thornyhead",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 110,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 3.5
@@ -9039,7 +9063,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "rockfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 115,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 4.4
@@ -9059,7 +9083,7 @@ defineContent("fish_osaka_bay.json", [
         "worm",
         "jig"
       ],
-      "min_line_lb": 10
+      "min_line_lb": 15
     }
   },
   {
@@ -9069,7 +9093,7 @@ defineContent("fish_osaka_bay.json", [
     "family": "anglerfish",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 105,
+    "base_value": 7,
     "size_lb": {
       "min": 1,
       "max": 7.7
@@ -9102,7 +9126,7 @@ defineContent("fish_river_bend.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 90,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 2
@@ -9131,7 +9155,7 @@ defineContent("fish_river_bend.json", [
     "family": "pike",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 7
@@ -9162,7 +9186,7 @@ defineContent("fish_river_bend.json", [
     "family": "carp",
     "rarity": "common",
     "weight": 65,
-    "base_value": 16,
+    "base_value": 3,
     "size_lb": {
       "min": 2,
       "max": 30
@@ -9193,7 +9217,7 @@ defineContent("fish_river_bend.json", [
     "family": "catfish",
     "rarity": "common",
     "weight": 60,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.4,
       "max": 3.5
@@ -9223,7 +9247,7 @@ defineContent("fish_river_bend.json", [
     "family": "pike",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 40,
+    "base_value": 5,
     "size_lb": {
       "min": 3,
       "max": 22
@@ -9259,7 +9283,7 @@ defineContent("fish_river_bend.json", [
     "family": "walleye",
     "rarity": "rare",
     "weight": 14,
-    "base_value": 55,
+    "base_value": 8,
     "size_lb": {
       "min": 1.5,
       "max": 12
@@ -9283,7 +9307,7 @@ defineContent("fish_river_bend.json", [
         "spinner",
         "crankbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -9293,7 +9317,7 @@ defineContent("fish_river_bend.json", [
     "family": "gar",
     "rarity": "rare",
     "weight": 11,
-    "base_value": 65,
+    "base_value": 10,
     "size_lb": {
       "min": 3,
       "max": 28
@@ -9326,7 +9350,7 @@ defineContent("fish_river_bend.json", [
     "family": "pike",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 110,
+    "base_value": 11,
     "size_lb": {
       "min": 8,
       "max": 45
@@ -9360,7 +9384,7 @@ defineContent("fish_river_bend.json", [
     "family": "catfish",
     "rarity": "epic",
     "weight": 2.5,
-    "base_value": 280,
+    "base_value": 21,
     "size_lb": {
       "min": 10,
       "max": 45
@@ -9391,7 +9415,7 @@ defineContent("fish_river_bend.json", [
     "family": "gar",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 750,
+    "base_value": 84,
     "size_lb": {
       "min": 6,
       "max": 35
@@ -9433,7 +9457,7 @@ defineContent("fish_river_bend.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 95,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 2.5
@@ -9462,7 +9486,7 @@ defineContent("fish_river_bend.json", [
     "family": "bass",
     "rarity": "common",
     "weight": 72,
-    "base_value": 11,
+    "base_value": 2,
     "size_lb": {
       "min": 0.5,
       "max": 4
@@ -9491,7 +9515,7 @@ defineContent("fish_river_bend.json", [
     "family": "bass",
     "rarity": "uncommon",
     "weight": 34,
-    "base_value": 38,
+    "base_value": 5,
     "size_lb": {
       "min": 3,
       "max": 30
@@ -9522,7 +9546,7 @@ defineContent("fish_river_bend.json", [
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 55,
+    "base_value": 6,
     "size_lb": {
       "min": 5,
       "max": 55
@@ -9553,7 +9577,7 @@ defineContent("fish_river_bend.json", [
     "family": "trout",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 26,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 4
@@ -9590,7 +9614,7 @@ defineContent("fish_river_bend.json", [
     "family": "trout",
     "rarity": "uncommon",
     "weight": 36,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 8
@@ -9621,7 +9645,7 @@ defineContent("fish_river_bend.json", [
     "family": "pike",
     "rarity": "common",
     "weight": 54,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 1.6
@@ -9649,7 +9673,7 @@ defineContent("fish_river_bend.json", [
     "family": "catfish",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 95,
+    "base_value": 12,
     "size_lb": {
       "min": 8,
       "max": 70
@@ -9677,7 +9701,7 @@ defineContent("fish_river_bend.json", [
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 420,
+    "base_value": 24,
     "size_lb": {
       "min": 15,
       "max": 90
@@ -9706,7 +9730,7 @@ defineContent("fish_river_bend.json", [
     "family": "eel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 80,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 9
@@ -9727,7 +9751,8 @@ defineContent("fish_river_bend.json", [
       "bait_tags": [
         "worm",
         "cutbait"
-      ]
+      ],
+      "min_line_lb": 15
     }
   }
 ]);
@@ -9740,7 +9765,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "drum",
     "rarity": "common",
     "weight": 55,
-    "base_value": 30,
+    "base_value": 3,
     "size_lb": {
       "min": 3,
       "max": 40
@@ -9766,7 +9791,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "snapper",
     "rarity": "uncommon",
     "weight": 32,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 20
@@ -9796,7 +9821,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "porgy",
     "rarity": "common",
     "weight": 115,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.8
@@ -9820,7 +9845,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "drum",
     "rarity": "common",
     "weight": 88,
-    "base_value": 7,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -9844,7 +9869,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "snapper",
     "rarity": "common",
     "weight": 64,
-    "base_value": 18,
+    "base_value": 2,
     "size_lb": {
       "min": 0.5,
       "max": 8
@@ -9875,7 +9900,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "seabass",
     "rarity": "common",
     "weight": 60,
-    "base_value": 20,
+    "base_value": 2,
     "size_lb": {
       "min": 0.5,
       "max": 7
@@ -9904,7 +9929,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "flatfish",
     "rarity": "common",
     "weight": 52,
-    "base_value": 24,
+    "base_value": 3,
     "size_lb": {
       "min": 0.8,
       "max": 14
@@ -9933,7 +9958,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 38,
-    "base_value": 34,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 15
@@ -9958,7 +9983,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "mackerel",
     "rarity": "uncommon",
     "weight": 33,
-    "base_value": 30,
+    "base_value": 4,
     "size_lb": {
       "min": 1,
       "max": 9
@@ -9990,7 +10015,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "bluefish",
     "rarity": "uncommon",
     "weight": 31,
-    "base_value": 26,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 16
@@ -10016,7 +10041,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "drum",
     "rarity": "rare",
     "weight": 13,
-    "base_value": 85,
+    "base_value": 11,
     "size_lb": {
       "min": 3,
       "max": 45
@@ -10053,7 +10078,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "mackerel",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 140,
+    "base_value": 11,
     "size_lb": {
       "min": 8,
       "max": 60
@@ -10084,7 +10109,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "cobia",
     "rarity": "rare",
     "weight": 6,
-    "base_value": 175,
+    "base_value": 12,
     "size_lb": {
       "min": 10,
       "max": 80
@@ -10120,7 +10145,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "jack",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 480,
+    "base_value": 21,
     "size_lb": {
       "min": 5,
       "max": 40
@@ -10154,7 +10179,7 @@ defineContent("fish_salt_jetty.json", [
     "family": "tarpon",
     "rarity": "legendary",
     "weight": 0.9,
-    "base_value": 900,
+    "base_value": 104,
     "size_lb": {
       "min": 30,
       "max": 170
@@ -10200,7 +10225,7 @@ defineContent("fish_salt_jetty.json", [
 
 defineContent("game_config.json", {
   "_comment": "Global tuning numbers. The code reads these instead of hardcoding values, so you can retune the game by editing this one file. Any line starting with an underscore is a note to yourself and is ignored by the game.",
-  "starting_money": 300,
+  "starting_money": 100,
   "starting_location": "cypress_creek_texas",
   "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
   "starter_setup": {
@@ -10231,10 +10256,36 @@ defineContent("game_config.json", {
   "_comment_shop": "The shop. See design spec section 14 - these are the open questions, answered.",
   "shop": {
     "_comment_gear_sell": "Question 1: gear IS sellable, at a fraction of its value. That is what stops a full inventory becoming a dead end. Set to 0 to make gear unsellable.",
-    "gear_sells_for_fraction": 0.4,
+    "gear_sells_for_fraction": 0.3,
+    "_comment_gear_sell_rarity": "A rarer copy of the same gear sells for more: its value, times gear_sells_for_fraction, times the multiplier for its rarity here.",
+    "gear_sell_rarity_multipliers": {
+      "common": 1,
+      "uncommon": 1.3,
+      "rare": 1.7,
+      "epic": 2.5,
+      "legendary": 4,
+      "mythic": 7
+    },
     "_comment_bait": "Question 2: bait IS purchasable directly, so running out is never a dead end. This multiplies the bait's value to get its shelf price.",
     "bait_price_multiplier": 1,
     "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."
+  },
+  "_comment_gear_tier_odds": "Which tier's gear a tackle box hands out. Every box in tackleboxes.json names its own tier, and every piece of gear names the tier it belongs to. These are relative weights, not percentages that must add to 100: same_tier is the box's own tier, one_tier_down and one_tier_up are the tiers either side of it, and further is shared between every tier two or more steps away. A tier that does not exist (nothing is below creek) just drops out, so a creek box is about 98% creek gear, 2% river gear and a tiny chance of lake or ocean gear.",
+  "gear_tier_odds": {
+    "same_tier": 90,
+    "one_tier_down": 8,
+    "one_tier_up": 1.8,
+    "further": 0.2
+  },
+  "_comment_outclassed_gear": "Bigger water needs gear built for it. When a fish is hooked at a venue, every rod, reel and line from a LOWER tier than the venue adds a chance that the fish gets away (js/game/cast.js, computeOutclassedGear). chance_per_piece_per_tier_below is read by the VENUE's tier, and counts once for every tier the piece is below it: at 0.25, a river reel at a lake adds 0.25, and the same reel at an ocean venue adds 0.5. Gear from the venue's own tier or higher adds nothing, and so does gear with no tier. Bait, lures and rigs never count. max_chance caps the total. 0 turns it off for venues of that tier - creek and river venues are off, so moving between them works exactly as before.",
+  "outclassed_gear": {
+    "chance_per_piece_per_tier_below": {
+      "creek": 0,
+      "river": 0,
+      "lake": 0.25,
+      "ocean": 0.25
+    },
+    "max_chance": 0.95
   },
   "_comment_display_caps": "Four separate trophy walls, one per location tier, base capacity before any upgrade. See vocabulary.inventory_stores and data/upgrades.js. (Roadmap 2, phase 31.)",
   "inventory_caps": {
@@ -10293,7 +10344,14 @@ defineContent("game_config.json", {
     "decay_step_per_sale": 0.05,
     "decay_floor": 0.25,
     "_comment_recovery": "The market forgets. Every species wins back one 'sold' step after this many in-game days without being sold, so old fish become worth selling again. Without this the player eventually runs out of profitable things to catch.",
-    "decay_recovery_days": 3
+    "decay_recovery_days": 3,
+    "_comment_tier_prices": "A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
+    "tier_price_multipliers": {
+      "creek": 1,
+      "river": 1.03,
+      "lake": 10.11,
+      "ocean": 17.38
+    }
   },
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
   "bonuses": {
@@ -11241,6 +11299,7 @@ defineContent("lines.json", [
   {
     "id": "feather_mono_line",
     "name": "Feather Mono",
+    "tier": "creek",
     "material": "monofilament",
     "strength_lb": 2,
     "tension_forgiveness": 1.35,
@@ -11250,6 +11309,7 @@ defineContent("lines.json", [
   {
     "id": "trout_mono_line",
     "name": "Trout Mono",
+    "tier": "creek",
     "material": "monofilament",
     "strength_lb": 4,
     "value": 14,
@@ -11258,6 +11318,7 @@ defineContent("lines.json", [
   {
     "id": "light_mono_line",
     "name": "Light Mono",
+    "tier": "creek",
     "material": "monofilament",
     "strength_lb": 6,
     "value": 25,
@@ -11266,6 +11327,7 @@ defineContent("lines.json", [
   {
     "id": "finesse_mono_line",
     "name": "Finesse Mono",
+    "tier": "creek",
     "rarity": "common",
     "material": "monofilament",
     "strength_lb": 8,
@@ -11275,6 +11337,7 @@ defineContent("lines.json", [
   {
     "id": "general_mono_line",
     "name": "General Mono",
+    "tier": "creek",
     "material": "monofilament",
     "strength_lb": 10,
     "value": 49,
@@ -11283,6 +11346,7 @@ defineContent("lines.json", [
   {
     "id": "bass_mono_line",
     "name": "Bass Mono",
+    "tier": "creek",
     "rarity": "common",
     "material": "monofilament",
     "strength_lb": 12,
@@ -11293,6 +11357,7 @@ defineContent("lines.json", [
   {
     "id": "heavy_bass_mono_line",
     "name": "Heavy Bass Mono",
+    "tier": "river",
     "material": "monofilament",
     "strength_lb": 15,
     "tension_forgiveness": 1.1,
@@ -11302,6 +11367,7 @@ defineContent("lines.json", [
   {
     "id": "predator_mono_line",
     "name": "Predator Mono",
+    "tier": "river",
     "material": "monofilament",
     "strength_lb": 20,
     "tension_forgiveness": 0.95,
@@ -11311,6 +11377,7 @@ defineContent("lines.json", [
   {
     "id": "heavy_mono_line",
     "name": "Heavy Mono",
+    "tier": "river",
     "material": "monofilament",
     "strength_lb": 25,
     "tension_forgiveness": 0.95,
@@ -11320,6 +11387,7 @@ defineContent("lines.json", [
   {
     "id": "big_game_mono_line",
     "name": "Big Game Mono",
+    "tier": "river",
     "material": "monofilament",
     "strength_lb": 40,
     "tension_forgiveness": 0.95,
@@ -11329,6 +11397,7 @@ defineContent("lines.json", [
   {
     "id": "finesse_braid_line",
     "name": "Finesse Braid",
+    "tier": "creek",
     "material": "braid",
     "strength_lb": 6,
     "visibility": 2,
@@ -11338,6 +11407,7 @@ defineContent("lines.json", [
   {
     "id": "light_braid_line",
     "name": "Light Braid",
+    "tier": "creek",
     "material": "braid",
     "strength_lb": 10,
     "visibility": 2,
@@ -11347,6 +11417,7 @@ defineContent("lines.json", [
   {
     "id": "bass_braid_line",
     "name": "Bass Braid",
+    "tier": "river",
     "material": "braid",
     "strength_lb": 15,
     "visibility": 2,
@@ -11356,6 +11427,7 @@ defineContent("lines.json", [
   {
     "id": "power_braid_line",
     "name": "Power Braid",
+    "tier": "river",
     "material": "braid",
     "strength_lb": 20,
     "visibility": 3,
@@ -11365,6 +11437,7 @@ defineContent("lines.json", [
   {
     "id": "structure_braid_line",
     "name": "Structure Braid",
+    "tier": "river",
     "material": "braid",
     "strength_lb": 30,
     "visibility": 3,
@@ -11374,6 +11447,7 @@ defineContent("lines.json", [
   {
     "id": "predator_braid_line",
     "name": "Predator Braid",
+    "tier": "lake",
     "material": "braid",
     "strength_lb": 40,
     "visibility": 3,
@@ -11383,6 +11457,7 @@ defineContent("lines.json", [
   {
     "id": "heavy_braid_line",
     "name": "Heavy Braid",
+    "tier": "river",
     "material": "braid",
     "strength_lb": 50,
     "visibility": 3,
@@ -11392,6 +11467,7 @@ defineContent("lines.json", [
   {
     "id": "monster_braid_line",
     "name": "Monster Braid",
+    "tier": "lake",
     "material": "braid",
     "strength_lb": 65,
     "visibility": 3,
@@ -11401,6 +11477,7 @@ defineContent("lines.json", [
   {
     "id": "big_game_braid_line",
     "name": "Big Game Braid",
+    "tier": "ocean",
     "material": "braid",
     "strength_lb": 80,
     "visibility": 3,
@@ -11410,6 +11487,7 @@ defineContent("lines.json", [
   {
     "id": "extreme_braid_line",
     "name": "Extreme Braid",
+    "tier": "ocean",
     "material": "braid",
     "strength_lb": 100,
     "visibility": 3,
@@ -11417,8 +11495,18 @@ defineContent("lines.json", [
     "description": "Heavy offshore"
   },
   {
+    "id": "saltwater_fluoro_line",
+    "name": "Saltwater Fluoro",
+    "tier": "ocean",
+    "material": "fluorocarbon",
+    "strength_lb": 60,
+    "value": 1300,
+    "description": "Clear, tough leader for spooky flats fish - permit, bonefish, tarpon."
+  },
+  {
     "id": "clear_finesse_line",
     "name": "Clear Finesse",
+    "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 4,
     "value": 36,
@@ -11427,6 +11515,7 @@ defineContent("lines.json", [
   {
     "id": "finesse_fluoro_line",
     "name": "Finesse Fluoro",
+    "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 6,
     "value": 62,
@@ -11435,6 +11524,7 @@ defineContent("lines.json", [
   {
     "id": "light_fluoro_line",
     "name": "Light Fluoro",
+    "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 8,
     "value": 91,
@@ -11443,6 +11533,7 @@ defineContent("lines.json", [
   {
     "id": "bass_fluoro_line",
     "name": "Bass Fluoro",
+    "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 10,
     "value": 123,
@@ -11451,6 +11542,7 @@ defineContent("lines.json", [
   {
     "id": "heavy_bass_fluoro_line",
     "name": "Heavy Bass Fluoro",
+    "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 12,
     "value": 157,
@@ -11459,6 +11551,7 @@ defineContent("lines.json", [
   {
     "id": "structure_fluoro_line",
     "name": "Structure Fluoro",
+    "tier": "river",
     "material": "fluorocarbon",
     "strength_lb": 15,
     "value": 213,
@@ -11467,6 +11560,7 @@ defineContent("lines.json", [
   {
     "id": "predator_fluoro_line",
     "name": "Predator Fluoro",
+    "tier": "river",
     "material": "fluorocarbon",
     "strength_lb": 20,
     "value": 314,
@@ -11475,6 +11569,7 @@ defineContent("lines.json", [
   {
     "id": "heavy_fluoro_line",
     "name": "Heavy Fluoro",
+    "tier": "river",
     "material": "fluorocarbon",
     "strength_lb": 25,
     "value": 424,
@@ -11483,6 +11578,7 @@ defineContent("lines.json", [
   {
     "id": "big_fluoro_line",
     "name": "Big Fluoro",
+    "tier": "river",
     "material": "fluorocarbon",
     "strength_lb": 30,
     "value": 543,
@@ -11491,6 +11587,7 @@ defineContent("lines.json", [
   {
     "id": "monster_fluoro_line",
     "name": "Monster Fluoro",
+    "tier": "lake",
     "material": "fluorocarbon",
     "strength_lb": 40,
     "value": 800,
@@ -11499,6 +11596,7 @@ defineContent("lines.json", [
   {
     "id": "light_copolymer_line",
     "name": "Light Copolymer",
+    "tier": "creek",
     "material": "copolymer",
     "strength_lb": 4,
     "tension_forgiveness": 1.2,
@@ -11508,6 +11606,7 @@ defineContent("lines.json", [
   {
     "id": "finesse_copolymer_line",
     "name": "Finesse Copolymer",
+    "tier": "creek",
     "material": "copolymer",
     "strength_lb": 6,
     "value": 34,
@@ -11516,6 +11615,7 @@ defineContent("lines.json", [
   {
     "id": "general_copolymer_line",
     "name": "General Copolymer",
+    "tier": "creek",
     "material": "copolymer",
     "strength_lb": 8,
     "value": 50,
@@ -11524,6 +11624,7 @@ defineContent("lines.json", [
   {
     "id": "bass_copolymer_line",
     "name": "Bass Copolymer",
+    "tier": "creek",
     "material": "copolymer",
     "strength_lb": 10,
     "value": 67,
@@ -11532,6 +11633,7 @@ defineContent("lines.json", [
   {
     "id": "heavy_copolymer_line",
     "name": "Heavy Copolymer",
+    "tier": "creek",
     "material": "copolymer",
     "strength_lb": 12,
     "value": 86,
@@ -11540,6 +11642,7 @@ defineContent("lines.json", [
   {
     "id": "predator_copolymer_line",
     "name": "Predator Copolymer",
+    "tier": "river",
     "material": "copolymer",
     "strength_lb": 15,
     "value": 116,
@@ -11548,6 +11651,7 @@ defineContent("lines.json", [
   {
     "id": "heavy_predator_line",
     "name": "Heavy Predator",
+    "tier": "river",
     "material": "copolymer",
     "strength_lb": 20,
     "value": 171,
@@ -11556,6 +11660,7 @@ defineContent("lines.json", [
   {
     "id": "big_copolymer_line",
     "name": "Big Copolymer",
+    "tier": "river",
     "material": "copolymer",
     "strength_lb": 25,
     "value": 231,
@@ -11564,6 +11669,7 @@ defineContent("lines.json", [
   {
     "id": "game_copolymer_line",
     "name": "Game Copolymer",
+    "tier": "river",
     "material": "copolymer",
     "strength_lb": 30,
     "value": 296,
@@ -11572,14 +11678,52 @@ defineContent("lines.json", [
   {
     "id": "heavy_game_copolymer_line",
     "name": "Heavy Game Copolymer",
+    "tier": "lake",
     "material": "copolymer",
     "strength_lb": 40,
     "value": 436,
     "description": "Big fish"
   },
   {
+    "id": "sturgeon_mono_line",
+    "name": "Sturgeon Mono",
+    "tier": "lake",
+    "material": "monofilament",
+    "strength_lb": 80,
+    "value": 640,
+    "description": "Lake sturgeon, river giants. Thick, stretchy and very hard to break."
+  },
+  {
+    "id": "tournament_braid_line",
+    "name": "Tournament Braid",
+    "tier": "ocean",
+    "material": "braid",
+    "strength_lb": 130,
+    "value": 2700,
+    "description": "Big sharks, marlin. The heaviest braid anyone sells."
+  },
+  {
+    "id": "wind_on_leader_line",
+    "name": "Wind-On Leader",
+    "tier": "ocean",
+    "material": "monofilament",
+    "strength_lb": 200,
+    "value": 3400,
+    "description": "Giant sharks, billfish. Heavy leader line that winds right onto the reel."
+  },
+  {
+    "id": "unlimited_class_line",
+    "name": "Unlimited Class",
+    "tier": "ocean",
+    "material": "monofilament",
+    "strength_lb": 300,
+    "value": 4800,
+    "description": "Record-class monsters. No line class, no limits, no excuses."
+  },
+  {
     "id": "loaner_line",
     "name": "Borrowed Line",
+    "tier": "creek",
     "rarity": "common",
     "material": "monofilament",
     "strength_lb": 5,
@@ -11604,12 +11748,13 @@ defineContent("locations.json", [
     "weather_profile": "inland_humid",
     "unlock_cost": 0,
     "tier": "creek",
-    "travel_fee_same_tier": 10,
-    "travel_fee_up_tier": 25,
+    "gateway": true,
+    "travel_fee_same_tier": 0,
+    "travel_fee_up_tier": 0,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 15,
+    "boat_rental_cost": 30,
     "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it. Where everyone starts."
   },
   {
@@ -11622,10 +11767,12 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 35,
+    "unlock_cost": 1500,
     "tier": "river",
-    "travel_fee_same_tier": 0,
-    "travel_fee_up_tier": 40,
+    "gateway": true,
+    "travel_fee_same_tier": 25,
+    "travel_fee_up_tier": 100,
+    "sell_price_multiplier": 0.9,
     "description": "Slow brown water under old cypress. The current hides deeper channels."
   },
   {
@@ -11638,10 +11785,11 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 100,
+    "unlock_cost": 1000,
     "tier": "river",
-    "travel_fee_same_tier": 20,
-    "travel_fee_up_tier": 40,
+    "travel_fee_same_tier": 25,
+    "travel_fee_up_tier": 100,
+    "sell_price_multiplier": 1.14,
     "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
   },
   {
@@ -11654,10 +11802,11 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 125,
+    "unlock_cost": 1000,
     "tier": "river",
-    "travel_fee_same_tier": 30,
-    "travel_fee_up_tier": 20,
+    "travel_fee_same_tier": 25,
+    "travel_fee_up_tier": 100,
+    "sell_price_multiplier": 0.97,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
   },
   {
@@ -11670,15 +11819,16 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 200,
+    "unlock_cost": 4000,
     "tier": "lake",
-    "travel_fee_same_tier": 10,
-    "travel_fee_up_tier": 90,
+    "travel_fee_same_tier": 100,
+    "travel_fee_up_tier": 400,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 90,
+    "boat_rental_cost": 250,
+    "sell_price_multiplier": 1,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
@@ -11691,14 +11841,16 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 250,
+    "unlock_cost": 12000,
     "tier": "lake",
-    "travel_fee_same_tier": 50,
-    "travel_fee_up_tier": 95,
+    "gateway": true,
+    "travel_fee_same_tier": 100,
+    "travel_fee_up_tier": 400,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 35,
+    "boat_rental_cost": 250,
+    "sell_price_multiplier": 0.95,
     "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
   },
   {
@@ -11711,14 +11863,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 300,
+    "unlock_cost": 4000,
     "tier": "lake",
-    "travel_fee_same_tier": 75,
-    "travel_fee_up_tier": 130,
+    "travel_fee_same_tier": 100,
+    "travel_fee_up_tier": 400,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 20,
+    "boat_rental_cost": 250,
+    "sell_price_multiplier": 0.75,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
   },
   {
@@ -11731,15 +11884,16 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 350,
+    "unlock_cost": 15000,
     "tier": "ocean",
-    "travel_fee_same_tier": 70,
-    "travel_fee_up_tier": 250,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 160,
+    "boat_rental_cost": 800,
+    "sell_price_multiplier": 1.02,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
@@ -11751,14 +11905,16 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 0,
+    "unlock_cost": 60000,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 150,
+    "gateway": true,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 140,
+    "boat_rental_cost": 800,
+    "sell_price_multiplier": 1.22,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -11769,14 +11925,15 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 50,
+    "unlock_cost": 15000,
     "tier": "ocean",
-    "travel_fee_same_tier": 95,
-    "travel_fee_up_tier": 230,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 270,
+    "boat_rental_cost": 800,
+    "sell_price_multiplier": 0.79,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   },
   {
@@ -11789,15 +11946,16 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 75,
+    "unlock_cost": 15000,
     "tier": "ocean",
-    "travel_fee_same_tier": 60,
-    "travel_fee_up_tier": 220,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 450,
+    "boat_rental_cost": 800,
+    "sell_price_multiplier": 0.54,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11810,15 +11968,16 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 400,
+    "unlock_cost": 15000,
     "tier": "ocean",
-    "travel_fee_same_tier": 50,
-    "travel_fee_up_tier": 80,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 20,
+    "boat_rental_cost": 800,
+    "sell_price_multiplier": 0.65,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11831,15 +11990,16 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 600,
+    "unlock_cost": 15000,
     "tier": "ocean",
-    "travel_fee_same_tier": 200,
-    "travel_fee_up_tier": 300,
+    "travel_fee_same_tier": 300,
+    "travel_fee_up_tier": 1500,
     "boat_only_depths": [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 420,
+    "boat_rental_cost": 800,
+    "sell_price_multiplier": 1.03,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
   }
 ]);
@@ -11848,6 +12008,7 @@ defineContent("lures.json", [
   {
     "id": "spoon_lure",
     "name": "Spoon",
+    "tier": "river",
     "size": "small",
     "tags": [
       "spoon",
@@ -11867,6 +12028,7 @@ defineContent("lures.json", [
   {
     "id": "inline_spinner_lure",
     "name": "Inline Spinner",
+    "tier": "creek",
     "size": "small",
     "rarity": "uncommon",
     "tags": [
@@ -11887,6 +12049,7 @@ defineContent("lures.json", [
   {
     "id": "spinnerbait_lure",
     "name": "Spinnerbait",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "spinner",
@@ -11906,6 +12069,7 @@ defineContent("lures.json", [
   {
     "id": "chatterbait_lure",
     "name": "Chatterbait",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "flash"
@@ -11923,6 +12087,7 @@ defineContent("lures.json", [
   {
     "id": "blade_bait_lure",
     "name": "Blade Bait",
+    "tier": "river",
     "size": "small",
     "tags": [
       "flash"
@@ -11944,6 +12109,7 @@ defineContent("lures.json", [
   {
     "id": "crankbait_shallow_lure",
     "name": "Crankbait – Shallow",
+    "tier": "creek",
     "size": "small",
     "tags": [
       "crankbait"
@@ -11961,6 +12127,7 @@ defineContent("lures.json", [
   {
     "id": "crankbait_medium_lure",
     "name": "Crankbait – Medium",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "crankbait"
@@ -11982,6 +12149,7 @@ defineContent("lures.json", [
   {
     "id": "crankbait_deep_lure",
     "name": "Crankbait – Deep",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "crankbait",
@@ -12004,6 +12172,7 @@ defineContent("lures.json", [
   {
     "id": "lipless_crankbait_lure",
     "name": "Lipless Crankbait",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "crankbait"
@@ -12025,6 +12194,7 @@ defineContent("lures.json", [
   {
     "id": "jerkbait_lure",
     "name": "Jerkbait",
+    "tier": "river",
     "size": "medium",
     "tags": [],
     "family_weight_mods": {
@@ -12041,6 +12211,7 @@ defineContent("lures.json", [
   {
     "id": "minnow_plug_lure",
     "name": "Minnow Plug",
+    "tier": "lake",
     "size": "medium",
     "tags": [
       "minnow"
@@ -12055,6 +12226,7 @@ defineContent("lures.json", [
   {
     "id": "topwater_popper_lure",
     "name": "Topwater Popper",
+    "tier": "creek",
     "size": "small",
     "tags": [],
     "depth_lock": [
@@ -12073,6 +12245,7 @@ defineContent("lures.json", [
   {
     "id": "topwater_walker_lure",
     "name": "Topwater Walker",
+    "tier": "lake",
     "size": "medium",
     "tags": [],
     "depth_lock": [
@@ -12092,6 +12265,7 @@ defineContent("lures.json", [
   {
     "id": "topwater_prop_bait_lure",
     "name": "Topwater Prop Bait",
+    "tier": "river",
     "size": "medium",
     "tags": [],
     "depth_lock": [
@@ -12110,6 +12284,7 @@ defineContent("lures.json", [
   {
     "id": "frog_lure",
     "name": "Frog Lure",
+    "tier": "lake",
     "size": "medium",
     "tags": [],
     "depth_lock": [
@@ -12129,6 +12304,7 @@ defineContent("lures.json", [
   {
     "id": "swimbait_hard_lure",
     "name": "Swimbait – Hard",
+    "tier": "lake",
     "size": "large",
     "tags": [],
     "family_weight_mods": {
@@ -12145,6 +12321,7 @@ defineContent("lures.json", [
   {
     "id": "glide_bait_lure",
     "name": "Glide Bait",
+    "tier": "lake",
     "size": "large",
     "tags": [],
     "family_weight_mods": {
@@ -12161,6 +12338,7 @@ defineContent("lures.json", [
   {
     "id": "pencil_popper_lure",
     "name": "Pencil Popper",
+    "tier": "ocean",
     "size": "large",
     "tags": [],
     "depth_lock": [
@@ -12176,6 +12354,7 @@ defineContent("lures.json", [
   {
     "id": "metal_jig_lure",
     "name": "Metal Jig",
+    "tier": "lake",
     "size": "medium",
     "tags": [
       "jig"
@@ -12193,6 +12372,7 @@ defineContent("lures.json", [
   {
     "id": "heavy_casting_jig_lure",
     "name": "Heavy Casting Jig",
+    "tier": "ocean",
     "size": "large",
     "tags": [
       "jig",
@@ -12211,6 +12391,7 @@ defineContent("lures.json", [
   {
     "id": "bucktail_jig_lure",
     "name": "Bucktail Jig",
+    "tier": "lake",
     "size": "medium",
     "tags": [
       "jig"
@@ -12232,6 +12413,7 @@ defineContent("lures.json", [
   {
     "id": "spoon_heavy_lure",
     "name": "Spoon – Heavy",
+    "tier": "lake",
     "size": "large",
     "tags": [
       "spoon",
@@ -12253,6 +12435,7 @@ defineContent("lures.json", [
   {
     "id": "soft_plastic_worm_lure",
     "name": "Soft Plastic Worm",
+    "tier": "creek",
     "size": "small",
     "tags": [
       "worm"
@@ -12271,6 +12454,7 @@ defineContent("lures.json", [
   {
     "id": "finesse_worm_lure",
     "name": "Finesse Worm",
+    "tier": "creek",
     "size": "small",
     "tags": [
       "worm"
@@ -12289,6 +12473,7 @@ defineContent("lures.json", [
   {
     "id": "stick_bait_lure",
     "name": "Stick Bait",
+    "tier": "creek",
     "size": "small",
     "tags": [],
     "family_weight_mods": {
@@ -12305,6 +12490,7 @@ defineContent("lures.json", [
   {
     "id": "creature_bait_lure",
     "name": "Creature Bait",
+    "tier": "river",
     "size": "medium",
     "tags": [],
     "family_weight_mods": {
@@ -12320,6 +12506,7 @@ defineContent("lures.json", [
   {
     "id": "craw_lure",
     "name": "Craw",
+    "tier": "creek",
     "size": "small",
     "tags": [
       "crustacean"
@@ -12337,6 +12524,7 @@ defineContent("lures.json", [
   {
     "id": "tube_lure",
     "name": "Tube",
+    "tier": "creek",
     "size": "small",
     "tags": [],
     "family_weight_mods": {
@@ -12353,6 +12541,7 @@ defineContent("lures.json", [
   {
     "id": "grub_lure",
     "name": "Grub",
+    "tier": "creek",
     "size": "small",
     "tags": [],
     "family_weight_mods": {
@@ -12370,6 +12559,7 @@ defineContent("lures.json", [
   {
     "id": "curly_tail_grub_lure",
     "name": "Curly-Tail Grub",
+    "tier": "creek",
     "size": "small",
     "tags": [],
     "type_weight_mods": {
@@ -12382,6 +12572,7 @@ defineContent("lures.json", [
   {
     "id": "paddle_tail_swimbait_lure",
     "name": "Paddle-Tail Swimbait",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "minnow"
@@ -12400,6 +12591,7 @@ defineContent("lures.json", [
   {
     "id": "minnow_plastic_lure",
     "name": "Minnow Plastic",
+    "tier": "creek",
     "size": "small",
     "tags": [
       "minnow"
@@ -12418,6 +12610,7 @@ defineContent("lures.json", [
   {
     "id": "fluke_lure",
     "name": "Fluke",
+    "tier": "river",
     "size": "small",
     "tags": [
       "minnow"
@@ -12435,6 +12628,7 @@ defineContent("lures.json", [
   {
     "id": "jerk_shad_lure",
     "name": "Jerk Shad",
+    "tier": "ocean",
     "size": "medium",
     "tags": [
       "minnow"
@@ -12453,6 +12647,7 @@ defineContent("lures.json", [
   {
     "id": "paddle_tail_shad_lure",
     "name": "Paddle Tail Shad",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "minnow"
@@ -12467,6 +12662,7 @@ defineContent("lures.json", [
   {
     "id": "soft_frog_lure",
     "name": "Soft Frog",
+    "tier": "lake",
     "size": "medium",
     "tags": [],
     "family_weight_mods": {
@@ -12483,6 +12679,7 @@ defineContent("lures.json", [
   {
     "id": "soft_lizard_lure",
     "name": "Soft Lizard",
+    "tier": "river",
     "size": "medium",
     "tags": [],
     "family_weight_mods": {
@@ -12498,6 +12695,7 @@ defineContent("lures.json", [
   {
     "id": "soft_crawfish_lure",
     "name": "Soft Crawfish",
+    "tier": "river",
     "size": "small",
     "tags": [
       "crustacean"
@@ -12516,6 +12714,7 @@ defineContent("lures.json", [
   {
     "id": "soft_shrimp_lure",
     "name": "Soft Shrimp",
+    "tier": "ocean",
     "size": "small",
     "tags": [
       "shrimp"
@@ -12530,6 +12729,7 @@ defineContent("lures.json", [
   {
     "id": "soft_crab_lure",
     "name": "Soft Crab",
+    "tier": "ocean",
     "size": "small",
     "tags": [
       "crustacean"
@@ -12544,6 +12744,7 @@ defineContent("lures.json", [
   {
     "id": "soft_squid_lure",
     "name": "Soft Squid",
+    "tier": "ocean",
     "size": "medium",
     "tags": [
       "saltwater"
@@ -12558,6 +12759,7 @@ defineContent("lures.json", [
   {
     "id": "soft_eel_lure",
     "name": "Soft Eel",
+    "tier": "ocean",
     "size": "large",
     "tags": [
       "saltwater"
@@ -12572,6 +12774,7 @@ defineContent("lures.json", [
   {
     "id": "dry_fly_lure",
     "name": "Dry Fly",
+    "tier": "creek",
     "size": "tiny",
     "tags": [
       "insect"
@@ -12592,6 +12795,7 @@ defineContent("lures.json", [
   {
     "id": "nymph_lure",
     "name": "Nymph",
+    "tier": "river",
     "size": "tiny",
     "tags": [
       "insect"
@@ -12609,6 +12813,7 @@ defineContent("lures.json", [
   {
     "id": "wet_fly_lure",
     "name": "Wet Fly",
+    "tier": "river",
     "size": "tiny",
     "tags": [
       "insect"
@@ -12626,6 +12831,7 @@ defineContent("lures.json", [
   {
     "id": "streamer_lure",
     "name": "Streamer",
+    "tier": "river",
     "size": "small",
     "tags": [
       "minnow"
@@ -12644,6 +12850,7 @@ defineContent("lures.json", [
   {
     "id": "popping_bug_lure",
     "name": "Popping Bug",
+    "tier": "creek",
     "size": "tiny",
     "tags": [
       "insect"
@@ -12662,6 +12869,7 @@ defineContent("lures.json", [
   {
     "id": "large_predator_fly_lure",
     "name": "Large Predator Fly",
+    "tier": "lake",
     "size": "medium",
     "tags": [
       "saltwater"
@@ -12679,6 +12887,7 @@ defineContent("lures.json", [
   {
     "id": "saltwater_clouser_lure",
     "name": "Saltwater Clouser",
+    "tier": "ocean",
     "size": "small",
     "tags": [
       "saltwater",
@@ -12697,6 +12906,7 @@ defineContent("lures.json", [
   {
     "id": "saltwater_shrimp_fly_lure",
     "name": "Saltwater Shrimp Fly",
+    "tier": "ocean",
     "size": "small",
     "tags": [
       "saltwater",
@@ -12715,6 +12925,7 @@ defineContent("reels.json", [
   {
     "id": "creek_button_50_reel",
     "name": "Creek Button 50",
+    "tier": "creek",
     "rarity": "common",
     "family": "spincast",
     "retrieve_speed": 0.96,
@@ -12725,6 +12936,7 @@ defineContent("reels.json", [
   {
     "id": "panfish_button_80_reel",
     "name": "Panfish Button 80",
+    "tier": "creek",
     "family": "spincast",
     "retrieve_speed": 1,
     "drag_lb": 6,
@@ -12734,6 +12946,7 @@ defineContent("reels.json", [
   {
     "id": "youth_explorer_100_reel",
     "name": "Youth Explorer 100",
+    "tier": "creek",
     "family": "spincast",
     "retrieve_speed": 1.02,
     "drag_lb": 7,
@@ -12743,6 +12956,7 @@ defineContent("reels.json", [
   {
     "id": "pond_caster_120_reel",
     "name": "Pond Caster 120",
+    "tier": "creek",
     "family": "spincast",
     "retrieve_speed": 1.04,
     "drag_lb": 9,
@@ -12752,6 +12966,7 @@ defineContent("reels.json", [
   {
     "id": "easycast_150_reel",
     "name": "EasyCast 150",
+    "tier": "creek",
     "family": "spincast",
     "retrieve_speed": 1.06,
     "drag_lb": 10,
@@ -12761,6 +12976,7 @@ defineContent("reels.json", [
   {
     "id": "heavy_button_200_reel",
     "name": "Heavy Button 200",
+    "tier": "creek",
     "family": "spincast",
     "retrieve_speed": 1,
     "drag_lb": 12,
@@ -12770,6 +12986,7 @@ defineContent("reels.json", [
   {
     "id": "feather_500_reel",
     "name": "Feather 500",
+    "tier": "creek",
     "family": "spinning",
     "retrieve_speed": 1,
     "drag_lb": 5,
@@ -12779,6 +12996,7 @@ defineContent("reels.json", [
   {
     "id": "creek_1000_reel",
     "name": "Creek 1000",
+    "tier": "creek",
     "family": "spinning",
     "retrieve_speed": 1.02,
     "drag_lb": 7,
@@ -12788,6 +13006,7 @@ defineContent("reels.json", [
   {
     "id": "finesse_1500_reel",
     "name": "Finesse 1500",
+    "tier": "creek",
     "family": "spinning",
     "retrieve_speed": 1.04,
     "drag_lb": 8,
@@ -12797,6 +13016,7 @@ defineContent("reels.json", [
   {
     "id": "light_2000_reel",
     "name": "Light 2000",
+    "tier": "creek",
     "family": "spinning",
     "retrieve_speed": 1.04,
     "drag_lb": 10,
@@ -12806,6 +13026,7 @@ defineContent("reels.json", [
   {
     "id": "walleye_2500_reel",
     "name": "Walleye 2500",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.04,
     "drag_lb": 12,
@@ -12815,6 +13036,7 @@ defineContent("reels.json", [
   {
     "id": "bass_2500_reel",
     "name": "Bass 2500",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.2,
     "drag_lb": 12,
@@ -12824,6 +13046,7 @@ defineContent("reels.json", [
   {
     "id": "all_round_3000_reel",
     "name": "All-Round 3000",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.16,
     "drag_lb": 15,
@@ -12833,6 +13056,7 @@ defineContent("reels.json", [
   {
     "id": "power_3000_reel",
     "name": "Power 3000",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.24,
     "drag_lb": 17,
@@ -12842,6 +13066,7 @@ defineContent("reels.json", [
   {
     "id": "bass_pro_3500_reel",
     "name": "Bass Pro 3500",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.24,
     "drag_lb": 18,
@@ -12851,6 +13076,7 @@ defineContent("reels.json", [
   {
     "id": "river_4000_reel",
     "name": "River 4000",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.12,
     "drag_lb": 20,
@@ -12860,6 +13086,7 @@ defineContent("reels.json", [
   {
     "id": "inshore_4000_reel",
     "name": "Inshore 4000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.2,
     "drag_lb": 22,
@@ -12869,6 +13096,7 @@ defineContent("reels.json", [
   {
     "id": "distance_5000_reel",
     "name": "Distance 5000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.12,
     "drag_lb": 25,
@@ -12878,6 +13106,7 @@ defineContent("reels.json", [
   {
     "id": "surf_6000_reel",
     "name": "Surf 6000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.1,
     "drag_lb": 28,
@@ -12887,6 +13116,7 @@ defineContent("reels.json", [
   {
     "id": "heavy_surf_8000_reel",
     "name": "Heavy Surf 8000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.06,
     "drag_lb": 32,
@@ -12896,6 +13126,7 @@ defineContent("reels.json", [
   {
     "id": "predator_8000_reel",
     "name": "Predator 8000",
+    "tier": "lake",
     "family": "spinning",
     "retrieve_speed": 1.16,
     "drag_lb": 35,
@@ -12903,8 +13134,19 @@ defineContent("reels.json", [
     "description": "Pike/large predators"
   },
   {
+    "id": "ice_1000_reel",
+    "name": "Ice 1000",
+    "tier": "lake",
+    "family": "spinning",
+    "retrieve_speed": 1,
+    "drag_lb": 6,
+    "value": 60,
+    "description": "Small, smooth and sealed against the cold. Made for light lake rods."
+  },
+  {
     "id": "offshore_10000_reel",
     "name": "Offshore 10000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.12,
     "drag_lb": 40,
@@ -12914,6 +13156,7 @@ defineContent("reels.json", [
   {
     "id": "offshore_14000_reel",
     "name": "Offshore 14000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.06,
     "drag_lb": 45,
@@ -12923,6 +13166,7 @@ defineContent("reels.json", [
   {
     "id": "finesse_caster_70_reel",
     "name": "Finesse Caster 70",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.42,
     "drag_lb": 8,
@@ -12932,6 +13176,7 @@ defineContent("reels.json", [
   {
     "id": "light_caster_100_reel",
     "name": "Light Caster 100",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.36,
     "drag_lb": 10,
@@ -12941,6 +13186,7 @@ defineContent("reels.json", [
   {
     "id": "bass_caster_150_reel",
     "name": "Bass Caster 150",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.42,
     "drag_lb": 14,
@@ -12950,6 +13196,7 @@ defineContent("reels.json", [
   {
     "id": "power_caster_150_reel",
     "name": "Power Caster 150",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.28,
     "drag_lb": 16,
@@ -12959,6 +13206,7 @@ defineContent("reels.json", [
   {
     "id": "fast_caster_150_reel",
     "name": "Fast Caster 150",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.62,
     "drag_lb": 15,
@@ -12968,6 +13216,7 @@ defineContent("reels.json", [
   {
     "id": "crank_caster_200_reel",
     "name": "Crank Caster 200",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.1,
     "drag_lb": 15,
@@ -12977,6 +13226,7 @@ defineContent("reels.json", [
   {
     "id": "heavy_caster_200_reel",
     "name": "Heavy Caster 200",
+    "tier": "lake",
     "family": "baitcast",
     "retrieve_speed": 1.26,
     "drag_lb": 20,
@@ -12986,6 +13236,7 @@ defineContent("reels.json", [
   {
     "id": "swimbait_caster_300_reel",
     "name": "Swimbait Caster 300",
+    "tier": "lake",
     "family": "baitcast",
     "retrieve_speed": 1.24,
     "drag_lb": 22,
@@ -12995,6 +13246,7 @@ defineContent("reels.json", [
   {
     "id": "predator_caster_300_reel",
     "name": "Predator Caster 300",
+    "tier": "lake",
     "family": "baitcast",
     "retrieve_speed": 1.4,
     "drag_lb": 25,
@@ -13004,6 +13256,7 @@ defineContent("reels.json", [
   {
     "id": "monster_caster_400_reel",
     "name": "Monster Caster 400",
+    "tier": "lake",
     "family": "baitcast",
     "retrieve_speed": 1.16,
     "drag_lb": 28,
@@ -13013,6 +13266,7 @@ defineContent("reels.json", [
   {
     "id": "surf_conventional_20_reel",
     "name": "Surf Conventional 20",
+    "tier": "ocean",
     "family": "conventional",
     "retrieve_speed": 1.06,
     "drag_lb": 15,
@@ -13022,6 +13276,7 @@ defineContent("reels.json", [
   {
     "id": "beach_caster_30_reel",
     "name": "Beach Caster 30",
+    "tier": "ocean",
     "family": "conventional",
     "retrieve_speed": 1.02,
     "drag_lb": 20,
@@ -13031,6 +13286,7 @@ defineContent("reels.json", [
   {
     "id": "long_cast_40_reel",
     "name": "Long Cast 40",
+    "tier": "ocean",
     "family": "conventional",
     "retrieve_speed": 1,
     "drag_lb": 25,
@@ -13040,6 +13296,7 @@ defineContent("reels.json", [
   {
     "id": "heavy_surf_50_reel",
     "name": "Heavy Surf 50",
+    "tier": "ocean",
     "family": "conventional",
     "retrieve_speed": 0.96,
     "drag_lb": 30,
@@ -13049,6 +13306,7 @@ defineContent("reels.json", [
   {
     "id": "predator_surf_60_reel",
     "name": "Predator Surf 60",
+    "tier": "ocean",
     "family": "conventional",
     "retrieve_speed": 0.92,
     "drag_lb": 35,
@@ -13058,6 +13316,7 @@ defineContent("reels.json", [
   {
     "id": "lake_troller_20_reel",
     "name": "Lake Troller 20",
+    "tier": "river",
     "family": "conventional_trolling",
     "retrieve_speed": 0.96,
     "drag_lb": 18,
@@ -13067,6 +13326,7 @@ defineContent("reels.json", [
   {
     "id": "great_lakes_30_reel",
     "name": "Great Lakes 30",
+    "tier": "lake",
     "family": "conventional_trolling",
     "retrieve_speed": 0.9,
     "drag_lb": 22,
@@ -13076,6 +13336,7 @@ defineContent("reels.json", [
   {
     "id": "deep_troller_40_reel",
     "name": "Deep Troller 40",
+    "tier": "lake",
     "family": "conventional_trolling",
     "retrieve_speed": 0.86,
     "drag_lb": 28,
@@ -13085,6 +13346,7 @@ defineContent("reels.json", [
   {
     "id": "heavy_troller_50_reel",
     "name": "Heavy Troller 50",
+    "tier": "lake",
     "family": "conventional_trolling",
     "retrieve_speed": 0.82,
     "drag_lb": 32,
@@ -13094,6 +13356,7 @@ defineContent("reels.json", [
   {
     "id": "big_water_70_reel",
     "name": "Big Water 70",
+    "tier": "lake",
     "family": "conventional_trolling",
     "retrieve_speed": 0.76,
     "drag_lb": 40,
@@ -13103,6 +13366,7 @@ defineContent("reels.json", [
   {
     "id": "two_speed_80_reel",
     "name": "Two-Speed 80",
+    "tier": "ocean",
     "family": "conventional_trolling",
     "retrieve_speed": 1.2,
     "drag_lb": 50,
@@ -13112,6 +13376,7 @@ defineContent("reels.json", [
   {
     "id": "creek_fly_1_reel",
     "name": "Creek Fly 1",
+    "tier": "creek",
     "family": "fly",
     "value": 40,
     "description": "Light fly reel - Tiny trout/panfish"
@@ -13119,6 +13384,7 @@ defineContent("reels.json", [
   {
     "id": "trout_fly_3_reel",
     "name": "Trout Fly 3",
+    "tier": "creek",
     "family": "fly",
     "value": 40,
     "description": "Light fly reel - Small trout"
@@ -13126,6 +13392,7 @@ defineContent("reels.json", [
   {
     "id": "general_fly_5_reel",
     "name": "General Fly 5",
+    "tier": "river",
     "family": "fly",
     "value": 80,
     "description": "Medium fly reel - Trout/bass"
@@ -13133,6 +13400,7 @@ defineContent("reels.json", [
   {
     "id": "bass_fly_7_reel",
     "name": "Bass Fly 7",
+    "tier": "river",
     "family": "fly",
     "value": 80,
     "description": "Medium fly reel - Bass"
@@ -13140,6 +13408,7 @@ defineContent("reels.json", [
   {
     "id": "river_salmon_9_reel",
     "name": "River Salmon 9",
+    "tier": "river",
     "family": "fly",
     "value": 150,
     "description": "Heavy fly reel - Salmon/steelhead"
@@ -13147,6 +13416,7 @@ defineContent("reels.json", [
   {
     "id": "saltwater_fly_11_reel",
     "name": "Saltwater Fly 11",
+    "tier": "ocean",
     "family": "fly",
     "value": 150,
     "description": "Heavy fly reel - Large saltwater"
@@ -13154,6 +13424,7 @@ defineContent("reels.json", [
   {
     "id": "deep_assist_500_reel",
     "name": "Deep Assist 500",
+    "tier": "lake",
     "family": "electric",
     "drag_lb": 35,
     "value": 700,
@@ -13162,6 +13433,7 @@ defineContent("reels.json", [
   {
     "id": "electric_800_reel",
     "name": "Electric 800",
+    "tier": "ocean",
     "family": "electric",
     "drag_lb": 45,
     "value": 900,
@@ -13170,6 +13442,7 @@ defineContent("reels.json", [
   {
     "id": "deep_hunter_1000_reel",
     "name": "Deep Hunter 1000",
+    "tier": "ocean",
     "family": "electric",
     "drag_lb": 55,
     "value": 1100,
@@ -13178,6 +13451,7 @@ defineContent("reels.json", [
   {
     "id": "power_drop_1500_reel",
     "name": "Power Drop 1500",
+    "tier": "ocean",
     "family": "electric",
     "drag_lb": 65,
     "value": 1300,
@@ -13186,6 +13460,7 @@ defineContent("reels.json", [
   {
     "id": "monster_electric_2000_reel",
     "name": "Monster Electric 2000",
+    "tier": "ocean",
     "family": "electric",
     "drag_lb": 80,
     "value": 1600,
@@ -13194,6 +13469,7 @@ defineContent("reels.json", [
   {
     "id": "loaner_reel",
     "name": "Borrowed Reel",
+    "tier": "creek",
     "rarity": "common",
     "family": "spincast",
     "retrieve_speed": 0.7,
@@ -13208,6 +13484,7 @@ defineContent("rigs.json", [
   {
     "id": "plain_hook_rig",
     "name": "Plain Hook",
+    "tier": "creek",
     "tags": [
       "worm",
       "insect"
@@ -13218,12 +13495,14 @@ defineContent("rigs.json", [
   {
     "id": "weighted_hook_rig",
     "name": "Weighted Hook",
+    "tier": "creek",
     "value": 5,
     "description": "Live/dead bait. Adds casting weight."
   },
   {
     "id": "split_shot_rig",
     "name": "Split Shot",
+    "tier": "creek",
     "depth_bonus": [
       "mid"
     ],
@@ -13237,6 +13516,7 @@ defineContent("rigs.json", [
   {
     "id": "slip_sinker_rig",
     "name": "Slip Sinker",
+    "tier": "creek",
     "depth_bonus": [
       "mid"
     ],
@@ -13246,6 +13526,7 @@ defineContent("rigs.json", [
   {
     "id": "slip_bobber_rig",
     "name": "Slip Bobber",
+    "tier": "creek",
     "depth_bonus": [
       "mid"
     ],
@@ -13260,6 +13541,7 @@ defineContent("rigs.json", [
   {
     "id": "fixed_bobber_rig",
     "name": "Fixed Bobber",
+    "tier": "creek",
     "depth_lock": [
       "shallow"
     ],
@@ -13275,6 +13557,7 @@ defineContent("rigs.json", [
   {
     "id": "bottom_rig",
     "name": "Bottom Rig",
+    "tier": "river",
     "depth_bonus": [
       "deep"
     ],
@@ -13287,6 +13570,7 @@ defineContent("rigs.json", [
   {
     "id": "sliding_sinker_rig",
     "name": "Sliding Sinker Rig",
+    "tier": "river",
     "depth_bonus": [
       "deep"
     ],
@@ -13299,6 +13583,7 @@ defineContent("rigs.json", [
   {
     "id": "paternoster_rig",
     "name": "Paternoster Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -13308,6 +13593,7 @@ defineContent("rigs.json", [
   {
     "id": "high_low_rig",
     "name": "High-Low Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -13317,6 +13603,7 @@ defineContent("rigs.json", [
   {
     "id": "carolina_rig",
     "name": "Carolina Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.8
     },
@@ -13326,6 +13613,7 @@ defineContent("rigs.json", [
   {
     "id": "texas_rig",
     "name": "Texas Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.8
     },
@@ -13335,6 +13623,7 @@ defineContent("rigs.json", [
   {
     "id": "drop_shot_rig",
     "name": "Drop Shot Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.6,
       "walleye": 1.4
@@ -13345,6 +13634,7 @@ defineContent("rigs.json", [
   {
     "id": "ned_rig",
     "name": "Ned Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.7
     },
@@ -13354,6 +13644,7 @@ defineContent("rigs.json", [
   {
     "id": "wacky_rig",
     "name": "Wacky Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.7
     },
@@ -13363,6 +13654,7 @@ defineContent("rigs.json", [
   {
     "id": "neko_rig",
     "name": "Neko Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.7
     },
@@ -13372,6 +13664,7 @@ defineContent("rigs.json", [
   {
     "id": "shaky_head_rig",
     "name": "Shaky Head",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.7
     },
@@ -13381,6 +13674,7 @@ defineContent("rigs.json", [
   {
     "id": "football_jig_rig",
     "name": "Football Jig",
+    "tier": "river",
     "tags": [
       "jig"
     ],
@@ -13396,6 +13690,7 @@ defineContent("rigs.json", [
   {
     "id": "swimbait_hook_rig",
     "name": "Swimbait Hook",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.5
     },
@@ -13405,6 +13700,7 @@ defineContent("rigs.json", [
   {
     "id": "weighted_swimbait_rig",
     "name": "Weighted Swimbait",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.5,
       "pike": 1.4
@@ -13415,6 +13711,7 @@ defineContent("rigs.json", [
   {
     "id": "spinner_rig",
     "name": "Spinner Rig",
+    "tier": "river",
     "tags": [
       "spinner",
       "flash"
@@ -13430,6 +13727,7 @@ defineContent("rigs.json", [
   {
     "id": "crawler_harness_rig",
     "name": "Crawler Harness",
+    "tier": "river",
     "tags": [
       "worm",
       "spinner"
@@ -13446,6 +13744,7 @@ defineContent("rigs.json", [
   {
     "id": "three_way_rig",
     "name": "Three-Way Rig",
+    "tier": "river",
     "depth_bonus": [
       "deep"
     ],
@@ -13455,12 +13754,14 @@ defineContent("rigs.json", [
   {
     "id": "drift_rig",
     "name": "Drift Rig",
+    "tier": "river",
     "value": 36,
     "description": "River fishing. Natural bait drift."
   },
   {
     "id": "live_bait_rig",
     "name": "Live Bait Rig",
+    "tier": "river",
     "tags": [
       "minnow"
     ],
@@ -13470,6 +13771,7 @@ defineContent("rigs.json", [
   {
     "id": "dead_bait_rig",
     "name": "Dead Bait Rig",
+    "tier": "river",
     "family_weight_mods": {
       "pike": 1.5,
       "catfish": 1.4
@@ -13480,6 +13782,7 @@ defineContent("rigs.json", [
   {
     "id": "steel_leader_rig",
     "name": "Steel Leader Rig",
+    "tier": "lake",
     "line_strength_bonus_lb": 10,
     "family_weight_mods": {
       "pike": 1.6,
@@ -13491,6 +13794,7 @@ defineContent("rigs.json", [
   {
     "id": "steel_predator_rig",
     "name": "Steel Predator Rig",
+    "tier": "lake",
     "line_strength_bonus_lb": 14,
     "family_weight_mods": {
       "pike": 1.7,
@@ -13502,6 +13806,7 @@ defineContent("rigs.json", [
   {
     "id": "steel_bobber_rig",
     "name": "Steel Bobber Rig",
+    "tier": "lake",
     "depth_lock": [
       "shallow"
     ],
@@ -13515,6 +13820,7 @@ defineContent("rigs.json", [
   {
     "id": "steel_bottom_rig",
     "name": "Steel Bottom Rig",
+    "tier": "lake",
     "depth_bonus": [
       "deep"
     ],
@@ -13528,6 +13834,7 @@ defineContent("rigs.json", [
   {
     "id": "trolling_rig",
     "name": "Trolling Rig",
+    "tier": "lake",
     "depth_bonus": [
       "mid"
     ],
@@ -13540,6 +13847,7 @@ defineContent("rigs.json", [
   {
     "id": "downrigger_rig",
     "name": "Downrigger Rig",
+    "tier": "lake",
     "depth_bonus": [
       "deep"
     ],
@@ -13549,6 +13857,7 @@ defineContent("rigs.json", [
   {
     "id": "planer_board_rig",
     "name": "Planer Board Rig",
+    "tier": "lake",
     "family_weight_mods": {
       "walleye": 1.5
     },
@@ -13558,6 +13867,7 @@ defineContent("rigs.json", [
   {
     "id": "leadcore_rig",
     "name": "Leadcore Rig",
+    "tier": "lake",
     "depth_bonus": [
       "deep"
     ],
@@ -13567,6 +13877,7 @@ defineContent("rigs.json", [
   {
     "id": "jigging_rig",
     "name": "Jigging Rig",
+    "tier": "lake",
     "tags": [
       "jig"
     ],
@@ -13579,6 +13890,7 @@ defineContent("rigs.json", [
   {
     "id": "deep_jigging_rig",
     "name": "Deep Jigging Rig",
+    "tier": "ocean",
     "tags": [
       "jig"
     ],
@@ -13591,6 +13903,7 @@ defineContent("rigs.json", [
   {
     "id": "heavy_bottom_rig",
     "name": "Heavy Bottom Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -13600,6 +13913,7 @@ defineContent("rigs.json", [
   {
     "id": "deep_drop_rig",
     "name": "Deep Drop Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -13609,6 +13923,7 @@ defineContent("rigs.json", [
   {
     "id": "electric_deep_drop_rig",
     "name": "Electric Deep Drop",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -13618,6 +13933,7 @@ defineContent("rigs.json", [
   {
     "id": "heavy_bait_rig",
     "name": "Heavy Bait Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -13627,6 +13943,7 @@ defineContent("rigs.json", [
   {
     "id": "stand_up_rig",
     "name": "Stand-Up Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -13636,18 +13953,21 @@ defineContent("rigs.json", [
   {
     "id": "surf_bait_rig",
     "name": "Surf Bait Rig",
+    "tier": "ocean",
     "value": 49,
     "description": "Shore fishing. Long-distance bait presentation."
   },
   {
     "id": "heavy_surf_rig",
     "name": "Heavy Surf Rig",
+    "tier": "ocean",
     "value": 49,
     "description": "Large shore fish. Heavy bait/rough conditions."
   },
   {
     "id": "sabiki_fish_finder_rig",
     "name": "Sabiki/Fish-Finder Rig",
+    "tier": "ocean",
     "tags": [
       "flash",
       "baitfish",
@@ -13662,6 +13982,7 @@ defineContent("rigs.json", [
   {
     "id": "loaner_rig",
     "name": "Borrowed Rig",
+    "tier": "creek",
     "rarity": "common",
     "value": 0,
     "excluded_from_boxes": true,
@@ -13673,6 +13994,7 @@ defineContent("rods.json", [
   {
     "id": "creek_finesse_rod",
     "name": "Creek Finesse",
+    "tier": "creek",
     "rarity": "common",
     "power": "ultralight",
     "action": "moderate_fast",
@@ -13687,6 +14009,7 @@ defineContent("rods.json", [
   {
     "id": "panfish_feather_rod",
     "name": "Panfish Feather",
+    "tier": "creek",
     "power": "ultralight",
     "action": "fast",
     "length": "short",
@@ -13700,6 +14023,7 @@ defineContent("rods.json", [
   {
     "id": "crappie_light_rod",
     "name": "Crappie Light",
+    "tier": "creek",
     "power": "light",
     "action": "moderate_fast",
     "length": "medium_short",
@@ -13714,6 +14038,7 @@ defineContent("rods.json", [
   {
     "id": "pond_picker_rod",
     "name": "Pond Picker",
+    "tier": "creek",
     "power": "light",
     "action": "fast",
     "length": "medium_short",
@@ -13728,6 +14053,7 @@ defineContent("rods.json", [
   {
     "id": "trout_stream_rod",
     "name": "Trout Stream",
+    "tier": "creek",
     "power": "light",
     "action": "moderate",
     "length": "medium_short",
@@ -13742,6 +14068,7 @@ defineContent("rods.json", [
   {
     "id": "ultralight_explorer_rod",
     "name": "Ultralight Explorer",
+    "tier": "creek",
     "power": "ultralight",
     "action": "fast",
     "length": "medium_short",
@@ -13755,6 +14082,7 @@ defineContent("rods.json", [
   {
     "id": "finesse_creek_rod",
     "name": "Finesse Creek",
+    "tier": "creek",
     "power": "light",
     "action": "fast",
     "length": "medium_short",
@@ -13769,6 +14097,7 @@ defineContent("rods.json", [
   {
     "id": "light_float_rod",
     "name": "Light Float Rod",
+    "tier": "creek",
     "power": "light",
     "action": "moderate",
     "length": "medium",
@@ -13783,6 +14112,7 @@ defineContent("rods.json", [
   {
     "id": "walleye_finesse_rod",
     "name": "Walleye Finesse",
+    "tier": "river",
     "power": "medium_light",
     "action": "fast",
     "length": "medium_short",
@@ -13797,6 +14127,7 @@ defineContent("rods.json", [
   {
     "id": "ned_finesse_rod",
     "name": "Ned Finesse",
+    "tier": "river",
     "power": "medium_light",
     "action": "extra_fast",
     "length": "medium_short",
@@ -13811,6 +14142,7 @@ defineContent("rods.json", [
   {
     "id": "drop_shot_specialist_rod",
     "name": "Drop Shot Specialist",
+    "tier": "river",
     "power": "medium_light",
     "action": "fast",
     "length": "medium",
@@ -13825,6 +14157,7 @@ defineContent("rods.json", [
   {
     "id": "finesse_bass_rod",
     "name": "Finesse Bass",
+    "tier": "creek",
     "rarity": "common",
     "power": "medium_light",
     "action": "fast",
@@ -13840,6 +14173,7 @@ defineContent("rods.json", [
   {
     "id": "all_around_spinning_rod",
     "name": "All-Around Spinning",
+    "tier": "river",
     "power": "medium",
     "action": "fast",
     "length": "medium_short",
@@ -13854,6 +14188,7 @@ defineContent("rods.json", [
   {
     "id": "river_walleye_rod",
     "name": "River Walleye",
+    "tier": "river",
     "power": "medium",
     "action": "fast",
     "length": "medium",
@@ -13868,6 +14203,7 @@ defineContent("rods.json", [
   {
     "id": "jerkbait_spinning_rod",
     "name": "Jerkbait Spinning",
+    "tier": "river",
     "power": "medium",
     "action": "moderate_fast",
     "length": "medium_short",
@@ -13882,6 +14218,7 @@ defineContent("rods.json", [
   {
     "id": "bass_distance_rod",
     "name": "Bass Distance",
+    "tier": "river",
     "power": "medium",
     "action": "fast",
     "length": "medium",
@@ -13896,6 +14233,7 @@ defineContent("rods.json", [
   {
     "id": "inshore_light_rod",
     "name": "Inshore Light",
+    "tier": "ocean",
     "power": "medium",
     "action": "fast",
     "length": "medium",
@@ -13910,6 +14248,7 @@ defineContent("rods.json", [
   {
     "id": "light_surf_rod",
     "name": "Light Surf",
+    "tier": "ocean",
     "power": "medium",
     "action": "moderate_fast",
     "length": "long",
@@ -13924,6 +14263,7 @@ defineContent("rods.json", [
   {
     "id": "shore_distance_rod",
     "name": "Shore Distance",
+    "tier": "ocean",
     "power": "medium_heavy",
     "action": "moderate",
     "length": "extra_long",
@@ -13938,6 +14278,7 @@ defineContent("rods.json", [
   {
     "id": "steelhead_drift_rod",
     "name": "Steelhead Drift",
+    "tier": "river",
     "power": "medium_light",
     "action": "moderate",
     "length": "long",
@@ -13952,6 +14293,7 @@ defineContent("rods.json", [
   {
     "id": "steelhead_long_drift_rod",
     "name": "Steelhead Long Drift",
+    "tier": "river",
     "power": "medium",
     "action": "moderate",
     "length": "extra_long",
@@ -13966,6 +14308,7 @@ defineContent("rods.json", [
   {
     "id": "bass_all_rounder_rod",
     "name": "Bass All-Rounder",
+    "tier": "river",
     "power": "medium",
     "action": "fast",
     "length": "medium_short",
@@ -13980,6 +14323,7 @@ defineContent("rods.json", [
   {
     "id": "jerkbait_caster_rod",
     "name": "Jerkbait Caster",
+    "tier": "river",
     "power": "medium",
     "action": "moderate",
     "length": "medium_short",
@@ -13994,6 +14338,7 @@ defineContent("rods.json", [
   {
     "id": "crankbait_caster_rod",
     "name": "Crankbait Caster",
+    "tier": "river",
     "power": "medium",
     "action": "moderate",
     "length": "medium",
@@ -14008,6 +14353,7 @@ defineContent("rods.json", [
   {
     "id": "spinnerbait_caster_rod",
     "name": "Spinnerbait Caster",
+    "tier": "river",
     "power": "medium_heavy",
     "action": "moderate_fast",
     "length": "medium",
@@ -14022,6 +14368,7 @@ defineContent("rods.json", [
   {
     "id": "texas_rig_caster_rod",
     "name": "Texas Rig Caster",
+    "tier": "river",
     "power": "medium_heavy",
     "action": "fast",
     "length": "medium",
@@ -14036,6 +14383,7 @@ defineContent("rods.json", [
   {
     "id": "bass_jig_caster_rod",
     "name": "Bass Jig Caster",
+    "tier": "river",
     "power": "medium_heavy",
     "action": "fast",
     "length": "medium",
@@ -14050,6 +14398,7 @@ defineContent("rods.json", [
   {
     "id": "frog_heavy_caster_rod",
     "name": "Frog Heavy Caster",
+    "tier": "lake",
     "power": "heavy",
     "action": "fast",
     "length": "medium",
@@ -14064,6 +14413,7 @@ defineContent("rods.json", [
   {
     "id": "flipping_stick_rod",
     "name": "Flipping Stick",
+    "tier": "lake",
     "power": "heavy",
     "action": "extra_fast",
     "length": "medium",
@@ -14078,6 +14428,7 @@ defineContent("rods.json", [
   {
     "id": "big_swimbait_caster_rod",
     "name": "Big Swimbait Caster",
+    "tier": "lake",
     "power": "heavy",
     "action": "moderate_fast",
     "length": "medium",
@@ -14092,6 +14443,7 @@ defineContent("rods.json", [
   {
     "id": "muskie_hunter_rod",
     "name": "Muskie Hunter",
+    "tier": "lake",
     "power": "extra_heavy",
     "action": "fast",
     "length": "medium",
@@ -14106,6 +14458,7 @@ defineContent("rods.json", [
   {
     "id": "river_predator_rod",
     "name": "River Predator",
+    "tier": "river",
     "power": "heavy",
     "action": "fast",
     "length": "medium",
@@ -14120,6 +14473,7 @@ defineContent("rods.json", [
   {
     "id": "heavy_swimbait_rod",
     "name": "Heavy Swimbait",
+    "tier": "lake",
     "power": "extra_heavy",
     "action": "moderate_fast",
     "length": "medium",
@@ -14134,6 +14488,7 @@ defineContent("rods.json", [
   {
     "id": "catfish_caster_rod",
     "name": "Catfish Caster",
+    "tier": "river",
     "power": "heavy",
     "action": "moderate",
     "length": "medium",
@@ -14148,6 +14503,7 @@ defineContent("rods.json", [
   {
     "id": "big_catfish_rod",
     "name": "Big Catfish",
+    "tier": "river",
     "power": "heavy",
     "action": "moderate",
     "length": "long",
@@ -14162,6 +14518,7 @@ defineContent("rods.json", [
   {
     "id": "monster_catfish_rod",
     "name": "Monster Catfish",
+    "tier": "river",
     "power": "extra_heavy",
     "action": "moderate",
     "length": "extra_long",
@@ -14176,6 +14533,7 @@ defineContent("rods.json", [
   {
     "id": "river_monster_rod",
     "name": "River Monster",
+    "tier": "river",
     "power": "extra_heavy",
     "action": "fast",
     "length": "long",
@@ -14190,6 +14548,7 @@ defineContent("rods.json", [
   {
     "id": "great_lakes_trolling_rod",
     "name": "Great Lakes Trolling",
+    "tier": "lake",
     "power": "medium_heavy",
     "action": "moderate",
     "length": "medium",
@@ -14204,6 +14563,7 @@ defineContent("rods.json", [
   {
     "id": "salmon_trolling_rod",
     "name": "Salmon Trolling",
+    "tier": "lake",
     "power": "medium_heavy",
     "action": "moderate",
     "length": "long",
@@ -14218,6 +14578,7 @@ defineContent("rods.json", [
   {
     "id": "heavy_lake_trolling_rod",
     "name": "Heavy Lake Trolling",
+    "tier": "lake",
     "power": "heavy",
     "action": "moderate",
     "length": "long",
@@ -14232,6 +14593,7 @@ defineContent("rods.json", [
   {
     "id": "downrigger_heavy_rod",
     "name": "Downrigger Heavy",
+    "tier": "lake",
     "power": "heavy",
     "action": "moderate",
     "length": "medium",
@@ -14246,6 +14608,7 @@ defineContent("rods.json", [
   {
     "id": "big_lake_rod",
     "name": "Big Lake Rod",
+    "tier": "lake",
     "power": "heavy",
     "action": "moderate_fast",
     "length": "long",
@@ -14258,8 +14621,39 @@ defineContent("rods.json", [
     "description": "Caspian/Lake Erie monsters"
   },
   {
+    "id": "ice_jigging_rod",
+    "name": "Ice Jigging",
+    "tier": "lake",
+    "power": "ultralight",
+    "action": "fast",
+    "length": "short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 90,
+    "description": "Short and sensitive. Perch, smelt and the little lake fish - through the ice in winter, off the boat in summer."
+  },
+  {
+    "id": "kokanee_trolling_rod",
+    "name": "Kokanee Trolling",
+    "tier": "lake",
+    "power": "light",
+    "action": "moderate",
+    "length": "medium",
+    "type": "conventional",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "A light trolling rod for big lakes. Soft enough to feel small fish, with a line-counter reel's reach."
+  },
+  {
     "id": "surf_predator_rod",
     "name": "Surf Predator",
+    "tier": "ocean",
     "power": "heavy",
     "action": "moderate",
     "length": "extra_long",
@@ -14274,6 +14668,7 @@ defineContent("rods.json", [
   {
     "id": "heavy_surf_rod",
     "name": "Heavy Surf",
+    "tier": "ocean",
     "power": "heavy",
     "action": "moderate",
     "length": "extra_long",
@@ -14288,6 +14683,7 @@ defineContent("rods.json", [
   {
     "id": "giant_surf_rod",
     "name": "Giant Surf",
+    "tier": "ocean",
     "power": "extra_heavy",
     "action": "moderate",
     "length": "extra_long",
@@ -14302,6 +14698,7 @@ defineContent("rods.json", [
   {
     "id": "inshore_heavy_rod",
     "name": "Inshore Heavy",
+    "tier": "ocean",
     "power": "medium_heavy",
     "action": "fast",
     "length": "medium",
@@ -14316,6 +14713,7 @@ defineContent("rods.json", [
   {
     "id": "offshore_jigging_rod",
     "name": "Offshore Jigging",
+    "tier": "ocean",
     "power": "heavy",
     "action": "fast",
     "length": "medium_short",
@@ -14330,6 +14728,7 @@ defineContent("rods.json", [
   {
     "id": "heavy_jigging_rod",
     "name": "Heavy Jigging",
+    "tier": "ocean",
     "power": "extra_heavy",
     "action": "fast",
     "length": "short",
@@ -14344,6 +14743,7 @@ defineContent("rods.json", [
   {
     "id": "offshore_stand_up_rod",
     "name": "Offshore Stand-Up",
+    "tier": "ocean",
     "power": "extra_heavy",
     "action": "moderate_fast",
     "length": "short",
@@ -14358,6 +14758,7 @@ defineContent("rods.json", [
   {
     "id": "offshore_stand_up_heavy_rod",
     "name": "Offshore Stand-Up Heavy",
+    "tier": "ocean",
     "power": "big_game",
     "action": "moderate",
     "length": "short",
@@ -14371,6 +14772,7 @@ defineContent("rods.json", [
   {
     "id": "deep_sea_electric_rod",
     "name": "Deep Sea Electric",
+    "tier": "ocean",
     "power": "big_game",
     "action": "moderate",
     "length": "short",
@@ -14384,6 +14786,7 @@ defineContent("rods.json", [
   {
     "id": "deep_drop_electric_rod",
     "name": "Deep Drop Electric",
+    "tier": "ocean",
     "power": "big_game",
     "action": "moderate",
     "length": "short",
@@ -14397,6 +14800,7 @@ defineContent("rods.json", [
   {
     "id": "monster_electric_rod",
     "name": "Monster Electric",
+    "tier": "ocean",
     "power": "monster",
     "action": "moderate",
     "length": "medium_short",
@@ -14410,6 +14814,7 @@ defineContent("rods.json", [
   {
     "id": "heavy_boat_rail_rod",
     "name": "Heavy Boat Rail",
+    "tier": "ocean",
     "power": "big_game",
     "action": "moderate",
     "length": "medium_short",
@@ -14423,6 +14828,7 @@ defineContent("rods.json", [
   {
     "id": "big_game_chair_rod",
     "name": "Big Game Chair Rod",
+    "tier": "ocean",
     "power": "monster",
     "action": "moderate",
     "length": "short",
@@ -14436,6 +14842,7 @@ defineContent("rods.json", [
   {
     "id": "loaner_rod",
     "name": "Borrowed Rod",
+    "tier": "creek",
     "rarity": "common",
     "power": "ultralight",
     "action": "slow",
@@ -14743,8 +15150,8 @@ defineContent("special.json", [
     "type": "special",
     "family": "curiosity",
     "rarity": "rare",
-    "weight": 6,
-    "base_value": 45,
+    "weight": 2,
+    "base_value": 20,
     "description": "Corked and dry inside. Somebody had things to say.",
     "requires": {
       "depth": [
@@ -14758,8 +15165,8 @@ defineContent("special.json", [
     "type": "special",
     "family": "curiosity",
     "rarity": "uncommon",
-    "weight": 4,
-    "base_value": 40,
+    "weight": 1.5,
+    "base_value": 25,
     "description": "The cash dried out better than the photographs did.",
     "requires": {
       "depth": [
@@ -14774,12 +15181,12 @@ defineContent("special.json", [
     "type": "special",
     "family": "cache",
     "rarity": "rare",
-    "weight": 2,
+    "weight": 1,
     "base_value": 150,
     "description": "Somebody's whole afternoon, dropped off the end of the pier and never recovered.",
     "grants": {
       "pool": "any_gear",
-      "count": 2,
+      "count": 1,
       "min_rarity": "common"
     },
     "requires": {
@@ -14796,12 +15203,12 @@ defineContent("special.json", [
     "type": "special",
     "family": "cache",
     "rarity": "epic",
-    "weight": 8,
+    "weight": 0.5,
     "base_value": 600,
     "description": "Iron banded and swollen shut. Whatever is inside has been waiting.",
     "grants": {
       "pool": "any_gear",
-      "count": 3,
+      "count": 1,
       "min_rarity": "rare"
     },
     "requires": {
@@ -14837,7 +15244,7 @@ defineContent("special.json", [
     "base_value": 1500,
     "grants": {
       "pool": "any_gear",
-      "count": 4,
+      "count": 1,
       "min_rarity": "epic"
     },
     "description": "Sixty years underwater and the lock still holds. The hinges do not.",
@@ -14852,285 +15259,200 @@ defineContent("special.json", [
 
 defineContent("tackleboxes.json", [
   {
-    "id": "bait_bucket",
-    "name": "Bait Bucket",
-    "cost": 30,
-    "slots": 2,
+    "id": "creek_tackle_box",
+    "name": "Creek Tackle Box",
+    "cost": 40,
+    "tier": "creek",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "baits"
-      },
-      {
-        "slot": 2,
-        "pool": "baits"
+        "pool": "rods_reels_lines"
       }
     ],
     "rarity_odds": {
-      "common": 50,
-      "uncommon": 45,
-      "rare": 5
+      "common": 80,
+      "uncommon": 18,
+      "rare": 2
     },
     "pity": {
       "rarity": "uncommon",
-      "after_boxes": 5
+      "after_boxes": 6
     },
-    "description": "Nothing but bait. The cheapest way to try something your worm and bread never attract."
+    "description": "A dented tin from the bait shop by the creek. One rod, reel or line, sized for small water and small fish."
   },
   {
-    "id": "lure_tin",
-    "name": "Lure Tin",
-    "cost": 50,
-    "slots": 2,
+    "id": "creek_bait_box",
+    "name": "Creek Bait Box",
+    "cost": 20,
+    "tier": "creek",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "lures"
-      },
-      {
-        "slot": 2,
-        "pool": "lures"
+        "pool": "baits_lures_rigs"
       }
     ],
     "rarity_odds": {
-      "common": 50,
-      "uncommon": 45,
-      "rare": 5
+      "common": 80,
+      "uncommon": 18,
+      "rare": 2
     },
     "pity": {
-      "rarity": "rare",
+      "rarity": "uncommon",
       "after_boxes": 6
     },
-    "description": "Reusable, never runs out, never in the bait box you already own. Lures only."
+    "description": "A foam cup and a paper sack. One bait, lure or rig for sunfish, bass and catfish."
   },
   {
-    "id": "sinker_satchel",
-    "name": "Sinker Satchel",
-    "cost": 70,
-    "slots": 2,
+    "id": "river_tackle_box",
+    "name": "River Tackle Box",
+    "cost": 150,
+    "tier": "river",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "rigs"
-      },
-      {
-        "slot": 2,
-        "pool": "rigs"
+        "pool": "rods_reels_lines"
       }
     ],
     "rarity_odds": {
       "common": 55,
-      "uncommon": 40,
-      "rare": 5
-    },
-    "pity": {
-      "rarity": "rare",
-      "after_boxes": 6
-    },
-    "description": "Small extras for the tackle slot. Nothing here casts or reels, everything here changes what bites."
-  },
-  {
-    "id": "line_spool_box",
-    "name": "Line Spool Box",
-    "cost": 40,
-    "slots": 2,
-    "guaranteed": [
-      {
-        "slot": 1,
-        "pool": "lines"
-      },
-      {
-        "slot": 2,
-        "pool": "lines",
-        "min_rarity": "uncommon"
-      }
-    ],
-    "rarity_odds": {
-      "common": 60,
-      "uncommon": 20,
-      "rare": 10,
-      "epic": 5,
-      "legendary": 3,
-      "mythic": 2
-    },
-    "pity": {
-      "rarity": "epic",
-      "after_boxes": 8
-    },
-    "description": "Every spool in here is line. Solves one problem - your line isn't strong enough, or isn't quiet enough - without gambling on a rod you don't need."
-  },
-  {
-    "id": "starter_box",
-    "name": "Starter Tackle Box",
-    "cost": 115,
-    "slots": 3,
-    "guaranteed": [
-      {
-        "slot": 1,
-        "pool": "any_gear",
-        "min_rarity": "common"
-      }
-    ],
-    "rarity_odds": {
-      "common": 75,
-      "uncommon": 15,
-      "rare": 7,
-      "epic": 3
-    },
-    "pity": {
-      "rarity": "rare",
-      "after_boxes": 10
-    },
-    "description": "Cardboard and hope. Mostly line and sinkers, but everyone starts here."
-  },
-  {
-    "id": "standard_box",
-    "name": "Standard Tackle Box",
-    "cost": 150,
-    "slots": 5,
-    "guaranteed": [
-      {
-        "slot": 1,
-        "pool": "any_gear",
-        "min_rarity": "common"
-      },
-      {
-        "slot": 4,
-        "pool": "any_gear",
-        "min_rarity": "uncommon"
-      }
-    ],
-    "rarity_odds": {
-      "common": 66,
-      "uncommon": 24,
-      "rare": 7,
-      "epic": 2.5,
-      "legendary": 0.5
+      "uncommon": 32,
+      "rare": 11,
+      "epic": 2
     },
     "pity": {
       "rarity": "rare",
       "after_boxes": 8
     },
-    "description": "The workhorse box. A guaranteed uncommon in the last slot."
+    "description": "A proper plastic tackle box with a latch that works. One rod, reel or line with the backbone for moving water and river monsters."
   },
   {
-    "id": "pro_box",
-    "name": "Pro Series Tackle Box",
-    "cost": 600,
-    "slots": 7,
+    "id": "river_bait_box",
+    "name": "River Bait Box",
+    "cost": 50,
+    "tier": "river",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "any_gear",
-        "min_rarity": "uncommon"
-      },
-      {
-        "slot": 5,
-        "pool": "any_gear",
-        "min_rarity": "rare"
+        "pool": "baits_lures_rigs"
       }
     ],
     "rarity_odds": {
-      "common": 25,
-      "uncommon": 40,
-      "rare": 26,
-      "epic": 6.5,
-      "legendary": 2.4,
-      "mythic": 0.1
+      "common": 55,
+      "uncommon": 32,
+      "rare": 11,
+      "epic": 2
     },
     "pity": {
-      "rarity": "epic",
-      "after_boxes": 9
+      "rarity": "rare",
+      "after_boxes": 8
     },
-    "description": "Sealed hard case. A guaranteed rare in the last slot, and the only box that can hold a mythic."
+    "description": "Crankbaits, drift rigs and something that smells awful. One bait, lure or rig for the rivers."
   },
   {
-    "id": "reel_case",
-    "name": "Reel Case",
-    "cost": 85,
-    "slots": 3,
+    "id": "lake_tackle_box",
+    "name": "Lake Tackle Box",
+    "cost": 500,
+    "tier": "lake",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "reels"
-      },
-      {
-        "slot": 3,
-        "pool": "reels",
-        "min_rarity": "uncommon"
-      }
-    ],
-    "rarity_odds": {
-      "common": 35,
-      "rare": 40,
-      "epic": 20,
-      "legendary": 5
-    },
-    "pity": {
-      "rarity": "epic",
-      "after_boxes": 7
-    },
-    "description": "Nothing but reels, with a rare or better guaranteed in the second slot. For when the rod is fine and the reel is holding you back."
-  },
-  {
-    "id": "rod_rack",
-    "name": "Rod Rack",
-    "cost": 160,
-    "slots": 3,
-    "guaranteed": [
-      {
-        "slot": 1,
-        "pool": "rods"
-      },
-      {
-        "slot": 3,
-        "pool": "rods",
-        "min_rarity": "uncommon"
+        "pool": "rods_reels_lines"
       }
     ],
     "rarity_odds": {
       "common": 30,
-      "rare": 25,
-      "epic": 20,
-      "legendary": 20,
-      "mythic": 5
+      "uncommon": 38,
+      "rare": 22,
+      "epic": 8,
+      "legendary": 2
     },
     "pity": {
       "rarity": "epic",
-      "after_boxes": 5
+      "after_boxes": 10
     },
-    "description": "Nothing but rods, with a rare or better guaranteed in the second slot. Deep water and big fish both start here."
+    "description": "A hard case with trolling decals on the lid. One rod, reel or line for big open water and the deep drop-offs."
   },
   {
-    "id": "deep_sea_crate",
-    "name": "Deep Sea Crate",
-    "cost": 480,
-    "slots": 5,
+    "id": "lake_bait_box",
+    "name": "Lake Bait Box",
+    "cost": 150,
+    "tier": "lake",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "any_gear",
-        "min_rarity": "uncommon"
-      },
-      {
-        "slot": 6,
-        "pool": "any_gear",
-        "min_rarity": "epic"
+        "pool": "baits_lures_rigs"
       }
     ],
     "rarity_odds": {
-      "common": 20,
+      "common": 30,
+      "uncommon": 38,
+      "rare": 22,
+      "epic": 8,
+      "legendary": 2
+    },
+    "pity": {
+      "rarity": "epic",
+      "after_boxes": 10
+    },
+    "description": "Steel leaders, big swimbaits and downrigger clips. One bait, lure or rig for lake predators."
+  },
+  {
+    "id": "ocean_tackle_box",
+    "name": "Offshore Tackle Crate",
+    "cost": 1600,
+    "tier": "ocean",
+    "slots": 1,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "rods_reels_lines"
+      }
+    ],
+    "rarity_odds": {
+      "common": 15,
       "uncommon": 30,
-      "rare": 25,
-      "epic": 15,
-      "legendary": 8,
-      "mythic": 2
+      "rare": 30,
+      "epic": 17,
+      "legendary": 7,
+      "mythic": 1
     },
     "pity": {
       "rarity": "legendary",
-      "after_boxes": 4
+      "after_boxes": 12
     },
-    "description": "The serious purchase. Six slots, a guaranteed epic in the last one, and better odds at every tier than anything cheaper."
+    "description": "A salt-crusted crate off a charter boat. One rod, reel or line built for surf, reefs and blue water."
+  },
+  {
+    "id": "ocean_bait_box",
+    "name": "Saltwater Bait Cooler",
+    "cost": 250,
+    "tier": "ocean",
+    "slots": 1,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "baits_lures_rigs"
+      }
+    ],
+    "rarity_odds": {
+      "common": 15,
+      "uncommon": 30,
+      "rare": 30,
+      "epic": 17,
+      "legendary": 7,
+      "mythic": 1
+    },
+    "pity": {
+      "rarity": "legendary",
+      "after_boxes": 12
+    },
+    "description": "A cooler full of ice, squid and heavy rigs. One bait, lure or rig for the ocean."
   }
 ]);
 
@@ -15173,7 +15495,7 @@ defineContent("upgrades.json", [
     "id": "aerated_bait_tank",
     "name": "Aerated Bait Tank",
     "description": "Bubbles. Somehow this counts as equipment.",
-    "cost": 150,
+    "cost": 200,
     "grows_store": "bait",
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"

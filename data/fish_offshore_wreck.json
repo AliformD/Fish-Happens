@@ -6,7 +6,7 @@
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 88,
+    "base_value": 5,
     "size_lb": {
       "min": 4,
       "max": 40
@@ -33,7 +33,7 @@
     "family": "jack",
     "rarity": "rare",
     "weight": 11,
-    "base_value": 150,
+    "base_value": 10,
     "size_lb": {
       "min": 5,
       "max": 35
@@ -61,7 +61,7 @@
     "family": "grouper",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 80,
       "max": 250

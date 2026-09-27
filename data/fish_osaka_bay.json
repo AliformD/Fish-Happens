@@ -6,7 +6,7 @@
     "family": "jack",
     "rarity": "uncommon",
     "weight": 29,
-    "base_value": 75,
+    "base_value": 6,
     "size_lb": {
       "min": 10,
       "max": 70
@@ -35,7 +35,7 @@
     "family": "billfish",
     "rarity": "mythic",
     "weight": 0.25,
-    "base_value": 4200,
+    "base_value": 250,
     "size_lb": {
       "min": 60,
       "max": 260
@@ -67,7 +67,7 @@
     "family": "seabass",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 45,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 20.7
@@ -96,7 +96,7 @@
     "family": "porgy",
     "rarity": "common",
     "weight": 60,
-    "base_value": 20,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 7.05
@@ -124,7 +124,7 @@
     "family": "rockfish",
     "rarity": "common",
     "weight": 70,
-    "base_value": 12,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 1.76
@@ -151,7 +151,7 @@
     "family": "greenling",
     "rarity": "common",
     "weight": 65,
-    "base_value": 18,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 5.3
@@ -178,7 +178,7 @@
     "family": "flatfish",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 0.5,
       "max": 20.1
@@ -206,7 +206,7 @@
     "family": "whiting",
     "rarity": "common",
     "weight": 90,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.4
@@ -232,7 +232,7 @@
     "family": "halfbeak",
     "rarity": "common",
     "weight": 75,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 0.9
@@ -258,7 +258,7 @@
     "family": "mackerel",
     "rarity": "common",
     "weight": 55,
-    "base_value": 15,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 3.5
@@ -287,7 +287,7 @@
     "family": "jack",
     "rarity": "common",
     "weight": 60,
-    "base_value": 14,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 2.9
@@ -316,7 +316,7 @@
     "family": "jack",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 70,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 88.2
@@ -347,7 +347,7 @@
     "family": "tuna",
     "rarity": "legendary",
     "weight": 0.7,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 40,
       "max": 907.4
@@ -378,7 +378,7 @@
     "family": "tuna",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 950,
+    "base_value": 104,
     "size_lb": {
       "min": 15,
       "max": 427
@@ -411,7 +411,7 @@
     "family": "tuna",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 100,
+    "base_value": 12,
     "size_lb": {
       "min": 3,
       "max": 88
@@ -442,7 +442,7 @@
     "family": "tuna",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 40,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 46.3
@@ -474,7 +474,7 @@
     "family": "mackerel",
     "rarity": "rare",
     "weight": 12,
-    "base_value": 90,
+    "base_value": 9,
     "size_lb": {
       "min": 1,
       "max": 23.3
@@ -504,7 +504,7 @@
     "family": "billfish",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1150,
+    "base_value": 104,
     "size_lb": {
       "min": 50,
       "max": 1150
@@ -537,7 +537,7 @@
     "family": "dolphinfish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 65,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 88
@@ -568,7 +568,7 @@
     "family": "baitfish",
     "rarity": "common",
     "weight": 130,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.22
@@ -595,7 +595,7 @@
     "family": "porgy",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 80,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 25.6
@@ -625,7 +625,7 @@
     "family": "tilefish",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 45,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 2.9
@@ -652,7 +652,7 @@
     "family": "cod",
     "rarity": "common",
     "weight": 50,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 2,
       "max": 50
@@ -682,7 +682,7 @@
     "family": "cod",
     "rarity": "common",
     "weight": 60,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 8.6
@@ -711,7 +711,7 @@
     "family": "hairtail",
     "rarity": "common",
     "weight": 55,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 13.2
@@ -746,7 +746,7 @@
     "family": "alfonsino",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 130,
+    "base_value": 8,
     "size_lb": {
       "min": 0.5,
       "max": 8.8
@@ -778,7 +778,7 @@
     "family": "sablefish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 60,
+    "base_value": 6,
     "size_lb": {
       "min": 2,
       "max": 55.1
@@ -807,7 +807,7 @@
     "family": "seaperch",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 100,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 5.0
@@ -837,7 +837,7 @@
     "family": "hairtail",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 55,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 17.6
@@ -867,7 +867,7 @@
     "family": "butterfish",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 60,
+    "base_value": 5,
     "size_lb": {
       "min": 1,
       "max": 22.5
@@ -895,7 +895,7 @@
     "family": "armorhead",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 120,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 2.6
@@ -914,7 +914,8 @@
         "shrimp",
         "jig",
         "minnow"
-      ]
+      ],
+      "min_line_lb": 15
     }
   },
   {
@@ -924,7 +925,7 @@
     "family": "greeneye",
     "rarity": "common",
     "weight": 100,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.3
@@ -953,7 +954,7 @@
     "family": "baitfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.15
@@ -981,7 +982,7 @@
     "family": "thornyhead",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 110,
+    "base_value": 6,
     "size_lb": {
       "min": 0.3,
       "max": 3.5
@@ -1010,7 +1011,7 @@
     "family": "rockfish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 115,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 4.4
@@ -1030,7 +1031,7 @@
         "worm",
         "jig"
       ],
-      "min_line_lb": 10
+      "min_line_lb": 15
     }
   },
   {
@@ -1040,7 +1041,7 @@
     "family": "anglerfish",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 105,
+    "base_value": 7,
     "size_lb": {
       "min": 1,
       "max": 7.7

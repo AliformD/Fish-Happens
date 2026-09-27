@@ -82,7 +82,92 @@ function findGearFailure(store, gear, catchResult, strictLine) {
         };
     }
 
+    // 4. The gear was built for smaller water than this. Only fish fight
+    //    back like this - junk and special items are just snagged.
+    if (catchable.type === "fish" && catchResult.conditions) {
+        const outclassed = computeOutclassedGear(store, gear, catchResult.conditions.location);
+        if (outclassed.chance > 0 && chanceSucceeds(outclassed.chance)) {
+            const piece = pickOneFrom(outclassed.pieces);
+            const venueTier = capitaliseFirstLetter(outclassed.venueTier);
+            return {
+                failureKind: "outclassed",
+                headline: OUTCLASSED_HEADLINES[piece.slot],
+                explanation: "Your " + nameGearPiece(piece) + " is " + piece.item.tier + " gear, and "
+                    + outclassed.venueTier + " fish fight harder than it was built for. "
+                    + venueTier + " gear won't lose fish like this.",
+                componentThatFailed: piece.item.name
+            };
+        }
+    }
+
     return null;
+}
+
+// The pieces of gear that have to be built for the water - see
+// computeOutclassedGear. Bait, lures and rigs never count.
+const OUTCLASSED_GEAR_SLOTS = ["rod", "reel", "line"];
+
+const OUTCLASSED_HEADLINES = {
+    rod: "Your rod couldn't handle it.",
+    reel: "Your reel couldn't keep up.",
+    line: "Your line gave out."
+};
+
+/**
+ * "Monster Catfish rod", "Heavy Braid line" - a piece from
+ * computeOutclassedGear with what it is on the end, unless its name already
+ * says so ("Big Lake Rod").
+ */
+function nameGearPiece(piece) {
+    const name = piece.item.name;
+    return name.toLowerCase().endsWith(piece.slot) ? name : name + " " + piece.slot;
+}
+
+/**
+ * How likely a fish hooked at this venue is to get away because the rod,
+ * reel or line comes from a lower tier than the water (creek, river, lake,
+ * ocean). This is what makes each tier's own gear worth having.
+ *
+ * game_config's outclassed_gear block says, for each VENUE tier, how much
+ * each piece adds for every tier it is below the venue. At 0.25, a river
+ * reel at a lake adds 0.25 and the same reel at an ocean venue adds 0.5.
+ * Gear from the venue's own tier or higher adds nothing, and so does gear
+ * with no tier at all. The total never goes past max_chance.
+ *
+ * Returns { chance, pieces, venueTier }. pieces lists each piece that is
+ * below the venue's tier as { slot, item, tiersBelow }, so the screens can
+ * say which ones to replace.
+ */
+function computeOutclassedGear(store, gear, locationId) {
+    const location = locationId ? findById(store, locationId) : null;
+    const config = store.gameConfig.outclassed_gear || {};
+    const perTier = config.chance_per_piece_per_tier_below || {};
+    const ladder = store.vocabulary.location_tiers || [];
+
+    const result = { chance: 0, pieces: [], venueTier: location ? location.tier : null };
+    if (!location || typeof perTier[location.tier] !== "number" || perTier[location.tier] <= 0) {
+        return result;
+    }
+
+    const venueRank = ladder.indexOf(location.tier);
+    let total = 0;
+    for (const slotName of OUTCLASSED_GEAR_SLOTS) {
+        const item = gear[slotName];
+        if (!item || typeof item.tier !== "string") {
+            continue;
+        }
+        const itemRank = ladder.indexOf(item.tier);
+        if (itemRank < 0 || itemRank >= venueRank) {
+            continue;
+        }
+        const tiersBelow = venueRank - itemRank;
+        result.pieces.push({ slot: slotName, item: item, tiersBelow: tiersBelow });
+        total += perTier[location.tier] * tiersBelow;
+    }
+
+    const cap = typeof config.max_chance === "number" ? config.max_chance : 1;
+    result.chance = Math.min(cap, total);
+    return result;
 }
 
 /**

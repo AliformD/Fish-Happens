@@ -5,6 +5,7 @@
 // The formula from design spec section 8.1:
 //
 //   final_price = base_value
+//               x venue_multiplier (where it was caught - see computeVenueMultiplier)
 //               x size_multiplier
 //               x decay_multiplier
 //               x active_bonus_multiplier
@@ -249,6 +250,8 @@ function computeSellPrice(store, gameState, caughtItem) {
             hooksetBonus: 1,
             speciesBonusMultiplier: 1,
             speciesBonusesApplying: [],
+            venueMultiplier: 1,
+            venueName: null,
             timesSold: 0,
             bonusesApplying: [],
             daysUntilRecovery: null
@@ -268,6 +271,8 @@ function computeSellPrice(store, gameState, caughtItem) {
         speciesBonusMultiplier *= bonus.multiplier;
     }
 
+    const venue = computeVenueMultiplier(store, catchable, caughtItem);
+
     // A perfect hookset is worth a little more at the counter. Older saves and
     // anything landed on a normal hookset have no bonus recorded, which reads
     // as 1 and leaves the formula unchanged.
@@ -276,7 +281,7 @@ function computeSellPrice(store, gameState, caughtItem) {
         : 1;
 
     const finalPrice = baseValue * sizeMultiplier * decayMultiplier * bonusMultiplier
-        * hooksetBonus * speciesBonusMultiplier;
+        * hooksetBonus * speciesBonusMultiplier * venue.multiplier;
 
     return {
         finalPrice: finalPrice,
@@ -288,10 +293,46 @@ function computeSellPrice(store, gameState, caughtItem) {
         hooksetBonus: hooksetBonus,
         speciesBonusMultiplier: speciesBonusMultiplier,
         speciesBonusesApplying: speciesBonusesApplying,
+        venueMultiplier: venue.multiplier,
+        venueName: venue.name,
         timesSold: timesSold,
         bonusesApplying: listBonusesApplyingTo(store, gameState, catchable, caughtItem),
         daysUntilRecovery: daysUntilNextRecovery(store, gameState, catchable.id)
     };
+}
+
+/**
+ * Fish caught further up the ladder sell for more.
+ *
+ * A fish's base_value is what it is worth at a creek. Where it was CAUGHT
+ * multiplies that: economy.tier_price_multipliers in game_config.json has one
+ * number per tier, and a location can nudge its own price up or down with
+ * sell_price_multiplier (so every venue in a tier can be tuned to earn about
+ * the same). A bluegill pulled out of Lake Erie sells for lake money - the
+ * lakes and the ocean are where the money is, whatever you catch there.
+ *
+ * Only fish. Junk and special items keep their own fixed prices. A catch with
+ * no recorded location (an old save) sells at x1.
+ *
+ * Returns { multiplier, name } - name is the location, for the sell screen.
+ */
+function computeVenueMultiplier(store, catchable, caughtItem) {
+    if (catchable.type !== "fish" || !caughtItem.caughtAtLocation) {
+        return { multiplier: 1, name: null };
+    }
+
+    const location = store.byId[caughtItem.caughtAtLocation];
+    if (!location) {
+        return { multiplier: 1, name: null };
+    }
+
+    const tierMultipliers = (store.gameConfig.economy || {}).tier_price_multipliers || {};
+    const tierMultiplier = typeof tierMultipliers[location.tier] === "number"
+        ? tierMultipliers[location.tier] : 1;
+    const venueNudge = typeof location.sell_price_multiplier === "number"
+        ? location.sell_price_multiplier : 1;
+
+    return { multiplier: tierMultiplier * venueNudge, name: location.name };
 }
 
 /**

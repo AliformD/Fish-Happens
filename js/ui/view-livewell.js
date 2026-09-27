@@ -93,6 +93,10 @@ function makeLivewellCard(app, storedItem) {
         makeStatRow("Base value", formatMoney(priceDetails.baseValue))
     ];
 
+    if (priceDetails.venueMultiplier !== 1 && priceDetails.venueName) {
+        breakdownRows.push(makeStatRow("Caught at " + priceDetails.venueName,
+            "x" + priceDetails.venueMultiplier.toFixed(2)));
+    }
     if (priceDetails.sizeMultiplier !== 1) {
         breakdownRows.push(makeStatRow("Size", "x" + priceDetails.sizeMultiplier.toFixed(2)));
     }

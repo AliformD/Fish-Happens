@@ -2,6 +2,7 @@
   {
     "id": "worm_bait",
     "name": "Worm",
+    "tier": "creek",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -22,6 +23,7 @@
   {
     "id": "nightcrawler_bait",
     "name": "Nightcrawler",
+    "tier": "creek",
     "size": "medium",
     "rarity": "common",
     "tags": [
@@ -45,6 +47,7 @@
   {
     "id": "maggots_bait",
     "name": "Maggots",
+    "tier": "creek",
     "size": "tiny",
     "rarity": "common",
     "tags": [
@@ -63,6 +66,7 @@
   {
     "id": "crickets_bait",
     "name": "Crickets",
+    "tier": "creek",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -81,6 +85,7 @@
   {
     "id": "grasshoppers_bait",
     "name": "Grasshoppers",
+    "tier": "creek",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -99,6 +104,7 @@
   {
     "id": "leeches_bait",
     "name": "Leeches",
+    "tier": "river",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -118,6 +124,7 @@
   {
     "id": "minnow_bait",
     "name": "Minnow",
+    "tier": "creek",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -137,6 +144,7 @@
   {
     "id": "shiner_bait",
     "name": "Shiner",
+    "tier": "river",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -157,6 +165,7 @@
   {
     "id": "small_baitfish_bait",
     "name": "Small Baitfish",
+    "tier": "river",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -171,6 +180,7 @@
   {
     "id": "large_baitfish_bait",
     "name": "Large Baitfish",
+    "tier": "lake",
     "size": "huge",
     "rarity": "rare",
     "tags": [
@@ -189,6 +199,7 @@
   {
     "id": "shrimp_bait",
     "name": "Shrimp",
+    "tier": "ocean",
     "size": "small",
     "rarity": "uncommon",
     "tags": [
@@ -204,6 +215,7 @@
   {
     "id": "squid_strip_bait",
     "name": "Squid Strip",
+    "tier": "ocean",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -218,6 +230,7 @@
   {
     "id": "mackerel_strip_bait",
     "name": "Mackerel Strip",
+    "tier": "ocean",
     "size": "huge",
     "rarity": "uncommon",
     "tags": [
@@ -232,6 +245,7 @@
   {
     "id": "sardine_bait",
     "name": "Sardine",
+    "tier": "ocean",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -247,6 +261,7 @@
   {
     "id": "anchovy_bait",
     "name": "Anchovy",
+    "tier": "ocean",
     "size": "small",
     "rarity": "uncommon",
     "tags": [
@@ -262,6 +277,7 @@
   {
     "id": "crab_bait",
     "name": "Crab",
+    "tier": "ocean",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -277,6 +293,7 @@
   {
     "id": "mussel_bait",
     "name": "Mussel",
+    "tier": "ocean",
     "size": "small",
     "rarity": "uncommon",
     "tags": [
@@ -292,6 +309,7 @@
   {
     "id": "cut_bait",
     "name": "Cut Bait",
+    "tier": "ocean",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -313,6 +331,7 @@
   {
     "id": "dead_baitfish_bait",
     "name": "Dead Baitfish",
+    "tier": "river",
     "size": "large",
     "rarity": "rare",
     "tags": [
@@ -335,6 +354,7 @@
   {
     "id": "chicken_liver_bait",
     "name": "Chicken/Liver Bait",
+    "tier": "river",
     "size": "medium",
     "rarity": "rare",
     "tags": [

@@ -6,10 +6,10 @@
     "family": "primitive",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 1100,
+    "base_value": 104,
     "size_lb": {
       "min": 40,
-      "max": 400
+      "max": 360
     },
     "description": "Air-breathing, ancient, and genuinely scarce where people have fished it hard for a century - a real giant, not a myth.",
     "requires": {
@@ -38,10 +38,10 @@
     "family": "catfish",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 1050,
+    "base_value": 104,
     "size_lb": {
       "min": 45,
-      "max": 440
+      "max": 340
     },
     "description": "Locals reserve the name for anything over a hundred pounds. Everything smaller just gets called a catfish.",
     "requires": {
@@ -60,7 +60,7 @@
         "stinkbait",
         "deep"
       ],
-      "min_line_lb": 95
+      "min_line_lb": 90
     }
   },
   {
@@ -70,7 +70,7 @@
     "family": "characin",
     "rarity": "common",
     "weight": 130,
-    "base_value": 15,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 8.6
@@ -99,7 +99,7 @@
     "family": "characin",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 32,
+    "base_value": 4,
     "size_lb": {
       "min": 0.5,
       "max": 11
@@ -128,7 +128,7 @@
     "family": "characin",
     "rarity": "common",
     "weight": 65,
-    "base_value": 22,
+    "base_value": 4,
     "size_lb": {
       "min": 5,
       "max": 88
@@ -157,7 +157,7 @@
     "family": "cichlid",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 38,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 29
@@ -186,7 +186,7 @@
     "family": "stingray",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 36,
+    "base_value": 6,
     "size_lb": {
       "min": 3,
       "max": 75
@@ -215,7 +215,7 @@
     "family": "knifefish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 105,
+    "base_value": 11,
     "size_lb": {
       "min": 5,
       "max": 48
@@ -247,7 +247,7 @@
     "family": "catfish",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 95,
+    "base_value": 12,
     "size_lb": {
       "min": 8,
       "max": 97
@@ -279,7 +279,7 @@
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 29,
-    "base_value": 40,
+    "base_value": 5,
     "size_lb": {
       "min": 3,
       "max": 37
@@ -308,7 +308,7 @@
     "family": "catfish",
     "rarity": "common",
     "weight": 110,
-    "base_value": 6,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.4
@@ -336,7 +336,7 @@
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 20,
+    "base_value": 3,
     "size_lb": {
       "min": 0.02,
       "max": 0.3
@@ -366,7 +366,7 @@
     "family": "catfish",
     "rarity": "common",
     "weight": 140,
-    "base_value": 3,
+    "base_value": 2,
     "size_lb": {
       "min": 0.02,
       "max": 0.15
@@ -394,7 +394,7 @@
     "family": "catfish",
     "rarity": "common",
     "weight": 75,
-    "base_value": 10,
+    "base_value": 2,
     "size_lb": {
       "min": 0.3,
       "max": 2.6
@@ -422,7 +422,7 @@
     "family": "primitive",
     "rarity": "uncommon",
     "weight": 26,
-    "base_value": 34,
+    "base_value": 5,
     "size_lb": {
       "min": 2,
       "max": 22
@@ -451,7 +451,7 @@
     "family": "characin",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 85,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 10
@@ -470,7 +470,7 @@
         "baitfish",
         "cutbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -480,7 +480,7 @@
     "family": "characin",
     "rarity": "common",
     "weight": 80,
-    "base_value": 18,
+    "base_value": 3,
     "size_lb": {
       "min": 0.5,
       "max": 8.4
@@ -509,7 +509,7 @@
     "family": "cichlid",
     "rarity": "common",
     "weight": 100,
-    "base_value": 8,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 3.5
@@ -563,7 +563,7 @@
     "family": "characin",
     "rarity": "common",
     "weight": 115,
-    "base_value": 5,
+    "base_value": 2,
     "size_lb": {
       "min": 0.05,
       "max": 0.6
@@ -591,7 +591,7 @@
     "family": "leaffish",
     "rarity": "uncommon",
     "weight": 23,
-    "base_value": 26,
+    "base_value": 3,
     "size_lb": {
       "min": 0.02,
       "max": 0.15
@@ -618,7 +618,7 @@
     "family": "knifefish",
     "rarity": "uncommon",
     "weight": 27,
-    "base_value": 30,
+    "base_value": 3,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -649,7 +649,7 @@
     "family": "knifefish",
     "rarity": "common",
     "weight": 95,
-    "base_value": 12,
+    "base_value": 2,
     "size_lb": {
       "min": 0.1,
       "max": 2
@@ -677,7 +677,7 @@
     "family": "cichlid",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 75,
+    "base_value": 7,
     "size_lb": {
       "min": 0.5,
       "max": 6.5
@@ -696,7 +696,7 @@
         "crankbait",
         "spinner"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -706,7 +706,7 @@
     "family": "catfish",
     "rarity": "common",
     "weight": 90,
-    "base_value": 4,
+    "base_value": 2,
     "size_lb": {
       "min": 0.2,
       "max": 1.4

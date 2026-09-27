@@ -38,17 +38,17 @@ const {
     getHeadsUpConfig, shouldTriggerHeadsUp, computeHeadsUpTarget, createHeadsUpSession,
     computeHeadsUpRate, isHeadsUpRateInTarget, headsUpTap, advanceHeadsUp,
     awardHeadsUpWin, rollHeadsUpLoseEscape,
-    depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
+    depthFromCastPower, findGearFailure, computeOutclassedGear, beginCast, finishCastLanded, finishCastLost,
     findReachableDepths, rollWaitMilliseconds,
     computeMaxDurability, startingConditionFor, getGearCondition, describeConditionFraction,
     effectiveGearRarity,
     tickWearForCast, rollLureRigLossOnFailure, GEAR_STORE_FOR_SLOT,
     refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
     rollDayType, rollWeatherBlock, findWeatherProfile,
-    isLocationUnlocked, unlockLocation, travelToLocation, computeTravelFee,
+    isLocationUnlocked, unlockLocation, travelToLocation, computeTravelFee, findTierGateway, findUnlockBlocker,
     isBoatRentalActive, listFishableDepths, rentBoat,
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
-    findGearOfRarity, pickGearOfRarity, rollRarity, rarityToStampOnInstance,
+    findGearOfRarity, pickGearOfRarity, rollRarity, rarityToStampOnInstance, rollGearTier, GEAR_POOL_GROUPS,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBoat, playerOwnsBoat, boatIsAvailable, describeBoatChain, hasReachedOceanTier,
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
@@ -2678,6 +2678,335 @@ check("pity never eats a guaranteed slot",
     })());
 
 // ---------------------------------------------------------------------------
+group("Tier boxes - one item each, mostly their own tier's gear");
+
+const tierLadderForBoxes = store.vocabulary.location_tiers;
+
+check("every real tackle box hands out exactly one item",
+    store.lists.tackleboxes.length > 0 && store.lists.tackleboxes.every(box => box.slots === 1));
+
+check("every real tackle box names a real tier",
+    store.lists.tackleboxes.every(box => tierLadderForBoxes.includes(box.tier)));
+
+check("every tier has a Tackle Box and a Bait Box",
+    tierLadderForBoxes.every(tierName => {
+        const boxes = store.lists.tackleboxes.filter(box => box.tier === tierName);
+        const pools = boxes.map(box => box.guaranteed[0].pool);
+        return pools.includes("rods_reels_lines") && pools.includes("baits_lures_rigs");
+    }));
+
+check("each tier's boxes cost more than the tier below's, pool for pool",
+    ["rods_reels_lines", "baits_lures_rigs"].every(poolName => {
+        let lastCost = -1;
+        for (const tierName of tierLadderForBoxes) {
+            const box = store.lists.tackleboxes.find(b => b.tier === tierName && b.guaranteed[0].pool === poolName);
+            if (!box || box.cost <= lastCost) {
+                return false;
+            }
+            lastCost = box.cost;
+        }
+        return true;
+    }));
+
+check("every piece of boxable gear names a tier",
+    store.lists.allGear.every(gear => gear.excluded_from_boxes === true || tierLadderForBoxes.includes(gear.tier)));
+
+function shareOfTierFromBox(box, tierName, rolls) {
+    const state = richPlayer();
+    let matching = 0;
+    for (let attempt = 0; attempt < rolls; attempt++) {
+        const result = rollTackleBoxContents(store, state, box)[0];
+        if (result.gear.tier === tierName) {
+            matching += 1;
+        }
+    }
+    return matching / rolls;
+}
+
+check("a creek box is almost all creek gear, with only a rare lucky pull from higher up",
+    (function () {
+        const creekBox = store.lists.tackleboxes.find(box => box.tier === "creek");
+        const creekShare = shareOfTierFromBox(creekBox, "creek", 4000);
+        return creekShare > 0.94 && creekShare < 1;
+    })());
+
+check("an ocean box is mostly ocean gear, and its misses come from the lake below it",
+    (function () {
+        const oceanBox = store.lists.tackleboxes.find(box => box.tier === "ocean");
+        const oceanShare = shareOfTierFromBox(oceanBox, "ocean", 4000);
+        const lakeShare = shareOfTierFromBox(oceanBox, "lake", 4000);
+        return oceanShare > 0.85 && lakeShare > 0.03 && lakeShare < 0.15;
+    })());
+
+check("rollGearTier drops tiers that do not exist rather than returning nothing",
+    (function () {
+        const creekBox = store.lists.tackleboxes.find(box => box.tier === "creek");
+        for (let attempt = 0; attempt < 500; attempt++) {
+            if (!tierLadderForBoxes.includes(rollGearTier(store, creekBox))) {
+                return false;
+            }
+        }
+        return rollGearTier(store, { tier: undefined }) === null;
+    })());
+
+check("a Tackle Box only holds rods, reels or lines, and a Bait Box only baits, lures or rigs",
+    (function () {
+        const state = richPlayer();
+        for (const box of store.lists.tackleboxes) {
+            const allowed = GEAR_POOL_GROUPS[box.guaranteed[0].pool];
+            for (let attempt = 0; attempt < 150; attempt++) {
+                const result = rollTackleBoxContents(store, state, box)[0];
+                if (!allowed.includes(result.gear._storeName)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+check("rarer gear gets likelier with every tier - the rare-or-better share climbs box by box",
+    (function () {
+        const ladder = store.vocabulary.rarities;
+        const rareRank = ladder.indexOf("rare");
+        let lastShare = -1;
+        for (const tierName of tierLadderForBoxes) {
+            const box = store.lists.tackleboxes.find(b => b.tier === tierName && b.guaranteed[0].pool === "rods_reels_lines");
+            let rareOrBetter = 0;
+            for (const rarityName of Object.keys(box.rarity_odds)) {
+                if (ladder.indexOf(rarityName) >= rareRank) {
+                    rareOrBetter += box.rarity_odds[rarityName];
+                }
+            }
+            if (rareOrBetter <= lastShare) {
+                return false;
+            }
+            lastShare = rareOrBetter;
+        }
+        return true;
+    })());
+
+check("a rarer copy of the same gear sells for more",
+    (function () {
+        const rod = store.lists.rods.find(r => r.value > 0 && r.excluded_from_boxes !== true);
+        return gearSellPrice(store, rod, "legendary") > gearSellPrice(store, rod, "rare")
+            && gearSellPrice(store, rod, "rare") > gearSellPrice(store, rod, "common");
+    })());
+
+check("on average, selling what comes out of a Tackle Box gets back less than the box cost",
+    (function () {
+        const state = richPlayer();
+        return store.lists.tackleboxes.every(box => {
+            let total = 0;
+            const rolls = 1500;
+            for (let attempt = 0; attempt < rolls; attempt++) {
+                const result = rollTackleBoxContents(store, state, box)[0];
+                total += gearSellPrice(store, result.gear, result.rarityGiven);
+            }
+            return total / rolls < box.cost * 0.8;
+        });
+    })());
+
+// ---------------------------------------------------------------------------
+group("Fish sell for more further up the ladder");
+
+check("each tier's price multiplier is higher than the tier below's",
+    (function () {
+        const multipliers = store.gameConfig.economy.tier_price_multipliers;
+        let last = 0;
+        for (const tierName of tierLadderForBoxes) {
+            if (!(multipliers[tierName] > last)) { return false; }
+            last = multipliers[tierName];
+        }
+        return true;
+    })());
+
+check("the same fish sells for more caught at a lake than caught at the creek, and the sell screen names where",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const fishEntry = store.lists.fish.find(f => (f.requires.locations || []).includes(findTierGateway(store, "lake").id)
+            && (f.requires.locations || []).includes(findTierGateway(store, "creek").id));
+        if (!fishEntry) { return false; }
+        const atCreek = computeSellPrice(store, state, { contentId: fishEntry.id, sizeInPounds: fishEntry.size_lb.min,
+            caughtAtLocation: findTierGateway(store, "creek").id });
+        const atLake = computeSellPrice(store, state, { contentId: fishEntry.id, sizeInPounds: fishEntry.size_lb.min,
+            caughtAtLocation: findTierGateway(store, "lake").id });
+        return atLake.finalPrice > atCreek.finalPrice * 3 && atLake.venueName === findTierGateway(store, "lake").name;
+    })());
+
+check("junk keeps its own price wherever it is caught",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const junkEntry = store.lists.junk.find(j => j.base_value > 0);
+        const price = computeSellPrice(store, state, { contentId: junkEntry.id,
+            caughtAtLocation: findTierGateway(store, "ocean").id });
+        return price.venueMultiplier === 1;
+    })());
+
+check("a catch from an old save with no location sells at x1 rather than breaking",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const fishEntry = store.lists.fish[0];
+        return computeSellPrice(store, state, { contentId: fishEntry.id, sizeInPounds: fishEntry.size_lb.min })
+            .venueMultiplier === 1;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Gateway locations - one way into each tier");
+
+check("every tier has exactly one gateway",
+    tierLadderForBoxes.every(tierName =>
+        store.lists.locations.filter(place => place.tier === tierName && place.gateway === true).length === 1));
+
+check("the creek gateway is free and is where a new game starts",
+    (function () {
+        const creekGateway = findTierGateway(store, "creek");
+        return creekGateway.unlock_cost === 0 && creekGateway.id === store.gameConfig.starting_location;
+    })());
+
+check("each gateway costs more than the one below it, and more than any other spot in its own tier",
+    (function () {
+        let lastGatewayCost = -1;
+        for (const tierName of tierLadderForBoxes) {
+            const gateway = findTierGateway(store, tierName);
+            if (gateway.unlock_cost <= lastGatewayCost) {
+                return false;
+            }
+            const others = store.lists.locations.filter(place => place.tier === tierName && place !== gateway);
+            if (others.some(place => place.unlock_cost >= gateway.unlock_cost)) {
+                return false;
+            }
+            lastGatewayCost = gateway.unlock_cost;
+        }
+        return true;
+    })());
+
+check("no spot outside the creek is free - a free spot would be open from the very first day",
+    store.lists.locations.every(place => place.tier === "creek" || place.unlock_cost > 0));
+
+check("a river spot that is not the gateway can't be unlocked before the river gateway",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.money = 10000000;
+        const riverGateway = findTierGateway(store, "river");
+        const otherRiver = store.lists.locations.find(place => place.tier === "river" && place !== riverGateway);
+        const refused = unlockLocation(store, state, otherRiver.id);
+        const gatewayResult = unlockLocation(store, state, riverGateway.id);
+        const allowed = unlockLocation(store, state, otherRiver.id);
+        return refused.ok === false && gatewayResult.ok === true && allowed.ok === true;
+    })());
+
+check("a gateway can't be unlocked before the gateway of the tier below it",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.money = 10000000;
+        const lakeGateway = findTierGateway(store, "lake");
+        const blocker = findUnlockBlocker(store, state, lakeGateway);
+        const refused = unlockLocation(store, state, lakeGateway.id);
+        return blocker !== null && blocker.id === findTierGateway(store, "river").id && refused.ok === false;
+    })());
+
+check("travel and boat rental fees are the same across every spot in a tier",
+    tierLadderForBoxes.every(tierName => {
+        const places = store.lists.locations.filter(place => place.tier === tierName);
+        const same = (field) => new Set(places.map(place => place[field])).size === 1;
+        const rentals = new Set(places.filter(place => typeof place.boat_rental_cost === "number")
+            .map(place => place.boat_rental_cost));
+        return same("travel_fee_same_tier") && same("travel_fee_up_tier") && rentals.size <= 1;
+    }));
+
+// ---------------------------------------------------------------------------
+group("Gear built for the water - lower-tier gear loses fish at lakes and oceans");
+
+const outclassedConfig = store.gameConfig.outclassed_gear;
+const outclassedRate = (tierName) => outclassedConfig.chance_per_piece_per_tier_below[tierName];
+const gearOfTier = (storeName, tierName) => store.lists[storeName].find(item =>
+    item.tier === tierName && item.excluded_from_boxes !== true);
+const kitOfTier = (tierName) => ({
+    rod: gearOfTier("rods", tierName),
+    reel: gearOfTier("reels", tierName),
+    line: gearOfTier("lines", tierName)
+});
+const venueOfTier = (tierName) => store.lists.locations.find(place => place.tier === tierName);
+const closeTo = (a, b) => Math.abs(a - b) < 1e-9;
+
+check("lakes and oceans have the rule on, creeks and rivers have it off",
+    outclassedRate("lake") > 0 && outclassedRate("ocean") > 0
+    && !(outclassedRate("creek") > 0) && !(outclassedRate("river") > 0));
+
+check("creek and river venues never lose fish to gear, whatever tier it is",
+    ["creek", "river"].every(venueTier => tierLadderForBoxes.every(gearTier =>
+        computeOutclassedGear(store, kitOfTier(gearTier), venueOfTier(venueTier).id).chance === 0)));
+
+check("gear from the venue's own tier, or higher, loses nothing",
+    computeOutclassedGear(store, kitOfTier("lake"), venueOfTier("lake").id).chance === 0
+    && computeOutclassedGear(store, kitOfTier("ocean"), venueOfTier("lake").id).chance === 0
+    && computeOutclassedGear(store, kitOfTier("ocean"), venueOfTier("ocean").id).chance === 0);
+
+check("a whole river kit at a lake counts the rod, the reel and the line once each",
+    (function () {
+        const result = computeOutclassedGear(store, kitOfTier("river"), venueOfTier("lake").id);
+        return result.pieces.length === 3 && result.venueTier === "lake"
+            && closeTo(result.chance, Math.min(3 * outclassedRate("lake"), outclassedConfig.max_chance));
+    })());
+
+check("a piece two tiers below the water counts twice, and only the low pieces count",
+    (function () {
+        const kit = kitOfTier("ocean");
+        kit.reel = gearOfTier("reels", "river");
+        const result = computeOutclassedGear(store, kit, venueOfTier("ocean").id);
+        return result.pieces.length === 1 && result.pieces[0].slot === "reel"
+            && result.pieces[0].tiersBelow === 2 && closeTo(result.chance, 2 * outclassedRate("ocean"));
+    })());
+
+check("bait, lures and rigs never count",
+    (function () {
+        const kit = kitOfTier("ocean");
+        kit.bait = gearOfTier("baits", "creek");
+        kit.lure = gearOfTier("lures", "creek");
+        kit.rig = gearOfTier("rigs", "creek");
+        return computeOutclassedGear(store, kit, venueOfTier("ocean").id).chance === 0;
+    })());
+
+check("gear with no tier written on it counts as built for any water",
+    (function () {
+        const kit = kitOfTier("ocean");
+        kit.rod = Object.assign({}, gearOfTier("rods", "creek"));
+        delete kit.rod.tier;
+        return computeOutclassedGear(store, kit, venueOfTier("ocean").id).chance === 0;
+    })());
+
+check("the total never goes past max_chance",
+    closeTo(computeOutclassedGear(store, kitOfTier("creek"), venueOfTier("ocean").id).chance,
+        outclassedConfig.max_chance));
+
+check("an outclassed fish comes back as a gear failure naming the piece that gave out",
+    (function () {
+        store.gameConfig.outclassed_gear = { chance_per_piece_per_tier_below: { lake: 1 }, max_chance: 1 };
+        const gear = kitOfTier("lake");
+        gear.rod = gearOfTier("rods", "river");
+        const hooked = (type, locationId) => ({
+            catchable: { type: type, requires: {} }, sizeInPounds: 1, conditions: { location: locationId }
+        });
+        const lost = findGearFailure(store, gear, hooked("fish", venueOfTier("lake").id));
+        const junk = findGearFailure(store, gear, hooked("junk", venueOfTier("lake").id));
+        const atRiver = findGearFailure(store, gear, hooked("fish", venueOfTier("river").id));
+        store.gameConfig.outclassed_gear = outclassedConfig;
+        return lost !== null && lost.failureKind === "outclassed" && lost.componentThatFailed === gear.rod.name
+            && junk === null && atRiver === null;
+    })(),
+    "junk is only snagged, and a river venue never loses fish this way");
+
+check("lake and ocean each have a rod light enough to feel a tiny fish, so their own gear can catch everything there",
+    ["lake", "ocean"].every(tierName => store.lists.rods.some(rod =>
+        rod.tier === tierName && rod.excluded_from_boxes !== true
+        && (typeof rod.min_fish_lb !== "number" || rod.min_fish_lb === 0))));
+
+// ---------------------------------------------------------------------------
 group("Buying, selling and overflow");
 
 check("a box you cannot afford is refused",
@@ -3155,6 +3484,25 @@ check("and never below the rarity it promises",
 
 check("a special with no grants block hands over nothing",
     rollSpecialGrants(store, createNewGameState(store), { id: "plain", type: "special" }).length === 0);
+
+check("a cache pulled up at the creek holds creek gear, and one pulled up at the ocean holds ocean gear",
+    (function () {
+        const state = createNewGameState(store);
+        const shareOfTier = (locationId, tierName) => {
+            state.world.location = locationId;
+            let matching = 0;
+            let total = 0;
+            for (let attempt = 0; attempt < 600; attempt++) {
+                for (const grant of rollSpecialGrants(store, state, grantingSpecial)) {
+                    total += 1;
+                    if (grant.gear.tier === tierName) { matching += 1; }
+                }
+            }
+            return matching / total;
+        };
+        return shareOfTier(findTierGateway(store, "creek").id, "creek") > 0.9
+            && shareOfTier(findTierGateway(store, "ocean").id, "ocean") > 0.8;
+    })());
 
 // ---------------------------------------------------------------------------
 group("Saved setups (design spec 9.2)");
@@ -5828,9 +6176,14 @@ check("a real rig from the catalog can actually be lost through rollLureRigLossO
 })());
 
 check("a tackle box whose guaranteed pool names \"rigs\" only ever pulls real rigs, not leftover \"tackle\"", (function () {
-    const rigOnlyBox = store.lists.tackleboxes.find(box =>
-        Array.isArray(box.guaranteed) && box.guaranteed.some(g => g.pool === "rigs"));
-    if (!rigOnlyBox) { return false; }
+    // No real box is rigs-only any more (every tier's Bait Box rolls from
+    // baits_lures_rigs), so this builds one from a real box to prove the
+    // pool filter itself still works.
+    const rigOnlyBox = Object.assign({}, store.lists.tackleboxes[0], {
+        id: "test_rig_only_box", slots: 3, guaranteed: [
+            { slot: 1, pool: "rigs" }, { slot: 2, pool: "rigs" }, { slot: 3, pool: "rigs" }
+        ]
+    });
     const state = richPlayer();
     const results = rollTackleBoxContents(store, state, rigOnlyBox);
     return results.length > 0 && results.every(result => result.gear._storeName === "rigs");
@@ -6003,19 +6356,25 @@ check("stowGrantedGear still routes a real rod, reel, line, lure or rig id to ad
         && state.inventory.bait.length === baitCountBefore;
 })());
 
-check("a real tackle box whose guaranteed slots only ever name the \"baits\" pool delivers stackable bait, not orphaned gear rows", (function () {
-    const baitOnlyBox = store.lists.tackleboxes.find(box =>
-        Array.isArray(box.guaranteed) && box.guaranteed.length > 0
-        && box.guaranteed.every(g => g.pool === "baits"));
-    if (!baitOnlyBox) { return false; }
+check("a tackle box whose guaranteed slots only ever name the \"baits\" pool delivers stackable bait, not orphaned gear rows", (function () {
+    // Built from a real box, as above - the real Bait Boxes mix baits with
+    // lures and rigs now. This stows each pull exactly the way openTackleBox
+    // does (stowGrantedGear), which is the part that has to route bait.
+    const baitOnlyBox = Object.assign({}, store.lists.tackleboxes[0], {
+        id: "test_bait_only_box", slots: 2, guaranteed: [
+            { slot: 1, pool: "baits" }, { slot: 2, pool: "baits" }
+        ]
+    });
 
     const state = richPlayer();
     const gearCountBefore = state.inventory.gear.length;
-    const opened = openTackleBox(store, state, baitOnlyBox.id);
+    const results = rollTackleBoxContents(store, state, baitOnlyBox);
+    for (const result of results) {
+        stowGrantedGear(store, state, result.gear.id, rarityToStampOnInstance(result));
+    }
 
-    return opened.ok
-        && opened.results.length > 0
-        && opened.results.every(result => findBaitStack(state, result.gear.id) !== null)
+    return results.length > 0
+        && results.every(result => findBaitStack(state, result.gear.id) !== null)
         && state.inventory.gear.length === gearCountBefore;
 })());
 
@@ -6424,9 +6783,10 @@ check("a real boat rental at Osaka Bay works end to end - the same mechanism lak
     return result.ok === true && isBoatRentalActive(state.world, "osaka_bay") === true;
 })());
 
-check("unlocking Osaka Bay for real works end to end - it is the first real location the unlock-cost gate (roadmap 2, phase 26) actually applies to, proven here with its own real unlock_cost of 45 rather than the mechanism's synthetic stand-in", (function () {
+check("unlocking Osaka Bay for real works end to end, once the ocean gateway is open - an ocean spot that is not the gateway needs the gateway unlocked first (see findUnlockBlocker)", (function () {
     const state = createNewGameState(store);
     refreshWorld(store, state);
+    state.unlockedLocations.push(findTierGateway(store, "ocean").id);
     state.money = 10;
     const tooPoor = travelToLocation(store, state, "osaka_bay");
     state.money = osakaBay.unlock_cost + 20;
@@ -6542,9 +6902,10 @@ check("a real boat rental at Key West works end to end - the same mechanism ever
     return result.ok === true && isBoatRentalActive(state.world, "key_west_florida") === true;
 })());
 
-check("unlocking Key West for real works end to end - it is the second real location the unlock-cost gate (roadmap 2, phase 26) applies to, after Osaka Bay, proven here with its own real unlock_cost of 75", (function () {
+check("unlocking Key West for real works end to end, once the ocean gateway is open - an ocean spot that is not the gateway needs the gateway unlocked first (see findUnlockBlocker)", (function () {
     const state = createNewGameState(store);
     refreshWorld(store, state);
+    state.unlockedLocations.push(findTierGateway(store, "ocean").id);
     state.money = 10;
     const tooPoor = travelToLocation(store, state, "key_west_florida");
     state.money = keyWest.unlock_cost + 20;
@@ -6671,9 +7032,10 @@ check("a real boat rental at Mozambique works end to end - the same mechanism ev
     return result.ok === true && isBoatRentalActive(state.world, "mozambique") === true;
 })());
 
-check("unlocking Mozambique for real works end to end - it is the third real location the unlock-cost gate (roadmap 2, phase 26) applies to, after Osaka Bay and Key West, proven here with its own real unlock_cost of 85", (function () {
+check("unlocking Mozambique for real works end to end, once the ocean gateway is open - an ocean spot that is not the gateway needs the gateway unlocked first (see findUnlockBlocker)", (function () {
     const state = createNewGameState(store);
     refreshWorld(store, state);
+    state.unlockedLocations.push(findTierGateway(store, "ocean").id);
     state.money = 10;
     const tooPoor = travelToLocation(store, state, "mozambique");
     state.money = mozambique.unlock_cost + 20;
@@ -6803,9 +7165,10 @@ check("a real boat rental at New Zealand works end to end - the same mechanism e
     return result.ok === true && isBoatRentalActive(state.world, "new_zealand") === true;
 })());
 
-check("unlocking New Zealand for real works end to end - it is the fourth real location the unlock-cost gate (roadmap 2, phase 26) applies to, after Osaka Bay, Key West and Mozambique, proven here with its own real unlock_cost of 45 (matching Osaka Bay's, per the user's own figure)", (function () {
+check("unlocking New Zealand for real works end to end, once the ocean gateway is open - an ocean spot that is not the gateway needs the gateway unlocked first (see findUnlockBlocker)", (function () {
     const state = createNewGameState(store);
     refreshWorld(store, state);
+    state.unlockedLocations.push(findTierGateway(store, "ocean").id);
     state.money = 10;
     const tooPoor = travelToLocation(store, state, "new_zealand");
     state.money = newZealand.unlock_cost + 20;
