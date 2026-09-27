@@ -190,6 +190,53 @@ function makeBonusOfKind(store, kind, multiplier, endsAtMinute, gameState) {
     };
 }
 
+/**
+ * True once the player has pulled up at least one piece of junk - the market
+ * never asks for something the player has not found yet.
+ */
+function hasCaughtAnyJunk(store, gameState) {
+    if (!gameState) {
+        return true;
+    }
+    for (const contentId of Object.keys(gameState.journal || {})) {
+        const catchable = store.byId[contentId];
+        if (catchable && catchable.type === "junk") {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * A rare clean-up drive: for a few hours, recyclers pay several times the
+ * usual price for junk (Angel, 2026-09-27 - junk is a silly surprise, and
+ * once in a while it should be a lucky one). Rolled each time the market
+ * board changes, at bonuses.junk_drive.chance_per_board; with the board
+ * turning over about once a day, 0.05 is roughly once every twenty in-game
+ * days. Returns the bonus, or null when it did not come up this time.
+ */
+function makeJunkDrive(store, gameState, now) {
+    const config = ((store.gameConfig || {}).bonuses || {}).junk_drive;
+    if (!config || typeof config.chance_per_board !== "number" || config.chance_per_board <= 0) {
+        return null;
+    }
+    if (!hasCaughtAnyJunk(store, gameState) || !chanceSucceeds(config.chance_per_board)) {
+        return null;
+    }
+
+    const names = Array.isArray(config.names) && config.names.length > 0
+        ? config.names : ["Clean Waters Drive"];
+    const hours = typeof config.duration_hours === "number" ? config.duration_hours : 8;
+
+    return {
+        kind: "junk",
+        targetValue: null,
+        multiplier: typeof config.multiplier === "number" ? config.multiplier : 4,
+        label: pickOneFrom(names) + ": recyclers are paying for junk",
+        endsAtMinute: now + Math.round(hours * 60)
+    };
+}
+
 // ---------------------------------------------------------------------------
 // Does a bonus pay out on this catch?
 // ---------------------------------------------------------------------------
@@ -238,6 +285,10 @@ function bonusAppliesTo(store, bonus, catchable, caughtItem) {
     if (bonus.kind === "water_type") {
         const location = findById(store, caughtItem ? caughtItem.caughtAtLocation : null);
         return location !== null && location.water_type === bonus.targetValue;
+    }
+
+    if (bonus.kind === "junk") {
+        return catchable.type === "junk";
     }
 
     if (bonus.kind === "trophy") {
@@ -323,6 +374,14 @@ function refreshBonuses(store, gameState) {
         if (!alreadyThere) {
             arrived.push(bonus);
         }
+    }
+
+    // Once in a long while the whole board is swapped for a clean-up drive
+    // that pays well over the odds for junk (see makeJunkDrive).
+    const junkDrive = makeJunkDrive(store, gameState, now);
+    if (junkDrive !== null) {
+        arrived.length = 0;
+        arrived.push(junkDrive);
     }
 
     for (const bonus of arrived) {

@@ -7494,6 +7494,92 @@ check("once a fish is caught its family and rarity can be wanted",
 check("the market wants one thing at a time",
     bonusConfig.how_many_at_once.max === 1);
 
+group("Junk is a rare, silly surprise (Angel, 2026-09-27)");
+
+const junkApi = api;
+
+function junkShareOfCasts(gear, world, casts) {
+    let junk = 0;
+    for (let index = 0; index < casts; index++) {
+        const spawn = rollEncounterSpawn(store, gear, world, biteTestState);
+        if (spawn.hooked && spawn.hooked.catchable.type === "junk") junk += 1;
+    }
+    return junk / casts;
+}
+
+check("junk odds are 1 in 40 at a creek, 50 at a river, 60 at a lake and 80 at sea",
+    Math.abs(junkApi.getJunkChance(store, { location: "cypress_creek_texas" }) - 1 / 40) < 1e-9
+    && Math.abs(junkApi.getJunkChance(store, { location: "river_bend" }) - 1 / 50) < 1e-9
+    && Math.abs(junkApi.getJunkChance(store, { location: "lake_erie" }) - 1 / 60) < 1e-9
+    && Math.abs(junkApi.getJunkChance(store, { location: "salt_jetty" }) - 1 / 80) < 1e-9);
+
+check("with a good setup, about 1 cast in 50 at River Bend brings up junk", (function () {
+    const share = junkShareOfCasts(biteTestGear, Object.assign({}, biteTestWorld, { depth: "shallow" }), 20000);
+    return share > 0.012 && share < 0.028;
+})());
+
+check("a setup no fish will take brings up no MORE junk - just nothing", (function () {
+    const hopelessGear = Object.assign({}, biteTestGear,
+        { rod: Object.assign({}, biteTestGear.rod, { min_fish_lb: 999999 }) });
+    const world = Object.assign({}, biteTestWorld, { depth: "shallow" });
+    let fish = 0;
+    let junk = 0;
+    for (let index = 0; index < 20000; index++) {
+        const spawn = rollEncounterSpawn(store, hopelessGear, world, biteTestState);
+        if (!spawn.hooked) continue;
+        if (spawn.hooked.catchable.type === "junk") junk += 1;
+        if (spawn.hooked.catchable.type === "fish") fish += 1;
+    }
+    return fish === 0 && junk / 20000 < 0.028;
+})());
+
+check("the preview pool shows junk at its real share", (function () {
+    const pool = previewPool(store, biteTestGear, Object.assign({}, biteTestWorld, { depth: "shallow" }), false);
+    let junk = 0;
+    for (const item of pool.weighted) if (item.catchable.type === "junk") junk += item.finalWeight;
+    return junk > 0 && Math.abs(junk / pool.totalWeight - 1 / 50) < 1e-9;
+})());
+
+check("junk sells for a quarter of the cheapest fish where it was caught, and more higher up", (function () {
+    const state = createNewGameState(store);
+    const creekCheapest = junkApi.cheapestFishValueAt(store, "cypress_creek_texas");
+    const creekBoot = computeSellPrice(store, state,
+        { contentId: "rusty_can", sizeInPounds: null, caughtAtLocation: "cypress_creek_texas" });
+    const riverCan = computeSellPrice(store, state,
+        { contentId: "rusty_can", sizeInPounds: null, caughtAtLocation: "river_bend" });
+    const lakeBranch = computeSellPrice(store, state,
+        { contentId: "waterlogged_branch", sizeInPounds: null, caughtAtLocation: "lake_erie" });
+    return Math.abs(creekBoot.baseValue - creekCheapest * 0.25) < 1e-9
+        && creekBoot.finalPrice >= 1
+        && lakeBranch.finalPrice > riverCan.finalPrice;
+})());
+
+check("the clean-up drive pays 4x on junk and nothing else, for 8 hours", (function () {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    state.journal["rusty_can"] = { count: 1 };
+    const saved = store.gameConfig.bonuses.junk_drive.chance_per_board;
+    store.gameConfig.bonuses.junk_drive.chance_per_board = 1;
+    const drive = junkApi.makeJunkDrive(store, state, 100);
+    store.gameConfig.bonuses.junk_drive.chance_per_board = saved;
+    return drive !== null && drive.multiplier === 4 && drive.endsAtMinute === 100 + 480
+        && bonusAppliesTo(store, drive, store.byId["rusty_can"], {})
+        && !bonusAppliesTo(store, drive, phaseFish, {});
+})());
+
+check("the clean-up drive never comes up before the player has caught any junk", (function () {
+    const state = createNewGameState(store);
+    const saved = store.gameConfig.bonuses.junk_drive.chance_per_board;
+    store.gameConfig.bonuses.junk_drive.chance_per_board = 1;
+    const drive = junkApi.makeJunkDrive(store, state, 100);
+    store.gameConfig.bonuses.junk_drive.chance_per_board = saved;
+    return drive === null;
+})());
+
+check("the clean-up drive is rare - well under once a week of market boards",
+    store.gameConfig.bonuses.junk_drive.chance_per_board > 0
+    && store.gameConfig.bonuses.junk_drive.chance_per_board <= 0.1);
+
 // ---------------------------------------------------------------------------
 
 console.log("");

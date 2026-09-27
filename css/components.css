@@ -2588,3 +2588,178 @@ input.field-input::placeholder {
 .journal-buy-short {
     opacity: 0.6;
 }
+
+/* ---------------------------------------------------------------------------
+   THE CATCH POP-UP (Angel, 2026-09-27)
+   Front and centre the moment something is landed, with its size next to
+   the biggest of its kind and how many you have caught.
+   --------------------------------------------------------------------------- */
+
+.catch-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 105;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+
+    background-color: rgba(3, 9, 11, 0.85);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    animation: minigame-fade-in var(--motion-fast) var(--ease-out);
+}
+
+.catch-popup-panel {
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-top: 4px solid var(--rarity-common);
+    border-radius: var(--corner);
+    padding: 20px 18px 18px;
+    box-shadow: var(--shadow-raised);
+
+    animation: reveal-drop 320ms var(--ease-spring);
+}
+
+.catch-popup-uncommon  { border-top-color: var(--rarity-uncommon); }
+.catch-popup-rare      { border-top-color: var(--rarity-rare); }
+.catch-popup-epic      { border-top-color: var(--rarity-epic); }
+.catch-popup-legendary { border-top-color: var(--rarity-legendary); }
+.catch-popup-mythic    { border-top-color: var(--rarity-mythic); }
+
+.catch-popup-flags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+}
+
+.catch-popup-kicker {
+    color: var(--colour-text-quiet);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 4px 0 0;
+}
+
+.catch-popup-art {
+    display: flex;
+    justify-content: center;
+    margin: 6px 0;
+}
+
+.catch-popup-name {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: var(--display-track);
+    margin: 0 0 6px;
+}
+
+.catch-popup-tags {
+    justify-content: center;
+}
+
+.catch-popup-stats {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 14px 0 8px;
+}
+
+.catch-popup-stat {
+    flex: 1 1 0;
+    background-color: var(--colour-raised);
+    border-radius: var(--corner);
+    padding: 8px 4px;
+}
+
+.catch-popup-stat-value {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--colour-accent);
+}
+
+.catch-popup-stat-label {
+    font-size: 0.72rem;
+    color: var(--colour-text-quiet);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.catch-popup-flavour {
+    margin: 10px 0;
+}
+
+.catch-popup-close {
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* How big this one is next to the biggest of its species. */
+.size-gauge {
+    margin: 6px 0;
+    text-align: left;
+}
+
+.size-gauge-label {
+    font-size: 0.8rem;
+    color: var(--colour-text-quiet);
+    margin-bottom: 3px;
+}
+
+.size-gauge-track {
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--colour-raised);
+    overflow: hidden;
+}
+
+.size-gauge-fill {
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--colour-accent);
+}
+
+.size-gauge-record .size-gauge-label { color: var(--colour-gold); font-weight: 700; }
+.size-gauge-record .size-gauge-fill  { background-color: var(--colour-gold); }
+
+/* The last-catch card under the Cast button: the fish beside its name, and
+   how many you have caught in the bottom-right corner. */
+.outcome-with-count {
+    position: relative;
+    padding-bottom: 26px;
+}
+
+.outcome-catch-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.outcome-catch-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.catch-count-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 8px;
+
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--colour-text-quiet);
+}
+
+.catch-card {
+    position: relative;
+}

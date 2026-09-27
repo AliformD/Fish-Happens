@@ -61,11 +61,7 @@ function makeLivewellCard(app, storedItem) {
     // everything in the livewell has by definition just been caught.
     const top = makeElement("div", "catch-card-top");
 
-    const art = makeElement("div", "catch-art");
-    art.appendChild(catchable.type === "fish"
-        ? makeFishArt(catchable, 96)
-        : makeSilhouette(catchable, true, 64));
-    top.appendChild(art);
+    top.appendChild(makeCatchArt(catchable, 96));
 
     const titleBlock = makeElement("div", "catch-title");
 
@@ -84,9 +80,14 @@ function makeLivewellCard(app, storedItem) {
         titleBlock.appendChild(makeElement("div", "catch-size",
             formatWeightInPounds(storedItem.sizeInPounds)));
     }
+    const sizeGauge = makeSizeGauge(catchable, storedItem.sizeInPounds);
+    if (sizeGauge) {
+        titleBlock.appendChild(sizeGauge);
+    }
 
     top.appendChild(titleBlock);
     card.appendChild(top);
+    card.appendChild(makeCatchCountBadge(app.gameState, catchable.id));
 
     // The breakdown. Each line is one multiplier from design spec section 8.1.
     const breakdownRows = [

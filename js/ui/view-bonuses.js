@@ -34,6 +34,10 @@ function makeBonusBoard(app, compact) {
         left.appendChild(makeElement("span",
             urgent ? "bonus-countdown bonus-countdown-urgent" : "bonus-countdown",
             describeTimeLeft(gameState, bonus)));
+        if (bonus.kind === "junk") {
+            left.appendChild(makeElement("span", "bonus-countdown",
+                "Groups are paying to get junk out of the water. Anything you have dragged up sells for more."));
+        }
         row.appendChild(left);
 
         row.appendChild(makeElement("span", "bonus-multiplier", bonus.multiplier + "x"));

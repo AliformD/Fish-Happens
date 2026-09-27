@@ -71,13 +71,69 @@ function buildPerfectSetupContext(store, gear, conditions) {
     };
 }
 
+/**
+ * The chance that one cast brings up junk at this location, 0 to 1.
+ *
+ * Junk is meant to be a rare, silly surprise, never the thing a bad setup
+ * turns every cast into (Angel, 2026-09-27). So it is not weighed against the
+ * fish at all: every cast rolls it on its own, at junk.one_in_casts_by_tier
+ * in game_config.json - 1 cast in 40 at a creek, rising to 1 in 80 at sea.
+ * A location with no tier (or a config with no junk block) uses
+ * junk.default_one_in_casts.
+ */
+function getJunkChance(store, worldState) {
+    const junkConfig = (store.gameConfig || {}).junk || {};
+    const location = worldState && store.byId ? store.byId[worldState.location] : null;
+    const byTier = junkConfig.one_in_casts_by_tier || {};
+
+    let oneIn = location && typeof byTier[location.tier] === "number"
+        ? byTier[location.tier] : junkConfig.default_one_in_casts;
+    if (typeof oneIn !== "number" || oneIn < 1) {
+        oneIn = 40;
+    }
+    return 1 / oneIn;
+}
+
+/**
+ * Rescales the junk in a weighted pool so that, together, it is exactly
+ * junkChance of the whole pool - however good or bad the setup is for the
+ * fish. Everything else keeps its weight. A pool with no fish (or no junk)
+ * is handed back unchanged.
+ */
+function applyJunkShare(weighted, junkChance) {
+    let junkWeight = 0;
+    let otherWeight = 0;
+    for (const item of weighted) {
+        if (item.catchable.type === "junk") {
+            junkWeight += item.finalWeight;
+        } else {
+            otherWeight += item.finalWeight;
+        }
+    }
+
+    if (junkWeight <= 0 || otherWeight <= 0 || junkChance <= 0 || junkChance >= 1) {
+        return weighted;
+    }
+
+    const wantedJunkWeight = otherWeight * junkChance / (1 - junkChance);
+    const scale = wantedJunkWeight / junkWeight;
+
+    return weighted.map(function (item) {
+        return item.catchable.type === "junk"
+            ? { catchable: item.catchable, finalWeight: item.finalWeight * scale }
+            : item;
+    });
+}
+
 function previewPool(store, gear, worldState, collectReasons) {
     const conditions = buildConditionSet(store, gear, worldState);
     const modifierSources = listModifierSources(gear);
     const perfectSetupContext = buildPerfectSetupContext(store, gear, conditions);
 
     const filterResult = filterCatchables(store.lists.catchables, conditions, collectReasons === true);
-    const weighted = applyWeightModifiers(filterResult.possible, modifierSources, perfectSetupContext);
+    const weighted = applyJunkShare(
+        applyWeightModifiers(filterResult.possible, modifierSources, perfectSetupContext),
+        getJunkChance(store, worldState));
     const totalWeight = sumWeights(weighted);
 
     // Sort the pool from most to least likely so the preview reads well.

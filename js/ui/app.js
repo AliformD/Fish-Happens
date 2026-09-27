@@ -661,7 +661,8 @@ function listenForCastKey(app) {
         // whichever button happened to have focus.
         event.preventDefault();
 
-        if (event.repeat || document.querySelector(".minigame") !== null) {
+        if (event.repeat || document.querySelector(".minigame") !== null
+            || document.querySelector(".catch-popup") !== null) {
             return;
         }
 

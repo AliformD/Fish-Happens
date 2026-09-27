@@ -127,7 +127,19 @@
       "river": 0.55,
       "lake": 1.89,
       "ocean": 3.96
-    }
+    },
+    "_comment_junk_value": "Junk sells for this share of the cheapest fish that lives where it was pulled up (at an ordinary size, with that place's tier price) - so a boot from the ocean is worth more than one from the creek. Angel, 2026-09-27: junk is a silly surprise, never worth nothing. A junk item's own base_value is only used for a catch with no recorded location.",
+    "junk_value_share_of_cheapest_fish": 0.25
+  },
+  "_comment_junk": "How often junk turns up (Angel, 2026-09-27). Every cast rolls for junk on its own, before any fish comes by, at 1 in this many casts for the tier of the place you are fishing. A bad setup does NOT bring more junk - it just brings fewer bites. Change these numbers to make junk rarer (bigger) or more common (smaller).",
+  "junk": {
+    "one_in_casts_by_tier": {
+      "creek": 40,
+      "river": 50,
+      "lake": 60,
+      "ocean": 80
+    },
+    "default_one_in_casts": 40
   },
   "_comment_journal_cards": "The Journal's four card phases (Angel, 2026-09-27). Phase 1 is '?????'. Phase 2 comes from a glimpse - a fish that swam off from your bait or got away on the line - and shows its name jumbled up plus the hints it left. Phase 3 is the first catch: the real name and your first-found details. Phase 4 comes at full_info_catches catches and shows everything the fish needs (place, depth, time, bait, line and so on); the catches in between reveal those one bit at a time. From phase 2 on the player can pay to jump ahead to phase 3 or 4 - the price is the fish's value times buy_basic_info_multiplier or buy_full_info_multiplier, never below min_price. Paying only buys the information, not the catch. The fish's value is its base_value times the tier price of the first place it lives.",
   "journal_cards": {
@@ -166,7 +178,19 @@
     "_comment_trophy": "A trophy bonus pays out on anything caught at or above this fraction of its size range.",
     "trophy_min_fraction": 0.75,
     "_comment_urgent": "A bonus with this many hours or fewer left is highlighted, so a good deal about to expire is hard to miss.",
-    "urgent_below_hours": 5
+    "urgent_below_hours": 5,
+    "_comment_junk_drive": "A rare clean-up drive (Angel, 2026-09-27). Each time the market board changes (about once an in-game day) there is chance_per_board of it being swapped for this instead: for duration_hours, junk sells for multiplier times its usual price. Only after the player has caught some junk. 0.05 is about once every 20 in-game days - raise it to see it more, lower it to see it less, 0 turns it off. One of the names is picked at random.",
+    "junk_drive": {
+      "chance_per_board": 0.05,
+      "multiplier": 4,
+      "duration_hours": 8,
+      "names": [
+        "Clean Waters Drive",
+        "River Rescue Recycling Week",
+        "Shoreline Cleanup Crew",
+        "Reel It In Recycling Initiative"
+      ]
+    }
   },
   "_comment_fight": "Every number that controls how the fishing minigame FEELS. Tension and stamina are measured 0 to 1 and in stamina points per second. If fights feel too twitchy or too slow, this is the block to edit.",
   "fight": {
@@ -259,8 +283,6 @@
     "size_escalation_chance": 0.12,
     "_comment_max_escalation_links": "The hard ceiling on that chain, and so on how far past its known maximum the biggest possible fish in the game can go. At 8 links and the chance above it is never reached in practice, but it is what decides the top of the scale, and it also stops a chance of 1 looping forever. Set it to 0 to switch world records off entirely.",
     "max_escalation_links": 8,
-    "_comment_junk_value_share": "Junk sells for this fraction of its base_value. Junk has no size roll.",
-    "junk_sells_at": 1,
     "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, rig, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
     "perfect_setup_bonus_per_field": 1.15
   },

@@ -259,7 +259,10 @@ function computeSellPrice(store, gameState, caughtItem) {
     }
 
     const economyConfig = store.gameConfig.economy || {};
-    const baseValue = typeof catchable.base_value === "number" ? catchable.base_value : 0;
+    const junkValue = catchable.type === "junk"
+        ? computeJunkValueAt(store, caughtItem.caughtAtLocation) : null;
+    const baseValue = junkValue !== null ? junkValue
+        : (typeof catchable.base_value === "number" ? catchable.base_value : 0);
     const timesSold = effectiveTimesSold(store, gameState, catchable.id);
 
     const sizeMultiplier = computeSizeMultiplier(catchable, caughtItem.sizeInPounds, economyConfig);
@@ -284,7 +287,8 @@ function computeSellPrice(store, gameState, caughtItem) {
     // worth nothing at the counter now that creek prices sit below 1x.
     const rawPrice = baseValue * sizeMultiplier * repeatSaleMultiplier * bonusMultiplier
         * hooksetBonus * speciesBonusMultiplier * venue.multiplier;
-    const finalPrice = catchable.type === "fish" && baseValue > 0 ? Math.max(1, rawPrice) : rawPrice;
+    const finalPrice = (catchable.type === "fish" || catchable.type === "junk") && baseValue > 0
+        ? Math.max(1, rawPrice) : rawPrice;
 
     return {
         finalPrice: finalPrice,
@@ -302,6 +306,61 @@ function computeSellPrice(store, gameState, caughtItem) {
         bonusesApplying: listBonusesApplyingTo(store, gameState, catchable, caughtItem),
         daysUntilRecovery: daysUntilNextRecovery(store, gameState, catchable.id)
     };
+}
+
+/**
+ * What the cheapest fish that lives at one location sells for there, at an
+ * ordinary size (x1) - its base_value times that place's tier price and
+ * nudge. Null for a location with no fish of its own.
+ */
+function cheapestFishValueAt(store, locationId) {
+    const location = store.byId[locationId];
+    if (!location) {
+        return null;
+    }
+
+    const tierMultipliers = (store.gameConfig.economy || {}).tier_price_multipliers || {};
+    const tierMultiplier = typeof tierMultipliers[location.tier] === "number"
+        ? tierMultipliers[location.tier] : 1;
+    const venueNudge = typeof location.sell_price_multiplier === "number"
+        ? location.sell_price_multiplier : 1;
+
+    let cheapest = null;
+    for (const fish of store.lists.fish || []) {
+        const places = fish.requires && Array.isArray(fish.requires.locations)
+            ? fish.requires.locations : null;
+        if (places !== null && !places.includes(locationId)) {
+            continue;
+        }
+        if (typeof fish.base_value !== "number" || fish.base_value <= 0) {
+            continue;
+        }
+        if (cheapest === null || fish.base_value < cheapest) {
+            cheapest = fish.base_value;
+        }
+    }
+
+    return cheapest === null ? null : cheapest * tierMultiplier * venueNudge;
+}
+
+/**
+ * What a piece of junk is worth where it was pulled up: a share (a quarter
+ * by default - economy.junk_value_share_of_cheapest_fish) of the cheapest
+ * fish that lives there, so junk is never worth nothing and is worth more
+ * the further up the ladder you are (Angel, 2026-09-27). Null when the catch
+ * has no recorded location or that place has no fish, so the junk's own
+ * base_value is used instead.
+ */
+function computeJunkValueAt(store, locationId) {
+    if (!locationId) {
+        return null;
+    }
+    const cheapest = cheapestFishValueAt(store, locationId);
+    if (cheapest === null) {
+        return null;
+    }
+    const share = (store.gameConfig.economy || {}).junk_value_share_of_cheapest_fish;
+    return cheapest * (typeof share === "number" ? share : 0.25);
 }
 
 /**
