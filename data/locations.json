@@ -91,7 +91,7 @@
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 0.89,
+    "sell_price_multiplier": 1.0,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
@@ -113,7 +113,7 @@
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 1.17,
+    "sell_price_multiplier": 0.95,
     "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
   },
   {
@@ -134,7 +134,7 @@
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 0.96,
+    "sell_price_multiplier": 0.75,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
   },
   {
@@ -156,7 +156,7 @@
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.1,
+    "sell_price_multiplier": 1.02,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
@@ -177,7 +177,7 @@
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.59,
+    "sell_price_multiplier": 1.22,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -196,7 +196,7 @@
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.13,
+    "sell_price_multiplier": 0.79,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   },
   {
@@ -218,7 +218,7 @@
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.52,
+    "sell_price_multiplier": 0.54,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -240,7 +240,7 @@
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.69,
+    "sell_price_multiplier": 0.65,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -262,7 +262,7 @@
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.41,
+    "sell_price_multiplier": 1.03,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
   }
 ]

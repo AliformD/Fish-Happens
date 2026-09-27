@@ -52,6 +52,16 @@
     "one_tier_up": 1.8,
     "further": 0.2
   },
+  "_comment_outclassed_gear": "Bigger water needs gear built for it. When a fish is hooked at a venue, every rod, reel and line from a LOWER tier than the venue adds a chance that the fish gets away (js/game/cast.js, computeOutclassedGear). chance_per_piece_per_tier_below is read by the VENUE's tier, and counts once for every tier the piece is below it: at 0.25, a river reel at a lake adds 0.25, and the same reel at an ocean venue adds 0.5. Gear from the venue's own tier or higher adds nothing, and so does gear with no tier. Bait, lures and rigs never count. max_chance caps the total. 0 turns it off for venues of that tier - creek and river venues are off, so moving between them works exactly as before.",
+  "outclassed_gear": {
+    "chance_per_piece_per_tier_below": {
+      "creek": 0,
+      "river": 0,
+      "lake": 0.25,
+      "ocean": 0.25
+    },
+    "max_chance": 0.95
+  },
   "_comment_display_caps": "Four separate trophy walls, one per location tier, base capacity before any upgrade. See vocabulary.inventory_stores and data/upgrades.js. (Roadmap 2, phase 31.)",
   "inventory_caps": {
     "gear": 20,

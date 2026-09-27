@@ -198,6 +198,15 @@
     "description": "Heavy offshore"
   },
   {
+    "id": "saltwater_fluoro_line",
+    "name": "Saltwater Fluoro",
+    "tier": "ocean",
+    "material": "fluorocarbon",
+    "strength_lb": 60,
+    "value": 1300,
+    "description": "Clear, tough leader for spooky flats fish - permit, bonefish, tarpon."
+  },
+  {
     "id": "clear_finesse_line",
     "name": "Clear Finesse",
     "tier": "creek",

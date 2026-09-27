@@ -79,6 +79,7 @@ const NAMES_THE_TOOLS_USE = [
     "createFightSession", "advanceFight", "describeFightLoss",
     "depthFromCastPower", "rollWaitMilliseconds", "findReachableDepths",
     "beginCast", "finishCastLanded", "finishCastLost", "findGearFailure",
+    "computeOutclassedGear", "OUTCLASSED_GEAR_SLOTS", "nameGearPiece",
     "findReachableDepths", "getFightSettings",
     "refreshWorld", "advanceTimeAfterCast", "findTimeBandForHour", "formatClock",
     "rollDayType", "rollWeatherBlock", "findWeatherProfile", "describeWeather",

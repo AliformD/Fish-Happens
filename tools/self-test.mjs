@@ -38,7 +38,7 @@ const {
     getHeadsUpConfig, shouldTriggerHeadsUp, computeHeadsUpTarget, createHeadsUpSession,
     computeHeadsUpRate, isHeadsUpRateInTarget, headsUpTap, advanceHeadsUp,
     awardHeadsUpWin, rollHeadsUpLoseEscape,
-    depthFromCastPower, findGearFailure, beginCast, finishCastLanded, finishCastLost,
+    depthFromCastPower, findGearFailure, computeOutclassedGear, beginCast, finishCastLanded, finishCastLost,
     findReachableDepths, rollWaitMilliseconds,
     computeMaxDurability, startingConditionFor, getGearCondition, describeConditionFraction,
     effectiveGearRarity,
@@ -2918,6 +2918,93 @@ check("travel and boat rental fees are the same across every spot in a tier",
             .map(place => place.boat_rental_cost));
         return same("travel_fee_same_tier") && same("travel_fee_up_tier") && rentals.size <= 1;
     }));
+
+// ---------------------------------------------------------------------------
+group("Gear built for the water - lower-tier gear loses fish at lakes and oceans");
+
+const outclassedConfig = store.gameConfig.outclassed_gear;
+const outclassedRate = (tierName) => outclassedConfig.chance_per_piece_per_tier_below[tierName];
+const gearOfTier = (storeName, tierName) => store.lists[storeName].find(item =>
+    item.tier === tierName && item.excluded_from_boxes !== true);
+const kitOfTier = (tierName) => ({
+    rod: gearOfTier("rods", tierName),
+    reel: gearOfTier("reels", tierName),
+    line: gearOfTier("lines", tierName)
+});
+const venueOfTier = (tierName) => store.lists.locations.find(place => place.tier === tierName);
+const closeTo = (a, b) => Math.abs(a - b) < 1e-9;
+
+check("lakes and oceans have the rule on, creeks and rivers have it off",
+    outclassedRate("lake") > 0 && outclassedRate("ocean") > 0
+    && !(outclassedRate("creek") > 0) && !(outclassedRate("river") > 0));
+
+check("creek and river venues never lose fish to gear, whatever tier it is",
+    ["creek", "river"].every(venueTier => tierLadderForBoxes.every(gearTier =>
+        computeOutclassedGear(store, kitOfTier(gearTier), venueOfTier(venueTier).id).chance === 0)));
+
+check("gear from the venue's own tier, or higher, loses nothing",
+    computeOutclassedGear(store, kitOfTier("lake"), venueOfTier("lake").id).chance === 0
+    && computeOutclassedGear(store, kitOfTier("ocean"), venueOfTier("lake").id).chance === 0
+    && computeOutclassedGear(store, kitOfTier("ocean"), venueOfTier("ocean").id).chance === 0);
+
+check("a whole river kit at a lake counts the rod, the reel and the line once each",
+    (function () {
+        const result = computeOutclassedGear(store, kitOfTier("river"), venueOfTier("lake").id);
+        return result.pieces.length === 3 && result.venueTier === "lake"
+            && closeTo(result.chance, Math.min(3 * outclassedRate("lake"), outclassedConfig.max_chance));
+    })());
+
+check("a piece two tiers below the water counts twice, and only the low pieces count",
+    (function () {
+        const kit = kitOfTier("ocean");
+        kit.reel = gearOfTier("reels", "river");
+        const result = computeOutclassedGear(store, kit, venueOfTier("ocean").id);
+        return result.pieces.length === 1 && result.pieces[0].slot === "reel"
+            && result.pieces[0].tiersBelow === 2 && closeTo(result.chance, 2 * outclassedRate("ocean"));
+    })());
+
+check("bait, lures and rigs never count",
+    (function () {
+        const kit = kitOfTier("ocean");
+        kit.bait = gearOfTier("baits", "creek");
+        kit.lure = gearOfTier("lures", "creek");
+        kit.rig = gearOfTier("rigs", "creek");
+        return computeOutclassedGear(store, kit, venueOfTier("ocean").id).chance === 0;
+    })());
+
+check("gear with no tier written on it counts as built for any water",
+    (function () {
+        const kit = kitOfTier("ocean");
+        kit.rod = Object.assign({}, gearOfTier("rods", "creek"));
+        delete kit.rod.tier;
+        return computeOutclassedGear(store, kit, venueOfTier("ocean").id).chance === 0;
+    })());
+
+check("the total never goes past max_chance",
+    closeTo(computeOutclassedGear(store, kitOfTier("creek"), venueOfTier("ocean").id).chance,
+        outclassedConfig.max_chance));
+
+check("an outclassed fish comes back as a gear failure naming the piece that gave out",
+    (function () {
+        store.gameConfig.outclassed_gear = { chance_per_piece_per_tier_below: { lake: 1 }, max_chance: 1 };
+        const gear = kitOfTier("lake");
+        gear.rod = gearOfTier("rods", "river");
+        const hooked = (type, locationId) => ({
+            catchable: { type: type, requires: {} }, sizeInPounds: 1, conditions: { location: locationId }
+        });
+        const lost = findGearFailure(store, gear, hooked("fish", venueOfTier("lake").id));
+        const junk = findGearFailure(store, gear, hooked("junk", venueOfTier("lake").id));
+        const atRiver = findGearFailure(store, gear, hooked("fish", venueOfTier("river").id));
+        store.gameConfig.outclassed_gear = outclassedConfig;
+        return lost !== null && lost.failureKind === "outclassed" && lost.componentThatFailed === gear.rod.name
+            && junk === null && atRiver === null;
+    })(),
+    "junk is only snagged, and a river venue never loses fish this way");
+
+check("lake and ocean each have a rod light enough to feel a tiny fish, so their own gear can catch everything there",
+    ["lake", "ocean"].every(tierName => store.lists.rods.some(rod =>
+        rod.tier === tierName && rod.excluded_from_boxes !== true
+        && (typeof rod.min_fish_lb !== "number" || rod.min_fish_lb === 0))));
 
 // ---------------------------------------------------------------------------
 group("Buying, selling and overflow");

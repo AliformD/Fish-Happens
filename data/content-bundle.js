@@ -10277,6 +10277,16 @@ defineContent("game_config.json", {
     "one_tier_up": 1.8,
     "further": 0.2
   },
+  "_comment_outclassed_gear": "Bigger water needs gear built for it. When a fish is hooked at a venue, every rod, reel and line from a LOWER tier than the venue adds a chance that the fish gets away (js/game/cast.js, computeOutclassedGear). chance_per_piece_per_tier_below is read by the VENUE's tier, and counts once for every tier the piece is below it: at 0.25, a river reel at a lake adds 0.25, and the same reel at an ocean venue adds 0.5. Gear from the venue's own tier or higher adds nothing, and so does gear with no tier. Bait, lures and rigs never count. max_chance caps the total. 0 turns it off for venues of that tier - creek and river venues are off, so moving between them works exactly as before.",
+  "outclassed_gear": {
+    "chance_per_piece_per_tier_below": {
+      "creek": 0,
+      "river": 0,
+      "lake": 0.25,
+      "ocean": 0.25
+    },
+    "max_chance": 0.95
+  },
   "_comment_display_caps": "Four separate trophy walls, one per location tier, base capacity before any upgrade. See vocabulary.inventory_stores and data/upgrades.js. (Roadmap 2, phase 31.)",
   "inventory_caps": {
     "gear": 20,
@@ -11485,6 +11495,15 @@ defineContent("lines.json", [
     "description": "Heavy offshore"
   },
   {
+    "id": "saltwater_fluoro_line",
+    "name": "Saltwater Fluoro",
+    "tier": "ocean",
+    "material": "fluorocarbon",
+    "strength_lb": 60,
+    "value": 1300,
+    "description": "Clear, tough leader for spooky flats fish - permit, bonefish, tarpon."
+  },
+  {
     "id": "clear_finesse_line",
     "name": "Clear Finesse",
     "tier": "creek",
@@ -11809,7 +11828,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 0.89,
+    "sell_price_multiplier": 1,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
@@ -11831,7 +11850,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 1.17,
+    "sell_price_multiplier": 0.95,
     "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
   },
   {
@@ -11852,7 +11871,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 0.96,
+    "sell_price_multiplier": 0.75,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
   },
   {
@@ -11874,7 +11893,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.1,
+    "sell_price_multiplier": 1.02,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
@@ -11895,7 +11914,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.59,
+    "sell_price_multiplier": 1.22,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -11914,7 +11933,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.13,
+    "sell_price_multiplier": 0.79,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   },
   {
@@ -11936,7 +11955,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.52,
+    "sell_price_multiplier": 0.54,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11958,7 +11977,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.69,
+    "sell_price_multiplier": 0.65,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -11980,7 +11999,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.41,
+    "sell_price_multiplier": 1.03,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
   }
 ]);
@@ -13113,6 +13132,16 @@ defineContent("reels.json", [
     "drag_lb": 35,
     "value": 140,
     "description": "Pike/large predators"
+  },
+  {
+    "id": "ice_1000_reel",
+    "name": "Ice 1000",
+    "tier": "lake",
+    "family": "spinning",
+    "retrieve_speed": 1,
+    "drag_lb": 6,
+    "value": 60,
+    "description": "Small, smooth and sealed against the cold. Made for light lake rods."
   },
   {
     "id": "offshore_10000_reel",
@@ -14590,6 +14619,36 @@ defineContent("rods.json", [
     ],
     "value": 450,
     "description": "Caspian/Lake Erie monsters"
+  },
+  {
+    "id": "ice_jigging_rod",
+    "name": "Ice Jigging",
+    "tier": "lake",
+    "power": "ultralight",
+    "action": "fast",
+    "length": "short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 90,
+    "description": "Short and sensitive. Perch, smelt and the little lake fish - through the ice in winter, off the boat in summer."
+  },
+  {
+    "id": "kokanee_trolling_rod",
+    "name": "Kokanee Trolling",
+    "tier": "lake",
+    "power": "light",
+    "action": "moderate",
+    "length": "medium",
+    "type": "conventional",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "A light trolling rod for big lakes. Soft enough to feel small fish, with a line-counter reel's reach."
   },
   {
     "id": "surf_predator_rod",

@@ -211,6 +211,16 @@
     "description": "Pike/large predators"
   },
   {
+    "id": "ice_1000_reel",
+    "name": "Ice 1000",
+    "tier": "lake",
+    "family": "spinning",
+    "retrieve_speed": 1.0,
+    "drag_lb": 6,
+    "value": 60,
+    "description": "Small, smooth and sealed against the cold. Made for light lake rods."
+  },
+  {
     "id": "offshore_10000_reel",
     "name": "Offshore 10000",
     "tier": "ocean",

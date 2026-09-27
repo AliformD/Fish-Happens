@@ -293,6 +293,17 @@ A small legendary is brutal to land on perfectly good tackle. A fat common
 catfish just needs a strong enough rod and is otherwise easy. If you merge
 these two ideas, half the design space disappears.
 
+There is one more gear rule, and it is about the **water**, not the fish. At
+a lake or ocean venue, a rod, reel or line from a **lower tier** than the
+venue can lose the fish: "Your reel couldn't keep up." Each piece adds
+`outclassed_gear.chance_per_piece_per_tier_below` in `game_config.json` (25%
+today), once for every tier it is below the venue. So a whole river kit at a
+lake loses 75% of fish, and one river reel with a lake rod and line loses 25%.
+Gear from the venue's tier or higher loses nothing, and bait, lures and rigs
+never count. Creek and river venues have it set to 0, so it does nothing
+there. This is what makes each tier's own boxes worth opening. The "Your
+setup" panel on the fishing screen warns when it applies.
+
 ---
 
 ## Adding gear
@@ -310,9 +321,16 @@ tier where the gear is the right tool: a light spinning rod is creek gear, a
 catfish rod is river gear, a trolling rod is lake gear, a stand-up offshore rod
 is ocean gear. Gear with no `tier` can come out of any box.
 
+The tier matters twice: it decides which box the gear comes from, and at lake
+and ocean venues gear from a lower tier loses fish (see "Two independent ways
+to lose a fish" above). So each of those tiers needs rods, reels and lines
+that can catch **everything** at its venues, including the tiny fish. That is
+why the lake has the light Ice Jigging and Kokanee Trolling rods, and the
+ocean has Saltwater Fluoro for line-shy fish like permit.
+
 After adding gear or fish, run `node tools/check-gear-tiers.mjs`. It lists any
-fish a player can't land with their own tier's gear, and any rare fish creek
-gear can land outside the creek.
+fish a player can't land with their own tier's gear, and any rare fish at a
+river venue that creek gear can land.
 
 The most useful fields:
 
@@ -781,9 +799,12 @@ was **caught** multiplies that, from `economy.tier_price_multipliers` in
 Junk and special items are not multiplied — they keep their own prices.
 
 The targets these are tuned to, in money per game day (about 73 casts) with
-gear from that tier or below: creek about 200, river about 700, lake about
-2,500, ocean about 8,000. To check a place, run the simulator with a real setup
-and look at "per day":
+that tier's own gear: creek about 200, river about 700, lake about 2,500,
+ocean about 8,000. Lower-tier gear earns much less at lakes and oceans, because
+it loses fish there: a river kit earns about river money at a lake, and a lake
+kit about lake money at an ocean. To check a place, run the simulator with a
+real setup and look at "per day". The numbers jump around by 10-20% from run
+to run, because a few rare fish are worth a lot, so run it a few times:
 
 ```
 node tools/simulate.mjs --location=lake_erie --days=30 --boat --depth=deep --rod=big_lake_rod --reel=big_water_70_reel --line=sturgeon_mono_line --bait=large_baitfish_bait

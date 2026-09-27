@@ -629,6 +629,36 @@
     "description": "Caspian/Lake Erie monsters"
   },
   {
+    "id": "ice_jigging_rod",
+    "name": "Ice Jigging",
+    "tier": "lake",
+    "power": "ultralight",
+    "action": "fast",
+    "length": "short",
+    "type": "spinning",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 90,
+    "description": "Short and sensitive. Perch, smelt and the little lake fish - through the ice in winter, off the boat in summer."
+  },
+  {
+    "id": "kokanee_trolling_rod",
+    "name": "Kokanee Trolling",
+    "tier": "lake",
+    "power": "light",
+    "action": "moderate",
+    "length": "medium",
+    "type": "conventional",
+    "depth_reach": [
+      "shallow",
+      "mid"
+    ],
+    "value": 120,
+    "description": "A light trolling rod for big lakes. Soft enough to feel small fish, with a line-counter reel's reach."
+  },
+  {
     "id": "surf_predator_rod",
     "name": "Surf Predator",
     "tier": "ocean",

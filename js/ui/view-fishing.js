@@ -489,6 +489,11 @@ function makeSetupSummary(app) {
                 : "nowhere at this location")
         ]);
         children.push(derived);
+
+        const outclassedWarning = describeOutclassedGear(store, gear, app.gameState.world.location);
+        if (outclassedWarning !== null) {
+            children.push(makeElement("p", "warn-line", outclassedWarning));
+        }
     }
 
     if (problems.length === 0) {
@@ -500,6 +505,28 @@ function makeSetupSummary(app) {
     }));
 
     return makePanel("Your setup", children);
+}
+
+/**
+ * A warning when the rod, reel or line was built for smaller water than this
+ * venue, or null when nothing is. Fish get away from gear like that - see
+ * computeOutclassedGear in js/game/cast.js.
+ */
+function describeOutclassedGear(store, gear, locationId) {
+    const outclassed = computeOutclassedGear(store, gear, locationId);
+    if (outclassed.chance <= 0) {
+        return null;
+    }
+
+    const names = outclassed.pieces.map(piece => nameGearPiece(piece) + " (" + piece.item.tier + ")");
+    const list = names.length === 1
+        ? names[0]
+        : names.slice(0, names.length - 1).join(", ") + " and " + names[names.length - 1];
+
+    return "Your " + list + (names.length === 1 ? " isn't" : " aren't") + " built for "
+        + outclassed.venueTier + " water. About " + Math.round(outclassed.chance * 100)
+        + "% of fish here will get away. " + capitaliseFirstLetter(outclassed.venueTier)
+        + " gear won't lose fish like this.";
 }
 
 /**
