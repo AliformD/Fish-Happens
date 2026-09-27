@@ -10346,12 +10346,12 @@ defineContent("game_config.json", {
     "repeat_sale_cap": 1.5,
     "_comment_recovery": "The buyer forgets. A species loses one remembered sale (one repeat_sale_step of its bonus) after this many in-game days without being sold, so the bonus has to be kept up by selling that fish regularly.",
     "decay_recovery_days": 3,
-    "_comment_tier_prices": "Creek raised 0.5 to 0.75 and river 0.55 to 0.85 on 2026-09-27 (Angel): the start should be forgiving (most creek fish were selling for 1), and every river must still pay at least the creek price for the same fish. Lakes and oceans were left alone. A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
+    "_comment_tier_prices": "Retuned 2026-09-27 (Angel): creek 0.75 so the start is forgiving, then river 1.9, lake 5.0 and ocean 5.5 so each step up is clearly bigger. Measured with node tools/simulate-tiers.mjs --boat (150 random own-tier setups a place, net of gear, bait and boat): a player who has found a good setup earns about 280 a day at the creek, 750-800 at a river, 2,200-3,100 at a lake and 7,700-8,200 at the ocean. Each place nudges its own price with sell_price_multiplier in locations.json to land near those. A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
     "tier_price_multipliers": {
       "creek": 0.75,
-      "river": 0.85,
-      "lake": 1.89,
-      "ocean": 3.96
+      "river": 1.9,
+      "lake": 5,
+      "ocean": 5.5
     },
     "_comment_junk_value": "Junk sells for this share of the cheapest fish that lives where it was pulled up (at an ordinary size, with that place's tier price) - so a boot from the ocean is worth more than one from the creek. Angel, 2026-09-27: junk is a silly surprise, never worth nothing. A junk item's own base_value is only used for a catch with no recorded location.",
     "junk_value_share_of_cheapest_fish": 0.25
@@ -11804,7 +11804,7 @@ defineContent("locations.json", [
     "gateway": true,
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
-    "sell_price_multiplier": 0.95,
+    "sell_price_multiplier": 1,
     "description": "Slow brown water under old cypress. The current hides deeper channels."
   },
   {
@@ -11821,7 +11821,7 @@ defineContent("locations.json", [
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
-    "sell_price_multiplier": 1.2,
+    "sell_price_multiplier": 1.25,
     "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
   },
   {
@@ -11838,7 +11838,7 @@ defineContent("locations.json", [
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
-    "sell_price_multiplier": 0.9,
+    "sell_price_multiplier": 0.67,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
   },
   {
@@ -11860,7 +11860,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 0.99,
+    "sell_price_multiplier": 2.4,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
   },
   {
@@ -11882,7 +11882,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 1.14,
+    "sell_price_multiplier": 1.72,
     "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
   },
   {
@@ -11903,7 +11903,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
-    "sell_price_multiplier": 0.69,
+    "sell_price_multiplier": 1.2,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
   },
   {
@@ -11925,7 +11925,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.25,
+    "sell_price_multiplier": 0.94,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
@@ -11946,7 +11946,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.99,
+    "sell_price_multiplier": 3.18,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -11965,7 +11965,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.96,
+    "sell_price_multiplier": 0.69,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   },
   {
@@ -11987,7 +11987,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.56,
+    "sell_price_multiplier": 1.89,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -12009,7 +12009,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.85,
+    "sell_price_multiplier": 0.96,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -12031,7 +12031,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.96,
+    "sell_price_multiplier": 0.69,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
   }
 ]);
