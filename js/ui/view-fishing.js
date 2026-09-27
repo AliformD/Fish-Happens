@@ -101,7 +101,8 @@ function makeOutcomeCard(app, outcome) {
         // Losing a fight is a different thing from the gear giving way, and
         // there is a setting for people who would rather not play that part.
         const wasGearFailure = outcome.failure.componentThatFailed !== undefined;
-        if (outcome.kind === "lost" && !wasGearFailure && !app.gameState.settings.simplifiedFights) {
+        if (outcome.kind === "lost" && !wasGearFailure && !app.gameState.settings.simplifiedFights
+            && app.gameState.settings.devMode === true) {
             const link = makeButton("Fights feel too twitchy? Turn on Simplified Fights",
                 "link-button", function () {
                     app.showScreen("more");
@@ -447,6 +448,22 @@ function makeTravelList(app) {
 }
 
 /**
+ * How heavy a fish the rod can land, and how small a bite it can feel -
+ * "0.5 to 12 lb". The line and the rod both have a limit, so seeing them
+ * side by side is how you spot a setup where one is much weaker than the
+ * other.
+ */
+function describeRodWeightRange(rod) {
+    if (!rod || typeof rod.max_fish_lb !== "number") {
+        return "?";
+    }
+    if (typeof rod.min_fish_lb === "number" && rod.min_fish_lb > 0) {
+        return rod.min_fish_lb + " to " + rod.max_fish_lb + " lb";
+    }
+    return "up to " + rod.max_fish_lb + " lb";
+}
+
+/**
  * A short summary of what the player is currently fishing with.
  */
 function makeSetupSummary(app) {
@@ -465,8 +482,16 @@ function makeSetupSummary(app) {
         const slotName = pair[0];
         const label = pair[1];
         const item = gear[slotName];
-        rows.push(makeStatRow(label, item ? item.name : "- empty -",
-            item ? null : "stat-empty"));
+        const row = makeStatRow(label, item ? item.name : "- empty -",
+            item ? null : "stat-empty");
+
+        // The name takes the colour of that exact copy's rarity, the same
+        // colours the rarity tags use everywhere else.
+        const rarity = item ? equippedGearRarity(store, app.gameState, slotName) : undefined;
+        if (rarity) {
+            row.querySelector(".stat-value").classList.add("rarity-text-" + rarity);
+        }
+        rows.push(row);
     }
 
     const children = [makeBox("div", "stat-list", rows)];
@@ -482,6 +507,7 @@ function makeSetupSummary(app) {
         const lineStrength = computeEffectiveLineStrength(gear);
 
         const derived = makeBox("div", "stat-list", [
+            makeStatRow("Rod holds", describeRodWeightRange(gear.rod)),
             makeStatRow("Line strength", lineStrength + " lb"),
             makeStatRow("Line visibility", (gear.line ? gear.line.visibility : "?") + " of 5"),
             makeStatRow("Can reach", reachableDepths.length > 0
@@ -815,6 +841,8 @@ function renderFishingScreen(app, container) {
 
     container.appendChild(makeBox("div", "cast-area", [
         castButton,
+        makeElement("p", "cast-key-hint",
+            "or press " + describeKeyCode(getKeyBindings(app.gameState).primary)),
         makeOutcomeCard(app, lastOutcome),
         makeWorldChangeNotes(lastOutcome)
     ]));

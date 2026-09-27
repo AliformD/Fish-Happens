@@ -575,3 +575,287 @@ function recordCastAtLocation(gameState, locationId) {
     }
     gameState.castsAtLocation[locationId] = (gameState.castsAtLocation[locationId] || 0) + 1;
 }
+
+// ---------------------------------------------------------------------------
+// The four card phases (Angel, 2026-09-27)
+//
+//   1. Unknown     - "?????". Nothing seen yet.
+//   2. Glimpsed    - it swam off from your bait, or got away on the line. The
+//                    card shows its name with the letters jumbled, and the
+//                    hints it left behind.
+//   3. Caught      - the first catch. Real name, first-found details, and
+//                    the first of what it needs.
+//   4. Known       - caught journal_cards.full_info_catches times (5). Every
+//                    requirement the fish has is shown.
+//
+// From phase 2 on, money can buy phase 3 or 4 early. That only buys the
+// information - the catch count, the livewell and the collection stay
+// exactly as they were.
+// ---------------------------------------------------------------------------
+
+/**
+ * The journal_cards block from game_config.json, with fallbacks.
+ */
+function getJournalCardConfig(store) {
+    const config = (store.gameConfig || {}).journal_cards || {};
+    function numberOr(value, fallback) {
+        return typeof value === "number" ? value : fallback;
+    }
+    return {
+        fullInfoCatches: numberOr(config.full_info_catches, 5),
+        basicInfoMultiplier: numberOr(config.buy_basic_info_multiplier, 5),
+        fullInfoMultiplier: numberOr(config.buy_full_info_multiplier, 12),
+        minPrice: numberOr(config.min_price, 25),
+        hintsKept: numberOr(config.hints_kept, 3)
+    };
+}
+
+/**
+ * Remembers that the player got a look at something without landing it.
+ * hint is the line the game showed them at the time ("Something small nosed
+ * your worm and turned away..."); the last few different ones are kept for
+ * the card. Only fish count - junk has nothing worth a second phase.
+ */
+function recordGlimpse(store, gameState, catchable, hint, locationId) {
+    if (!catchable || catchable.type !== "fish") {
+        return;
+    }
+    if (!gameState.glimpsed) {
+        gameState.glimpsed = {};
+    }
+
+    let record = gameState.glimpsed[catchable.id];
+    if (!record) {
+        record = { count: 0, firstDay: gameState.world.day, hints: [] };
+        gameState.glimpsed[catchable.id] = record;
+    }
+
+    record.count += 1;
+    record.lastDay = gameState.world.day;
+    record.lastLocation = locationId || gameState.world.location;
+    record.lastTime = gameState.world.time;
+
+    if (typeof hint === "string" && hint.length > 0) {
+        record.hints = (record.hints || []).filter(existing => existing !== hint);
+        record.hints.push(hint);
+        const keep = getJournalCardConfig(store).hintsKept;
+        if (record.hints.length > keep) {
+            record.hints = record.hints.slice(record.hints.length - keep);
+        }
+    }
+}
+
+function hasBeenGlimpsed(gameState, contentId) {
+    return !!(gameState.glimpsed && gameState.glimpsed[contentId]);
+}
+
+/**
+ * Which of the four phases a Journal card is at. A card never goes
+ * backwards: buying info early only ever moves it forward.
+ */
+function computeJournalPhase(store, gameState, contentId) {
+    const config = getJournalCardConfig(store);
+    const entry = getJournalEntry(gameState, contentId);
+    const bought = (gameState.journalInfoBought || {})[contentId] || 0;
+
+    let phase = 1;
+    if (hasBeenGlimpsed(gameState, contentId)) {
+        phase = 2;
+    }
+    if (entry) {
+        phase = entry.count >= config.fullInfoCatches ? 4 : 3;
+    }
+    return Math.max(phase, bought);
+}
+
+/**
+ * The fish's name with the letters of each word shuffled - "Bluegill" might
+ * come out as "Guilbell". The same fish always gets the same jumble (it is
+ * worked out from the fish's id), and a jumble is never left spelling the
+ * real word by accident when the word has two different letters to swap.
+ */
+function makeNameAnagram(catchable) {
+    const words = String(catchable.name).split(" ");
+    let seed = (numberFromIdText(String(catchable.id)) % 2147483646) + 1;
+
+    function nextNumber() {
+        // A tiny repeatable number sequence, so the jumble never changes
+        // from one screen redraw to the next.
+        seed = (seed * 16807) % 2147483647;
+        return seed;
+    }
+
+    const jumbled = words.map(function (word) {
+        const letters = word.toLowerCase().split("");
+        for (let index = letters.length - 1; index > 0; index--) {
+            const swapWith = nextNumber() % (index + 1);
+            const held = letters[index];
+            letters[index] = letters[swapWith];
+            letters[swapWith] = held;
+        }
+
+        let result = letters.join("");
+        if (result === word.toLowerCase() && new Set(letters).size > 1) {
+            result = letters.slice(1).join("") + letters[0];
+        }
+        return result.charAt(0).toUpperCase() + result.slice(1);
+    });
+
+    return jumbled.join(" ");
+}
+
+/**
+ * Same idea as numberFromText in silhouette.js, kept here so the game files
+ * never depend on a screen file.
+ */
+function numberFromIdText(text) {
+    let total = 7;
+    for (let index = 0; index < text.length; index++) {
+        total = ((total * 31) + text.charCodeAt(index)) % 1000000007;
+    }
+    return total;
+}
+
+/**
+ * What one of this fish is worth, roughly - its base price times the tier
+ * price of the first place it lives. The paid Journal info is priced off
+ * this, so a lake fish costs lake money to look up.
+ */
+function estimateFishValue(store, catchable) {
+    const locations = listWantedLocations(catchable);
+    const where = locations.length > 0 ? locations[0] : null;
+    const venue = where ? computeVenueMultiplier(store, catchable, { caughtAtLocation: where }) : { multiplier: 1 };
+    const base = typeof catchable.base_value === "number" ? catchable.base_value : 0;
+    return base * venue.multiplier;
+}
+
+/**
+ * What it costs to move a card up to targetPhase (3 or 4) with money.
+ */
+function computeJournalInfoPrice(store, catchable, targetPhase) {
+    const config = getJournalCardConfig(store);
+    const multiplier = targetPhase >= 4 ? config.fullInfoMultiplier : config.basicInfoMultiplier;
+    return Math.max(config.minPrice, Math.round(estimateFishValue(store, catchable) * multiplier));
+}
+
+/**
+ * Buys a Journal card's next phase of info. Only a card that is already at
+ * phase 2 or 3 can be bought up - a fish you have never even glimpsed stays a
+ * mystery. Returns { ok, message }.
+ */
+function buyJournalInfo(store, gameState, contentId) {
+    const catchable = store.byId[contentId];
+    if (!catchable) {
+        return { ok: false, message: "That fish is not in the game any more." };
+    }
+
+    const phase = computeJournalPhase(store, gameState, contentId);
+    if (phase < 2) {
+        return { ok: false, message: "You need to at least spot this fish before you can learn about it." };
+    }
+    if (phase >= 4) {
+        return { ok: false, message: "You already know everything about this fish." };
+    }
+
+    const targetPhase = phase + 1;
+    const price = computeJournalInfoPrice(store, catchable, targetPhase);
+    if (gameState.money < price) {
+        return { ok: false, message: "You need " + formatMoney(price - gameState.money) + " more." };
+    }
+
+    gameState.money -= price;
+    if (!gameState.journalInfoBought) {
+        gameState.journalInfoBought = {};
+    }
+    gameState.journalInfoBought[contentId] = targetPhase;
+
+    return { ok: true, message: "Paid " + formatMoney(price) + " to learn more about it.", price: price };
+}
+
+/**
+ * Everything a fish needs, in the order a card reveals it - where it lives,
+ * then how deep, what it bites on, when, and what line it takes. Only the
+ * requirements this fish actually has are listed; one that would just say
+ * "any" is left out, except where it lives, which every card shows.
+ *
+ * Returns [{ key, label, value }] with readable values.
+ */
+function listFishRequirements(store, catchable) {
+    const requires = catchable.requires || {};
+    const rows = [];
+
+    function joinWords(list) {
+        return list.map(word => capitaliseFirstLetter(readableId(word))).join(", ");
+    }
+
+    const locations = listWantedLocations(catchable);
+    rows.push({
+        key: "locations",
+        label: "Where",
+        value: locations.length > 0
+            ? locations.map(function (id) {
+                const place = store.byId[id];
+                return place ? place.name : readableId(id);
+            }).join(", ")
+            : "Anywhere"
+    });
+
+    if (Array.isArray(requires.depth) && requires.depth.length > 0) {
+        rows.push({ key: "depth", label: "Depth", value: joinWords(requires.depth) + " water" });
+    }
+    if (Array.isArray(requires.bait_tags) && requires.bait_tags.length > 0) {
+        rows.push({ key: "bait_tags", label: "Bites on", value: joinWords(requires.bait_tags) });
+    }
+    if (Array.isArray(requires.time) && requires.time.length > 0) {
+        rows.push({ key: "time", label: "Time of day", value: joinWords(requires.time) });
+    }
+    if (typeof requires.min_line_lb === "number") {
+        rows.push({ key: "min_line_lb", label: "Line", value: "At least " + requires.min_line_lb + " lb" });
+    }
+    if (typeof requires.max_line_visibility === "number") {
+        rows.push({ key: "max_line_visibility", label: "Line visibility",
+            value: requires.max_line_visibility + " or lower" });
+    }
+    if (Array.isArray(requires.weather) && requires.weather.length > 0) {
+        rows.push({ key: "weather", label: "Weather", value: joinWords(requires.weather) });
+    }
+    if (Array.isArray(requires.seasons) && requires.seasons.length > 0) {
+        rows.push({ key: "seasons", label: "Seasons", value: joinWords(requires.seasons) });
+    }
+
+    return rows;
+}
+
+/**
+ * How many of listFishRequirements' rows the player has earned the right to
+ * see. None at phase 3 on the first catch, a few more with every catch after
+ * that, all of them at phase 4.
+ */
+function countRevealedRequirements(store, gameState, catchable, totalRows) {
+    const phase = computeJournalPhase(store, gameState, catchable.id);
+    if (phase >= 4) {
+        return totalRows;
+    }
+    if (phase < 3) {
+        return 0;
+    }
+
+    const config = getJournalCardConfig(store);
+    const entry = getJournalEntry(gameState, catchable.id);
+    const count = entry ? entry.count : 0;
+    const stepsBetween = Math.max(1, config.fullInfoCatches - 1);
+    const fraction = Math.max(0, count - 1) / stepsBetween;
+    return Math.min(totalRows, Math.ceil(fraction * totalRows));
+}
+
+/**
+ * Where the first one of a species was caught - the oldest condition row
+ * the journal kept. Null for a card whose info was bought, not caught.
+ */
+function findFirstCaughtLocation(gameState, contentId) {
+    const entry = getJournalEntry(gameState, contentId);
+    if (!entry || !Array.isArray(entry.conditionsSeen) || entry.conditionsSeen.length === 0) {
+        return null;
+    }
+    return entry.conditionsSeen[0].location || null;
+}

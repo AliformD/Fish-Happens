@@ -87,6 +87,7 @@ function decideCatchAfterHookset(store, castSession) {
  */
 function finishCastEscaped(store, gameState, castSession, headline, explanation) {
     recordEvent(store, gameState, headline + " " + explanation, "bad");
+    recordGotAwayGlimpse(store, gameState, castSession);
 
     const lossMessages = rollLureRigLossOnFailure(store, gameState, false);
 

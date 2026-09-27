@@ -111,6 +111,62 @@ function showTimeBandBanner(app, bandName, text) {
     }, 3200);
 }
 
+// Developer mode has no button a player would stumble on. Tapping the sky
+// icon at the top right DEVELOPER_TAPS_NEEDED times in a row, with no more
+// than DEVELOPER_TAP_GAP_MS between taps, switches it on - and the same again
+// switches it off. The count lives here rather than in the save, since it
+// only matters for a few seconds.
+const DEVELOPER_TAPS_NEEDED = 7;
+const DEVELOPER_TAP_GAP_MS = 1500;
+let developerTapCount = 0;
+let lastDeveloperTapAt = 0;
+
+/**
+ * Switching Developer mode off also switches off Simplified fights, since
+ * its switch lives in the Developer tools and would otherwise stay on with
+ * no way to see it.
+ */
+function leaveDeveloperMode(app) {
+    app.gameState.settings.simplifiedFights = false;
+}
+
+/**
+ * Counts one tap on the sky icon, and flips Developer mode on the seventh.
+ * From the fourth tap on it says how many are left, the same way a phone's
+ * hidden developer settings do, so it is clear something is happening.
+ */
+function countDeveloperTap(app) {
+    const now = Date.now();
+    if (now - lastDeveloperTapAt > DEVELOPER_TAP_GAP_MS) {
+        developerTapCount = 0;
+    }
+    lastDeveloperTapAt = now;
+    developerTapCount += 1;
+
+    const turningOn = app.gameState.settings.devMode !== true;
+    const tapsLeft = DEVELOPER_TAPS_NEEDED - developerTapCount;
+
+    if (tapsLeft <= 0) {
+        developerTapCount = 0;
+        app.gameState.settings.devMode = turningOn;
+        if (!turningOn) {
+            leaveDeveloperMode(app);
+        }
+        app.save();
+        showTimeBandBanner(app, app.gameState.world.time,
+            turningOn ? "Developer mode is on. Its tools are on the More tab."
+                      : "Developer mode is off.");
+        app.refresh();
+        return;
+    }
+
+    if (developerTapCount >= 4) {
+        showTimeBandBanner(app, app.gameState.world.time,
+            tapsLeft + (tapsLeft === 1 ? " more tap" : " more taps") + " to turn Developer mode "
+            + (turningOn ? "on." : "off."));
+    }
+}
+
 /**
  * The bar across the top: money, day, and where you are.
  */
@@ -128,6 +184,11 @@ function drawHeader(app) {
         app.timeJustChanged ? "time-icon-wrap time-icon-changed" : "time-icon-wrap");
     app.timeJustChanged = false;
     iconWrap.appendChild(makeTimeIcon(app.gameState.world.time, 26));
+
+    // The hidden way into Developer mode: tap this icon seven times in a row.
+    iconWrap.addEventListener("click", function () {
+        countDeveloperTap(app);
+    });
     titleRow.appendChild(iconWrap);
 
     header.appendChild(titleRow);
@@ -157,6 +218,18 @@ function drawHeader(app) {
     addStatus("Livewell", livewellUsed + "/" + livewellCapacity,
         livewellUsed >= livewellCapacity ? "livewell-full" : null);
 
+    // The two backpack compartments, so a full bag is spotted before a box
+    // or a shop trip has nowhere to put what it hands over.
+    const gearUsed = getUsedSlots(app.gameState, "gear");
+    const gearCapacity = getCapacity(app.store, app.gameState, "gear");
+    addStatus("Backpack", gearUsed + "/" + gearCapacity,
+        gearUsed >= gearCapacity ? "livewell-full" : null);
+
+    const baitUsed = getUsedSlots(app.gameState, "bait");
+    const baitCapacity = getCapacity(app.store, app.gameState, "bait");
+    addStatus("Bait", baitUsed + "/" + baitCapacity,
+        baitUsed >= baitCapacity ? "livewell-full" : null);
+
     header.appendChild(statusStrip);
 }
 
@@ -171,8 +244,10 @@ function drawTabs(app) {
         const isActive = app.currentScreen === screen.screenName;
 
         // The Data tab shows a count when something needs looking at.
+        // Only in Developer mode - a player has no use for the content report.
+        const showContentProblems = app.gameState.settings.devMode === true;
         let label = screen.label;
-        if (screen.screenName === "more") {
+        if (screen.screenName === "more" && showContentProblems) {
             const errorCount = app.problems.filter(p => p.severity === "error").length;
             if (errorCount > 0) {
                 label += " (" + errorCount + ")";
@@ -183,7 +258,8 @@ function drawTabs(app) {
             app.showScreen(screen.screenName);
         });
 
-        if (screen.screenName === "more" && app.problems.some(p => p.severity === "error")) {
+        if (screen.screenName === "more" && showContentProblems
+            && app.problems.some(p => p.severity === "error")) {
             button.classList.add("tab-alert");
         }
 
@@ -208,6 +284,9 @@ function makeSettingRow(app, settingName, title, explanation, onLabel, offLabel)
         isOn ? "setting-toggle setting-on" : "setting-toggle",
         function () {
             app.gameState.settings[settingName] = !app.gameState.settings[settingName];
+            if (settingName === "devMode" && app.gameState.settings.devMode !== true) {
+                leaveDeveloperMode(app);
+            }
             app.save();
             app.refresh();
         });
@@ -314,20 +393,6 @@ function makeVolumeSliderRow(app, sliderName, title, explanation) {
 function drawMoreScreen(app, container) {
     clearChildren(container);
 
-    // --- Settings ---------------------------------------------------------
-    const settingsPanel = makeElement("section", "panel");
-    settingsPanel.appendChild(makeElement("h2", "panel-title", "Settings"));
-
-    settingsPanel.appendChild(makeSettingRow(app, "simplifiedFights",
-        "Simplified fights",
-        "Every catch stops after setting the hook - no tension meter, no"
-        + " pulling against the fish. You still cast, still wait, still have to"
-        + " set the hook, and you still catch everything you would have caught."
-        + " Rod and line limits still apply.",
-        "ON", "OFF"));
-
-    container.appendChild(settingsPanel);
-
     // --- Sound --------------------------------------------------------------
     const soundPanel = makeElement("section", "panel");
     soundPanel.appendChild(makeElement("h2", "panel-title", "Sound"));
@@ -339,15 +404,6 @@ function drawMoreScreen(app, container) {
     soundPanel.appendChild(makeVolumeSliderRow(app, "music", "Music",
         "Nothing uses this yet. It is here so adding music later needs no change"
         + " to this screen."));
-
-    const testButtons = makeElement("div", "button-row");
-    testButtons.appendChild(makeButton("Play a test sound", "secondary-button", function () {
-        playSound(app, "ui_confirm");
-    }));
-    testButtons.appendChild(makeButton("Play a synthesized tone", "secondary-button", function () {
-        playSound(app, "ui_tick");
-    }));
-    soundPanel.appendChild(testButtons);
 
     container.appendChild(soundPanel);
 
@@ -362,7 +418,8 @@ function drawMoreScreen(app, container) {
     controlsPanel.appendChild(makeKeyBindingRow(app, "primary", "Main action",
         "Every part of a catch runs on this one button: stop the cast bar, set"
         + " the hook, pull in rhythm, and hold it down to pull while you wear a"
-        + " fish out. Enter always works too."));
+        + " fish out. Enter always works too. On the Fish tab the same key"
+        + " starts a cast, just like pressing CAST."));
 
     controlsPanel.appendChild(makeButton("Reset to Space", "link-button", function () {
         app.gameState.settings.keyBindings = {
@@ -373,53 +430,6 @@ function drawMoreScreen(app, container) {
     }));
 
     container.appendChild(controlsPanel);
-
-    // --- Content testing --------------------------------------------------
-    // The world runs itself now, which is right for playing and awkward for
-    // writing content: waiting for a foggy summer night to check one fish is
-    // not a workflow. These put the clock and the sky back under your hand
-    // without taking the simulation out of the game.
-    const testingPanel = makeElement("section", "panel");
-    testingPanel.appendChild(makeElement("h2", "panel-title", "Content testing"));
-    testingPanel.appendChild(makeElement("p", "hint",
-        "For checking your own content. Setting one of these holds it there until"
-        + " you set it back to Let it run."));
-
-    const world = app.gameState.world;
-
-    function makeOverrideDropdown(labelText, worldField, allowedWords) {
-        const options = [{ value: null, label: "Let it run" }];
-        for (const word of allowedWords) {
-            options.push({ value: word, label: capitaliseFirstLetter(readableId(word)) });
-        }
-
-        const frozenField = "frozen" + worldField.charAt(0).toUpperCase() + worldField.slice(1);
-
-        return makeDropdown(labelText, options, app.gameState[frozenField] || null, function (newValue) {
-            app.gameState[frozenField] = newValue;
-
-            if (newValue !== null) {
-                world[worldField] = newValue;
-            }
-            app.save();
-            app.refresh();
-        });
-    }
-
-    const vocabulary = app.store.vocabulary;
-    testingPanel.appendChild(makeBox("div", "field-grid", [
-        makeOverrideDropdown("Time",    "time",    vocabulary.time_bands || []),
-        makeOverrideDropdown("Weather", "weather", vocabulary.weather_states || []),
-        makeOverrideDropdown("Season",  "season",  vocabulary.seasons || [])
-    ]));
-
-    container.appendChild(testingPanel);
-
-    // The report clears whatever container it is given, so it gets its own
-    // box to clear rather than wiping the settings panel above it.
-    const reportArea = makeElement("div", "report-area");
-    container.appendChild(reportArea);
-    renderProblemReport(reportArea, app.problems);
 
     if (app.loadWarnings.length > 0) {
         const warningPanel = makeElement("section", "panel");
@@ -475,19 +485,95 @@ function drawMoreScreen(app, container) {
     container.appendChild(savePanel);
 
     // --- Developer ----------------------------------------------------------
-    // Tools for testing the game itself. Everything here stays hidden until
-    // Developer mode is switched on.
+    // Tools for testing the game itself. None of this shows until Developer
+    // mode is on - tap the sky icon at the top right seven times.
+    if (app.gameState.settings.devMode === true) {
+        drawDeveloperTools(app, container);
+    }
+}
+
+/**
+ * Everything on the More screen that is for building and testing the game
+ * rather than playing it: simplified fights, the sound tests, the clock and
+ * sky overrides, the content check, and practising a catch. Only drawn in
+ * Developer mode.
+ */
+function drawDeveloperTools(app, container) {
     const developerPanel = makeElement("section", "panel");
     developerPanel.appendChild(makeElement("h2", "panel-title", "Developer"));
     developerPanel.appendChild(makeSettingRow(app, "devMode",
         "Developer mode",
-        "Shows tools for testing the game, like practising a catch.",
+        "Shows the tools below. Tap the sky icon at the top right seven times to"
+        + " turn it back on after switching it off.",
         "ON", "OFF"));
+
+    developerPanel.appendChild(makeSettingRow(app, "simplifiedFights",
+        "Simplified fights",
+        "Every catch stops after setting the hook - no tension meter, no"
+        + " pulling against the fish. You still cast, still wait, still have to"
+        + " set the hook, and you still catch everything you would have caught."
+        + " Rod and line limits still apply.",
+        "ON", "OFF"));
+
+    const testButtons = makeElement("div", "button-row");
+    testButtons.appendChild(makeButton("Play a test sound", "secondary-button", function () {
+        playSound(app, "ui_confirm");
+    }));
+    testButtons.appendChild(makeButton("Play a synthesized tone", "secondary-button", function () {
+        playSound(app, "ui_tick");
+    }));
+    developerPanel.appendChild(testButtons);
+
     container.appendChild(developerPanel);
 
-    if (app.gameState.settings.devMode === true) {
-        container.appendChild(makePracticePanel(app));
+    // --- Content testing --------------------------------------------------
+    // The world runs itself now, which is right for playing and awkward for
+    // writing content: waiting for a foggy summer night to check one fish is
+    // not a workflow. These put the clock and the sky back under your hand
+    // without taking the simulation out of the game.
+    const testingPanel = makeElement("section", "panel");
+    testingPanel.appendChild(makeElement("h2", "panel-title", "Content testing"));
+    testingPanel.appendChild(makeElement("p", "hint",
+        "For checking your own content. Setting one of these holds it there until"
+        + " you set it back to Let it run."));
+
+    const world = app.gameState.world;
+
+    function makeOverrideDropdown(labelText, worldField, allowedWords) {
+        const options = [{ value: null, label: "Let it run" }];
+        for (const word of allowedWords) {
+            options.push({ value: word, label: capitaliseFirstLetter(readableId(word)) });
+        }
+
+        const frozenField = "frozen" + worldField.charAt(0).toUpperCase() + worldField.slice(1);
+
+        return makeDropdown(labelText, options, app.gameState[frozenField] || null, function (newValue) {
+            app.gameState[frozenField] = newValue;
+
+            if (newValue !== null) {
+                world[worldField] = newValue;
+            }
+            app.save();
+            app.refresh();
+        });
     }
+
+    const vocabulary = app.store.vocabulary;
+    testingPanel.appendChild(makeBox("div", "field-grid", [
+        makeOverrideDropdown("Time",    "time",    vocabulary.time_bands || []),
+        makeOverrideDropdown("Weather", "weather", vocabulary.weather_states || []),
+        makeOverrideDropdown("Season",  "season",  vocabulary.seasons || [])
+    ]));
+
+    container.appendChild(testingPanel);
+
+    // The report clears whatever container it is given, so it gets its own
+    // box to clear rather than wiping the panels above it.
+    const reportArea = makeElement("div", "report-area");
+    container.appendChild(reportArea);
+    renderProblemReport(reportArea, app.problems);
+
+    container.appendChild(makePracticePanel(app));
 }
 
 /**
@@ -502,7 +588,7 @@ function drawEverything(app) {
     clearChildren(container);
 
     // A one-line reminder that the content report has something in it.
-    if (app.currentScreen !== "more") {
+    if (app.currentScreen !== "more" && app.gameState.settings.devMode === true) {
         const banner = makeProblemSummaryBanner(app.problems, function () {
             app.showScreen("more");
         });
@@ -532,5 +618,66 @@ function drawEverything(app) {
  * Draws the app for the first time.
  */
 function startApp(app) {
+    listenForCastKey(app);
     drawEverything(app);
+}
+
+/**
+ * Lets the main action key (Space unless the player changed it on the More
+ * screen) start a cast on the Fish tab, the same as pressing CAST.
+ *
+ * Space normally scrolls the page down, so on the Fish tab that is switched
+ * off for this one key. Typing in a box, or using a dropdown or slider, is
+ * left alone, and nothing happens while a catch is already on screen - the
+ * minigame listens for the same key itself.
+ */
+function listenForCastKey(app) {
+    function isCastKey(event) {
+        return event.code === getKeyBindings(app.gameState).primary;
+    }
+
+    function isTypingSomewhere() {
+        const focused = document.activeElement;
+        if (!focused) {
+            return false;
+        }
+        const tag = focused.tagName;
+        return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || focused.isContentEditable;
+    }
+
+    function castKeyApplies(event) {
+        return app.currentScreen === "fish"
+            && isCastKey(event)
+            && !isTypingSomewhere()
+            && !event.ctrlKey && !event.altKey && !event.metaKey;
+    }
+
+    window.addEventListener("keydown", function (event) {
+        if (!castKeyApplies(event)) {
+            return;
+        }
+
+        // Stops Space scrolling the page, and stops it also "clicking"
+        // whichever button happened to have focus.
+        event.preventDefault();
+
+        if (event.repeat || document.querySelector(".minigame") !== null) {
+            return;
+        }
+
+        if (document.activeElement && document.activeElement.blur) {
+            document.activeElement.blur();
+        }
+
+        const castButton = document.querySelector("#app-screen .cast-button");
+        if (castButton) {
+            castButton.click();
+        }
+    });
+
+    window.addEventListener("keyup", function (event) {
+        if (castKeyApplies(event)) {
+            event.preventDefault();
+        }
+    });
 }

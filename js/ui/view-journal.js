@@ -203,13 +203,86 @@ function makePerfectSetupBlock(app, catchable, journalEntry) {
 }
 
 /**
- * A card for something already caught.
+ * "What it needs" - the fish's requirements (where, how deep, what bait,
+ * when, what line), shown a few at a time as it is caught more, and all at
+ * once at phase 4. Ones not earned yet are shown as locked lines, so the
+ * player can see how much there is still to learn.
  */
-function makeCaughtCard(app, catchable) {
+function makeRequirementsBlock(app, catchable, phase) {
+    const requirementRows = listFishRequirements(app.store, catchable);
+    const revealedCount = countRevealedRequirements(app.store, app.gameState, catchable, requirementRows.length);
+
+    const rows = requirementRows.map(function (row, index) {
+        return index < revealedCount
+            ? makeStatRow(row.label, row.value)
+            : makeStatRow("? ? ?", "Not learned yet", "stat-empty");
+    });
+
+    const children = [
+        makeElement("p", "hint", phase >= 4 ? "Everything it needs:" : "What it needs, so far:"),
+        makeBox("div", "stat-list", rows)
+    ];
+
+    if (phase < 4) {
+        const config = getJournalCardConfig(app.store);
+        const entry = getJournalEntry(app.gameState, catchable.id);
+        const catchesLeft = config.fullInfoCatches - (entry ? entry.count : 0);
+        if (entry && catchesLeft > 0) {
+            children.push(makeElement("p", "hint",
+                "Catch it " + catchesLeft + " more " + (catchesLeft === 1 ? "time" : "times")
+                + " to learn everything."));
+        }
+        children.push(makeBuyInfoButton(app, catchable, 4));
+    }
+
+    return makeBox("div", "journal-preferred-block", children);
+}
+
+/**
+ * The button that spends money to move a card up to targetPhase early. It
+ * only buys the information - the fish is not added to your catches.
+ */
+function makeBuyInfoButton(app, catchable, targetPhase) {
+    const price = computeJournalInfoPrice(app.store, catchable, targetPhase);
+    const canAfford = app.gameState.money >= price;
+    const what = targetPhase >= 4 ? "Learn everything it needs" : "Learn what it is";
+
+    const wrap = makeElement("div", "journal-buy");
+    wrap.appendChild(makeButton(what + " for " + formatMoney(price),
+        canAfford ? "secondary-button" : "secondary-button journal-buy-short",
+        function () {
+            const confirmed = window.confirm(
+                "Pay " + formatMoney(price) + " to fill in more of this Journal card?"
+                + " You won't get the fish itself - just what it says on the card.");
+            if (!confirmed) {
+                return;
+            }
+            const result = buyJournalInfo(app.store, app.gameState, catchable.id);
+            if (!result.ok) {
+                window.alert(result.message);
+                return;
+            }
+            app.save();
+            app.refresh();
+        }));
+
+    if (!canAfford) {
+        wrap.appendChild(makeElement("p", "hint", "You need " + formatMoney(price - app.gameState.money) + " more."));
+    }
+    return wrap;
+}
+
+/**
+ * A card at phase 3 or 4: the real name, the art, and what it needs. Usually
+ * that means it has been caught, but it can also be info the player paid for
+ * without catching one - then the catch details are left off.
+ */
+function makeKnownCard(app, catchable, phase) {
     const journalEntry = getJournalEntry(app.gameState, catchable.id);
+    const isCaught = journalEntry !== null;
     const isExpanded = expandedEntryId === catchable.id;
 
-    const card = makeElement("div", "journal-card journal-caught");
+    const card = makeElement("div", "journal-card " + (isCaught ? "journal-caught" : "journal-bought"));
 
     // The fish is the hero here - real art and real room for it, not a
     // thumbnail squeezed beside the title. Family-specific anatomy is only
@@ -227,9 +300,14 @@ function makeCaughtCard(app, catchable) {
 
     // How familiar the player is with this species, purely from how many
     // times it has been caught. (Roadmap 2, phase 30.)
-    const rank = computeFamiliarityRank(app.store, journalEntry.count);
-    if (rank.name) {
-        heading.appendChild(makeTag(rank.name, "rank"));
+    if (isCaught) {
+        const rank = computeFamiliarityRank(app.store, journalEntry.count);
+        if (rank.name) {
+            heading.appendChild(makeTag(rank.name, "rank"));
+        }
+    }
+    if (catchable.type === "fish" && phase >= 4) {
+        heading.appendChild(makeTag("Fully known", "here"));
     }
 
     card.appendChild(heading);
@@ -239,46 +317,107 @@ function makeCaughtCard(app, catchable) {
             capitaliseFirstLetter(readableId(catchable.family))));
     }
 
-    const biggestBlock = makeBiggestCatchBlock(app, catchable, journalEntry);
-    if (biggestBlock) {
-        card.appendChild(biggestBlock);
+    if (isCaught) {
+        const biggestBlock = makeBiggestCatchBlock(app, catchable, journalEntry);
+        if (biggestBlock) {
+            card.appendChild(biggestBlock);
+        }
+        card.appendChild(makeElement("div", "journal-quickstats",
+            journalEntry.count + (journalEntry.count === 1 ? " catch" : " catches")));
+    } else {
+        card.appendChild(makeElement("div", "journal-quickstats", "Not caught yet - you paid for this info"));
+        if (catchable.size_lb && typeof catchable.size_lb.max === "number") {
+            card.appendChild(makeElement("p", "journal-size-context",
+                "They get up to " + formatWeightInPounds(catchable.size_lb.max) + "."));
+        }
     }
 
-    card.appendChild(makeElement("div", "journal-quickstats",
-        journalEntry.count + (journalEntry.count === 1 ? " catch" : " catches")));
+    if (catchable.description) {
+        card.appendChild(makeElement("p", "gear-flavour", catchable.description));
+    }
 
-    card.appendChild(makeButton(
-        isExpanded ? "Hide where you found it" : "Where you found it (" + journalEntry.conditionsSeen.length + ")",
-        "link-button",
-        function () {
-            expandedEntryId = isExpanded ? null : catchable.id;
-            app.refresh();
-        }
-    ));
-
-    if (isExpanded) {
-        if (catchable.description) {
-            card.appendChild(makeElement("p", "gear-flavour", catchable.description));
-        }
-
+    if (isCaught) {
+        const firstLocationId = findFirstCaughtLocation(app.gameState, catchable.id);
+        const firstLocation = firstLocationId ? findById(app.store, firstLocationId) : null;
         card.appendChild(makeBox("div", "stat-list", [
-            makeStatRow("Caught", journalEntry.count + (journalEntry.count === 1 ? " time" : " times")),
-            makeStatRow("First found", "day " + journalEntry.firstCaughtDay)
+            makeStatRow("First found", "Day " + journalEntry.firstCaughtDay
+                + (firstLocation ? " at " + firstLocation.name : "")),
+            makeStatRow("Caught", journalEntry.count + (journalEntry.count === 1 ? " time" : " times"))
         ]));
+    }
 
+    // Junk and special items have nothing to work out - only fish get the
+    // "what it needs" block.
+    if (catchable.type === "fish") {
+        card.appendChild(makeRequirementsBlock(app, catchable, phase));
+    }
+
+    if (isCaught) {
         const perfectSetupBlock = makePerfectSetupBlock(app, catchable, journalEntry);
         if (perfectSetupBlock) {
             card.appendChild(perfectSetupBlock);
         }
 
-        card.appendChild(makeElement("p", "hint",
-            "Every catch, exactly as it happened. The pattern is yours to spot."));
+        card.appendChild(makeButton(
+            isExpanded ? "Hide the catch log" : "Catch log (" + journalEntry.conditionsSeen.length + ")",
+            "link-button",
+            function () {
+                expandedEntryId = isExpanded ? null : catchable.id;
+                app.refresh();
+            }
+        ));
 
-        const conditionRows = journalEntry.conditionsSeen.map(function (conditionRow) {
-            return makeElement("div", "condition-row", describeConditionRow(conditionRow));
-        });
-        card.appendChild(makeBox("div", "condition-list", conditionRows));
+        if (isExpanded) {
+            card.appendChild(makeElement("p", "hint",
+                "Every catch, exactly as it happened."));
+            const conditionRows = journalEntry.conditionsSeen.map(function (conditionRow) {
+                return makeElement("div", "condition-row", describeConditionRow(conditionRow));
+            });
+            card.appendChild(makeBox("div", "condition-list", conditionRows));
+        }
     }
+
+    return card;
+}
+
+/**
+ * A phase 2 card: a fish that turned its nose up at your bait, or got away
+ * on the line. You never saw it properly, so the name is jumbled up and the
+ * shape stays dark - but the hints it left are written down here.
+ */
+function makeGlimpsedCard(app, catchable) {
+    const record = app.gameState.glimpsed[catchable.id];
+    const card = makeElement("div", "journal-card journal-glimpsed");
+
+    const top = makeElement("div", "journal-top");
+    top.appendChild(makeSilhouette(catchable, false, 76));
+
+    const titleBlock = makeElement("div", "journal-title");
+    const heading = makeElement("div", "gear-heading");
+    heading.appendChild(makeElement("span", "gear-name gear-name-anagram", makeNameAnagram(catchable)));
+    heading.appendChild(makeTag("Spotted", "type"));
+    titleBlock.appendChild(heading);
+
+    titleBlock.appendChild(makeElement("div", "journal-quickstats",
+        "Spotted " + record.count + (record.count === 1 ? " time" : " times") + ", never landed"));
+    top.appendChild(titleBlock);
+    card.appendChild(top);
+
+    const lastPlace = record.lastLocation ? findById(app.store, record.lastLocation) : null;
+    if (lastPlace) {
+        card.appendChild(makeElement("p", "hint",
+            "Last seen at " + lastPlace.name + (record.lastTime ? ", at " + record.lastTime : "") + "."));
+    }
+
+    const hints = Array.isArray(record.hints) ? record.hints : [];
+    if (hints.length > 0) {
+        const hintRows = hints.map(hint => makeElement("p", "journal-glimpse-hint", hint));
+        card.appendChild(makeBox("div", "journal-glimpse-hints", hintRows));
+    }
+
+    card.appendChild(makeElement("p", "hint",
+        "The name is jumbled up until you catch one. Unscramble it if you can."));
+    card.appendChild(makeBuyInfoButton(app, catchable, 3));
 
     return card;
 }
@@ -287,8 +426,7 @@ function makeCaughtCard(app, catchable) {
  * A card for something still unknown: a silhouette and a locked name. Which
  * venue's section it sits in is the clue - the rest is up to catching it.
  * Stays family-blind like every uncaught entry does; only a catch earns
- * that. (Roadmap 2, phase 21 - the old paid-hint system this replaced is
- * gone, along with what money could buy about a fish you had not caught.)
+ * that. (Roadmap 2, phase 21.)
  */
 function makeUnknownCard(app, catchable) {
     const card = makeElement("div", "journal-card journal-unknown");
@@ -302,7 +440,7 @@ function makeUnknownCard(app, catchable) {
     heading.appendChild(makeElement("span", "gear-name gear-name-unknown", "?????"));
     titleBlock.appendChild(heading);
 
-    titleBlock.appendChild(makeElement("div", "journal-quickstats", "Not caught yet"));
+    titleBlock.appendChild(makeElement("div", "journal-quickstats", "Not found yet"));
 
     top.appendChild(titleBlock);
     card.appendChild(top);
@@ -556,23 +694,44 @@ function renderJournalScreen(app, container) {
 }
 
 /**
- * Caught entries first, then unknowns, each group alphabetical - the order
- * every list and every venue section on this screen uses. Sorts in place.
+ * Caught entries first, then ones you have paid to learn about, then ones
+ * you have spotted, then unknowns - each group alphabetical. The order every
+ * list and every venue section on this screen uses. Sorts in place.
  */
 function sortCaughtFirst(gameState, catchables) {
-    catchables.sort(function (first, second) {
-        const firstCaught = hasBeenCaught(gameState, first.id);
-        const secondCaught = hasBeenCaught(gameState, second.id);
+    function group(catchable) {
+        if (hasBeenCaught(gameState, catchable.id)) {
+            return 0;
+        }
+        if ((gameState.journalInfoBought || {})[catchable.id]) {
+            return 1;
+        }
+        if (hasBeenGlimpsed(gameState, catchable.id)) {
+            return 2;
+        }
+        return 3;
+    }
 
-        if (firstCaught !== secondCaught) {
-            return firstCaught ? -1 : 1;
+    catchables.sort(function (first, second) {
+        const gap = group(first) - group(second);
+        if (gap !== 0) {
+            return gap;
         }
         return first.name.localeCompare(second.name);
     });
 }
 
+/**
+ * Picks the right card for how much the player knows about this entry -
+ * see computeJournalPhase in js/game/journal.js for the four phases.
+ */
 function makeJournalCard(app, catchable) {
-    return hasBeenCaught(app.gameState, catchable.id)
-        ? makeCaughtCard(app, catchable)
-        : makeUnknownCard(app, catchable);
+    const phase = computeJournalPhase(app.store, app.gameState, catchable.id);
+    if (phase >= 3) {
+        return makeKnownCard(app, catchable, phase);
+    }
+    if (phase === 2) {
+        return makeGlimpsedCard(app, catchable);
+    }
+    return makeUnknownCard(app, catchable);
 }

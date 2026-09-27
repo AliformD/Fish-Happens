@@ -309,6 +309,20 @@ function finishCastNoBite(store, gameState, castSession, hints, reeledIn) {
 }
 
 /**
+ * A fish that was on the line and got away still counts as a glimpse for
+ * its Journal card - you felt how big it was, even if you never saw it.
+ */
+function recordGotAwayGlimpse(store, gameState, castSession) {
+    const catchResult = castSession.catchResult;
+    if (!catchResult || !catchResult.catchable) {
+        return;
+    }
+    recordGlimpse(store, gameState, catchResult.catchable,
+        describeGlimpse(catchResult.sizeInPounds) + " was on your line, then got away.",
+        catchResult.conditions ? catchResult.conditions.location : null);
+}
+
+/**
  * The catch got away. Records it and describes it.
  *
  * A fish you never got a proper look at does not go in the journal - losing it
@@ -316,6 +330,7 @@ function finishCastNoBite(store, gameState, castSession, hints, reeledIn) {
  */
 function finishCastLost(store, gameState, castSession, failure) {
     recordEvent(store, gameState, failure.headline + " " + failure.explanation, "bad");
+    recordGotAwayGlimpse(store, gameState, castSession);
 
     // A snapped line takes the lure/rig with it, guaranteed - anything else
     // that lost the fish only risks them. failure.failureKind is only ever set

@@ -533,6 +533,15 @@
 .tag-epic       { color: var(--rarity-epic);       border-color: var(--rarity-epic); }
 .tag-legendary  { color: var(--rarity-legendary);  border-color: var(--rarity-legendary); }
 .tag-mythic     { color: var(--rarity-mythic);     border-color: var(--rarity-mythic); }
+
+/* A gear name drawn in its rarity's colour, with no box around it - used where
+   a tag would be too loud, like the setup summary and the gear cards. */
+.rarity-text-common     { color: var(--rarity-common); }
+.rarity-text-uncommon   { color: var(--rarity-uncommon); }
+.rarity-text-rare       { color: var(--rarity-rare); }
+.rarity-text-epic       { color: var(--rarity-epic); }
+.rarity-text-legendary  { color: var(--rarity-legendary); }
+.rarity-text-mythic     { color: var(--rarity-mythic); }
 .tag-trophy     { color: var(--colour-gold);       border-color: var(--colour-gold); }
 .tag-here       { color: var(--colour-accent);     border-color: var(--colour-accent); }
 .tag-rank       { color: var(--colour-accent);     border-color: var(--colour-accent); }
@@ -2404,6 +2413,7 @@ input.field-input::placeholder {
 .silhouette-epic       { color: var(--rarity-epic); }
 .silhouette-legendary  { color: var(--rarity-legendary); }
 .silhouette-mythic     { color: var(--rarity-mythic); }
+.silhouette-junk       { color: var(--colour-text-quiet); }
 
 /* The journal card no longer fades the unknowns out entirely - a silhouette
    you cannot see is not a tease, it is just missing. */
@@ -2460,4 +2470,121 @@ input.field-input::placeholder {
     font-size: 0.88rem;
     color: var(--colour-text);
     white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   Stat explanations. A stat name with a dotted underline explains itself:
+   hover it with the mouse, or tap it on a phone, and a small box pops up
+   saying what it does in the game. See makeStatRowWithTip in js/ui/dom.js.
+   --------------------------------------------------------------------------- */
+
+.has-tip {
+    position: relative;
+    cursor: help;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    outline: none;
+}
+
+.has-tip:hover::after,
+.has-tip:focus::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 40;
+    width: 260px;
+    max-width: 70vw;
+    padding: 8px 10px;
+
+    background-color: var(--colour-raised);
+    color: var(--colour-text);
+    border: 1px solid var(--colour-accent);
+    border-radius: var(--corner-small);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+
+    font-family: inherit;
+    font-weight: 400;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    text-align: left;
+    white-space: normal;
+    pointer-events: none;
+}
+
+/* A slot dropdown tinted by its item's rarity keeps its open list readable. */
+.field-input option {
+    color: var(--colour-text);
+}
+
+/* The creek / river / lake / ocean headings between groups of tackle boxes. */
+.shop-tier-heading {
+    margin: 14px 0 6px;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--colour-text-quiet);
+}
+
+/* "or press Space" under the CAST button. */
+.cast-key-hint {
+    margin: -4px 0 8px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--colour-text-faint);
+}
+
+/* A phone has no keyboard to press, so the hint would only confuse. */
+@media (hover: none) {
+    .cast-key-hint {
+        display: none;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Journal card phases 2 and "bought". See makeGlimpsedCard and makeKnownCard
+   in js/ui/view-journal.js.
+   --------------------------------------------------------------------------- */
+
+/* Spotted but never landed: a dashed border like an unknown, but brighter. */
+.journal-glimpsed {
+    border-style: dashed;
+    border-color: var(--colour-accent);
+}
+
+/* The jumbled-up name of a spotted fish. */
+.gear-name-anagram {
+    font-style: italic;
+    letter-spacing: 0.06em;
+    color: var(--colour-text-quiet);
+}
+
+.journal-glimpse-hints {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 8px 0;
+}
+
+.journal-glimpse-hint {
+    margin: 0;
+    padding-left: 10px;
+    border-left: 2px solid var(--colour-line);
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--colour-text-quiet);
+}
+
+/* Paid-for info on a fish never caught. */
+.journal-bought {
+    border-style: dashed;
+}
+
+.journal-buy {
+    margin-top: 8px;
+}
+
+.journal-buy-short {
+    opacity: 0.6;
 }

@@ -46,6 +46,14 @@ function valueFromHash(hash, sliceNumber, minimum, maximum) {
  * this yet" state. True draws it in its rarity colour.
  */
 function makeSilhouette(catchable, isRevealed, sizeInPixels) {
+    // Junk is not a fish, so once you have actually pulled one up it gets a
+    // rubbish bin instead of a fish shape. Before that it stays a plain fish
+    // outline like everything else, so the Journal does not give away which
+    // unknowns are only junk.
+    if (isRevealed && catchable.type === "junk") {
+        return makeJunkIcon(catchable, sizeInPixels);
+    }
+
     const hash = numberFromText(String(catchable.id));
 
     // The numbers that make one fish look different from another.
@@ -114,6 +122,49 @@ function makeSilhouette(catchable, isRevealed, sizeInPixels) {
         eye.setAttribute("r", "2.2");
         eye.setAttribute("class", "silhouette-eye");
         svg.appendChild(eye);
+    }
+
+    return svg;
+}
+
+/**
+ * A generic rubbish-bin icon for junk - an old boot and a rusty can both get
+ * the same one. Same size, box and colouring rules as a fish silhouette, so
+ * it drops into any spot a silhouette goes.
+ */
+function makeJunkIcon(catchable, sizeInPixels) {
+    const svgNamespace = "http://www.w3.org/2000/svg";
+
+    const svg = document.createElementNS(svgNamespace, "svg");
+    svg.setAttribute("viewBox", "0 0 100 80");
+    svg.setAttribute("width", String(sizeInPixels));
+    svg.setAttribute("height", String(Math.round(sizeInPixels * 0.8)));
+    svg.setAttribute("class", "silhouette silhouette-known silhouette-junk");
+    svg.setAttribute("aria-hidden", "true");
+
+    const shapes = [
+        // The handle on the lid, the lid, then the bin itself - a little
+        // narrower at the bottom than the top.
+        "M 44 8 L 56 8 L 56 14 L 52 14 L 52 11 L 48 11 L 48 14 L 44 14 Z",
+        "M 29 14 L 71 14 L 71 21 L 29 21 Z",
+        "M 32 24 L 68 24 L 64 72 L 36 72 Z"
+    ];
+    for (const pathData of shapes) {
+        const path = document.createElementNS(svgNamespace, "path");
+        path.setAttribute("d", pathData);
+        svg.appendChild(path);
+    }
+
+    // Three grooves down the front, in the panel colour so they read as cut in.
+    for (const grooveX of [41, 49, 57]) {
+        const groove = document.createElementNS(svgNamespace, "rect");
+        groove.setAttribute("x", String(grooveX));
+        groove.setAttribute("y", "30");
+        groove.setAttribute("width", "2.5");
+        groove.setAttribute("height", "36");
+        groove.setAttribute("rx", "1.2");
+        groove.setAttribute("class", "silhouette-eye");
+        svg.appendChild(groove);
     }
 
     return svg;

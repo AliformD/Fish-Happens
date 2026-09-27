@@ -67,6 +67,11 @@ const MINIGAME_WAIT_STAGE = {
 
             if (passer.hint) {
                 MINIGAME_WAIT_STAGE.showRefusal(run, passer.hint);
+
+                // Seeing it turn away is enough to move its Journal card on
+                // to its second phase - a jumbled name and this hint.
+                recordGlimpse(run.store, run.gameState, passer.catchable, passer.hint,
+                    castSession.conditions ? castSession.conditions.location : null);
             }
         }
 

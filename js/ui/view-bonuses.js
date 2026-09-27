@@ -44,7 +44,7 @@ function makeBonusBoard(app, compact) {
 
     if (!compact) {
         children.push(makeElement("p", "hint",
-            "The market moves every few hours. If it wants something you cannot reach yet,"
+            "The market wants something new about once a day. If it wants something you cannot reach yet,"
             + " that is worth remembering next time you are standing in the shop."));
     }
 
