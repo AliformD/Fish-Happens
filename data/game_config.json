@@ -128,22 +128,31 @@
       "ocean": 17.38
     }
   },
+  "_comment_journal_cards": "The Journal's four card phases (Angel, 2026-09-27). Phase 1 is '?????'. Phase 2 comes from a glimpse - a fish that swam off from your bait or got away on the line - and shows its name jumbled up plus the hints it left. Phase 3 is the first catch: the real name and your first-found details. Phase 4 comes at full_info_catches catches and shows everything the fish needs (place, depth, time, bait, line and so on); the catches in between reveal those one bit at a time. From phase 2 on the player can pay to jump ahead to phase 3 or 4 - the price is the fish's value times buy_basic_info_multiplier or buy_full_info_multiplier, never below min_price. Paying only buys the information, not the catch. The fish's value is its base_value times the tier price of the first place it lives.",
+  "journal_cards": {
+    "full_info_catches": 5,
+    "buy_basic_info_multiplier": 5,
+    "buy_full_info_multiplier": 12,
+    "min_price": 25,
+    "hints_kept": 3
+  },
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
   "bonuses": {
+    "_comment_pace": "About one market want per in-game day (Angel, 2026-09-27). Each want lasts most of a day, and a new one replaces it roughly every 24 hours.",
     "roll_every_hours": {
-      "min": 6,
-      "max": 10
+      "min": 20,
+      "max": 28
     },
     "how_many_at_once": {
       "min": 1,
-      "max": 3
+      "max": 1
     },
     "multiplier": {
       "min": 1.5,
       "max": 3
     },
     "duration_hours": {
-      "min": 8,
+      "min": 12,
       "max": 24
     },
     "_comment_kinds": "What a bonus can target. Every one of these reads the content rather than a written list, so a new family or a new rarity gets picked up on its own.",

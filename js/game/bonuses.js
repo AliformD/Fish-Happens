@@ -2,9 +2,10 @@
 // bonuses.js
 // Rotating sale bonuses. (Design spec 8.2.)
 //
-// Every few in-game hours the market wants something different: bass, or rare
-// fish, or saltwater, or trophies. Whatever it wants sells for one and a half
-// to three times its usual price for the next day or so.
+// About once an in-game day the market wants something different: bass, or
+// rare fish, or saltwater, or trophies. Whatever it wants sells for one and a
+// half to three times its usual price for most of the day. It only ever asks
+// for a family, rarity or water type the player has already found.
 //
 // THIS IS THE SYSTEM THAT MAKES GEAR VARIETY MATTER. A bonus on a fish the
 // player can already catch is a nice afternoon. A bonus on one they CANNOT
@@ -100,29 +101,74 @@ function listWaterTypesInContent(store) {
 }
 
 /**
- * Builds one bonus of a given kind, or null when the content cannot support
- * that kind at all.
+ * The fish families and rarities the player has actually caught, and the
+ * water types of the places they have unlocked. The market only ever asks
+ * for something from these lists, so a player at the starter creek is never
+ * told eels are in demand before they have ever seen an eel.
+ *
+ * With no gameState at all (a tool with no player) everything in the content
+ * counts as found, which is how the market worked before.
  */
-function makeBonusOfKind(store, kind, multiplier, endsAtMinute) {
+function listDiscoveredMarketTargets(store, gameState) {
+    if (!gameState) {
+        return {
+            families: listFamiliesInContent(store),
+            rarities: listRaritiesInContent(store),
+            waterTypes: listWaterTypesInContent(store)
+        };
+    }
+
+    const families = [];
+    const rarities = [];
+    for (const contentId of Object.keys(gameState.journal || {})) {
+        const catchable = store.byId[contentId];
+        if (!catchable || catchable.type !== "fish") {
+            continue;
+        }
+        if (catchable.family && !families.includes(catchable.family)) {
+            families.push(catchable.family);
+        }
+        if (catchable.rarity && !rarities.includes(catchable.rarity)) {
+            rarities.push(catchable.rarity);
+        }
+    }
+
+    const waterTypes = [];
+    for (const location of store.lists.locations) {
+        if (location.water_type && !waterTypes.includes(location.water_type)
+            && isLocationUnlocked(store, gameState, location.id)) {
+            waterTypes.push(location.water_type);
+        }
+    }
+
+    return { families: families, rarities: rarities, waterTypes: waterTypes };
+}
+
+/**
+ * Builds one bonus of a given kind, or null when there is nothing the player
+ * has found yet that this kind of bonus could be about.
+ */
+function makeBonusOfKind(store, kind, multiplier, endsAtMinute, gameState) {
     let targetValue = null;
     let label = "";
+    const discovered = listDiscoveredMarketTargets(store, gameState);
 
     if (kind === "family") {
-        targetValue = pickOneFrom(listFamiliesInContent(store));
+        targetValue = pickOneFrom(discovered.families);
         if (targetValue === null) {
             return null;
         }
         label = capitaliseFirstLetter(readableId(targetValue)) + " are in demand";
 
     } else if (kind === "rarity") {
-        targetValue = pickOneFrom(listRaritiesInContent(store));
+        targetValue = pickOneFrom(discovered.rarities);
         if (targetValue === null) {
             return null;
         }
         label = "Collectors want " + targetValue + " fish";
 
     } else if (kind === "water_type") {
-        targetValue = pickOneFrom(listWaterTypesInContent(store));
+        targetValue = pickOneFrom(discovered.waterTypes);
         if (targetValue === null) {
             return null;
         }
@@ -243,8 +289,14 @@ function refreshBonuses(store, gameState) {
     const howMany = randomWholeNumber(config.howManyAtOnce.minimum, config.howManyAtOnce.maximum);
     const arrived = [];
 
-    for (let index = 0; index < howMany; index++) {
-        const kind = pickOneFrom(config.kinds);
+    // Only the kinds that have something found to be about. A brand new
+    // player has caught nothing yet, so they only see trophy or water wants.
+    const usableKinds = config.kinds.filter(function (kind) {
+        return makeBonusOfKind(store, kind, 1, now, gameState) !== null;
+    });
+
+    for (let index = 0; index < howMany && usableKinds.length > 0; index++) {
+        const kind = pickOneFrom(usableKinds);
 
         const multiplier = Math.round(
             randomBetween(config.multiplier.minimum, config.multiplier.maximum) * 10) / 10;
@@ -252,7 +304,7 @@ function refreshBonuses(store, gameState) {
         const durationHours = randomBetween(config.durationHours.minimum, config.durationHours.maximum);
         const endsAtMinute = now + Math.round(durationHours * 60);
 
-        const bonus = makeBonusOfKind(store, kind, multiplier, endsAtMinute);
+        const bonus = makeBonusOfKind(store, kind, multiplier, endsAtMinute, gameState);
 
         // The content cannot support this kind of bonus at all - no families
         // written yet, say. Skip it rather than showing an empty demand.

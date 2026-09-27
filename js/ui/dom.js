@@ -79,6 +79,20 @@ function makeDropdown(labelText, options, selectedValue, whenChanged) {
 
     const select = makeElement("select", "field-input");
 
+    // When nothing in the list is the current choice - a required slot whose
+    // line just broke, say - lead with a "pick one" line. Without it the
+    // browser shows the first real option as if it were already chosen, and
+    // picking that same option again never counts as a change, so a player
+    // with only one spare line could never put it on.
+    const somethingMatches = options.some(option => option.value === selectedValue);
+    if (!somethingMatches) {
+        const placeholder = makeElement("option", null, "- pick one -");
+        placeholder.value = "";
+        placeholder.selected = true;
+        placeholder.disabled = true;
+        select.appendChild(placeholder);
+    }
+
     for (const option of options) {
         const optionElement = makeElement("option", null, option.label);
         optionElement.value = option.value === null ? "" : option.value;
@@ -172,6 +186,25 @@ function makeStatRow(labelText, valueText, extraClassName) {
     const row = makeElement("div", "stat-row" + (extraClassName ? " " + extraClassName : ""));
     row.appendChild(makeElement("span", "stat-label", labelText));
     row.appendChild(makeElement("span", "stat-value", valueText));
+    return row;
+}
+
+/**
+ * A stat row whose label explains itself. Hovering the label with the mouse,
+ * or tapping it on a phone, pops up tipText in a small box - what the stat
+ * does and what it means in the game. The box itself is pure CSS (.has-tip
+ * in components.css), so it never needs code to open or close.
+ */
+function makeStatRowWithTip(labelText, valueText, tipText, extraClassName) {
+    const row = makeStatRow(labelText, valueText, extraClassName);
+    if (tipText) {
+        const label = row.querySelector(".stat-label");
+        label.classList.add("has-tip");
+        label.setAttribute("data-tip", tipText);
+        label.setAttribute("tabindex", "0");
+        label.setAttribute("title", "");
+        label.setAttribute("aria-label", labelText + ": " + tipText);
+    }
     return row;
 }
 

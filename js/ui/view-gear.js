@@ -146,6 +146,11 @@ function makeSlotDropdown(app, slotDefinition) {
                 }
             }
         } else {
+            const matchingInstance = gameState.inventory.gear.find(item => item.contentId === contentId);
+            const rarity = effectiveGearRarity(entry, matchingInstance);
+            if (rarity) {
+                label += " - " + capitaliseFirstLetter(rarity);
+            }
             const headline = headlineStatFor(entry);
             if (headline) {
                 label += " (" + headline + ")";
@@ -162,7 +167,7 @@ function makeSlotDropdown(app, slotDefinition) {
         return emptyRow;
     }
 
-    return makeDropdown(
+    return colourDropdownByRarity(makeDropdown(
         slotDefinition.label,
         options,
         contentIdForEquippedSlot(gameState, slotDefinition.slotName),
@@ -183,7 +188,7 @@ function makeSlotDropdown(app, slotDefinition) {
             app.save();
             app.refresh();
         }
-    );
+    ), equippedGearRarity(store, gameState, slotDefinition.slotName));
 }
 
 /**
@@ -207,7 +212,12 @@ function makeWearableSlotDropdown(app, slotDefinition) {
     for (const instance of owned) {
         const entry = store.byId[instance.contentId];
         const conditionPercent = Math.round(describeConditionFraction(store, instance, entry).fraction * 100);
-        options.push({ value: instance.instanceId, label: entry.name + " (" + conditionPercent + "% condition)" });
+        const rarity = effectiveGearRarity(entry, instance);
+        options.push({
+            value: instance.instanceId,
+            label: entry.name + (rarity ? " - " + capitaliseFirstLetter(rarity) : "")
+                + " (" + conditionPercent + "% condition)"
+        });
     }
 
     if (options.length === 0 || (options.length === 1 && options[0].value === null)) {
@@ -217,7 +227,7 @@ function makeWearableSlotDropdown(app, slotDefinition) {
         return emptyRow;
     }
 
-    return makeDropdown(
+    return colourDropdownByRarity(makeDropdown(
         slotDefinition.label,
         options,
         gameState.equippedSetup[slotDefinition.slotName],
@@ -226,8 +236,66 @@ function makeWearableSlotDropdown(app, slotDefinition) {
             app.save();
             app.refresh();
         }
-    );
+    ), equippedGearRarity(store, gameState, slotDefinition.slotName));
 }
+
+/**
+ * Tints the chosen item's name in a slot dropdown with its rarity colour, the
+ * same colours the rarity tags use. The open list stays plain - browsers
+ * mostly ignore colours inside it - which is why each option also spells its
+ * rarity out in words.
+ */
+function colourDropdownByRarity(dropdownField, rarity) {
+    const select = dropdownField.querySelector("select");
+    if (select && rarity) {
+        select.classList.add("rarity-text-" + rarity);
+    }
+    return dropdownField;
+}
+
+/**
+ * The plain-words explanation that pops up when the player hovers (or taps)
+ * a stat's name on a gear card. Keyed by the label the card shows. Each one
+ * says what the stat does in the game, not just what the word means.
+ */
+const GEAR_STAT_TIPS = {
+    "Power": "How heavy a fish this rod can land. More power lifts bigger fish,"
+        + " but a very strong rod can't feel small fish nibbling, so they never bite.",
+    "Action": "Where the rod bends, which is how well you feel a bite. A fast action"
+        + " gives you more time to set the hook when the bar comes up. A slow action"
+        + " gives you less time.",
+    "Length": "How far your cast goes. A long rod pushes every cast further out, so"
+        + " even an OK cast can reach deeper water. A short rod makes casts fall short.",
+    "Type": "Which kind of reel this rod is built for. A matching reel (a spinning reel"
+        + " on a spinning rod) works at full strength. A reel that doesn't match still"
+        + " works, but it reels in slower and holds less drag in a fight.",
+    "Family": "What kind of reel this is. It decides how fast it reels in, how much"
+        + " drag it holds, and which rods it fits best.",
+    "Material": "What the line is made of. It decides how easy the line is for fish"
+        + " to see, how much it stretches in a fight, and how far it casts.",
+    "Holds up to": "The heaviest fish this rod can land. A fish heavier than this can"
+        + " break the rod and get away.",
+    "Needs at least": "The smallest fish this rod can feel. Anything lighter just"
+        + " picks at the bait without you noticing, so it never bites.",
+    "Strength": "How many pounds of pull the line takes before it snaps. With a light"
+        + " drag and a careful fight you can land a fish up to about twice this.",
+    "Visibility": "How easy the line is for fish to see, from 1 (almost invisible)"
+        + " to 5 (easy to spot). Shy fish swim off from a line they can see, and some"
+        + " fish only bite on line this low or lower.",
+    "Forgiveness": "How much the line stretches in a fight. Above 1 is forgiving, so"
+        + " small mistakes don't snap it. Below 1 is stiff and punishes mistakes.",
+    "Retrieve speed": "How fast the reel brings line in. Higher is faster, so a tired"
+        + " fish gets landed sooner.",
+    "Drag": "How hard the reel can hold back a pulling fish before it lets line out."
+        + " More drag tires a fish faster, as long as the line can take it.",
+    "Bite speed": "How much sooner fish come to the bait. Below 1x means you wait"
+        + " less for a bite.",
+    "Adds line strength": "Extra pounds this rig adds to your line's strength, so it"
+        + " can hold bigger fish.",
+    "Reaches": "Which water depths this rod can cast to at all.",
+    "Tags": "What the fish see on your hook. Each fish only bites on certain tags,"
+        + " like worm or minnow."
+};
 
 /**
  * Shows the interesting numbers on one piece of gear, without needing to know
@@ -240,7 +308,12 @@ function describeGearStats(entry) {
         if (value === undefined || value === null) {
             return;
         }
-        rows.push(makeStatRow(labelText, String(value) + (suffix || "")));
+        rows.push(makeStatRowWithTip(labelText, String(value) + (suffix || ""), GEAR_STAT_TIPS[labelText]));
+    }
+
+    function addWord(labelText, word) {
+        rows.push(makeStatRowWithTip(labelText, capitaliseFirstLetter(readableId(word)),
+            GEAR_STAT_TIPS[labelText]));
     }
 
     // The category words themselves (roadmap 3, phases 35-37) - the numbers
@@ -253,22 +326,22 @@ function describeGearStats(entry) {
         rows.push(makeStatRow("Built for", capitaliseFirstLetter(entry.tier) + " fishing"));
     }
     if (typeof entry.power === "string") {
-        rows.push(makeStatRow("Power", capitaliseFirstLetter(readableId(entry.power))));
+        addWord("Power", entry.power);
     }
     if (typeof entry.action === "string") {
-        rows.push(makeStatRow("Action", capitaliseFirstLetter(readableId(entry.action))));
+        addWord("Action", entry.action);
     }
     if (typeof entry.length === "string") {
-        rows.push(makeStatRow("Length", capitaliseFirstLetter(readableId(entry.length))));
+        addWord("Length", entry.length);
     }
     if (typeof entry.type === "string") {
-        rows.push(makeStatRow("Type", capitaliseFirstLetter(readableId(entry.type))));
+        addWord("Type", entry.type);
     }
     if (typeof entry.family === "string") {
-        rows.push(makeStatRow("Family", capitaliseFirstLetter(readableId(entry.family))));
+        addWord("Family", entry.family);
     }
     if (typeof entry.material === "string") {
-        rows.push(makeStatRow("Material", capitaliseFirstLetter(readableId(entry.material))));
+        addWord("Material", entry.material);
     }
 
     addIfPresent("Holds up to", entry.max_fish_lb, " lb");
@@ -282,7 +355,8 @@ function describeGearStats(entry) {
     addIfPresent("Adds line strength", entry.line_strength_bonus_lb, " lb");
 
     if (Array.isArray(entry.depth_reach) && entry.depth_reach.length > 0) {
-        rows.push(makeStatRow("Reaches", entry.depth_reach.map(capitaliseFirstLetter).join(", ")));
+        rows.push(makeStatRowWithTip("Reaches", entry.depth_reach.map(capitaliseFirstLetter).join(", "),
+            GEAR_STAT_TIPS["Reaches"]));
     }
     if (Array.isArray(entry.depth_bonus) && entry.depth_bonus.length > 0) {
         rows.push(makeStatRow("Also reaches", entry.depth_bonus.map(capitaliseFirstLetter).join(", ")));
@@ -291,7 +365,7 @@ function describeGearStats(entry) {
         rows.push(makeStatRow("Depth lock", entry.depth_lock.map(capitaliseFirstLetter).join(", ")));
     }
     if (Array.isArray(entry.tags) && entry.tags.length > 0) {
-        rows.push(makeStatRow("Tags", entry.tags.join(", ")));
+        rows.push(makeStatRowWithTip("Tags", entry.tags.join(", "), GEAR_STAT_TIPS["Tags"]));
     }
 
     if (entry.family_weight_mods) {
@@ -356,8 +430,9 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
     const card = makeElement("div", "gear-card" + (isOnTheRod ? " gear-card-equipped" : ""));
 
     const heading = makeElement("div", "gear-heading");
-    heading.appendChild(makeElement("span", "gear-name", entry.name
-        + (countOwned > 1 ? " x" + countOwned : "")));
+    heading.appendChild(makeElement("span",
+        displayRarity ? "gear-name rarity-text-" + displayRarity : "gear-name",
+        entry.name + (countOwned > 1 ? " x" + countOwned : "")));
     heading.appendChild(makeTag(capitaliseFirstLetter(displayRarity), displayRarity));
 
     // Which of these is actually on the rod was only visible in the dropdowns
@@ -489,7 +564,8 @@ function makeConditionPreview(app) {
     const rows = [
         makeStatRow("Presents tags", tags.length > 0 ? tags.join(", ") : "nothing - fish need a reason to bite"),
         makeStatRow("Line strength", lineStrength + " lb"),
-        makeStatRow("Line visibility", (gear.line ? gear.line.visibility : "?") + " of 5"),
+        makeStatRowWithTip("Line visibility", (gear.line ? gear.line.visibility : "?") + " of 5",
+            GEAR_STAT_TIPS["Visibility"]),
         makeStatRow("Can reach", reachableDepths.length > 0
             ? reachableDepths.map(capitaliseFirstLetter).join(", ")
             : "nowhere at this location")

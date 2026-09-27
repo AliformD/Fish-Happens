@@ -167,6 +167,17 @@ function createNewGameState(store) {
         // What the player has discovered.
         journal: {},
 
+        // Fish the player has had a look at without landing - one swam off
+        // from the bait, or got away on the line. Keyed by content id. This is
+        // what moves a Journal card from "?????" to its second phase. See
+        // recordGlimpse in journal.js.
+        glimpsed: {},
+
+        // Journal cards the player has paid to learn more about, by content
+        // id: 3 for the basic info, 4 for everything. Buying never counts as
+        // a catch. See buyJournalInfo in journal.js.
+        journalInfoBought: {},
+
         // How many casts have been made at each location. Read by
         // hasReachedOceanTier (shop.js) to gate the Boats tab; a later
         // phase's familiarity and venue-mastery systems will draw on this

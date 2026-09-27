@@ -399,8 +399,21 @@ function makeRescuePanel(app) {
 function renderTackleBoxesSection(app, container) {
     const store = app.store;
 
-    const sortedBoxes = store.lists.tackleboxes.slice()
-        .sort((a, b) => (a.cost || 0) - (b.cost || 0));
+    // Grouped by tier first - creek, river, lake, ocean - then cheapest first
+    // inside each tier. Sorting by price alone mixed the tiers up: the ocean
+    // bait box is cheaper than the lake tackle box, so it landed in the middle
+    // of the lake boxes.
+    const tierLadder = store.vocabulary.location_tiers || [];
+    function tierPlace(box) {
+        const place = tierLadder.indexOf(box.tier);
+        return place >= 0 ? place : tierLadder.length;
+    }
+    const sortedBoxes = store.lists.tackleboxes.slice().sort(function (a, b) {
+        if (tierPlace(a) !== tierPlace(b)) {
+            return tierPlace(a) - tierPlace(b);
+        }
+        return (a.cost || 0) - (b.cost || 0);
+    });
 
     container.appendChild(makeSectionHeader("Tackle boxes", String(sortedBoxes.length)));
     container.appendChild(makeElement("p", "hint",
@@ -408,9 +421,25 @@ function renderTackleBoxesSection(app, container) {
         + " bait does not make you better at fishing, it puts different fish on the"
         + " table. The odds below are the real ones."));
 
-    const cards = sortedBoxes.map(box => makeTackleBoxCard(app, box));
-    container.appendChild(makeBox("div", "shop-list",
-        cards.length > 0 ? cards : [makeElement("p", "hint", "No tackle boxes are defined.")]));
+    if (sortedBoxes.length === 0) {
+        container.appendChild(makeElement("p", "hint", "No tackle boxes are defined."));
+        return;
+    }
+
+    // One small heading per tier, so the creek boxes, lake boxes and ocean
+    // boxes each sit together under their own name.
+    let currentTier;
+    let currentList = null;
+    for (const box of sortedBoxes) {
+        if (currentList === null || box.tier !== currentTier) {
+            currentTier = box.tier;
+            container.appendChild(makeElement("h3", "shop-tier-heading",
+                box.tier ? capitaliseFirstLetter(box.tier) + " boxes" : "Other boxes"));
+            currentList = makeElement("div", "shop-list");
+            container.appendChild(currentList);
+        }
+        currentList.appendChild(makeTackleBoxCard(app, box));
+    }
 }
 
 /**

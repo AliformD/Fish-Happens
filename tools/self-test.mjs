@@ -74,7 +74,10 @@ const {
     isSpawnable, computeSpawnBoost, buildSpawnPool, rollAggression,
     getPresentationSize, computePresentationBiteChance, findBiteRefusal,
     buildRefusalHint, rollEncounterSpawn, finishCastNoBite, BITE_REQUIREMENTS,
-    previewPool, performCast, ensureFreeBaitAvailable, CONTENT_FILES, CATEGORY_TABLES, recordEvent
+    previewPool, performCast, ensureFreeBaitAvailable, CONTENT_FILES, CATEGORY_TABLES, recordEvent,
+    recordGlimpse, hasBeenGlimpsed, computeJournalPhase, makeNameAnagram, computeJournalInfoPrice,
+    buyJournalInfo, listFishRequirements, countRevealedRequirements, estimateFishValue,
+    listDiscoveredMarketTargets
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -7309,6 +7312,171 @@ check("every fish requiring big_game or monster power also lists deep among its 
     return fish.size_lb.max > table.extra_heavy.max_fish_lb
         && (!Array.isArray(fish.requires.depth) || !fish.requires.depth.includes("deep"));
 }).map(f => f.id).join(", "));
+
+// ---------------------------------------------------------------------------
+group("Journal card phases (Angel, 2026-09-27)");
+
+const phaseFish = store.lists.fish.find(fish =>
+    fish.requires && Array.isArray(fish.requires.time) && typeof fish.requires.min_line_lb === "number");
+const fullInfoCatches = store.gameConfig.journal_cards.full_info_catches;
+
+function fakeCatchOf(fish) {
+    return {
+        catchable: fish, sizeInPounds: fish.size_lb.min,
+        conditions: { location: listWantedLocationsOf(fish)[0] || "cypress_creek_texas",
+            depth: "shallow", time: "day", weather: "clear", season: "spring", tags: [] }
+    };
+}
+function listWantedLocationsOf(fish) {
+    return (fish.requires && fish.requires.locations) || [];
+}
+
+check("a fish never seen is phase 1",
+    computeJournalPhase(store, createNewGameState(store), phaseFish.id) === 1);
+
+check("seeing a fish turn away from the bait moves it to phase 2, and keeps the hint",
+    (function () {
+        const state = createNewGameState(store);
+        recordGlimpse(store, state, phaseFish, "Something small nosed your worm.", null);
+        return computeJournalPhase(store, state, phaseFish.id) === 2
+            && state.glimpsed[phaseFish.id].hints[0] === "Something small nosed your worm."
+            && hasBeenCaught(state, phaseFish.id) === false;
+    })());
+
+check("junk is never glimpsed",
+    (function () {
+        const state = createNewGameState(store);
+        const junk = store.lists.catchables.find(c => c.type === "junk");
+        recordGlimpse(store, state, junk, "hint", null);
+        return !hasBeenGlimpsed(state, junk.id);
+    })());
+
+check("only the last few different hints are kept",
+    (function () {
+        const state = createNewGameState(store);
+        for (const hint of ["a", "b", "a", "c", "d", "e"]) {
+            recordGlimpse(store, state, phaseFish, hint, null);
+        }
+        const hints = state.glimpsed[phaseFish.id].hints;
+        return hints.length === store.gameConfig.journal_cards.hints_kept && hints[hints.length - 1] === "e";
+    })());
+
+check("the first catch is phase 3, and full_info_catches catches is phase 4",
+    (function () {
+        const state = createNewGameState(store);
+        recordCatch(store, state, fakeCatchOf(phaseFish));
+        const afterOne = computeJournalPhase(store, state, phaseFish.id);
+        for (let index = 1; index < fullInfoCatches; index++) {
+            recordCatch(store, state, fakeCatchOf(phaseFish));
+        }
+        return afterOne === 3 && computeJournalPhase(store, state, phaseFish.id) === 4;
+    })());
+
+check("requirements reveal a bit more with every catch, and all of them at phase 4",
+    (function () {
+        const state = createNewGameState(store);
+        const total = listFishRequirements(store, phaseFish).length;
+        const seen = [];
+        for (let index = 0; index < fullInfoCatches; index++) {
+            recordCatch(store, state, fakeCatchOf(phaseFish));
+            seen.push(countRevealedRequirements(store, state, phaseFish, total));
+        }
+        const neverShrinks = seen.every((value, index) => index === 0 || value >= seen[index - 1]);
+        return seen[0] === 0 && seen[seen.length - 1] === total && neverShrinks && seen[1] > 0;
+    })());
+
+check("the requirement list always says where it lives, and names its time and line needs",
+    (function () {
+        const keys = listFishRequirements(store, phaseFish).map(row => row.key);
+        return keys[0] === "locations" && keys.includes("time") && keys.includes("min_line_lb");
+    })());
+
+check("the jumbled name is the same letters as the real name, the same every time, and not the real name",
+    (function () {
+        for (const fish of store.lists.fish) {
+            const jumble = makeNameAnagram(fish);
+            const sorted = text => text.toLowerCase().replace(/ /g, "").split("").sort().join("");
+            if (sorted(jumble) !== sorted(fish.name)) return false;
+            if (jumble !== makeNameAnagram(fish)) return false;
+            if (jumble.toLowerCase() === fish.name.toLowerCase()
+                && new Set(fish.name.toLowerCase().replace(/ /g, "")).size > 1) return false;
+        }
+        return true;
+    })());
+
+check("info can't be bought on a fish never seen",
+    (function () {
+        const state = createNewGameState(store);
+        state.money = 1e9;
+        return buyJournalInfo(store, state, phaseFish.id).ok === false && state.money === 1e9;
+    })());
+
+check("buying info moves a spotted fish to phase 3 then 4, costs several times its value, and never counts as a catch",
+    (function () {
+        const state = createNewGameState(store);
+        state.money = 1e9;
+        recordGlimpse(store, state, phaseFish, "hint", null);
+        const priceThree = computeJournalInfoPrice(store, phaseFish, 3);
+        const priceFour = computeJournalInfoPrice(store, phaseFish, 4);
+        const first = buyJournalInfo(store, state, phaseFish.id);
+        const phaseAfterFirst = computeJournalPhase(store, state, phaseFish.id);
+        const second = buyJournalInfo(store, state, phaseFish.id);
+        const third = buyJournalInfo(store, state, phaseFish.id);
+        return first.ok && second.ok && !third.ok
+            && phaseAfterFirst === 3 && computeJournalPhase(store, state, phaseFish.id) === 4
+            && state.money === 1e9 - priceThree - priceFour
+            && priceThree >= estimateFishValue(store, phaseFish) * 2
+            && priceFour > priceThree
+            && !hasBeenCaught(state, phaseFish.id)
+            && computeCompletion(store, state).caughtCount === 0;
+    })());
+
+check("buying info with too little money changes nothing",
+    (function () {
+        const state = createNewGameState(store);
+        state.money = 0;
+        recordGlimpse(store, state, phaseFish, "hint", null);
+        return !buyJournalInfo(store, state, phaseFish.id).ok
+            && computeJournalPhase(store, state, phaseFish.id) === 2;
+    })());
+
+// ---------------------------------------------------------------------------
+group("The market only wants what the player has found (Angel, 2026-09-27)");
+
+check("a brand new player's market never asks for a fish family or rarity",
+    (function () {
+        for (let attempt = 0; attempt < 200; attempt++) {
+            const state = playerWithBonuses();
+            if (state.activeBonuses.some(b => b.kind === "family" || b.kind === "rarity")) return false;
+        }
+        return true;
+    })());
+
+check("a water type want is only ever for water the player has unlocked",
+    (function () {
+        for (let attempt = 0; attempt < 200; attempt++) {
+            const state = playerWithBonuses();
+            for (const bonus of state.activeBonuses) {
+                if (bonus.kind !== "water_type") continue;
+                const unlockedWater = store.lists.locations.some(place =>
+                    place.water_type === bonus.targetValue && isLocationUnlocked(store, state, place.id));
+                if (!unlockedWater) return false;
+            }
+        }
+        return true;
+    })());
+
+check("once a fish is caught its family and rarity can be wanted",
+    (function () {
+        const state = createNewGameState(store);
+        recordCatch(store, state, fakeCatchOf(phaseFish));
+        const targets = listDiscoveredMarketTargets(store, state);
+        return targets.families.length === 1 && targets.families[0] === phaseFish.family
+            && targets.rarities.length === 1 && targets.rarities[0] === phaseFish.rarity;
+    })());
+
+check("the market wants one thing at a time",
+    bonusConfig.how_many_at_once.max === 1);
 
 // ---------------------------------------------------------------------------
 
