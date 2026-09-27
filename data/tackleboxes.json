@@ -2,7 +2,7 @@
   {
     "id": "creek_tackle_box",
     "name": "Creek Tackle Box",
-    "cost": 40,
+    "cost": 25,
     "tier": "creek",
     "slots": 1,
     "guaranteed": [
