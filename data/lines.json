@@ -90,7 +90,7 @@
   {
     "id": "big_game_mono_line",
     "name": "Big Game Mono",
-    "tier": "lake",
+    "tier": "river",
     "material": "monofilament",
     "strength_lb": 40,
     "tension_forgiveness": 0.95,
@@ -160,7 +160,7 @@
   {
     "id": "heavy_braid_line",
     "name": "Heavy Braid",
-    "tier": "lake",
+    "tier": "river",
     "material": "braid",
     "strength_lb": 50,
     "visibility": 3,
@@ -170,7 +170,7 @@
   {
     "id": "monster_braid_line",
     "name": "Monster Braid",
-    "tier": "ocean",
+    "tier": "lake",
     "material": "braid",
     "strength_lb": 65,
     "visibility": 3,
@@ -377,6 +377,42 @@
     "strength_lb": 40,
     "value": 436,
     "description": "Big fish"
+  },
+  {
+    "id": "sturgeon_mono_line",
+    "name": "Sturgeon Mono",
+    "tier": "lake",
+    "material": "monofilament",
+    "strength_lb": 80,
+    "value": 640,
+    "description": "Lake sturgeon, river giants. Thick, stretchy and very hard to break."
+  },
+  {
+    "id": "tournament_braid_line",
+    "name": "Tournament Braid",
+    "tier": "ocean",
+    "material": "braid",
+    "strength_lb": 130,
+    "value": 2700,
+    "description": "Big sharks, marlin. The heaviest braid anyone sells."
+  },
+  {
+    "id": "wind_on_leader_line",
+    "name": "Wind-On Leader",
+    "tier": "ocean",
+    "material": "monofilament",
+    "strength_lb": 200,
+    "value": 3400,
+    "description": "Giant sharks, billfish. Heavy leader line that winds right onto the reel."
+  },
+  {
+    "id": "unlimited_class_line",
+    "name": "Unlimited Class",
+    "tier": "ocean",
+    "material": "monofilament",
+    "strength_lb": 300,
+    "value": 4800,
+    "description": "Record-class monsters. No line class, no limits, no excuses."
   },
   {
     "id": "loaner_line",

@@ -9,7 +9,7 @@
     "base_value": 55,
     "size_lb": {
       "min": 3,
-      "max": 230
+      "max": 200
     },
     "description": "The Nile's apex predator, and abundant enough that introducing it to Lake Victoria wiped out most of the lake's native cichlids within a generation.",
     "requires": {
@@ -505,7 +505,7 @@
         "spinner",
         "cutbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -537,7 +537,7 @@
         "cutbait",
         "minnow"
       ],
-      "min_line_lb": 10
+      "min_line_lb": 15
     }
   },
   {

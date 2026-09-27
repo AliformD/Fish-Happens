@@ -187,7 +187,7 @@
         "spinner",
         "crankbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -631,7 +631,8 @@
       "bait_tags": [
         "worm",
         "cutbait"
-      ]
+      ],
+      "min_line_lb": 15
     }
   }
 ]

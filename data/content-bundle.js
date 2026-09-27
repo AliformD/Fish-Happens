@@ -509,7 +509,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "base_value": 1100,
     "size_lb": {
       "min": 40,
-      "max": 400
+      "max": 360
     },
     "description": "Air-breathing, ancient, and genuinely scarce where people have fished it hard for a century - a real giant, not a myth.",
     "requires": {
@@ -541,7 +541,7 @@ defineContent("fish_amazon_river_brazil.json", [
     "base_value": 1050,
     "size_lb": {
       "min": 45,
-      "max": 440
+      "max": 340
     },
     "description": "Locals reserve the name for anything over a hundred pounds. Everything smaller just gets called a catfish.",
     "requires": {
@@ -560,7 +560,7 @@ defineContent("fish_amazon_river_brazil.json", [
         "stinkbait",
         "deep"
       ],
-      "min_line_lb": 95
+      "min_line_lb": 90
     }
   },
   {
@@ -970,7 +970,7 @@ defineContent("fish_amazon_river_brazil.json", [
         "baitfish",
         "cutbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -1196,7 +1196,7 @@ defineContent("fish_amazon_river_brazil.json", [
         "crankbait",
         "spinner"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -2363,8 +2363,8 @@ defineContent("fish_cypress_creek_texas.json", [
     "weight": 0.6,
     "base_value": 1050,
     "size_lb": {
-      "min": 15,
-      "max": 280
+      "min": 10,
+      "max": 200
     },
     "description": "Older than the river it swims in. Armor-plated, ambush-built, and considerably larger than the boat.",
     "requires": {
@@ -2444,7 +2444,7 @@ defineContent("fish_key_west_florida.json", [
         "crustacean",
         "minnow"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -4049,7 +4049,7 @@ defineContent("fish_lake_erie.json", [
         "corn",
         "bread"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -4339,7 +4339,8 @@ defineContent("fish_lake_malawi.json", [
         "bread",
         "corn",
         "insect"
-      ]
+      ],
+      "min_line_lb": 15
     }
   },
   {
@@ -4369,7 +4370,8 @@ defineContent("fish_lake_malawi.json", [
         "bread",
         "corn",
         "insect"
-      ]
+      ],
+      "min_line_lb": 15
     }
   },
   {
@@ -4687,7 +4689,8 @@ defineContent("fish_lake_malawi.json", [
         "worm",
         "dough",
         "corn"
-      ]
+      ],
+      "min_line_lb": 15
     }
   }
 ]);
@@ -7223,7 +7226,7 @@ defineContent("fish_nile_river_egypt.json", [
     "base_value": 55,
     "size_lb": {
       "min": 3,
-      "max": 230
+      "max": 200
     },
     "description": "The Nile's apex predator, and abundant enough that introducing it to Lake Victoria wiped out most of the lake's native cichlids within a generation.",
     "requires": {
@@ -7719,7 +7722,7 @@ defineContent("fish_nile_river_egypt.json", [
         "spinner",
         "cutbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -7751,7 +7754,7 @@ defineContent("fish_nile_river_egypt.json", [
         "cutbait",
         "minnow"
       ],
-      "min_line_lb": 10
+      "min_line_lb": 15
     }
   },
   {
@@ -8963,7 +8966,8 @@ defineContent("fish_osaka_bay.json", [
         "shrimp",
         "jig",
         "minnow"
-      ]
+      ],
+      "min_line_lb": 15
     }
   },
   {
@@ -9079,7 +9083,7 @@ defineContent("fish_osaka_bay.json", [
         "worm",
         "jig"
       ],
-      "min_line_lb": 10
+      "min_line_lb": 15
     }
   },
   {
@@ -9303,7 +9307,7 @@ defineContent("fish_river_bend.json", [
         "spinner",
         "crankbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -9747,7 +9751,8 @@ defineContent("fish_river_bend.json", [
       "bait_tags": [
         "worm",
         "cutbait"
-      ]
+      ],
+      "min_line_lb": 15
     }
   }
 ]);
@@ -11356,7 +11361,7 @@ defineContent("lines.json", [
   {
     "id": "big_game_mono_line",
     "name": "Big Game Mono",
-    "tier": "lake",
+    "tier": "river",
     "material": "monofilament",
     "strength_lb": 40,
     "tension_forgiveness": 0.95,
@@ -11426,7 +11431,7 @@ defineContent("lines.json", [
   {
     "id": "heavy_braid_line",
     "name": "Heavy Braid",
-    "tier": "lake",
+    "tier": "river",
     "material": "braid",
     "strength_lb": 50,
     "visibility": 3,
@@ -11436,7 +11441,7 @@ defineContent("lines.json", [
   {
     "id": "monster_braid_line",
     "name": "Monster Braid",
-    "tier": "ocean",
+    "tier": "lake",
     "material": "braid",
     "strength_lb": 65,
     "visibility": 3,
@@ -11643,6 +11648,42 @@ defineContent("lines.json", [
     "strength_lb": 40,
     "value": 436,
     "description": "Big fish"
+  },
+  {
+    "id": "sturgeon_mono_line",
+    "name": "Sturgeon Mono",
+    "tier": "lake",
+    "material": "monofilament",
+    "strength_lb": 80,
+    "value": 640,
+    "description": "Lake sturgeon, river giants. Thick, stretchy and very hard to break."
+  },
+  {
+    "id": "tournament_braid_line",
+    "name": "Tournament Braid",
+    "tier": "ocean",
+    "material": "braid",
+    "strength_lb": 130,
+    "value": 2700,
+    "description": "Big sharks, marlin. The heaviest braid anyone sells."
+  },
+  {
+    "id": "wind_on_leader_line",
+    "name": "Wind-On Leader",
+    "tier": "ocean",
+    "material": "monofilament",
+    "strength_lb": 200,
+    "value": 3400,
+    "description": "Giant sharks, billfish. Heavy leader line that winds right onto the reel."
+  },
+  {
+    "id": "unlimited_class_line",
+    "name": "Unlimited Class",
+    "tier": "ocean",
+    "material": "monofilament",
+    "strength_lb": 300,
+    "value": 4800,
+    "description": "Record-class monsters. No line class, no limits, no excuses."
   },
   {
     "id": "loaner_line",

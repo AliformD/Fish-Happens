@@ -9,7 +9,7 @@
     "base_value": 1100,
     "size_lb": {
       "min": 40,
-      "max": 400
+      "max": 360
     },
     "description": "Air-breathing, ancient, and genuinely scarce where people have fished it hard for a century - a real giant, not a myth.",
     "requires": {
@@ -41,7 +41,7 @@
     "base_value": 1050,
     "size_lb": {
       "min": 45,
-      "max": 440
+      "max": 340
     },
     "description": "Locals reserve the name for anything over a hundred pounds. Everything smaller just gets called a catfish.",
     "requires": {
@@ -60,7 +60,7 @@
         "stinkbait",
         "deep"
       ],
-      "min_line_lb": 95
+      "min_line_lb": 90
     }
   },
   {
@@ -470,7 +470,7 @@
         "baitfish",
         "cutbait"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {
@@ -696,7 +696,7 @@
         "crankbait",
         "spinner"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 15
     }
   },
   {

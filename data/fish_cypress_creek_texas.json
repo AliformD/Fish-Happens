@@ -480,8 +480,8 @@
     "weight": 0.6,
     "base_value": 1050,
     "size_lb": {
-      "min": 15,
-      "max": 280
+      "min": 10,
+      "max": 200
     },
     "description": "Older than the river it swims in. Armor-plated, ambush-built, and considerably larger than the boat.",
     "requires": {

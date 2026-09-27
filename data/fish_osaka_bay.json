@@ -914,7 +914,8 @@
         "shrimp",
         "jig",
         "minnow"
-      ]
+      ],
+      "min_line_lb": 15
     }
   },
   {
@@ -1030,7 +1031,7 @@
         "worm",
         "jig"
       ],
-      "min_line_lb": 10
+      "min_line_lb": 15
     }
   },
   {
