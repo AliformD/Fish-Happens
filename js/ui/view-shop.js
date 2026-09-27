@@ -15,6 +15,17 @@ let shopSection = "boxes";
  * Showing the real numbers is deliberate. A crate that hides its odds asks the
  * player to trust it; one that prints them lets the player make a decision.
  */
+/**
+ * A pool name as a player would say it - "rods_reels_lines" reads as
+ * "rods, reels or lines".
+ */
+function describePoolName(poolName) {
+    if (GEAR_POOL_GROUPS[poolName]) {
+        return joinWithOr(GEAR_POOL_GROUPS[poolName]);
+    }
+    return poolName;
+}
+
 function makeOddsRow(store, tackleBox) {
     const odds = tackleBox.rarity_odds || {};
     const ladder = store.vocabulary.rarities || [];
@@ -62,7 +73,12 @@ function makeTackleBoxCard(app, tackleBox) {
         card.appendChild(makeElement("p", "gear-flavour", tackleBox.description));
     }
 
-    card.appendChild(makeStatRow("Slots", String(tackleBox.slots)));
+    if (tackleBox.slots !== 1) {
+        card.appendChild(makeStatRow("Slots", String(tackleBox.slots)));
+    }
+    if (tackleBox.tier) {
+        card.appendChild(makeStatRow("Gear for", capitaliseFirstLetter(tackleBox.tier) + " fishing"));
+    }
 
     // What the box promises, spelled out - a rarity floor, a pool
     // restriction ("lines only", for a box that solves one specific
@@ -77,10 +93,11 @@ function makeTackleBoxCard(app, tackleBox) {
             bits.push("at least " + capitaliseFirstLetter(promise.min_rarity));
         }
         if (promise.pool && promise.pool !== "any_gear") {
-            bits.push(capitaliseFirstLetter(promise.pool) + " only");
+            bits.push(capitaliseFirstLetter(describePoolName(promise.pool)) + " only");
         }
         if (bits.length > 0) {
-            card.appendChild(makeStatRow("Slot " + promise.slot, bits.join(", ")));
+            const rowLabel = tackleBox.slots === 1 ? "Holds" : "Slot " + promise.slot;
+            card.appendChild(makeStatRow(rowLabel, bits.join(", ")));
         }
     }
 

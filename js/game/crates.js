@@ -41,14 +41,17 @@ function rarityRank(store, rarityName) {
  * however far the ladder is walked, and it is why pickGearOfRarity never
  * has to step down past it for want of a matching rank.
  */
-function findGearOfRarity(store, poolName, rarityName) {
-    const wholePool = (poolName && poolName !== "any_gear" && store.lists[poolName])
-        ? store.lists[poolName]
-        : store.lists.allGear;
-
+function findGearOfRarity(store, poolName, rarityName, tierName) {
     const matching = [];
-    for (const gearItem of wholePool) {
+    for (const gearItem of listGearInPool(store, poolName)) {
         if (gearItem.excluded_from_boxes === true) {
+            continue;
+        }
+
+        // A box rolls a gear tier first (rollGearTier below). Gear with no
+        // tier written on it fits every tier, so untagged content still
+        // turns up rather than vanishing from every box.
+        if (tierName && gearItem.tier !== undefined && gearItem.tier !== tierName) {
             continue;
         }
         if (gearItem.rarity === rarityName || gearItem.rarity === undefined) {
@@ -56,6 +59,96 @@ function findGearOfRarity(store, poolName, rarityName) {
         }
     }
     return matching;
+}
+
+/**
+ * Every piece of gear a pool name covers. A group name (GEAR_POOL_GROUPS in
+ * schemas.js, like "rods_reels_lines") joins several stores together; an
+ * unrecognised name falls back to everything.
+ */
+function listGearInPool(store, poolName) {
+    if (poolName && GEAR_POOL_GROUPS[poolName]) {
+        let joined = [];
+        for (const storeName of GEAR_POOL_GROUPS[poolName]) {
+            joined = joined.concat(store.lists[storeName] || []);
+        }
+        return joined;
+    }
+    if (poolName && poolName !== "any_gear" && store.lists[poolName]) {
+        return store.lists[poolName];
+    }
+    return store.lists.allGear;
+}
+
+/**
+ * Picks which tier's gear one box pull comes from.
+ *
+ * A box of a given tier mostly holds its own tier's gear. The odds live in
+ * game_config.json under gear_tier_odds:
+ *   same_tier       - the box's own tier
+ *   one_tier_down   - the tier just below it
+ *   one_tier_up     - the tier just above it (a lucky pull)
+ *   further         - shared between every tier two or more steps away
+ * A tier that does not exist (nothing sits below creek) simply drops off, so
+ * a creek box ends up almost entirely creek gear.
+ *
+ * A box with no tier returns null, which means "any tier".
+ */
+function rollGearTier(store, tackleBox) {
+    if (!tackleBox.tier) {
+        return null;
+    }
+
+    const ladder = store.vocabulary.location_tiers || [];
+    const boxRank = ladder.indexOf(tackleBox.tier);
+    if (boxRank < 0) {
+        return null;
+    }
+
+    const odds = store.gameConfig.gear_tier_odds || {};
+    const readOdds = (name, fallback) => typeof odds[name] === "number" ? odds[name] : fallback;
+    const sameTier = readOdds("same_tier", 100);
+    const oneDown = readOdds("one_tier_down", 0);
+    const oneUp = readOdds("one_tier_up", 0);
+    const further = readOdds("further", 0);
+
+    let furtherCount = 0;
+    for (let rank = 0; rank < ladder.length; rank++) {
+        if (Math.abs(rank - boxRank) >= 2) {
+            furtherCount += 1;
+        }
+    }
+
+    const names = [];
+    const weights = [];
+    let total = 0;
+    for (let rank = 0; rank < ladder.length; rank++) {
+        const step = rank - boxRank;
+        let weight = 0;
+        if (step === 0) { weight = sameTier; }
+        else if (step === -1) { weight = oneDown; }
+        else if (step === 1) { weight = oneUp; }
+        else { weight = further / furtherCount; }
+
+        if (weight > 0) {
+            names.push(ladder[rank]);
+            weights.push(weight);
+            total += weight;
+        }
+    }
+
+    if (total <= 0) {
+        return tackleBox.tier;
+    }
+
+    let roll = randomFraction() * total;
+    for (let index = 0; index < names.length; index++) {
+        roll -= weights[index];
+        if (roll < 0) {
+            return names[index];
+        }
+    }
+    return names[names.length - 1];
 }
 
 /**
@@ -115,26 +208,46 @@ function rollRarity(store, tackleBox, minimumRarity) {
  * wantedRarity itself. That is what the caller stamps onto the instance it
  * creates - see addGear's rolledRarity parameter.
  */
-function pickGearOfRarity(store, poolName, wantedRarity) {
+function pickGearOfRarity(store, poolName, wantedRarity, tierChoices) {
     const ladder = store.vocabulary.rarities || [];
-    let rank = rarityRank(store, wantedRarity);
 
-    while (rank >= 0) {
-        const rarityName = ladder[rank];
-        const candidates = findGearOfRarity(store, poolName, rarityName);
+    // tierChoices is the rolled tier first, then what to fall back to if that
+    // tier has nothing in this pool - the box's own tier, then any tier at all.
+    const tiersToTry = Array.isArray(tierChoices) && tierChoices.length > 0 ? tierChoices : [null];
 
-        if (candidates.length > 0) {
-            return {
-                gear: pickOneFrom(candidates),
-                rarityRolled: wantedRarity,
-                rarityGiven: rarityName
-            };
+    for (const tierName of tiersToTry) {
+        let rank = rarityRank(store, wantedRarity);
+
+        while (rank >= 0) {
+            const rarityName = ladder[rank];
+            const candidates = findGearOfRarity(store, poolName, rarityName, tierName);
+
+            if (candidates.length > 0) {
+                return {
+                    gear: pickOneFrom(candidates),
+                    rarityRolled: wantedRarity,
+                    rarityGiven: rarityName
+                };
+            }
+            rank -= 1;
         }
-        rank -= 1;
     }
 
     // There is no gear at all. The validator will have said so loudly.
     return null;
+}
+
+/**
+ * The tiers one pull should try, in order: the tier it rolled, then the box's
+ * own tier, then anything. Duplicates are fine - trying a tier twice costs
+ * nothing and finds nothing new.
+ */
+function tierChoicesFor(rolledTier, tackleBox) {
+    const choices = [];
+    if (rolledTier) { choices.push(rolledTier); }
+    if (tackleBox && tackleBox.tier) { choices.push(tackleBox.tier); }
+    choices.push(null);
+    return choices;
 }
 
 /**
@@ -178,7 +291,8 @@ function rollTackleBoxContents(store, gameState, tackleBox) {
         }
 
         const rarityName = rollRarity(store, tackleBox, minimumRarity);
-        const picked = pickGearOfRarity(store, poolName, rarityName);
+        const rolledTier = rollGearTier(store, tackleBox);
+        const picked = pickGearOfRarity(store, poolName, rarityName, tierChoicesFor(rolledTier, tackleBox));
 
         if (picked) {
             results.push({
@@ -250,7 +364,7 @@ function applyPity(store, gameState, tackleBox, results) {
     // hit still honours what the box promised - a Reel Case's pity payout is
     // still a reel, never whatever "any_gear" happened to turn up.
     const worstPool = results[worstIndex].poolName || "any_gear";
-    const picked = pickGearOfRarity(store, worstPool, pity.rarity);
+    const picked = pickGearOfRarity(store, worstPool, pity.rarity, tierChoicesFor(null, tackleBox));
     if (!picked) {
         return results;
     }

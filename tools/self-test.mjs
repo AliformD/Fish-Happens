@@ -48,7 +48,7 @@ const {
     isLocationUnlocked, unlockLocation, travelToLocation, computeTravelFee,
     isBoatRentalActive, listFishableDepths, rentBoat,
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
-    findGearOfRarity, pickGearOfRarity, rollRarity, rarityToStampOnInstance,
+    findGearOfRarity, pickGearOfRarity, rollRarity, rarityToStampOnInstance, rollGearTier, GEAR_POOL_GROUPS,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBoat, playerOwnsBoat, boatIsAvailable, describeBoatChain, hasReachedOceanTier,
     buyBait, baitShelfPrice, sellGear, gearSellPrice,
@@ -2673,6 +2673,114 @@ check("pity never eats a guaranteed slot",
                     return false;
                 }
             }
+        }
+        return true;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Tier boxes - one item each, mostly their own tier's gear");
+
+const tierLadderForBoxes = store.vocabulary.location_tiers;
+
+check("every real tackle box hands out exactly one item",
+    store.lists.tackleboxes.length > 0 && store.lists.tackleboxes.every(box => box.slots === 1));
+
+check("every real tackle box names a real tier",
+    store.lists.tackleboxes.every(box => tierLadderForBoxes.includes(box.tier)));
+
+check("every tier has a Tackle Box and a Bait Box",
+    tierLadderForBoxes.every(tierName => {
+        const boxes = store.lists.tackleboxes.filter(box => box.tier === tierName);
+        const pools = boxes.map(box => box.guaranteed[0].pool);
+        return pools.includes("rods_reels_lines") && pools.includes("baits_lures_rigs");
+    }));
+
+check("each tier's boxes cost more than the tier below's, pool for pool",
+    ["rods_reels_lines", "baits_lures_rigs"].every(poolName => {
+        let lastCost = -1;
+        for (const tierName of tierLadderForBoxes) {
+            const box = store.lists.tackleboxes.find(b => b.tier === tierName && b.guaranteed[0].pool === poolName);
+            if (!box || box.cost <= lastCost) {
+                return false;
+            }
+            lastCost = box.cost;
+        }
+        return true;
+    }));
+
+check("every piece of boxable gear names a tier",
+    store.lists.allGear.every(gear => gear.excluded_from_boxes === true || tierLadderForBoxes.includes(gear.tier)));
+
+function shareOfTierFromBox(box, tierName, rolls) {
+    const state = richPlayer();
+    let matching = 0;
+    for (let attempt = 0; attempt < rolls; attempt++) {
+        const result = rollTackleBoxContents(store, state, box)[0];
+        if (result.gear.tier === tierName) {
+            matching += 1;
+        }
+    }
+    return matching / rolls;
+}
+
+check("a creek box is almost all creek gear, with only a rare lucky pull from higher up",
+    (function () {
+        const creekBox = store.lists.tackleboxes.find(box => box.tier === "creek");
+        const creekShare = shareOfTierFromBox(creekBox, "creek", 4000);
+        return creekShare > 0.94 && creekShare < 1;
+    })());
+
+check("an ocean box is mostly ocean gear, and its misses come from the lake below it",
+    (function () {
+        const oceanBox = store.lists.tackleboxes.find(box => box.tier === "ocean");
+        const oceanShare = shareOfTierFromBox(oceanBox, "ocean", 4000);
+        const lakeShare = shareOfTierFromBox(oceanBox, "lake", 4000);
+        return oceanShare > 0.85 && lakeShare > 0.03 && lakeShare < 0.15;
+    })());
+
+check("rollGearTier drops tiers that do not exist rather than returning nothing",
+    (function () {
+        const creekBox = store.lists.tackleboxes.find(box => box.tier === "creek");
+        for (let attempt = 0; attempt < 500; attempt++) {
+            if (!tierLadderForBoxes.includes(rollGearTier(store, creekBox))) {
+                return false;
+            }
+        }
+        return rollGearTier(store, { tier: undefined }) === null;
+    })());
+
+check("a Tackle Box only holds rods, reels or lines, and a Bait Box only baits, lures or rigs",
+    (function () {
+        const state = richPlayer();
+        for (const box of store.lists.tackleboxes) {
+            const allowed = GEAR_POOL_GROUPS[box.guaranteed[0].pool];
+            for (let attempt = 0; attempt < 150; attempt++) {
+                const result = rollTackleBoxContents(store, state, box)[0];
+                if (!allowed.includes(result.gear._storeName)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+check("rarer gear gets likelier with every tier - the rare-or-better share climbs box by box",
+    (function () {
+        const ladder = store.vocabulary.rarities;
+        const rareRank = ladder.indexOf("rare");
+        let lastShare = -1;
+        for (const tierName of tierLadderForBoxes) {
+            const box = store.lists.tackleboxes.find(b => b.tier === tierName && b.guaranteed[0].pool === "rods_reels_lines");
+            let rareOrBetter = 0;
+            for (const rarityName of Object.keys(box.rarity_odds)) {
+                if (ladder.indexOf(rarityName) >= rareRank) {
+                    rareOrBetter += box.rarity_odds[rarityName];
+                }
+            }
+            if (rareOrBetter <= lastShare) {
+                return false;
+            }
+            lastShare = rareOrBetter;
         }
         return true;
     })());
@@ -5828,9 +5936,14 @@ check("a real rig from the catalog can actually be lost through rollLureRigLossO
 })());
 
 check("a tackle box whose guaranteed pool names \"rigs\" only ever pulls real rigs, not leftover \"tackle\"", (function () {
-    const rigOnlyBox = store.lists.tackleboxes.find(box =>
-        Array.isArray(box.guaranteed) && box.guaranteed.some(g => g.pool === "rigs"));
-    if (!rigOnlyBox) { return false; }
+    // No real box is rigs-only any more (every tier's Bait Box rolls from
+    // baits_lures_rigs), so this builds one from a real box to prove the
+    // pool filter itself still works.
+    const rigOnlyBox = Object.assign({}, store.lists.tackleboxes[0], {
+        id: "test_rig_only_box", slots: 3, guaranteed: [
+            { slot: 1, pool: "rigs" }, { slot: 2, pool: "rigs" }, { slot: 3, pool: "rigs" }
+        ]
+    });
     const state = richPlayer();
     const results = rollTackleBoxContents(store, state, rigOnlyBox);
     return results.length > 0 && results.every(result => result.gear._storeName === "rigs");
@@ -6003,19 +6116,25 @@ check("stowGrantedGear still routes a real rod, reel, line, lure or rig id to ad
         && state.inventory.bait.length === baitCountBefore;
 })());
 
-check("a real tackle box whose guaranteed slots only ever name the \"baits\" pool delivers stackable bait, not orphaned gear rows", (function () {
-    const baitOnlyBox = store.lists.tackleboxes.find(box =>
-        Array.isArray(box.guaranteed) && box.guaranteed.length > 0
-        && box.guaranteed.every(g => g.pool === "baits"));
-    if (!baitOnlyBox) { return false; }
+check("a tackle box whose guaranteed slots only ever name the \"baits\" pool delivers stackable bait, not orphaned gear rows", (function () {
+    // Built from a real box, as above - the real Bait Boxes mix baits with
+    // lures and rigs now. This stows each pull exactly the way openTackleBox
+    // does (stowGrantedGear), which is the part that has to route bait.
+    const baitOnlyBox = Object.assign({}, store.lists.tackleboxes[0], {
+        id: "test_bait_only_box", slots: 2, guaranteed: [
+            { slot: 1, pool: "baits" }, { slot: 2, pool: "baits" }
+        ]
+    });
 
     const state = richPlayer();
     const gearCountBefore = state.inventory.gear.length;
-    const opened = openTackleBox(store, state, baitOnlyBox.id);
+    const results = rollTackleBoxContents(store, state, baitOnlyBox);
+    for (const result of results) {
+        stowGrantedGear(store, state, result.gear.id, rarityToStampOnInstance(result));
+    }
 
-    return opened.ok
-        && opened.results.length > 0
-        && opened.results.every(result => findBaitStack(state, result.gear.id) !== null)
+    return results.length > 0
+        && results.every(result => findBaitStack(state, result.gear.id) !== null)
         && state.inventory.gear.length === gearCountBefore;
 })());
 

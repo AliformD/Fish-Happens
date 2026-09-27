@@ -2,6 +2,7 @@
   {
     "id": "plain_hook_rig",
     "name": "Plain Hook",
+    "tier": "creek",
     "tags": [
       "worm",
       "insect"
@@ -12,12 +13,14 @@
   {
     "id": "weighted_hook_rig",
     "name": "Weighted Hook",
+    "tier": "creek",
     "value": 5,
     "description": "Live/dead bait. Adds casting weight."
   },
   {
     "id": "split_shot_rig",
     "name": "Split Shot",
+    "tier": "creek",
     "depth_bonus": [
       "mid"
     ],
@@ -31,6 +34,7 @@
   {
     "id": "slip_sinker_rig",
     "name": "Slip Sinker",
+    "tier": "creek",
     "depth_bonus": [
       "mid"
     ],
@@ -40,6 +44,7 @@
   {
     "id": "slip_bobber_rig",
     "name": "Slip Bobber",
+    "tier": "creek",
     "depth_bonus": [
       "mid"
     ],
@@ -54,6 +59,7 @@
   {
     "id": "fixed_bobber_rig",
     "name": "Fixed Bobber",
+    "tier": "creek",
     "depth_lock": [
       "shallow"
     ],
@@ -69,6 +75,7 @@
   {
     "id": "bottom_rig",
     "name": "Bottom Rig",
+    "tier": "river",
     "depth_bonus": [
       "deep"
     ],
@@ -81,6 +88,7 @@
   {
     "id": "sliding_sinker_rig",
     "name": "Sliding Sinker Rig",
+    "tier": "river",
     "depth_bonus": [
       "deep"
     ],
@@ -93,6 +101,7 @@
   {
     "id": "paternoster_rig",
     "name": "Paternoster Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -102,6 +111,7 @@
   {
     "id": "high_low_rig",
     "name": "High-Low Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -111,6 +121,7 @@
   {
     "id": "carolina_rig",
     "name": "Carolina Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.8
     },
@@ -120,6 +131,7 @@
   {
     "id": "texas_rig",
     "name": "Texas Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.8
     },
@@ -129,6 +141,7 @@
   {
     "id": "drop_shot_rig",
     "name": "Drop Shot Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.6,
       "walleye": 1.4
@@ -139,6 +152,7 @@
   {
     "id": "ned_rig",
     "name": "Ned Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.7
     },
@@ -148,6 +162,7 @@
   {
     "id": "wacky_rig",
     "name": "Wacky Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.7
     },
@@ -157,6 +172,7 @@
   {
     "id": "neko_rig",
     "name": "Neko Rig",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.7
     },
@@ -166,6 +182,7 @@
   {
     "id": "shaky_head_rig",
     "name": "Shaky Head",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.7
     },
@@ -175,6 +192,7 @@
   {
     "id": "football_jig_rig",
     "name": "Football Jig",
+    "tier": "river",
     "tags": [
       "jig"
     ],
@@ -190,6 +208,7 @@
   {
     "id": "swimbait_hook_rig",
     "name": "Swimbait Hook",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.5
     },
@@ -199,6 +218,7 @@
   {
     "id": "weighted_swimbait_rig",
     "name": "Weighted Swimbait",
+    "tier": "river",
     "family_weight_mods": {
       "bass": 1.5,
       "pike": 1.4
@@ -209,6 +229,7 @@
   {
     "id": "spinner_rig",
     "name": "Spinner Rig",
+    "tier": "river",
     "tags": [
       "spinner",
       "flash"
@@ -224,6 +245,7 @@
   {
     "id": "crawler_harness_rig",
     "name": "Crawler Harness",
+    "tier": "river",
     "tags": [
       "worm",
       "spinner"
@@ -240,6 +262,7 @@
   {
     "id": "three_way_rig",
     "name": "Three-Way Rig",
+    "tier": "river",
     "depth_bonus": [
       "deep"
     ],
@@ -249,12 +272,14 @@
   {
     "id": "drift_rig",
     "name": "Drift Rig",
+    "tier": "river",
     "value": 36,
     "description": "River fishing. Natural bait drift."
   },
   {
     "id": "live_bait_rig",
     "name": "Live Bait Rig",
+    "tier": "river",
     "tags": [
       "minnow"
     ],
@@ -264,6 +289,7 @@
   {
     "id": "dead_bait_rig",
     "name": "Dead Bait Rig",
+    "tier": "river",
     "family_weight_mods": {
       "pike": 1.5,
       "catfish": 1.4
@@ -274,6 +300,7 @@
   {
     "id": "steel_leader_rig",
     "name": "Steel Leader Rig",
+    "tier": "lake",
     "line_strength_bonus_lb": 10,
     "family_weight_mods": {
       "pike": 1.6,
@@ -285,6 +312,7 @@
   {
     "id": "steel_predator_rig",
     "name": "Steel Predator Rig",
+    "tier": "lake",
     "line_strength_bonus_lb": 14,
     "family_weight_mods": {
       "pike": 1.7,
@@ -296,6 +324,7 @@
   {
     "id": "steel_bobber_rig",
     "name": "Steel Bobber Rig",
+    "tier": "lake",
     "depth_lock": [
       "shallow"
     ],
@@ -309,6 +338,7 @@
   {
     "id": "steel_bottom_rig",
     "name": "Steel Bottom Rig",
+    "tier": "lake",
     "depth_bonus": [
       "deep"
     ],
@@ -322,6 +352,7 @@
   {
     "id": "trolling_rig",
     "name": "Trolling Rig",
+    "tier": "lake",
     "depth_bonus": [
       "mid"
     ],
@@ -334,6 +365,7 @@
   {
     "id": "downrigger_rig",
     "name": "Downrigger Rig",
+    "tier": "lake",
     "depth_bonus": [
       "deep"
     ],
@@ -343,6 +375,7 @@
   {
     "id": "planer_board_rig",
     "name": "Planer Board Rig",
+    "tier": "lake",
     "family_weight_mods": {
       "walleye": 1.5
     },
@@ -352,6 +385,7 @@
   {
     "id": "leadcore_rig",
     "name": "Leadcore Rig",
+    "tier": "lake",
     "depth_bonus": [
       "deep"
     ],
@@ -361,6 +395,7 @@
   {
     "id": "jigging_rig",
     "name": "Jigging Rig",
+    "tier": "lake",
     "tags": [
       "jig"
     ],
@@ -373,6 +408,7 @@
   {
     "id": "deep_jigging_rig",
     "name": "Deep Jigging Rig",
+    "tier": "ocean",
     "tags": [
       "jig"
     ],
@@ -385,6 +421,7 @@
   {
     "id": "heavy_bottom_rig",
     "name": "Heavy Bottom Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -394,6 +431,7 @@
   {
     "id": "deep_drop_rig",
     "name": "Deep Drop Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -403,6 +441,7 @@
   {
     "id": "electric_deep_drop_rig",
     "name": "Electric Deep Drop",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -412,6 +451,7 @@
   {
     "id": "heavy_bait_rig",
     "name": "Heavy Bait Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -421,6 +461,7 @@
   {
     "id": "stand_up_rig",
     "name": "Stand-Up Rig",
+    "tier": "ocean",
     "depth_bonus": [
       "deep"
     ],
@@ -430,18 +471,21 @@
   {
     "id": "surf_bait_rig",
     "name": "Surf Bait Rig",
+    "tier": "ocean",
     "value": 49,
     "description": "Shore fishing. Long-distance bait presentation."
   },
   {
     "id": "heavy_surf_rig",
     "name": "Heavy Surf Rig",
+    "tier": "ocean",
     "value": 49,
     "description": "Large shore fish. Heavy bait/rough conditions."
   },
   {
     "id": "sabiki_fish_finder_rig",
     "name": "Sabiki/Fish-Finder Rig",
+    "tier": "ocean",
     "tags": [
       "flash",
       "baitfish",
@@ -456,6 +500,7 @@
   {
     "id": "loaner_rig",
     "name": "Borrowed Rig",
+    "tier": "creek",
     "rarity": "common",
     "value": 0,
     "excluded_from_boxes": true,

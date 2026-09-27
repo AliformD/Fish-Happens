@@ -1,283 +1,198 @@
 [
   {
-    "id": "bait_bucket",
-    "name": "Bait Bucket",
-    "cost": 30,
-    "slots": 2,
+    "id": "creek_tackle_box",
+    "name": "Creek Tackle Box",
+    "cost": 40,
+    "tier": "creek",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "baits"
-      },
-      {
-        "slot": 2,
-        "pool": "baits"
+        "pool": "rods_reels_lines"
       }
     ],
     "rarity_odds": {
-      "common": 50,
-      "uncommon": 45,
-      "rare": 5
+      "common": 80,
+      "uncommon": 18,
+      "rare": 2
     },
     "pity": {
       "rarity": "uncommon",
-      "after_boxes": 5
+      "after_boxes": 6
     },
-    "description": "Nothing but bait. The cheapest way to try something your worm and bread never attract."
+    "description": "A dented tin from the bait shop by the creek. One rod, reel or line, sized for small water and small fish."
   },
   {
-    "id": "lure_tin",
-    "name": "Lure Tin",
-    "cost": 50,
-    "slots": 2,
+    "id": "creek_bait_box",
+    "name": "Creek Bait Box",
+    "cost": 20,
+    "tier": "creek",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "lures"
-      },
-      {
-        "slot": 2,
-        "pool": "lures"
+        "pool": "baits_lures_rigs"
       }
     ],
     "rarity_odds": {
-      "common": 50,
-      "uncommon": 45,
-      "rare": 5
+      "common": 80,
+      "uncommon": 18,
+      "rare": 2
     },
     "pity": {
-      "rarity": "rare",
+      "rarity": "uncommon",
       "after_boxes": 6
     },
-    "description": "Reusable, never runs out, never in the bait box you already own. Lures only."
+    "description": "A foam cup and a paper sack. One bait, lure or rig for sunfish, bass and catfish."
   },
   {
-    "id": "sinker_satchel",
-    "name": "Sinker Satchel",
-    "cost": 70,
-    "slots": 2,
+    "id": "river_tackle_box",
+    "name": "River Tackle Box",
+    "cost": 150,
+    "tier": "river",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "rigs"
-      },
-      {
-        "slot": 2,
-        "pool": "rigs"
+        "pool": "rods_reels_lines"
       }
     ],
     "rarity_odds": {
       "common": 55,
-      "uncommon": 40,
-      "rare": 5
-    },
-    "pity": {
-      "rarity": "rare",
-      "after_boxes": 6
-    },
-    "description": "Small extras for the tackle slot. Nothing here casts or reels, everything here changes what bites."
-  },
-  {
-    "id": "line_spool_box",
-    "name": "Line Spool Box",
-    "cost": 40,
-    "slots": 2,
-    "guaranteed": [
-      {
-        "slot": 1,
-        "pool": "lines"
-      },
-      {
-        "slot": 2,
-        "pool": "lines",
-        "min_rarity": "uncommon"
-      }
-    ],
-    "rarity_odds": {
-      "common": 60,
-      "uncommon": 20,
-      "rare": 10,
-      "epic": 5,
-      "legendary": 3,
-      "mythic": 2
-    },
-    "pity": {
-      "rarity": "epic",
-      "after_boxes": 8
-    },
-    "description": "Every spool in here is line. Solves one problem - your line isn't strong enough, or isn't quiet enough - without gambling on a rod you don't need."
-  },
-  {
-    "id": "starter_box",
-    "name": "Starter Tackle Box",
-    "cost": 115,
-    "slots": 3,
-    "guaranteed": [
-      {
-        "slot": 1,
-        "pool": "any_gear",
-        "min_rarity": "common"
-      }
-    ],
-    "rarity_odds": {
-      "common": 75,
-      "uncommon": 15,
-      "rare": 7,
-      "epic": 3
-    },
-    "pity": {
-      "rarity": "rare",
-      "after_boxes": 10
-    },
-    "description": "Cardboard and hope. Mostly line and sinkers, but everyone starts here."
-  },
-  {
-    "id": "standard_box",
-    "name": "Standard Tackle Box",
-    "cost": 150,
-    "slots": 5,
-    "guaranteed": [
-      {
-        "slot": 1,
-        "pool": "any_gear",
-        "min_rarity": "common"
-      },
-      {
-        "slot": 4,
-        "pool": "any_gear",
-        "min_rarity": "uncommon"
-      }
-    ],
-    "rarity_odds": {
-      "common": 66,
-      "uncommon": 24,
-      "rare": 7,
-      "epic": 2.5,
-      "legendary": 0.5
+      "uncommon": 32,
+      "rare": 11,
+      "epic": 2
     },
     "pity": {
       "rarity": "rare",
       "after_boxes": 8
     },
-    "description": "The workhorse box. A guaranteed uncommon in the last slot."
+    "description": "A proper plastic tackle box with a latch that works. One rod, reel or line with the backbone for moving water and river monsters."
   },
   {
-    "id": "pro_box",
-    "name": "Pro Series Tackle Box",
-    "cost": 600,
-    "slots": 7,
+    "id": "river_bait_box",
+    "name": "River Bait Box",
+    "cost": 75,
+    "tier": "river",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "any_gear",
-        "min_rarity": "uncommon"
-      },
-      {
-        "slot": 5,
-        "pool": "any_gear",
-        "min_rarity": "rare"
+        "pool": "baits_lures_rigs"
       }
     ],
     "rarity_odds": {
-      "common": 25,
-      "uncommon": 40,
-      "rare": 26,
-      "epic": 6.5,
-      "legendary": 2.4,
-      "mythic": 0.1
+      "common": 55,
+      "uncommon": 32,
+      "rare": 11,
+      "epic": 2
     },
     "pity": {
-      "rarity": "epic",
-      "after_boxes": 9
+      "rarity": "rare",
+      "after_boxes": 8
     },
-    "description": "Sealed hard case. A guaranteed rare in the last slot, and the only box that can hold a mythic."
+    "description": "Crankbaits, drift rigs and something that smells awful. One bait, lure or rig for the rivers."
   },
   {
-    "id": "reel_case",
-    "name": "Reel Case",
-    "cost": 85,
-    "slots": 3,
+    "id": "lake_tackle_box",
+    "name": "Lake Tackle Box",
+    "cost": 500,
+    "tier": "lake",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "reels"
-      },
-      {
-        "slot": 3,
-        "pool": "reels",
-        "min_rarity": "uncommon"
-      }
-    ],
-    "rarity_odds": {
-      "common": 35,
-      "rare": 40,
-      "epic": 20,
-      "legendary": 5
-    },
-    "pity": {
-      "rarity": "epic",
-      "after_boxes": 7
-    },
-    "description": "Nothing but reels, with a rare or better guaranteed in the second slot. For when the rod is fine and the reel is holding you back."
-  },
-  {
-    "id": "rod_rack",
-    "name": "Rod Rack",
-    "cost": 160,
-    "slots": 3,
-    "guaranteed": [
-      {
-        "slot": 1,
-        "pool": "rods"
-      },
-      {
-        "slot": 3,
-        "pool": "rods",
-        "min_rarity": "uncommon"
+        "pool": "rods_reels_lines"
       }
     ],
     "rarity_odds": {
       "common": 30,
-      "rare": 25,
-      "epic": 20,
-      "legendary": 20,
-      "mythic": 5
+      "uncommon": 38,
+      "rare": 22,
+      "epic": 8,
+      "legendary": 2
     },
     "pity": {
       "rarity": "epic",
-      "after_boxes": 5
+      "after_boxes": 10
     },
-    "description": "Nothing but rods, with a rare or better guaranteed in the second slot. Deep water and big fish both start here."
+    "description": "A hard case with trolling decals on the lid. One rod, reel or line for big open water and the deep drop-offs."
   },
   {
-    "id": "deep_sea_crate",
-    "name": "Deep Sea Crate",
-    "cost": 480,
-    "slots": 5,
+    "id": "lake_bait_box",
+    "name": "Lake Bait Box",
+    "cost": 250,
+    "tier": "lake",
+    "slots": 1,
     "guaranteed": [
       {
         "slot": 1,
-        "pool": "any_gear",
-        "min_rarity": "uncommon"
-      },
-      {
-        "slot": 6,
-        "pool": "any_gear",
-        "min_rarity": "epic"
+        "pool": "baits_lures_rigs"
       }
     ],
     "rarity_odds": {
-      "common": 20,
+      "common": 30,
+      "uncommon": 38,
+      "rare": 22,
+      "epic": 8,
+      "legendary": 2
+    },
+    "pity": {
+      "rarity": "epic",
+      "after_boxes": 10
+    },
+    "description": "Steel leaders, big swimbaits and downrigger clips. One bait, lure or rig for lake predators."
+  },
+  {
+    "id": "ocean_tackle_box",
+    "name": "Offshore Tackle Crate",
+    "cost": 1600,
+    "tier": "ocean",
+    "slots": 1,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "rods_reels_lines"
+      }
+    ],
+    "rarity_odds": {
+      "common": 15,
       "uncommon": 30,
-      "rare": 25,
-      "epic": 15,
-      "legendary": 8,
-      "mythic": 2
+      "rare": 30,
+      "epic": 17,
+      "legendary": 7,
+      "mythic": 1
     },
     "pity": {
       "rarity": "legendary",
-      "after_boxes": 4
+      "after_boxes": 12
     },
-    "description": "The serious purchase. Six slots, a guaranteed epic in the last one, and better odds at every tier than anything cheaper."
+    "description": "A salt-crusted crate off a charter boat. One rod, reel or line built for surf, reefs and blue water."
+  },
+  {
+    "id": "ocean_bait_box",
+    "name": "Saltwater Bait Cooler",
+    "cost": 800,
+    "tier": "ocean",
+    "slots": 1,
+    "guaranteed": [
+      {
+        "slot": 1,
+        "pool": "baits_lures_rigs"
+      }
+    ],
+    "rarity_odds": {
+      "common": 15,
+      "uncommon": 30,
+      "rare": 30,
+      "epic": 17,
+      "legendary": 7,
+      "mythic": 1
+    },
+    "pity": {
+      "rarity": "legendary",
+      "after_boxes": 12
+    },
+    "description": "A cooler full of ice, squid and heavy rigs. One bait, lure or rig for the ocean."
   }
 ]

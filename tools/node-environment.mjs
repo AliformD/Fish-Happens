@@ -86,6 +86,7 @@ const NAMES_THE_TOOLS_USE = [
     "isBoatRentalActive", "listFishableDepths", "refreshBoatRental", "refreshBoatOwnership", "rentBoat",
     "openTackleBox", "rollTackleBoxContents", "boxesUntilPity", "rollSpecialGrants",
     "findGearOfRarity", "pickGearOfRarity", "rollRarity", "rarityToStampOnInstance",
+    "rollGearTier", "listGearInPool", "tierChoicesFor", "GEAR_POOL_GROUPS",
     "buyUpgrade", "playerOwnsUpgrade", "upgradeIsAvailable", "describeUpgradeChain",
     "buyBoat", "playerOwnsBoat", "boatIsAvailable", "describeBoatChain", "hasReachedOceanTier",
     "buyBait", "baitShelfPrice", "sellGear", "gearSellPrice", "gearCanBeSold",

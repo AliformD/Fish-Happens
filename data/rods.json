@@ -2,6 +2,7 @@
   {
     "id": "creek_finesse_rod",
     "name": "Creek Finesse",
+    "tier": "creek",
     "rarity": "common",
     "power": "ultralight",
     "action": "moderate_fast",
@@ -16,6 +17,7 @@
   {
     "id": "panfish_feather_rod",
     "name": "Panfish Feather",
+    "tier": "creek",
     "power": "ultralight",
     "action": "fast",
     "length": "short",
@@ -29,6 +31,7 @@
   {
     "id": "crappie_light_rod",
     "name": "Crappie Light",
+    "tier": "creek",
     "power": "light",
     "action": "moderate_fast",
     "length": "medium_short",
@@ -43,6 +46,7 @@
   {
     "id": "pond_picker_rod",
     "name": "Pond Picker",
+    "tier": "creek",
     "power": "light",
     "action": "fast",
     "length": "medium_short",
@@ -57,6 +61,7 @@
   {
     "id": "trout_stream_rod",
     "name": "Trout Stream",
+    "tier": "creek",
     "power": "light",
     "action": "moderate",
     "length": "medium_short",
@@ -71,6 +76,7 @@
   {
     "id": "ultralight_explorer_rod",
     "name": "Ultralight Explorer",
+    "tier": "creek",
     "power": "ultralight",
     "action": "fast",
     "length": "medium_short",
@@ -84,6 +90,7 @@
   {
     "id": "finesse_creek_rod",
     "name": "Finesse Creek",
+    "tier": "creek",
     "power": "light",
     "action": "fast",
     "length": "medium_short",
@@ -98,6 +105,7 @@
   {
     "id": "light_float_rod",
     "name": "Light Float Rod",
+    "tier": "creek",
     "power": "light",
     "action": "moderate",
     "length": "medium",
@@ -112,6 +120,7 @@
   {
     "id": "walleye_finesse_rod",
     "name": "Walleye Finesse",
+    "tier": "river",
     "power": "medium_light",
     "action": "fast",
     "length": "medium_short",
@@ -126,6 +135,7 @@
   {
     "id": "ned_finesse_rod",
     "name": "Ned Finesse",
+    "tier": "river",
     "power": "medium_light",
     "action": "extra_fast",
     "length": "medium_short",
@@ -140,6 +150,7 @@
   {
     "id": "drop_shot_specialist_rod",
     "name": "Drop Shot Specialist",
+    "tier": "river",
     "power": "medium_light",
     "action": "fast",
     "length": "medium",
@@ -154,6 +165,7 @@
   {
     "id": "finesse_bass_rod",
     "name": "Finesse Bass",
+    "tier": "creek",
     "rarity": "common",
     "power": "medium_light",
     "action": "fast",
@@ -169,6 +181,7 @@
   {
     "id": "all_around_spinning_rod",
     "name": "All-Around Spinning",
+    "tier": "river",
     "power": "medium",
     "action": "fast",
     "length": "medium_short",
@@ -183,6 +196,7 @@
   {
     "id": "river_walleye_rod",
     "name": "River Walleye",
+    "tier": "river",
     "power": "medium",
     "action": "fast",
     "length": "medium",
@@ -197,6 +211,7 @@
   {
     "id": "jerkbait_spinning_rod",
     "name": "Jerkbait Spinning",
+    "tier": "river",
     "power": "medium",
     "action": "moderate_fast",
     "length": "medium_short",
@@ -211,6 +226,7 @@
   {
     "id": "bass_distance_rod",
     "name": "Bass Distance",
+    "tier": "river",
     "power": "medium",
     "action": "fast",
     "length": "medium",
@@ -225,6 +241,7 @@
   {
     "id": "inshore_light_rod",
     "name": "Inshore Light",
+    "tier": "ocean",
     "power": "medium",
     "action": "fast",
     "length": "medium",
@@ -239,6 +256,7 @@
   {
     "id": "light_surf_rod",
     "name": "Light Surf",
+    "tier": "ocean",
     "power": "medium",
     "action": "moderate_fast",
     "length": "long",
@@ -253,6 +271,7 @@
   {
     "id": "shore_distance_rod",
     "name": "Shore Distance",
+    "tier": "ocean",
     "power": "medium_heavy",
     "action": "moderate",
     "length": "extra_long",
@@ -267,6 +286,7 @@
   {
     "id": "steelhead_drift_rod",
     "name": "Steelhead Drift",
+    "tier": "river",
     "power": "medium_light",
     "action": "moderate",
     "length": "long",
@@ -281,6 +301,7 @@
   {
     "id": "steelhead_long_drift_rod",
     "name": "Steelhead Long Drift",
+    "tier": "river",
     "power": "medium",
     "action": "moderate",
     "length": "extra_long",
@@ -295,6 +316,7 @@
   {
     "id": "bass_all_rounder_rod",
     "name": "Bass All-Rounder",
+    "tier": "river",
     "power": "medium",
     "action": "fast",
     "length": "medium_short",
@@ -309,6 +331,7 @@
   {
     "id": "jerkbait_caster_rod",
     "name": "Jerkbait Caster",
+    "tier": "river",
     "power": "medium",
     "action": "moderate",
     "length": "medium_short",
@@ -323,6 +346,7 @@
   {
     "id": "crankbait_caster_rod",
     "name": "Crankbait Caster",
+    "tier": "river",
     "power": "medium",
     "action": "moderate",
     "length": "medium",
@@ -337,6 +361,7 @@
   {
     "id": "spinnerbait_caster_rod",
     "name": "Spinnerbait Caster",
+    "tier": "river",
     "power": "medium_heavy",
     "action": "moderate_fast",
     "length": "medium",
@@ -351,6 +376,7 @@
   {
     "id": "texas_rig_caster_rod",
     "name": "Texas Rig Caster",
+    "tier": "river",
     "power": "medium_heavy",
     "action": "fast",
     "length": "medium",
@@ -365,6 +391,7 @@
   {
     "id": "bass_jig_caster_rod",
     "name": "Bass Jig Caster",
+    "tier": "river",
     "power": "medium_heavy",
     "action": "fast",
     "length": "medium",
@@ -379,6 +406,7 @@
   {
     "id": "frog_heavy_caster_rod",
     "name": "Frog Heavy Caster",
+    "tier": "lake",
     "power": "heavy",
     "action": "fast",
     "length": "medium",
@@ -393,6 +421,7 @@
   {
     "id": "flipping_stick_rod",
     "name": "Flipping Stick",
+    "tier": "lake",
     "power": "heavy",
     "action": "extra_fast",
     "length": "medium",
@@ -407,6 +436,7 @@
   {
     "id": "big_swimbait_caster_rod",
     "name": "Big Swimbait Caster",
+    "tier": "lake",
     "power": "heavy",
     "action": "moderate_fast",
     "length": "medium",
@@ -421,6 +451,7 @@
   {
     "id": "muskie_hunter_rod",
     "name": "Muskie Hunter",
+    "tier": "lake",
     "power": "extra_heavy",
     "action": "fast",
     "length": "medium",
@@ -435,6 +466,7 @@
   {
     "id": "river_predator_rod",
     "name": "River Predator",
+    "tier": "river",
     "power": "heavy",
     "action": "fast",
     "length": "medium",
@@ -449,6 +481,7 @@
   {
     "id": "heavy_swimbait_rod",
     "name": "Heavy Swimbait",
+    "tier": "lake",
     "power": "extra_heavy",
     "action": "moderate_fast",
     "length": "medium",
@@ -463,6 +496,7 @@
   {
     "id": "catfish_caster_rod",
     "name": "Catfish Caster",
+    "tier": "river",
     "power": "heavy",
     "action": "moderate",
     "length": "medium",
@@ -477,6 +511,7 @@
   {
     "id": "big_catfish_rod",
     "name": "Big Catfish",
+    "tier": "river",
     "power": "heavy",
     "action": "moderate",
     "length": "long",
@@ -491,6 +526,7 @@
   {
     "id": "monster_catfish_rod",
     "name": "Monster Catfish",
+    "tier": "river",
     "power": "extra_heavy",
     "action": "moderate",
     "length": "extra_long",
@@ -505,6 +541,7 @@
   {
     "id": "river_monster_rod",
     "name": "River Monster",
+    "tier": "river",
     "power": "extra_heavy",
     "action": "fast",
     "length": "long",
@@ -519,6 +556,7 @@
   {
     "id": "great_lakes_trolling_rod",
     "name": "Great Lakes Trolling",
+    "tier": "lake",
     "power": "medium_heavy",
     "action": "moderate",
     "length": "medium",
@@ -533,6 +571,7 @@
   {
     "id": "salmon_trolling_rod",
     "name": "Salmon Trolling",
+    "tier": "lake",
     "power": "medium_heavy",
     "action": "moderate",
     "length": "long",
@@ -547,6 +586,7 @@
   {
     "id": "heavy_lake_trolling_rod",
     "name": "Heavy Lake Trolling",
+    "tier": "lake",
     "power": "heavy",
     "action": "moderate",
     "length": "long",
@@ -561,6 +601,7 @@
   {
     "id": "downrigger_heavy_rod",
     "name": "Downrigger Heavy",
+    "tier": "lake",
     "power": "heavy",
     "action": "moderate",
     "length": "medium",
@@ -575,6 +616,7 @@
   {
     "id": "big_lake_rod",
     "name": "Big Lake Rod",
+    "tier": "lake",
     "power": "heavy",
     "action": "moderate_fast",
     "length": "long",
@@ -589,6 +631,7 @@
   {
     "id": "surf_predator_rod",
     "name": "Surf Predator",
+    "tier": "ocean",
     "power": "heavy",
     "action": "moderate",
     "length": "extra_long",
@@ -603,6 +646,7 @@
   {
     "id": "heavy_surf_rod",
     "name": "Heavy Surf",
+    "tier": "ocean",
     "power": "heavy",
     "action": "moderate",
     "length": "extra_long",
@@ -617,6 +661,7 @@
   {
     "id": "giant_surf_rod",
     "name": "Giant Surf",
+    "tier": "ocean",
     "power": "extra_heavy",
     "action": "moderate",
     "length": "extra_long",
@@ -631,6 +676,7 @@
   {
     "id": "inshore_heavy_rod",
     "name": "Inshore Heavy",
+    "tier": "ocean",
     "power": "medium_heavy",
     "action": "fast",
     "length": "medium",
@@ -645,6 +691,7 @@
   {
     "id": "offshore_jigging_rod",
     "name": "Offshore Jigging",
+    "tier": "ocean",
     "power": "heavy",
     "action": "fast",
     "length": "medium_short",
@@ -659,6 +706,7 @@
   {
     "id": "heavy_jigging_rod",
     "name": "Heavy Jigging",
+    "tier": "ocean",
     "power": "extra_heavy",
     "action": "fast",
     "length": "short",
@@ -673,6 +721,7 @@
   {
     "id": "offshore_stand_up_rod",
     "name": "Offshore Stand-Up",
+    "tier": "ocean",
     "power": "extra_heavy",
     "action": "moderate_fast",
     "length": "short",
@@ -687,6 +736,7 @@
   {
     "id": "offshore_stand_up_heavy_rod",
     "name": "Offshore Stand-Up Heavy",
+    "tier": "ocean",
     "power": "big_game",
     "action": "moderate",
     "length": "short",
@@ -700,6 +750,7 @@
   {
     "id": "deep_sea_electric_rod",
     "name": "Deep Sea Electric",
+    "tier": "ocean",
     "power": "big_game",
     "action": "moderate",
     "length": "short",
@@ -713,6 +764,7 @@
   {
     "id": "deep_drop_electric_rod",
     "name": "Deep Drop Electric",
+    "tier": "ocean",
     "power": "big_game",
     "action": "moderate",
     "length": "short",
@@ -726,6 +778,7 @@
   {
     "id": "monster_electric_rod",
     "name": "Monster Electric",
+    "tier": "ocean",
     "power": "monster",
     "action": "moderate",
     "length": "medium_short",
@@ -739,6 +792,7 @@
   {
     "id": "heavy_boat_rail_rod",
     "name": "Heavy Boat Rail",
+    "tier": "ocean",
     "power": "big_game",
     "action": "moderate",
     "length": "medium_short",
@@ -752,6 +806,7 @@
   {
     "id": "big_game_chair_rod",
     "name": "Big Game Chair Rod",
+    "tier": "ocean",
     "power": "monster",
     "action": "moderate",
     "length": "short",
@@ -765,6 +820,7 @@
   {
     "id": "loaner_rod",
     "name": "Borrowed Rod",
+    "tier": "creek",
     "rarity": "common",
     "power": "ultralight",
     "action": "slow",

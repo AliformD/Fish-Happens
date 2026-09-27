@@ -2,6 +2,7 @@
   {
     "id": "creek_button_50_reel",
     "name": "Creek Button 50",
+    "tier": "creek",
     "rarity": "common",
     "family": "spincast",
     "retrieve_speed": 0.96,
@@ -12,6 +13,7 @@
   {
     "id": "panfish_button_80_reel",
     "name": "Panfish Button 80",
+    "tier": "creek",
     "family": "spincast",
     "retrieve_speed": 1,
     "drag_lb": 6,
@@ -21,6 +23,7 @@
   {
     "id": "youth_explorer_100_reel",
     "name": "Youth Explorer 100",
+    "tier": "creek",
     "family": "spincast",
     "retrieve_speed": 1.02,
     "drag_lb": 7,
@@ -30,6 +33,7 @@
   {
     "id": "pond_caster_120_reel",
     "name": "Pond Caster 120",
+    "tier": "creek",
     "family": "spincast",
     "retrieve_speed": 1.04,
     "drag_lb": 9,
@@ -39,6 +43,7 @@
   {
     "id": "easycast_150_reel",
     "name": "EasyCast 150",
+    "tier": "creek",
     "family": "spincast",
     "retrieve_speed": 1.06,
     "drag_lb": 10,
@@ -48,6 +53,7 @@
   {
     "id": "heavy_button_200_reel",
     "name": "Heavy Button 200",
+    "tier": "creek",
     "family": "spincast",
     "retrieve_speed": 1,
     "drag_lb": 12,
@@ -57,6 +63,7 @@
   {
     "id": "feather_500_reel",
     "name": "Feather 500",
+    "tier": "creek",
     "family": "spinning",
     "retrieve_speed": 1,
     "drag_lb": 5,
@@ -66,6 +73,7 @@
   {
     "id": "creek_1000_reel",
     "name": "Creek 1000",
+    "tier": "creek",
     "family": "spinning",
     "retrieve_speed": 1.02,
     "drag_lb": 7,
@@ -75,6 +83,7 @@
   {
     "id": "finesse_1500_reel",
     "name": "Finesse 1500",
+    "tier": "creek",
     "family": "spinning",
     "retrieve_speed": 1.04,
     "drag_lb": 8,
@@ -84,6 +93,7 @@
   {
     "id": "light_2000_reel",
     "name": "Light 2000",
+    "tier": "creek",
     "family": "spinning",
     "retrieve_speed": 1.04,
     "drag_lb": 10,
@@ -93,6 +103,7 @@
   {
     "id": "walleye_2500_reel",
     "name": "Walleye 2500",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.04,
     "drag_lb": 12,
@@ -102,6 +113,7 @@
   {
     "id": "bass_2500_reel",
     "name": "Bass 2500",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.2,
     "drag_lb": 12,
@@ -111,6 +123,7 @@
   {
     "id": "all_round_3000_reel",
     "name": "All-Round 3000",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.16,
     "drag_lb": 15,
@@ -120,6 +133,7 @@
   {
     "id": "power_3000_reel",
     "name": "Power 3000",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.24,
     "drag_lb": 17,
@@ -129,6 +143,7 @@
   {
     "id": "bass_pro_3500_reel",
     "name": "Bass Pro 3500",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.24,
     "drag_lb": 18,
@@ -138,6 +153,7 @@
   {
     "id": "river_4000_reel",
     "name": "River 4000",
+    "tier": "river",
     "family": "spinning",
     "retrieve_speed": 1.12,
     "drag_lb": 20,
@@ -147,6 +163,7 @@
   {
     "id": "inshore_4000_reel",
     "name": "Inshore 4000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.2,
     "drag_lb": 22,
@@ -156,6 +173,7 @@
   {
     "id": "distance_5000_reel",
     "name": "Distance 5000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.12,
     "drag_lb": 25,
@@ -165,6 +183,7 @@
   {
     "id": "surf_6000_reel",
     "name": "Surf 6000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.1,
     "drag_lb": 28,
@@ -174,6 +193,7 @@
   {
     "id": "heavy_surf_8000_reel",
     "name": "Heavy Surf 8000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.06,
     "drag_lb": 32,
@@ -183,6 +203,7 @@
   {
     "id": "predator_8000_reel",
     "name": "Predator 8000",
+    "tier": "lake",
     "family": "spinning",
     "retrieve_speed": 1.16,
     "drag_lb": 35,
@@ -192,6 +213,7 @@
   {
     "id": "offshore_10000_reel",
     "name": "Offshore 10000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.12,
     "drag_lb": 40,
@@ -201,6 +223,7 @@
   {
     "id": "offshore_14000_reel",
     "name": "Offshore 14000",
+    "tier": "ocean",
     "family": "spinning",
     "retrieve_speed": 1.06,
     "drag_lb": 45,
@@ -210,6 +233,7 @@
   {
     "id": "finesse_caster_70_reel",
     "name": "Finesse Caster 70",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.42,
     "drag_lb": 8,
@@ -219,6 +243,7 @@
   {
     "id": "light_caster_100_reel",
     "name": "Light Caster 100",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.36,
     "drag_lb": 10,
@@ -228,6 +253,7 @@
   {
     "id": "bass_caster_150_reel",
     "name": "Bass Caster 150",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.42,
     "drag_lb": 14,
@@ -237,6 +263,7 @@
   {
     "id": "power_caster_150_reel",
     "name": "Power Caster 150",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.28,
     "drag_lb": 16,
@@ -246,6 +273,7 @@
   {
     "id": "fast_caster_150_reel",
     "name": "Fast Caster 150",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.62,
     "drag_lb": 15,
@@ -255,6 +283,7 @@
   {
     "id": "crank_caster_200_reel",
     "name": "Crank Caster 200",
+    "tier": "river",
     "family": "baitcast",
     "retrieve_speed": 1.1,
     "drag_lb": 15,
@@ -264,6 +293,7 @@
   {
     "id": "heavy_caster_200_reel",
     "name": "Heavy Caster 200",
+    "tier": "lake",
     "family": "baitcast",
     "retrieve_speed": 1.26,
     "drag_lb": 20,
@@ -273,6 +303,7 @@
   {
     "id": "swimbait_caster_300_reel",
     "name": "Swimbait Caster 300",
+    "tier": "lake",
     "family": "baitcast",
     "retrieve_speed": 1.24,
     "drag_lb": 22,
@@ -282,6 +313,7 @@
   {
     "id": "predator_caster_300_reel",
     "name": "Predator Caster 300",
+    "tier": "lake",
     "family": "baitcast",
     "retrieve_speed": 1.4,
     "drag_lb": 25,
@@ -291,6 +323,7 @@
   {
     "id": "monster_caster_400_reel",
     "name": "Monster Caster 400",
+    "tier": "lake",
     "family": "baitcast",
     "retrieve_speed": 1.16,
     "drag_lb": 28,
@@ -300,6 +333,7 @@
   {
     "id": "surf_conventional_20_reel",
     "name": "Surf Conventional 20",
+    "tier": "ocean",
     "family": "conventional",
     "retrieve_speed": 1.06,
     "drag_lb": 15,
@@ -309,6 +343,7 @@
   {
     "id": "beach_caster_30_reel",
     "name": "Beach Caster 30",
+    "tier": "ocean",
     "family": "conventional",
     "retrieve_speed": 1.02,
     "drag_lb": 20,
@@ -318,6 +353,7 @@
   {
     "id": "long_cast_40_reel",
     "name": "Long Cast 40",
+    "tier": "ocean",
     "family": "conventional",
     "retrieve_speed": 1,
     "drag_lb": 25,
@@ -327,6 +363,7 @@
   {
     "id": "heavy_surf_50_reel",
     "name": "Heavy Surf 50",
+    "tier": "ocean",
     "family": "conventional",
     "retrieve_speed": 0.96,
     "drag_lb": 30,
@@ -336,6 +373,7 @@
   {
     "id": "predator_surf_60_reel",
     "name": "Predator Surf 60",
+    "tier": "ocean",
     "family": "conventional",
     "retrieve_speed": 0.92,
     "drag_lb": 35,
@@ -345,6 +383,7 @@
   {
     "id": "lake_troller_20_reel",
     "name": "Lake Troller 20",
+    "tier": "river",
     "family": "conventional_trolling",
     "retrieve_speed": 0.96,
     "drag_lb": 18,
@@ -354,6 +393,7 @@
   {
     "id": "great_lakes_30_reel",
     "name": "Great Lakes 30",
+    "tier": "lake",
     "family": "conventional_trolling",
     "retrieve_speed": 0.9,
     "drag_lb": 22,
@@ -363,6 +403,7 @@
   {
     "id": "deep_troller_40_reel",
     "name": "Deep Troller 40",
+    "tier": "lake",
     "family": "conventional_trolling",
     "retrieve_speed": 0.86,
     "drag_lb": 28,
@@ -372,6 +413,7 @@
   {
     "id": "heavy_troller_50_reel",
     "name": "Heavy Troller 50",
+    "tier": "lake",
     "family": "conventional_trolling",
     "retrieve_speed": 0.82,
     "drag_lb": 32,
@@ -381,6 +423,7 @@
   {
     "id": "big_water_70_reel",
     "name": "Big Water 70",
+    "tier": "lake",
     "family": "conventional_trolling",
     "retrieve_speed": 0.76,
     "drag_lb": 40,
@@ -390,6 +433,7 @@
   {
     "id": "two_speed_80_reel",
     "name": "Two-Speed 80",
+    "tier": "ocean",
     "family": "conventional_trolling",
     "retrieve_speed": 1.2,
     "drag_lb": 50,
@@ -399,6 +443,7 @@
   {
     "id": "creek_fly_1_reel",
     "name": "Creek Fly 1",
+    "tier": "creek",
     "family": "fly",
     "value": 40,
     "description": "Light fly reel - Tiny trout/panfish"
@@ -406,6 +451,7 @@
   {
     "id": "trout_fly_3_reel",
     "name": "Trout Fly 3",
+    "tier": "creek",
     "family": "fly",
     "value": 40,
     "description": "Light fly reel - Small trout"
@@ -413,6 +459,7 @@
   {
     "id": "general_fly_5_reel",
     "name": "General Fly 5",
+    "tier": "river",
     "family": "fly",
     "value": 80,
     "description": "Medium fly reel - Trout/bass"
@@ -420,6 +467,7 @@
   {
     "id": "bass_fly_7_reel",
     "name": "Bass Fly 7",
+    "tier": "river",
     "family": "fly",
     "value": 80,
     "description": "Medium fly reel - Bass"
@@ -427,6 +475,7 @@
   {
     "id": "river_salmon_9_reel",
     "name": "River Salmon 9",
+    "tier": "river",
     "family": "fly",
     "value": 150,
     "description": "Heavy fly reel - Salmon/steelhead"
@@ -434,6 +483,7 @@
   {
     "id": "saltwater_fly_11_reel",
     "name": "Saltwater Fly 11",
+    "tier": "ocean",
     "family": "fly",
     "value": 150,
     "description": "Heavy fly reel - Large saltwater"
@@ -441,6 +491,7 @@
   {
     "id": "deep_assist_500_reel",
     "name": "Deep Assist 500",
+    "tier": "lake",
     "family": "electric",
     "drag_lb": 35,
     "value": 700,
@@ -449,6 +500,7 @@
   {
     "id": "electric_800_reel",
     "name": "Electric 800",
+    "tier": "ocean",
     "family": "electric",
     "drag_lb": 45,
     "value": 900,
@@ -457,6 +509,7 @@
   {
     "id": "deep_hunter_1000_reel",
     "name": "Deep Hunter 1000",
+    "tier": "ocean",
     "family": "electric",
     "drag_lb": 55,
     "value": 1100,
@@ -465,6 +518,7 @@
   {
     "id": "power_drop_1500_reel",
     "name": "Power Drop 1500",
+    "tier": "ocean",
     "family": "electric",
     "drag_lb": 65,
     "value": 1300,
@@ -473,6 +527,7 @@
   {
     "id": "monster_electric_2000_reel",
     "name": "Monster Electric 2000",
+    "tier": "ocean",
     "family": "electric",
     "drag_lb": 80,
     "value": 1600,
@@ -481,6 +536,7 @@
   {
     "id": "loaner_reel",
     "name": "Borrowed Reel",
+    "tier": "creek",
     "rarity": "common",
     "family": "spincast",
     "retrieve_speed": 0.7,

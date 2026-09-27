@@ -2,6 +2,7 @@
   {
     "id": "spoon_lure",
     "name": "Spoon",
+    "tier": "river",
     "size": "small",
     "tags": [
       "spoon",
@@ -21,6 +22,7 @@
   {
     "id": "inline_spinner_lure",
     "name": "Inline Spinner",
+    "tier": "creek",
     "size": "small",
     "rarity": "uncommon",
     "tags": [
@@ -41,6 +43,7 @@
   {
     "id": "spinnerbait_lure",
     "name": "Spinnerbait",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "spinner",
@@ -60,6 +63,7 @@
   {
     "id": "chatterbait_lure",
     "name": "Chatterbait",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "flash"
@@ -77,6 +81,7 @@
   {
     "id": "blade_bait_lure",
     "name": "Blade Bait",
+    "tier": "river",
     "size": "small",
     "tags": [
       "flash"
@@ -98,6 +103,7 @@
   {
     "id": "crankbait_shallow_lure",
     "name": "Crankbait \u2013 Shallow",
+    "tier": "creek",
     "size": "small",
     "tags": [
       "crankbait"
@@ -115,6 +121,7 @@
   {
     "id": "crankbait_medium_lure",
     "name": "Crankbait \u2013 Medium",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "crankbait"
@@ -136,6 +143,7 @@
   {
     "id": "crankbait_deep_lure",
     "name": "Crankbait \u2013 Deep",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "crankbait",
@@ -158,6 +166,7 @@
   {
     "id": "lipless_crankbait_lure",
     "name": "Lipless Crankbait",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "crankbait"
@@ -179,6 +188,7 @@
   {
     "id": "jerkbait_lure",
     "name": "Jerkbait",
+    "tier": "river",
     "size": "medium",
     "tags": [],
     "family_weight_mods": {
@@ -195,6 +205,7 @@
   {
     "id": "minnow_plug_lure",
     "name": "Minnow Plug",
+    "tier": "lake",
     "size": "medium",
     "tags": [
       "minnow"
@@ -209,6 +220,7 @@
   {
     "id": "topwater_popper_lure",
     "name": "Topwater Popper",
+    "tier": "creek",
     "size": "small",
     "tags": [],
     "depth_lock": [
@@ -227,6 +239,7 @@
   {
     "id": "topwater_walker_lure",
     "name": "Topwater Walker",
+    "tier": "lake",
     "size": "medium",
     "tags": [],
     "depth_lock": [
@@ -246,6 +259,7 @@
   {
     "id": "topwater_prop_bait_lure",
     "name": "Topwater Prop Bait",
+    "tier": "river",
     "size": "medium",
     "tags": [],
     "depth_lock": [
@@ -264,6 +278,7 @@
   {
     "id": "frog_lure",
     "name": "Frog Lure",
+    "tier": "lake",
     "size": "medium",
     "tags": [],
     "depth_lock": [
@@ -283,6 +298,7 @@
   {
     "id": "swimbait_hard_lure",
     "name": "Swimbait \u2013 Hard",
+    "tier": "lake",
     "size": "large",
     "tags": [],
     "family_weight_mods": {
@@ -299,6 +315,7 @@
   {
     "id": "glide_bait_lure",
     "name": "Glide Bait",
+    "tier": "lake",
     "size": "large",
     "tags": [],
     "family_weight_mods": {
@@ -315,6 +332,7 @@
   {
     "id": "pencil_popper_lure",
     "name": "Pencil Popper",
+    "tier": "ocean",
     "size": "large",
     "tags": [],
     "depth_lock": [
@@ -330,6 +348,7 @@
   {
     "id": "metal_jig_lure",
     "name": "Metal Jig",
+    "tier": "lake",
     "size": "medium",
     "tags": [
       "jig"
@@ -347,6 +366,7 @@
   {
     "id": "heavy_casting_jig_lure",
     "name": "Heavy Casting Jig",
+    "tier": "ocean",
     "size": "large",
     "tags": [
       "jig",
@@ -365,6 +385,7 @@
   {
     "id": "bucktail_jig_lure",
     "name": "Bucktail Jig",
+    "tier": "lake",
     "size": "medium",
     "tags": [
       "jig"
@@ -386,6 +407,7 @@
   {
     "id": "spoon_heavy_lure",
     "name": "Spoon \u2013 Heavy",
+    "tier": "lake",
     "size": "large",
     "tags": [
       "spoon",
@@ -407,6 +429,7 @@
   {
     "id": "soft_plastic_worm_lure",
     "name": "Soft Plastic Worm",
+    "tier": "creek",
     "size": "small",
     "tags": [
       "worm"
@@ -425,6 +448,7 @@
   {
     "id": "finesse_worm_lure",
     "name": "Finesse Worm",
+    "tier": "creek",
     "size": "small",
     "tags": [
       "worm"
@@ -443,6 +467,7 @@
   {
     "id": "stick_bait_lure",
     "name": "Stick Bait",
+    "tier": "creek",
     "size": "small",
     "tags": [],
     "family_weight_mods": {
@@ -459,6 +484,7 @@
   {
     "id": "creature_bait_lure",
     "name": "Creature Bait",
+    "tier": "river",
     "size": "medium",
     "tags": [],
     "family_weight_mods": {
@@ -474,6 +500,7 @@
   {
     "id": "craw_lure",
     "name": "Craw",
+    "tier": "creek",
     "size": "small",
     "tags": [
       "crustacean"
@@ -491,6 +518,7 @@
   {
     "id": "tube_lure",
     "name": "Tube",
+    "tier": "creek",
     "size": "small",
     "tags": [],
     "family_weight_mods": {
@@ -507,6 +535,7 @@
   {
     "id": "grub_lure",
     "name": "Grub",
+    "tier": "creek",
     "size": "small",
     "tags": [],
     "family_weight_mods": {
@@ -524,6 +553,7 @@
   {
     "id": "curly_tail_grub_lure",
     "name": "Curly-Tail Grub",
+    "tier": "creek",
     "size": "small",
     "tags": [],
     "type_weight_mods": {
@@ -536,6 +566,7 @@
   {
     "id": "paddle_tail_swimbait_lure",
     "name": "Paddle-Tail Swimbait",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "minnow"
@@ -554,6 +585,7 @@
   {
     "id": "minnow_plastic_lure",
     "name": "Minnow Plastic",
+    "tier": "creek",
     "size": "small",
     "tags": [
       "minnow"
@@ -572,6 +604,7 @@
   {
     "id": "fluke_lure",
     "name": "Fluke",
+    "tier": "river",
     "size": "small",
     "tags": [
       "minnow"
@@ -589,6 +622,7 @@
   {
     "id": "jerk_shad_lure",
     "name": "Jerk Shad",
+    "tier": "ocean",
     "size": "medium",
     "tags": [
       "minnow"
@@ -607,6 +641,7 @@
   {
     "id": "paddle_tail_shad_lure",
     "name": "Paddle Tail Shad",
+    "tier": "river",
     "size": "medium",
     "tags": [
       "minnow"
@@ -621,6 +656,7 @@
   {
     "id": "soft_frog_lure",
     "name": "Soft Frog",
+    "tier": "lake",
     "size": "medium",
     "tags": [],
     "family_weight_mods": {
@@ -637,6 +673,7 @@
   {
     "id": "soft_lizard_lure",
     "name": "Soft Lizard",
+    "tier": "river",
     "size": "medium",
     "tags": [],
     "family_weight_mods": {
@@ -652,6 +689,7 @@
   {
     "id": "soft_crawfish_lure",
     "name": "Soft Crawfish",
+    "tier": "river",
     "size": "small",
     "tags": [
       "crustacean"
@@ -670,6 +708,7 @@
   {
     "id": "soft_shrimp_lure",
     "name": "Soft Shrimp",
+    "tier": "ocean",
     "size": "small",
     "tags": [
       "shrimp"
@@ -684,6 +723,7 @@
   {
     "id": "soft_crab_lure",
     "name": "Soft Crab",
+    "tier": "ocean",
     "size": "small",
     "tags": [
       "crustacean"
@@ -698,6 +738,7 @@
   {
     "id": "soft_squid_lure",
     "name": "Soft Squid",
+    "tier": "ocean",
     "size": "medium",
     "tags": [
       "saltwater"
@@ -712,6 +753,7 @@
   {
     "id": "soft_eel_lure",
     "name": "Soft Eel",
+    "tier": "ocean",
     "size": "large",
     "tags": [
       "saltwater"
@@ -726,6 +768,7 @@
   {
     "id": "dry_fly_lure",
     "name": "Dry Fly",
+    "tier": "creek",
     "size": "tiny",
     "tags": [
       "insect"
@@ -746,6 +789,7 @@
   {
     "id": "nymph_lure",
     "name": "Nymph",
+    "tier": "river",
     "size": "tiny",
     "tags": [
       "insect"
@@ -763,6 +807,7 @@
   {
     "id": "wet_fly_lure",
     "name": "Wet Fly",
+    "tier": "river",
     "size": "tiny",
     "tags": [
       "insect"
@@ -780,6 +825,7 @@
   {
     "id": "streamer_lure",
     "name": "Streamer",
+    "tier": "river",
     "size": "small",
     "tags": [
       "minnow"
@@ -798,6 +844,7 @@
   {
     "id": "popping_bug_lure",
     "name": "Popping Bug",
+    "tier": "creek",
     "size": "tiny",
     "tags": [
       "insect"
@@ -816,6 +863,7 @@
   {
     "id": "large_predator_fly_lure",
     "name": "Large Predator Fly",
+    "tier": "lake",
     "size": "medium",
     "tags": [
       "saltwater"
@@ -833,6 +881,7 @@
   {
     "id": "saltwater_clouser_lure",
     "name": "Saltwater Clouser",
+    "tier": "ocean",
     "size": "small",
     "tags": [
       "saltwater",
@@ -851,6 +900,7 @@
   {
     "id": "saltwater_shrimp_fly_lure",
     "name": "Saltwater Shrimp Fly",
+    "tier": "ocean",
     "size": "small",
     "tags": [
       "saltwater",

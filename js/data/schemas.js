@@ -102,6 +102,14 @@ const SHARED_GEAR_FIELDS = {
     // behind it (starter_setup, emergency_gear, starter_gear) still needs an
     // explicit rarity - the validator warns if one of those omits it.
     rarity:      { required: false, kind: "rarity" },
+
+    // Which rung of the location ladder this gear belongs to - creek, river,
+    // lake or ocean. A tackle box mostly hands out gear of its own tier (see
+    // gear_tier_odds in game_config.json and rollGearTier in crates.js), so
+    // a creek box gives creek gear and only rarely something bigger. Gear
+    // with no tier can turn up from a box of any tier.
+    tier:        { required: false, kind: "word", vocabulary: "location_tiers" },
+
     value:       { required: true,  kind: "number", minimum: 0 },
     description: { required: false, kind: "text" },
 
@@ -265,6 +273,11 @@ const SCHEMAS = {
             id:          { required: true,  kind: "identifier" },
             name:        { required: true,  kind: "text" },
             cost:        { required: true,  kind: "number", minimum: 0 },
+
+            // Which tier's gear this box mostly holds - see gear_tier_odds
+            // in game_config.json. A box with no tier rolls from all gear.
+            tier:        { required: false, kind: "word", vocabulary: "location_tiers" },
+
             slots:       { required: true,  kind: "number", minimum: 1 },
             guaranteed:  { required: false, kind: "objectList" },
             rarity_odds: { required: true,  kind: "numberMap", vocabulary: "rarities" },
@@ -371,10 +384,22 @@ const GEAR_STORE_FOR_SLOT = {
 };
 
 /**
+ * Pool names that stand for several gear stores at once. A tier's Tackle Box
+ * rolls from rods_reels_lines and its Bait Box from baits_lures_rigs, so each
+ * box is one pool rather than a guess at which store to pick first.
+ */
+const GEAR_POOL_GROUPS = {
+    rods_reels_lines: ["rods", "reels", "lines"],
+    baits_lures_rigs: ["baits", "lures", "rigs"]
+};
+
+/**
  * The names a tackle box slot's "pool" field can use to restrict what it
- * rolls from - "any_gear" for everything, or one gear store name to roll
- * only that kind (a "Line Spool Box" that only ever holds lines, say).
+ * rolls from - "any_gear" for everything, one gear store name to roll
+ * only that kind (a "Line Spool Box" that only ever holds lines, say), or
+ * one of the GEAR_POOL_GROUPS above.
  * Shared between the validator (which checks a box's pool names are real)
  * and crates.js (which does the actual filtering). (Design spec 14, item 9.)
  */
-const GEAR_POOL_NAMES = ["any_gear", "rods", "reels", "lines", "baits", "lures", "rigs"];
+const GEAR_POOL_NAMES = ["any_gear", "rods", "reels", "lines", "baits", "lures", "rigs"]
+    .concat(Object.keys(GEAR_POOL_GROUPS));
