@@ -57,7 +57,7 @@ function getSharedAudioContext() {
 function getSoundSettings(gameState) {
     const sound = (gameState.settings && gameState.settings.sound) || {};
     return {
-        master:  typeof sound.master  === "number" ? sound.master  : 1,
+        master:  typeof sound.master  === "number" ? sound.master  : 0.5,
         effects: typeof sound.effects === "number" ? sound.effects : 1,
         music:   typeof sound.music   === "number" ? sound.music   : 1
     };

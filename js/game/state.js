@@ -193,6 +193,10 @@ function createNewGameState(store) {
         settings: {
             simplifiedFights: false,
 
+            // Shows developer tools on the More screen, like Practice a
+            // catch (js/ui/dev-practice.js). Off for players.
+            devMode: false,
+
 
             // Which key does what in the minigame. Click always works too -
             // these are an optional shortcut, not the only way to play.
@@ -205,9 +209,9 @@ function createNewGameState(store) {
             // Master, effects and music volume, each 0 to 1. Read by
             // js/ui/sound-engine.js. Music has nothing to control yet -
             // it is here so adding music later needs no Settings screen
-            // change.
+            // change. Master starts at half, so a new game is never loud.
             sound: {
-                master: 1,
+                master: 0.5,
                 effects: 1,
                 music: 1
             }
