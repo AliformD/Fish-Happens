@@ -141,7 +141,7 @@ function makeSlotDropdown(app, slotDefinition) {
             for (const stack of gameState.inventory.bait) {
                 if (stack.contentId === contentId) {
                     label += stack.usesRemaining === Infinity
-                        ? " (unlimited)"
+                        ? " (\u221E)"
                         : " (" + stack.usesRemaining + " left)";
                 }
             }
@@ -787,7 +787,7 @@ function makeCompartment(app, storeName) {
                 return null;
             }
             return makeGearCard(app, entry, 1, stack.usesRemaining === Infinity
-                ? "Never runs out"
+                ? "\u221E Never runs out"
                 : stack.usesRemaining + " casts left");
         }).filter(card => card !== null);
 

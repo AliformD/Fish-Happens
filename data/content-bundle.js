@@ -10684,14 +10684,14 @@ defineContent("game_config.json", {
   },
   "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
   "durability": {
-    "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity.",
+    "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity. Raised 5x on 2026-09-27 (Angel): at the old values a common rod lasted 45 casts and a line 30, so replacing gear from boxes cost about as much as a creek day earned. Now a common rod lasts about 3 in-game days of fishing and a line about 2.",
     "max_by_rarity": {
-      "common": 90,
-      "uncommon": 132,
-      "rare": 180,
-      "epic": 395,
-      "legendary": 552,
-      "mythic": 960
+      "common": 450,
+      "uncommon": 660,
+      "rare": 900,
+      "epic": 1975,
+      "legendary": 2760,
+      "mythic": 4800
     },
     "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, rigs and bait are not listed here - they do not use this mechanic at all.",
     "wear_per_cast": {
