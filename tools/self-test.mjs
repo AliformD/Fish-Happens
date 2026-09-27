@@ -21,7 +21,7 @@ const {
     filterCatchables, applyWeightModifiers, sumWeights,
     pickWeightedEntry, rollSize, resolveCatch, resolveSetupGear, contentIdForEquippedSlot,
     computeEffectiveLineStrength, computeSetupFitness,
-    computeSizeMultiplier, computeDecayMultiplier, computeSellPrice,
+    computeSizeMultiplier, computeRepeatSaleMultiplier, computeSellPrice,
     createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord,
     slotStorageKey, listSlots, createNewSlot, copySlot, deleteSlot, renameSlot,
     loadSlot, peekSlotSummary, importSlotFromText, decideStartupSlot,
@@ -531,8 +531,8 @@ group("Price maths (design spec 8.1)");
 const economyConfig = {
     size_multiplier_at_min_size: 0.7,
     size_multiplier_at_max_size: 2.5,
-    decay_step_per_sale: 0.05,
-    decay_floor: 0.25
+    repeat_sale_step: 0.03,
+    repeat_sale_cap: 1.5
 };
 
 const priceFish = { size_lb: { min: 1, max: 11 } };
@@ -555,11 +555,19 @@ check("a world record - heavier than the species' known maximum - sells for MORE
     })(),
     "the old clamp at fraction 1 would have capped this at exactly 2.5, same as a fish at the maximum");
 
-check("price decays 5% per sale", Math.abs(computeDecayMultiplier(4, economyConfig) - 0.8) < 0.0001);
-check("price floors at 25% and never goes lower",
-    computeDecayMultiplier(100, economyConfig) === 0.25);
-check("the floor is reached after 15 sales (spec 8.1)",
-    Math.abs(computeDecayMultiplier(15, economyConfig) - 0.25) < 0.0001);
+check("a fish never sold before sells at exactly 1x",
+    computeRepeatSaleMultiplier(0, economyConfig) === 1);
+check("each sale of the same fish raises its price 3% (Angel, 2026-09-27)",
+    Math.abs(computeRepeatSaleMultiplier(4, economyConfig) - 1.12) < 0.0001);
+check("selling more never makes a fish worth less",
+    (function () {
+        for (let sold = 1; sold < 100; sold++) {
+            if (computeRepeatSaleMultiplier(sold, economyConfig) < computeRepeatSaleMultiplier(sold - 1, economyConfig)) return false;
+        }
+        return true;
+    })());
+check("the repeat-sale bonus caps at x1.5",
+    computeRepeatSaleMultiplier(100, economyConfig) === 1.5);
 
 // ---------------------------------------------------------------------------
 group("Fight settings inherit from rarity (design spec 4.1 and 4.5)");
@@ -3988,7 +3996,7 @@ check("end to end: a rarity-less rod pulled from a box gets its own rolled rarit
     })());
 
 // ---------------------------------------------------------------------------
-group("Price decay recovers over time (design spec 8.1)");
+group("The buyer forgets old sales over time (design spec 8.1)");
 
 const recoveryDays = store.gameConfig.economy.decay_recovery_days;
 
@@ -4041,7 +4049,15 @@ check("selling again keeps the value already won back, rather than springing bac
     })(),
     "3 recovered, plus the one just sold, is 4 - not back to 7");
 
-check("the price genuinely rises again as the market forgets",
+check("a fish sold often is worth more than one never sold",
+    (function () {
+        const item = { contentId: A_FISH.id, sizeInPounds: 4 };
+        const soldOften = computeSellPrice(store, playerWhoSold(A_FISH.id, 8, 10), item).finalPrice;
+        const neverSold = computeSellPrice(store, playerWhoSold(A_FISH.id, 0, 10), item).finalPrice;
+        return soldOften > neverSold;
+    })());
+
+check("the repeat-sale bonus drops back as the buyer forgets",
     (function () {
         const state = playerWhoSold(A_FISH.id, 8, 10);
         const item = { contentId: A_FISH.id, sizeInPounds: 4 };
@@ -4050,7 +4066,7 @@ check("the price genuinely rises again as the market forgets",
         state.world.day = 10 + (recoveryDays * 6);
         const pricedLater = computeSellPrice(store, state, item).finalPrice;
 
-        return pricedLater > pricedNow;
+        return pricedLater < pricedNow;
     })());
 
 check("the player is told how long until the next step comes back",
@@ -5465,7 +5481,7 @@ check("computeSpeciesBonus rises above 1 at max familiarity, and computeSellPric
         return speciesBonus > 1
             && priceDetails.speciesBonusMultiplier === speciesBonus
             && Math.abs(priceDetails.finalPrice
-                - (priceDetails.baseValue * priceDetails.sizeMultiplier * priceDetails.decayMultiplier
+                - (priceDetails.baseValue * priceDetails.sizeMultiplier * priceDetails.repeatSaleMultiplier
                     * priceDetails.bonusMultiplier * priceDetails.hooksetBonus * priceDetails.speciesBonusMultiplier)
                 ) < 0.0001;
     })());

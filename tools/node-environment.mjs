@@ -60,7 +60,7 @@ const NAMES_THE_TOOLS_USE = [
     "resolveCatch", "previewPool",
     "resolveSetupGear", "contentIdForEquippedSlot", "findSetupProblems", "computeEffectiveLineStrength",
     "computeSetupFitness",
-    "computeSizeMultiplier", "computeDecayMultiplier", "computeSellPrice",
+    "computeSizeMultiplier", "computeRepeatSaleMultiplier", "computeSellPrice",
     "createNewGameState", "ensureFreeBaitAvailable", "performCast",
     "saveGame", "loadGameOrStartNew", "hasSavedGame", "deleteSavedGame", "STORAGE_KEY",
     "slotStorageKey", "listSlots", "createNewSlot", "copySlot", "deleteSlot",

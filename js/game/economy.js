@@ -7,7 +7,7 @@
 //   final_price = base_value
 //               x venue_multiplier (where it was caught - see computeVenueMultiplier)
 //               x size_multiplier
-//               x decay_multiplier
+//               x repeat_sale_multiplier (rises the more of this fish you sell)
 //               x active_bonus_multiplier
 //
 // Every number that shapes it lives in game_config.json under "economy".
@@ -58,12 +58,12 @@ function computeSizeMultiplier(catchable, sizeInPounds, economyConfig) {
 }
 
 /**
- * How many sales still count against a species right now.
+ * How many sales of a species the buyer still remembers right now - each one
+ * adds to its price (see computeRepeatSaleMultiplier).
  *
- * The market forgets. A species wins back one "sold" step for every few
- * in-game days it has not been sold, so a fish you flooded the market with a
- * fortnight ago is worth selling again. Without this the player eventually
- * runs out of profitable options. (Design spec 8.1.)
+ * The buyer forgets. A species loses one remembered sale for every few
+ * in-game days it has not been sold, so the repeat-sale bonus has to be kept
+ * up by selling that fish regularly.
  *
  * Nothing has to tick this down on a timer - it is worked out from the day the
  * species was last sold, every time the price is asked for. That means it
@@ -99,9 +99,9 @@ function effectiveTimesSold(store, gameState, contentId) {
 }
 
 /**
- * How many in-game days until this species wins back its next step of value.
- * Shown on the livewell card, so the decay is something the player can plan
- * around rather than just suffer.
+ * How many in-game days until the buyer forgets one sale of this species (and
+ * its repeat-sale bonus drops a step). Shown on the livewell card, so the
+ * player knows how long they can leave it.
  */
 function daysUntilNextRecovery(store, gameState, contentId) {
     const record = gameState.soldCounts[contentId];
@@ -126,21 +126,21 @@ function daysUntilNextRecovery(store, gameState, contentId) {
 }
 
 /**
- * The market gets bored of a species you keep selling.
+ * The buyer pays more for a fish you keep bringing in.
  *
- * Each sale knocks the price down one step (5% by default) and it never falls
- * below the floor (25% by default). This is what stops the player finding one
- * profitable fish and farming it forever. (Design spec section 8.1.)
+ * Each sale of a species raises its price one step (3% by default), up to a
+ * cap (x1.5 by default). The more often you catch and sell a fish, the more
+ * it is worth - Angel's rule, 2026-09-27. Stop selling it for a while and the
+ * buyer slowly forgets you (see effectiveTimesSold), so the bonus drifts
+ * back down.
  */
-function computeDecayMultiplier(timesSold, economyConfig) {
-    const stepPerSale = typeof economyConfig.decay_step_per_sale === "number"
-        ? economyConfig.decay_step_per_sale : 0.05;
-    const floor = typeof economyConfig.decay_floor === "number"
-        ? economyConfig.decay_floor : 0.25;
+function computeRepeatSaleMultiplier(timesSold, economyConfig) {
+    const stepPerSale = typeof economyConfig.repeat_sale_step === "number"
+        ? economyConfig.repeat_sale_step : 0.03;
+    const cap = typeof economyConfig.repeat_sale_cap === "number"
+        ? economyConfig.repeat_sale_cap : 1.5;
 
-    const undecayed = 1 - (stepPerSale * timesSold);
-
-    return Math.max(floor, undecayed);
+    return Math.min(cap, 1 + (stepPerSale * timesSold));
 }
 
 /**
@@ -245,7 +245,7 @@ function computeSellPrice(store, gameState, caughtItem) {
             isMissingContent: true,
             baseValue: 0,
             sizeMultiplier: 1,
-            decayMultiplier: 1,
+            repeatSaleMultiplier: 1,
             bonusMultiplier: 1,
             hooksetBonus: 1,
             speciesBonusMultiplier: 1,
@@ -263,7 +263,7 @@ function computeSellPrice(store, gameState, caughtItem) {
     const timesSold = effectiveTimesSold(store, gameState, catchable.id);
 
     const sizeMultiplier = computeSizeMultiplier(catchable, caughtItem.sizeInPounds, economyConfig);
-    const decayMultiplier = computeDecayMultiplier(timesSold, economyConfig);
+    const repeatSaleMultiplier = computeRepeatSaleMultiplier(timesSold, economyConfig);
     const bonusMultiplier = computeBonusMultiplier(store, gameState, catchable, caughtItem);
     const speciesBonusesApplying = listSpeciesBonusesApplying(store, gameState, catchable);
     let speciesBonusMultiplier = 1;
@@ -280,15 +280,18 @@ function computeSellPrice(store, gameState, caughtItem) {
         ? caughtItem.valueBonus
         : 1;
 
-    const finalPrice = baseValue * sizeMultiplier * decayMultiplier * bonusMultiplier
+    // A fish always fetches at least 1, so a small creek fish is never
+    // worth nothing at the counter now that creek prices sit below 1x.
+    const rawPrice = baseValue * sizeMultiplier * repeatSaleMultiplier * bonusMultiplier
         * hooksetBonus * speciesBonusMultiplier * venue.multiplier;
+    const finalPrice = catchable.type === "fish" && baseValue > 0 ? Math.max(1, rawPrice) : rawPrice;
 
     return {
         finalPrice: finalPrice,
         isMissingContent: false,
         baseValue: baseValue,
         sizeMultiplier: sizeMultiplier,
-        decayMultiplier: decayMultiplier,
+        repeatSaleMultiplier: repeatSaleMultiplier,
         bonusMultiplier: bonusMultiplier,
         hooksetBonus: hooksetBonus,
         speciesBonusMultiplier: speciesBonusMultiplier,
