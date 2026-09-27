@@ -1,0 +1,465 @@
+[
+  {
+    "id": "black_drum",
+    "name": "Black Drum",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "common",
+    "weight": 55,
+    "base_value": 30,
+    "size_lb": {
+      "min": 3,
+      "max": 40
+    },
+    "description": "You hear it before you land it. A low croak through the hull of the world.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp",
+        "cutbait"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "red_snapper",
+    "name": "Red Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "uncommon",
+    "weight": 32,
+    "base_value": 60,
+    "size_lb": {
+      "min": 2,
+      "max": 20
+    },
+    "description": "Rose-coloured and structure-bound. Comes up fighting the whole way.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "minnow",
+        "cutbait",
+        "crustacean"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "pinfish",
+    "name": "Pinfish",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "common",
+    "weight": 115,
+    "base_value": 3,
+    "size_lb": {
+      "min": 0.1,
+      "max": 0.8
+    },
+    "description": "Steals bait faster than you can put it on. Better used as bait itself.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "crustacean",
+        "worm"
+      ]
+    }
+  },
+  {
+    "id": "atlantic_croaker",
+    "name": "Atlantic Croaker",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "common",
+    "weight": 88,
+    "base_value": 7,
+    "size_lb": {
+      "min": 0.3,
+      "max": 3
+    },
+    "description": "Croaks in the bucket all the way home.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "worm",
+        "cutbait"
+      ]
+    }
+  },
+  {
+    "id": "gray_snapper",
+    "name": "Gray Snapper",
+    "type": "fish",
+    "family": "snapper",
+    "rarity": "common",
+    "weight": 64,
+    "base_value": 18,
+    "size_lb": {
+      "min": 0.5,
+      "max": 8
+    },
+    "description": "Also called the mangrove snapper. Clever enough to be annoying about it.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "minnow",
+        "crustacean"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "black_sea_bass",
+    "name": "Black Sea Bass",
+    "type": "fish",
+    "family": "seabass",
+    "rarity": "common",
+    "weight": 60,
+    "base_value": 20,
+    "size_lb": {
+      "min": 0.5,
+      "max": 7
+    },
+    "description": "Structure loving and endlessly curious about anything shiny.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "shrimp",
+        "cutbait",
+        "jig",
+        "crustacean"
+      ]
+    }
+  },
+  {
+    "id": "southern_flounder",
+    "name": "Southern Flounder",
+    "type": "fish",
+    "family": "flatfish",
+    "rarity": "common",
+    "weight": 52,
+    "base_value": 24,
+    "size_lb": {
+      "min": 0.8,
+      "max": 14
+    },
+    "description": "Lies flat in the sand with both eyes on the same side, waiting.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "baitfish",
+        "shrimp",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "sheepshead",
+    "name": "Sheepshead",
+    "type": "fish",
+    "family": "porgy",
+    "rarity": "uncommon",
+    "weight": 38,
+    "base_value": 34,
+    "size_lb": {
+      "min": 1,
+      "max": 15
+    },
+    "description": "Has human teeth. Uses them on barnacles, and on your hook before you notice.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "spanish_mackerel",
+    "name": "Spanish Mackerel",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "uncommon",
+    "weight": 33,
+    "base_value": 30,
+    "size_lb": {
+      "min": 1,
+      "max": 9
+    },
+    "description": "Comes through in a fast silver wave and is gone again in a minute.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck",
+        "key_west_florida"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "minnow",
+        "baitfish"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "bluefish",
+    "name": "Bluefish",
+    "type": "fish",
+    "family": "bluefish",
+    "rarity": "uncommon",
+    "weight": 31,
+    "base_value": 26,
+    "size_lb": {
+      "min": 1,
+      "max": 16
+    },
+    "description": "Bites through line, leader and occasionally the fish it was already eating.",
+    "requires": {
+      "locations": [
+        "salt_jetty"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "flash",
+        "spoon",
+        "saltwater"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "red_drum",
+    "name": "Red Drum",
+    "type": "fish",
+    "family": "drum",
+    "rarity": "rare",
+    "weight": 13,
+    "base_value": 85,
+    "size_lb": {
+      "min": 3,
+      "max": 45
+    },
+    "description": "Copper flanked with a black spot on the tail, so the sharks bite the wrong end.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dawn",
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp",
+        "cutbait",
+        "saltwater"
+      ],
+      "min_line_lb": 20
+    }
+  },
+  {
+    "id": "king_mackerel",
+    "name": "King Mackerel",
+    "type": "fish",
+    "family": "mackerel",
+    "rarity": "rare",
+    "weight": 8,
+    "base_value": 140,
+    "size_lb": {
+      "min": 8,
+      "max": 60
+    },
+    "description": "Takes a bait at forty miles an hour and empties half your spool doing it.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck",
+        "key_west_florida"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "flash",
+        "spoon",
+        "baitfish",
+        "saltwater"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "cobia",
+    "name": "Cobia",
+    "type": "fish",
+    "family": "cobia",
+    "rarity": "rare",
+    "weight": 6,
+    "base_value": 175,
+    "size_lb": {
+      "min": 10,
+      "max": 80
+    },
+    "description": "Follows rays and turtles around, and will happily follow your boat instead.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck",
+        "key_west_florida",
+        "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "weather": [
+        "clear",
+        "cloudy"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "cutbait",
+        "jig"
+      ],
+      "min_line_lb": 30
+    }
+  },
+  {
+    "id": "permit",
+    "name": "Permit",
+    "type": "fish",
+    "family": "jack",
+    "rarity": "epic",
+    "weight": 1.8,
+    "base_value": 480,
+    "size_lb": {
+      "min": 5,
+      "max": 40
+    },
+    "description": "The most refusals of anything that swims. It has seen your leader and it is not impressed.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
+      "weather": [
+        "clear"
+      ],
+      "bait_tags": [
+        "crustacean",
+        "shrimp"
+      ],
+      "min_line_lb": 20,
+      "max_line_visibility": 2
+    }
+  },
+  {
+    "id": "tarpon",
+    "name": "Tarpon",
+    "type": "fish",
+    "family": "tarpon",
+    "rarity": "legendary",
+    "weight": 0.9,
+    "base_value": 900,
+    "size_lb": {
+      "min": 30,
+      "max": 170
+    },
+    "fight_override": {
+      "aggression": 0.9
+    },
+    "description": "The silver king. Jumps clear of the water, shakes its head, and is gone before the splash lands.",
+    "requires": {
+      "locations": [
+        "salt_jetty",
+        "offshore_wreck",
+        "key_west_florida"
+      ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
+      "time": [
+        "dawn",
+        "dusk",
+        "night"
+      ],
+      "seasons": [
+        "spring",
+        "summer"
+      ],
+      "bait_tags": [
+        "saltwater",
+        "cutbait",
+        "baitfish"
+      ],
+      "min_line_lb": 50
+    },
+    "perfect_setup": {
+      "rod": "offshore_stand_up_rod",
+      "line": "extreme_braid_line",
+      "depth": "deep"
+    }
+  }
+]

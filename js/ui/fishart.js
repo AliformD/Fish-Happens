@@ -17,7 +17,7 @@
 // did not feel like catching anything in particular. Colour and pattern
 // there were hand-picked per demo fish; here they are derived from the
 // fish's own id the same way silhouette.js derives body proportions, so
-// every one of however many species end up in fish.json gets a stable,
+// every one of however many species end up in the fish files gets a stable,
 // distinct look with nobody drawing them by hand.
 //
 // catchable.artwork is the escape hatch: set it to an image path and that
@@ -117,7 +117,7 @@ const FISH_ART_PATTERNS = {
 /**
  * A stable, pleasant colour scheme derived purely from the fish's own id -
  * the same fish always looks the same, and nobody has to pick colours for
- * however many species end up in fish.json. Reuses the hash helpers from
+ * however many species end up in the fish files. Reuses the hash helpers from
  * silhouette.js, which already do exactly this job for body proportions.
  *
  * A separate hash seed ("_colour" appended) from the one silhouette.js uses

@@ -1,0 +1,205 @@
+[
+  {
+    "id": "lake_trout",
+    "name": "Lake Trout",
+    "type": "fish",
+    "family": "trout",
+    "rarity": "rare",
+    "weight": 10,
+    "base_value": 140,
+    "size_lb": {
+      "min": 2,
+      "max": 72
+    },
+    "description": "Pulled back from local extinction one stocked fingerling at a time. Erie's eastern basin only saw them spawning on their own again in 2021, the first time in more than sixty years.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "bait_tags": [
+        "minnow",
+        "spoon",
+        "crankbait"
+      ],
+      "min_line_lb": 25
+    }
+  },
+  {
+    "id": "lake_whitefish",
+    "name": "Lake Whitefish",
+    "type": "fish",
+    "family": "whitefish",
+    "rarity": "uncommon",
+    "weight": 32,
+    "base_value": 30,
+    "size_lb": {
+      "min": 0.5,
+      "max": 14.4
+    },
+    "description": "A soft-mouthed bottom feeder that once filled commercial nets by the million pounds a year. Warmer winters and less ice cover have it sliding again just as it looked like it might come all the way back.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "jig"
+      ]
+    }
+  },
+  {
+    "id": "burbot",
+    "name": "Burbot",
+    "type": "fish",
+    "family": "burbot",
+    "rarity": "rare",
+    "weight": 9,
+    "base_value": 95,
+    "size_lb": {
+      "min": 1,
+      "max": 25.1
+    },
+    "description": "The only freshwater member of the cod family, and built like one - eel-bodied, one chin whisker, and never seen unless you're fishing the bottom after dark.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "deep"
+      ],
+      "time": [
+        "dusk",
+        "night"
+      ],
+      "bait_tags": [
+        "cutbait",
+        "minnow",
+        "worm"
+      ],
+      "min_line_lb": 15
+    }
+  },
+  {
+    "id": "rock_bass",
+    "name": "Rock Bass",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 100,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.15,
+      "max": 3.0
+    },
+    "description": "Red-eyed and rock-hugging. One of the two tied world records for the species came out of this very lake.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect",
+        "minnow"
+      ]
+    }
+  },
+  {
+    "id": "white_perch",
+    "name": "White Perch",
+    "type": "fish",
+    "family": "bass",
+    "rarity": "common",
+    "weight": 80,
+    "base_value": 8,
+    "size_lb": {
+      "min": 0.2,
+      "max": 4.9
+    },
+    "description": "Not a true perch at all - closer kin to the White Bass than to the Yellow Perch. Spread through the lake thoroughly enough that most anglers call it a nuisance.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "minnow",
+        "worm",
+        "spinner"
+      ]
+    }
+  },
+  {
+    "id": "rainbow_smelt",
+    "name": "Rainbow Smelt",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 130,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.05,
+      "max": 0.4
+    },
+    "description": "Runs upriver by the thousands every spring, thin enough that the light shows through it.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "seasons": [
+        "spring"
+      ],
+      "bait_tags": [
+        "insect",
+        "worm",
+        "dough"
+      ]
+    }
+  },
+  {
+    "id": "emerald_shiner",
+    "name": "Emerald Shiner",
+    "type": "fish",
+    "family": "baitfish",
+    "rarity": "common",
+    "weight": 145,
+    "base_value": 2,
+    "size_lb": {
+      "min": 0.01,
+      "max": 0.05
+    },
+    "description": "Barely bigger than a fingernail, and the single most important meal in the whole lake - everything with a mouth big enough eats these.",
+    "requires": {
+      "locations": [
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "insect",
+        "dough",
+        "worm"
+      ]
+    }
+  }
+]

@@ -57,7 +57,7 @@ function describeWrongShape(fileEntry) {
  *
  * Returns:
  *   {
- *     rawFiles: { "fish.json": [ ...entries... ], ... },
+ *     rawFiles: { "fish_anywhere.json": [ ...entries... ], ... },
  *     loadProblems: [ { fileName, problem }, ... ]
  *   }
  */

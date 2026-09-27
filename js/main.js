@@ -74,7 +74,7 @@ function start() {
         showStartupFailure(
             validationResult.problems,
             "The game could not start.",
-            "There is nothing in the water. fish.json, junk.json and special.json between them"
+            "There is nothing in the water. The fish files, junk.json and special.json between them"
             + " produced no usable entries. Fix the problems listed below and refresh the page."
         );
         return;

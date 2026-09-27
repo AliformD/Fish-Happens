@@ -1,0 +1,93 @@
+[
+  {
+    "id": "pumpkinseed",
+    "name": "Pumpkinseed",
+    "type": "fish",
+    "family": "panfish",
+    "rarity": "common",
+    "weight": 95,
+    "base_value": 5,
+    "size_lb": {
+      "min": 0.15,
+      "max": 1.2
+    },
+    "description": "Orange-bellied and painted like a stained glass window.",
+    "requires": {
+      "locations": [
+        "lake_pier",
+        "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "bait_tags": [
+        "worm",
+        "insect"
+      ]
+    }
+  },
+  {
+    "id": "golden_koi",
+    "name": "Golden Koi",
+    "type": "fish",
+    "family": "carp",
+    "rarity": "epic",
+    "weight": 3,
+    "base_value": 240,
+    "size_lb": {
+      "min": 3,
+      "max": 18
+    },
+    "description": "Somebody's pond overflowed years ago. It has been eating well ever since.",
+    "requires": {
+      "locations": [
+        "lake_pier"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "day"
+      ],
+      "weather": [
+        "clear"
+      ],
+      "bait_tags": [
+        "dough",
+        "corn",
+        "bread"
+      ],
+      "min_line_lb": 12
+    }
+  },
+  {
+    "id": "the_pier_ghost",
+    "name": "The Pier Ghost",
+    "type": "fish",
+    "family": "unknown",
+    "rarity": "mythic",
+    "_note_weight": "At 0.08 this worked out at one sighting every seven in-game years, which is not a chase, it is a rumour. 0.4 puts it at roughly one a year for someone fishing normally, and much sooner for anyone who deliberately hunts foggy nights. Lower it if that feels too generous.",
+    "weight": 0.4,
+    "base_value": 3200,
+    "size_lb": {
+      "min": 1,
+      "max": 60
+    },
+    "description": "Nobody agrees on what it is. Everybody agrees it was there.",
+    "requires": {
+      "locations": [
+        "lake_pier"
+      ],
+      "time": [
+        "night"
+      ],
+      "weather": [
+        "fog"
+      ],
+      "min_line_lb": 40,
+      "max_line_visibility": 2
+    }
+  }
+]
