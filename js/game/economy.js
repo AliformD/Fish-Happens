@@ -398,6 +398,23 @@ function computeVenueMultiplier(store, catchable, caughtItem) {
 }
 
 /**
+ * The price multiplier at the very first tier (the creek) - the "normal"
+ * price the sell screen measures every other place against.
+ *
+ * The sell screen shows a fish's base value already at creek prices, and the
+ * "Caught at" line as how much MORE (or less) that place pays than the creek.
+ * So Cypress Creek shows no line at all instead of a x0.50 that looks like a
+ * penalty, and a lake shows the bonus it really is. The money paid is exactly
+ * the same either way - this only changes which number is called "normal".
+ * (Angel, 2026-09-27.)
+ */
+function computeStartingPriceMultiplier(store) {
+    const tierMultipliers = (store.gameConfig.economy || {}).tier_price_multipliers || {};
+    const creekMultiplier = tierMultipliers.creek;
+    return (typeof creekMultiplier === "number" && creekMultiplier > 0) ? creekMultiplier : 1;
+}
+
+/**
  * Records that a species was sold, which pushes its price down for next time.
  *
  * The count written back is the EFFECTIVE one plus this sale - so any value

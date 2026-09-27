@@ -7554,6 +7554,23 @@ check("junk sells for a quarter of the cheapest fish where it was caught, and mo
         && lakeBranch.finalPrice > riverCan.finalPrice;
 })());
 
+check("the sell screen measures places against the creek, and the total is unchanged (Angel, 2026-09-27)", (function () {
+    const state = createNewGameState(store);
+    const starting = junkApi.computeStartingPriceMultiplier(store);
+    const creekFish = computeSellPrice(store, state,
+        { contentId: "channel_catfish", sizeInPounds: 9, caughtAtLocation: "cypress_creek_texas" });
+    const lakeFish = computeSellPrice(store, state,
+        { contentId: "channel_catfish", sizeInPounds: 9, caughtAtLocation: "lake_erie" });
+    // What the card shows: base at creek prices, place as a multiple of the creek.
+    const shownBase = creekFish.baseValue * starting;
+    const shownCreekPlace = creekFish.venueMultiplier / starting;
+    const shownLakePlace = lakeFish.venueMultiplier / starting;
+    return starting === store.gameConfig.economy.tier_price_multipliers.creek
+        && shownCreekPlace.toFixed(2) === "1.00"
+        && shownLakePlace > 1
+        && Math.abs(shownBase * shownLakePlace - lakeFish.baseValue * lakeFish.venueMultiplier) < 1e-9;
+})());
+
 check("the clean-up drive pays 4x on junk and nothing else, for 8 hours", (function () {
     const state = createNewGameState(store);
     refreshWorld(store, state);
