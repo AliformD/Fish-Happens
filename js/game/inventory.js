@@ -241,7 +241,12 @@ function ensureFreeBaitAvailable(store, gameState) {
     if (!freeBaitId || !store.byId[freeBaitId]) {
         return;
     }
-    if (findBaitStack(gameState, freeBaitId)) {
+    const existingStack = findBaitStack(gameState, freeBaitId);
+    if (existingStack) {
+        // Older saves started the free bait as a normal 20-cast stack that
+        // never went down. Make it the unlimited stack it always acted as.
+        existingStack.usesRemaining = Infinity;
+        existingStack.isFreeBait = true;
         return;
     }
     // The free bait does not count against the bait cap, because its whole job

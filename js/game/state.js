@@ -86,6 +86,13 @@ function createNewGameState(store) {
             return;
         }
 
+        // The free bait never runs out, so its stack starts unlimited rather
+        // than at a normal stack's count (which it would then sit on forever).
+        if (config.free_bait === baitId) {
+            baitInventory.push({ contentId: baitId, usesRemaining: Infinity, isFreeBait: true });
+            return;
+        }
+
         const uses = typeof baitEntry.uses === "number" ? baitEntry.uses : 1;
         baitInventory.push({ contentId: baitId, usesRemaining: uses });
     }

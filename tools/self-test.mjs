@@ -6399,7 +6399,8 @@ check("a tackle box whose guaranteed slots only ever name the \"baits\" pool del
 
 check("stowGrantedBait tops up an already-owned stack rather than creating a second one", (function () {
     const state = richPlayer();
-    const bait = store.lists.baits[0];
+    // Not the free bait - that one is unlimited, so it has nothing to top up.
+    const bait = store.lists.baits.find(b => b.id !== store.gameConfig.free_bait);
     stowGrantedGear(store, state, bait.id, undefined);
     const usesAfterFirst = findBaitStack(state, bait.id).usesRemaining;
 
@@ -6407,6 +6408,18 @@ check("stowGrantedBait tops up an already-owned stack rather than creating a sec
 
     const stacksOfThisBait = state.inventory.bait.filter(s => s.contentId === bait.id).length;
     return stacksOfThisBait === 1 && findBaitStack(state, bait.id).usesRemaining > usesAfterFirst;
+})());
+
+check("a new game's worms are unlimited, and an old save's stuck 20-cast worm stack becomes unlimited (Angel, 2026-09-27)", (function () {
+    const freeBaitId = store.gameConfig.free_bait;
+    const fresh = createNewGameState(store);
+    const freshWorms = findBaitStack(fresh, freeBaitId);
+    const oldSave = createNewGameState(store);
+    findBaitStack(oldSave, freeBaitId).usesRemaining = 20;
+    api.ensureFreeBaitAvailable(store, oldSave);
+    return freshWorms.usesRemaining === Infinity
+        && findBaitStack(oldSave, freeBaitId).usesRemaining === Infinity
+        && oldSave.inventory.bait.filter(stack => stack.contentId === freeBaitId).length === 1;
 })());
 
 // ---------------------------------------------------------------------------
