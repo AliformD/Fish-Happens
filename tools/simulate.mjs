@@ -8,6 +8,10 @@
 //   node tools/simulate.mjs --time=night --weather=fog --depth=deep
 //   node tools/simulate.mjs --bait=minnow_bucket --line=braid_20 --rod=heavy_surf_rod
 //   node tools/simulate.mjs --days=60
+//   node tools/simulate.mjs --location=lake_erie --boat --depth=deep
+//
+// --boat pretends you own a boat, so the boat-only depths at a location are
+// open without paying a rental.
 //
 // WITHOUT --days the conditions are held still, which answers "what does THIS
 // setup catch in THESE conditions". WITH --days the clock and the sky run as
@@ -54,6 +58,11 @@ function readArguments() {
         const match = argument.match(/^--([a-z_]+)=(.+)$/);
         if (match) {
             values[match[1]] = match[2];
+        }
+        // A bare --flag, like --boat, just switches something on.
+        const flag = argument.match(/^--([a-z_]+)$/);
+        if (flag) {
+            values[flag[1]] = true;
         }
     }
     return values;
@@ -105,6 +114,7 @@ if (options.location) {
 if (options.time)    { gameState.frozenTime = options.time; }
 if (options.weather) { gameState.frozenWeather = options.weather; }
 if (options.season)  { gameState.frozenSeason = options.season; }
+if (options.boat)    { gameState.boats = store.lists.boats.slice(0, 1).map(boat => boat.id); }
 
 refreshWorld(store, gameState);
 
