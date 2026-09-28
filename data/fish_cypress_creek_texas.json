@@ -219,8 +219,8 @@
       ],
       "bait_tags": [
         "minnow",
-        "worm",
-        "spinner"
+        "spinner",
+        "insect"
       ]
     }
   },
@@ -288,8 +288,7 @@
       ],
       "bait_tags": [
         "cutbait",
-        "minnow",
-        "worm"
+        "minnow"
       ],
       "min_line_lb": 12
     }
@@ -382,7 +381,6 @@
       ],
       "bait_tags": [
         "minnow",
-        "worm",
         "spinner"
       ]
     }
@@ -408,7 +406,6 @@
         "shallow"
       ],
       "bait_tags": [
-        "worm",
         "insect"
       ]
     }
@@ -465,7 +462,6 @@
         "mid"
       ],
       "bait_tags": [
-        "worm",
         "insect",
         "crustacean"
       ]

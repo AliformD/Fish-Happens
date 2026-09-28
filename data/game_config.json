@@ -119,9 +119,17 @@
     "_comment_repeat_sale": "The more of one fish you sell, the more the buyer pays for it (Angel, 2026-09-27). Every sale adds repeat_sale_step to that species' price multiplier, up to repeat_sale_cap - at 0.03 and 1.5 that is +3% a sale, maxing out after about 17 sales.",
     "repeat_sale_step": 0.03,
     "repeat_sale_cap": 1.5,
+    "_comment_repeat_sale_by_rarity": "Rarer fish climb on a curve instead of a straight line (Angel, 2026-09-28), so going after one rare fish on purpose pays off more than piling up commons. Each sale multiplies that fish's price by growth, up to cap. Uncommon at 1.06: x1.34 after 5 sales, x1.79 after 10, capped at x2 after 12. Rare at 1.08: x1.47 after 5, x2.16 after 10, capped at x2.5 after 12. A rarity not listed here (common) uses repeat_sale_step and repeat_sale_cap above.",
+    "repeat_sale_by_rarity": {
+      "uncommon": { "growth": 1.06, "cap": 2.0 },
+      "rare": { "growth": 1.08, "cap": 2.5 },
+      "epic": { "growth": 1.1, "cap": 3.0 },
+      "legendary": { "growth": 1.1, "cap": 3.0 },
+      "mythic": { "growth": 1.1, "cap": 3.0 }
+    },
     "_comment_recovery": "The buyer forgets. A species loses one remembered sale (one repeat_sale_step of its bonus) after this many in-game days without being sold, so the bonus has to be kept up by selling that fish regularly.",
     "decay_recovery_days": 3,
-    "_comment_tier_prices": "Retuned 2026-09-27 (Angel): creek 0.75 so the start is forgiving, then river 1.9, lake 5.0 and ocean 5.5 so each step up is clearly bigger. Measured with node tools/simulate-tiers.mjs --boat (150 random own-tier setups a place, net of gear, bait and boat): a player who has found a good setup earns about 280 a day at the creek, 750-800 at a river, 2,200-3,100 at a lake and 7,700-8,200 at the ocean. Each place nudges its own price with sell_price_multiplier in locations.json to land near those. A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
+    "_comment_tier_prices": "Retuned 2026-09-27 (Angel): creek 0.75 so the start is forgiving, then river 1.9, lake 5.0 and ocean 5.5 so each step up is clearly bigger. Measured with node tools/simulate-tiers.mjs --boat (150 random own-tier setups a place, net of gear, bait and boat): a player who has found a good setup earns about 280 a day at the creek, 750-800 at a river, 2,200-3,100 at a lake and 7,700-8,200 at the ocean. Each place nudges its own price with sell_price_multiplier in locations.json to land near those. 2026-09-28: when rarer fish started snowballing on repeat sales (repeat_sale_by_rarity), the river nudges were cut 10% and the ocean nudges 20% to keep those totals, since rivers and oceans are where most of the rarer fish are sold. A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
     "tier_price_multipliers": {
       "creek": 0.75,
       "river": 1.9,

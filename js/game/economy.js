@@ -128,13 +128,29 @@ function daysUntilNextRecovery(store, gameState, contentId) {
 /**
  * The buyer pays more for a fish you keep bringing in.
  *
- * Each sale of a species raises its price one step (3% by default), up to a
- * cap (x1.5 by default). The more often you catch and sell a fish, the more
- * it is worth - Angel's rule, 2026-09-27. Stop selling it for a while and the
- * buyer slowly forgets you (see effectiveTimesSold), so the bonus drifts
- * back down.
+ * Common fish climb in a straight line: each sale raises the price one step
+ * (3% by default), up to a cap (x1.5 by default).
+ *
+ * Rarer fish climb on a curve instead (Angel, 2026-09-28). Each sale
+ * MULTIPLIES the price by that rarity's "growth" (x1.06 for an uncommon),
+ * so every sale adds a little more than the one before - the first few
+ * barely show, then it snowballs up to that rarity's own, higher cap. That
+ * is what makes finding a rare fish, working out how to catch it and then
+ * going after it on purpose pay off better than piling up commons. The
+ * numbers live in economy.repeat_sale_by_rarity in game_config.json; a
+ * rarity that isn't listed there uses the straight line.
+ *
+ * Stop selling a fish for a while and the buyer slowly forgets you (see
+ * effectiveTimesSold), so the bonus drifts back down.
  */
-function computeRepeatSaleMultiplier(timesSold, economyConfig) {
+function computeRepeatSaleMultiplier(timesSold, economyConfig, rarity) {
+    const curves = economyConfig.repeat_sale_by_rarity || {};
+    const curve = rarity ? curves[rarity] : null;
+
+    if (curve && typeof curve.growth === "number" && typeof curve.cap === "number") {
+        return Math.min(curve.cap, Math.pow(curve.growth, timesSold));
+    }
+
     const stepPerSale = typeof economyConfig.repeat_sale_step === "number"
         ? economyConfig.repeat_sale_step : 0.03;
     const cap = typeof economyConfig.repeat_sale_cap === "number"
@@ -266,7 +282,8 @@ function computeSellPrice(store, gameState, caughtItem) {
     const timesSold = effectiveTimesSold(store, gameState, catchable.id);
 
     const sizeMultiplier = computeSizeMultiplier(catchable, caughtItem.sizeInPounds, economyConfig);
-    const repeatSaleMultiplier = computeRepeatSaleMultiplier(timesSold, economyConfig);
+    const repeatSaleMultiplier = computeRepeatSaleMultiplier(timesSold, economyConfig,
+        catchable.type === "fish" ? catchable.rarity : null);
     const bonusMultiplier = computeBonusMultiplier(store, gameState, catchable, caughtItem);
     const speciesBonusesApplying = listSpeciesBonusesApplying(store, gameState, catchable);
     let speciesBonusMultiplier = 1;
