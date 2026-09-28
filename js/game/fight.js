@@ -806,8 +806,13 @@ function describeFightLoss(session, catchable) {
         return session.doomedFailure;
     }
 
+    // The line parted, so whatever was tied on the end went with it - the
+    // same guaranteed lure/rig loss as a line that snapped outright
+    // (finishCastLost, js/game/cast.js). No componentThatFailed: the line
+    // was not too weak, the player pulled too hard.
     if (session.failureReason === "snapped") {
         return {
+            failureKind: "line_snapped",
             headline: "You pulled too hard.",
             explanation: "The line went tight and stayed tight, and it parted."
                 + " Ease off when the meter climbs past the safe band - and a lighter"

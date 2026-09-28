@@ -59,6 +59,7 @@ const NAMES_THE_TOOLS_USE = [
     "pickWeightedEntry", "rollSize",
     "resolveCatch", "previewPool",
     "resolveSetupGear", "contentIdForEquippedSlot", "findSetupProblems", "computeEffectiveLineStrength",
+    "collectTags", "buildConditionSet", "listModifierSources",
     "computeSetupFitness",
     "computeSizeMultiplier", "computeRepeatSaleMultiplier", "computeSellPrice",
     "createNewGameState", "ensureFreeBaitAvailable", "performCast",
