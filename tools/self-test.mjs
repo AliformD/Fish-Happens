@@ -7758,6 +7758,94 @@ check("the clean-up drive is rare - well under once a week of market boards",
     && store.gameConfig.bonuses.junk_drive.chance_per_board <= 0.1);
 
 // ---------------------------------------------------------------------------
+group("The new-player tutorial (Angel, 2026-09-28)");
+
+const tutorialApi = api;
+
+check("a brand new game starts with the tutorial on, at the welcome", (function () {
+    const state = createNewGameState(store);
+    const step = tutorialApi.currentTutorialStep(state);
+    return step !== null && step.id === "welcome";
+})());
+
+check("a save from before the tutorial existed loads with it switched off", (function () {
+    const oldSave = createNewGameState(store);
+    delete oldSave.settings.tutorial;
+    saveGame(oldSave);
+    const loaded = loadGameOrStartNew(store).gameState;
+    return loaded.settings.tutorial.on === false && tutorialApi.currentTutorialStep(loaded) === null;
+})(), "nobody mid-game should get a tour they never asked for");
+
+check("a save with the tutorial already closed keeps it closed", (function () {
+    const state = createNewGameState(store);
+    tutorialApi.closeTutorial(state);
+    saveGame(state);
+    return loadGameOrStartNew(store).gameState.settings.tutorial.on === false;
+})());
+
+check("a save part-way through the tour picks up on the same step", (function () {
+    const state = createNewGameState(store);
+    tutorialApi.moveTutorialStep(state, 1);
+    tutorialApi.moveTutorialStep(state, 1);
+    saveGame(state);
+    const loaded = loadGameOrStartNew(store).gameState;
+    return loaded.settings.tutorial.on === true && loaded.settings.tutorial.step === 2;
+})());
+
+check("Next walks through every step, and Next on the last one closes it", (function () {
+    const state = createNewGameState(store);
+    const seen = [tutorialApi.currentTutorialStep(state).id];
+    let step = tutorialApi.moveTutorialStep(state, 1);
+    while (step !== null) {
+        seen.push(step.id);
+        step = tutorialApi.moveTutorialStep(state, 1);
+    }
+    return seen.length === tutorialApi.TUTORIAL_STEPS.length
+        && tutorialApi.currentTutorialStep(state) === null;
+})());
+
+check("Back never goes below the welcome", (function () {
+    const state = createNewGameState(store);
+    const step = tutorialApi.moveTutorialStep(state, -1);
+    return step.id === "welcome" && state.settings.tutorial.step === 0;
+})());
+
+check("turning it back on from the menu skips the welcome and starts the tour", (function () {
+    const state = createNewGameState(store);
+    tutorialApi.closeTutorial(state);
+    const step = tutorialApi.restartTutorial(state);
+    return step.id === "cast" && tutorialApi.currentTutorialStep(state).id === "cast";
+})());
+
+check("a damaged tutorial step number falls back to the start", (function () {
+    const state = createNewGameState(store);
+    state.settings.tutorial.step = 999;
+    return tutorialApi.currentTutorialStep(state).id === "welcome";
+})());
+
+check("starting a save over turns the tutorial back on", (function () {
+    const state = createNewGameState(store);
+    tutorialApi.closeTutorial(state);
+    const fresh = createNewGameState(store);
+    return tutorialApi.currentTutorialStep(fresh) !== null;
+})());
+
+check("every step points at a real tab", tutorialApi.TUTORIAL_STEPS.every(function (step) {
+    return ["fish", "gear", "livewell", "shop", "journal", "more"].includes(step.screen);
+}));
+
+check("the tour covers casting, selling, repeat sales, new water and the journal",
+    ["cast", "bite", "sell", "strategy", "travel", "journal"].every(function (id) {
+        return tutorialApi.TUTORIAL_STEPS.some(step => step.id === id);
+    }));
+
+check("no step quotes a price or any other number - the economy is still being balanced",
+    tutorialApi.TUTORIAL_STEPS.every(function (step) {
+        return !/[0-9$%]/.test(step.title + " " + step.text.join(" "));
+    }),
+    tutorialApi.TUTORIAL_STEPS.filter(s => /[0-9$%]/.test(s.title + " " + s.text.join(" "))).map(s => s.id).join(", "));
+
+// ---------------------------------------------------------------------------
 
 console.log("");
 console.log(paint("1", passedCount + " passed, " + failedCount + " failed"));

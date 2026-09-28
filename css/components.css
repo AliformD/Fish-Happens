@@ -2770,3 +2770,87 @@ input.field-input::placeholder {
 .catch-card {
     position: relative;
 }
+
+/* --- Tutorial card -------------------------------------------------------
+   The new-player tour (js/ui/view-tutorial.js). Pinned to the bottom of the
+   screen, above the game but below a cast or a catch pop-up, so the tab it
+   is describing stays in view and usable. */
+
+body.tutorial-showing {
+    /* Room to scroll the bottom of a screen out from under the card. */
+    padding-bottom: 280px;
+}
+
+.tutorial-card {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 80;
+
+    max-width: 480px;
+    margin: 0 auto;
+    max-height: 60vh;
+    overflow-y: auto;
+
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-top: 4px solid var(--colour-accent);
+    border-radius: var(--corner);
+    padding: 12px 16px 14px;
+    box-shadow: var(--shadow-raised);
+}
+
+/* Only a new step drops in - not every redraw of the same one. */
+.tutorial-card-new {
+    animation: reveal-drop 320ms var(--ease-spring);
+}
+
+.tutorial-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tutorial-count {
+    color: var(--colour-text-quiet);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.tutorial-close {
+    min-width: var(--tap-target);
+    min-height: var(--tap-target);
+    margin: -8px -10px -8px 0;
+    color: var(--colour-text-quiet);
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tutorial-close:hover { color: var(--colour-text); }
+}
+
+.tutorial-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    letter-spacing: var(--display-track);
+    margin: 2px 0 6px;
+}
+
+.tutorial-text {
+    font-size: 0.92rem;
+    line-height: 1.45;
+    margin: 0 0 8px;
+}
+
+.tutorial-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.tutorial-buttons > button {
+    flex: 1;
+}

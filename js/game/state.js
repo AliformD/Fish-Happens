@@ -215,6 +215,12 @@ function createNewGameState(store) {
             // catch (js/ui/dev-practice.js). Off for players.
             devMode: false,
 
+            // The new-player tour: whether it is showing, and which step it
+            // is on. On for every new game. See js/game/tutorial.js.
+            tutorial: {
+                on: true,
+                step: 0
+            },
 
             // Which key does what in the minigame. Click always works too -
             // these are an optional shortcut, not the only way to play.
