@@ -393,6 +393,22 @@ function makeVolumeSliderRow(app, sliderName, title, explanation) {
 function drawMoreScreen(app, container) {
     clearChildren(container);
 
+    // --- Game guide ---------------------------------------------------------
+    // The player's manual lives in guide.html, next to index.html. It opens in
+    // a new tab so the game stays where it was.
+    const guidePanel = makeElement("section", "panel");
+    guidePanel.appendChild(makeElement("h2", "panel-title", "Game guide"));
+    guidePanel.appendChild(makeElement("p", "hint",
+        "How everything works, in more depth than the tutorial: the stages of a"
+        + " catch, gear, selling, the journal, travel and some strategy tips."
+        + " It can be saved as a PDF from there too."));
+    const guideLink = makeElement("a", "secondary-button", "Open the game guide");
+    guideLink.href = "guide.html";
+    guideLink.target = "_blank";
+    guideLink.rel = "noopener";
+    guidePanel.appendChild(guideLink);
+    container.appendChild(guidePanel);
+
     // --- Sound --------------------------------------------------------------
     const soundPanel = makeElement("section", "panel");
     soundPanel.appendChild(makeElement("h2", "panel-title", "Sound"));

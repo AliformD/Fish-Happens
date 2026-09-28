@@ -110,6 +110,13 @@
     border: 1px solid var(--colour-line);
 }
 
+/* A link dressed as a button (the More tab's game guide link). */
+a.secondary-button {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+}
+
 .danger-button {
     background-color: transparent;
     color: var(--colour-bad);

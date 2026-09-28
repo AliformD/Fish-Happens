@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fish Happens - Game Guide</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#x1F4D6;</text></svg>">
+
+    <!--
+        THE GAME GUIDE.
+
+        A player's manual: how every part of the game works, in more depth
+        than the in-game tutorial. It opens from the More tab in a new
+        browser tab, and like index.html it works straight off your hard
+        drive with nothing to download.
+
+        To get a PDF, open this page and press "Save as PDF" (it uses the
+        browser's own print window - pick "Save as PDF" as the printer).
+
+        ON PURPOSE, THIS GUIDE HAS ALMOST NO NUMBERS IN IT. Prices, fees and
+        odds are still being balanced, so the guide explains how things work
+        and leaves the exact figures to the game screens, which always show
+        the real ones. If you change how a system works (not just its
+        numbers), update the matching section here.
+
+        All the styling is in this one file so the guide never depends on
+        the game's own CSS changing.
+    -->
+    <style>
+        :root {
+            --font-display: Georgia, "Times New Roman", "Noto Serif", serif;
+            --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            --page: #071316;
+            --panel: #0e2027;
+            --raised: #14313a;
+            --line: #1d4450;
+            --text: #eaf4f2;
+            --quiet: #8fadb0;
+            --accent: #31b6a6;
+            --gold: #d7a544;
+            --warn: #e2924a;
+            --good: #54c98d;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            background: var(--page);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 17px;
+            line-height: 1.65;
+        }
+
+        .page {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 32px 16px 80px;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-display);
+            font-weight: normal;
+            line-height: 1.25;
+        }
+
+        h1 { font-size: 2.4rem; margin: 0 0 4px; }
+
+        h2 {
+            font-size: 1.7rem;
+            margin: 56px 0 12px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+            color: var(--accent);
+        }
+
+        h3 { font-size: 1.25rem; margin: 28px 0 8px; }
+
+        p, li { max-width: 68ch; }
+
+        a { color: var(--accent); }
+
+        strong { color: #fff; }
+
+        .subtitle { color: var(--quiet); margin: 0 0 24px; }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+
+        .toolbar button {
+            font: inherit;
+            font-size: 0.95rem;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: var(--raised);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .toolbar button:hover { border-color: var(--accent); }
+
+        nav.contents {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+
+        nav.contents h2 {
+            margin: 0 0 8px;
+            padding: 0;
+            border: 0;
+            font-size: 1.2rem;
+        }
+
+        nav.contents ol { margin: 0; padding-left: 22px; columns: 2 240px; }
+
+        nav.contents li { margin: 0 0 4px; }
+
+        .box {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 16px 0;
+        }
+
+        .box.tip { border-left-color: var(--gold); }
+        .box.warn { border-left-color: var(--warn); }
+
+        .box > :first-child { margin-top: 0; }
+        .box > :last-child { margin-bottom: 0; }
+
+        .box-label {
+            display: block;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--quiet);
+            margin-bottom: 4px;
+        }
+
+        .ladder {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin: 16px 0;
+        }
+
+        .ladder span {
+            background: var(--raised);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 4px 14px;
+        }
+
+        .ladder .arrow {
+            background: none;
+            border: 0;
+            padding: 0;
+            color: var(--quiet);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            text-align: left;
+            vertical-align: top;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        th { color: var(--quiet); font-weight: 600; }
+
+        td:first-child { white-space: nowrap; font-weight: 600; }
+
+        .table-wrap { overflow-x: auto; }
+
+        ol.steps { padding-left: 22px; }
+        ol.steps > li { margin-bottom: 12px; }
+
+        dl.glossary dt { font-weight: 600; margin-top: 12px; }
+        dl.glossary dd { margin: 2px 0 0 0; color: var(--quiet); max-width: 68ch; }
+
+        .rarity { font-weight: 600; }
+        .r-common { color: #8ba3a6; }
+        .r-uncommon { color: #5ec489; }
+        .r-rare { color: #48b2d8; }
+        .r-epic { color: #a583dd; }
+        .r-legendary { color: #d7a544; }
+        .r-mythic { color: #e0604c; }
+
+        .footer { margin-top: 64px; color: var(--quiet); font-size: 0.9rem; }
+
+        @media (max-width: 520px) {
+            body { font-size: 16px; }
+            h1 { font-size: 1.9rem; }
+            td:first-child { white-space: normal; }
+        }
+
+        /* Printing (and "Save as PDF") uses a light page so it does not use
+           up a whole ink cartridge, and hides the buttons. */
+        @media print {
+            :root {
+                --page: #fff;
+                --panel: #f4f7f7;
+                --raised: #eef3f3;
+                --line: #c9d6d8;
+                --text: #111;
+                --quiet: #4a5d60;
+                --accent: #11756b;
+            }
+            body { font-size: 11.5pt; }
+            strong { color: #000; }
+            .toolbar { display: none; }
+            .page { padding: 0; max-width: none; }
+            h2 { break-before: page; border-top: 0; }
+            nav.contents + h2, #welcome { break-before: auto; }
+            .box, table, .ladder { break-inside: avoid; }
+            a { color: inherit; text-decoration: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+
+    <h1>Fish Happens</h1>
+    <p class="subtitle">The Game Guide. How everything works, for when the tutorial isn't enough.</p>
+
+    <div class="toolbar">
+        <button type="button" onclick="window.print()">Save as PDF / Print</button>
+    </div>
+
+    <nav class="contents" aria-label="Contents">
+        <h2>Contents</h2>
+        <ol>
+            <li><a href="#welcome">The big idea</a></li>
+            <li><a href="#screen">Finding your way around</a></li>
+            <li><a href="#cast">A cast, step by step</a></li>
+            <li><a href="#bites">What makes a fish bite</a></li>
+            <li><a href="#gear">Your gear</a></li>
+            <li><a href="#wear">Wear, breakage and losses</a></li>
+            <li><a href="#selling">Selling your catch</a></li>
+            <li><a href="#journal">The Journal</a></li>
+            <li><a href="#trophies">Trophies and the display case</a></li>
+            <li><a href="#shop">The Shop</a></li>
+            <li><a href="#places">Places, travel and boats</a></li>
+            <li><a href="#world">Time, weather and seasons</a></li>
+            <li><a href="#saves">Saving your game</a></li>
+            <li><a href="#strategy">Strategy tips</a></li>
+            <li><a href="#glossary">Words the game uses</a></li>
+        </ol>
+    </nav>
+
+    <!-- ================================================================= -->
+    <h2 id="welcome">1. The big idea</h2>
+
+    <p>You start with a cheap rod, a tin of worms and a little money at a quiet
+    creek in Texas. The goal is to become the kind of angler who hauls marlin out
+    of the open ocean, and to fill in the Journal with every fish in the world
+    along the way.</p>
+
+    <p>Everything in the game is a loop:</p>
+
+    <ol class="steps">
+        <li><strong>Cast</strong> and play through the catch.</li>
+        <li><strong>Sell</strong> what you catch for money.</li>
+        <li><strong>Spend</strong> the money on new gear, bait and storage.</li>
+        <li>New gear lets you catch <strong>new fish</strong>, and saving up lets you
+            <strong>travel to bigger water</strong>, where fish are worth more.</li>
+    </ol>
+
+    <p>The places you can fish are grouped into four <strong>tiers</strong>. Each one is
+    a big step up from the last:</p>
+
+    <div class="ladder" aria-label="The four tiers, in order">
+        <span>Creek</span><span class="arrow">&rarr;</span>
+        <span>Rivers</span><span class="arrow">&rarr;</span>
+        <span>Lakes</span><span class="arrow">&rarr;</span>
+        <span>Ocean</span>
+    </div>
+
+    <div class="box">
+        <span class="box-label">The most important idea in the game</span>
+        <p><strong>Gear is a key, not a power-up.</strong> A new rod does not make you
+        "better" at fishing. It changes <em>which</em> fish you can catch. A heavy
+        ocean rod is useless for a tiny creek fish because it can't even feel the
+        bite. Picking the right gear for the fish you want is the heart of the
+        game.</p>
+    </div>
+
+    <div class="box tip">
+        <span class="box-label">About numbers in this guide</span>
+        <p>Prices, fees and odds are still being tuned, so this guide explains how
+        things work rather than listing exact numbers. The game always shows you the
+        real numbers on its own screens: the Shop prints the real odds on every box,
+        and the Livewell shows exactly how every sale price was worked out.</p>
+    </div>
+
+    <!-- ================================================================= -->
+    <h2 id="screen">2. Finding your way around</h2>
+
+    <h3>The bar across the top</h3>
+    <p>The top of the screen always shows your <strong>Money</strong>, the <strong>Day</strong>,
+    the <strong>Clock</strong>, <strong>Where</strong> you are, the <strong>Sky</strong> (weather),
+    and how full your <strong>Livewell</strong>, <strong>Backpack</strong> and <strong>Bait</strong>
+    storage are.</p>
+
+    <h3>The tabs</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Tab</th><th>What it's for</th></tr>
+        <tr><td>Fish</td><td>Where you cast. Also shows your current setup, the drag
+            setting, where and when you are, boat rental, travel, today's market want,
+            and "What's out there" (what you've caught here so far).</td></tr>
+        <tr><td>Gear</td><td>Put together your setup: rod, reel, line, bait, lure and rig.
+            Swapping is free, so fiddle as much as you like. You can also save setups
+            you like and put them back on in one tap.</td></tr>
+        <tr><td>Livewell</td><td>Fish you've caught but not sold yet. Sell them, release
+            them, or keep one for your display case.</td></tr>
+        <tr><td>Shop</td><td>Tackle boxes (random gear), bait, storage upgrades and boats.</td></tr>
+        <tr><td>Journal</td><td>Your record of every fish in the game, by place. This is
+            where you learn what each fish wants.</td></tr>
+        <tr><td>More</td><td>Sound, controls, saves, and a link back to this guide.</td></tr>
+    </table>
+    </div>
+
+    <h3>Controls</h3>
+    <p>Everything during a catch runs on <strong>one button</strong>. You can click or tap,
+    or use the keyboard: <strong>Space</strong> (you can change it on the More tab) or
+    <strong>Enter</strong>. On the Fish tab, the same key starts a cast.</p>
+
+    <!-- ================================================================= -->
+    <h2 id="cast">3. A cast, step by step</h2>
+
+    <p>Press <strong>CAST</strong> and a cast runs through a few short stages. Each
+    stage shows its instructions at the top and gives you a brief moment to see
+    what it wants before it starts.</p>
+
+    <h3>1. Cast</h3>
+    <p>A power bar sweeps back and forth. Tap to stop it. <strong>How far you cast
+    decides how deep your bait lands</strong>: a short cast stays in shallow water, a long
+    one reaches deeper water. Different fish live at different depths, so aim for the
+    depth you want.</p>
+    <ul>
+        <li>A <strong>longer rod</strong> adds reach, so even a so-so cast gets further out.
+            A short rod falls short.</li>
+        <li>Your rod also sets which depths you can reach at all. The Fish tab shows
+            this as "Can reach".</li>
+        <li>Rarer rods have a steadier, slower bar that's easier to stop where you mean to.</li>
+        <li>Heavy line casts a little shorter. Thin braid casts a little further.</li>
+    </ul>
+
+    <h3>2. Waiting</h3>
+    <p>Your bait is in the water. A few fish may swim by, one at a time. Each one
+    decides for itself whether it likes what it sees (see
+    <a href="#bites">What makes a fish bite</a>). The first fish that likes it bites.</p>
+    <p>A fish that <em>doesn't</em> bite leaves a <strong>hint</strong> on screen, like
+    "nosed your worm and turned away. It wants something else on the hook." Hints
+    never tell you the fish's name, but they tell you what went wrong. They're one of
+    the best tools you have. If you get bored of waiting, you can reel in early.</p>
+    <p>Better bait brings fish by sooner (its <strong>bite speed</strong>).</p>
+
+    <h3>3. Fish Happens! (setting the hook)</h3>
+    <p>When something bites, the screen flashes and a bar fills once. Stop it inside the
+    <strong>target</strong> to set the hook. The bright strip in the middle of the target is a
+    <strong>perfect set</strong>, which makes the rest of the fight a bit easier and makes the
+    fish sell for a little more.</p>
+    <ul>
+        <li>Don't press during the wait. Pressing before the tug is too early.</li>
+        <li>A <strong>fast-action</strong> rod gives you more time here. A slow rod gives you less.</li>
+        <li>Rarer bait, lures and rigs make the target wider.</li>
+        <li>Miss, and the fish may get away, though sometimes it stays on anyway.</li>
+    </ul>
+
+    <h3>4. Rod pull</h3>
+    <p>A row of circles flashes in a rhythm. Then rings close in on each circle in the same
+    rhythm, and you press as each ring lands. It's like a little rhythm game. Rarer fish
+    have longer patterns. Each miss gives the fish a chance to escape.</p>
+
+    <h3>5. Wear it out</h3>
+    <p>The main fight. <strong>Hold</strong> the button to pull, <strong>let go</strong> to ease
+    off. Keep the marker on the tension meter inside the <strong>green band</strong> until the
+    fish's energy runs out.</p>
+    <ul>
+        <li>Too much tension or too little (slack line) for too long, and the fish gets away.
+            The "Losing it" meter shows how close you are.</li>
+        <li>Sometimes the fish <strong>runs</strong>: it surges off, takes line, and gets some
+            energy back. Ease off during a run.</li>
+        <li>Rarer fish have a narrower green band and more energy. They need real precision.</li>
+    </ul>
+
+    <h3>6. Reel it in</h3>
+    <p>Once the fish is tired, tap to keep a marker in the green range. The fish slowly pulls
+    it back, so keep tapping. The centre of the range brings the fish in fastest.
+    Watch out: fish will <strong>jump or dive</strong>. When the warning shows, <strong>stop
+    tapping</strong> until it's over, or it can throw the hook.</p>
+
+    <h3>Surprise: Heads up!</h3>
+    <p>Every so often, a surprise stage pops up during the fight. You need to tap at the right
+    speed to keep a needle in the green until a bar fills. Win, and the fish sells for extra.
+    Lose, and there's a chance it gets away, but often it's still on.</p>
+
+    <div class="box">
+        <span class="box-label">Junk and special items</span>
+        <p>Not everything you hook is a fish. Old boots and other junk skip the fight and go
+        straight to reeling in. You might also snag rare <strong>special items</strong>, which can
+        be opened for gear.</p>
+    </div>
+
+    <h3>Setting the drag (before you cast)</h3>
+    <p>On the Fish tab, under your setup, there's a <strong>Drag</strong> slider from Light to
+    Heavy. The drag is how hard your reel resists a fish pulling line out. It changes the
+    <em>Wear it out</em> fight:</p>
+    <div class="table-wrap">
+    <table>
+        <tr><th></th><th>Heavy drag</th><th>Light drag</th></tr>
+        <tr><td>Fish tires</td><td>Faster</td><td>Slower</td></tr>
+        <tr><td>Green band</td><td>Narrower (harder)</td><td>Wider (more forgiving)</td></tr>
+        <tr><td>Fish runs</td><td>Less often</td><td>More often</td></tr>
+    </table>
+    </div>
+    <p>Light drag is also how you land a fish <strong>heavier than your line</strong>. Anything up
+    to about twice the line's strength can be landed with a light drag and a careful hand.
+    Much heavier than that, and the line snaps.</p>
+
+    <!-- ================================================================= -->
+    <h2 id="bites">4. What makes a fish bite</h2>
+
+    <p>This is the part of the game worth really understanding. There are two questions:
+    <strong>which fish come by</strong>, and <strong>whether they bite</strong>.</p>
+
+    <h3>Which fish are here at all</h3>
+    <ul>
+        <li><strong>The place.</strong> Each fish lives in certain places only.</li>
+        <li><strong>The depth</strong> your cast reached: shallow, mid or deep.</li>
+        <li><strong>The season.</strong> Some fish only show up at certain times of year.</li>
+        <li><strong>How rare it is.</strong> Common fish come by all the time; rare ones seldom do.</li>
+        <li><strong>What's on your hook.</strong> Bait, lures and rigs "attract" certain kinds
+            of fish, making them come by more often.</li>
+    </ul>
+
+    <h3>Whether it bites</h3>
+    <p>Each fish that comes by checks:</p>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Check</th><th>What it means</th><th>Hint you might see</th></tr>
+        <tr><td>Time of day</td><td>Some fish only feed at dawn, day, dusk or night.</td>
+            <td>"isn't feeding at this hour"</td></tr>
+        <tr><td>Weather</td><td>Some fish only feed in certain weather.</td>
+            <td>"didn't like this weather"</td></tr>
+        <tr><td>What's on the hook</td><td>Many fish want a certain kind of bait or lure
+            (its <strong>tags</strong>, like "worm", "insect" or "minnow").</td>
+            <td>"wants something else on the hook"</td></tr>
+        <tr><td>Line visibility</td><td>Shy fish spook at line they can see.</td>
+            <td>"spooked at your line"</td></tr>
+        <tr><td>Rod feel</td><td>A heavy rod can't feel a tiny fish nibbling.</td>
+            <td>"Too small for this rod to feel"</td></tr>
+        <tr><td>Bait size</td><td>A big fish ignores a tiny bait; a small fish can't fit a big
+            one in its mouth.</td><td>"Too small to bother with" / "couldn't get it in its mouth"</td></tr>
+    </table>
+    </div>
+
+    <h3>Bait and a lure at the same time</h3>
+    <p>You can put a bait <em>and</em> a lure on together. The fish sees everything you
+    present: a fish that wants what's on either one can be tempted, so you cover more
+    fish at once. The bigger of the two decides what size of fish is interested. The
+    risk is that the lure can be lost if the catch goes wrong (see
+    <a href="#wear">Wear, breakage and losses</a>).</p>
+
+    <h3>The perfect setup</h3>
+    <p>Some fish have a favourite rod, line, bait, lure, rig or depth. Every one of those
+    you match makes that fish more likely to turn up. You learn what a fish likes by
+    catching it (see <a href="#journal">The Journal</a>).</p>
+
+    <div class="box tip">
+        <span class="box-label">Tip</span>
+        <p>The Gear tab has a "What this setup presents" panel that tells you how many things
+        will bite this setup at each depth, right now. Swap a piece of gear and watch the
+        number change.</p>
+    </div>
+
+    <!-- ================================================================= -->
+    <h2 id="gear">5. Your gear</h2>
+
+    <p>A setup needs a <strong>rod</strong>, a <strong>reel</strong>, a <strong>line</strong>, and
+    either a <strong>bait</strong> or a <strong>lure</strong> (or both). A <strong>rig</strong> is optional.
+    Every piece shows a "Built for" line saying which tier of water it's made for. On
+    the Gear tab you can hover over (or tap) any stat to see what it means.</p>
+
+    <h3>Rods</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Stat</th><th>What it does</th></tr>
+        <tr><td>Power</td><td>How heavy a fish the rod can lift, from Ultralight up to Monster.
+            Heavy rods also have a <strong>floor</strong>: fish below it are too small to feel.
+            Heavier is not better, it's different.</td></tr>
+        <tr><td>Action</td><td>How much of a bite you feel. Fast action gives you more time to
+            set the hook. Slow action gives you less.</td></tr>
+        <tr><td>Length</td><td>How far you cast. Long rods reach deeper water more easily.</td></tr>
+        <tr><td>Type</td><td>Spinning, baitcast, conventional or electric. Decides which reels
+            it matches.</td></tr>
+        <tr><td>Reaches</td><td>Which depths this rod can reach at all.</td></tr>
+    </table>
+    </div>
+
+    <h3>Reels</h3>
+    <p>Each reel belongs to a <strong>family</strong> (spincast, spinning, baitcast, conventional,
+    trolling, electric). None is simply the best. Reels differ in:</p>
+    <ul>
+        <li><strong>Retrieve speed:</strong> how fast you bring a tired fish in.</li>
+        <li><strong>Drag:</strong> the most pull the reel can hold. This is the top of your drag slider.</li>
+        <li><strong>Forgiveness:</strong> some families widen the green band in the fight.</li>
+    </ul>
+    <p>A reel should <strong>match</strong> its rod type (the Gear tab says "Matched" or not).
+    A mismatched reel still works, it just performs worse.</p>
+
+    <h3>Lines</h3>
+    <ul>
+        <li><strong>Strength</strong> (in pounds): how heavy a fish it can handle before snapping.
+            Some fish need a minimum line strength and will break weaker line every time.</li>
+        <li><strong>Visibility</strong> (1 to 5, lower is harder to see): shy fish won't bite
+            if they can see your line.</li>
+        <li><strong>Material</strong>: mono is stretchy and forgiving; fluorocarbon is nearly
+            invisible; braid is strong and casts far but is easy to see and unforgiving.</li>
+    </ul>
+
+    <h3>Bait, lures and rigs</h3>
+    <ul>
+        <li><strong>Bait</strong> is used up: each cast uses one. The <strong>Worm never runs
+            out</strong>, so you can never get stuck with nothing to fish with.</li>
+        <li><strong>Lures</strong> are never used up, but you can lose one when a catch goes wrong.</li>
+        <li><strong>Rigs</strong> are optional extras that help attract certain fish and make it
+            easier to set the hook. They can be lost the same way as lures.</li>
+        <li>Each one has <strong>tags</strong> (what fish see), an <strong>"Attracts"</strong> list
+            (kinds of fish it draws in), a <strong>bite speed</strong>, and a <strong>size</strong>
+            (which size of fish is interested).</li>
+    </ul>
+
+    <h3>Rarity</h3>
+    <p>Gear (and fish) come in six rarities:
+    <span class="rarity r-common">Common</span>,
+    <span class="rarity r-uncommon">Uncommon</span>,
+    <span class="rarity r-rare">Rare</span>,
+    <span class="rarity r-epic">Epic</span>,
+    <span class="rarity r-legendary">Legendary</span> and
+    <span class="rarity r-mythic">Mythic</span>.
+    A rarer copy of a rod, reel or line lasts longer, a rarer rod has an easier cast bar,
+    rarer bait and lures widen the hook-set target, and rarer lures and rigs are less likely
+    to be lost.</p>
+
+    <h3>Bigger water needs bigger gear</h3>
+    <p>At <strong>lakes and the ocean</strong>, a rod, reel or line built for a lower tier
+    struggles. Each outclassed piece gives every hooked fish a real chance to get away. The
+    Fish tab warns you when this is happening. At creeks and rivers, there's no penalty.</p>
+
+    <!-- ================================================================= -->
+    <h2 id="wear">6. Wear, breakage and losses</h2>
+
+    <h3>Condition</h3>
+    <p>Rods, reels and lines wear down a little with every cast. Their <strong>condition</strong>
+    bar turns orange when it's getting low. When it hits zero the gear is gone for good.
+    There's no repairing, so keep a spare or plan to open more tackle boxes.</p>
+
+    <h3>Losing lures and rigs</h3>
+    <p>Lures and rigs don't wear down. Instead, every time a catch <em>fails</em> (you miss the
+    hook set or lose the fight) there's a chance you lose the lure or rig on the line. The Gear
+    tab shows each lure's loss risk.</p>
+
+    <div class="box warn">
+        <span class="box-label">A snapped line takes everything with it</span>
+        <p>If your <strong>line snaps</strong>, the lure and rig on the end of it are always lost
+        too. Using strong enough line for what you're chasing protects your good lures.</p>
+    </div>
+
+    <h3>Ways to lose a fish</h3>
+    <ul>
+        <li><strong>The species needs heavier line</strong> than you have. It bites, then breaks you off.
+            That's the game telling you you're not ready for this one yet.</li>
+        <li><strong>This fish was too heavy</strong> for your line or your rod.</li>
+        <li><strong>You lost the fight</strong>: a missed hook set, a missed beat, too much or
+            too little tension, or tapping through a jump.</li>
+        <li><strong>Outclassed gear</strong> at a lake or the ocean.</li>
+    </ul>
+
+    <h3>If you run out of gear</h3>
+    <p>If you ever own no rod, no reel or no line at all, the Shop offers a free, basic
+    <strong>loaner</strong> so you can always keep fishing.</p>
+
+    <!-- ================================================================= -->
+    <h2 id="selling">7. Selling your catch</h2>
+
+    <p>Every fish you land goes into your <strong>Livewell</strong>. Open the Livewell tab to
+    <strong>sell</strong> fish one at a time or all at once, <strong>release</strong> them, or
+    <strong>keep</strong> one for your display case. The livewell has limited space, so sell
+    often. Each card shows exactly how its price was worked out.</p>
+
+    <h3>What a fish is worth</h3>
+    <p>A sale price is the fish's <strong>base value</strong>, changed by a few things:</p>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Part</th><th>What it means</th></tr>
+        <tr><td>Rarity</td><td>Rarer species are worth more to start with.</td></tr>
+        <tr><td>Where it was caught</td><td>The creek is the normal price. Fish from bigger
+            water sell for more, <strong>even the same species</strong>. A bluegill from a lake
+            beats a bluegill from the creek.</td></tr>
+        <tr><td>Size</td><td>Bigger fish sell for more. The catch card shows how close each fish
+            was to its species' known maximum.</td></tr>
+        <tr><td>Repeat sales</td><td>The buyer pays <strong>more</strong> each time you sell the
+            same kind of fish, up to a limit. Stop selling it for a few days and the buyer
+            slowly forgets.</td></tr>
+        <tr><td>Market want</td><td>About once a day the market wants something (a family of
+            fish, a rarity, a water type, or trophy-sized fish) and pays extra for it for most
+            of the day. It shows on the Fish tab. It only ever asks for things you've found.</td></tr>
+        <tr><td>Knowing the fish</td><td>The more of one species you've caught, the more it sells
+            for (see <a href="#journal">familiarity</a>).</td></tr>
+        <tr><td>Your trophy</td><td>A fish of that species on your display case adds a bonus.</td></tr>
+        <tr><td>Skill bonuses</td><td>A perfect hook set or winning a Heads up! adds a little.</td></tr>
+    </table>
+    </div>
+
+    <h3>Junk</h3>
+    <p>Junk turns up now and then no matter what gear you use. It's never worth nothing: it
+    sells for a small amount based on the cheapest fish where you pulled it up. Once in a
+    while, a <strong>clean-up drive</strong> comes to town and pays several times more for junk
+    for a few hours, so it can be worth holding on to.</p>
+
+    <!-- ================================================================= -->
+    <h2 id="journal">8. The Journal</h2>
+
+    <p>The Journal lists every fish in the game, grouped by place. Fish you haven't met show
+    as "?????". A card fills in as you learn more:</p>
+
+    <ol class="steps">
+        <li><strong>Unknown.</strong> Just "?????".</li>
+        <li><strong>Glimpsed.</strong> A fish swam off from your bait, or got away. You see its name
+            jumbled up, plus the hints it left.</li>
+        <li><strong>Caught.</strong> Its real name and your first details.</li>
+        <li><strong>Mastered.</strong> After a handful of catches, the card shows everything the fish
+            needs: place, depth, time, bait, line and so on. Each catch along the way reveals a
+            bit more.</li>
+    </ol>
+
+    <p>From stage 2 on, you can <strong>pay to skip ahead</strong> to stage 3 or 4 if you're stuck.
+    That only buys the information, not the fish.</p>
+
+    <h3>Handy filters</h3>
+    <p><strong>Still missing</strong> shows only fish you haven't caught. <strong>Catchable now</strong>
+    shows what could bite right now, with your current gear, time and weather.</p>
+
+    <h3>Familiarity</h3>
+    <p>Every species has a rank that climbs as you catch more of it: Rookie, Angler, Regular,
+    Sharp, Veteran, Expert, Elite, and finally Mastery. The higher the rank, the more that fish
+    sells for, the bigger it tends to be, and the more often it comes by.</p>
+
+    <h3>Mastering a place</h3>
+    <p>Catch every fish a place has at least once and you've <strong>mastered</strong> it. At a
+    mastered place, your fish tend to be bigger and <strong>your gear stops wearing out</strong>.</p>
+
+    <!-- ================================================================= -->
+    <h2 id="trophies">9. Trophies and the display case</h2>
+
+    <p>From the Livewell you can choose <strong>Keep it for the display case</strong> instead of
+    selling. There are four walls, one for each tier (creek, river, lake, ocean), and a fish goes
+    on the wall for the tier it was caught in. Space is limited, and bigger tiers have more.</p>
+
+    <p>A mounted fish isn't just decoration. It gives its <strong>whole species</strong> a
+    permanent bonus: that fish sells for more, tends to be bigger, and comes by more often.
+    Only a big specimen counts; the bigger it is, the bigger the bonus. An ordinary-sized
+    fish on the wall gives nothing. You can take a trophy down at any time to make room.</p>
+
+    <div class="box tip">
+        <span class="box-label">World records</span>
+        <p>Very rarely, a fish rolls bigger than its species' known maximum: a world record.
+        Mounting one gives the biggest bonus of all.</p>
+    </div>
+
+    <!-- ================================================================= -->
+    <h2 id="shop">10. The Shop</h2>
+
+    <h3>Tackle boxes</h3>
+    <p>Tackle boxes are how you get most new gear. Each box gives you <strong>one</strong> random
+    item. There are two kinds for each tier:</p>
+    <ul>
+        <li>A <strong>Tackle Box</strong> gives a rod, reel or line.</li>
+        <li>A <strong>Bait Box</strong> gives a bait, lure or rig.</li>
+    </ul>
+    <p>A box mostly gives gear for its own tier, with a small chance of something from the tier
+    above or below. Boxes for bigger water cost more and have better rarity odds. You can still
+    buy a lower-tier box later, but its gear won't help much in big water.</p>
+    <p>Every box shows its <strong>real odds</strong>. Boxes also have a <strong>pity counter</strong>:
+    if you open several in a row without getting something good, the next one is guaranteed to
+    be at least that rarity. The box card tells you how many boxes are left until that happens.</p>
+
+    <h3>Bait</h3>
+    <p>You can buy the bait you've discovered directly, so running out is never a dead end.</p>
+
+    <h3>Storage</h3>
+    <p>Your backpack (gear), bait storage and livewell all have limits. Storage upgrades in the
+    Shop add more room.</p>
+
+    <h3>Boats</h3>
+    <p>Boats are the biggest purchase in the game. Owning one opens up boat-only water everywhere,
+    for good, and adds gear and livewell space. Bigger boats need the smaller one first.</p>
+
+    <h3>Selling gear</h3>
+    <p>Gear you don't need can be sold for a fraction of its value (rarer copies sell for more),
+    so a full backpack is never a dead end either.</p>
+
+    <!-- ================================================================= -->
+    <h2 id="places">11. Places, travel and boats</h2>
+
+    <p>You start at <strong>Cypress Creek, Texas</strong>, which is free. Everywhere else has to be
+    <strong>unlocked</strong> once with money. Open <strong>Travel somewhere else</strong> on the Fish
+    tab to see every place, what it costs, and which depths it has.</p>
+
+    <h3>The four tiers</h3>
+    <div class="table-wrap">
+    <table>
+        <tr><th>Tier</th><th>Places</th></tr>
+        <tr><td>Creek</td><td>Cypress Creek, Texas</td></tr>
+        <tr><td>Rivers</td><td>Cypress River Bend, Nile River (Egypt), Amazon River (Brazil)</td></tr>
+        <tr><td>Lakes</td><td>Lake Erie, Caspian Sea, Lake Malawi</td></tr>
+        <tr><td>Ocean</td><td>Inlet Rock Jetty, Osaka Bay, The Offshore Wreck, Key West (Florida),
+            Mozambique, New Zealand</td></tr>
+    </table>
+    </div>
+
+    <h3>Gateways</h3>
+    <p>Each tier has one <strong>gateway</strong> place that must be unlocked first. Once you've
+    unlocked it, the other places in that tier open up. The gateways are Cypress River Bend
+    (rivers), Lake Erie (lakes) and Inlet Rock Jetty (ocean). Moving up a tier is meant to be a
+    big moment you save up for. Moving around <em>inside</em> a tier is much easier, and is how
+    you find new fish.</p>
+
+    <h3>Travel fees</h3>
+    <ul>
+        <li>Going <strong>down</strong> to easier water you've already reached is always free.</li>
+        <li>Going to another place in the <strong>same tier</strong> costs a small fee.</li>
+        <li>Going <strong>up</strong> a tier costs more.</li>
+    </ul>
+
+    <h3>Boat rental</h3>
+    <p>Some depths at some places can only be reached by boat. On the Fish tab you can
+    <strong>rent a boat</strong> for that place. A rental lasts <strong>until nightfall</strong> that
+    day and only works at the place you rented it, and you can only rent at dawn or during the
+    day. Owning a boat (from the Shop) skips rentals entirely.</p>
+
+    <!-- ================================================================= -->
+    <h2 id="world">12. Time, weather and seasons</h2>
+
+    <ul>
+        <li><strong>Time:</strong> every cast moves the clock forward a little. A day is split into
+            dawn, day, dusk and night. Some fish only feed at certain times.</li>
+        <li><strong>Weather:</strong> clear, cloudy, rain, storm or fog. It changes through the day
+            and differs from place to place. Some fish only come out in certain weather.</li>
+        <li><strong>Seasons:</strong> spring, summer, fall and winter take turns every couple of weeks of
+            game days. Some fish only show up in certain seasons.</li>
+    </ul>
+    <p>The Fish tab shows the current time, sky and season. The small sun or moon icon in the
+    top corner shows it at a glance.</p>
+
+    <!-- ================================================================= -->
+    <h2 id="saves">13. Saving your game</h2>
+
+    <ul>
+        <li>The game <strong>saves automatically</strong> after everything you do.</li>
+        <li>You can have several separate saves (called save slots). Switch between them from the
+            More tab.</li>
+        <li>Saves live <strong>in this browser, on this device</strong> only. To move a save to
+            another computer or phone, use <strong>Export this save to a file</strong> on the More
+            tab, then import that file on the other device's save screen.</li>
+        <li><strong>Start this save completely over</strong> wipes that save for good. There's no
+            undo.</li>
+    </ul>
+
+    <!-- ================================================================= -->
+    <h2 id="strategy">14. Strategy tips</h2>
+
+    <ol class="steps">
+        <li><strong>Treat the creek as practice.</strong> Most creek fish will take a worm. Try
+            different depths and times of day, learn the fight, and fill in the creek's page of
+            the Journal. Then save up and move on to the rivers.</li>
+        <li><strong>Read the hints.</strong> When a fish swims off, the hint tells you exactly what
+            to change: the bait, the line, the time, the weather or the rod.</li>
+        <li><strong>Go for bigger fish.</strong> Size makes a big difference to price, so a setup that
+            finds bigger fish is worth more than one that finds lots of small ones.</li>
+        <li><strong>Pick a fish and stick with it.</strong> Selling the same species again and again
+            raises its price, catching it more raises its familiarity rank, and mounting a big one
+            boosts it for good. These stack up. Find a valuable fish, learn its perfect setup, and
+            farm it.</li>
+        <li><strong>Check the market want</strong> each day. If it's asking for something you can
+            catch, it's a great time to fish for it. If it wants something you can't reach yet,
+            that's a good reason to open a box or travel.</li>
+        <li><strong>Move around within a tier.</strong> Each place has different fish, and new fish
+            mean new Journal entries and new things to sell.</li>
+        <li><strong>Buy gear for the water you're going to.</strong> At lakes and the ocean,
+            creek and river gear loses fish. Buy a few boxes for the new tier before (or right after)
+            you move up.</li>
+        <li><strong>Protect good lures</strong> with line that's strong enough, because a snapped
+            line takes the lure with it.</li>
+        <li><strong>Master a place</strong> you like to fish. No gear wear there makes it a cheap,
+            reliable earner.</li>
+        <li><strong>Save your favourite setups</strong> on the Gear tab, like a night setup or one
+            for a particular fish, so you can switch in one tap.</li>
+    </ol>
+
+    <!-- ================================================================= -->
+    <h2 id="glossary">15. Words the game uses</h2>
+
+    <dl class="glossary">
+        <dt>Action</dt>
+        <dd>How much of a bite a rod lets you feel. Faster action gives more time to set the hook.</dd>
+        <dt>Bite speed</dt>
+        <dd>How quickly fish come by a bait or lure. Higher is sooner.</dd>
+        <dt>Drag</dt>
+        <dd>How hard the reel resists a fish pulling line. Set it with the slider on the Fish tab.</dd>
+        <dt>Familiarity</dt>
+        <dd>Your rank with one species, from catching it many times.</dd>
+        <dt>Gateway</dt>
+        <dd>The first place in a tier, which you must unlock before the rest of that tier.</dd>
+        <dt>Hook set</dt>
+        <dd>The moment you stop the bar after a bite, to hook the fish.</dd>
+        <dt>Livewell</dt>
+        <dd>The tank that holds fish you've caught but not sold.</dd>
+        <dt>Lure</dt>
+        <dd>A fake bait that's never used up, but can be lost.</dd>
+        <dt>Market want</dt>
+        <dd>The daily bonus for selling a certain kind of fish.</dd>
+        <dt>Mastered</dt>
+        <dd>A place where you've caught every fish at least once.</dd>
+        <dt>Outclassed gear</dt>
+        <dd>A rod, reel or line from a lower tier used at a lake or the ocean. Makes fish escape.</dd>
+        <dt>Pity counter</dt>
+        <dd>A promise on a tackle box: after enough unlucky boxes, the next one is guaranteed to be good.</dd>
+        <dt>Power</dt>
+        <dd>How heavy a fish a rod can lift.</dd>
+        <dt>Rig</dt>
+        <dd>An optional extra on the end of the line that helps attract fish and set the hook.</dd>
+        <dt>Setup</dt>
+        <dd>Everything on your rod right now: rod, reel, line, bait, lure and rig.</dd>
+        <dt>Tags</dt>
+        <dd>Words on a bait or lure (like "worm" or "minnow") that fish look for.</dd>
+        <dt>Tier</dt>
+        <dd>A step on the ladder of places: creek, river, lake, ocean.</dd>
+        <dt>Visibility</dt>
+        <dd>How easy a line is for a fish to see, 1 (nearly invisible) to 5 (easy to see).</dd>
+    </dl>
+
+    <p class="footer">Fish Happens game guide. Some details may change as the game is balanced;
+    the game's own screens always show the current numbers.</p>
+
+</div>
+</body>
+</html>
