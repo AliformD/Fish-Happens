@@ -20,6 +20,7 @@ const {
     loadAllContentFiles, validateAllContent, buildContentStore, getFightSettings,
     filterCatchables, applyWeightModifiers, sumWeights,
     pickWeightedEntry, rollSize, resolveCatch, resolveSetupGear, contentIdForEquippedSlot,
+    findSetupProblems, collectTags, buildConditionSet, listModifierSources,
     computeEffectiveLineStrength, computeSetupFitness,
     computeSizeMultiplier, computeRepeatSaleMultiplier, computeSellPrice,
     createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord,
@@ -3796,6 +3797,94 @@ check("finishCastLost adds its own lure/rig-loss messages on top of beginCast's 
 
         return outcome.gearMessages.length === 2 && outcome.gearMessages[0] === "a wear message";
     }));
+
+// Pulling too hard in a fight parts the line - and whatever was tied on the
+// end goes with it, same as a line too weak for the fish. (Angel, 2026-09-28.)
+check("a fight lost by pulling until the line parts takes the lure and rig for certain, even with a zeroed-out chance table",
+    withDurabilityConfig({ lure_rig_loss_chance_by_rarity: {} }, function () {
+        const fightSession = newFight("legendary");
+        playFight(fightSession, holdsForever, 30);
+        if (fightSession.failureReason !== "snapped") { return false; }
+
+        const state = richPlayer();
+        refreshWorld(store, state);
+        state.equippedSetup.lure = addGear(store, state, anyLure.id).instanceId;
+        state.equippedSetup.rig = addGear(store, state, store.lists.rigs[0].id).instanceId;
+
+        finishCastLost(store, state, { catchResult: {}, gearMessages: [] }, describeFightLoss(fightSession, {}));
+        return state.equippedSetup.lure === null && state.equippedSetup.rig === null;
+    }));
+
+check("a fight lost on slack line (hook shaken loose) only rolls for the lure - with a 0% table it stays on",
+    withDurabilityConfig({ lure_rig_loss_chance_by_rarity: {} }, function () {
+        const fightSession = newFight("rare");
+        playFight(fightSession, passivePlayer, 30);
+        if (fightSession.failureReason !== "slack") { return false; }
+
+        const state = richPlayer();
+        refreshWorld(store, state);
+        const instanceId = addGear(store, state, anyLure.id).instanceId;
+        state.equippedSetup.lure = instanceId;
+
+        finishCastLost(store, state, { catchResult: {}, gearMessages: [] }, describeFightLoss(fightSession, {}));
+        return state.equippedSetup.lure === instanceId;
+    }));
+
+check("the configured lure/rig loss chance is gentler than it was (common under 20%) and never rises with rarity",
+    (function () {
+        const lossTable = store.gameConfig.durability.lure_rig_loss_chance_by_rarity;
+        const chances = store.vocabulary.rarities.map(rarity => lossTable[rarity]);
+        return lossTable.common < 0.2
+            && chances.every(chance => typeof chance === "number")
+            && chances.every((chance, index) => index === 0 || chance <= chances[index - 1]);
+    })());
+
+// ---------------------------------------------------------------------------
+// A bait AND a lure at once. Both go on the hook, both show, and a fish that
+// only wants one of them still sees it. (Angel, 2026-09-28.)
+// ---------------------------------------------------------------------------
+
+const wormBait = store.byId["worm_bait"];
+const spinnerLure = store.byId["inline_spinner_lure"];
+
+function playerWithWormAndSpinner() {
+    const state = richPlayer();
+    refreshWorld(store, state);
+    state.equippedSetup.bait = wormBait.id;
+    state.equippedSetup.lure = addGear(store, state, spinnerLure.id).instanceId;
+    return state;
+}
+
+check("with a bait and a lure both equipped, the setup holds both - neither replaces the other",
+    (function () {
+        const gear = resolveSetupGear(store, playerWithWormAndSpinner());
+        return gear.bait === wormBait && gear.lure === spinnerLure && findSetupProblems(gear).length === 0;
+    })());
+
+check("with a bait and a lure both equipped, the water sees the tags of both",
+    (function () {
+        const state = playerWithWormAndSpinner();
+        const tags = buildConditionSet(store, resolveSetupGear(store, state), state.world).tags;
+        return wormBait.tags.concat(spinnerLure.tags).every(tag => tags.includes(tag));
+    })());
+
+check("with a bait and a lure both equipped, a fish that only wants the bait AND a fish that only wants the lure can both bite",
+    (function () {
+        const state = playerWithWormAndSpinner();
+        const conditions = buildConditionSet(store, resolveSetupGear(store, state), state.world);
+        const wantsBait = { id: "wants_bait", requires: { bait_tags: [wormBait.tags[0]] } };
+        const wantsLure = { id: "wants_lure", requires: { bait_tags: [spinnerLure.tags[0]] } };
+        const wantsNeither = { id: "wants_neither", requires: { bait_tags: ["no_such_tag"] } };
+        const possible = filterCatchables([wantsBait, wantsLure, wantsNeither], conditions, false).possible;
+        return possible.includes(wantsBait) && possible.includes(wantsLure) && !possible.includes(wantsNeither);
+    })());
+
+check("with a bait and a lure both equipped, both of them can shift which fish come - each one's weight mods apply",
+    (function () {
+        const gear = resolveSetupGear(store, playerWithWormAndSpinner());
+        const sources = listModifierSources(gear);
+        return sources.includes(wormBait) && sources.includes(spinnerLure);
+    })());
 
 // ---------------------------------------------------------------------------
 group("Rarity moves to the copy (roadmap 3, phase 36)");

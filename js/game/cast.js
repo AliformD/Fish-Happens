@@ -333,10 +333,10 @@ function finishCastLost(store, gameState, castSession, failure) {
     recordGotAwayGlimpse(store, gameState, castSession);
 
     // A snapped line takes the lure/rig with it, guaranteed - anything else
-    // that lost the fish only risks them. failure.failureKind is only ever set
-    // on the two line_snapped/rod_failed objects findGearFailure returns; an
-    // in-fight loss (describeFightLoss's "snapped"/"slack" cases) has no
-    // failureKind at all, so it correctly falls through to the roll instead.
+    // that lost the fish only risks them. failureKind "line_snapped" comes
+    // from findGearFailure's two line failures and from describeFightLoss's
+    // "snapped" case (pulled too hard until the line parted); every other
+    // loss, like a hook shaken loose on slack line, falls through to the roll.
     const lossMessages = rollLureRigLossOnFailure(store, gameState, failure.failureKind === "line_snapped");
 
     return {

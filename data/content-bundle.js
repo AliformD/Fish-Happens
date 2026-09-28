@@ -10701,14 +10701,14 @@ defineContent("game_config.json", {
     },
     "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
     "warning_fraction": 0.2,
-    "_comment_lure_rig_loss_chance": "The chance of losing the equipped lure or rig outright after a failed cast (a missed hookset or a lost fight), rolled separately for each. Rarer gear survives a failure more often. A snapped line ignores this table entirely and always takes both.",
+    "_comment_lure_rig_loss_chance": "The chance of losing the equipped lure or rig outright after a failed cast (a missed hookset or a lost fight), rolled separately for each. Rarer gear survives a failure more often. A snapped line ignores this table entirely and always takes both - that includes pulling too hard in a fight until the line parts. Lowered to under half on 2026-09-28 (Angel): at 35% a common lure was gone after about three fumbles, which felt like it broke all the time; now a common one lasts about seven.",
     "lure_rig_loss_chance_by_rarity": {
-      "common": 0.35,
-      "uncommon": 0.28,
-      "rare": 0.2,
-      "epic": 0.14,
-      "legendary": 0.09,
-      "mythic": 0.05
+      "common": 0.15,
+      "uncommon": 0.12,
+      "rare": 0.09,
+      "epic": 0.06,
+      "legendary": 0.04,
+      "mythic": 0.02
     }
   },
   "_comment_boats": "A universal, un-owned boat rental (roadmap 2, phase 27) - a boat_rental_cost paid at a location gets you into its boat_only_depths until nightfall. Phase 28 adds real boats you can buy outright, which skip this fee entirely.",

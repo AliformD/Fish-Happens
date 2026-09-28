@@ -561,7 +561,13 @@ function makeConditionPreview(app) {
         }
     }
 
+    // Bait, lure and rig all go on the hook together - naming each one makes
+    // it plain that equipping a lure did not take the bait off, or the other
+    // way round.
+    const onTheHook = listModifierSources(gear).map(source => source.name);
+
     const rows = [
+        makeStatRow("On the hook", onTheHook.join(" + ")),
         makeStatRow("Presents tags", tags.length > 0 ? tags.join(", ") : "nothing - fish need a reason to bite"),
         makeStatRow("Line strength", lineStrength + " lb"),
         makeStatRowWithTip("Line visibility", (gear.line ? gear.line.visibility : "?") + " of 5",
