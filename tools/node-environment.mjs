@@ -106,6 +106,8 @@ const NAMES_THE_TOOLS_USE = [
     "effectiveTimesSold", "daysUntilNextRecovery", "recordSale",
     "moveToDisplayCase", "takeOffDisplay", "addToLivewell", "removeFromLivewell",
     "CURRENT_SAVE_VERSION",
+    "TUTORIAL_STEPS", "getTutorialState", "currentTutorialStep", "moveTutorialStep",
+    "closeTutorial", "restartTutorial",
     "recordCastAtLocation", "joinWithOr", "computeCompletion",
     "computeCompletionByLocation", "groupCatchablesByLocation",
     "hasBeenCaught", "recordCatch",

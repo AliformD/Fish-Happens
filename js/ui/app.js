@@ -431,6 +431,9 @@ function drawMoreScreen(app, container) {
 
     container.appendChild(controlsPanel);
 
+    // --- Tutorial -----------------------------------------------------------
+    container.appendChild(makeTutorialPanel(app));
+
     if (app.loadWarnings.length > 0) {
         const warningPanel = makeElement("section", "panel");
         warningPanel.appendChild(makeElement("h2", "panel-title", "Notes from loading your save"));
@@ -583,6 +586,7 @@ function drawEverything(app) {
     updateTimeTint(app);
     drawHeader(app);
     drawTabs(app);
+    drawTutorialCard(app);
 
     const container = byId("app-screen");
     clearChildren(container);

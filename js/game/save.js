@@ -302,6 +302,14 @@ function loadGameOrStartNew(store, storageKey) {
 
     const migrated = migrateSave(loadedSave, warnings);
 
+    // A save from before the tutorial existed belongs to someone already
+    // playing, so it gets the tutorial switched off rather than the "on"
+    // a new game starts with. They can still turn it on from the More tab.
+    if (migrated.settings && typeof migrated.settings === "object"
+        && migrated.settings.tutorial === undefined) {
+        migrated.settings.tutorial = { on: false, step: 0 };
+    }
+
     const freshState = createNewGameState(store);
     fillInMissingFields(migrated, freshState);
     removeMissingContent(store, migrated, warnings);
