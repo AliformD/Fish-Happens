@@ -569,6 +569,53 @@ check("selling more never makes a fish worth less",
 check("the repeat-sale bonus caps at x1.5",
     computeRepeatSaleMultiplier(100, economyConfig) === 1.5);
 
+// Rarer fish snowball instead of climbing in a straight line (Angel,
+// 2026-09-28): targeting one rare fish should pay better than piling up commons.
+const curvedEconomyConfig = Object.assign({}, economyConfig, {
+    repeat_sale_by_rarity: {
+        uncommon: { growth: 1.06, cap: 2.0 },
+        rare: { growth: 1.08, cap: 2.5 }
+    }
+});
+check("a common fish still climbs in a straight line (+3% a sale, cap x1.5)",
+    Math.abs(computeRepeatSaleMultiplier(4, curvedEconomyConfig, "common") - 1.12) < 0.0001
+    && computeRepeatSaleMultiplier(100, curvedEconomyConfig, "common") === 1.5);
+check("an uncommon fish compounds x1.06 a sale (x1.34 after 5 sales)",
+    Math.abs(computeRepeatSaleMultiplier(5, curvedEconomyConfig, "uncommon") - Math.pow(1.06, 5)) < 0.0001);
+check("each sale of a rare fish adds more than the sale before it, until the cap",
+    (function () {
+        let lastGain = 0;
+        for (let sold = 1; sold <= 11; sold++) {
+            const gain = computeRepeatSaleMultiplier(sold, curvedEconomyConfig, "rare")
+                - computeRepeatSaleMultiplier(sold - 1, curvedEconomyConfig, "rare");
+            if (gain <= lastGain) return false;
+            lastGain = gain;
+        }
+        return true;
+    })());
+check("rarer fish cap higher: common x1.5, uncommon x2, rare x2.5",
+    computeRepeatSaleMultiplier(100, curvedEconomyConfig, "uncommon") === 2.0
+    && computeRepeatSaleMultiplier(100, curvedEconomyConfig, "rare") === 2.5);
+check("after 10 sales a rare fish's bonus is well ahead of a common's",
+    computeRepeatSaleMultiplier(10, curvedEconomyConfig, "rare")
+        > computeRepeatSaleMultiplier(10, curvedEconomyConfig, "common") + 0.5);
+check("a rarity with no curve listed falls back to the straight line",
+    Math.abs(computeRepeatSaleMultiplier(4, curvedEconomyConfig, "epic") - 1.12) < 0.0001);
+check("at Cypress Creek a worm alone catches the commons, but every uncommon needs a different bait or lure (Angel, 2026-09-28)",
+    (function () {
+        const creekFish = store.lists.fish.filter(fish => fish.requires
+            && (fish.requires.locations || []).includes("cypress_creek_texas"));
+        const commons = creekFish.filter(fish => fish.rarity === "common");
+        const uncommons = creekFish.filter(fish => fish.rarity === "uncommon");
+        const takesWorm = fish => !fish.requires.bait_tags || fish.requires.bait_tags.includes("worm");
+        return uncommons.length > 0 && uncommons.every(fish => !takesWorm(fish))
+            && commons.filter(takesWorm).length >= commons.length - 1;
+    })());
+check("the real game_config gives every rarity above common a curve",
+    ["uncommon", "rare", "epic", "legendary", "mythic"].every(rarity =>
+        store.gameConfig.economy.repeat_sale_by_rarity
+        && typeof store.gameConfig.economy.repeat_sale_by_rarity[rarity].growth === "number"));
+
 // ---------------------------------------------------------------------------
 group("Fight settings inherit from rarity (design spec 4.1 and 4.5)");
 

@@ -363,13 +363,32 @@ function renderLivewellSection(app, container) {
     container.appendChild(makePanel("Livewell (" + used + " of " + capacity + ")", [
         sellAllButton,
         makeElement("p", "hint",
-            "The more of one fish you sell, the more the buyer pays for it - up to x"
-            + (app.store.gameConfig.economy.repeat_sale_cap || 1.5) + ". Stop selling it"
-            + " for a few days and the buyer starts to forget.")
+            describeRepeatSaleRule(app.store.gameConfig.economy))
     ]));
 
     const cards = livewell.map(storedItem => makeLivewellCard(app, storedItem));
     container.appendChild(makeBox("div", "catch-list", cards));
+}
+
+/**
+ * The one-line rule under the Sell all button. Commons climb slowly to their
+ * cap; rarer fish snowball to a higher one (repeat_sale_by_rarity), and the
+ * player should know that targeting a rare fish is where it pays.
+ */
+function describeRepeatSaleRule(economyConfig) {
+    const commonCap = economyConfig.repeat_sale_cap || 1.5;
+    const curves = economyConfig.repeat_sale_by_rarity || {};
+    const rareCaps = ["uncommon", "rare"]
+        .filter(rarity => curves[rarity] && typeof curves[rarity].cap === "number")
+        .map(rarity => "x" + curves[rarity].cap + " for " + rarity);
+
+    let text = "The more of one fish you sell, the more the buyer pays for it - up to x"
+        + commonCap + " for a common fish.";
+    if (rareCaps.length > 0) {
+        text += " Rarer fish climb faster the more you sell (up to " + rareCaps.join(", ")
+            + ", more above that), so a rare fish you can catch on purpose is worth chasing.";
+    }
+    return text + " Stop selling a fish for a few days and the buyer starts to forget.";
 }
 
 /**

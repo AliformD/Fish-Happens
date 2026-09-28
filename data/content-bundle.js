@@ -2102,8 +2102,8 @@ defineContent("fish_cypress_creek_texas.json", [
       ],
       "bait_tags": [
         "minnow",
-        "worm",
-        "spinner"
+        "spinner",
+        "insect"
       ]
     }
   },
@@ -2171,8 +2171,7 @@ defineContent("fish_cypress_creek_texas.json", [
       ],
       "bait_tags": [
         "cutbait",
-        "minnow",
-        "worm"
+        "minnow"
       ],
       "min_line_lb": 12
     }
@@ -2265,7 +2264,6 @@ defineContent("fish_cypress_creek_texas.json", [
       ],
       "bait_tags": [
         "minnow",
-        "worm",
         "spinner"
       ]
     }
@@ -2291,7 +2289,6 @@ defineContent("fish_cypress_creek_texas.json", [
         "shallow"
       ],
       "bait_tags": [
-        "worm",
         "insect"
       ]
     }
@@ -2348,7 +2345,6 @@ defineContent("fish_cypress_creek_texas.json", [
         "mid"
       ],
       "bait_tags": [
-        "worm",
         "insect",
         "crustacean"
       ]
@@ -10344,6 +10340,29 @@ defineContent("game_config.json", {
     "_comment_repeat_sale": "The more of one fish you sell, the more the buyer pays for it (Angel, 2026-09-27). Every sale adds repeat_sale_step to that species' price multiplier, up to repeat_sale_cap - at 0.03 and 1.5 that is +3% a sale, maxing out after about 17 sales.",
     "repeat_sale_step": 0.03,
     "repeat_sale_cap": 1.5,
+    "_comment_repeat_sale_by_rarity": "Rarer fish climb on a curve instead of a straight line (Angel, 2026-09-28), so going after one rare fish on purpose pays off more than piling up commons. Each sale multiplies that fish's price by growth, up to cap. Uncommon at 1.06: x1.34 after 5 sales, x1.79 after 10, capped at x2 after 12. Rare at 1.08: x1.47 after 5, x2.16 after 10, capped at x2.5 after 12. A rarity not listed here (common) uses repeat_sale_step and repeat_sale_cap above.",
+    "repeat_sale_by_rarity": {
+      "uncommon": {
+        "growth": 1.06,
+        "cap": 2
+      },
+      "rare": {
+        "growth": 1.08,
+        "cap": 2.5
+      },
+      "epic": {
+        "growth": 1.1,
+        "cap": 3
+      },
+      "legendary": {
+        "growth": 1.1,
+        "cap": 3
+      },
+      "mythic": {
+        "growth": 1.1,
+        "cap": 3
+      }
+    },
     "_comment_recovery": "The buyer forgets. A species loses one remembered sale (one repeat_sale_step of its bonus) after this many in-game days without being sold, so the bonus has to be kept up by selling that fish regularly.",
     "decay_recovery_days": 3,
     "_comment_tier_prices": "Retuned 2026-09-27 (Angel): creek 0.75 so the start is forgiving, then river 1.9, lake 5.0 and ocean 5.5 so each step up is clearly bigger. Measured with node tools/simulate-tiers.mjs --boat (150 random own-tier setups a place, net of gear, bait and boat): a player who has found a good setup earns about 280 a day at the creek, 750-800 at a river, 2,200-3,100 at a lake and 7,700-8,200 at the ocean. Each place nudges its own price with sell_price_multiplier in locations.json to land near those. A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
@@ -11799,12 +11818,12 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1500,
+    "unlock_cost": 1100,
     "tier": "river",
     "gateway": true,
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
-    "sell_price_multiplier": 1,
+    "sell_price_multiplier": 0.9,
     "description": "Slow brown water under old cypress. The current hides deeper channels."
   },
   {
@@ -11821,7 +11840,7 @@ defineContent("locations.json", [
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
-    "sell_price_multiplier": 1.25,
+    "sell_price_multiplier": 1.12,
     "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
   },
   {
@@ -11838,7 +11857,7 @@ defineContent("locations.json", [
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
-    "sell_price_multiplier": 0.67,
+    "sell_price_multiplier": 0.6,
     "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
   },
   {
@@ -11925,7 +11944,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.94,
+    "sell_price_multiplier": 0.75,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
   },
   {
@@ -11946,7 +11965,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 3.18,
+    "sell_price_multiplier": 2.54,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
   },
   {
@@ -11965,7 +11984,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.69,
+    "sell_price_multiplier": 0.55,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
   },
   {
@@ -11987,7 +12006,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 1.89,
+    "sell_price_multiplier": 1.51,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -12009,7 +12028,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.96,
+    "sell_price_multiplier": 0.77,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
   },
   {
@@ -12031,7 +12050,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 800,
-    "sell_price_multiplier": 0.69,
+    "sell_price_multiplier": 0.55,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
   }
 ]);

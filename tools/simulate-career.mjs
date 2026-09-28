@@ -22,6 +22,9 @@
 //   --tier_creek=0.7          creek tier price multiplier
 //   --durability=2.5          multiply every rarity's max condition
 //   --box_creek_tackle_box=30 set one tackle box's price
+//   --bait=minnow_bait        fish with this bait instead of the free worm,
+//                             buying a new pack whenever it runs out (falls
+//                             back to the worm when it can't afford one)
 //
 // Note: every fish that bites and does not break the gear is landed, so this
 // is a perfect player. A real one loses some fights, and earns a bit less.
@@ -34,7 +37,7 @@ const {
     loadAllContentFiles, validateAllContent, buildContentStore,
     createNewGameState, ensureFreeBaitAvailable, refreshWorld, performCast,
     computeSellPrice, recordSale, removeFromLivewell, openTackleBox,
-    claimEmergencyGear, effectiveGearRarity
+    claimEmergencyGear, effectiveGearRarity, buyBait
 } = api;
 
 const options = {};
@@ -153,11 +156,26 @@ function playOneCareer() {
         }
     }
 
+    // --bait: keep the chosen bait on the hook, buying more when it runs out.
+    function equipChosenBait(session) {
+        const hasStack = state.inventory.bait.some(stack => stack.contentId === options.bait && stack.usesRemaining > 0);
+        if (!hasStack) {
+            const moneyBefore = state.money;
+            if (!buyBait(store, state, options.bait).ok) {
+                state.equippedSetup.bait = store.gameConfig.free_bait;
+                return;
+            }
+            session.spent += moneyBefore - state.money;
+        }
+        state.equippedSetup.bait = options.bait;
+    }
+
     for (let sessionNumber = 1; sessionNumber <= sessionCount; sessionNumber++) {
         const session = { earned: 0, fishSold: 0, soldForOne: 0, boxes: 0, spent: 0,
             upgrades: 0, loaners: 0, breaks: 0, stuck: false };
 
         for (let cast = 0; cast < castsPerSession; cast++) {
+            if (options.bait) { equipChosenBait(session); }
             const before = Object.keys(storeForSlot).filter(slot => state.equippedSetup[slot] !== null).length;
             const outcome = performCast(store, state);
             if (outcome.kind === "invalid_setup") { session.stuck = true; break; }
