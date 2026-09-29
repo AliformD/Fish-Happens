@@ -5,9 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Fish Happens</title>
 
-    <!-- The icon is drawn inline rather than loaded from a file, so the browser
-         never asks for a favicon.ico that does not exist. -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>&#x1F41F;</text></svg>">
+    <!-- The game icon (assets/icon). The SVG is used by modern browsers, the
+         PNGs by older ones, and apple-touch-icon is what an iPhone or iPad
+         shows when the game is added to the home screen. manifest.webmanifest
+         does the same for Android - it only takes effect once the game is
+         hosted on a website, and is ignored when you open the file directly. -->
+    <link rel="icon" type="image/svg+xml" href="assets/icon/icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/icon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/icon/favicon-16.png">
+    <link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#071316">
+    <meta name="apple-mobile-web-app-title" content="Fish Happens">
 
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/layout.css">
