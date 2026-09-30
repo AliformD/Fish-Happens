@@ -16,8 +16,8 @@
       "uncommon": 30,
       "rare": 12,
       "epic": 2,
-      "legendary": .9,
-      "mythic": .1
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
       "rarity": "uncommon",
@@ -42,8 +42,8 @@
       "uncommon": 30,
       "rare": 12,
       "epic": 2,
-      "legendary": .9,
-      "mythic": .1
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
       "rarity": "uncommon",
@@ -68,8 +68,8 @@
       "uncommon": 33,
       "rare": 15,
       "epic": 2,
-      "legendary": .9,
-      "mythic": .1
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
       "rarity": "rare",
@@ -89,12 +89,13 @@
         "pool": "baits_lures_rigs"
       }
     ],
-    "common": 49,
+    "rarity_odds": {
+      "common": 49,
       "uncommon": 33,
       "rare": 15,
       "epic": 2,
-      "legendary": .9,
-      "mythic": .1
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
       "rarity": "rare",

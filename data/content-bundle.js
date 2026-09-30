@@ -15340,9 +15340,12 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 80,
-      "uncommon": 18,
-      "rare": 2
+      "common": 55,
+      "uncommon": 30,
+      "rare": 12,
+      "epic": 2,
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
       "rarity": "uncommon",
@@ -15363,9 +15366,12 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 80,
-      "uncommon": 18,
-      "rare": 2
+      "common": 55,
+      "uncommon": 30,
+      "rare": 12,
+      "epic": 2,
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
       "rarity": "uncommon",
@@ -15386,10 +15392,12 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
-      "uncommon": 32,
-      "rare": 11,
-      "epic": 2
+      "common": 49,
+      "uncommon": 33,
+      "rare": 15,
+      "epic": 2,
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
       "rarity": "rare",
@@ -15410,10 +15418,12 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
-      "uncommon": 32,
-      "rare": 11,
-      "epic": 2
+      "common": 49,
+      "uncommon": 33,
+      "rare": 15,
+      "epic": 2,
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
       "rarity": "rare",
