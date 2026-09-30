@@ -340,6 +340,7 @@ function makeTravelCard(app, location) {
     const isOpen = isLocationUnlocked(store, gameState, location.id);
 
     const card = makeElement("div", "travel-card" + (isHere ? " travel-here" : ""));
+    card.id = "travel-" + location.id;
 
     const heading = makeElement("div", "gear-heading");
     heading.appendChild(makeElement("span", "gear-name", location.name));
@@ -372,7 +373,7 @@ function makeTravelCard(app, location) {
 
         card.appendChild(makeButton(
             fee > 0 ? "Travel here for " + formatMoney(fee) : "Fish here",
-            canAfford ? "primary-button" : "secondary-button",
+            canAfford ? (fee > 0 ? "primary-button money-button" : "primary-button") : "secondary-button",
             function () {
                 const result = travelToLocation(store, gameState, location.id);
                 if (!result.ok) {
@@ -438,10 +439,123 @@ function makeTravelCard(app, location) {
  * A locked place still shows its name and its price, because knowing what you
  * are saving up for is most of the reason to save up.
  */
+/**
+ * The map at the top of the travel list (facelift concept C): every place
+ * on a dotted route from the creek at the bottom to the ocean at the top,
+ * one row per kind of water. Places you can go are teal, the ones you could
+ * unlock right now are gold, and the rest wait in grey. Tapping a place
+ * scrolls to its card below.
+ */
+function makeTravelMap(app) {
+    const store = app.store;
+    const gameState = app.gameState;
+    const tierLadder = store.vocabulary.location_tiers || [];
+
+    const rows = tierLadder
+        .map(tier => ({ tier: tier, places: store.lists.locations.filter(place => place.tier === tier) }))
+        .filter(row => row.places.length > 0);
+    if (rows.length === 0) {
+        return null;
+    }
+
+    const mapWidth = 360;
+    const rowHeight = 74;
+    const top = 26;
+    const mapHeight = top + rows.length * rowHeight;
+
+    const svg = makeSvgNode("svg", {
+        viewBox: "0 0 " + mapWidth + " " + mapHeight,
+        class: "travel-map-svg",
+        role: "img",
+        "aria-label": "Map of every place to fish, from the creek up to the ocean"
+    });
+
+    // Work out every node's spot first, so the route can be drawn under them.
+    // Rows run bottom to top; each row snakes the opposite way to the last,
+    // so the route reads as one winding path.
+    const nodes = [];
+    rows.forEach(function (row, rowIndex) {
+        const y = mapHeight - rowHeight / 2 - rowIndex * rowHeight + 6;
+        const count = row.places.length;
+        row.places.forEach(function (place, placeIndex) {
+            const share = count === 1 ? 0.5 : placeIndex / (count - 1);
+            const along = rowIndex % 2 === 0 ? share : 1 - share;
+            const x = 70 + along * (mapWidth - 110);
+            nodes.push({ place: place, x: x, y: y + (placeIndex % 2 ? -8 : 8) * (count > 3 ? 1 : 0) });
+        });
+    });
+
+    const route = nodes.map((node, index) => (index === 0 ? "M" : "L") + node.x.toFixed(1) + " " + node.y.toFixed(1)).join(" ");
+    svg.appendChild(makeSvgNode("path", { d: route, class: "travel-map-route" }));
+
+    // The tier names down the left.
+    rows.forEach(function (row, rowIndex) {
+        const y = mapHeight - rowHeight / 2 - rowIndex * rowHeight + 10;
+        const label = makeSvgNode("text", { x: 8, y: y, class: "travel-map-tier" });
+        label.textContent = capitaliseFirstLetter(row.tier);
+        svg.appendChild(label);
+    });
+
+    for (const node of nodes) {
+        const place = node.place;
+        const isHere = place.id === gameState.world.location;
+        const isOpen = isLocationUnlocked(store, gameState, place.id);
+        const canUnlockNext = !isOpen && !findUnlockBlocker(store, gameState, place);
+        const state = isHere ? "here" : isOpen ? "open" : canUnlockNext ? "next" : "locked";
+
+        const group = makeSvgNode("g", { class: "travel-map-node travel-map-" + state, tabindex: 0 });
+        const title = makeSvgNode("title", {});
+        title.textContent = place.name;
+        group.appendChild(title);
+        if (isHere) {
+            group.appendChild(makeSvgNode("circle", { cx: node.x, cy: node.y, r: 14, class: "travel-map-halo" }));
+        }
+        group.appendChild(makeSvgNode("circle", { cx: node.x, cy: node.y, r: isHere ? 9 : 7, class: "travel-map-dot" }));
+
+        // Names only where they help: where you are, and what you could
+        // open next. Everything else has its name on hover and in the list.
+        if (isHere || state === "next") {
+            const shortName = place.name.split(",")[0];
+            const nameText = makeSvgNode("text", {
+                x: node.x, y: node.y - 16, "text-anchor": "middle", class: "travel-map-name"
+            });
+            nameText.textContent = isHere ? shortName + " \u00b7 here" : shortName;
+            group.appendChild(nameText);
+        }
+
+        function goToCard() {
+            const card = byId("travel-" + place.id);
+            if (card) {
+                card.scrollIntoView({ behavior: "smooth", block: "center" });
+                card.classList.remove("travel-card-flash");
+                void card.offsetWidth;
+                card.classList.add("travel-card-flash");
+            }
+        }
+        group.addEventListener("click", goToCard);
+        group.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                goToCard();
+            }
+        });
+        svg.appendChild(group);
+    }
+
+    const wrap = makeElement("div", "travel-map");
+    wrap.appendChild(svg);
+    const legend = makeElement("div", "travel-map-legend");
+    legend.appendChild(makeElement("span", "travel-map-key travel-map-key-open", "Can go"));
+    legend.appendChild(makeElement("span", "travel-map-key travel-map-key-next", "Can unlock"));
+    legend.appendChild(makeElement("span", "travel-map-key travel-map-key-locked", "Later"));
+    wrap.appendChild(legend);
+    return wrap;
+}
+
 function makeTravelList(app) {
     const store = app.store;
     const tierLadder = store.vocabulary.location_tiers || [];
-    const children = [];
+    const children = [makeTravelMap(app)];
 
     for (const tier of tierLadder) {
         const locationsInTier = store.lists.locations.filter(place => place.tier === tier);
@@ -901,6 +1015,7 @@ function renderFishingScreen(app, container) {
             // and once it is closed the smaller card under the Cast button
             // stays as a reminder. (Angel, 2026-09-27.)
             showCatchPopup(app, outcome);
+            showLostPopup(app, outcome);
         });
     });
 

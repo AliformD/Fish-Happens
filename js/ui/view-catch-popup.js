@@ -105,7 +105,12 @@ function showCatchPopup(app, outcome, whenClosed) {
     panel.appendChild(makeElement("p", "catch-popup-kicker",
         catchable.type === "junk" ? "Well, that's not a fish..." : "You caught"));
 
+    // Light rays behind the catch, in its rarity's colour - soft for a
+    // common fish, bright and turning for a rare one (facelift concept C).
     const artWrap = makeElement("div", "catch-popup-art");
+    if (catchable.type !== "junk") {
+        artWrap.appendChild(makeElement("div", "light-rays light-rays-on light-rays-" + (catchable.rarity || "common")));
+    }
     artWrap.appendChild(makeCatchArt(catchable, 180));
     panel.appendChild(artWrap);
 
@@ -201,6 +206,82 @@ function showCatchPopup(app, outcome, whenClosed) {
         }
         if (typeof whenClosed === "function") {
             whenClosed();
+        }
+    }
+}
+
+/**
+ * The calm card for one that got away (facelift concept C): the water, the
+ * line hanging loose, and a plain note on what went wrong - the same words
+ * the card under the Cast button keeps afterwards. Closes the same ways the
+ * catch card does.
+ */
+function showLostPopup(app, outcome) {
+    if (!outcome || (outcome.kind !== "lost" && outcome.kind !== "escaped") || !outcome.failure) {
+        return;
+    }
+
+    const overlay = makeElement("div", "catch-popup lost-popup");
+    const panel = makeElement("div", "catch-popup-panel lost-popup-panel");
+
+    // A small window onto the water, with the line whipping back if it
+    // snapped or just hanging slack if the fish shook the hook.
+    const sceneWindow = makeElement("div", "lost-popup-scene");
+    const canvas = makeElement("canvas", "scene-canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    sceneWindow.appendChild(canvas);
+    panel.appendChild(sceneWindow);
+    const scene = createWaterScene(canvas, { still: prefersStillWater(app) });
+    scene.setLook(sceneLookFromGame(app));
+    scene.setAction({ mode: "snap" });
+
+    panel.appendChild(makeElement("h2", "catch-popup-name lost-popup-headline", outcome.failure.headline));
+    panel.appendChild(makeElement("p", "lost-popup-explanation", outcome.failure.explanation));
+
+    for (const message of (outcome.gearMessages || [])) {
+        panel.appendChild(makeElement("p", "outcome-hint", message));
+    }
+
+    const closeButton = makeButton("Try again", "secondary-button catch-popup-close", closeIt);
+    panel.appendChild(closeButton);
+
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+    window.requestAnimationFrame(function () {
+        scene.start();
+    });
+
+    const openedAt = Date.now();
+    const graceMs = 450;
+
+    function onKeyDown(event) {
+        if (event.key !== " " && event.key !== "Enter" && event.key !== "Escape") {
+            return;
+        }
+        event.preventDefault();
+        if (event.repeat || Date.now() - openedAt < graceMs) {
+            return;
+        }
+        closeIt();
+    }
+
+    overlay.addEventListener("click", function (event) {
+        if (event.target === overlay && Date.now() - openedAt >= graceMs) {
+            closeIt();
+        }
+    });
+    window.addEventListener("keydown", onKeyDown);
+
+    let closed = false;
+    function closeIt() {
+        if (closed) {
+            return;
+        }
+        closed = true;
+        scene.stop();
+        window.removeEventListener("keydown", onKeyDown);
+        if (overlay.parentNode) {
+            overlay.parentNode.removeChild(overlay);
         }
     }
 }

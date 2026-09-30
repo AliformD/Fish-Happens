@@ -199,6 +199,7 @@ function makeLivewellCard(app, storedItem) {
         makeButton("Sell for " + formatMoney(roundedPrice), "primary-button money-button", function () {
             sellOneItem(app, storedItem);
             playSound(app, "coins");
+            playCoinBurst(this);
             app.save();
             app.refresh();
         }),
@@ -358,6 +359,7 @@ function renderLivewellSection(app, container) {
             recordEvent(app.store, gameState, "Sold the whole livewell for " + formatMoney(earned) + ".", "good");
             // One jingle for the whole sale, not one per fish.
             playSound(app, "coins");
+            playCoinBurst(this);
             app.save();
             app.refresh();
         }

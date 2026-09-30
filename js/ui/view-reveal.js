@@ -65,6 +65,11 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
 
     // --- The crate, before anything is revealed -----------------------------
     const stage = makeElement("div", "crate-stage");
+    // Rays of light that spill out as the lid goes, in the colour of the
+    // best thing inside (facelift concept C).
+    const rays = makeElement("div", "light-rays light-rays-" + bestRarity);
+    stage.appendChild(rays);
+
     const glow = makeElement("div", "crate-glow crate-glow-" + bestRarity);
     stage.appendChild(glow);
 
@@ -233,6 +238,7 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         playSound(app, "crate_latch");
         crate.latchesGroup.classList.add("crate-latches-open");
         glow.classList.add("crate-glow-lit");
+        rays.classList.add("light-rays-on");
 
         const holdMs = 260 + (Math.max(0, ladder.indexOf(bestRarity)) * 90);
 

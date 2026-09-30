@@ -190,3 +190,41 @@ function makeProgressRing(done, total, sizeInPixels) {
     wrap.appendChild(makeElement("span", "progress-ring-number", String(done)));
     return wrap;
 }
+
+/**
+ * A little shower of coins that jumps up from a button and falls away - the
+ * moment money comes in from a sale (facelift concept C). Purely for show:
+ * it sits over the page for under a second and never blocks a click.
+ */
+function playCoinBurst(anchorElement) {
+    try {
+        if (!anchorElement || document.body.classList.contains("reduce-motion")) {
+            return;
+        }
+        const box = anchorElement.getBoundingClientRect();
+        const burst = makeElement("div", "coin-burst");
+        burst.style.left = (box.left + box.width / 2) + "px";
+        burst.style.top = (box.top + box.height / 2) + "px";
+
+        for (let index = 0; index < 9; index++) {
+            const coin = makeElement("span", "coin-burst-coin");
+            coin.appendChild(makeCoinIcon(16));
+            // Each coin gets its own direction and height, fanned out upward.
+            const angle = -Math.PI / 2 + (index - 4) * 0.28 + (Math.random() - 0.5) * 0.2;
+            const reach = 60 + Math.random() * 50;
+            coin.style.setProperty("--coin-x", (Math.cos(angle) * reach).toFixed(1) + "px");
+            coin.style.setProperty("--coin-y", (Math.sin(angle) * reach).toFixed(1) + "px");
+            coin.style.animationDelay = (index * 18) + "ms";
+            burst.appendChild(coin);
+        }
+
+        document.body.appendChild(burst);
+        window.setTimeout(function () {
+            if (burst.parentNode) {
+                burst.parentNode.removeChild(burst);
+            }
+        }, 1100);
+    } catch (burstError) {
+        // Decoration only - never let it get in the way of the sale.
+    }
+}
