@@ -200,19 +200,55 @@ a.secondary-button {
     gap: 12px;
 }
 
-.cast-button {
-    width: 100%;
-    min-height: 76px;
+/* --- The water scene on the Fish tab (facelift, concept B) ---------------
+   The canvas fills a rounded window onto the water; the Cast button floats
+   on it, bottom centre. The painting itself is js/ui/water-scene.js. */
+.scene-hero {
     position: relative;
+    height: clamp(230px, 42vh, 380px);
+    border-radius: 18px;
     overflow: hidden;
+    border: 1px solid var(--glass-edge);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    background-color: #0e2a31;
+}
 
-    background: linear-gradient(170deg, #2fae9f, #146b68 60%, #0d4c50);
+.scene-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.scene-cast-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.scene-cast-dock > * {
+    pointer-events: auto;
+}
+
+/* The big one: a round button with a soft ring pulsing out of it, like a
+   ripple from a bobber. */
+.cast-button {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    position: relative;
+
+    background: radial-gradient(circle at 50% 30%, #4fd3c1, #2aa294 55%, #16706a);
     color: var(--colour-accent-on);
-    border-radius: var(--corner);
-    box-shadow: var(--shadow-cast);
+    box-shadow: 0 0 0 6px rgba(49, 182, 166, 0.18), var(--shadow-cast);
 
     font-family: var(--font-display);
-    font-size: 1.4rem;
+    font-size: 1.15rem;
     font-weight: 800;
     letter-spacing: 0.14em;
 
@@ -221,32 +257,37 @@ a.secondary-button {
                 filter var(--motion-fast) var(--ease-out);
 }
 
-/* A sheen that sweeps across on hover - the one flourish this button earns by
-   being the most-pressed thing in the whole game. */
 .cast-button::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
-    transform: translateX(-120%);
-    transition: transform 620ms ease;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid rgba(94, 214, 198, 0.55);
+    animation: cast-ripple 2.4s var(--ease-out) infinite;
     pointer-events: none;
+}
+
+@keyframes cast-ripple {
+    from { transform: scale(1);   opacity: 0.8; }
+    to   { transform: scale(1.5); opacity: 0; }
 }
 
 @media (hover: hover) and (pointer: fine) {
     .cast-button:hover {
-        transform: translateY(-3px);
-        box-shadow: var(--shadow-cast-hi);
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 0 0 8px rgba(49, 182, 166, 0.22), var(--shadow-cast-hi);
         filter: brightness(1.06);
-    }
-    .cast-button:hover::after {
-        transform: translateX(120%);
     }
 }
 
 .cast-button:active {
-    transform: translateY(1px) scale(0.99);
-    background: linear-gradient(170deg, #24998c, #0f5a57 60%, #0a3f42);
+    transform: translateY(1px) scale(0.96);
+    filter: brightness(0.94);
+}
+
+body.reduce-motion .cast-button::after {
+    animation: none;
+    opacity: 0;
 }
 
 /* --- Chips (filter buttons) --------------------------------------------- */
@@ -1022,20 +1063,63 @@ a.secondary-button {
    An overlay that takes over the screen for the length of one cast.
    --------------------------------------------------------------------------- */
 
+/* Facelift (concept B): the catch plays out over the living water, which
+   fills the screen, with the controls on a frosted panel along the bottom. */
 .minigame {
     position: fixed;
     inset: 0;
     z-index: 100;
 
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    padding: 12px;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
 
-    background-color: rgba(3, 9, 11, 0.94);
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
-    animation: minigame-fade-in var(--motion-fast) var(--ease-out);
+    background-color: #071316;
+    animation: minigame-fade-in var(--motion-base) var(--ease-out);
+}
+
+.minigame-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* The steps of a catch, as a strip of short bars at the top of the panel. */
+.minigame-steps {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.minigame-step {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background-color: rgba(234, 244, 242, 0.12);
+    transition: background-color var(--motion-base) var(--ease-out);
+}
+
+.minigame-step-done { background-color: rgba(49, 182, 166, 0.55); }
+.minigame-step-on   { background-color: var(--colour-accent); box-shadow: 0 0 8px rgba(49, 182, 166, 0.8); }
+
+/* Heads up! is a surprise, so the whole panel goes gold for it. */
+.minigame-panel.minigame-panel-surprise {
+    border-color: rgba(215, 165, 68, 0.6);
+    box-shadow: 0 0 0 1px rgba(215, 165, 68, 0.35), 0 0 32px rgba(215, 165, 68, 0.25), var(--shadow-raised);
+}
+
+.minigame-panel-surprise .minigame-headline {
+    color: var(--colour-gold);
+}
+
+/* The wait now happens on the scene itself - the bobber floats, twitches
+   and goes under up there - so the old strip of drawn water is not needed.
+   The clues fish leave still show on the panel. */
+.minigame .water-line {
+    display: none;
 }
 
 @keyframes minigame-fade-in {
@@ -1044,13 +1128,18 @@ a.secondary-button {
 }
 
 .minigame-panel {
+    position: relative;
     width: 100%;
-    max-width: 520px;
+    max-width: 560px;
+    max-height: 72vh;
+    overflow-y: auto;
 
-    background-color: var(--colour-panel);
-    border: 1px solid var(--colour-line);
-    border-radius: var(--corner);
-    padding: 18px 16px 16px 16px;
+    background-color: rgba(9, 24, 29, 0.78);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-edge);
+    border-radius: 20px;
+    padding: 14px 16px 16px 16px;
     box-shadow: var(--shadow-raised);
 
     transition: border-color 120ms linear;
@@ -1076,20 +1165,21 @@ a.secondary-button {
 
 .minigame-headline {
     font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 800;
+    font-size: 1.45rem;
+    font-weight: 700;
     margin: 2px 0 4px 0;
     letter-spacing: var(--display-track);
 }
 
 .minigame-subtitle {
     color: var(--colour-text-quiet);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     min-height: 2.6em;
+    margin-bottom: 0;
 }
 
 .minigame-graphics {
-    margin: 14px 0 18px 0;
+    margin: 12px 0 14px 0;
 }
 
 .minigame-controls {
@@ -1108,11 +1198,11 @@ a.secondary-button {
 
 .minigame-button {
     flex: 1;
-    min-height: 72px;
+    min-height: 64px;
 
-    background: linear-gradient(170deg, #2fae9f, #146b68 60%, #0d4c50);
+    background: linear-gradient(180deg, #4fd3c1, #2aa294 50%, #1a7d74);
     color: var(--colour-accent-on);
-    border-radius: var(--corner);
+    border-radius: 16px;
     box-shadow: var(--shadow-cast);
 
     font-family: var(--font-display);
@@ -1152,10 +1242,11 @@ a.secondary-button {
     height: 22px;
     margin-bottom: 12px;
 
-    background-color: var(--colour-raised);
+    background-color: rgba(7, 19, 22, 0.65);
     border: 1px solid var(--colour-line);
-    border-radius: var(--corner-small);
+    border-radius: 999px;
     overflow: hidden;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
 .bar-fill {

@@ -211,6 +211,11 @@ function createNewGameState(store) {
         settings: {
             simplifiedFights: false,
 
+            // Keeps the water still and tones down flashes and shakes, for
+            // anyone who finds motion on screen uncomfortable. See
+            // prefersStillWater in js/ui/water-scene.js.
+            reduceMotion: false,
+
             // Shows developer tools on the More screen, like Practice a
             // catch (js/ui/dev-practice.js). Off for players.
             devMode: false,

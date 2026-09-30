@@ -839,6 +839,51 @@ function announceTimeBandChange(app, outcome) {
 /**
  * Draws the whole Fish screen.
  */
+// The Fish tab's living water (facelift concept B). One canvas and one scene
+// for the life of the page: this screen is rebuilt from scratch after every
+// cast, and reusing them means the water carries on moving through a redraw
+// instead of jumping back to the start.
+let fishTabScene = null;
+
+/**
+ * The picture of where you are fishing, with the Cast button floating on
+ * the water. Draws the same place, time and weather the header describes.
+ */
+function makeSceneHero(app, castButton) {
+    // A scene is made either moving or still, so a change to the Reduce
+    // motion setting means building a fresh one.
+    const still = prefersStillWater(app);
+    if (fishTabScene && fishTabScene.still !== still) {
+        fishTabScene.scene.stop();
+        fishTabScene = null;
+    }
+    if (!fishTabScene) {
+        const canvas = makeElement("canvas", "scene-canvas");
+        canvas.setAttribute("aria-hidden", "true");
+        fishTabScene = {
+            canvas: canvas,
+            still: still,
+            scene: createWaterScene(canvas, { still: still })
+        };
+    }
+
+    const hero = makeElement("div", "scene-hero");
+    hero.appendChild(fishTabScene.canvas);
+    fishTabScene.scene.setLook(sceneLookFromGame(app));
+    fishTabScene.scene.setAction({ mode: "idle" });
+
+    const castDock = makeElement("div", "scene-cast-dock");
+    castDock.appendChild(castButton);
+    hero.appendChild(castDock);
+
+    // Started on the next frame, once the canvas is on the page and has a
+    // size to paint at.
+    window.requestAnimationFrame(function () {
+        fishTabScene.scene.start();
+    });
+    return hero;
+}
+
 function renderFishingScreen(app, container) {
     clearChildren(container);
 
@@ -860,7 +905,7 @@ function renderFishingScreen(app, container) {
     });
 
     container.appendChild(makeBox("div", "cast-area", [
-        castButton,
+        makeSceneHero(app, castButton),
         makeElement("p", "cast-key-hint",
             "or press " + describeKeyCode(getKeyBindings(app.gameState).primary)),
         makeOutcomeCard(app, lastOutcome),

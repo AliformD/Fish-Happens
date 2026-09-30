@@ -175,6 +175,17 @@ select {
 /* Anyone who has told their system they do not want motion gets none, from
    every animation and transition in the game at once. This is the one place
    that rule needs to live. */
+/* The game's own Reduce motion setting (More tab) does the same, for anyone
+   who wants it without changing their whole device. */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.001ms !important;

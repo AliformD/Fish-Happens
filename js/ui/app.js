@@ -472,6 +472,15 @@ function drawMoreScreen(app, container) {
     container.appendChild(controlsPanel);
 
     // --- Tutorial -----------------------------------------------------------
+    // How much the game moves (facelift concept B). The water, the Cast
+    // button's ripple and the big-moment effects all calm down with this on.
+    const motionPanel = makeElement("section", "panel");
+    motionPanel.appendChild(makeElement("h2", "panel-title", "Motion"));
+    motionPanel.appendChild(makeSettingRow(app, "reduceMotion", "Reduce motion",
+        "Keeps the water still and tones down the flashes and shakes. "
+        + "Everything still works the same.", "ON", "OFF"));
+    container.appendChild(motionPanel);
+
     container.appendChild(makeTutorialPanel(app));
 
     if (app.loadWarnings.length > 0) {
@@ -623,6 +632,7 @@ function drawDeveloperTools(app, container) {
  * Redraws the header, the tabs and whichever screen is showing.
  */
 function drawEverything(app) {
+    document.body.classList.toggle("reduce-motion", app.gameState.settings.reduceMotion === true);
     updateTimeTint(app);
     updateAmbience(app);
     drawHeader(app);
