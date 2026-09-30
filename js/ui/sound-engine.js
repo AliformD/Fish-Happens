@@ -27,6 +27,31 @@
 // fighting over the same element.
 const audioElementCache = {};
 
+// EVERY SOUND ENDS. (Angel, 2026-09-30: a sound on the Rod pull screen kept
+// playing long after it should have.) Every effect in the game is a short
+// one-shot, so three checks make sure none of them can outstay its moment:
+//   1. Nothing ever loops - loop is switched off on every file sound.
+//   2. A safety cut-off: each sound is stopped a little after its own length
+//      (or after EFFECT_LONGEST_MS if the browser cannot say how long it is),
+//      even if the browser never reports that it finished.
+//   3. Sounds that belong to one catch stage (the Rod pull ticks, the reel
+//      clicks, a fish's run...) are played with { endsWithStage: true }, and
+//      the catch overlay calls stopStageSounds() every time the stage
+//      changes or the catch ends. See js/ui/view-minigame.js.
+// stopAllEffectSounds() silences every effect at once - used when the tab
+// is hidden, so nothing carries on playing in the background.
+
+// The longest any effect is allowed to play. The longest file is under
+// three seconds; this is a generous ceiling, not a target.
+const EFFECT_LONGEST_MS = 4000;
+
+// A little slack on top of a sound's real length before the safety cut-off
+// steps in, so a sound is never clipped just because it started late.
+const EFFECT_CUTOFF_SLACK_MS = 400;
+
+// Every effect playing right now: { id, stop, endsWithStage }.
+const playingEffects = new Set();
+
 let sharedAudioContext = null;
 
 /**
@@ -77,16 +102,68 @@ function volumeForSound(gameState, descriptor) {
     return Math.max(0, Math.min(1, settings.master * categoryVolume * baseVolume));
 }
 
-function playFileSound(descriptor, volume) {
+/**
+ * Remembers one playing sound until it ends, is stopped, or its safety
+ * cut-off fires - whichever comes first. stopNow silences it.
+ */
+function trackPlayingEffect(soundId, endsWithStage, lengthMs, stopNow) {
+    const entry = { id: soundId, endsWithStage: endsWithStage, stop: null, timer: null };
+
+    entry.stop = function () {
+        if (!playingEffects.has(entry)) {
+            return;
+        }
+        playingEffects.delete(entry);
+        window.clearTimeout(entry.timer);
+        try {
+            stopNow();
+        } catch (stopError) {
+            // Already stopped - which is all we wanted.
+        }
+    };
+    entry.timer = window.setTimeout(entry.stop, Math.min(EFFECT_LONGEST_MS, lengthMs + EFFECT_CUTOFF_SLACK_MS));
+
+    playingEffects.add(entry);
+    return entry;
+}
+
+/**
+ * Forgets (without stopping) whatever was tracked for one pooled element,
+ * so a restart of the same sound gets a fresh cut-off timer.
+ */
+function forgetPlayingEffect(soundId) {
+    for (const entry of playingEffects) {
+        if (entry.id === soundId && entry.isFile) {
+            playingEffects.delete(entry);
+            window.clearTimeout(entry.timer);
+        }
+    }
+}
+
+function playFileSound(descriptor, volume, endsWithStage) {
     try {
         let element = audioElementCache[descriptor.id];
         if (!element) {
             element = new Audio(descriptor.file);
             audioElementCache[descriptor.id] = element;
+            element.addEventListener("ended", function () {
+                forgetPlayingEffect(descriptor.id);
+            });
         }
 
+        forgetPlayingEffect(descriptor.id);
+        element.loop = false;
         element.currentTime = 0;
         element.volume = volume;
+
+        const knownLengthMs = isFinite(element.duration) && element.duration > 0
+            ? element.duration * 1000
+            : EFFECT_LONGEST_MS;
+        const entry = trackPlayingEffect(descriptor.id, endsWithStage === true, knownLengthMs, function () {
+            element.pause();
+            element.currentTime = 0;
+        });
+        entry.isFile = true;
 
         // play() returns a promise that rejects if the browser blocks it -
         // catching that is what keeps a blocked sound from becoming an
@@ -100,7 +177,7 @@ function playFileSound(descriptor, volume) {
     }
 }
 
-function playSynthSound(descriptor, volume) {
+function playSynthSound(descriptor, volume, endsWithStage) {
     try {
         const context = getSharedAudioContext();
         if (!context) {
@@ -129,6 +206,14 @@ function playSynthSound(descriptor, volume) {
 
         oscillator.start(now);
         oscillator.stop(now + durationSeconds);
+
+        const entry = trackPlayingEffect(descriptor.id, endsWithStage === true, durationSeconds * 1000, function () {
+            oscillator.stop();
+        });
+        oscillator.onended = function () {
+            playingEffects.delete(entry);
+            window.clearTimeout(entry.timer);
+        };
     } catch (synthError) {
         // Never let a sound problem interrupt the game.
     }
@@ -139,8 +224,11 @@ function playSynthSound(descriptor, volume) {
  * the id is unknown, the relevant volume is at zero, or anything about audio
  * in this browser is unavailable or blocked. Safe to call from anywhere,
  * any number of times, with no setup required first.
+ *
+ * options.endsWithStage: true for a sound that belongs to one stage of a
+ * catch - it is cut off when that stage ends (see stopStageSounds).
  */
-function playSound(app, soundId) {
+function playSound(app, soundId, options) {
     try {
         const descriptor = findById(app.store, soundId);
         if (!descriptor || descriptor._storeName !== "sounds") {
@@ -152,13 +240,62 @@ function playSound(app, soundId) {
             return;
         }
 
+        const endsWithStage = !!(options && options.endsWithStage);
         if (descriptor.kind === "synth") {
-            playSynthSound(descriptor, volume);
+            playSynthSound(descriptor, volume, endsWithStage);
         } else {
-            playFileSound(descriptor, volume);
+            playFileSound(descriptor, volume, endsWithStage);
         }
     } catch (outerError) {
         // Belt and braces - see the file header. Sound must never be able to
         // break the game.
     }
+}
+
+/**
+ * Stops every sound that was played with { endsWithStage: true }. The catch
+ * overlay calls this each time one stage hands over to the next, and when
+ * the catch is over, so a stage's sounds can never carry on after it.
+ */
+function stopStageSounds() {
+    try {
+        for (const entry of Array.from(playingEffects)) {
+            if (entry.endsWithStage) {
+                entry.stop();
+            }
+        }
+    } catch (stopError) {
+        // See the file header.
+    }
+}
+
+/**
+ * Stops every effect playing right now.
+ */
+function stopAllEffectSounds() {
+    try {
+        for (const entry of Array.from(playingEffects)) {
+            entry.stop();
+        }
+    } catch (stopError) {
+        // See the file header.
+    }
+}
+
+/**
+ * How many effects are playing right now - for the browser checks in tools,
+ * never read by the game itself.
+ */
+function countPlayingEffectSounds() {
+    return playingEffects.size;
+}
+
+// A hidden tab plays nothing: the ambience already fades out on its own
+// (js/ui/ambience.js), and this does the same for the effects.
+if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+            stopAllEffectSounds();
+        }
+    });
 }

@@ -2878,6 +2878,15 @@ input.field-input::placeholder {
     color: var(--colour-accent);
 }
 
+/* Money is gold, like everywhere else in the game. */
+.catch-popup-stat-price .catch-popup-stat-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: var(--colour-gold);
+}
+
 .catch-popup-stat-label {
     font-size: 0.72rem;
     color: var(--colour-text-quiet);

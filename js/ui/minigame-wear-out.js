@@ -106,7 +106,7 @@ function advanceFightFrame(run, now, deltaSeconds, stageIsLive) {
     }
 
     if (run.playerInput.pulling && (now - (run.state.lastReelClickAt || 0)) > REEL_CLICK_INTERVAL_MS) {
-        playSound(run.app, "reel_click");
+        playSound(run.app, "reel_click", { endsWithStage: true });
         run.state.lastReelClickAt = now;
     }
 
@@ -116,7 +116,7 @@ function advanceFightFrame(run, now, deltaSeconds, stageIsLive) {
     // The fish just started a run: the drag screams, the panel says so.
     const isRunning = fightSession.running > 0;
     if (isRunning && !wasRunning) {
-        playSound(run.app, "fish_run");
+        playSound(run.app, "fish_run", { endsWithStage: true });
     }
     run.panel.classList.toggle("fish-running", isRunning);
     if (run.state.runNote) {
@@ -128,7 +128,7 @@ function advanceFightFrame(run, now, deltaSeconds, stageIsLive) {
     const insideSafeBand = fightSession.tension >= fightSession.bandFloor
         && fightSession.tension <= fightSession.bandTop;
     if (!insideSafeBand && run.state.wasInsideSafeBand !== false) {
-        playSound(run.app, "fight_strain");
+        playSound(run.app, "fight_strain", { endsWithStage: true });
     }
     run.state.wasInsideSafeBand = insideSafeBand;
 
