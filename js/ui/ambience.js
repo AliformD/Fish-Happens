@@ -8,11 +8,12 @@
 // right here - so there is no one else's recording or licence involved.
 //
 // THE FIVE BEDS
-//   creek - a trickling stream (bright, bubbling hiss) and songbirds
-//   river - a steady, deeper rush and the occasional distant bird
-//   lake  - soft water lapping, and now and then a loon calling
-//   ocean - a rolling swell that rises and falls, and gulls
-//   night - quiet water and crickets. Takes over at night whatever the water.
+//   creek - a soft murmur with lots of little bubbles, and songbirds
+//   river - a deeper, steadier flow, bigger bubbles, the odd distant bird
+//   lake  - near-still water lapping at the bank, and now and then a loon
+//   ocean - slow waves rolling in and drawing back, and far-off gulls
+//   night - quiet water, the odd lap, and crickets. Takes over at night
+//           whatever the water.
 // Which bed plays comes from the current location's "tier" in
 // data/locations.json (creek, river, lake or ocean) and the in-game time
 // band in gameState.world.time (see js/game/world.js).
@@ -47,29 +48,53 @@ const AMBIENCE_FADE_SECONDS = 2;
 // settings. Kept low on purpose: it sits under everything else.
 const AMBIENCE_TOP_LEVEL = 0.55;
 
-// Each bed is a loop of noise pushed through a filter whose frequency
-// wobbles slowly (that wobble is what makes still hiss sound like moving
-// water), plus an animal call on a timer.
-//   noiseKind  - "white" (bright, hissy) or "brown" (deep, rumbly)
-//   filter/filterHz/q - how the noise is shaped (see generate-placeholder-sounds.mjs)
-//   level      - how loud the water is
-//   wobbleHz/wobbleDepth - how fast and how far the filter drifts
-//   swell      - true for a slow rise and fall in loudness, like waves
-//   lapping    - true for soft water knocks against a hull or jetty
-//   call/callEveryMs/callChance - which animal, how often it gets a chance
-//     to call, and how likely it is to take it
+// HOW EACH BED IS BUILT (Angel, 2026-09-30: the first version was a steady
+// hiss - "it didn't feel like being outside". A sound you hear for hours has
+// to be easy on the ears.) So there is no bright, hissy noise anywhere now:
+//   - The body of the water is soft, deep noise with the top cut right off
+//     (flowHz), so it reads as a distant murmur rather than static. Its
+//     loudness drifts slowly and never sits still (flowDrift).
+//   - What makes it sound like real water is small, separate sounds on top:
+//     bubbles in a creek or river, soft laps against the bank on a lake,
+//     whole waves on the ocean. Each is made fresh with its own random
+//     pitch, size, timing and left/right position, so the sound never
+//     repeats the same way twice - which is what keeps it from getting
+//     tiring.
+//   - A light breeze comes and goes now and then.
+//   - Animals call rarely, quietly, and from a random side.
+//
+//   flowNoise/flowHz/flowLevel - the murmur: "pink" (a little brighter) or
+//                   "brown" (deep), the cut-off, and how loud
+//   flowDrift     - how far the murmur's loudness drifts (0 to 1)
+//   bubbles       - per second, and the pitch range in Hz (creeks, rivers)
+//   laps          - soft water laps: seconds between them (lakes)
+//   waves         - seconds between wave crests (the ocean)
+//   breezeEvery   - roughly how many seconds between gusts of breeze
+//   call/callEvery/callChance - which animal, seconds between chances to
+//                   call, and how likely it is to take each one
 const AMBIENCE_BEDS = {
-    creek: { noiseKind: "white", filter: "bandpass", filterHz: 2200, q: 0.6, level: 0.22,
-        wobbleHz: 0.9, wobbleDepth: 700, call: "bird", callEveryMs: 2000, callChance: 0.5 },
-    river: { noiseKind: "brown", filter: "lowpass", filterHz: 1400, q: 0.5, level: 0.5,
-        wobbleHz: 0.12, wobbleDepth: 250, call: "bird", callEveryMs: 3600, callChance: 0.3 },
-    lake:  { noiseKind: "brown", filter: "lowpass", filterHz: 500, q: 0.7, level: 0.45,
-        wobbleHz: 0.35, wobbleDepth: 250, lapping: true, call: "loon", callEveryMs: 6000, callChance: 0.45 },
-    ocean: { noiseKind: "brown", filter: "lowpass", filterHz: 700, q: 0.5, level: 0.6,
-        wobbleHz: 0.09, wobbleDepth: 500, swell: true, call: "gull", callEveryMs: 3800, callChance: 0.5 },
-    night: { noiseKind: "brown", filter: "lowpass", filterHz: 380, q: 0.7, level: 0.3,
-        wobbleHz: 0.2, wobbleDepth: 120, call: "cricket", callEveryMs: 900, callChance: 0.9 }
+    creek: { flowNoise: "pink", flowHz: 650, flowLevel: 0.4, flowDrift: 0.35,
+        bubbles: { perSecond: 7, lowHz: 520, highHz: 1300, level: 0.06 },
+        breezeEvery: 14, call: "songbird", callEvery: 4.5, callChance: 0.45 },
+    river: { flowNoise: "brown", flowHz: 520, flowLevel: 0.55, flowDrift: 0.3,
+        bubbles: { perSecond: 4, lowHz: 300, highHz: 780, level: 0.03 },
+        breezeEvery: 12, call: "songbird", callEvery: 7, callChance: 0.3 },
+    lake:  { flowNoise: "brown", flowHz: 330, flowLevel: 0.45, flowDrift: 0.4,
+        laps: { every: 2.6, level: 0.7 },
+        breezeEvery: 10, call: "loon", callEvery: 11, callChance: 0.35 },
+    ocean: { flowNoise: "brown", flowHz: 300, flowLevel: 0.3, flowDrift: 0.2,
+        waves: { every: 8, level: 1.0 },
+        breezeEvery: 9, call: "gull", callEvery: 9, callChance: 0.35 },
+    night: { flowNoise: "brown", flowHz: 260, flowLevel: 0.3, flowDrift: 0.3,
+        laps: { every: 4.5, level: 0.25 },
+        call: "cricket", callEvery: 0.9, callChance: 0.75 }
 };
+
+// How far ahead of time the scheduler below books each little sound, and how
+// often it wakes up to do so. Booking ahead keeps the timing smooth even when
+// the page is busy drawing.
+const AMBIENCE_LOOKAHEAD_SECONDS = 0.4;
+const AMBIENCE_SCHEDULER_MS = 120;
 
 // Everything the ambience remembers between calls.
 const ambienceState = {
@@ -114,28 +139,46 @@ function ambienceVolume(app) {
 }
 
 /**
+ * A random number between low and high.
+ */
+function ambienceBetween(low, high) {
+    return low + Math.random() * (high - low);
+}
+
+/**
  * A few seconds of noise to loop. The last moments are blended into the
  * first ones, so the loop point is seamless rather than a click every few
- * seconds.
+ * seconds. It is only ever heard through a low filter and with things
+ * happening on top, so the loop itself never stands out.
  */
 function getAmbienceNoise(context, kind) {
     if (ambienceState.noiseCache[kind]) {
         return ambienceState.noiseCache[kind];
     }
-    const loopSamples = Math.floor(context.sampleRate * 6);
-    const blendSamples = Math.floor(context.sampleRate * 0.25);
+    const loopSamples = Math.floor(context.sampleRate * 9);
+    const blendSamples = Math.floor(context.sampleRate * 0.5);
     const raw = new Float32Array(loopSamples + blendSamples);
 
-    let brownValue = 0;
+    // "Brown" noise: each sample drifts a little from the last, leaving
+    // mostly low rumble. "Pink" noise (Paul Kellet's recipe): softer than
+    // plain white hiss, with the same loudness in every octave - the
+    // natural balance of running water and wind.
+    let brown = 0;
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
     for (let i = 0; i < raw.length; i++) {
         const white = Math.random() * 2 - 1;
         if (kind === "brown") {
-            // "Brown" noise: each sample drifts a little from the last one,
-            // which leaves mostly low rumble - the sound of a mass of water.
-            brownValue = (brownValue + 0.02 * white) / 1.02;
-            raw[i] = brownValue * 3.5;
+            brown = (brown + 0.02 * white) / 1.02;
+            raw[i] = brown * 3.5;
         } else {
-            raw[i] = white;
+            b0 = 0.99886 * b0 + white * 0.0555179;
+            b1 = 0.99332 * b1 + white * 0.0750759;
+            b2 = 0.96900 * b2 + white * 0.1538520;
+            b3 = 0.86650 * b3 + white * 0.3104856;
+            b4 = 0.55000 * b4 + white * 0.5329522;
+            b5 = -0.7616 * b5 - white * 0.0168980;
+            raw[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.11;
+            b6 = white * 0.115926;
         }
     }
 
@@ -155,8 +198,23 @@ function getAmbienceNoise(context, kind) {
 }
 
 /**
- * One short note into the bed: used for bird chirps, gull cries, crickets
- * and water knocks. bend slides the pitch to frequency x bend.
+ * A left/right position for one sound: -1 is fully left, 1 fully right.
+ * Hands back the node to connect the sound into. Browsers without a stereo
+ * panner simply get it in the middle.
+ */
+function ambiencePlace(context, destination, pan) {
+    if (typeof context.createStereoPanner !== "function") {
+        return destination;
+    }
+    const panner = context.createStereoPanner();
+    panner.pan.value = Math.max(-1, Math.min(1, pan));
+    panner.connect(destination);
+    return panner;
+}
+
+/**
+ * One short, soft note: bird song, a cricket, a gull. Starts and ends on a
+ * gentle curve so it never clicks. bend slides the pitch to frequency x bend.
  */
 function playAmbienceNote(context, destination, at, frequency, length, wave, peak, bend) {
     const oscillator = context.createOscillator();
@@ -167,68 +225,92 @@ function playAmbienceNote(context, destination, at, frequency, length, wave, pea
     }
     const gain = context.createGain();
     gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(peak, at + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.005 + length);
+    gain.gain.exponentialRampToValueAtTime(peak, at + Math.min(0.03, length * 0.3));
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
     oscillator.connect(gain);
     gain.connect(destination);
     oscillator.start(at);
     oscillator.stop(at + length + 0.05);
 }
 
-// The animal calls. Each one is a few notes scheduled a moment ahead.
+/**
+ * One water bubble - the "plip" that running water is made of. A short
+ * sine whose pitch rises as it pops, which is how a real bubble sounds.
+ */
+function playAmbienceBubble(context, destination, at, bubbles) {
+    const frequency = ambienceBetween(bubbles.lowHz, bubbles.highHz);
+    const length = ambienceBetween(0.025, 0.07);
+    const place = ambiencePlace(context, destination, ambienceBetween(-0.8, 0.8));
+    playAmbienceNote(context, place, at, frequency, length, "sine",
+        bubbles.level * ambienceBetween(0.35, 1), ambienceBetween(1.4, 2.4));
+}
+
+// The animal calls. Each one is a few notes booked a moment ahead, from a
+// random side, and softer than the first version.
 const AMBIENCE_CALLS = {
-    // A songbird: two to four quick rising chirps.
-    bird: function (context, destination, at) {
-        const pitch = 2600 + Math.random() * 900;
-        const chirps = 2 + Math.floor(Math.random() * 3);
-        for (let i = 0; i < chirps; i++) {
-            playAmbienceNote(context, destination, at + i * 0.13, pitch, 0.09, "sine", 0.05, 1.35);
+    // A songbird: a short tune of two to five notes, never the same twice.
+    songbird: function (context, destination, at) {
+        const place = ambiencePlace(context, destination, ambienceBetween(-0.9, 0.9));
+        const home = ambienceBetween(2000, 3200);
+        const notes = 2 + Math.floor(Math.random() * 4);
+        let time = at;
+        for (let i = 0; i < notes; i++) {
+            const pitch = home * ambienceBetween(0.85, 1.25);
+            const length = ambienceBetween(0.07, 0.18);
+            playAmbienceNote(context, place, time, pitch, length, "sine",
+                ambienceBetween(0.012, 0.025), ambienceBetween(0.85, 1.3));
+            time += length + ambienceBetween(0.03, 0.12);
         }
     },
 
-    // A loon: one long, wavering, rising wail across the water.
+    // A loon: one long, wavering call far across the water.
     loon: function (context, destination, at) {
+        const place = ambiencePlace(context, destination, ambienceBetween(-0.9, 0.9));
+        const start = ambienceBetween(560, 680);
         const oscillator = context.createOscillator();
         oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(620, at);
-        oscillator.frequency.linearRampToValueAtTime(930, at + 0.5);
-        oscillator.frequency.linearRampToValueAtTime(880, at + 1.6);
-        oscillator.frequency.linearRampToValueAtTime(1050, at + 1.9);
+        oscillator.frequency.setValueAtTime(start, at);
+        oscillator.frequency.linearRampToValueAtTime(start * 1.5, at + 0.6);
+        oscillator.frequency.linearRampToValueAtTime(start * 1.42, at + 1.7);
+        oscillator.frequency.linearRampToValueAtTime(start * 1.62, at + 2.0);
 
-        // A slow wobble in pitch - the loon's vibrato.
         const vibrato = context.createOscillator();
         vibrato.frequency.value = 5;
         const vibratoDepth = context.createGain();
-        vibratoDepth.gain.value = 8;
+        vibratoDepth.gain.value = 6;
         vibrato.connect(vibratoDepth);
         vibratoDepth.connect(oscillator.frequency);
 
         const gain = context.createGain();
         gain.gain.setValueAtTime(0.0001, at);
-        gain.gain.exponentialRampToValueAtTime(0.06, at + 0.3);
-        gain.gain.exponentialRampToValueAtTime(0.0001, at + 2.2);
+        gain.gain.exponentialRampToValueAtTime(0.03, at + 0.4);
+        gain.gain.exponentialRampToValueAtTime(0.0001, at + 2.4);
 
         oscillator.connect(gain);
-        gain.connect(destination);
+        gain.connect(place);
         oscillator.start(at);
         vibrato.start(at);
-        oscillator.stop(at + 2.3);
-        vibrato.stop(at + 2.3);
+        oscillator.stop(at + 2.5);
+        vibrato.stop(at + 2.5);
     },
 
-    // A gull: three falling cries, a buzzy note with a thin one over it.
+    // A gull: two or three falling cries, far off.
     gull: function (context, destination, at) {
-        for (let i = 0; i < 3; i++) {
-            playAmbienceNote(context, destination, at + i * 0.22, 1500, 0.18, "sawtooth", 0.018, 0.65);
-            playAmbienceNote(context, destination, at + i * 0.22, 3000, 0.12, "sine", 0.01, 0.7);
+        const place = ambiencePlace(context, destination, ambienceBetween(-0.9, 0.9));
+        const cries = 2 + Math.floor(Math.random() * 2);
+        const pitch = ambienceBetween(1200, 1600);
+        for (let i = 0; i < cries; i++) {
+            playAmbienceNote(context, place, at + i * 0.26, pitch, 0.2, "triangle", 0.012, 0.7);
         }
     },
 
-    // A cricket: three tiny, very high pips.
+    // A cricket: a quick trill of three tiny pips, a little lower and much
+    // quieter than before.
     cricket: function (context, destination, at) {
-        const pitch = 4200 + Math.random() * 300;
+        const place = ambiencePlace(context, destination, ambienceBetween(-0.9, 0.9));
+        const pitch = ambienceBetween(3300, 3800);
         for (let i = 0; i < 3; i++) {
-            playAmbienceNote(context, destination, at + i * 0.06, pitch, 0.03, "sine", 0.03, 1);
+            playAmbienceNote(context, place, at + i * 0.055, pitch, 0.035, "sine", 0.01, 1);
         }
     }
 };
@@ -248,6 +330,34 @@ function getAmbienceBus(context) {
 }
 
 /**
+ * A looping noise source through a filter and into its own level knob -
+ * the raw material for the murmur, the waves, the laps and the breeze.
+ * Returns { source, filter, level }; the caller starts nothing, this does.
+ */
+function makeAmbienceNoiseLayer(context, destination, kind, filterType, filterHz, startLevel, at) {
+    const source = context.createBufferSource();
+    source.buffer = getAmbienceNoise(context, kind);
+    source.loop = true;
+    // Each layer starts somewhere different in the shared loop, so two
+    // layers made from the same noise never line up.
+    const offset = Math.random() * source.buffer.duration;
+
+    const filter = context.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.value = filterHz;
+    filter.Q.value = 0.5;
+
+    const level = context.createGain();
+    level.gain.value = startLevel;
+
+    source.connect(filter);
+    filter.connect(level);
+    level.connect(destination);
+    source.start(at, offset);
+    return { source: source, filter: filter, level: level };
+}
+
+/**
  * Starts one bed playing, fading in from silence.
  */
 function startAmbienceBed(context, bedName) {
@@ -260,72 +370,123 @@ function startAmbienceBed(context, bedName) {
     out.gain.exponentialRampToValueAtTime(1, now + AMBIENCE_FADE_SECONDS);
     out.connect(getAmbienceBus(context));
 
-    // The water: looping noise, a filter, and a level.
-    const water = context.createBufferSource();
-    water.buffer = getAmbienceNoise(context, settings.noiseKind);
-    water.loop = true;
+    const sources = [];
 
-    const filter = context.createBiquadFilter();
-    filter.type = settings.filter;
-    filter.frequency.value = settings.filterHz;
-    filter.Q.value = settings.q;
+    // The murmur: always there, low and soft, drifting in loudness.
+    const flow = makeAmbienceNoiseLayer(context, out, settings.flowNoise, "lowpass",
+        settings.flowHz, settings.flowLevel, now);
+    sources.push(flow.source);
 
-    const level = context.createGain();
-    level.gain.value = settings.level;
-
-    // The slow drift of the filter that makes it sound like moving water.
-    const wobble = context.createOscillator();
-    wobble.frequency.value = settings.wobbleHz;
-    const wobbleDepth = context.createGain();
-    wobbleDepth.gain.value = settings.wobbleDepth;
-    wobble.connect(wobbleDepth);
-    wobbleDepth.connect(filter.frequency);
-
-    const sources = [water, wobble];
-
-    // Waves: the whole bed rises and falls about once every ten seconds.
-    if (settings.swell) {
-        const swell = context.createOscillator();
-        swell.frequency.value = 0.1;
-        const swellDepth = context.createGain();
-        swellDepth.gain.value = settings.level * 0.7;
-        swell.connect(swellDepth);
-        swellDepth.connect(level.gain);
-        swell.start(now);
-        sources.push(swell);
+    // Waves and laps each get their own noise layer, silent between events.
+    const waves = settings.waves
+        ? makeAmbienceNoiseLayer(context, out, "brown", "lowpass", 250, 0.0001, now) : null;
+    const laps = settings.laps
+        ? makeAmbienceNoiseLayer(context, out, "brown", "bandpass", 380, 0.0001, now) : null;
+    const breeze = settings.breezeEvery
+        ? makeAmbienceNoiseLayer(context, out, "pink", "bandpass", 700, 0.0001, now) : null;
+    for (const layer of [waves, laps, breeze]) {
+        if (layer) {
+            sources.push(layer.source);
+        }
     }
 
-    water.connect(filter);
-    filter.connect(level);
-    level.connect(out);
-    water.start(now);
-    wobble.start(now);
+    // When each kind of thing should next happen, on the audio clock.
+    const next = {
+        drift: now,
+        bubble: now + 0.5,
+        wave: now + ambienceBetween(0.5, 2),
+        lap: now + ambienceBetween(0.5, 1.5),
+        breeze: now + ambienceBetween(3, settings.breezeEvery || 10),
+        call: now + ambienceBetween(1, settings.callEvery)
+    };
 
-    // The animal calls, and the lake's water knocks, on timers. Each call
-    // is scheduled a moment ahead so it starts cleanly.
+    // Books everything due in the next moment. Each kind of sound is timed
+    // with some randomness so nothing ever falls into a pattern.
+    function scheduleAhead() {
+        const until = context.currentTime + AMBIENCE_LOOKAHEAD_SECONDS;
+
+        // A busy or throttled page can wake this late. Rather than booking
+        // every missed bubble at once, just carry on from now.
+        for (const key of Object.keys(next)) {
+            if (next[key] < context.currentTime - 0.5) {
+                next[key] = context.currentTime;
+            }
+        }
+
+        // The murmur's loudness wanders to a new level every few seconds.
+        while (next.drift < until) {
+            const length = ambienceBetween(3, 7);
+            const target = settings.flowLevel * (1 - settings.flowDrift * Math.random());
+            flow.level.gain.setTargetAtTime(target, next.drift, length / 3);
+            next.drift += length;
+        }
+
+        if (settings.bubbles) {
+            while (next.bubble < until) {
+                playAmbienceBubble(context, out, next.bubble, settings.bubbles);
+                // Bubbles come in little clusters, like real water over stones.
+                const gap = -Math.log(1 - Math.random()) / settings.bubbles.perSecond;
+                next.bubble += Math.max(0.02, gap);
+            }
+        }
+
+        // A wave: the water rises and brightens as it comes in, then falls
+        // back more slowly as it draws away.
+        if (waves) {
+            while (next.wave < until) {
+                const at = next.wave;
+                const rise = ambienceBetween(2.2, 3.5);
+                const fall = ambienceBetween(3, 5);
+                const peak = settings.waves.level * ambienceBetween(0.6, 1);
+                waves.level.gain.setTargetAtTime(peak, at, rise / 3);
+                waves.level.gain.setTargetAtTime(0.03, at + rise, fall / 3);
+                waves.filter.frequency.setTargetAtTime(ambienceBetween(650, 900), at, rise / 3);
+                waves.filter.frequency.setTargetAtTime(260, at + rise, fall / 3);
+                next.wave += settings.waves.every * ambienceBetween(0.75, 1.3);
+            }
+        }
+
+        // A lap against the bank or a hull: a soft, short swell of water.
+        if (laps) {
+            while (next.lap < until) {
+                const at = next.lap;
+                const peak = settings.laps.level * ambienceBetween(0.4, 1);
+                laps.filter.frequency.setValueAtTime(ambienceBetween(280, 480), at);
+                laps.level.gain.setTargetAtTime(peak, at, 0.08);
+                laps.level.gain.setTargetAtTime(0.0001, at + 0.25, 0.25);
+                next.lap += settings.laps.every * ambienceBetween(0.5, 1.5);
+            }
+        }
+
+        // A gust of breeze: a gentle rise and fall lasting a few seconds.
+        if (breeze) {
+            while (next.breeze < until) {
+                const at = next.breeze;
+                const length = ambienceBetween(3, 6);
+                breeze.level.gain.setTargetAtTime(ambienceBetween(0.02, 0.05), at, length / 4);
+                breeze.level.gain.setTargetAtTime(0.0001, at + length / 2, length / 4);
+                breeze.filter.frequency.setTargetAtTime(ambienceBetween(500, 900), at, length / 3);
+                next.breeze += settings.breezeEvery * ambienceBetween(0.6, 1.6);
+            }
+        }
+
+        while (next.call < until) {
+            if (Math.random() < settings.callChance) {
+                AMBIENCE_CALLS[settings.call](context, out, next.call);
+            }
+            next.call += settings.callEvery * ambienceBetween(0.6, 1.5);
+        }
+    }
+
     const timers = [];
+    scheduleAhead();
     timers.push(setInterval(function () {
         try {
-            if (Math.random() < settings.callChance) {
-                AMBIENCE_CALLS[settings.call](context, out, context.currentTime + 0.05);
-            }
-        } catch (callError) {
-            // A missed birdsong is not worth interrupting anything for.
+            scheduleAhead();
+        } catch (scheduleError) {
+            // A missed bubble or birdsong is not worth interrupting anything for.
         }
-    }, settings.callEveryMs));
-
-    if (settings.lapping) {
-        timers.push(setInterval(function () {
-            try {
-                if (Math.random() < 0.7) {
-                    const at = context.currentTime + Math.random() * 0.3;
-                    playAmbienceNote(context, out, at, 180 + Math.random() * 60, 0.18, "sine", 0.08, 0.6);
-                }
-            } catch (lapError) {
-                // As above.
-            }
-        }, 900));
-    }
+    }, AMBIENCE_SCHEDULER_MS));
 
     return { name: bedName, out: out, sources: sources, timers: timers };
 }
