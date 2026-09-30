@@ -128,8 +128,14 @@ function sceneActionForRun(run) {
             return { mode: "cast" };
         case "wait":
             return { mode: panelClasses.contains("about-to-bite") ? "nibble" : "wait", depth: depth };
-        case "hookset":
-            return { mode: "bite", depth: depth };
+        case "hookset": {
+            // The gold "!" shows until the player presses (or time runs out),
+            // its ring running down as the hook-set bar fills.
+            const reactionLeft = run.state.taken
+                ? null
+                : 1 - Math.min(1, MINIGAME_HOOKSET_STAGE.positionAt(run, performance.now()));
+            return { mode: "bite", depth: depth, reactionLeft: reactionLeft };
+        }
         case "reelin": {
             const session = run.reelInSession;
             const progress = session ? session.progress : 0;

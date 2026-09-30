@@ -25,7 +25,8 @@
 //   cast    the rod held ready
 //   wait    the bobber flies out, lands and floats (depth moves it further out)
 //   nibble  the bobber twitches - something is close
-//   bite    the bobber vanishes in a splash
+//   bite    the bobber vanishes in a splash, under a gold "!" whose ring
+//           runs down with the time left to set the hook (reactionLeft, 1 to 0)
 //   fight   the rod bends and the line cuts about as the fish runs
 //   reel    the fish's shadow comes closer (progress 0 = far, 1 = at your feet)
 //   jump    the fish leaps clear of the water
@@ -98,6 +99,9 @@ function prefersStillWater(app) {
  * Brings a canvas to life. Returns the controls described at the top of
  * this file.
  */
+// The modes that are all the same bobber floating where it landed.
+const WAIT_MODES = ["wait", "nibble"];
+
 function createWaterScene(canvas, options) {
     const context = canvas.getContext("2d");
     const still = options && options.still === true;
@@ -361,6 +365,58 @@ function createWaterScene(canvas, options) {
         context.fill();
     }
 
+    // The gold "!" over the bobber when a fish bites. The ring round it
+    // runs down as the hook-set bar fills, so the player can see how long
+    // is left to react. timeLeft goes from 1 (all the time) to 0 (none).
+    function paintReactionMark(x, y, timeLeft, age, seconds) {
+        const left = Math.max(0, Math.min(1, timeLeft));
+        // Pops in, then beats - faster as time runs out.
+        const pop = still ? 1 : Math.min(1, age / 0.18);
+        const beat = still ? 0 : Math.max(0, Math.sin(seconds * (6 + (1 - left) * 10))) * 0.08;
+        const scale = (0.6 + pop * 0.4) * (1 + beat);
+        const radius = 15;
+
+        context.save();
+        context.translate(x, y);
+        context.scale(scale, scale);
+
+        // A soft gold glow behind it.
+        const glow = context.createRadialGradient(0, 0, 2, 0, 0, radius * 2.2);
+        glow.addColorStop(0, "rgba(215, 165, 68, 0.55)");
+        glow.addColorStop(1, "rgba(215, 165, 68, 0)");
+        context.fillStyle = glow;
+        context.beginPath();
+        context.arc(0, 0, radius * 2.2, 0, Math.PI * 2);
+        context.fill();
+
+        // The dark disc, and the faint track the timer ring runs along.
+        context.fillStyle = "rgba(36, 22, 3, 0.85)";
+        context.beginPath();
+        context.arc(0, 0, radius, 0, Math.PI * 2);
+        context.fill();
+        context.lineWidth = 3;
+        context.strokeStyle = "rgba(215, 165, 68, 0.25)";
+        context.beginPath();
+        context.arc(0, 0, radius, 0, Math.PI * 2);
+        context.stroke();
+
+        // The time left, running down from the top, clockwise.
+        if (left > 0) {
+            context.strokeStyle = "#d7a544";
+            context.lineCap = "round";
+            context.beginPath();
+            context.arc(0, 0, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left);
+            context.stroke();
+        }
+
+        context.fillStyle = "#f0c35c";
+        context.font = "700 22px Fraunces, Georgia, serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText("!", 0, 1);
+        context.restore();
+    }
+
     function paintRings(x, y, seconds, strength) {
         context.strokeStyle = "rgba(234, 244, 242, " + (0.3 * strength) + ")";
         for (let ring = 0; ring < 2; ring++) {
@@ -475,6 +531,9 @@ function createWaterScene(canvas, options) {
             paintLine(tip, bobberHome, 0);
             paintRings(bobberHome.x, bobberHome.y, seconds * 2, 2);
             paintSplash(bobberHome.x, bobberHome.y, (age % 1.2), 1);
+            if (typeof action.reactionLeft === "number") {
+                paintReactionMark(bobberHome.x, bobberHome.y - 34, action.reactionLeft, age, seconds);
+            }
             return;
         }
 
@@ -612,7 +671,12 @@ function createWaterScene(canvas, options) {
             requestPaint();
         },
         setAction: function (newAction) {
-            if (newAction.mode !== action.mode) {
+            // Wait and nibble are one moment on the water: the nibble is the
+            // same bobber twitching, so it must not restart the clock (that
+            // replayed the bobber flying out, like a second cast).
+            const sameMoment = newAction.mode === action.mode
+                || (WAIT_MODES.indexOf(newAction.mode) !== -1 && WAIT_MODES.indexOf(action.mode) !== -1);
+            if (!sameMoment) {
                 actionStartedAt = performance.now();
             }
             action = Object.assign({}, newAction);
