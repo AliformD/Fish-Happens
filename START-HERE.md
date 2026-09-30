@@ -22,7 +22,7 @@ If it opens in a browser you don't want, right-click `index.html` →
 
 ```
 index.html          double-click this to play
-guide.html          the player's game guide (also opens from the More tab)
+guide.html          the player's guide (also opens from the More tab)
 data/               ALL your content. This is the folder you will live in.
 js/                 the code. You should rarely need to touch this.
 css/                the look
