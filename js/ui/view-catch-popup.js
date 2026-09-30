@@ -129,20 +129,31 @@ function showCatchPopup(app, outcome, whenClosed) {
     }
     panel.appendChild(tagRow);
 
-    // The three numbers Angel asked for: weight, the species' max, and how
-    // many you have caught.
+    // Three numbers: weight, what it sells for, and how many you have
+    // caught. (Angel, 2026-09-30: the species max used to sit in the middle,
+    // but the size bar underneath already shows it - the price is what you
+    // want to see at a glance.)
     const stats = makeElement("div", "catch-popup-stats");
     if (typeof catchResult.sizeInPounds === "number") {
         const weightBox = makeElement("div", "catch-popup-stat");
         weightBox.appendChild(makeElement("div", "catch-popup-stat-value", formatWeightInPounds(catchResult.sizeInPounds)));
         weightBox.appendChild(makeElement("div", "catch-popup-stat-label", "Weight"));
         stats.appendChild(weightBox);
-
-        if (catchable.size_lb && typeof catchable.size_lb.max === "number") {
-            const maxBox = makeElement("div", "catch-popup-stat");
-            maxBox.appendChild(makeElement("div", "catch-popup-stat-value", formatWeightInPounds(catchable.size_lb.max)));
-            maxBox.appendChild(makeElement("div", "catch-popup-stat-label", "Species max"));
-            stats.appendChild(maxBox);
+    }
+    // Only something that went into the livewell has a price - one released
+    // because the livewell was full was never yours to sell.
+    if (outcome.storedItem) {
+        const price = Math.round(computeSellPrice(store, app.gameState, outcome.storedItem).finalPrice);
+        if (price > 0) {
+            const priceBox = makeElement("div", "catch-popup-stat catch-popup-stat-price");
+            const priceValue = makeElement("div", "catch-popup-stat-value");
+            priceValue.appendChild(makeCoinIcon(18));
+            priceValue.appendChild(document.createTextNode(formatMoney(price)));
+            priceBox.appendChild(priceValue);
+            priceBox.appendChild(makeElement("div", "catch-popup-stat-label", "Sells for"));
+            priceBox.title = "What it sells for right now. Prices can change before you sell"
+                + " - see the Livewell for the full breakdown.";
+            stats.appendChild(priceBox);
         }
     }
     const countBox = makeElement("div", "catch-popup-stat");

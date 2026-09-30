@@ -84,7 +84,7 @@ const MINIGAME_ROD_PULL_STAGE = {
         for (let index = 0; index < state.flashTimes.length; index++) {
             if (!state.flashed[index] && now >= state.flashTimes[index]) {
                 state.flashed[index] = true;
-                playSound(run.app, "rod_pull_tick");
+                playSound(run.app, "rod_pull_tick", { endsWithStage: true });
                 const circle = state.circles[index].circle;
                 circle.classList.add("rod-pull-flash");
                 window.setTimeout(function () { circle.classList.remove("rod-pull-flash"); }, ROD_PULL_FLASH_MS);

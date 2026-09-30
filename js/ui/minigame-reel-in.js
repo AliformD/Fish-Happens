@@ -101,9 +101,9 @@ const MINIGAME_REEL_IN_STAGE = {
         const result = reelInTap(session);
 
         if (result === "pushed") {
-            playSound(run.app, "reel_tap");
+            playSound(run.app, "reel_tap", { endsWithStage: true });
         } else if (result === "risked") {
-            playSound(run.app, "fight_strain");
+            playSound(run.app, "fight_strain", { endsWithStage: true });
             run.panel.classList.remove("reel-risky");
             void run.panel.offsetWidth;
             run.panel.classList.add("reel-risky");
@@ -146,7 +146,7 @@ const MINIGAME_REEL_IN_STAGE = {
         }
         run.state.eventNote.textContent = REEL_IN_ACTIVE_TEXT[event.type];
         panel.classList.add(event.type === "jump" ? "reel-jumping" : "reel-diving");
-        playSound(run.app, event.type === "jump" ? "fish_jump" : "fish_dive");
+        playSound(run.app, event.type === "jump" ? "fish_jump" : "fish_dive", { endsWithStage: true });
     },
 
     draw: function (run) {

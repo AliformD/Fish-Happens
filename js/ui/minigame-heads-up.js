@@ -65,7 +65,7 @@ const MINIGAME_HEADS_UP_STAGE = {
         run.setStage("headsup", "Heads up!", "HEADS UP!",
             "Tap to hold the needle in the green until the bar fills!");
 
-        playSound(run.app, "heads_up");
+        playSound(run.app, "heads_up", { endsWithStage: true });
         run.panel.classList.remove("fish-happens-alert");
         void run.panel.offsetWidth;
         run.panel.classList.add("fish-happens-alert");
@@ -126,7 +126,7 @@ const MINIGAME_HEADS_UP_STAGE = {
             return;
         }
         headsUpTap(run.headsUpSession);
-        playSound(run.app, "rod_pull_tick");
+        playSound(run.app, "rod_pull_tick", { endsWithStage: true });
     },
 
     draw: function (run, deltaSeconds) {

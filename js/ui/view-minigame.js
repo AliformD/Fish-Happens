@@ -256,6 +256,13 @@ function startMinigame(app, whenFinished) {
         }
         window.removeEventListener("keydown", onKeyDown);
         window.removeEventListener("keyup", onKeyUp);
+        window.removeEventListener("blur", releaseHold);
+        window.removeEventListener("pointerup", releaseHold);
+        document.removeEventListener("visibilitychange", releaseHold);
+
+        // The last stage's own sounds (reel clicks, ticks...) end with it.
+        run.playerInput.pulling = false;
+        stopStageSounds();
 
         scene.stop();
         if (overlay.parentNode) {
@@ -276,8 +283,10 @@ function startMinigame(app, whenFinished) {
         run.stage = stageObject;
         run.state = {};
 
-        // A button held through the last stage does not carry into this one.
+        // A button held through the last stage does not carry into this one,
+        // and neither do its sounds.
         run.playerInput.pulling = false;
+        stopStageSounds();
         stageObject.begin.apply(null, [run].concat(extraArguments));
     }
 
@@ -429,8 +438,21 @@ function startMinigame(app, whenFinished) {
         }
     }
 
+    // A hold can only end if the game hears it end. Switching away from the
+    // tab or window swallows the key-up or finger-up, which used to leave the
+    // reel "held" (and clicking) forever - so any of these let go as well.
+    function releaseHold() {
+        run.playerInput.pulling = false;
+        for (const button of controls.querySelectorAll(".held")) {
+            button.classList.remove("held");
+        }
+    }
+
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", releaseHold);
+    window.addEventListener("pointerup", releaseHold);
+    document.addEventListener("visibilitychange", releaseHold);
 
     // ---- The frame loop ---------------------------------------------------
 

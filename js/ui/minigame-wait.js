@@ -88,7 +88,7 @@ const MINIGAME_WAIT_STAGE = {
             run.panel.classList.add("about-to-bite");
             if (!run.state.nibblePlayed) {
                 run.state.nibblePlayed = true;
-                playSound(run.app, "nibble");
+                playSound(run.app, "nibble", { endsWithStage: true });
             }
         }
         if (elapsed >= castSession.waitMs) {
