@@ -70,6 +70,7 @@ const NAMES_THE_TOOLS_USE = [
     "suggestClosestWord", "countEditsBetween",
     "planFightStages", "buildHooksetBar", "judgeHooksetBar", "computeHooksetGrace",
     "computeHooksetMissEscapeChance", "rollHooksetMissEscape", "computeCatchAfterHooksetChance",
+    "judgeBiteReaction", "applyQuickHook", "computeSlowReactionEscapeChance", "rollSlowReactionEscape",
     "decideCatchAfterHookset", "finishCastEscaped",
     "buildRodPullPattern", "judgeRodPullPress", "findMissedRodPullBeats", "getRodPullConfig",
     "computeRodPullMissEscapeChance", "computeCatchAfterRodPullChance",

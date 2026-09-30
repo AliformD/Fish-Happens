@@ -320,7 +320,11 @@
     "minimum_fill_ms": 400,
     "miss_size_escape_bonus": 0.2,
     "escape_chance_cap": 0.95,
-    "non_fish_catch_after_hookset": 0.85
+    "non_fish_catch_after_hookset": 0.85,
+    "_comment_bite_reaction": "The bite itself, just before the Fish Happens bar. The moment a fish bites, a gold ! pops up over the bobber, and its ring runs down over reaction_window_ms. Strike inside that and it is a quick hook: the catch sells for quick_hook_value_bonus more (on top of a perfect set's bonus) and the ! stays up through Fish Happens. Too slow, and the ! goes - and the fish gets away slow_reaction_escape_share of this fish's missed-set escape chance (see above); if it stays on, Fish Happens goes on as normal. Pressing while the water stirs just before the bite rules out the quick hook for that bite, so holding or hammering the button never wins it. See judgeBiteReaction, js/game/encounter.js.",
+    "reaction_window_ms": 600,
+    "quick_hook_value_bonus": 1.05,
+    "slow_reaction_escape_share": 0.5
   },
   "_comment_rod_pull": "Stage 5 of a cast - Rod pull. A row of circles flashes once in a rhythm, then a ring closes in on each one in the same rhythm and the player presses as it lands. How many beats is the fish tier's rod_pull_beats; the gap before each beat is picked at random from beat_gaps_ms. A press within grace_ms of a beat is a hit; a little further out, up to off_beat_ms, it is a miss on that beat; further than that it is ignored. A beat that passes without a press is a miss. approach_ms is how long a ring takes to close. The first miss in an encounter loses the fish first_miss_escape of the time, and every miss after that adds escape_per_extra_miss. Once the rhythm is done, junk and special items are caught non_fish_catch_after of the time; fish use their tier's catch_after_rod_pull. See js/game/rod-pull.js. (Roadmap 4, phase 57.)",
   "rod_pull": {

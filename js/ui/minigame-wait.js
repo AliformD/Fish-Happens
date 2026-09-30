@@ -7,7 +7,8 @@
 // whether each one bites. This screen just plays it out in time. A fish that
 // refuses leaves a ripple and a hint line; the one that bites gets a tell -
 // the water stirs - just before it takes the bait. If nothing bites, the
-// cast ends with every hint the player saw. (Roadmap 4, phase 55.)
+// cast ends with every hint the player saw. (Roadmap 4, phase 55.) A bite
+// hands over to the strike (MINIGAME_BITE_STAGE, minigame-hookset.js).
 //
 // Runs inside the shell in view-minigame.js - see that file for what "run" is.
 // ---------------------------------------------------------------------------
@@ -93,12 +94,19 @@ const MINIGAME_WAIT_STAGE = {
         }
         if (elapsed >= castSession.waitMs) {
             run.panel.classList.remove("about-to-bite");
-            run.enterStage(MINIGAME_HOOKSET_STAGE);
+            run.enterStage(MINIGAME_BITE_STAGE, run.state.jumpedTheGun === true);
         }
     },
 
     press: function (run) {
         run.subtitle.textContent = "Too early. Wait for the tug.";
+
+        // Pressing while the water stirs, just before the bite, rules out a
+        // quick hook for this bite - otherwise holding or hammering the
+        // button would win it every time. Earlier presses are harmless.
+        if (run.panel.classList.contains("about-to-bite")) {
+            run.state.jumpedTheGun = true;
+        }
     },
 
     /**

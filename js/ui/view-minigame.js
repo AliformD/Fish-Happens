@@ -9,7 +9,7 @@
 //
 //   minigame-cast.js       Power - the cast bar, which decides the depth
 //   minigame-wait.js       Waiting - for something to bite
-//   minigame-hookset.js    Setting the hook
+//   minigame-hookset.js    The bite (strike!), then setting the hook
 //   minigame-wear-out.js   The fight, and bringing the fish in
 //
 // A stage is a plain object with up to three functions:
@@ -128,13 +128,18 @@ function sceneActionForRun(run) {
             return { mode: "cast" };
         case "wait":
             return { mode: panelClasses.contains("about-to-bite") ? "nibble" : "wait", depth: depth };
-        case "hookset": {
-            // The gold "!" shows until the player presses (or time runs out),
-            // its ring running down as the hook-set bar fills.
-            const reactionLeft = run.state.taken
-                ? null
-                : 1 - Math.min(1, MINIGAME_HOOKSET_STAGE.positionAt(run, performance.now()));
+        case "bite": {
+            // The gold "!" pops up the moment the fish bites, its ring
+            // running down with the time left to strike.
+            const windowMs = run.state.windowMs || 1;
+            const reactionLeft = 1 - Math.min(1, (performance.now() - run.stageStartedAt) / windowMs);
             return { mode: "bite", depth: depth, reactionLeft: reactionLeft };
+        }
+        case "hookset": {
+            // A quick strike keeps the "!" up, ring full, through the bar as
+            // a well done. A slow one lets it go.
+            const quickHook = run.castSession && typeof run.castSession.quickHookValueBonus === "number";
+            return { mode: "bite", depth: depth, reactionLeft: quickHook ? 1 : null, steady: quickHook };
         }
         case "reelin": {
             const session = run.reelInSession;
@@ -203,6 +208,28 @@ function startMinigame(app, whenFinished) {
 
     let animationHandle = null;
 
+    // The Fish tab's own water is hidden under this overlay for the whole
+    // catch, so it rests until the catch is over. Two pictures painting at
+    // once was what made the bars stutter. (See js/ui/view-fishing.js.)
+    if (typeof fishTabScene !== "undefined" && fishTabScene) {
+        fishTabScene.scene.stop();
+    }
+
+    // How much of the water the panel covers, so the scene keeps the rod,
+    // bobber and fish above it. Measured only when the panel or the screen
+    // changes size - measuring every frame makes the browser lay the whole
+    // page out again, sixty times a second.
+    function measureCoveredWater() {
+        scene.setCoveredAtBottom(overlay.clientHeight - panel.offsetTop + 8);
+    }
+    const panelWatcher = typeof ResizeObserver === "function"
+        ? new ResizeObserver(measureCoveredWater)
+        : null;
+    if (panelWatcher) {
+        panelWatcher.observe(overlay);
+        panelWatcher.observe(panel);
+    }
+
     // ---- What every stage shares -----------------------------------------
     const run = {
         app: app,
@@ -265,11 +292,20 @@ function startMinigame(app, whenFinished) {
         stopStageSounds();
 
         scene.stop();
+        if (panelWatcher) {
+            panelWatcher.disconnect();
+        }
         if (overlay.parentNode) {
             overlay.parentNode.removeChild(overlay);
         }
 
         whenFinished(outcome);
+
+        // The Fish tab's water carries on, if it is still on the page.
+        // (Starting a scene that is already going is harmless.)
+        if (typeof fishTabScene !== "undefined" && fishTabScene && fishTabScene.canvas.isConnected) {
+            fishTabScene.scene.start();
+        }
     }
 
     // ---- Moving between stages -------------------------------------------
@@ -310,16 +346,18 @@ function startMinigame(app, whenFinished) {
 
         // Light every step before this one as done, and this one as now. A
         // stage with no step of its own (Heads up!) leaves the strip as it
-        // was - the panel turns gold for the surprise instead.
-        if (stepPieces[stageName]) {
+        // was - the panel turns gold for the surprise instead. The bite is
+        // the first beat of Fish Happens, so it lights that step.
+        const stripStage = stageName === "bite" ? "hookset" : stageName;
+        if (stepPieces[stripStage]) {
             let beforeThisStep = true;
             for (const step of MINIGAME_STEP_STRIP) {
                 const piece = stepPieces[step.stage];
-                if (step.stage === stageName) {
+                if (step.stage === stripStage) {
                     beforeThisStep = false;
                 }
                 piece.classList.toggle("minigame-step-done", beforeThisStep);
-                piece.classList.toggle("minigame-step-on", step.stage === stageName);
+                piece.classList.toggle("minigame-step-on", step.stage === stripStage);
             }
         }
         panel.classList.toggle("minigame-panel-surprise", stageName === "headsup");
@@ -473,8 +511,10 @@ function startMinigame(app, whenFinished) {
 
         if (!run.finished) {
             scene.setAction(sceneActionForRun(run));
-            // Keep the rod, bobber and fish in view above the panel.
-            scene.setCoveredAtBottom(overlay.clientHeight - panel.offsetTop + 8);
+            // Without a ResizeObserver (very old browsers), measure as before.
+            if (!panelWatcher) {
+                measureCoveredWater();
+            }
         }
 
         if (!run.finished) {
