@@ -60,8 +60,13 @@ const AMBIENCE_TOP_LEVEL = 0.55;
 //     pitch, size, timing and left/right position, so the sound never
 //     repeats the same way twice - which is what keeps it from getting
 //     tiring.
-//   - A light breeze comes and goes now and then.
-//   - Animals call rarely, quietly, and from a random side.
+//   - A light breeze comes and goes now and then - only now and then, with
+//     quiet stretches between, so it never turns into a steady fan-like
+//     rush. (Angel, 2026-09-30: the river and lake felt "like sitting in
+//     front of a fan".)
+//   - Animals call rarely, quietly, and from a random side - except the
+//     lake's loon, which is the lake's signature and calls out clearly,
+//     with an echo across the water (Angel asked for more loon).
 //
 //   flowNoise/flowHz/flowLevel - the murmur: "pink" (a little brighter) or
 //                   "brown" (deep), the cut-off, and how loud
@@ -69,22 +74,23 @@ const AMBIENCE_TOP_LEVEL = 0.55;
 //   bubbles       - per second, and the pitch range in Hz (creeks, rivers)
 //   laps          - soft water laps: seconds between them (lakes)
 //   waves         - seconds between wave crests (the ocean)
-//   breezeEvery   - roughly how many seconds between gusts of breeze
+//   breezeEvery/breezeLevel - roughly how many seconds between gusts of
+//                   breeze, and how loud a gust gets
 //   call/callEvery/callChance - which animal, seconds between chances to
 //                   call, and how likely it is to take each one
 const AMBIENCE_BEDS = {
     creek: { flowNoise: "pink", flowHz: 650, flowLevel: 0.4, flowDrift: 0.35,
         bubbles: { perSecond: 7, lowHz: 520, highHz: 1300, level: 0.06 },
-        breezeEvery: 14, call: "songbird", callEvery: 4.5, callChance: 0.45 },
-    river: { flowNoise: "brown", flowHz: 520, flowLevel: 0.55, flowDrift: 0.3,
-        bubbles: { perSecond: 4, lowHz: 300, highHz: 780, level: 0.03 },
-        breezeEvery: 12, call: "songbird", callEvery: 7, callChance: 0.3 },
-    lake:  { flowNoise: "brown", flowHz: 330, flowLevel: 0.45, flowDrift: 0.4,
-        laps: { every: 2.6, level: 0.7 },
-        breezeEvery: 10, call: "loon", callEvery: 11, callChance: 0.35 },
-    ocean: { flowNoise: "brown", flowHz: 300, flowLevel: 0.3, flowDrift: 0.2,
-        waves: { every: 8, level: 1.0 },
-        breezeEvery: 9, call: "gull", callEvery: 9, callChance: 0.35 },
+        breezeEvery: 14, breezeLevel: 0.035, call: "songbird", callEvery: 4.5, callChance: 0.45 },
+    river: { flowNoise: "brown", flowHz: 420, flowLevel: 0.3, flowDrift: 0.45,
+        bubbles: { perSecond: 6, lowHz: 300, highHz: 820, level: 0.05 },
+        breezeEvery: 30, breezeLevel: 0.012, call: "songbird", callEvery: 7, callChance: 0.3 },
+    lake:  { flowNoise: "brown", flowHz: 260, flowLevel: 0.14, flowDrift: 0.5,
+        laps: { every: 3, level: 0.8 },
+        breezeEvery: 35, breezeLevel: 0.01, call: "loon", callEvery: 9, callChance: 0.6 },
+    ocean: { flowNoise: "brown", flowHz: 320, flowLevel: 0.45, flowDrift: 0.2,
+        waves: { every: 8, level: 1.6 },
+        breezeEvery: 18, breezeLevel: 0.025, call: "gull", callEvery: 9, callChance: 0.35 },
     night: { flowNoise: "brown", flowHz: 260, flowLevel: 0.3, flowDrift: 0.3,
         laps: { every: 4.5, level: 0.25 },
         call: "cricket", callEvery: 0.9, callChance: 0.75 }
@@ -263,35 +269,81 @@ const AMBIENCE_CALLS = {
         }
     },
 
-    // A loon: one long, wavering call far across the water.
+    // A loon - the lake's signature. Usually its long, rising wail, and now
+    // and then its quick, wavering "laugh" (the tremolo). Either way it
+    // carries across the water: a softer copy comes back off the far shore.
     loon: function (context, destination, at) {
-        const place = ambiencePlace(context, destination, ambienceBetween(-0.9, 0.9));
-        const start = ambienceBetween(560, 680);
-        const oscillator = context.createOscillator();
-        oscillator.type = "sine";
-        oscillator.frequency.setValueAtTime(start, at);
-        oscillator.frequency.linearRampToValueAtTime(start * 1.5, at + 0.6);
-        oscillator.frequency.linearRampToValueAtTime(start * 1.42, at + 1.7);
-        oscillator.frequency.linearRampToValueAtTime(start * 1.62, at + 2.0);
+        const place = ambiencePlace(context, destination, ambienceBetween(-0.8, 0.8));
 
-        const vibrato = context.createOscillator();
-        vibrato.frequency.value = 5;
-        const vibratoDepth = context.createGain();
-        vibratoDepth.gain.value = 6;
-        vibrato.connect(vibratoDepth);
-        vibratoDepth.connect(oscillator.frequency);
+        // The echo: a delayed, dulled copy of the call, from the far shore.
+        const echoDelay = context.createDelay(2);
+        echoDelay.delayTime.value = ambienceBetween(0.35, 0.6);
+        const echoTone = context.createBiquadFilter();
+        echoTone.type = "lowpass";
+        echoTone.frequency.value = 1400;
+        const echoLevel = context.createGain();
+        echoLevel.gain.value = 0.35;
+        echoDelay.connect(echoTone);
+        echoTone.connect(echoLevel);
+        echoLevel.connect(place);
+
+        // A touch of a second, higher harmonic makes it sound like a voice
+        // rather than a plain whistle.
+        const oscillator = context.createOscillator();
+        oscillator.setPeriodicWave(context.createPeriodicWave(
+            new Float32Array([0, 0, 0]), new Float32Array([0, 1, 0.18])));
 
         const gain = context.createGain();
-        gain.gain.setValueAtTime(0.0001, at);
-        gain.gain.exponentialRampToValueAtTime(0.03, at + 0.4);
-        gain.gain.exponentialRampToValueAtTime(0.0001, at + 2.4);
+        const start = ambienceBetween(560, 660);
+        let length;
+
+        if (Math.random() < 0.7) {
+            // The wail: slides up, holds and wavers, lifts again, fades.
+            length = ambienceBetween(2.4, 3.2);
+            oscillator.frequency.setValueAtTime(start, at);
+            oscillator.frequency.linearRampToValueAtTime(start * 1.5, at + 0.7);
+            oscillator.frequency.linearRampToValueAtTime(start * 1.44, at + length * 0.65);
+            oscillator.frequency.linearRampToValueAtTime(start * 1.6, at + length * 0.8);
+            oscillator.frequency.linearRampToValueAtTime(start * 1.45, at + length);
+
+            const vibrato = context.createOscillator();
+            vibrato.frequency.value = 5;
+            const vibratoDepth = context.createGain();
+            vibratoDepth.gain.value = 7;
+            vibrato.connect(vibratoDepth);
+            vibratoDepth.connect(oscillator.frequency);
+            vibrato.start(at);
+            vibrato.stop(at + length + 0.1);
+
+            gain.gain.setValueAtTime(0.0001, at);
+            gain.gain.exponentialRampToValueAtTime(0.075, at + 0.5);
+            gain.gain.setValueAtTime(0.075, at + length * 0.7);
+            gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+        } else {
+            // The tremolo: a quick, bubbling warble on one high note.
+            length = ambienceBetween(1.2, 1.8);
+            const pitch = start * 1.55;
+            oscillator.frequency.setValueAtTime(pitch, at);
+            const warble = context.createOscillator();
+            warble.frequency.value = ambienceBetween(9, 11);
+            const warbleDepth = context.createGain();
+            warbleDepth.gain.value = pitch * 0.12;
+            warble.connect(warbleDepth);
+            warbleDepth.connect(oscillator.frequency);
+            warble.start(at);
+            warble.stop(at + length + 0.1);
+
+            gain.gain.setValueAtTime(0.0001, at);
+            gain.gain.exponentialRampToValueAtTime(0.06, at + 0.12);
+            gain.gain.setValueAtTime(0.06, at + length * 0.7);
+            gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+        }
 
         oscillator.connect(gain);
         gain.connect(place);
+        gain.connect(echoDelay);
         oscillator.start(at);
-        vibrato.start(at);
-        oscillator.stop(at + 2.5);
-        vibrato.stop(at + 2.5);
+        oscillator.stop(at + length + 0.1);
     },
 
     // A gull: two or three falling cries, far off.
@@ -463,7 +515,7 @@ function startAmbienceBed(context, bedName) {
             while (next.breeze < until) {
                 const at = next.breeze;
                 const length = ambienceBetween(3, 6);
-                breeze.level.gain.setTargetAtTime(ambienceBetween(0.02, 0.05), at, length / 4);
+                breeze.level.gain.setTargetAtTime(settings.breezeLevel * ambienceBetween(0.6, 1.4), at, length / 4);
                 breeze.level.gain.setTargetAtTime(0.0001, at + length / 2, length / 4);
                 breeze.filter.frequency.setTargetAtTime(ambienceBetween(500, 900), at, length / 3);
                 next.breeze += settings.breezeEvery * ambienceBetween(0.6, 1.6);
