@@ -51,15 +51,17 @@ function getSharedAudioContext() {
 }
 
 /**
- * The saved master/effects/music volumes, 0 to 1, with sane defaults for a
- * save from before this setting existed.
+ * The saved master/effects/ambience volumes, 0 to 1, with sane defaults for a
+ * save from before this setting existed. (music is kept for any future sound
+ * filed under the "music" category - there is no slider for it.)
  */
 function getSoundSettings(gameState) {
-    const sound = (gameState.settings && gameState.settings.sound) || {};
+    const sound = (gameState && gameState.settings && gameState.settings.sound) || {};
     return {
-        master:  typeof sound.master  === "number" ? sound.master  : 0.5,
-        effects: typeof sound.effects === "number" ? sound.effects : 1,
-        music:   typeof sound.music   === "number" ? sound.music   : 1
+        master:   typeof sound.master   === "number" ? sound.master   : 0.5,
+        effects:  typeof sound.effects  === "number" ? sound.effects  : 1,
+        ambience: typeof sound.ambience === "number" ? sound.ambience : 0.6,
+        music:    typeof sound.music    === "number" ? sound.music    : 1
     };
 }
 

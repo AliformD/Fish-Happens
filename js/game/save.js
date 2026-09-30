@@ -257,6 +257,22 @@ function fillInMissingFields(gameState, freshState) {
             }
         }
     }
+
+    // The volume settings sit one level deeper still, and gain new sliders
+    // over time (ambience came after master, effects and music). An older
+    // save already has a "sound" block, so the loop above leaves it alone -
+    // this fills in any volume it is missing with the new-game default.
+    const savedSound = gameState.settings.sound;
+    const freshSound = freshState.settings.sound;
+    if (typeof savedSound !== "object" || savedSound === null) {
+        gameState.settings.sound = freshSound;
+    } else {
+        for (const fieldName of Object.keys(freshSound)) {
+            if (typeof savedSound[fieldName] !== "number") {
+                savedSound[fieldName] = freshSound[fieldName];
+            }
+        }
+    }
 }
 
 /**

@@ -373,9 +373,10 @@ function makeKeyBindingRow(app, bindingName, title, explanation) {
  * One volume slider, drawn as a row with a 0-100% range input on the right.
  *
  * sliderName is one of the fields on gameState.settings.sound: "master",
- * "effects" or "music". Updates as you drag, but only saves once you let go
- * (or press an arrow key) - saving on every pixel of a drag would mean a lot
- * of writes to local storage for no benefit.
+ * "effects" or "ambience". Updates as you drag - the ambience you can hear
+ * follows the slider live - but only saves once you let go (or press an
+ * arrow key) - saving on every pixel of a drag would mean a lot of writes to
+ * local storage for no benefit.
  */
 function makeVolumeSliderRow(app, sliderName, title, explanation) {
     const row = makeElement("div", "setting-row");
@@ -386,7 +387,7 @@ function makeVolumeSliderRow(app, sliderName, title, explanation) {
     row.appendChild(textBlock);
 
     const sound = app.gameState.settings.sound || {};
-    const defaultVolume = sliderName === "master" ? 0.5 : 1;
+    const defaultVolume = getSoundSettings(app.gameState)[sliderName];
     const currentPercent = Math.round((typeof sound[sliderName] === "number" ? sound[sliderName] : defaultVolume) * 100);
 
     const slider = makeElement("input", "volume-slider");
@@ -400,6 +401,8 @@ function makeVolumeSliderRow(app, sliderName, title, explanation) {
 
     slider.addEventListener("input", function () {
         readout.textContent = slider.value + "%";
+        app.gameState.settings.sound[sliderName] = Number(slider.value) / 100;
+        updateAmbience(app);
     });
     slider.addEventListener("change", function () {
         app.gameState.settings.sound[sliderName] = Number(slider.value) / 100;
@@ -439,9 +442,8 @@ function drawMoreScreen(app, container) {
         "Turns everything below down (or up) at once."));
     soundPanel.appendChild(makeVolumeSliderRow(app, "effects", "Effects",
         "Casting, reeling, catching - anything the game does in response to you."));
-    soundPanel.appendChild(makeVolumeSliderRow(app, "music", "Music",
-        "Nothing uses this yet. It is here so adding music later needs no change"
-        + " to this screen."));
+    soundPanel.appendChild(makeVolumeSliderRow(app, "ambience", "Ambience",
+        "Water and wildlife around you."));
 
     container.appendChild(soundPanel);
 
@@ -622,6 +624,7 @@ function drawDeveloperTools(app, container) {
  */
 function drawEverything(app) {
     updateTimeTint(app);
+    updateAmbience(app);
     drawHeader(app);
     drawTabs(app);
     drawTutorialCard(app);

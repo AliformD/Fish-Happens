@@ -230,14 +230,17 @@ function createNewGameState(store) {
                 primary: "Space"
             },
 
-            // Master, effects and music volume, each 0 to 1. Read by
-            // js/ui/sound-engine.js. Music has nothing to control yet -
-            // it is here so adding music later needs no Settings screen
-            // change. Master starts at half, so a new game is never loud.
+            // Master, effects and ambience volume, each 0 to 1. Effects are
+            // read by js/ui/sound-engine.js, ambience (the water and wildlife
+            // around you) by js/ui/ambience.js. Master starts at half, so a
+            // new game is never loud, and ambience a little under full, since
+            // it is a background layer. A save from before ambience existed
+            // gets this default filled in when it loads - see
+            // fillInMissingFields in js/game/save.js.
             sound: {
                 master: 0.5,
                 effects: 1,
-                music: 1
+                ambience: 0.6
             }
         },
 
