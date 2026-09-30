@@ -212,7 +212,7 @@ function createWaterScene(canvas, options) {
         context.fillStyle = water.shore;
         context.beginPath();
         context.moveTo(0, horizonY);
-        for (let x = 0; x <= width; x += 5) {
+        for (let x = 0; x <= width + 5; x += 5) {
             let y = horizonY - 8 - Math.sin(x * 0.03) * 5 - Math.sin(x * 0.011) * 7;
             if (water.hills) {
                 y = horizonY - 16 - Math.sin(x * 0.009 + 1) * 14 - Math.sin(x * 0.023) * 5;
