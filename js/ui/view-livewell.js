@@ -196,7 +196,7 @@ function makeLivewellCard(app, storedItem) {
     }
 
     const buttonRow = makeBox("div", "button-row", [
-        makeButton("Sell for " + formatMoney(roundedPrice), "primary-button", function () {
+        makeButton("Sell for " + formatMoney(roundedPrice), "primary-button money-button", function () {
             sellOneItem(app, storedItem);
             app.save();
             app.refresh();
@@ -347,7 +347,7 @@ function renderLivewellSection(app, container) {
 
     const sellAllButton = makeButton(
         "Sell everything (" + formatMoney(totalIfSoldAll) + ")",
-        "primary-button",
+        "primary-button money-button",
         function () {
             const itemsToSell = livewell.slice();
             let earned = 0;

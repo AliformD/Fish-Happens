@@ -14,19 +14,25 @@
 
 /* --- Panels ------------------------------------------------------------- */
 
+/* Facelift: a panel is lit very slightly from above - a touch lighter at
+   the top edge than the bottom - which is most of what makes it read as a
+   surface rather than a flat box. */
 .panel {
     background-color: var(--colour-panel);
+    background-image: linear-gradient(180deg, rgba(49, 182, 166, 0.045), rgba(0, 0, 0, 0) 60%);
     border: 1px solid var(--colour-line);
     border-radius: var(--corner);
-    padding: 14px;
+    padding: 16px;
     box-shadow: var(--shadow-panel);
 }
 
+/* The small label over a panel ("YOUR SETUP") - quiet, spaced-out capitals
+   in the reading font, so the serif is saved for things worth reading. */
 .panel-title {
-    font-family: var(--font-display);
-    font-size: 0.78rem;
+    font-family: var(--font-body);
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.14em;
     color: var(--colour-text-faint);
     margin-bottom: 10px;
     font-weight: 700;
@@ -49,8 +55,8 @@
 }
 
 .panel-corner-count {
-    font-family: var(--font-display);
-    font-size: 0.82rem;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--colour-text-quiet);
     font-variant-numeric: tabular-nums;
@@ -89,9 +95,10 @@
     padding: 10px 16px;
     margin-top: 8px;
 
-    border-radius: var(--corner);
+    border-radius: var(--corner-small);
     font-weight: 700;
     text-align: center;
+    letter-spacing: 0.01em;
 
     transition: transform var(--motion-fast) var(--ease-out),
                 filter var(--motion-fast) var(--ease-out),
@@ -101,7 +108,17 @@
 
 .primary-button {
     background-color: var(--colour-accent);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 55%);
     color: var(--colour-accent-on);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 16px rgba(30, 150, 138, 0.22);
+}
+
+/* Anything that spends or earns money is gold, the one colour kept for
+   money and rewards (facelift, concept A). */
+.primary-button.money-button {
+    background-color: var(--colour-gold);
+    color: var(--colour-gold-on);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 6px 16px rgba(215, 165, 68, 0.22);
 }
 
 .secondary-button {
@@ -241,7 +258,7 @@ a.secondary-button {
 }
 
 .chip {
-    min-height: var(--tap-target);
+    min-height: 38px;
     padding: 6px 14px;
 
     background-color: var(--colour-panel);
@@ -296,16 +313,16 @@ a.secondary-button {
 }
 
 .section-header-title {
-    font-family: var(--font-display);
-    font-size: 0.78rem;
+    font-family: var(--font-body);
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.14em;
     font-weight: 700;
     color: var(--colour-text-faint);
 }
 
 .section-header-count {
-    font-family: var(--font-display);
+    font-family: var(--font-body);
     font-size: 0.86rem;
     font-weight: 700;
     color: var(--colour-text-quiet);
@@ -332,15 +349,14 @@ a.secondary-button {
 
 .venue-toggle {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 4px 10px;
+    gap: 12px;
     width: 100%;
     min-height: var(--tap-target);
-    padding: 8px 12px;
+    padding: 10px 14px;
 
     background-color: var(--colour-panel);
+    background-image: linear-gradient(180deg, rgba(49, 182, 166, 0.045), rgba(0, 0, 0, 0) 60%);
     border: 1px solid var(--colour-line);
     border-radius: var(--corner);
     color: var(--colour-text);
@@ -363,8 +379,45 @@ a.secondary-button {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 2px 8px;
     min-width: 0;
+    flex: 1 1 auto;
+}
+
+/* The count sits on its own line under the name. */
+.venue-toggle-title .venue-toggle-count {
+    flex-basis: 100%;
+}
+
+.progress-ring {
+    flex: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.progress-ring svg {
+    display: block;
+}
+
+.progress-ring-track {
+    stroke: var(--colour-raised);
+}
+
+.progress-ring-fill {
+    stroke: var(--colour-accent);
+}
+
+.progress-ring-full .progress-ring-fill {
+    stroke: var(--colour-gold);
+}
+
+.progress-ring-number {
+    position: absolute;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
 .venue-toggle-arrow {
@@ -379,9 +432,8 @@ a.secondary-button {
 }
 
 .venue-toggle-count {
-    font-family: var(--font-display);
-    font-size: 0.82rem;
-    font-weight: 700;
+    font-size: 0.78rem;
+    font-weight: 600;
     color: var(--colour-text-quiet);
 }
 
@@ -485,9 +537,9 @@ a.secondary-button {
 }
 
 .stat-value {
-    font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 650;
     text-align: right;
+    font-variant-numeric: tabular-nums;
 }
 
 .stat-empty .stat-value {
@@ -521,15 +573,15 @@ a.secondary-button {
 
 .tag {
     display: inline-block;
-    padding: 2px 9px;
+    padding: 1px 8px;
 
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.66rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
 
-    background-color: var(--colour-raised);
+    background-color: rgba(20, 49, 58, 0.6);
     color: var(--colour-text-quiet);
     border: 1px solid var(--colour-line);
 }
@@ -540,6 +592,14 @@ a.secondary-button {
 .tag-epic       { color: var(--rarity-epic);       border-color: var(--rarity-epic); }
 .tag-legendary  { color: var(--rarity-legendary);  border-color: var(--rarity-legendary); }
 .tag-mythic     { color: var(--rarity-mythic);     border-color: var(--rarity-mythic); }
+
+/* A card's left edge in its rarity colour, so rarity reads at a glance
+   down a long list (facelift, concept A). Common items get no stripe. */
+.rarity-edge-uncommon   { box-shadow: inset 3px 0 0 var(--rarity-uncommon), var(--shadow-panel); }
+.rarity-edge-rare       { box-shadow: inset 3px 0 0 var(--rarity-rare), var(--shadow-panel); }
+.rarity-edge-epic       { box-shadow: inset 3px 0 0 var(--rarity-epic), 0 0 18px rgba(165, 131, 221, 0.12), var(--shadow-panel); }
+.rarity-edge-legendary  { box-shadow: inset 3px 0 0 var(--rarity-legendary), 0 0 22px rgba(215, 165, 68, 0.14), var(--shadow-panel); }
+.rarity-edge-mythic     { box-shadow: inset 3px 0 0 var(--rarity-mythic), 0 0 22px rgba(224, 105, 155, 0.14), var(--shadow-panel); }
 
 /* A gear name drawn in its rarity's colour, with no box around it - used where
    a tag would be too loud, like the setup summary and the gear cards. */
@@ -717,9 +777,10 @@ a.secondary-button {
 .reveal-card,
 .slot-card {
     background-color: var(--colour-panel);
+    background-image: linear-gradient(180deg, rgba(49, 182, 166, 0.04), rgba(0, 0, 0, 0) 55%);
     border: 1px solid var(--colour-line);
     border-radius: var(--corner);
-    padding: 12px;
+    padding: 14px;
     box-shadow: var(--shadow-panel);
 
     transition: transform var(--motion-base) var(--ease-out),
@@ -752,6 +813,21 @@ a.secondary-button {
     align-items: center;
     gap: 8px;
     margin-bottom: 4px;
+}
+
+/* The little tile at the front of a gear card with the kind of gear drawn
+   in it (js/ui/icons.js). Its colour comes from the rarity-text class. */
+.gear-kind-tile {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background-color: rgba(7, 19, 22, 0.55);
+    border: 1px solid var(--colour-line);
+    color: var(--rarity-common);
 }
 
 .gear-name {
@@ -2525,6 +2601,23 @@ input.field-input::placeholder {
 }
 
 /* The creek / river / lake / ocean headings between groups of tackle boxes. */
+.shop-box-heading {
+    flex-wrap: nowrap;
+    gap: 12px;
+}
+
+.shop-box-chest {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 56px;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 60%, rgba(215, 165, 68, 0.16), rgba(7, 19, 22, 0.5) 70%);
+    border: 1px solid var(--colour-line);
+}
+
 .shop-tier-heading {
     margin: 14px 0 6px;
     font-family: var(--font-display);
@@ -2785,7 +2878,8 @@ body.tutorial-showing {
     position: fixed;
     left: 12px;
     right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    /* Just above the tab bar, so the tab being talked about stays tappable. */
+    bottom: calc(var(--tabbar-space) + 10px);
     z-index: 80;
 
     max-width: 480px;

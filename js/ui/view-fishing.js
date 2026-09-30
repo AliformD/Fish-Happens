@@ -309,7 +309,7 @@ function makeBoatPanel(app) {
 
     children.push(makeButton(
         "Rent for " + formatMoney(cost),
-        canAfford ? "primary-button" : "secondary-button",
+        canAfford ? "primary-button money-button" : "secondary-button",
         function () {
             const result = rentBoat(store, gameState);
             if (!result.ok) {
@@ -403,7 +403,7 @@ function makeTravelCard(app, location) {
 
         const unlockButton = makeButton(
             "Unlock for " + formatMoney(cost),
-            canAfford && !blocker ? "primary-button" : "secondary-button",
+            canAfford && !blocker ? "primary-button money-button" : "secondary-button",
             function () {
                 const result = unlockLocation(store, gameState, location.id);
                 if (result.ok) {

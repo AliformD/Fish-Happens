@@ -65,7 +65,12 @@ function makeTackleBoxCard(app, tackleBox) {
 
     const card = makeElement("div", "shop-card");
 
-    const heading = makeElement("div", "gear-heading");
+    // The box itself, drawn beside its name - the same chest that shakes
+    // open when you buy one (facelift, concept A).
+    const heading = makeElement("div", "gear-heading shop-box-heading");
+    const chest = makeElement("span", "shop-box-chest");
+    chest.appendChild(makeCrateIcon(52).svg);
+    heading.appendChild(chest);
     heading.appendChild(makeElement("span", "gear-name", tackleBox.name));
     card.appendChild(heading);
 
@@ -124,7 +129,7 @@ function makeTackleBoxCard(app, tackleBox) {
 
     const buyButton = makeButton(
         "Open for " + formatMoney(cost),
-        canAfford ? "primary-button" : "secondary-button",
+        canAfford ? "primary-button money-button" : "secondary-button",
         function () {
             const result = openTackleBox(store, gameState, tackleBox.id);
 
@@ -195,7 +200,7 @@ function makeBaitCard(app, baitEntry) {
 
     card.appendChild(makeButton(
         (existingStack ? "Restock for " : "Buy for ") + formatMoney(price),
-        canAfford ? "primary-button" : "secondary-button",
+        canAfford ? "primary-button money-button" : "secondary-button",
         function () {
             const result = buyBait(store, gameState, baitEntry.id);
             if (!result.ok) {
@@ -267,7 +272,7 @@ function makeUpgradeCard(app, upgrade) {
 
     card.appendChild(makeButton(
         "Buy for " + formatMoney(upgrade.cost),
-        canAfford ? "primary-button" : "secondary-button",
+        canAfford ? "primary-button money-button" : "secondary-button",
         function () {
             const result = buyUpgrade(store, gameState, upgrade.id);
             if (!result.ok) {
@@ -330,7 +335,7 @@ function makeBoatCard(app, boat) {
 
     card.appendChild(makeButton(
         "Buy for " + formatMoney(boat.cost),
-        canAfford ? "primary-button" : "secondary-button",
+        canAfford ? "primary-button money-button" : "secondary-button",
         function () {
             const result = buyBoat(store, gameState, boat.id);
             if (!result.ok) {

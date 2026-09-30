@@ -427,9 +427,17 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
     const wearableInstance = isWearable ? instanceForThisCard : null;
     const displayRarity = effectiveGearRarity(entry, instanceForThisCard);
 
-    const card = makeElement("div", "gear-card" + (isOnTheRod ? " gear-card-equipped" : ""));
+    const card = makeElement("div", "gear-card" + (isOnTheRod ? " gear-card-equipped" : "")
+        + (displayRarity ? " rarity-edge-" + displayRarity : ""));
 
     const heading = makeElement("div", "gear-heading");
+
+    // A small drawn tile for what kind of gear this is, tinted by rarity.
+    const kindTile = makeGearKindTile(entry._storeName, displayRarity);
+    if (kindTile) {
+        heading.appendChild(kindTile);
+    }
+
     heading.appendChild(makeElement("span",
         displayRarity ? "gear-name rarity-text-" + displayRarity : "gear-name",
         entry.name + (countOwned > 1 ? " x" + countOwned : "")));
