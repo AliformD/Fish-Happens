@@ -28,9 +28,13 @@
         the game's own CSS changing.
     -->
     <style>
+        /* The game's own fonts, bundled in assets/fonts (SIL Open Font License). */
+        @font-face { font-family: "Fraunces"; src: url("assets/fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+        @font-face { font-family: "Figtree"; src: url("assets/fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+
         :root {
-            --font-display: Georgia, "Times New Roman", "Noto Serif", serif;
-            --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            --font-display: "Fraunces", Georgia, "Times New Roman", "Noto Serif", serif;
+            --font-body: "Figtree", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
             --page: #071316;
             --panel: #0e2027;
             --raised: #14313a;
@@ -446,16 +450,16 @@
     <!-- ================================================================= -->
     <h2 id="screen">2. Getting around</h2>
 
-    <p>The bar across the top of the screen shows your money, the day and time, where you
-    are, the weather, and how much room is left in your Livewell, Backpack and bait
-    storage.</p>
+    <p>The bar across the top of the screen shows where you are, the time, the weather and
+    the season, your money, and how much room is left in your Livewell, Backpack and bait
+    storage. The tabs run along the bottom of the screen.</p>
 
     <div class="table-wrap">
     <table>
         <tr><th>Tab</th><th>What's there</th></tr>
-        <tr><td>Fish</td><td>Casting, your current setup, the drag setting, the time and weather,
-            boat rental, travel, what the market wants today, and a list of what you've caught
-            at this spot.</td></tr>
+        <tr><td>Fish</td><td>A live view of the water you're fishing and the Cast button, then
+            your current setup, the drag setting, the time and weather, boat rental, travel,
+            what the market wants today, and a list of what you've caught at this spot.</td></tr>
         <tr><td>Gear</td><td>Build your setup from everything you own. Swapping gear is free,
             so experiment as much as you like. You can also save setups you like.</td></tr>
         <tr><td>Livewell</td><td>Fish you've caught but haven't sold yet, and your trophy
@@ -463,7 +467,8 @@
         <tr><td>Shop</td><td>Tackle boxes, bait, extra storage and boats.</td></tr>
         <tr><td>Journal</td><td>Every fish in the game, sorted by location. This is how you
             learn what each fish wants.</td></tr>
-        <tr><td>More</td><td>Sound, controls, the tutorial, your saves, and this guide.</td></tr>
+        <tr><td>More</td><td>Sound and ambience volume, controls, reduce motion, the tutorial,
+            your saves, and this guide.</td></tr>
     </table>
     </div>
 
@@ -474,12 +479,19 @@
     <p>If you'd like a quick walkthrough in the game itself, you can turn the tutorial on
     from the More tab at any time.</p>
 
+    <p>Each kind of water has its own background sound, from birdsong on the creek to gulls
+    and swell on the ocean, with crickets at night. You can turn it up or down with the
+    <strong>Ambience</strong> slider on the More tab. If you'd rather the water kept still,
+    turn on <strong>Reduce motion</strong> there too.</p>
+
     <!-- ================================================================= -->
     <h2 id="cast">3. Anatomy of a cast</h2>
 
-    <p>Every cast plays out in a few short stages. Each one shows its instructions at the
-    top of the screen and pauses briefly before it starts, so you're never caught off
-    guard.</p>
+    <p>Every cast plays out in a few short stages, right there on the water: you'll see
+    your bobber fly out, twitch and go under, your rod bend, and the fish come in. Each
+    stage shows its instructions on the panel at the bottom of the screen, with a strip
+    along its top showing which stage you're on, and pauses briefly before it starts, so
+    you're never caught off guard.</p>
 
     <h3>Cast</h3>
     <p>A power bar sweeps back and forth. Tap to stop it. The further you cast, the deeper
@@ -827,7 +839,9 @@
 
     <p>Cypress Creek is free. Everywhere else has to be unlocked once. Choose
     <strong>Travel somewhere else</strong> on the Fish tab to see every location, what it
-    costs to unlock and to travel there, and what depths it has.</p>
+    costs to unlock and to travel there, and what depths it has. A map at the top shows
+    every place on one route from the creek up to the ocean: teal where you can go, gold
+    for what you can unlock next. Tap a place on the map to jump to it.</p>
 
     <div class="table-wrap">
     <table>

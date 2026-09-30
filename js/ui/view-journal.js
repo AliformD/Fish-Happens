@@ -528,6 +528,11 @@ function makeVenueToggle(app, section, venueStats, isOpen) {
     });
     button.setAttribute("aria-expanded", isOpen ? "true" : "false");
 
+    // A ring that fills as you find the fish here (facelift, concept A).
+    if (venueStats) {
+        button.appendChild(makeProgressRing(venueStats.caught, venueStats.total, 36));
+    }
+
     const titleBlock = makeElement("span", "venue-toggle-title");
     titleBlock.appendChild(makeElement("span", "venue-toggle-arrow", isOpen ? "\u25BE" : "\u25B8"));
     titleBlock.appendChild(makeElement("span", "venue-toggle-name", section.locationName));
@@ -538,7 +543,7 @@ function makeVenueToggle(app, section, venueStats, isOpen) {
 
     if (venueStats) {
         const mastered = venueStats.total > 0 && venueStats.caught >= venueStats.total;
-        button.appendChild(makeElement("span", "venue-toggle-count",
+        titleBlock.appendChild(makeElement("span", "venue-toggle-count",
             venueStats.caught + " of " + venueStats.total + " fish found"
             + (mastered ? " \u2014 Mastered" : "")));
     }

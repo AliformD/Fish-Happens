@@ -102,6 +102,52 @@ function findKeyBindingConflict(gameState, bindingBeingSet, candidateCode) {
     return null;
 }
 
+// The steps shown in the strip along the top of the panel, in order. Heads
+// up! is left out on purpose: it is a surprise that can cut into the fight,
+// not a step every catch goes through.
+const MINIGAME_STEP_STRIP = [
+    { stage: "cast",    label: "Cast" },
+    { stage: "wait",    label: "Waiting" },
+    { stage: "hookset", label: "Fish Happens" },
+    { stage: "rodpull", label: "Rod pull" },
+    { stage: "fight",   label: "Wear it out" },
+    { stage: "reelin",  label: "Reel it in" }
+];
+
+/**
+ * What the water scene should show for the stage that is running - read off
+ * the stage's name and the effect classes it puts on the panel, so no stage
+ * file has to know the scene exists. (js/ui/water-scene.js lists the modes.)
+ */
+function sceneActionForRun(run) {
+    const depth = run.castSession ? run.castSession.castDepth : null;
+    const panelClasses = run.panel.classList;
+
+    switch (run.currentStage) {
+        case "cast":
+            return { mode: "cast" };
+        case "wait":
+            return { mode: panelClasses.contains("about-to-bite") ? "nibble" : "wait", depth: depth };
+        case "hookset":
+            return { mode: "bite", depth: depth };
+        case "reelin": {
+            const session = run.reelInSession;
+            const progress = session ? session.progress : 0;
+            const event = session && session.event;
+            if (event && event.phase === "active") {
+                return { mode: event.type === "jump" ? "jump" : "dive", depth: depth, progress: progress };
+            }
+            return { mode: "reel", depth: depth, progress: progress };
+        }
+        case "rodpull":
+        case "fight":
+        case "headsup":
+            return { mode: panelClasses.contains("fish-running") ? "dive" : "fight", depth: depth };
+        default:
+            return { mode: "idle" };
+    }
+}
+
 /**
  * Runs a whole cast, start to finish, then hands the outcome back.
  *
@@ -114,6 +160,26 @@ function startMinigame(app, whenFinished) {
     // ---- Build the overlay once ------------------------------------------
     const overlay = makeElement("div", "minigame");
     const panel = makeElement("div", "minigame-panel");
+
+    // The living water fills the whole overlay behind the panel, showing the
+    // catch as it happens (facelift concept B). See js/ui/water-scene.js.
+    const sceneCanvas = makeElement("canvas", "minigame-scene");
+    sceneCanvas.setAttribute("aria-hidden", "true");
+    overlay.appendChild(sceneCanvas);
+    const scene = createWaterScene(sceneCanvas, { still: prefersStillWater(app) });
+    scene.setLook(sceneLookFromGame(app));
+
+    // A thin strip of steps along the top of the panel, lighting up as the
+    // catch moves through them, so you always know where you are.
+    const stepStrip = makeElement("div", "minigame-steps");
+    const stepPieces = {};
+    for (const step of MINIGAME_STEP_STRIP) {
+        const piece = makeElement("span", "minigame-step");
+        piece.title = step.label;
+        stepPieces[step.stage] = piece;
+        stepStrip.appendChild(piece);
+    }
+    panel.appendChild(stepStrip);
 
     const stageLabel = makeElement("div", "minigame-stage", "");
     const headline = makeElement("h2", "minigame-headline", "");
@@ -185,6 +251,7 @@ function startMinigame(app, whenFinished) {
         window.removeEventListener("keydown", onKeyDown);
         window.removeEventListener("keyup", onKeyUp);
 
+        scene.stop();
         if (overlay.parentNode) {
             overlay.parentNode.removeChild(overlay);
         }
@@ -225,6 +292,22 @@ function startMinigame(app, whenFinished) {
         // wait's stirring water - end with that stage.
         panel.classList.remove("fish-happens-alert", "about-to-bite",
             "reel-warning", "reel-jumping", "reel-diving", "reel-risky");
+
+        // Light every step before this one as done, and this one as now. A
+        // stage with no step of its own (Heads up!) leaves the strip as it
+        // was - the panel turns gold for the surprise instead.
+        if (stepPieces[stageName]) {
+            let beforeThisStep = true;
+            for (const step of MINIGAME_STEP_STRIP) {
+                const piece = stepPieces[step.stage];
+                if (step.stage === stageName) {
+                    beforeThisStep = false;
+                }
+                piece.classList.toggle("minigame-step-done", beforeThisStep);
+                piece.classList.toggle("minigame-step-on", step.stage === stageName);
+            }
+        }
+        panel.classList.toggle("minigame-panel-surprise", stageName === "headsup");
 
         stageLabel.textContent = labelText;
         headline.textContent = headlineText;
@@ -361,11 +444,18 @@ function startMinigame(app, whenFinished) {
         }
 
         if (!run.finished) {
+            scene.setAction(sceneActionForRun(run));
+            // Keep the rod, bobber and fish in view above the panel.
+            scene.setCoveredAtBottom(overlay.clientHeight - panel.offsetTop + 8);
+        }
+
+        if (!run.finished) {
             animationHandle = window.requestAnimationFrame(onEachFrame);
         }
     }
 
     // ---- Off we go --------------------------------------------------------
+    scene.start();
     enterStage(MINIGAME_CAST_STAGE);
     animationHandle = window.requestAnimationFrame(onEachFrame);
 }

@@ -7846,6 +7846,38 @@ check("no step quotes a price or any other number - the economy is still being b
     tutorialApi.TUTORIAL_STEPS.filter(s => /[0-9$%]/.test(s.title + " " + s.text.join(" "))).map(s => s.id).join(", "));
 
 // ---------------------------------------------------------------------------
+group("The ambience volume setting (facelift stage 2)");
+
+check("a brand new game has an ambience volume of 0.6", (function () {
+    const state = createNewGameState(store);
+    return state.settings.sound.ambience === 0.6;
+})());
+
+check("a save from before ambience existed loads with the default, and keeps its other volumes", (function () {
+    const oldSave = createNewGameState(store);
+    oldSave.settings.sound = { master: 0.3, effects: 0.8, music: 1 };
+    saveGame(oldSave);
+    const loaded = loadGameOrStartNew(store).gameState;
+    return loaded.settings.sound.ambience === 0.6
+        && loaded.settings.sound.master === 0.3
+        && loaded.settings.sound.effects === 0.8;
+})());
+
+check("a save with ambience turned down keeps it turned down", (function () {
+    const state = createNewGameState(store);
+    state.settings.sound.ambience = 0;
+    saveGame(state);
+    return loadGameOrStartNew(store).gameState.settings.sound.ambience === 0;
+})());
+
+check("sounds.json has the nibble and coins sounds, each with a file",
+    ["nibble", "coins"].every(function (id) {
+        const sound = store.byId[id];
+        return sound && sound._storeName === "sounds" && sound.kind === "file"
+            && sound.file === "assets/sounds/" + id + ".wav";
+    }));
+
+// ---------------------------------------------------------------------------
 
 console.log("");
 console.log(paint("1", passedCount + " passed, " + failedCount + " failed"));

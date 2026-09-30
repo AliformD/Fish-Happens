@@ -83,8 +83,13 @@ const MINIGAME_WAIT_STAGE = {
         }
 
         if (elapsed > castSession.waitMs - BITE_TELL_MS) {
-            // The tell: the water stirs just before the bite.
+            // The tell: the water stirs just before the bite - and a nibble
+            // at the bobber, played once, so it can be heard as well as seen.
             run.panel.classList.add("about-to-bite");
+            if (!run.state.nibblePlayed) {
+                run.state.nibblePlayed = true;
+                playSound(run.app, "nibble");
+            }
         }
         if (elapsed >= castSession.waitMs) {
             run.panel.classList.remove("about-to-bite");

@@ -1,14 +1,16 @@
 /* ---------------------------------------------------------------------------
    layout.css
-   The shape of the page: header at the top, tabs under it, screen below.
+   The shape of the page: header at the top, the screen below it, and the
+   tab bar pinned along the bottom (the facelift moved it down there, where
+   a thumb reaches it on a phone).
 
    Written mobile-first. The plain rules are the phone layout; the media query
    at the bottom only adds breathing room on bigger screens. There is one
    layout, not two. (Design spec section 2.)
 
-   Structural values here (sticky positions, z-index) are untouched from the
-   layout that has been tested across every phase - Phase 8 only adds depth,
-   colour and motion on top of it.
+   Layering, lowest to highest: the page (0), the sticky header (20), the tab
+   bar (30), then the tutorial card, banners and the cast overlay, which all
+   live in components.css and sit above both bars.
    --------------------------------------------------------------------------- */
 
 body {
@@ -43,28 +45,75 @@ body {
     top: 0;
     z-index: 20;
 
-    background-color: rgba(9, 26, 31, 0.92);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--colour-line);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-    padding: 10px 14px 8px 14px;
+    /* Frosted glass: the page shows through, softly blurred. */
+    background-color: rgba(9, 26, 31, 0.82);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-edge);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px 14px;
 }
 
 .app-title-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 10px;
-    margin-bottom: 6px;
+    max-width: 720px;
+    margin: 0 auto 8px auto;
 }
 
-.app-title {
+.app-logo {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* The place fills whatever room is left, and a long name trims itself with
+   "..." rather than pushing the money off the edge of a phone. */
+.app-place {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.app-place-name {
     font-family: var(--font-display);
-    font-size: 1.05rem;
+    font-size: 1.08rem;
+    font-weight: 650;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.app-place-when {
+    font-size: 0.74rem;
+    color: var(--colour-text-quiet);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.money-pill {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 999px;
+    background-color: rgba(215, 165, 68, 0.12);
+    border: 1px solid rgba(215, 165, 68, 0.35);
+    color: var(--colour-gold);
+    font-family: var(--font-display);
     font-weight: 700;
-    letter-spacing: var(--display-track);
-    color: var(--colour-accent);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.coin-icon {
+    flex: none;
+    display: block;
 }
 
 .time-icon-wrap {
@@ -123,89 +172,125 @@ body {
 .status-strip {
     display: flex;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 6px;
+    max-width: 720px;
+    margin: 0 auto;
 }
 
-.status-block {
+/* "Livewell 3/10" - a small pill, which turns orange when it is full. */
+.status-pill {
     display: flex;
-    flex-direction: column;
-    min-width: 0;
+    align-items: baseline;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background-color: rgba(20, 49, 58, 0.7);
+    border: 1px solid var(--colour-line);
+    transition: color var(--motion-base) var(--ease-out),
+                border-color var(--motion-base) var(--ease-out);
 }
 
 .status-label {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     color: var(--colour-text-faint);
 }
 
 .status-value {
-    font-family: var(--font-display);
-    font-size: 0.95rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: color var(--motion-base) var(--ease-out);
+    font-variant-numeric: tabular-nums;
 }
 
-.status-value.money {
-    color: var(--colour-gold);
+.status-pill-full {
+    border-color: rgba(226, 146, 74, 0.55);
 }
 
-.status-value.livewell-full {
+.status-pill-full .status-value,
+.status-pill-full .status-label {
     color: var(--colour-warn);
 }
 
+/* The tab bar, pinned along the bottom where a thumb can reach it. */
 #app-tabs {
-    position: sticky;
-    top: 0;
-    z-index: 19;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
 
     display: flex;
-    background-color: rgba(7, 19, 22, 0.94);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--colour-line);
-    overflow-x: auto;
+    justify-content: center;
+    height: var(--tabbar-space);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    background-color: rgba(7, 19, 22, 0.86);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-top: 1px solid var(--glass-edge);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .tab {
-    flex: 1 0 auto;
+    flex: 1 1 0;
+    max-width: 120px;
     min-height: var(--tap-target);
+    position: relative;
 
-    /* Tight enough that all six tabs fit across a narrow phone without
-       scrolling. The bar still scrolls if more are ever added. */
-    padding: 0 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 2px;
 
-    color: var(--colour-text-quiet);
+    color: var(--colour-text-faint);
     font-weight: 600;
-    font-size: 0.82rem;
+    font-size: 0.7rem;
     white-space: nowrap;
 
-    border-bottom: 3px solid transparent;
     transition: color var(--motion-fast) var(--ease-out),
-                border-color var(--motion-fast) var(--ease-out),
-                background-color var(--motion-fast) var(--ease-out);
+                transform var(--motion-fast) var(--ease-out);
+}
+
+.tab .icon {
+    transition: transform var(--motion-base) var(--ease-spring);
+}
+
+/* The lit tab: accent colour, its icon lifted a touch, and a short glowing
+   bar along the top edge. */
+.tab-on {
+    color: var(--colour-accent);
+}
+
+.tab-on .icon {
+    transform: translateY(-1px) scale(1.08);
+}
+
+.tab-on::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 30%;
+    right: 30%;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background-color: var(--colour-accent);
+    box-shadow: 0 0 10px rgba(49, 182, 166, 0.8);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .tab:hover {
         color: var(--colour-text);
-        background-color: rgba(49, 182, 166, 0.07);
+    }
+    .tab-on:hover {
+        color: var(--colour-accent);
     }
 }
 
-@media (min-width: 520px) {
-    .tab {
-        padding: 0 16px;
-        font-size: 0.9rem;
-    }
-}
-
-.tab-on {
-    color: var(--colour-text);
-    border-bottom-color: var(--colour-accent);
+.tab:active {
+    transform: scale(0.94);
 }
 
 .tab-alert {
@@ -214,6 +299,8 @@ body {
 
 #app-screen {
     padding: 12px;
+    /* Room at the bottom so the last card scrolls clear of the tab bar. */
+    padding-bottom: calc(var(--tabbar-space) + 16px);
 }
 
 .screen-body {
@@ -238,11 +325,12 @@ body {
 @media (min-width: 760px) {
     #app-screen {
         padding: 20px;
+        padding-bottom: calc(var(--tabbar-space) + 24px);
     }
     .screen-body {
         gap: 16px;
     }
     #app-header {
-        padding: 14px 20px 12px 20px;
+        padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px 20px;
     }
 }

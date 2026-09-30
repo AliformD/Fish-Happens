@@ -10365,7 +10365,7 @@ defineContent("game_config.json", {
     },
     "_comment_recovery": "The buyer forgets. A species loses one remembered sale (one repeat_sale_step of its bonus) after this many in-game days without being sold, so the bonus has to be kept up by selling that fish regularly.",
     "decay_recovery_days": 3,
-    "_comment_tier_prices": "Retuned 2026-09-27 (Angel): creek 0.75 so the start is forgiving, then river 1.9, lake 5.0 and ocean 5.5 so each step up is clearly bigger. Measured with node tools/simulate-tiers.mjs --boat (150 random own-tier setups a place, net of gear, bait and boat): a player who has found a good setup earns about 280 a day at the creek, 750-800 at a river, 2,200-3,100 at a lake and 7,700-8,200 at the ocean. Each place nudges its own price with sell_price_multiplier in locations.json to land near those. A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
+    "_comment_tier_prices": "Retuned 2026-09-27 (Angel): creek 0.75 so the start is forgiving, then river 1.9, lake 5.0 and ocean 5.5 so each step up is clearly bigger. Measured with node tools/simulate-tiers.mjs --boat (150 random own-tier setups a place, net of gear, bait and boat): a player who has found a good setup earns about 280 a day at the creek, 750-800 at a river, 2,200-3,100 at a lake and 7,700-8,200 at the ocean. Each place nudges its own price with sell_price_multiplier in locations.json to land near those. 2026-09-28: when rarer fish started snowballing on repeat sales (repeat_sale_by_rarity), the river nudges were cut 10% and the ocean nudges 20% to keep those totals, since rivers and oceans are where most of the rarer fish are sold. A fish's base_value is what it is worth at a creek. These multiply it by the tier of the place it was CAUGHT, so the same bluegill is worth more out of a lake than out of a creek - moving up a tier is where the money is. Each location in locations.json can also nudge its own prices with sell_price_multiplier, so every place in one tier earns about the same. Only fish - junk and special items keep their own prices.",
     "tier_price_multipliers": {
       "creek": 0.75,
       "river": 1.9,
@@ -11818,7 +11818,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1100,
+    "unlock_cost": 400,
     "tier": "river",
     "gateway": true,
     "travel_fee_same_tier": 25,
@@ -11836,7 +11836,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1000,
+    "unlock_cost": 450,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -11853,7 +11853,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1000,
+    "unlock_cost": 500,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -14916,7 +14916,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/ui_confirm.wav",
     "base_volume": 0.7,
-    "description": "A short two-note chime. Proves the engine can play a real audio file from this page - try it from the Settings screen."
+    "description": "Two quick marimba notes. Proves the engine can play a real audio file from this page - try it from the Settings screen."
   },
   {
     "id": "ui_tick",
@@ -14932,13 +14932,22 @@ defineContent("sounds.json", [
     "description": "A tiny synthesized tick, generated on the fly rather than loaded from a file."
   },
   {
+    "id": "coins",
+    "name": "Coins",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/coins.wav",
+    "base_volume": 0.6,
+    "description": "Coins going into the till when fish are sold - a jingle of bright pings and one clear bell."
+  },
+  {
     "id": "cast_whoosh",
     "name": "Cast",
     "category": "effects",
     "kind": "file",
     "file": "assets/sounds/cast_whoosh.wav",
     "base_volume": 0.55,
-    "description": "The rod swinging, right as the cast bar locks in."
+    "description": "The rod swishing through the air and the line zipping off the reel, right as the cast bar locks in."
   },
   {
     "id": "bait_splash",
@@ -14947,7 +14956,16 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/bait_splash.wav",
     "base_volume": 0.6,
-    "description": "The bait hitting the water, as the wait for a bite begins."
+    "description": "The bait plopping into the water, with a couple of droplets, as the wait for a bite begins."
+  },
+  {
+    "id": "nibble",
+    "name": "Nibble",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/nibble.wav",
+    "base_volume": 0.55,
+    "description": "Two small plops at the bobber - the water stirring just before the bite. Quieter than the splash: it should make you lean in, not jump."
   },
   {
     "id": "reel_click",
@@ -14956,7 +14974,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/reel_click.wav",
     "base_volume": 0.4,
-    "description": "One click of the reel under load, repeated while holding to reel in a fight."
+    "description": "A turn of the reel ratchet under load - three clicks, repeated every 180ms while holding to reel in a fight, so holding sounds like one steady ratchet."
   },
   {
     "id": "fish_happens",
@@ -14965,7 +14983,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/fish_happens.wav",
     "base_volume": 0.8,
-    "description": "THE bite - the game's signature sound, and the cue to set the hook. A reel's drag ratcheting, a deep thump and a rising two-note chime: distinct, but kept out of the harsh 2-5kHz range so it never stings at full volume."
+    "description": "THE bite - the game's signature sound, and the cue to set the hook. A splash, a soft low thump as the rod loads, and two bright bells ringing out over it."
   },
   {
     "id": "rod_pull_tick",
@@ -14974,7 +14992,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/rod_pull_tick.wav",
     "base_volume": 0.45,
-    "description": "One beat of the Rod pull rhythm, as each circle flashes to show it. Soft and round, so a run of them never grates."
+    "description": "One beat of the Rod pull rhythm, as each circle flashes to show it. A light wooden tick, short so a run of them never grates."
   },
   {
     "id": "rod_pull_hit",
@@ -14983,7 +15001,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/rod_pull_hit.wav",
     "base_volume": 0.6,
-    "description": "A Rod pull press right on the beat - a low thunk, the rod loading against the fish."
+    "description": "A Rod pull press right on the beat - a deeper wooden knock, the rod loading against the fish."
   },
   {
     "id": "fish_run",
@@ -14992,7 +15010,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/fish_run.wav",
     "base_volume": 0.55,
-    "description": "A fish making a run during Wear it out - the drag giving line. The cue to ease off."
+    "description": "A fish making a run during Wear it out - the drag ratchet screaming as line tears off. The cue to ease off."
   },
   {
     "id": "fish_exhausted",
@@ -15001,7 +15019,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/fish_exhausted.wav",
     "base_volume": 0.6,
-    "description": "The fish has nothing left - Wear it out is won and it is time to bring it in. A gentle falling two-note chime."
+    "description": "The fish has nothing left - Wear it out is won and it is time to bring it in. A gentle falling pair of marimba notes."
   },
   {
     "id": "reel_tap",
@@ -15010,7 +15028,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/reel_tap.wav",
     "base_volume": 0.4,
-    "description": "One tap of the reel during Reel it in. Soft and rounded, since it plays several times a second."
+    "description": "One tap of the reel during Reel it in - a short burst of ratchet and a small thunk of the handle. Kept light, since it plays several times a second."
   },
   {
     "id": "fish_jump",
@@ -15019,7 +15037,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/fish_jump.wav",
     "base_volume": 0.6,
-    "description": "The fish leaps during Reel it in - a muffled splash out and back. The cue to stop tapping until it settles."
+    "description": "The fish leaps during Reel it in - a splash out, droplets, and a bigger splash back down. The cue to stop tapping until it settles."
   },
   {
     "id": "fish_dive",
@@ -15028,7 +15046,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/fish_dive.wav",
     "base_volume": 0.65,
-    "description": "The fish dives hard during Reel it in - a deep falling whoomp. The cue to stop tapping until it settles."
+    "description": "The fish dives hard during Reel it in - a deep falling whoomp and a trail of bubbles. The cue to stop tapping until it settles."
   },
   {
     "id": "heads_up",
@@ -15046,7 +15064,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/hookset_snap.wav",
     "base_volume": 0.65,
-    "description": "Setting the hook - a perfect or a normal set, both play this."
+    "description": "Setting the hook - a sharp crack and the line whipping tight. A perfect or a normal set, both play this."
   },
   {
     "id": "hookset_miss",
@@ -15055,7 +15073,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/hookset_miss.wav",
     "base_volume": 0.5,
-    "description": "The window closed before the hook was set. A soft, dull, anticlimactic thud on purpose - it should not feel like a punishment."
+    "description": "The window closed before the hook was set. A limp swish and a dull thud on purpose - it should not feel like a punishment."
   },
   {
     "id": "fight_strain",
@@ -15064,7 +15082,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/fight_strain.wav",
     "base_volume": 0.4,
-    "description": "The moment the tension marker leaves the safe band during a fight."
+    "description": "The line straining - a buzzy, rattling whine as the tension marker leaves the safe band. A warning that it is close to snapping."
   },
   {
     "id": "catch_lost",
@@ -15073,7 +15091,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/catch_lost.wav",
     "base_volume": 0.55,
-    "description": "The line snapped, the rod failed, or the fight was lost outright."
+    "description": "The line snapped, the rod failed, or the fight was lost outright. A slack swish and two soft falling notes."
   },
   {
     "id": "catch_landed",
@@ -15082,7 +15100,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/catch_landed.wav",
     "base_volume": 0.65,
-    "description": "The base sound every successful catch gets, whatever else plays alongside it."
+    "description": "The base sound every successful catch gets, whatever else plays alongside it: a warm marimba phrase that climbs and lands."
   },
   {
     "id": "personal_best",
@@ -15091,7 +15109,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/personal_best.wav",
     "base_volume": 0.7,
-    "description": "Layered ON TOP of catch_landed, never instead of it, when a catch beats the biggest you have ever landed of that species."
+    "description": "Layered ON TOP of catch_landed, never instead of it, when a catch beats the biggest you have ever landed of that species. Waits for the marimba, then a rising run of bells."
   },
   {
     "id": "trophy",
@@ -15100,7 +15118,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/trophy.wav",
     "base_volume": 0.75,
-    "description": "Layered ON TOP of catch_landed, never instead of it, for a catch large enough to count as a trophy."
+    "description": "Layered ON TOP of catch_landed, never instead of it, for a catch large enough to count as a trophy. A golden run of six bells over a warm chord, with a long sparkle."
   },
   {
     "id": "crate_shake",
@@ -15109,7 +15127,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/crate_shake.wav",
     "base_volume": 0.55,
-    "description": "The box rattling, the moment the reveal starts."
+    "description": "Something rattling around inside the box, the moment the reveal starts."
   },
   {
     "id": "crate_latch",
@@ -15118,7 +15136,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/crate_latch.wav",
     "base_volume": 0.6,
-    "description": "The latches letting go."
+    "description": "The latches letting go - two small metal clicks."
   },
   {
     "id": "crate_open",
@@ -15127,7 +15145,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/crate_open.wav",
     "base_volume": 0.65,
-    "description": "The hinge, plus a rising tone as the lid comes open."
+    "description": "The hinge creaking, plus a rising tone as the lid comes open."
   },
   {
     "id": "crate_reveal_common",
@@ -15136,7 +15154,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/crate_reveal_common.wav",
     "base_volume": 0.5,
-    "description": "A common item landing - the plainest of the six reveal chimes."
+    "description": "A common item landing - one bell, the plainest of the six reveal chimes."
   },
   {
     "id": "crate_reveal_uncommon",
@@ -15145,7 +15163,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/crate_reveal_uncommon.wav",
     "base_volume": 0.5,
-    "description": "An uncommon item landing."
+    "description": "An uncommon item landing - two bells."
   },
   {
     "id": "crate_reveal_rare",
@@ -15154,7 +15172,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/crate_reveal_rare.wav",
     "base_volume": 0.55,
-    "description": "A rare item landing."
+    "description": "A rare item landing - three bells and a touch of sparkle."
   },
   {
     "id": "crate_reveal_epic",
@@ -15163,7 +15181,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/crate_reveal_epic.wav",
     "base_volume": 0.6,
-    "description": "An epic item landing."
+    "description": "An epic item landing - four bells and more sparkle."
   },
   {
     "id": "crate_reveal_legendary",
@@ -15172,7 +15190,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/crate_reveal_legendary.wav",
     "base_volume": 0.65,
-    "description": "A legendary item landing."
+    "description": "A legendary item landing - five bells over a warm low note."
   },
   {
     "id": "crate_reveal_mythic",
@@ -15181,7 +15199,7 @@ defineContent("sounds.json", [
     "kind": "file",
     "file": "assets/sounds/crate_reveal_mythic.wav",
     "base_volume": 0.75,
-    "description": "The biggest of the six reveal chimes, for the rarest tier in the game."
+    "description": "The biggest of the six reveal chimes, for the rarest tier in the game - seven bells over a chord, a long sparkle and a scatter of tiny bells."
   },
   {
     "id": "crate_pity",

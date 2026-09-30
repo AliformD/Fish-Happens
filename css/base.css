@@ -18,19 +18,44 @@
 
    Changing the whole game's look means changing the values here, not
    hunting through every other file - that is the entire point of a token
-   file. System fonts only, so the game keeps working with nothing to
-   download and nothing that can fail to load.
+   file.
+
+   THE FACELIFT (2026-09-30, concepts A/B/C). Same colours, new type: two
+   fonts that ship inside the game, in assets/fonts/, so there is still
+   nothing to download and the game still plays straight off your hard
+   drive. Both use the SIL Open Font License (the licence files sit next to
+   the fonts), which allows using them in a game you sell.
+     Fraunces  a soft, bookish serif for headings and big numbers
+     Figtree   a clean, friendly sans for everything read quickly
+   If a font ever fails to load, the old system fonts take over by
+   themselves - they are still listed after the new ones.
    --------------------------------------------------------------------------- */
+
+@font-face {
+    font-family: "Fraunces";
+    src: url("../assets/fonts/fraunces.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Figtree";
+    src: url("../assets/fonts/figtree.woff2") format("woff2");
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+}
 
 :root {
     /* --- Fonts -------------------------------------------------------- */
     /* A serif for anything that should feel like a heading or a big number -
        it is what gives the game a voice instead of reading like a spreadsheet.
-       A plain system sans for everything that is read quickly: labels, body
-       text, buttons. Both are already on every device - nothing to fetch. */
-    --font-display: Georgia, "Times New Roman", "Noto Serif", serif;
-    --font-body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-    --display-track: 0.01em;
+       A clean sans for everything that is read quickly: labels, body text,
+       buttons. Both are bundled (see the note at the top of this file). */
+    --font-display: "Fraunces", Georgia, "Times New Roman", "Noto Serif", serif;
+    --font-body: "Figtree", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --display-track: 0;
 
     /* --- Backgrounds, from furthest back to closest to the reader ----- */
     --colour-page:        #071316;
@@ -61,12 +86,23 @@
     --rarity-legendary:   #d7a544;
     --rarity-mythic:      #e0699b;
 
-    --corner:             12px;
-    --corner-small:       8px;
+    --corner:             14px;
+    --corner-small:       10px;
     --tap-target:         44px;
 
+    /* --- Glass. The frosted panels the facelift uses over the water: a
+       see-through fill, a faint light edge on top, and a blur behind. */
+    --glass-fill:         rgba(14, 32, 39, 0.72);
+    --glass-edge:         rgba(234, 244, 242, 0.08);
+    --glass-blur:         blur(14px) saturate(1.2);
+
+    /* --- The tab bar along the bottom, so everything else can leave room
+       for it. The extra inset keeps it clear of a phone's home bar. */
+    --tabbar-height:      62px;
+    --tabbar-space:       calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+
     /* --- Depth. A little light above every raised surface, a shadow below. */
-    --shadow-panel:    0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 20px rgba(0, 0, 0, 0.36);
+    --shadow-panel:    0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 10px 24px rgba(0, 0, 0, 0.34);
     --shadow-raised:   0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 12px 28px rgba(0, 0, 0, 0.46);
     --shadow-cast:     0 8px 22px rgba(30, 150, 138, 0.30), 0 1px 0 rgba(255, 255, 255, 0.22) inset;
     --shadow-cast-hi:  0 14px 32px rgba(38, 180, 165, 0.44), 0 1px 0 rgba(255, 255, 255, 0.30) inset;
@@ -139,6 +175,17 @@ select {
 /* Anyone who has told their system they do not want motion gets none, from
    every animation and transition in the game at once. This is the one place
    that rule needs to live. */
+/* The game's own Reduce motion setting (More tab) does the same, for anyone
+   who wants it without changing their whole device. */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.001ms !important;

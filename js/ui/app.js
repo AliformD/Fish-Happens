@@ -168,14 +168,44 @@ function countDeveloperTap(app) {
 }
 
 /**
- * The bar across the top: money, day, and where you are.
+ * The bar across the top: where you are, the time and sky, your money, and
+ * how full your livewell and backpack are.
+ *
+ * Facelift layout (concept A): the place is the title, with the clock, sky
+ * and season on one quiet line under it; money sits in a gold pill on the
+ * right next to the time-of-day icon; the three "how full is it" counts are
+ * small pills underneath, turning orange when something is full.
  */
 function drawHeader(app) {
     const header = byId("app-header");
     clearChildren(header);
 
-    const titleRow = makeElement("div", "app-title-row");
-    titleRow.appendChild(makeElement("div", "app-title", "Fish Happens"));
+    const world = app.gameState.world;
+    const location = findById(app.store, world.location);
+
+    const topRow = makeElement("div", "app-title-row");
+
+    const logo = makeElement("img", "app-logo");
+    logo.src = "assets/icon/icon.svg";
+    logo.alt = "";
+    logo.width = 30;
+    logo.height = 30;
+    topRow.appendChild(logo);
+
+    // The place, and one line about when it is.
+    const placeBlock = makeElement("div", "app-place");
+    placeBlock.appendChild(makeElement("div", "app-place-name", location ? location.name : "Nowhere"));
+    placeBlock.appendChild(makeElement("div", "app-place-when",
+        formatClock(world.clockMinutes) + " " + capitaliseFirstLetter(world.time || "?")
+        + "  \u00b7  " + describeWeather(app.store, app.gameState)
+        + "  \u00b7  " + capitaliseFirstLetter(world.season || "?") + ", day " + world.day));
+    topRow.appendChild(placeBlock);
+
+    const moneyPill = makeElement("div", "money-pill");
+    moneyPill.appendChild(makeCoinIcon(16));
+    moneyPill.appendChild(makeElement("span", "money-pill-amount", formatMoney(app.gameState.money)));
+    moneyPill.title = "Money";
+    topRow.appendChild(moneyPill);
 
     // Carries a one-shot entrance whenever the time band has just changed -
     // set by showTimeBandBanner right before this redraw, consumed here so
@@ -183,58 +213,43 @@ function drawHeader(app) {
     const iconWrap = makeElement("div",
         app.timeJustChanged ? "time-icon-wrap time-icon-changed" : "time-icon-wrap");
     app.timeJustChanged = false;
-    iconWrap.appendChild(makeTimeIcon(app.gameState.world.time, 26));
+    iconWrap.appendChild(makeTimeIcon(world.time, 26));
 
     // The hidden way into Developer mode: tap this icon seven times in a row.
     iconWrap.addEventListener("click", function () {
         countDeveloperTap(app);
     });
-    titleRow.appendChild(iconWrap);
+    topRow.appendChild(iconWrap);
 
-    header.appendChild(titleRow);
-
-    const location = findById(app.store, app.gameState.world.location);
+    header.appendChild(topRow);
 
     const statusStrip = makeElement("div", "status-strip");
 
-    function addStatus(labelText, valueText, extraClassName) {
-        const block = makeElement("div", "status-block");
-        block.appendChild(makeElement("span", "status-label", labelText));
-        block.appendChild(makeElement("span",
-            extraClassName ? "status-value " + extraClassName : "status-value",
-            valueText));
-        statusStrip.appendChild(block);
+    function addStatus(labelText, used, capacity) {
+        const isFull = used >= capacity;
+        const pill = makeElement("div", isFull ? "status-pill status-pill-full" : "status-pill");
+        pill.appendChild(makeElement("span", "status-label", labelText));
+        pill.appendChild(makeElement("span", "status-value", used + "/" + capacity));
+        statusStrip.appendChild(pill);
     }
 
-    addStatus("Money", formatMoney(app.gameState.money), "money");
-    addStatus("Day", String(app.gameState.world.day));
-    addStatus("Clock", formatClock(app.gameState.world.clockMinutes)
-        + "  " + capitaliseFirstLetter(app.gameState.world.time || "?"));
-    addStatus("Where", location ? location.name : "nowhere");
-    addStatus("Sky", describeWeather(app.store, app.gameState));
-
-    const livewellUsed = getUsedSlots(app.gameState, "livewell");
-    const livewellCapacity = getCapacity(app.store, app.gameState, "livewell");
-    addStatus("Livewell", livewellUsed + "/" + livewellCapacity,
-        livewellUsed >= livewellCapacity ? "livewell-full" : null);
+    addStatus("Livewell", getUsedSlots(app.gameState, "livewell"),
+        getCapacity(app.store, app.gameState, "livewell"));
 
     // The two backpack compartments, so a full bag is spotted before a box
     // or a shop trip has nowhere to put what it hands over.
-    const gearUsed = getUsedSlots(app.gameState, "gear");
-    const gearCapacity = getCapacity(app.store, app.gameState, "gear");
-    addStatus("Backpack", gearUsed + "/" + gearCapacity,
-        gearUsed >= gearCapacity ? "livewell-full" : null);
-
-    const baitUsed = getUsedSlots(app.gameState, "bait");
-    const baitCapacity = getCapacity(app.store, app.gameState, "bait");
-    addStatus("Bait", baitUsed + "/" + baitCapacity,
-        baitUsed >= baitCapacity ? "livewell-full" : null);
+    addStatus("Backpack", getUsedSlots(app.gameState, "gear"),
+        getCapacity(app.store, app.gameState, "gear"));
+    addStatus("Bait", getUsedSlots(app.gameState, "bait"),
+        getCapacity(app.store, app.gameState, "bait"));
 
     header.appendChild(statusStrip);
 }
 
 /**
- * The row of tabs. Each one is at least 44 pixels tall so it works on a phone.
+ * The tab bar along the bottom of the screen, where a thumb can reach it.
+ * Each tab is an icon with its name under it, at least 44 pixels tall so it
+ * works on a phone.
  */
 function drawTabs(app) {
     const tabBar = byId("app-tabs");
@@ -243,7 +258,7 @@ function drawTabs(app) {
     for (const screen of SCREENS) {
         const isActive = app.currentScreen === screen.screenName;
 
-        // The Data tab shows a count when something needs looking at.
+        // The More tab shows a count when something needs looking at.
         // Only in Developer mode - a player has no use for the content report.
         const showContentProblems = app.gameState.settings.devMode === true;
         let label = screen.label;
@@ -254,9 +269,17 @@ function drawTabs(app) {
             }
         }
 
-        const button = makeButton(label, isActive ? "tab tab-on" : "tab", function () {
+        const button = makeButton("", isActive ? "tab tab-on" : "tab", function () {
             app.showScreen(screen.screenName);
         });
+        const icon = makeIcon(screen.screenName, 22);
+        if (icon) {
+            button.appendChild(icon);
+        }
+        button.appendChild(makeElement("span", "tab-label", label));
+        if (isActive) {
+            button.setAttribute("aria-current", "page");
+        }
 
         if (screen.screenName === "more" && showContentProblems
             && app.problems.some(p => p.severity === "error")) {
@@ -350,9 +373,10 @@ function makeKeyBindingRow(app, bindingName, title, explanation) {
  * One volume slider, drawn as a row with a 0-100% range input on the right.
  *
  * sliderName is one of the fields on gameState.settings.sound: "master",
- * "effects" or "music". Updates as you drag, but only saves once you let go
- * (or press an arrow key) - saving on every pixel of a drag would mean a lot
- * of writes to local storage for no benefit.
+ * "effects" or "ambience". Updates as you drag - the ambience you can hear
+ * follows the slider live - but only saves once you let go (or press an
+ * arrow key) - saving on every pixel of a drag would mean a lot of writes to
+ * local storage for no benefit.
  */
 function makeVolumeSliderRow(app, sliderName, title, explanation) {
     const row = makeElement("div", "setting-row");
@@ -363,7 +387,7 @@ function makeVolumeSliderRow(app, sliderName, title, explanation) {
     row.appendChild(textBlock);
 
     const sound = app.gameState.settings.sound || {};
-    const defaultVolume = sliderName === "master" ? 0.5 : 1;
+    const defaultVolume = getSoundSettings(app.gameState)[sliderName];
     const currentPercent = Math.round((typeof sound[sliderName] === "number" ? sound[sliderName] : defaultVolume) * 100);
 
     const slider = makeElement("input", "volume-slider");
@@ -377,6 +401,8 @@ function makeVolumeSliderRow(app, sliderName, title, explanation) {
 
     slider.addEventListener("input", function () {
         readout.textContent = slider.value + "%";
+        app.gameState.settings.sound[sliderName] = Number(slider.value) / 100;
+        updateAmbience(app);
     });
     slider.addEventListener("change", function () {
         app.gameState.settings.sound[sliderName] = Number(slider.value) / 100;
@@ -416,9 +442,8 @@ function drawMoreScreen(app, container) {
         "Turns everything below down (or up) at once."));
     soundPanel.appendChild(makeVolumeSliderRow(app, "effects", "Effects",
         "Casting, reeling, catching - anything the game does in response to you."));
-    soundPanel.appendChild(makeVolumeSliderRow(app, "music", "Music",
-        "Nothing uses this yet. It is here so adding music later needs no change"
-        + " to this screen."));
+    soundPanel.appendChild(makeVolumeSliderRow(app, "ambience", "Ambience",
+        "Water and wildlife around you."));
 
     container.appendChild(soundPanel);
 
@@ -447,6 +472,15 @@ function drawMoreScreen(app, container) {
     container.appendChild(controlsPanel);
 
     // --- Tutorial -----------------------------------------------------------
+    // How much the game moves (facelift concept B). The water, the Cast
+    // button's ripple and the big-moment effects all calm down with this on.
+    const motionPanel = makeElement("section", "panel");
+    motionPanel.appendChild(makeElement("h2", "panel-title", "Motion"));
+    motionPanel.appendChild(makeSettingRow(app, "reduceMotion", "Reduce motion",
+        "Keeps the water still and tones down the flashes and shakes. "
+        + "Everything still works the same.", "ON", "OFF"));
+    container.appendChild(motionPanel);
+
     container.appendChild(makeTutorialPanel(app));
 
     if (app.loadWarnings.length > 0) {
@@ -598,7 +632,9 @@ function drawDeveloperTools(app, container) {
  * Redraws the header, the tabs and whichever screen is showing.
  */
 function drawEverything(app) {
+    document.body.classList.toggle("reduce-motion", app.gameState.settings.reduceMotion === true);
     updateTimeTint(app);
+    updateAmbience(app);
     drawHeader(app);
     drawTabs(app);
     drawTutorialCard(app);
