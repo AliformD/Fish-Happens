@@ -682,7 +682,8 @@ function rentBoat(store, gameState) {
         return { ok: false, message: "You already have a boat here today." };
     }
 
-    const cost = typeof location.boat_rental_cost === "number" ? location.boat_rental_cost : 0;
+    // A worn title for this venue takes a slice off (titles.js).
+    const cost = computeBoatRentalCost(store, gameState, location).cost;
     if (gameState.money < cost) {
         return {
             ok: false,

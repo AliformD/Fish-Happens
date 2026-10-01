@@ -185,6 +185,10 @@ function createNewGameState(store) {
         // a catch. See buyJournalInfo in journal.js.
         journalInfoBought: {},
 
+        // The venue id of the title the player is wearing, or null. Titles
+        // are earned by catching every fish at a venue. See titles.js.
+        equippedTitle: null,
+
         // How many casts have been made at each location. Read by
         // hasReachedOceanTier (shop.js) to gate the Boats tab; a later
         // phase's familiarity and venue-mastery systems will draw on this

@@ -253,6 +253,10 @@ const SCHEMAS = {
         fields: {
             id:                    { required: true,  kind: "identifier" },
             name:                  { required: true,  kind: "text" },
+
+            // The title the player earns by catching every fish here - see
+            // js/game/titles.js. Left out, it reads "Master of <name>".
+            title:                 { required: false, kind: "text" },
             water_type:            { required: true,  kind: "word", vocabulary: "water_types" },
             available_depths:      { required: true,  kind: "wordList", vocabulary: "depths" },
             weather_profile:       { required: false, kind: "id", references: "weatherProfiles" },

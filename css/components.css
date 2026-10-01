@@ -3254,3 +3254,165 @@ body.tutorial-showing {
     0%, 30% { border-color: var(--colour-accent); box-shadow: 0 0 0 3px rgba(49, 182, 166, 0.35), var(--shadow-panel); }
     100%    { box-shadow: var(--shadow-panel); }
 }
+
+/* ---------------------------------------------------------------------------
+   THE TITLES WALL
+   One wooden placard per venue with a brass plate screwed to it, the title
+   engraved on the plate. Earned ones can be worn; the worn one glows gold.
+   Ones not earned yet hang dark with a progress bar. (Angel, 2026-10-01.)
+   --------------------------------------------------------------------------- */
+
+.title-wall {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    padding: 18px 14px;
+    border-radius: var(--corner);
+    /* A plank wall behind the placards. */
+    background:
+        repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.22) 0 2px, transparent 2px 46px),
+        linear-gradient(180deg, #2a1d14, #1f150e);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.title-placard {
+    --tier-colour: #6fbf73;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 10px 12px 10px;
+    text-align: center;
+    border-radius: 10px;
+    /* Stained wood, with a little grain. */
+    background:
+        repeating-linear-gradient(95deg, rgba(255, 255, 255, 0.035) 0 3px, transparent 3px 9px),
+        linear-gradient(160deg, #6b4428, #4a2d19 60%, #3b2313);
+    border: 2px solid #2a170b;
+    border-top: 4px solid var(--tier-colour);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform var(--motion-base) var(--ease-out),
+                box-shadow var(--motion-base) var(--ease-out);
+}
+
+.title-tier-river { --tier-colour: #4fa3d9; }
+.title-tier-lake  { --tier-colour: #8d7be0; }
+.title-tier-ocean { --tier-colour: #2fc6c0; }
+
+.title-plate {
+    position: relative;
+    width: 100%;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    border-radius: 4px;
+    background: linear-gradient(160deg, #f3d98a, #c9973c 45%, #e8c36a 70%, #a8772a);
+    border: 1px solid #7a5418;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.title-plate-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.92rem;
+    line-height: 1.2;
+    color: #3a2405;
+    /* Engraved: a light edge under dark letters. */
+    text-shadow: 0 1px 0 rgba(255, 240, 200, 0.6);
+}
+
+.title-screw {
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff6d8, #8a6420 70%);
+}
+
+.title-screw-left  { left: 4px; }
+.title-screw-right { right: 4px; }
+
+.title-placard-venue {
+    font-size: 0.78rem;
+    color: #e9d6bd;
+}
+
+.title-placard-status {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #cdb89c;
+}
+
+.title-placard-status-worn {
+    color: var(--colour-gold);
+    font-weight: 700;
+}
+
+.title-button {
+    margin-top: 2px;
+    width: 100%;
+}
+
+.title-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+.title-progress-fill {
+    height: 100%;
+    background: var(--tier-colour);
+}
+
+/* Not earned yet: the plate is tarnished and the board sits in shadow. */
+.title-placard-locked {
+    filter: saturate(0.35) brightness(0.72);
+}
+
+.title-placard-locked .title-plate {
+    background: linear-gradient(160deg, #8b8577, #5f5a4f 60%, #4a463d);
+    border-color: #3a362f;
+}
+
+.title-placard-locked .title-plate-name {
+    color: #2b2822;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* The one being worn glows. */
+.title-placard-worn {
+    box-shadow: 0 0 0 2px var(--colour-gold), 0 0 22px rgba(215, 165, 68, 0.55),
+                0 6px 14px rgba(0, 0, 0, 0.45);
+    animation: title-glow 2.8s ease-in-out infinite;
+}
+
+@keyframes title-glow {
+    0%, 100% { box-shadow: 0 0 0 2px var(--colour-gold), 0 0 14px rgba(215, 165, 68, 0.35), 0 6px 14px rgba(0, 0, 0, 0.45); }
+    50%      { box-shadow: 0 0 0 2px var(--colour-gold), 0 0 26px rgba(215, 165, 68, 0.7),  0 6px 14px rgba(0, 0, 0, 0.45); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .title-placard:not(.title-placard-locked):hover {
+        transform: translateY(-2px) rotate(-0.4deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .title-placard-worn { animation: none; }
+}
+
+.title-active-note {
+    color: var(--colour-gold);
+}
+
+.title-discount-note {
+    color: var(--colour-good);
+}

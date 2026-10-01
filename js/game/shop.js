@@ -240,7 +240,8 @@ function buyBoat(store, gameState, boatId) {
         };
     }
 
-    const cost = typeof boat.cost === "number" ? boat.cost : 0;
+    // A worn title for the venue you are at takes a slice off (titles.js).
+    const cost = computeBoatPurchaseCost(store, gameState, boat).cost;
     if (gameState.money < cost) {
         return { ok: false, message: "You need " + formatMoney(cost - gameState.money) + " more." };
     }

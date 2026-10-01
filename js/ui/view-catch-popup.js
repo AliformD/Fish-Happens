@@ -96,7 +96,7 @@ function showCatchPopup(app, outcome, whenClosed) {
         flags.appendChild(makeElement("span", "outcome-flag", "Personal best"));
     }
     if (outcome.justMasteredVenue) {
-        flags.appendChild(makeElement("span", "outcome-flag", "Venue mastered!"));
+        flags.appendChild(makeElement("span", "outcome-flag", "Venue mastered - title earned!"));
     }
     if (flags.childNodes.length > 0) {
         panel.appendChild(flags);
