@@ -109,6 +109,34 @@ function rollStagePauseMs(store, encounterPause) {
 }
 
 /**
+ * How rare a catch is, as a number from 0 (common) to 1 (mythic), evenly
+ * spaced along the rarity ladder - common 0, uncommon 0.2, rare 0.4, epic
+ * 0.6, legendary 0.8, mythic 1. Junk and special items count as 0. Used to
+ * scale how hard a fight's steps are (Angel, 2026-10-01).
+ */
+function computeRarityScore(store, catchable) {
+    if (!catchable || catchable.type !== "fish") {
+        return 0;
+    }
+    const rarities = store.vocabulary.rarities || [];
+    const rarityIndex = Math.max(0, rarities.indexOf(catchable.rarity));
+    return rarities.length > 1 ? rarityIndex / (rarities.length - 1) : 0;
+}
+
+/**
+ * How big a catch is for its own species, 0 (the smallest it gets) to 1 (its
+ * known maximum - a world record still counts as 1). Junk and special items
+ * count as 0.
+ */
+function computeSizeScore(catchResult) {
+    if (!catchResult || !catchResult.catchable || catchResult.catchable.type !== "fish"
+        || typeof catchResult.fractionOfRange !== "number") {
+        return 0;
+    }
+    return Math.max(0, Math.min(1, catchResult.fractionOfRange));
+}
+
+/**
  * The range the pause before each step of a fight is rolled from, once a fish
  * has bitten (Angel, 2026-10-01). The harder the fish, the shorter and
  * tighter the range. Read from fight.encounter_pause in game_config.json,
@@ -130,12 +158,9 @@ function computeEncounterPause(store, gear, catchResult, locationId) {
     const venueTier = location ? location.tier : null;
 
     // --- How hard the fish itself is -----------------------------------
-    const rarities = store.vocabulary.rarities || [];
-    const catchable = catchResult.catchable || {};
-    const isFish = catchable.type === "fish";
-    const rarityIndex = isFish ? Math.max(0, rarities.indexOf(catchable.rarity)) : 0;
-    const rarityScore = rarities.length > 1 ? rarityIndex / (rarities.length - 1) : 0;
-    const sizeScore = isFish ? clamp01(numberOr(catchResult.fractionOfRange, 0)) : 0;
+    const isFish = Boolean(catchResult.catchable) && catchResult.catchable.type === "fish";
+    const rarityScore = computeRarityScore(store, catchResult.catchable);
+    const sizeScore = computeSizeScore(catchResult);
     const tierDifficulty = numberOr((config.tier_difficulty || {})[venueTier], 0);
 
     const difficulty = clamp01(tierDifficulty

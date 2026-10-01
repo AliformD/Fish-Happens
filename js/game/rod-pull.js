@@ -22,12 +22,18 @@ function getRodPullConfig(store) {
         return typeof config[fieldName] === "number" ? config[fieldName] : fallback;
     }
 
-    const gaps = Array.isArray(config.beat_gaps_ms) && config.beat_gaps_ms.length > 0
-        ? config.beat_gaps_ms.filter(gap => typeof gap === "number" && gap > 0)
-        : [340, 520, 700];
+    // A [shortest, longest] pair, or the fallback when it is missing or bad.
+    function rangeOr(fieldName, fallback) {
+        const range = config[fieldName];
+        return Array.isArray(range) && range.length === 2
+            && typeof range[0] === "number" && typeof range[1] === "number" && range[0] > 0
+            ? [Math.min(range[0], range[1]), Math.max(range[0], range[1])]
+            : fallback;
+    }
 
     return {
-        beatGapsMs: gaps.length > 0 ? gaps : [480],
+        beatGapEasiestMs: rangeOr("beat_gap_ms_easiest", [1400, 2500]),
+        beatGapHardestMs: rangeOr("beat_gap_ms_hardest", [800, 1200]),
         defaultBeats: numberOr("default_beats", 3),
         graceMs: numberOr("grace_ms", 120),
         offBeatMs: numberOr("off_beat_ms", 250),
@@ -40,11 +46,31 @@ function getRodPullConfig(store) {
 }
 
 /**
+ * The range the gaps between this fish's beats are rolled from, in
+ * milliseconds: rod_pull.beat_gap_ms_easiest for a common fish, sliding
+ * evenly to beat_gap_ms_hardest for a mythic one (computeRarityScore,
+ * js/game/fight.js). Junk and special items count as common.
+ *
+ * Returns [shortest, longest].
+ */
+function computeRodPullGapRange(store, catchable) {
+    const config = getRodPullConfig(store);
+    const share = computeRarityScore(store, catchable);
+    const easiest = config.beatGapEasiestMs;
+    const hardest = config.beatGapHardestMs;
+    return [
+        easiest[0] + (hardest[0] - easiest[0]) * share,
+        easiest[1] + (hardest[1] - easiest[1]) * share
+    ];
+}
+
+/**
  * The rhythm for one fish: when each beat falls, in milliseconds after the
  * first one (which is always at 0). How many beats comes from the fish's own
  * tier (rod_pull_beats - 3 for common up to 7 for legendary and mythic); the
- * gap before each beat is picked at random from rod_pull.beat_gaps_ms, so
- * the pattern has a real rhythm - quick-quick-slow - rather than a metronome.
+ * gap before each beat is rolled fresh from computeRodPullGapRange, so the
+ * pattern has a real rhythm rather than a metronome, and rarer fish play it
+ * faster. (Angel, 2026-10-01.)
  *
  * Returns { offsets } - one number per beat, in order.
  */
@@ -53,10 +79,11 @@ function buildRodPullPattern(store, catchable) {
     const tier = getFightSettings(store, catchable);
     const beatCount = Math.max(1, Math.round(typeof tier.rod_pull_beats === "number"
         ? tier.rod_pull_beats : config.defaultBeats));
+    const gapRange = computeRodPullGapRange(store, catchable);
 
     const offsets = [0];
     for (let index = 1; index < beatCount; index++) {
-        offsets.push(offsets[index - 1] + pickOneFrom(config.beatGapsMs));
+        offsets.push(offsets[index - 1] + Math.round(randomBetween(gapRange[0], gapRange[1])));
     }
     return { offsets: offsets };
 }

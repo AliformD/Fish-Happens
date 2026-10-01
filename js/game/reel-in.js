@@ -35,10 +35,14 @@ function getReelInConfig(store) {
         bandCenter: numberOr("band_center", 0.62),
         bandHalfWidth: numberOr("band_half_width", 0.16),
         centreShare: numberOr("centre_share", 0.33),
-        baseSeconds: numberOr("base_seconds", 7),
+        durationSecondsEasiest: numberOr("duration_seconds_easiest", 6),
+        durationSecondsHardest: numberOr("duration_seconds_hardest", 18),
+        durationRarityWeight: numberOr("duration_rarity_weight", 0.6),
+        durationSizeWeight: numberOr("duration_size_weight", 0.4),
+        durationWobble: numberOr("duration_wobble", 0.1),
         edgeRate: numberOr("edge_rate", 0.4),
-        eventGapMinSeconds: numberOr("event_gap_min_seconds", 2.5),
-        eventGapMaxSeconds: numberOr("event_gap_max_seconds", 5.5),
+        eventGapMinSeconds: numberOr("event_gap_min_seconds", 1.5),
+        eventGapMaxSeconds: numberOr("event_gap_max_seconds", 8),
         eventGapAggressionCut: numberOr("event_gap_aggression_cut", 0.5),
         eventWarningMs: numberOr("event_warning_ms", 450),
         eventSecondsMin: numberOr("event_seconds_min", 0.8),
@@ -77,15 +81,20 @@ function hookOutChanceFromConfig(config, tapNumber, hooksetQuality) {
 }
 
 /**
- * How long until the next jump or dive, in seconds. Aggressive fish leave
- * shorter gaps; a perfect hook set leaves longer ones.
+ * How long until the next jump or dive, in seconds - always somewhere between
+ * event_gap_min_seconds and event_gap_max_seconds. Aggressive fish roll from
+ * the shorter end (the top of the range is pulled down by up to
+ * event_gap_aggression_cut of it); a perfect hook set stretches the gap, but
+ * never past the top.
  */
 function rollReelInEventGap(session) {
     const config = session.config;
-    let gap = randomBetween(config.eventGapMinSeconds, config.eventGapMaxSeconds)
-        * (1 - session.aggression * config.eventGapAggressionCut);
+    const shortest = Math.min(config.eventGapMinSeconds, config.eventGapMaxSeconds);
+    const longest = Math.max(config.eventGapMinSeconds, config.eventGapMaxSeconds);
+    const top = longest - (longest - shortest) * session.aggression * config.eventGapAggressionCut;
+    let gap = randomBetween(shortest, top);
     if (session.hooksetQuality === "perfect") {
-        gap = gap * config.perfectEventGapMultiplier;
+        gap = Math.min(longest, gap * config.perfectEventGapMultiplier);
     }
     return Math.max(0.5, gap);
 }
@@ -129,12 +138,30 @@ function computeReelInDragDrift(store, dragFraction) {
 }
 
 /**
+ * How long this catch takes to reel in with the marker held dead centre on a
+ * normal reel, before the random wobble: reel_in.duration_seconds_easiest
+ * for a common fish at its smallest, up to duration_seconds_hardest for a
+ * mythic at its species' maximum size, weighted by duration_rarity_weight
+ * and duration_size_weight. Junk and special items take the easiest time.
+ * (Angel, 2026-10-01.)
+ */
+function computeReelInBaseSeconds(store, catchResult) {
+    const config = getReelInConfig(store);
+    const difficulty = Math.max(0, Math.min(1,
+        config.durationRarityWeight * computeRarityScore(store, catchResult.catchable)
+        + config.durationSizeWeight * computeSizeScore(catchResult)));
+    return config.durationSecondsEasiest
+        + (config.durationSecondsHardest - config.durationSecondsEasiest) * difficulty;
+}
+
+/**
  * Starts the Reel it in stage.
  *
  * catchResult carries the fish's own aggression (js/game/bite.js); junk and
  * special items have none, and never jump or dive. The fill time is
- * reel_in.base_seconds divided by the reel's retrieve speed (and the
- * mismatch penalty) - see computeRetrieveSpeed in js/game/fight.js.
+ * computeReelInBaseSeconds, nudged by up to reel_in.duration_wobble either
+ * way, divided by the reel's retrieve speed (and the mismatch penalty) - see
+ * computeRetrieveSpeed in js/game/fight.js.
  *
  * dragLb is the drag the player set (castSession.dragLb). Left out, the reel
  * counts as sitting at its default setting.
@@ -151,6 +178,10 @@ function createReelInSession(store, catchResult, gear, hooksetQuality, dragLb) {
     const dragFraction = typeof dragLb === "number" && dragLb > 0 && maxDragLb > 0
         ? dragLb / maxDragLb : null;
     const dragDrift = computeReelInDragDrift(store, dragFraction);
+
+    // This fish's own reel-in time, never quite the same twice.
+    const baseSeconds = computeReelInBaseSeconds(store, catchResult);
+    const durationWobble = 1 + randomBetween(-config.durationWobble, config.durationWobble);
 
     const session = {
         stage: "reeling",
@@ -171,7 +202,9 @@ function createReelInSession(store, catchResult, gear, hooksetQuality, dragLb) {
 
         // 0 to 1 - the fish is in at 1.
         progress: 0,
-        fillSeconds: config.baseSeconds / computeRetrieveSpeed(store, gear),
+        baseSeconds: baseSeconds,
+        durationWobble: durationWobble,
+        fillSeconds: baseSeconds * durationWobble / computeRetrieveSpeed(store, gear),
 
         // A jump or dive in progress: { type, phase ("warning" or "active"),
         // timeLeft, durationSeconds, taps }, or null.
