@@ -637,7 +637,6 @@ function drawEverything(app) {
     updateAmbience(app);
     drawHeader(app);
     drawTabs(app);
-    drawTutorialCard(app);
 
     const container = byId("app-screen");
     clearChildren(container);
@@ -675,6 +674,11 @@ function drawEverything(app) {
 function startApp(app) {
     listenForCastKey(app);
     drawEverything(app);
+
+    // A brand new save offers the tutorial. (js/ui/view-tutorial.js.)
+    if (tutorialIsOn(app.gameState)) {
+        startTutorial(app);
+    }
 }
 
 /**
@@ -717,7 +721,8 @@ function listenForCastKey(app) {
         event.preventDefault();
 
         if (event.repeat || document.querySelector(".minigame") !== null
-            || document.querySelector(".catch-popup") !== null) {
+            || document.querySelector(".catch-popup") !== null
+            || document.querySelector(".tutorial-modal") !== null) {
             return;
         }
 

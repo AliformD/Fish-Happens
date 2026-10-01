@@ -43,9 +43,12 @@ const MINIGAME_WAIT_STAGE = {
         // Tapping early does nothing bad, it just is not the bite yet.
         run.addBigButton("...", function () { run.pressPrimary(); });
 
-        // Giving up on a quiet cast. The bait is spent either way.
-        const reelIn = makeElement("button", "link-button minigame-reel-in", "Reel in");
+        // Giving up on a quiet cast. The bait is spent either way. Named so
+        // it cannot be mistaken for something to do now - it used to say
+        // "Reel in", which read like an instruction. (Angel, 2026-10-01.)
+        const reelIn = makeElement("button", "link-button minigame-reel-in", "Give up and bring your line in");
         reelIn.type = "button";
+        reelIn.title = "Ends this cast early. The bait is used up either way.";
         reelIn.addEventListener("click", function () {
             run.finish(finishCastNoBite(run.store, run.gameState, run.castSession, run.state.hintsSeen, true));
         });

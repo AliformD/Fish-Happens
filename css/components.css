@@ -2964,47 +2964,69 @@ input.field-input::placeholder {
     position: relative;
 }
 
-/* --- Tutorial card -------------------------------------------------------
-   The new-player tour (js/ui/view-tutorial.js). Pinned to the bottom of the
-   screen, above the game but below a cast or a catch pop-up, so the tab it
-   is describing stays in view and usable. */
+/* --- Tutorial ------------------------------------------------------------
+   The new-player tutorial (js/ui/view-tutorial.js): cards in the middle of
+   the screen with the game dimmed behind them, and the tips that pause the
+   practice catch (pauseForTip, js/ui/view-minigame.js). */
 
-body.tutorial-showing {
-    /* Room to scroll the bottom of a screen out from under the card. */
-    padding-bottom: 280px;
+.tutorial-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+
+    background-color: rgba(3, 9, 11, 0.72);
+    animation: minigame-fade-in var(--motion-fast) var(--ease-out);
 }
 
-.tutorial-card {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    /* Just above the tab bar, so the tab being talked about stays tappable. */
-    bottom: calc(var(--tabbar-space) + 10px);
-    z-index: 80;
-
-    max-width: 480px;
-    margin: 0 auto;
-    max-height: 60vh;
-    overflow-y: auto;
+.tutorial-card,
+.minigame-tip {
+    width: 100%;
+    max-width: 460px;
 
     background-color: var(--colour-panel);
     border: 1px solid var(--colour-line);
     border-top: 4px solid var(--colour-accent);
     border-radius: var(--corner);
-    padding: 12px 16px 14px;
+    padding: 14px 16px 16px;
     box-shadow: var(--shadow-raised);
-}
 
-/* Only a new step drops in - not every redraw of the same one. */
-.tutorial-card-new {
     animation: reveal-drop 320ms var(--ease-spring);
 }
 
-.tutorial-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+/* A tip sits at the top of the catch, over the water, leaving the panel it
+   talks about in view (dimmed) underneath. */
+.minigame-tip {
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    right: 12px;
+    margin: 0 auto;
+    z-index: 2;
+}
+
+.minigame-paused .minigame-controls,
+.minigame-paused .minigame-graphics {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.minigame-tutorial-exit {
+    margin: -8px 0 0;
+    min-height: 0;
+    padding: 2px 0;
+    text-align: right;
+    font-size: 0.78rem;
+    color: var(--colour-text-quiet);
+}
+
+.minigame-paused .minigame-tutorial-exit {
+    visibility: hidden;
 }
 
 .tutorial-count {
@@ -3014,28 +3036,15 @@ body.tutorial-showing {
     letter-spacing: 0.1em;
 }
 
-.tutorial-close {
-    min-width: var(--tap-target);
-    min-height: var(--tap-target);
-    margin: -8px -10px -8px 0;
-    color: var(--colour-text-quiet);
-    font-size: 1.5rem;
-    line-height: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .tutorial-close:hover { color: var(--colour-text); }
-}
-
 .tutorial-title {
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     letter-spacing: var(--display-track);
-    margin: 2px 0 6px;
+    margin: 2px 0 8px;
 }
 
 .tutorial-text {
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     line-height: 1.45;
     margin: 0 0 8px;
 }

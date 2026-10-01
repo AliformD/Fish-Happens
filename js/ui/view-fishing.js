@@ -67,7 +67,7 @@ function makeOutcomeCard(app, outcome) {
         const hints = outcome.hints || [];
 
         card.appendChild(makeElement("h3", "outcome-headline",
-            outcome.reeledIn ? "You reeled in." : "Nothing bit."));
+            outcome.reeledIn ? "You brought your line in." : "Nothing bit."));
 
         if (hints.length > 0) {
             for (const hint of hints) {

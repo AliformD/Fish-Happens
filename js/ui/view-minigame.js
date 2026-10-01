@@ -132,7 +132,8 @@ function sceneActionForRun(run) {
             // The gold "!" pops up the moment the fish bites, its ring
             // running down with the time left to strike.
             const windowMs = run.state.windowMs || 1;
-            const reactionLeft = 1 - Math.min(1, (performance.now() - run.stageStartedAt) / windowMs);
+            const reactionLeft = run.paused ? 1
+                : 1 - Math.min(1, (performance.now() - run.stageStartedAt) / windowMs);
             return { mode: "bite", depth: depth, reactionLeft: reactionLeft };
         }
         case "hookset": {
@@ -191,6 +192,17 @@ function startMinigame(app, whenFinished) {
         stepStrip.appendChild(piece);
     }
     panel.appendChild(stepStrip);
+
+    // The tutorial's practice catch can be left at any moment, not only
+    // while one of its tips is showing - nobody gets stuck in it.
+    if (app.tutorial) {
+        const exitButton = makeElement("button", "link-button minigame-tutorial-exit", "Exit tutorial");
+        exitButton.type = "button";
+        exitButton.addEventListener("click", function () {
+            run.finish({ kind: "tutorial_exit" });
+        });
+        panel.appendChild(exitButton);
+    }
 
     const stageLabel = makeElement("div", "minigame-stage", "");
     const headline = makeElement("h2", "minigame-headline", "");
@@ -258,6 +270,9 @@ function startMinigame(app, whenFinished) {
         stageStartedAt: 0,
         finished: false,
 
+        // True while a tutorial tip has the catch on hold (see pauseForTip).
+        paused: false,
+
         // What the player is doing right now. The fight reads this every frame.
         playerInput: { pulling: false },
 
@@ -290,6 +305,10 @@ function startMinigame(app, whenFinished) {
         // The last stage's own sounds (reel clicks, ticks...) end with it.
         run.playerInput.pulling = false;
         stopStageSounds();
+
+        if (tipCard && tipCard.parentNode) {
+            tipCard.parentNode.removeChild(tipCard);
+        }
 
         scene.stop();
         if (panelWatcher) {
@@ -324,6 +343,67 @@ function startMinigame(app, whenFinished) {
         run.playerInput.pulling = false;
         stopStageSounds();
         stageObject.begin.apply(null, [run].concat(extraArguments));
+
+        // The tutorial's practice catch stops here to explain the part that
+        // is about to start, before any of it moves.
+        if (run.app.tutorial && !run.finished) {
+            const tip = run.app.tutorial.tipForStage(run.currentStage);
+            if (tip) {
+                pauseForTip(tip, function () {
+                    run.state = {};
+                    stopStageSounds();
+                    stageObject.begin.apply(null, [run].concat(extraArguments));
+                });
+            }
+        }
+    }
+
+    // ---- The tutorial's pauses ---------------------------------------------
+    // Only the tutorial's practice catch (js/ui/view-tutorial.js) passes
+    // app.tutorial. While a tip is showing, the stage is drawn but frozen:
+    // no frames, no presses. When it is closed the stage is begun again from
+    // scratch (startAgain), so its clock - and anything it timed, like the
+    // Rod pull's beats - starts from the moment the player said OK.
+
+    let tipCard = null;
+
+    function pauseForTip(tip, startAgain) {
+        run.paused = true;
+        releaseHold();
+        const pausedAt = performance.now();
+        panel.classList.add("minigame-paused");
+
+        tipCard = makeElement("div", "minigame-tip");
+        tipCard.setAttribute("role", "dialog");
+        tipCard.appendChild(makeElement("div", "tutorial-count", "Tutorial"));
+        tipCard.appendChild(makeElement("h2", "tutorial-title", tip.title));
+        for (const paragraph of tip.text) {
+            tipCard.appendChild(makeElement("p", "tutorial-text", paragraph));
+        }
+
+        const buttons = makeElement("div", "tutorial-buttons");
+        buttons.appendChild(makeButton("Exit tutorial", "secondary-button", function () {
+            run.finish({ kind: "tutorial_exit" });
+        }));
+        const okButton = makeButton("OK", "primary-button", resume);
+        buttons.appendChild(okButton);
+        tipCard.appendChild(buttons);
+        overlay.appendChild(tipCard);
+
+        function resume() {
+            if (!run.paused) {
+                return;
+            }
+            run.paused = false;
+            panel.classList.remove("minigame-paused");
+            if (tipCard && tipCard.parentNode) {
+                tipCard.parentNode.removeChild(tipCard);
+            }
+            tipCard = null;
+            startAgain();
+        }
+        run.resumeFromTip = resume;
+        run.tipShownAt = pausedAt;
     }
 
     /**
@@ -440,6 +520,9 @@ function startMinigame(app, whenFinished) {
      * Handed to whatever stage is showing, with the moment it happened.
      */
     function pressPrimary() {
+        if (run.paused) {
+            return;
+        }
         if (run.finished || !run.stage || typeof run.stage.press !== "function") {
             return;
         }
@@ -458,6 +541,16 @@ function startMinigame(app, whenFinished) {
 
         if (event.code === bindings.primary || event.code === "Enter") {
             event.preventDefault();
+
+            // While a tutorial tip is up, the main action key is its OK -
+            // after a short wait, so the press that ended the last stage
+            // cannot also wave the tip away unread.
+            if (run.paused) {
+                if (performance.now() - run.tipShownAt > 450) {
+                    run.resumeFromTip();
+                }
+                return;
+            }
 
             // A stage you HOLD the button through (Wear it out) pulls for as
             // long as the key is down; every other stage takes a press.
@@ -500,12 +593,12 @@ function startMinigame(app, whenFinished) {
         const deltaSeconds = Math.min(0.05, (now - lastFrameAt) / 1000);
         lastFrameAt = now;
 
-        const stageIsLive = isStageLive();
+        const stageIsLive = isStageLive() && !run.paused;
         if (stageIsLive) {
             controls.classList.remove("stage-settling");
         }
 
-        if (run.stage && typeof run.stage.frame === "function") {
+        if (run.stage && typeof run.stage.frame === "function" && !run.paused) {
             run.stage.frame(run, now, deltaSeconds, stageIsLive);
         }
 

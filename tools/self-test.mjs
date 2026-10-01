@@ -7970,92 +7970,101 @@ check("the clean-up drive is rare - well under once a week of market boards",
     && store.gameConfig.bonuses.junk_drive.chance_per_board <= 0.1);
 
 // ---------------------------------------------------------------------------
-group("The new-player tutorial (Angel, 2026-09-28)");
+group("The new-player tutorial (Angel, 2026-09-28 and 2026-10-01)");
 
 const tutorialApi = api;
 
-check("a brand new game starts with the tutorial on, at the welcome", (function () {
-    const state = createNewGameState(store);
-    const step = tutorialApi.currentTutorialStep(state);
-    return step !== null && step.id === "welcome";
-})());
+check("a brand new game offers the tutorial", tutorialApi.tutorialIsOn(createNewGameState(store)));
 
 check("a save from before the tutorial existed loads with it switched off", (function () {
     const oldSave = createNewGameState(store);
     delete oldSave.settings.tutorial;
     saveGame(oldSave);
-    const loaded = loadGameOrStartNew(store).gameState;
-    return loaded.settings.tutorial.on === false && tutorialApi.currentTutorialStep(loaded) === null;
-})(), "nobody mid-game should get a tour they never asked for");
+    return tutorialApi.tutorialIsOn(loadGameOrStartNew(store).gameState) === false;
+})(), "nobody mid-game should get a tutorial they never asked for");
 
-check("a save with the tutorial already closed keeps it closed", (function () {
+check("once finished or skipped, it stays off after a reload", (function () {
     const state = createNewGameState(store);
     tutorialApi.closeTutorial(state);
     saveGame(state);
-    return loadGameOrStartNew(store).gameState.settings.tutorial.on === false;
+    return tutorialApi.tutorialIsOn(loadGameOrStartNew(store).gameState) === false;
 })());
 
-check("a save part-way through the tour picks up on the same step", (function () {
+check("playing it again from the menu switches it back on", (function () {
     const state = createNewGameState(store);
-    tutorialApi.moveTutorialStep(state, 1);
-    tutorialApi.moveTutorialStep(state, 1);
-    saveGame(state);
-    const loaded = loadGameOrStartNew(store).gameState;
-    return loaded.settings.tutorial.on === true && loaded.settings.tutorial.step === 2;
+    tutorialApi.closeTutorial(state);
+    tutorialApi.restartTutorial(state);
+    return tutorialApi.tutorialIsOn(state);
 })());
 
-check("Next walks through every step, and Next on the last one closes it", (function () {
+check("a damaged tutorial setting is read as off rather than breaking the save", (function () {
     const state = createNewGameState(store);
-    const seen = [tutorialApi.currentTutorialStep(state).id];
-    let step = tutorialApi.moveTutorialStep(state, 1);
-    while (step !== null) {
-        seen.push(step.id);
-        step = tutorialApi.moveTutorialStep(state, 1);
+    state.settings.tutorial = "yes please";
+    return tutorialApi.tutorialIsOn(state) === false;
+})());
+
+const minigameStageNames = await (async function () {
+    const names = [];
+    const files = ["cast", "wait", "hookset", "rod-pull", "wear-out", "reel-in", "heads-up"];
+    for (const file of files) {
+        const text = await readFile(path.join(projectFolder, "js", "ui", "minigame-" + file + ".js"), "utf8");
+        for (const match of text.matchAll(/run\.setStage\("([a-z]+)"/g)) {
+            names.push(match[1]);
+        }
     }
-    return seen.length === tutorialApi.TUTORIAL_STEPS.length
-        && tutorialApi.currentTutorialStep(state) === null;
+    return names;
+})();
+
+check("every part of a catch has a tutorial tip to pause on",
+    minigameStageNames.length >= 8
+    && minigameStageNames.every(name => tutorialApi.TUTORIAL_STAGE_TIPS[name]),
+    minigameStageNames.filter(name => !tutorialApi.TUTORIAL_STAGE_TIPS[name]).join(", "));
+
+check("each tip pauses the catch once, not every time that part comes round", (function () {
+    const shown = {};
+    const first = tutorialApi.takeTutorialStageTip("cast", shown);
+    const second = tutorialApi.takeTutorialStageTip("cast", shown);
+    return first !== null && second === null
+        && tutorialApi.takeTutorialStageTip("not_a_stage", shown) === null;
 })());
 
-check("Back never goes below the welcome", (function () {
+check("the practice fish is a real common fish", (function () {
+    const fish = store.byId[tutorialApi.TUTORIAL_PRACTICE.fishId];
+    return Boolean(fish) && fish.type === "fish" && fish.rarity === tutorialApi.TUTORIAL_PRACTICE.rarity;
+})());
+
+check("the practice uses a brand new save's setup, which is ready to cast", (function () {
     const state = createNewGameState(store);
-    const step = tutorialApi.moveTutorialStep(state, -1);
-    return step.id === "welcome" && state.settings.tutorial.step === 0;
+    return api.findSetupProblems(resolveSetupGear(store, state)).length === 0;
 })());
 
-check("turning it back on from the menu skips the welcome and starts the tour", (function () {
-    const state = createNewGameState(store);
-    tutorialApi.closeTutorial(state);
-    const step = tutorialApi.restartTutorial(state);
-    return step.id === "cast" && tutorialApi.currentTutorialStep(state).id === "cast";
-})());
+check("the practice plays every part of the fight, and gear can't break in it",
+    tutorialApi.TUTORIAL_PRACTICE.alwaysFight === true
+    && tutorialApi.TUTORIAL_PRACTICE.ignoreGearLimits === true
+    && tutorialApi.TUTORIAL_PRACTICE.headsUpPercent === 0);
 
-check("a damaged tutorial step number falls back to the start", (function () {
-    const state = createNewGameState(store);
-    state.settings.tutorial.step = 999;
-    return tutorialApi.currentTutorialStep(state).id === "welcome";
-})());
-
-check("starting a save over turns the tutorial back on", (function () {
-    const state = createNewGameState(store);
-    tutorialApi.closeTutorial(state);
-    const fresh = createNewGameState(store);
-    return tutorialApi.currentTutorialStep(fresh) !== null;
-})());
-
-check("every step points at a real tab", tutorialApi.TUTORIAL_STEPS.every(function (step) {
-    return ["fish", "gear", "livewell", "shop", "journal", "more"].includes(step.screen);
-}));
-
-check("the tour covers casting, selling, repeat sales, new water and the journal",
-    ["cast", "bite", "sell", "strategy", "travel", "journal"].every(function (id) {
-        return tutorialApi.TUTORIAL_STEPS.some(step => step.id === id);
+check("after the catch it covers selling, repeat sales, the journal and new water",
+    ["sell", "strategy", "journal", "travel"].every(function (id) {
+        return tutorialApi.TUTORIAL_AFTER_CATCH.some(card => card.id === id);
     }));
 
-check("no step quotes a price or any other number - the economy is still being balanced",
-    tutorialApi.TUTORIAL_STEPS.every(function (step) {
-        return !/[0-9$%]/.test(step.title + " " + step.text.join(" "));
-    }),
-    tutorialApi.TUTORIAL_STEPS.filter(s => /[0-9$%]/.test(s.title + " " + s.text.join(" "))).map(s => s.id).join(", "));
+check("every card after the catch points at a real tab",
+    tutorialApi.TUTORIAL_AFTER_CATCH.every(function (card) {
+        return ["fish", "gear", "livewell", "shop", "journal", "more"].includes(card.screen);
+    }));
+
+check("the last card says the tutorial is closing, and that it lives on the More tab", (function () {
+    const last = tutorialApi.TUTORIAL_AFTER_CATCH[tutorialApi.TUTORIAL_AFTER_CATCH.length - 1].text.join(" ");
+    return /close/.test(last) && /More tab/.test(last);
+})());
+
+const allTutorialCards = [tutorialApi.TUTORIAL_INTRO, tutorialApi.TUTORIAL_GOT_AWAY]
+    .concat(Object.values(tutorialApi.TUTORIAL_STAGE_TIPS), tutorialApi.TUTORIAL_AFTER_CATCH);
+
+check("no tutorial text quotes a price or any other number - the economy is still being balanced",
+    allTutorialCards.every(card => !/[0-9$%]/.test(card.title + " " + card.text.join(" "))),
+    allTutorialCards.filter(card => /[0-9$%]/.test(card.title + " " + card.text.join(" "))).map(card => card.title).join(", "));
+
 
 // ---------------------------------------------------------------------------
 group("The ambience volume setting (facelift stage 2)");
