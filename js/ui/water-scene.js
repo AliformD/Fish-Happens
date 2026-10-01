@@ -149,9 +149,10 @@ function createWaterScene(canvas, options) {
     // A random start, so two scenes side by side never ripple in step.
     const seed = Math.random() * 10;
 
-    // Fixed star and raindrop positions, made once so they do not flicker.
+    // Fixed star positions, made once so they do not flicker. More are made
+    // than a phone shows, so a wide screen can have the same starry sky.
     const stars = [];
-    for (let index = 0; index < 40; index++) {
+    for (let index = 0; index < 160; index++) {
         stars.push({ x: Math.random(), y: Math.random(), size: Math.random() < 0.2 ? 1.6 : 1 });
     }
 
@@ -177,6 +178,30 @@ function createWaterScene(canvas, options) {
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     }
 
+    // ---- Fitting any shape of screen ---------------------------------------
+    //
+    // The same scene is shown on a tall phone and on a wide computer window,
+    // so anything that is a COUNT (clouds, raindrops, stars, current streaks)
+    // grows with the screen, and anything near you (the rod, the fish's
+    // runs) is sized by the screen's height rather than its width - a wide
+    // window is a wider view of the water, not a longer rod.
+
+    // The width the near things are sized by: the screen's own width on a
+    // phone or a narrow window, and no wider than its height allows.
+    function frameWidth() {
+        return Math.min(width, stageHeight * 1.1);
+    }
+
+    // How many of something to draw: the phone-sized count, and more on a
+    // wider (or bigger) screen, so the weather looks just as heavy on it.
+    // referenceWidth is the screen width the base count was made for.
+    function countForWidth(baseCount, referenceWidth) {
+        return Math.round(baseCount * Math.max(1, width / referenceWidth));
+    }
+    function countForArea(baseCount, referenceArea) {
+        return Math.round(baseCount * Math.max(1, (width * height) / referenceArea));
+    }
+
     // ---- Painting, back to front ----------------------------------------
 
     function paintSky(context, horizonY) {
@@ -192,21 +217,28 @@ function createWaterScene(canvas, options) {
 
         if (look.time === "night") {
             context.fillStyle = "rgba(234, 244, 242, 0.75)";
-            for (const star of stars) {
+            const starCount = Math.min(stars.length, countForWidth(40, 1000));
+            for (let index = 0; index < starCount; index++) {
+                const star = stars[index];
                 context.fillRect(star.x * width, star.y * horizonY * 0.85, star.size, star.size);
             }
             // A crescent: a full moon with a sky-coloured circle over part of it.
             const moonX = width * 0.76;
             const moonY = horizonY * 0.28;
             const moonSize = Math.max(8, height * 0.025);
+            // A crescent: a full moon with a bite cut out of it. The bite is
+            // left see-through (rather than painted sky-coloured), so it
+            // never shows as a dark disc against the fading sky.
+            context.save();
+            context.beginPath();
+            context.rect(0, 0, width, horizonY);
+            context.arc(moonX + moonSize * 0.45, moonY - moonSize * 0.25, moonSize * 0.9, 0, Math.PI * 2);
+            context.clip("evenodd");
             context.fillStyle = "#eaf4f2";
             context.beginPath();
             context.arc(moonX, moonY, moonSize, 0, Math.PI * 2);
             context.fill();
-            context.fillStyle = sky[0];
-            context.beginPath();
-            context.arc(moonX + moonSize * 0.45, moonY - moonSize * 0.25, moonSize * 0.9, 0, Math.PI * 2);
-            context.fill();
+            context.restore();
         } else {
             // The sun follows the clock: up on the left at dawn, high at
             // midday, down on the right at dusk.
@@ -214,7 +246,7 @@ function createWaterScene(canvas, options) {
             const sunX = width * (0.14 + 0.72 * dayShare);
             const sunY = horizonY - Math.sin(Math.PI * dayShare) * horizonY * 0.72 + 4;
             const warm = look.time === "day" ? 0.3 : 0.55;
-            const glow = context.createRadialGradient(sunX, sunY, 2, sunX, sunY, width * 0.55);
+            const glow = context.createRadialGradient(sunX, sunY, 2, sunX, sunY, frameWidth() * 0.55);
             glow.addColorStop(0, "rgba(215, 165, 68, " + warm + ")");
             glow.addColorStop(1, "rgba(215, 165, 68, 0)");
             context.fillStyle = glow;
@@ -228,17 +260,23 @@ function createWaterScene(canvas, options) {
 
     // Cloud banks drifting slowly across.
     function paintClouds(horizonY, seconds) {
-        const cloudCount = { clear: 1, cloudy: 5, rain: 6, storm: 7, fog: 3 }[look.weather] || 1;
+        // These counts suit a phone or a narrow window; a wider sky gets more
+        // of them, spread evenly across it, so rain looks as heavy there.
+        const baseCount = { clear: 1, cloudy: 5, rain: 6, storm: 7, fog: 3 }[look.weather] || 1;
+        const cloudCount = countForWidth(baseCount, 600);
         const cloudShade = look.weather === "storm" ? "rgba(20, 30, 36, 0.55)"
             : look.weather === "rain" ? "rgba(90, 110, 116, 0.45)"
             : "rgba(170, 196, 198, 0.22)";
         context.fillStyle = cloudShade;
         for (let index = 0; index < cloudCount; index++) {
             const span = width + 240;
-            const cloudX = ((index * 137 + seconds * (6 + index)) % span) - 120;
-            const cloudY = horizonY * (0.12 + (index % 4) * 0.13);
+            const cloudX = ((index * span / cloudCount + index * 37 + seconds * (6 + index % 7)) % span) - 120;
+            // Heights and sizes scattered (the same every frame), so a sky
+            // full of clouds never lines up in tidy rows.
+            const scatter = (index * 0.618) % 1;
+            const cloudY = horizonY * (0.1 + scatter * 0.42);
             context.beginPath();
-            context.ellipse(cloudX, cloudY, 60 + (index % 3) * 22, 11 + (index % 2) * 5, 0, 0, Math.PI * 2);
+            context.ellipse(cloudX, cloudY, 56 + ((index * 7) % 5) * 12, 10 + (index % 3) * 3, 0, 0, Math.PI * 2);
             context.ellipse(cloudX + 34, cloudY - 6, 36, 10, 0, 0, Math.PI * 2);
             context.fill();
         }
@@ -277,7 +315,7 @@ function createWaterScene(canvas, options) {
     // Everything that stays put, painted into the hidden background canvas
     // when it is out of date, then copied onto the real one.
     function paintBackground(horizonY, water) {
-        const key = [canvas.width, canvas.height, horizonY, look.tier, look.time,
+        const key = [canvas.width, canvas.height, horizonY, stageHeight, look.tier, look.time,
             look.weather, look.clockMinutes].join("|");
         if (key !== backgroundKey) {
             backgroundKey = key;
@@ -321,8 +359,9 @@ function createWaterScene(canvas, options) {
         if (water.flow) {
             context.strokeStyle = "rgba(234, 244, 242, 0.16)";
             context.beginPath();
-            for (let index = 0; index < 14; index++) {
-                const x = ((index * 53 + seconds * 34) % (width + 40)) - 20;
+            const streaks = countForWidth(14, 1000);
+            for (let index = 0; index < streaks; index++) {
+                const x = ((index * (width + 40) / streaks + index * 23 + seconds * 34) % (width + 40)) - 20;
                 const y = horizonY + 18 + (index * 37) % Math.max(20, height - horizonY - 30);
                 context.moveTo(x, y);
                 context.lineTo(x + 16, y);
@@ -335,7 +374,9 @@ function createWaterScene(canvas, options) {
         if (look.weather === "rain" || look.weather === "storm") {
             context.strokeStyle = "rgba(200, 225, 228, 0.22)";
             context.lineWidth = 1;
-            const drops = look.weather === "storm" ? 90 : 55;
+            // Raindrops are spread over the whole picture, so their count
+            // follows its area: as heavy on a big screen as a small one.
+            const drops = countForArea(look.weather === "storm" ? 90 : 55, 1500000);
             // All the drops as one shape, drawn in one go.
             context.beginPath();
             for (let index = 0; index < drops; index++) {
@@ -355,7 +396,8 @@ function createWaterScene(canvas, options) {
             }
         }
         if (look.weather === "fog") {
-            const fog = context.createLinearGradient(0, horizonY - 60, 0, horizonY + 90);
+            const fogDepth = Math.max(60, stageHeight * 0.12);
+            const fog = context.createLinearGradient(0, horizonY - fogDepth, 0, horizonY + fogDepth * 1.5);
             fog.addColorStop(0, "rgba(180, 200, 202, 0)");
             fog.addColorStop(0.5, "rgba(180, 200, 202, 0.42)");
             fog.addColorStop(1, "rgba(180, 200, 202, 0.08)");
@@ -375,7 +417,7 @@ function createWaterScene(canvas, options) {
 
     // Where the rod's tip is, bending toward a point when a fish is on.
     function rodTip(pullToward, bendAmount) {
-        const restX = width * 0.8;
+        const restX = width - frameWidth() * 0.2;
         const restY = stageHeight * 0.58;
         if (!pullToward) {
             return { x: restX, y: restY };
@@ -387,14 +429,14 @@ function createWaterScene(canvas, options) {
     }
 
     function paintRod(tip) {
-        const buttX = width * 1.02;
+        const buttX = width + frameWidth() * 0.02;
         const buttY = stageHeight * 1.02;
         context.lineCap = "round";
         context.strokeStyle = "#0a1a1e";
         context.lineWidth = 5;
         context.beginPath();
         context.moveTo(buttX, buttY);
-        context.quadraticCurveTo(width * 0.9, stageHeight * 0.72, tip.x, tip.y);
+        context.quadraticCurveTo(width - frameWidth() * 0.1, stageHeight * 0.72, tip.x, tip.y);
         context.stroke();
         context.strokeStyle = "rgba(143, 173, 176, 0.5)";
         context.lineWidth = 1.2;
@@ -549,7 +591,7 @@ function createWaterScene(canvas, options) {
 
         // Where the fish is during a fight: darting about around the bobber.
         const fishPoint = {
-            x: width * (0.42 + Math.sin(seconds * 1.3) * 0.16 + Math.sin(seconds * 3.1) * 0.03),
+            x: width * 0.42 + frameWidth() * (Math.sin(seconds * 1.3) * 0.16 + Math.sin(seconds * 3.1) * 0.03),
             y: horizonY + waterHeight * (distance + 0.04 + Math.sin(seconds * 0.8) * 0.03)
         };
 
@@ -621,7 +663,7 @@ function createWaterScene(canvas, options) {
 
         if (mode === "reel" || mode === "jump") {
             const progress = Math.max(0, Math.min(1, typeof action.progress === "number" ? action.progress : 0.3));
-            const fishX = width * (0.46 + Math.sin(seconds * 1.1) * 0.08 * (1 - progress));
+            const fishX = width * 0.46 + frameWidth() * Math.sin(seconds * 1.1) * 0.08 * (1 - progress);
             const fishY = horizonY + waterHeight * (distance + (0.8 - distance) * progress);
             const scale = 0.6 + progress * 0.9;
             const tip = rodTip({ x: fishX, y: fishY }, 1.1);
@@ -655,7 +697,7 @@ function createWaterScene(canvas, options) {
             context.moveTo(tip.x, tip.y);
             for (let step = 1; step <= 8; step++) {
                 const wiggle = (step % 2 ? 1 : -1) * 9 * (1 - settle);
-                context.lineTo(tip.x - step * width * 0.03, tip.y + step * stageHeight * 0.018 + wiggle);
+                context.lineTo(tip.x - step * frameWidth() * 0.03, tip.y + step * stageHeight * 0.018 + wiggle);
             }
             context.stroke();
         }
