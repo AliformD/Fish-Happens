@@ -31,7 +31,7 @@ const {
     computeHooksetMissEscapeChance, rollHooksetMissEscape, computeCatchAfterHooksetChance,
     judgeBiteReaction, applyQuickHook, computeSlowReactionEscapeChance, rollSlowReactionEscape,
     decideCatchAfterHookset, finishCastEscaped,
-    buildRodPullPattern, computeRodPullGapRange, judgeRodPullPress, findMissedRodPullBeats,
+    buildRodPullPattern, computeRodPullRhythm, judgeRodPullPress, findMissedRodPullBeats,
     computeRodPullMissEscapeChance, computeCatchAfterRodPullChance,
     computeMaxDragLb, getDragFraction, setDragFraction, computeDragSettingLb, computeDragEffects,
     createFightSession, advanceFight, describeFightLoss,
@@ -862,34 +862,50 @@ check("rarer fish ask for longer rhythms - 3 beats for common up to 7 for legend
         buildRodPullPattern(store, { rarity: rarity, type: "fish" }).offsets.length);
     return counts.join(",") === "3,4,5,6,7,7";
 })());
-check("a rhythm starts at zero and every gap falls inside that fish's own gap range", (function () {
+check("a rhythm starts at zero and every gap is one of that fish's own note lengths, 0.3 to 1.2 seconds", (function () {
     for (const rarity of store.vocabulary.rarities) {
-        const range = computeRodPullGapRange(store, { rarity: rarity, type: "fish" });
+        const lengths = computeRodPullRhythm(store, { rarity: rarity, type: "fish" }).choices.map(choice => choice.ms);
         for (let index = 0; index < 100; index++) {
             const offsets = buildRodPullPattern(store, { rarity: rarity, type: "fish" }).offsets;
             if (offsets[0] !== 0) { return false; }
             for (let beat = 1; beat < offsets.length; beat++) {
                 const gap = offsets[beat] - offsets[beat - 1];
-                if (gap < Math.floor(range[0]) || gap > Math.ceil(range[1])) { return false; }
+                if (!lengths.includes(gap) || gap < 300 || gap > 1200) { return false; }
             }
         }
     }
     return true;
 })());
-check("Rod pull gaps: a common fish rolls 1.4-2.5s between notes, a mythic 0.8-1.2s (Angel, 2026-10-01)", (function () {
-    const common = computeRodPullGapRange(store, { rarity: "common", type: "fish" });
-    const mythic = computeRodPullGapRange(store, { rarity: "mythic", type: "fish" });
-    return common[0] === rodPullConfig.beat_gap_ms_easiest[0] && common[1] === rodPullConfig.beat_gap_ms_easiest[1]
-        && mythic[0] === rodPullConfig.beat_gap_ms_hardest[0] && mythic[1] === rodPullConfig.beat_gap_ms_hardest[1]
-        && common[1] === 2500 && mythic[0] === 800;
+check("Rod pull tempo: a common fish's quarter note is 1.2s and a mythic's 0.6s - so a common plays 0.6/0.9/1.2s gaps (Angel, 2026-10-01)", (function () {
+    const common = computeRodPullRhythm(store, { rarity: "common", type: "fish" });
+    const mythic = computeRodPullRhythm(store, { rarity: "mythic", type: "fish" });
+    return common.quarterNoteMs === 1200 && mythic.quarterNoteMs === 600
+        && common.choices.map(choice => choice.ms).join(",") === "600,900,1200"
+        && Math.min(...mythic.choices.map(choice => choice.ms)) === 300;
 })());
-check("every step up the rarity ladder shortens both ends of the gap range", (function () {
-    const ranges = store.vocabulary.rarities.map(rarity => computeRodPullGapRange(store, { rarity: rarity, type: "fish" }));
-    return ranges.every((range, index) => index === 0
-        || (range[0] < ranges[index - 1][0] && range[1] < ranges[index - 1][1]));
+check("rarer fish play faster - every step up the rarity ladder shortens the average gap", (function () {
+    const averages = store.vocabulary.rarities.map(rarity => {
+        const choices = computeRodPullRhythm(store, { rarity: rarity, type: "fish" }).choices;
+        const total = choices.reduce((sum, choice) => sum + choice.weight, 0);
+        return choices.reduce((sum, choice) => sum + choice.ms * choice.weight, 0) / total;
+    });
+    return averages.every((average, index) => index === 0 || average < averages[index - 1]);
 })());
-check("junk and special items get the easy, roomy gaps",
-    computeRodPullGapRange(store, { rarity: "rare", type: "junk" })[1] === rodPullConfig.beat_gap_ms_easiest[1]);
+check("a rhythm is never all one gap, and never has the same gap three times running", (function () {
+    for (const rarity of store.vocabulary.rarities) {
+        for (let index = 0; index < 300; index++) {
+            const offsets = buildRodPullPattern(store, { rarity: rarity, type: "fish" }).offsets;
+            const gaps = offsets.slice(1).map((offset, beat) => offset - offsets[beat]);
+            if (gaps.length >= 2 && gaps.every(gap => gap === gaps[0])) { return false; }
+            for (let beat = 2; beat < gaps.length; beat++) {
+                if (gaps[beat] === gaps[beat - 1] && gaps[beat] === gaps[beat - 2]) { return false; }
+            }
+        }
+    }
+    return true;
+})());
+check("junk and special items play at the easy, common tempo",
+    computeRodPullRhythm(store, { rarity: "rare", type: "junk" }).quarterNoteMs === 1200);
 check("and it is a real rhythm, not the same pattern every time", (function () {
     const seen = new Set();
     for (let index = 0; index < 50; index++) {

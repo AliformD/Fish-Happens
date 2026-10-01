@@ -22,18 +22,22 @@ function getRodPullConfig(store) {
         return typeof config[fieldName] === "number" ? config[fieldName] : fallback;
     }
 
-    // A [shortest, longest] pair, or the fallback when it is missing or bad.
-    function rangeOr(fieldName, fallback) {
-        const range = config[fieldName];
-        return Array.isArray(range) && range.length === 2
-            && typeof range[0] === "number" && typeof range[1] === "number" && range[0] > 0
-            ? [Math.min(range[0], range[1]), Math.max(range[0], range[1])]
-            : fallback;
-    }
+    // The note lengths a rhythm is built from - see _comment_rhythm in
+    // game_config.json. A broken list falls back to plain eighths and
+    // quarters.
+    const noteValues = Array.isArray(config.note_values)
+        ? config.note_values.filter(note => note && typeof note.beats === "number" && note.beats > 0)
+        : [];
 
     return {
-        beatGapEasiestMs: rangeOr("beat_gap_ms_easiest", [1400, 2500]),
-        beatGapHardestMs: rangeOr("beat_gap_ms_hardest", [800, 1200]),
+        quarterNoteMsEasiest: numberOr("quarter_note_ms_easiest", 1200),
+        quarterNoteMsHardest: numberOr("quarter_note_ms_hardest", 600),
+        gapMsMin: numberOr("gap_ms_min", 300),
+        gapMsMax: numberOr("gap_ms_max", 1200),
+        noteValues: noteValues.length > 0 ? noteValues : [
+            { name: "eighth", beats: 0.5, weight_easiest: 1, weight_hardest: 1 },
+            { name: "quarter", beats: 1, weight_easiest: 1, weight_hardest: 1 }
+        ],
         defaultBeats: numberOr("default_beats", 3),
         graceMs: numberOr("grace_ms", 120),
         offBeatMs: numberOr("off_beat_ms", 250),
@@ -46,31 +50,72 @@ function getRodPullConfig(store) {
 }
 
 /**
- * The range the gaps between this fish's beats are rolled from, in
- * milliseconds: rod_pull.beat_gap_ms_easiest for a common fish, sliding
- * evenly to beat_gap_ms_hardest for a mythic one (computeRarityScore,
- * js/game/fight.js). Junk and special items count as common.
+ * The rhythm a fish plays its Rod pull in: its tempo, and the note lengths
+ * its gaps can be, each with the weight it is picked by. A common fish plays
+ * at rod_pull.quarter_note_ms_easiest and a mythic at quarter_note_ms_hardest,
+ * with the rarities in between sliding evenly (computeRarityScore,
+ * js/game/fight.js); each note's weight slides the same way. Notes that come
+ * out shorter than gap_ms_min or longer than gap_ms_max at this tempo, or
+ * that have no weight for this fish, are left out. Junk and special items
+ * count as common. (Angel, 2026-10-01.)
  *
- * Returns [shortest, longest].
+ * Returns { quarterNoteMs, choices: [{ name, ms, weight }] }.
  */
-function computeRodPullGapRange(store, catchable) {
+function computeRodPullRhythm(store, catchable) {
     const config = getRodPullConfig(store);
     const share = computeRarityScore(store, catchable);
-    const easiest = config.beatGapEasiestMs;
-    const hardest = config.beatGapHardestMs;
-    return [
-        easiest[0] + (hardest[0] - easiest[0]) * share,
-        easiest[1] + (hardest[1] - easiest[1]) * share
-    ];
+    const slide = (from, to) => from + (to - from) * share;
+    const quarterNoteMs = slide(config.quarterNoteMsEasiest, config.quarterNoteMsHardest);
+
+    const choices = [];
+    for (const note of config.noteValues) {
+        const ms = Math.round(note.beats * quarterNoteMs);
+        const weight = slide(
+            typeof note.weight_easiest === "number" ? note.weight_easiest : 1,
+            typeof note.weight_hardest === "number" ? note.weight_hardest : 1);
+        if (ms >= config.gapMsMin && ms <= config.gapMsMax && weight > 0) {
+            choices.push({ name: note.name || String(note.beats), ms: ms, weight: weight });
+        }
+    }
+
+    // Nothing fits at all (a badly edited config): one plain gap at the tempo,
+    // kept inside the limits.
+    if (choices.length === 0) {
+        choices.push({ name: "quarter", weight: 1,
+            ms: Math.round(Math.max(config.gapMsMin, Math.min(config.gapMsMax, quarterNoteMs))) });
+    }
+    return { quarterNoteMs: quarterNoteMs, choices: choices };
+}
+
+/**
+ * Picks one gap from the rhythm's choices by weight, leaving out any length
+ * in notAllowed.
+ */
+function pickRodPullGap(choices, notAllowed) {
+    const allowed = choices.filter(choice => notAllowed.indexOf(choice.ms) === -1);
+    const pool = allowed.length > 0 ? allowed : choices;
+    let total = 0;
+    for (const choice of pool) {
+        total += choice.weight;
+    }
+    let roll = randomBetween(0, total);
+    for (const choice of pool) {
+        roll -= choice.weight;
+        if (roll <= 0) {
+            return choice.ms;
+        }
+    }
+    return pool[pool.length - 1].ms;
 }
 
 /**
  * The rhythm for one fish: when each beat falls, in milliseconds after the
  * first one (which is always at 0). How many beats comes from the fish's own
- * tier (rod_pull_beats - 3 for common up to 7 for legendary and mythic); the
- * gap before each beat is rolled fresh from computeRodPullGapRange, so the
- * pattern has a real rhythm rather than a metronome, and rarer fish play it
- * faster. (Angel, 2026-10-01.)
+ * tier (rod_pull_beats - 3 for common up to 7 for legendary and mythic). The
+ * gaps are note lengths from computeRodPullRhythm - eighth, eighth, quarter
+ * and so on - so the player has to read each pattern rather than tap along
+ * to a steady beat. The same gap never comes three times running, and every
+ * pattern has at least two different gaps in it. (Angel, 2026-10-01.)
  *
  * Returns { offsets } - one number per beat, in order.
  */
@@ -79,11 +124,27 @@ function buildRodPullPattern(store, catchable) {
     const tier = getFightSettings(store, catchable);
     const beatCount = Math.max(1, Math.round(typeof tier.rod_pull_beats === "number"
         ? tier.rod_pull_beats : config.defaultBeats));
-    const gapRange = computeRodPullGapRange(store, catchable);
+    const choices = computeRodPullRhythm(store, catchable).choices;
+
+    const gaps = [];
+    for (let index = 1; index < beatCount; index++) {
+        const notAllowed = [];
+        const count = gaps.length;
+
+        // Not three of the same gap in a row...
+        if (count >= 2 && gaps[count - 1] === gaps[count - 2]) {
+            notAllowed.push(gaps[count - 1]);
+        }
+        // ...and the last gap makes sure the pattern is never all one length.
+        if (index === beatCount - 1 && count >= 1 && gaps.every(gap => gap === gaps[0])) {
+            notAllowed.push(gaps[0]);
+        }
+        gaps.push(pickRodPullGap(choices, notAllowed));
+    }
 
     const offsets = [0];
-    for (let index = 1; index < beatCount; index++) {
-        offsets.push(offsets[index - 1] + Math.round(randomBetween(gapRange[0], gapRange[1])));
+    for (const gap of gaps) {
+        offsets.push(offsets[offsets.length - 1] + gap);
     }
     return { offsets: offsets };
 }
