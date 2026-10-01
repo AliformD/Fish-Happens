@@ -116,11 +116,13 @@
       }
     ],
     "rarity_odds": {
+      "rarity_odds": {
       "common": 30,
-      "uncommon": 38,
-      "rare": 22,
+      "uncommon": 40,
+      "rare": 18,
       "epic": 8,
-      "legendary": 2
+      "legendary": 3,
+      "mythic": 1
     },
     "pity": {
       "rarity": "epic",
@@ -140,12 +142,14 @@
         "pool": "baits_lures_rigs"
       }
     ],
-    "rarity_odds": {
+   "rarity_odds": {
+      "rarity_odds": {
       "common": 30,
-      "uncommon": 38,
-      "rare": 22,
+      "uncommon": 40,
+      "rare": 18,
       "epic": 8,
-      "legendary": 2
+      "legendary": 3,
+      "mythic": 1
     },
     "pity": {
       "rarity": "epic",
@@ -170,8 +174,8 @@
       "uncommon": 30,
       "rare": 30,
       "epic": 17,
-      "legendary": 7,
-      "mythic": 1
+      "legendary": 6,
+      "mythic": 2
     },
     "pity": {
       "rarity": "legendary",
@@ -196,8 +200,8 @@
       "uncommon": 30,
       "rare": 30,
       "epic": 17,
-      "legendary": 7,
-      "mythic": 1
+      "legendary": 6,
+      "mythic": 2
     },
     "pity": {
       "rarity": "legendary",
