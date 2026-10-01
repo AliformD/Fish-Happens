@@ -150,7 +150,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log("");
     console.log("Fish Happens - content build");
     console.log("");
-    await buildOnce(false);
+    const built = await buildOnce(false);
+
+    // A failed one-off build must exit with an error so play.bat and
+    // play.command stop and show the message instead of launching the game
+    // with the old bundle. Watch mode keeps running so the file can be fixed.
+    if (!built && !wantsWatch) {
+        process.exit(1);
+    }
 
     if (wantsWatch) {
         console.log("  watching data/ - press Ctrl+C to stop");

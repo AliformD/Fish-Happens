@@ -245,11 +245,16 @@ function makeRequirementsBlock(app, catchable, phase) {
 function makeBuyInfoButton(app, catchable, targetPhase) {
     const price = computeJournalInfoPrice(app.store, catchable, targetPhase);
     const canAfford = app.gameState.money >= price;
-    const what = targetPhase >= 4 ? "Learn everything it needs" : "Learn what it is";
+    const what = targetPhase >= 4 ? "Learn everything it needs"
+        : targetPhase === 3 ? "Learn what it is"
+        : "Ask around about it";
 
     const wrap = makeElement("div", "journal-buy");
+    // Asking around about a fish never seen sits on every "?????" card at
+    // this venue, so it is a quiet link rather than a full-width button.
+    const buttonStyle = targetPhase === 2 ? "link-button" : "secondary-button";
     wrap.appendChild(makeButton(what + " for " + formatMoney(price),
-        canAfford ? "secondary-button" : "secondary-button journal-buy-short",
+        canAfford ? buttonStyle : buttonStyle + " journal-buy-short",
         function () {
             const confirmed = window.confirm(
                 "Pay " + formatMoney(price) + " to fill in more of this Journal card?"
@@ -386,7 +391,9 @@ function makeKnownCard(app, catchable, phase) {
  * shape stays dark - but the hints it left are written down here.
  */
 function makeGlimpsedCard(app, catchable) {
-    const record = app.gameState.glimpsed[catchable.id];
+    // A card bought up from "?????" has no glimpse behind it - only the
+    // rumours that were paid for (Angel, 2026-10-01).
+    const record = (app.gameState.glimpsed || {})[catchable.id] || null;
     const card = makeElement("div", "journal-card journal-glimpsed");
 
     const top = makeElement("div", "journal-top");
@@ -398,18 +405,24 @@ function makeGlimpsedCard(app, catchable) {
     heading.appendChild(makeTag("Spotted", "type"));
     titleBlock.appendChild(heading);
 
-    titleBlock.appendChild(makeElement("div", "journal-quickstats",
-        "Spotted " + record.count + (record.count === 1 ? " time" : " times") + ", never landed"));
+    titleBlock.appendChild(makeElement("div", "journal-quickstats", record
+        ? "Spotted " + record.count + (record.count === 1 ? " time" : " times") + ", never landed"
+        : "Never seen - you paid around the dock for this"));
     top.appendChild(titleBlock);
     card.appendChild(top);
 
-    const lastPlace = record.lastLocation ? findById(app.store, record.lastLocation) : null;
+    const lastPlace = record && record.lastLocation ? findById(app.store, record.lastLocation) : null;
     if (lastPlace) {
         card.appendChild(makeElement("p", "hint",
             "Last seen at " + lastPlace.name + (record.lastTime ? ", at " + record.lastTime : "") + "."));
     }
 
-    const hints = Array.isArray(record.hints) ? record.hints : [];
+    const hints = (record && Array.isArray(record.hints) ? record.hints : []).slice();
+    if ((app.gameState.journalInfoBought || {})[catchable.id] >= 2) {
+        for (const rumour of listJournalRumours(catchable)) {
+            hints.push(rumour);
+        }
+    }
     if (hints.length > 0) {
         const hintRows = hints.map(hint => makeElement("p", "journal-glimpse-hint", hint));
         card.appendChild(makeBox("div", "journal-glimpse-hints", hintRows));
@@ -444,6 +457,12 @@ function makeUnknownCard(app, catchable) {
 
     top.appendChild(titleBlock);
     card.appendChild(top);
+
+    // A fish that lives right where you are fishing can be asked about for a
+    // price, even if it has never shown itself (Angel, 2026-10-01).
+    if (canBuyJournalInfo(app.store, app.gameState, catchable).ok) {
+        card.appendChild(makeBuyInfoButton(app, catchable, 2));
+    }
 
     return card;
 }

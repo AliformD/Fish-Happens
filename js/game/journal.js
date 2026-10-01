@@ -603,6 +603,7 @@ function getJournalCardConfig(store) {
     }
     return {
         fullInfoCatches: numberOr(config.full_info_catches, 5),
+        spottedInfoMultiplier: numberOr(config.buy_spotted_info_multiplier, 2),
         basicInfoMultiplier: numberOr(config.buy_basic_info_multiplier, 5),
         fullInfoMultiplier: numberOr(config.buy_full_info_multiplier, 12),
         minPrice: numberOr(config.min_price, 25),
@@ -730,18 +731,75 @@ function estimateFishValue(store, catchable) {
 }
 
 /**
- * What it costs to move a card up to targetPhase (3 or 4) with money.
+ * What it costs to move a card up to targetPhase (2, 3 or 4) with money.
  */
 function computeJournalInfoPrice(store, catchable, targetPhase) {
     const config = getJournalCardConfig(store);
-    const multiplier = targetPhase >= 4 ? config.fullInfoMultiplier : config.basicInfoMultiplier;
+    const multiplier = targetPhase >= 4 ? config.fullInfoMultiplier
+        : targetPhase === 3 ? config.basicInfoMultiplier
+        : config.spottedInfoMultiplier;
     return Math.max(config.minPrice, Math.round(estimateFishValue(store, catchable) * multiplier));
 }
 
 /**
- * Buys a Journal card's next phase of info. Only a card that is already at
- * phase 2 or 3 can be bought up - a fish you have never even glimpsed stays a
- * mystery. Returns { ok, message }.
+ * True when the fish lives at the venue the player is fishing right now. A
+ * fish nobody has ever seen can only be asked about here, so a creek angler
+ * can't buy their way through the ocean's fish (Angel, 2026-10-01).
+ */
+function livesAtCurrentLocation(gameState, catchable) {
+    const wanted = listWantedLocations(catchable);
+    const here = gameState.world ? gameState.world.location : null;
+    return wanted.length === 0 || wanted.includes(here);
+}
+
+/**
+ * Can this card be bought up from where the player is standing? A fish card
+ * at phase 2 or 3 can be bought up anywhere, as before. A fish never seen at
+ * all (phase 1) only at a venue it lives in. Returns { ok, message }.
+ */
+function canBuyJournalInfo(store, gameState, catchable) {
+    if (!catchable || catchable.type !== "fish") {
+        return { ok: false, message: "Only fish have anything to learn about." };
+    }
+    const phase = computeJournalPhase(store, gameState, catchable.id);
+    if (phase >= 4) {
+        return { ok: false, message: "You already know everything about this fish." };
+    }
+    if (phase < 2 && !livesAtCurrentLocation(gameState, catchable)) {
+        return { ok: false, message: "Ask about this fish where it lives - go fishing there first." };
+    }
+    return { ok: true, message: "" };
+}
+
+/**
+ * A rumour or two about a fish bought up from phase 1 - where it keeps and
+ * when it feeds, but never what it bites on (that is what catching it, or
+ * the dearer info, is for). Worked out from the fish's own requirements so
+ * every fish has something, and the same fish always says the same thing.
+ */
+function listJournalRumours(catchable) {
+    const requires = catchable.requires || {};
+    const rumours = [];
+
+    if (Array.isArray(requires.depth) && requires.depth.length > 0) {
+        rumours.push("Locals say it keeps to " + joinWithOr(requires.depth) + " water.");
+    }
+    if (Array.isArray(requires.time) && requires.time.length > 0) {
+        rumours.push("It's only ever been seen at " + joinWithOr(requires.time) + ".");
+    }
+    if (typeof requires.min_line_lb === "number" && requires.min_line_lb >= 20) {
+        rumours.push("Whatever it is, it has snapped plenty of light line.");
+    }
+    if (rumours.length === 0) {
+        rumours.push("Nobody at the dock can agree on what it is.");
+    }
+    return rumours.slice(0, 2);
+}
+
+/**
+ * Buys a Journal card's next phase of info. A fish never seen at all can be
+ * bought up to phase 2 only at a venue it lives in; after that it can be
+ * bought up anywhere. Returns { ok, message }.
  */
 function buyJournalInfo(store, gameState, contentId) {
     const catchable = store.byId[contentId];
@@ -749,10 +807,12 @@ function buyJournalInfo(store, gameState, contentId) {
         return { ok: false, message: "That fish is not in the game any more." };
     }
 
-    const phase = computeJournalPhase(store, gameState, contentId);
-    if (phase < 2) {
-        return { ok: false, message: "You need to at least spot this fish before you can learn about it." };
+    const allowed = canBuyJournalInfo(store, gameState, catchable);
+    if (!allowed.ok) {
+        return allowed;
     }
+
+    const phase = computeJournalPhase(store, gameState, contentId);
     if (phase >= 4) {
         return { ok: false, message: "You already know everything about this fish." };
     }

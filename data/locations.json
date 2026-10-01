@@ -2,6 +2,7 @@
   {
     "id": "cypress_creek_texas",
     "name": "Cypress Creek, Texas",
+    "title": "Cypress Creek Regular",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -23,6 +24,7 @@
   {
     "id": "river_bend",
     "name": "Cypress River Bend",
+    "title": "Keeper of the Bend",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -41,6 +43,7 @@
   {
     "id": "nile_river_egypt",
     "name": "Nile River, Egypt",
+    "title": "Pharaoh of the Nile",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -58,6 +61,7 @@
   {
     "id": "amazon_river_brazil",
     "name": "Amazon River, Brazil",
+    "title": "Amazon Legend",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -75,6 +79,7 @@
   {
     "id": "caspian_sea",
     "name": "Caspian Sea",
+    "title": "Caspian Sturgeon Hunter",
     "water_type": "brackish",
     "available_depths": [
       "shallow",
@@ -97,6 +102,7 @@
   {
     "id": "lake_erie",
     "name": "Lake Erie",
+    "title": "Erie Walleye Whisperer",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -119,6 +125,7 @@
   {
     "id": "lake_malawi",
     "name": "Lake Malawi",
+    "title": "Malawi Cichlid Sage",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -140,6 +147,7 @@
   {
     "id": "osaka_bay",
     "name": "Osaka Bay",
+    "title": "Osaka Bay Sensei",
     "water_type": "saltwater",
     "available_depths": [
       "shallow",
@@ -162,6 +170,7 @@
   {
     "id": "salt_jetty",
     "name": "Inlet Rock Jetty",
+    "title": "Jetty Rat",
     "water_type": "saltwater",
     "available_depths": [
       "mid",
@@ -183,6 +192,7 @@
   {
     "id": "offshore_wreck",
     "name": "The Offshore Wreck",
+    "title": "Ghost of the Wreck",
     "water_type": "saltwater",
     "available_depths": [
       "deep"
@@ -202,6 +212,7 @@
   {
     "id": "key_west_florida",
     "name": "Key West, Florida",
+    "title": "Key West Flats Legend",
     "water_type": "saltwater",
     "available_depths": [
       "shallow",
@@ -224,6 +235,7 @@
   {
     "id": "mozambique",
     "name": "Mozambique",
+    "title": "Mozambique Marlin Chaser",
     "water_type": "saltwater",
     "available_depths": [
       "shallow",
@@ -246,6 +258,7 @@
   {
     "id": "new_zealand",
     "name": "New Zealand",
+    "title": "Kiwi Deep Runner",
     "water_type": "saltwater",
     "available_depths": [
       "shallow",

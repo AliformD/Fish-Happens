@@ -79,7 +79,10 @@ const {
     previewPool, performCast, ensureFreeBaitAvailable, CONTENT_FILES, CATEGORY_TABLES, recordEvent,
     recordGlimpse, hasBeenGlimpsed, computeJournalPhase, makeNameAnagram, computeJournalInfoPrice,
     buyJournalInfo, listFishRequirements, countRevealedRequirements, estimateFishValue,
-    listDiscoveredMarketTargets
+    listDiscoveredMarketTargets,
+    canBuyJournalInfo, listJournalRumours, livesAtCurrentLocation,
+    getTitleConfig, describeTitleName, listTitles, hasEarnedTitle, getEquippedTitleLocation,
+    isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -603,7 +606,7 @@ check("after 10 sales a rare fish's bonus is well ahead of a common's",
         > computeRepeatSaleMultiplier(10, curvedEconomyConfig, "common") + 0.5);
 check("a rarity with no curve listed falls back to the straight line",
     Math.abs(computeRepeatSaleMultiplier(4, curvedEconomyConfig, "epic") - 1.12) < 0.0001);
-check("at Cypress Creek a worm alone catches the commons, but every uncommon needs a different bait or lure (Angel, 2026-09-28)",
+check("at Cypress Creek a worm alone catches most of the commons, but every uncommon needs a different bait or lure (Angel, 2026-09-28; bass need lures since 2026-10-01)",
     (function () {
         const creekFish = store.lists.fish.filter(fish => fish.requires
             && (fish.requires.locations || []).includes("cypress_creek_texas"));
@@ -611,7 +614,8 @@ check("at Cypress Creek a worm alone catches the commons, but every uncommon nee
         const uncommons = creekFish.filter(fish => fish.rarity === "uncommon");
         const takesWorm = fish => !fish.requires.bait_tags || fish.requires.bait_tags.includes("worm");
         return uncommons.length > 0 && uncommons.every(fish => !takesWorm(fish))
-            && commons.filter(takesWorm).length >= commons.length - 1;
+            && commons.filter(takesWorm).length > commons.length / 2
+            && !takesWorm(store.byId.largemouth_bass);
     })());
 check("the real game_config gives every rarity above common a curve",
     ["uncommon", "rare", "epic", "legendary", "mythic"].every(rarity =>
@@ -2054,7 +2058,11 @@ check("and nothing bites about as often as three fish in a row all refusing", (f
             empty += 1;
         }
     }
-    return expected > 0.005 && Math.abs(empty / casts - expected) < 0.015;
+    // The formula treats the three fish as fully independent, which runs
+    // about a point high once most fish refuse a worm (Angel's 2026-10-01
+    // creek edits took worms off bass, warmouth and golden shiner), so
+    // allow 2.5 points rather than 1.5.
+    return expected > 0.005 && Math.abs(empty / casts - expected) < 0.025;
 })(), "the old pool covers " + (previewPool(store, biteTestGear, biteTestWorld, false).totalWeight
     / buildSpawnPool(store, biteTestGear, biteTestWorld, biteTestState).totalWeight * 100).toFixed(1) + "% of the spawn weight");
 
@@ -2883,7 +2891,10 @@ check("on average, selling what comes out of a Tackle Box gets back less than th
         const state = richPlayer();
         return store.lists.tackleboxes.every(box => {
             let total = 0;
-            const rolls = 1500;
+            // Plenty of rolls: since Angel's 2026-10-01 odds a creek box can
+            // drop a rare mythic worth ~70 boxes, and a few hundred rolls
+            // let one or two of those swing the average past the line.
+            const rolls = 10000;
             for (let attempt = 0; attempt < rolls; attempt++) {
                 const result = rollTackleBoxContents(store, state, box)[0];
                 total += gearSellPrice(store, result.gear, result.rarityGiven);
@@ -5652,11 +5663,14 @@ check("computeSpeciesBonus rises above 1 at max familiarity, and computeSellPric
         const speciesBonus = computeSpeciesBonus(store, state, A_FISH);
         const priceDetails = computeSellPrice(store, state, { contentId: A_FISH.id, sizeInPounds: A_FISH.size_lb.min });
 
+        // The venue multiplier and the never-below-1 floor are part of the
+        // real formula too - a 1-coin creek fish sits right on that floor.
         return speciesBonus > 1
             && priceDetails.speciesBonusMultiplier === speciesBonus
             && Math.abs(priceDetails.finalPrice
-                - (priceDetails.baseValue * priceDetails.sizeMultiplier * priceDetails.repeatSaleMultiplier
-                    * priceDetails.bonusMultiplier * priceDetails.hooksetBonus * priceDetails.speciesBonusMultiplier)
+                - Math.max(1, priceDetails.baseValue * priceDetails.sizeMultiplier * priceDetails.repeatSaleMultiplier
+                    * priceDetails.bonusMultiplier * priceDetails.hooksetBonus * priceDetails.speciesBonusMultiplier
+                    * priceDetails.venueMultiplier)
                 ) < 0.0001;
     })());
 check("missing content still returns speciesBonusMultiplier 1, same shape as every other multiplier",
@@ -5685,6 +5699,111 @@ check("catching the real bluegill up past its first real rank-up reveals bait fi
     })());
 
 // ---------------------------------------------------------------------------
+group("Venue titles (Angel, 2026-10-01)");
+
+function stateWithEveryFishCaughtAt(locationId) {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    for (const fish of store.lists.fish) {
+        const wanted = (fish.requires && fish.requires.locations) || [];
+        if (wanted.length === 0 || wanted.includes(locationId)) {
+            state.journal[fish.id] = { count: 1, firstCaughtDay: 1, conditionsSeen: [] };
+        }
+    }
+    return state;
+}
+
+check("every real venue has its own title written in locations.json",
+    store.lists.locations.every(place => typeof place.title === "string" && place.title.length > 0)
+    && new Set(store.lists.locations.map(place => place.title)).size === store.lists.locations.length);
+
+check("a new player has earned no titles and can't wear one",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        return listTitles(store, state).every(row => !row.earned)
+            && equipTitle(store, state, "cypress_creek_texas").ok === false
+            && state.equippedTitle === null;
+    })());
+
+check("catching every fish at a venue earns its title, and wearing it is free",
+    (function () {
+        const state = stateWithEveryFishCaughtAt("cypress_creek_texas");
+        const moneyBefore = state.money;
+        const result = equipTitle(store, state, "cypress_creek_texas");
+        return hasEarnedTitle(store, state, "cypress_creek_texas") && result.ok
+            && state.money === moneyBefore
+            && getEquippedTitleLocation(store, state) === "cypress_creek_texas"
+            && isTitleActiveHere(store, state);
+    })());
+
+check("a worn title adds its sell bonus only to fish caught at its own venue",
+    (function () {
+        const state = stateWithEveryFishCaughtAt("cypress_creek_texas");
+        const fish = store.byId.largemouth_bass;
+        const caughtHere = { contentId: fish.id, sizeInPounds: fish.size_lb.max, caughtAtLocation: "cypress_creek_texas" };
+        const caughtElsewhere = { contentId: fish.id, sizeInPounds: fish.size_lb.max, caughtAtLocation: "lake_erie" };
+        const plainHere = computeSellPrice(store, state, caughtHere).finalPrice;
+        const plainElsewhere = computeSellPrice(store, state, caughtElsewhere).finalPrice;
+        equipTitle(store, state, "cypress_creek_texas");
+        const titledHere = computeSellPrice(store, state, caughtHere);
+        const titledElsewhere = computeSellPrice(store, state, caughtElsewhere).finalPrice;
+        const bonus = getTitleConfig(store).sellBonus;
+        return Math.abs(titledHere.finalPrice - plainHere * (1 + bonus)) < 0.0001
+            && titledHere.speciesBonusesApplying.some(row => row.label.indexOf("Title") === 0)
+            && titledElsewhere === plainElsewhere;
+    })());
+
+check("taking the title off removes the bonus",
+    (function () {
+        const state = stateWithEveryFishCaughtAt("cypress_creek_texas");
+        equipTitle(store, state, "cypress_creek_texas");
+        equipTitle(store, state, null);
+        return getEquippedTitleLocation(store, state) === null && !isTitleActiveHere(store, state);
+    })());
+
+check("a title only knocks money off boats while you are at its venue",
+    (function () {
+        const state = stateWithEveryFishCaughtAt("cypress_creek_texas");
+        const creek = store.byId.cypress_creek_texas;
+        const boat = store.lists.boats[0];
+        const discount = getTitleConfig(store).boatRentalDiscount;
+        const before = computeBoatRentalCost(store, state, creek).cost;
+        equipTitle(store, state, "cypress_creek_texas");
+        const rentalHere = computeBoatRentalCost(store, state, creek);
+        const boatHere = computeBoatPurchaseCost(store, state, boat);
+        state.world.location = "river_bend";
+        const boatAway = computeBoatPurchaseCost(store, state, boat);
+        return before === creek.boat_rental_cost
+            && rentalHere.cost === Math.round(creek.boat_rental_cost * (1 - discount)) && rentalHere.discounted
+            && boatHere.cost < boat.cost && boatAway.cost === boat.cost;
+    })());
+
+check("renting and buying a boat charge the discounted price",
+    (function () {
+        const state = stateWithEveryFishCaughtAt("cypress_creek_texas");
+        equipTitle(store, state, "cypress_creek_texas");
+        state.world.time = (store.gameConfig.boats.rentable_time_bands || ["day"])[0];
+        state.money = 100000;
+        const rentPrice = computeBoatRentalCost(store, state, store.byId.cypress_creek_texas).cost;
+        const rented = rentBoat(store, state);
+        const afterRent = state.money;
+        const boat = store.lists.boats.find(item => !item.requires_boat);
+        const boatPrice = computeBoatPurchaseCost(store, state, boat).cost;
+        const bought = buyBoat(store, state, boat.id);
+        return rented.ok && afterRent === 100000 - rentPrice
+            && bought.ok && state.money === afterRent - boatPrice && boatPrice < boat.cost;
+    })());
+
+check("a worn title that is somehow not earned (an edited save) pays nothing",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.equippedTitle = "cypress_creek_texas";
+        return getEquippedTitleLocation(store, state) === null
+            && computeBoatRentalCost(store, state, store.byId.cypress_creek_texas).discounted === false;
+    })());
+
 group("Venue mastery (roadmap 2, phase 32)");
 
 const venueTestStore = {
@@ -7617,12 +7736,68 @@ check("the jumbled name is the same letters as the real name, the same every tim
         return true;
     })());
 
-check("info can't be bought on a fish never seen",
+// Angel, 2026-10-01: a fish never seen can be asked about for a price, but
+// only at a venue it lives in, and only fish.
+const neverSeenAwayFish = store.lists.fish.find(fish =>
+    fish.requires && Array.isArray(fish.requires.locations) && fish.requires.locations.length > 0
+    && !fish.requires.locations.includes("cypress_creek_texas"));
+const creekOnlyFish = store.byId.alligator_gar;
+
+check("info can't be bought on a never-seen fish that doesn't live where you are fishing",
     (function () {
         const state = createNewGameState(store);
+        refreshWorld(store, state);
         state.money = 1e9;
-        return buyJournalInfo(store, state, phaseFish.id).ok === false && state.money === 1e9;
+        return state.world.location === "cypress_creek_texas"
+            && buyJournalInfo(store, state, neverSeenAwayFish.id).ok === false && state.money === 1e9
+            && computeJournalPhase(store, state, neverSeenAwayFish.id) === 1;
     })());
+
+check("a never-seen fish that lives here can be bought up to phase 2, then 3, then 4",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.money = 1e9;
+        const priceTwo = computeJournalInfoPrice(store, creekOnlyFish, 2);
+        const priceThree = computeJournalInfoPrice(store, creekOnlyFish, 3);
+        const priceFour = computeJournalInfoPrice(store, creekOnlyFish, 4);
+        const steps = [1, 2, 3].map(function () {
+            buyJournalInfo(store, state, creekOnlyFish.id);
+            return computeJournalPhase(store, state, creekOnlyFish.id);
+        });
+        return steps.join(",") === "2,3,4"
+            && priceTwo < priceThree && priceThree < priceFour
+            && state.money === 1e9 - priceTwo - priceThree - priceFour
+            && !hasBeenCaught(state, creekOnlyFish.id)
+            && !hasBeenGlimpsed(state, creekOnlyFish.id);
+    })());
+
+check("once spotted, a fish can still be bought up from anywhere, as before",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.money = 1e9;
+        recordGlimpse(store, state, neverSeenAwayFish, "hint", null);
+        return buyJournalInfo(store, state, neverSeenAwayFish.id).ok
+            && computeJournalPhase(store, state, neverSeenAwayFish.id) === 3;
+    })());
+
+check("junk can't be bought up, even where it turns up",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const junk = store.lists.catchables.find(item => item.type === "junk");
+        return junk === undefined || canBuyJournalInfo(store, state, junk).ok === false;
+    })());
+
+check("every fish has at least one rumour, and none of them give away the bait",
+    store.lists.fish.every(function (fish) {
+        // Some bait tags are also depth words ("deep"), so check the
+        // rumours never talk about bait at all rather than matching tags.
+        const rumours = listJournalRumours(fish);
+        return rumours.length > 0 && rumours.length <= 2
+            && rumours.every(rumour => !/bait|lure|bite/i.test(rumour));
+    }));
 
 check("buying info moves a spotted fish to phase 3 then 4, costs several times its value, and never counts as a catch",
     (function () {

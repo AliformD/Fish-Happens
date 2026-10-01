@@ -331,10 +331,16 @@ function makeBoatCard(app, boat) {
         return card;
     }
 
-    const canAfford = gameState.money >= boat.cost;
+    const price = computeBoatPurchaseCost(store, gameState, boat);
+    const canAfford = gameState.money >= price.cost;
+
+    if (price.discounted) {
+        card.appendChild(makeElement("p", "hint title-discount-note",
+            "Your title takes " + formatMoney(price.fullCost - price.cost) + " off here."));
+    }
 
     card.appendChild(makeButton(
-        "Buy for " + formatMoney(boat.cost),
+        "Buy for " + formatMoney(price.cost),
         canAfford ? "primary-button money-button" : "secondary-button",
         function () {
             const result = buyBoat(store, gameState, boat.id);
@@ -347,7 +353,7 @@ function makeBoatCard(app, boat) {
 
     if (!canAfford) {
         card.appendChild(makeElement("p", "hint",
-            "You need " + formatMoney(boat.cost - gameState.money) + " more."));
+            "You need " + formatMoney(price.cost - gameState.money) + " more."));
     }
 
     return card;

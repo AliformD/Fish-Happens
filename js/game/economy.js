@@ -286,6 +286,15 @@ function computeSellPrice(store, gameState, caughtItem) {
         catchable.type === "fish" ? catchable.rarity : null);
     const bonusMultiplier = computeBonusMultiplier(store, gameState, catchable, caughtItem);
     const speciesBonusesApplying = listSpeciesBonusesApplying(store, gameState, catchable);
+
+    // A worn venue title pays on fish caught at its own venue (titles.js).
+    // It needs to know where this catch came from, which is why it is added
+    // here rather than in listSpeciesBonusesApplying.
+    const titleBonus = computeTitleSellBonus(store, gameState, catchable, caughtItem);
+    if (titleBonus) {
+        speciesBonusesApplying.push(titleBonus);
+    }
+
     let speciesBonusMultiplier = 1;
     for (const bonus of speciesBonusesApplying) {
         speciesBonusMultiplier *= bonus.multiplier;

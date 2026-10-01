@@ -1889,7 +1889,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 150,
-    "base_value": 2,
+    "base_value": 1,
     "size_lb": {
       "min": 0.05,
       "max": 0.4
@@ -1908,7 +1908,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 2,
+    "base_value": 1,
     "size_lb": {
       "min": 0.15,
       "max": 1.6
@@ -1959,7 +1959,6 @@ defineContent("fish_cypress_creek_texas.json", [
         "mid"
       ],
       "bait_tags": [
-        "worm",
         "insect",
         "minnow"
       ]
@@ -2016,9 +2015,8 @@ defineContent("fish_cypress_creek_texas.json", [
         "mid"
       ],
       "bait_tags": [
-        "worm",
-        "dough",
-        "insect"
+        "insect",
+        "dough"
       ]
     }
   },
@@ -2029,7 +2027,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "bass",
     "rarity": "common",
     "weight": 100,
-    "base_value": 2,
+    "base_value": 3,
     "size_lb": {
       "min": 1,
       "max": 8
@@ -2042,8 +2040,8 @@ defineContent("fish_cypress_creek_texas.json", [
         "cypress_creek_texas"
       ],
       "depth": [
-        "shallow",
-        "mid"
+        "mid",
+        "deep"
       ],
       "time": [
         "dawn",
@@ -2061,10 +2059,9 @@ defineContent("fish_cypress_creek_texas.json", [
         "fall"
       ],
       "bait_tags": [
-        "worm",
+        "crankbait",
         "minnow",
-        "spinner",
-        "crankbait"
+        "spinner"
       ],
       "min_line_lb": 8
     },
@@ -10385,9 +10382,10 @@ defineContent("game_config.json", {
     },
     "default_one_in_casts": 40
   },
-  "_comment_journal_cards": "The Journal's four card phases (Angel, 2026-09-27). Phase 1 is '?????'. Phase 2 comes from a glimpse - a fish that swam off from your bait or got away on the line - and shows its name jumbled up plus the hints it left. Phase 3 is the first catch: the real name and your first-found details. Phase 4 comes at full_info_catches catches and shows everything the fish needs (place, depth, time, bait, line and so on); the catches in between reveal those one bit at a time. From phase 2 on the player can pay to jump ahead to phase 3 or 4 - the price is the fish's value times buy_basic_info_multiplier or buy_full_info_multiplier, never below min_price. Paying only buys the information, not the catch. The fish's value is its base_value times the tier price of the first place it lives.",
+  "_comment_journal_cards": "The Journal's four card phases (Angel, 2026-09-27). Phase 1 is '?????'. Phase 2 comes from a glimpse - a fish that swam off from your bait or got away on the line - and shows its name jumbled up plus the hints it left. Phase 3 is the first catch: the real name and your first-found details. Phase 4 comes at full_info_catches catches and shows everything the fish needs (place, depth, time, bait, line and so on); the catches in between reveal those one bit at a time. A fish never seen at all (phase 1) can be bought up to phase 2 for buy_spotted_info_multiplier times its value, but only while you are fishing at a venue it lives in (Angel, 2026-10-01) - that gets its jumbled name plus a rumour or two about where and when it feeds. From phase 2 on the player can pay to jump ahead to phase 3 or 4 - the price is the fish's value times buy_basic_info_multiplier or buy_full_info_multiplier, never below min_price. Paying only buys the information, not the catch. The fish's value is its base_value times the tier price of the first place it lives.",
   "journal_cards": {
     "full_info_catches": 5,
+    "buy_spotted_info_multiplier": 2,
     "buy_basic_info_multiplier": 5,
     "buy_full_info_multiplier": 12,
     "min_price": 25,
@@ -10813,6 +10811,12 @@ defineContent("game_config.json", {
   "_comment_venue_mastery": "A venue is mastered once every fish species it offers has been caught at least once - see isVenueMastered in js/game/journal.js, computed straight from the journal, nothing new to save. A mastered venue does two things: every size roll made there leans toward a bigger fish by this flat fraction (folded into computeSizeRollModifiers alongside familiarity and mounted trophy - the three simply add together), and gear stops wearing down there at all (js/game/cast.js's beginCast skips calling tickWearForCast entirely at a mastered venue). Unlike familiarity or a mounted trophy this carries no sell-price term of its own - its economic effect flows through the existing size-multiplier ceiling instead of adding a new one. (Roadmap 2, phase 32.)",
   "venue_mastery": {
     "size_boost": 0.35
+  },
+  "_comment_titles": "Venue titles (Angel, 2026-10-01). Catch every fish at a venue (the same test as venue mastery) and you earn that venue's title - its wording is the \"title\" field in locations.json. Wear one at a time from the Livewell tab's Titles wall; changing is free. It only pays off at its own venue: fish caught there sell for sell_bonus more (0.02 = 2%), and while you are standing at that venue boat rentals cost boat_rental_discount less and boats in the shop cost boat_purchase_discount less (0.10 = 10%). See js/game/titles.js.",
+  "titles": {
+    "sell_bonus": 0.02,
+    "boat_rental_discount": 0.1,
+    "boat_purchase_discount": 0.1
   },
   "_comment_gear_categories": "THE GEAR CATEGORY TABLES. A rod, reel or line can describe itself with one word - a rod's \"power\", \"action\" or \"length\", a reel's \"family\", a line's \"material\" - and the matching table below fills in the numbers that word stands for. Write a rod as { \"power\": \"medium_heavy\" } instead of typing max_fish_lb and min_fish_lb by hand, and every medium_heavy rod in the game moves together when you edit one row here. A number written on the item itself ALWAYS wins over the table, so one odd rod can still break the pattern. The words themselves have to be in the vocabulary at the bottom of this file, and every word there needs a row here. See CATEGORY_TABLES in js/data/manifest.js for how a table is wired to a field. (Roadmap 3, phases 35 and 37.)",
   "_comment_rod_power_table": "POWER is how much fish a rod can lift. It sets the weight range the rod can land: max_fish_lb is the ceiling, min_fish_lb the floor below which a fish is too small to register on it. Heavier is not better - a heavy rod cannot feel a bluegill, and the floor is what makes that true.",
@@ -11794,6 +11798,7 @@ defineContent("locations.json", [
   {
     "id": "cypress_creek_texas",
     "name": "Cypress Creek, Texas",
+    "title": "Cypress Creek Regular",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -11815,6 +11820,7 @@ defineContent("locations.json", [
   {
     "id": "river_bend",
     "name": "Cypress River Bend",
+    "title": "Keeper of the Bend",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -11833,6 +11839,7 @@ defineContent("locations.json", [
   {
     "id": "nile_river_egypt",
     "name": "Nile River, Egypt",
+    "title": "Pharaoh of the Nile",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -11850,6 +11857,7 @@ defineContent("locations.json", [
   {
     "id": "amazon_river_brazil",
     "name": "Amazon River, Brazil",
+    "title": "Amazon Legend",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -11867,6 +11875,7 @@ defineContent("locations.json", [
   {
     "id": "caspian_sea",
     "name": "Caspian Sea",
+    "title": "Caspian Sturgeon Hunter",
     "water_type": "brackish",
     "available_depths": [
       "shallow",
@@ -11889,6 +11898,7 @@ defineContent("locations.json", [
   {
     "id": "lake_erie",
     "name": "Lake Erie",
+    "title": "Erie Walleye Whisperer",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -11911,6 +11921,7 @@ defineContent("locations.json", [
   {
     "id": "lake_malawi",
     "name": "Lake Malawi",
+    "title": "Malawi Cichlid Sage",
     "water_type": "freshwater",
     "available_depths": [
       "shallow",
@@ -11932,6 +11943,7 @@ defineContent("locations.json", [
   {
     "id": "osaka_bay",
     "name": "Osaka Bay",
+    "title": "Osaka Bay Sensei",
     "water_type": "saltwater",
     "available_depths": [
       "shallow",
@@ -11954,6 +11966,7 @@ defineContent("locations.json", [
   {
     "id": "salt_jetty",
     "name": "Inlet Rock Jetty",
+    "title": "Jetty Rat",
     "water_type": "saltwater",
     "available_depths": [
       "mid",
@@ -11975,6 +11988,7 @@ defineContent("locations.json", [
   {
     "id": "offshore_wreck",
     "name": "The Offshore Wreck",
+    "title": "Ghost of the Wreck",
     "water_type": "saltwater",
     "available_depths": [
       "deep"
@@ -11994,6 +12008,7 @@ defineContent("locations.json", [
   {
     "id": "key_west_florida",
     "name": "Key West, Florida",
+    "title": "Key West Flats Legend",
     "water_type": "saltwater",
     "available_depths": [
       "shallow",
@@ -12016,6 +12031,7 @@ defineContent("locations.json", [
   {
     "id": "mozambique",
     "name": "Mozambique",
+    "title": "Mozambique Marlin Chaser",
     "water_type": "saltwater",
     "available_depths": [
       "shallow",
@@ -12038,6 +12054,7 @@ defineContent("locations.json", [
   {
     "id": "new_zealand",
     "name": "New Zealand",
+    "title": "Kiwi Deep Runner",
     "water_type": "saltwater",
     "available_depths": [
       "shallow",
@@ -15449,10 +15466,11 @@ defineContent("tackleboxes.json", [
     ],
     "rarity_odds": {
       "common": 30,
-      "uncommon": 38,
-      "rare": 22,
+      "uncommon": 40,
+      "rare": 18,
       "epic": 8,
-      "legendary": 2
+      "legendary": 3,
+      "mythic": 1
     },
     "pity": {
       "rarity": "epic",
@@ -15474,10 +15492,11 @@ defineContent("tackleboxes.json", [
     ],
     "rarity_odds": {
       "common": 30,
-      "uncommon": 38,
-      "rare": 22,
+      "uncommon": 40,
+      "rare": 18,
       "epic": 8,
-      "legendary": 2
+      "legendary": 3,
+      "mythic": 1
     },
     "pity": {
       "rarity": "epic",
@@ -15502,8 +15521,8 @@ defineContent("tackleboxes.json", [
       "uncommon": 30,
       "rare": 30,
       "epic": 17,
-      "legendary": 7,
-      "mythic": 1
+      "legendary": 6,
+      "mythic": 2
     },
     "pity": {
       "rarity": "legendary",
@@ -15528,8 +15547,8 @@ defineContent("tackleboxes.json", [
       "uncommon": 30,
       "rare": 30,
       "epic": 17,
-      "legendary": 7,
-      "mythic": 1
+      "legendary": 6,
+      "mythic": 2
     },
     "pity": {
       "rarity": "legendary",
