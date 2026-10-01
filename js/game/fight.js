@@ -96,11 +96,124 @@ function getFightConfig(store) {
  * enough to see what the next stage is asking for before it starts timing
  * you. (Roadmap 4, phase 54.)
  */
-function rollStagePauseMs(store) {
+function rollStagePauseMs(store, encounterPause) {
+    // Once something has bitten, the cast carries its own range, worked out
+    // from how hard the fish is - see computeEncounterPause below.
+    if (encounterPause && typeof encounterPause.minMs === "number" && typeof encounterPause.maxMs === "number") {
+        return randomBetween(encounterPause.minMs, encounterPause.maxMs);
+    }
     const fightConfig = getFightConfig(store);
     const low = Math.min(fightConfig.stagePauseMinimumMs, fightConfig.stagePauseMaximumMs);
     const high = Math.max(fightConfig.stagePauseMinimumMs, fightConfig.stagePauseMaximumMs);
     return randomBetween(low, high);
+}
+
+/**
+ * How rare a catch is, as a number from 0 (common) to 1 (mythic), evenly
+ * spaced along the rarity ladder - common 0, uncommon 0.2, rare 0.4, epic
+ * 0.6, legendary 0.8, mythic 1. Junk and special items count as 0. Used to
+ * scale how hard a fight's steps are (Angel, 2026-10-01).
+ */
+function computeRarityScore(store, catchable) {
+    if (!catchable || catchable.type !== "fish") {
+        return 0;
+    }
+    const rarities = store.vocabulary.rarities || [];
+    const rarityIndex = Math.max(0, rarities.indexOf(catchable.rarity));
+    return rarities.length > 1 ? rarityIndex / (rarities.length - 1) : 0;
+}
+
+/**
+ * How big a catch is for its own species, 0 (the smallest it gets) to 1 (its
+ * known maximum - a world record still counts as 1). Junk and special items
+ * count as 0.
+ */
+function computeSizeScore(catchResult) {
+    if (!catchResult || !catchResult.catchable || catchResult.catchable.type !== "fish"
+        || typeof catchResult.fractionOfRange !== "number") {
+        return 0;
+    }
+    return Math.max(0, Math.min(1, catchResult.fractionOfRange));
+}
+
+/**
+ * The range the pause before each step of a fight is rolled from, once a fish
+ * has bitten (Angel, 2026-10-01). The harder the fish, the shorter and
+ * tighter the range. Read from fight.encounter_pause in game_config.json,
+ * which explains every number.
+ *
+ *   difficulty  - 0 to 1, from the venue's tier, the fish's rarity and how
+ *                 big it is for its species
+ *   gearDifficulty - how much a poor setup adds on top (0 for a good one)
+ *
+ * Returns { minMs, maxMs, difficulty, gearDifficulty }.
+ */
+function computeEncounterPause(store, gear, catchResult, locationId) {
+    const config = (store.gameConfig.fight && store.gameConfig.fight.encounter_pause) || {};
+    const clamp01 = value => Math.max(0, Math.min(1, value));
+    const numberOr = (value, fallback) => (typeof value === "number" ? value : fallback);
+    const lerp = (from, to, share) => from + (to - from) * share;
+
+    const location = locationId ? findById(store, locationId) : null;
+    const venueTier = location ? location.tier : null;
+
+    // --- How hard the fish itself is -----------------------------------
+    const isFish = Boolean(catchResult.catchable) && catchResult.catchable.type === "fish";
+    const rarityScore = computeRarityScore(store, catchResult.catchable);
+    const sizeScore = computeSizeScore(catchResult);
+    const tierDifficulty = numberOr((config.tier_difficulty || {})[venueTier], 0);
+
+    const difficulty = clamp01(tierDifficulty
+        + numberOr(config.rarity_weight, 0.45) * rarityScore
+        + numberOr(config.size_weight, 0.25) * sizeScore);
+
+    // --- How much a poor setup adds ------------------------------------
+    const gearConfig = config.gear || {};
+    let gearDifficulty = 0;
+    if (!computeSetupFitness(store, gear).fits) {
+        gearDifficulty += numberOr(gearConfig.mismatched_reel, 0.15);
+    }
+    if (location) {
+        const ladder = store.vocabulary.location_tiers || [];
+        const venueRank = ladder.indexOf(venueTier);
+        for (const slotName of ["rod", "reel", "line"]) {
+            const item = gear[slotName];
+            const itemRank = item && typeof item.tier === "string" ? ladder.indexOf(item.tier) : -1;
+            if (itemRank >= 0 && venueRank > itemRank) {
+                gearDifficulty += numberOr(gearConfig.per_outclassed_tier, 0.1) * (venueRank - itemRank);
+            }
+        }
+    }
+    if (isFish && typeof catchResult.sizeInPounds === "number"
+        && catchResult.sizeInPounds > computeEffectiveLineStrength(gear)) {
+        gearDifficulty += numberOr(gearConfig.fish_outweighs_line, 0.15);
+    }
+    gearDifficulty = Math.min(numberOr(gearConfig.max, 0.4), gearDifficulty);
+
+    // --- From difficulty to a range ------------------------------------
+    const calm = Array.isArray(config.calm_ms) && config.calm_ms.length === 2 ? config.calm_ms : [1500, 2500];
+    const fastest = numberOr((config.fastest_ms_by_tier || {})[venueTier], 450);
+    const spread = numberOr(config.hardest_spread_ms, 300);
+
+    function rangeAt(level) {
+        return {
+            minMs: lerp(calm[0], fastest, level),
+            maxMs: lerp(calm[1], fastest + spread, level)
+        };
+    }
+
+    const fishOnly = rangeAt(difficulty);
+    const withGear = rangeAt(clamp01(difficulty + gearDifficulty));
+
+    // Gear alone never pushes a pause below gear_fastest_ms - only the fish
+    // can go faster than that.
+    const gearFloor = numberOr(config.gear_fastest_ms, 800);
+    return {
+        minMs: Math.max(withGear.minMs, Math.min(fishOnly.minMs, gearFloor)),
+        maxMs: Math.max(withGear.maxMs, Math.min(fishOnly.maxMs, gearFloor)),
+        difficulty: difficulty,
+        gearDifficulty: gearDifficulty
+    };
 }
 
 // ---------------------------------------------------------------------------

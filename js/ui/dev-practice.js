@@ -174,7 +174,8 @@ function beginPracticeCast(store, gameState, castPowerFraction, dials) {
         hooksetBar: hooksetBar,
         plan: planFightStages(store, gameState, catchResult, gear),
         gearFailure: dials.ignoreGearLimits ? null : findGearFailure(store, gear, catchResult, false),
-        dragLb: computeDragSettingLb(store, gameState, gear)
+        dragLb: computeDragSettingLb(store, gameState, gear),
+        encounterPause: computeEncounterPause(store, gear, catchResult, gameState.world.location)
     };
 }
 

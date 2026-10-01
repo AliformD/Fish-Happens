@@ -40,7 +40,8 @@ const MINIGAME_REEL_IN_STAGE = {
             + (castSession.catchResult.catchable.type === "fish"
                 ? " Stop tapping when it jumps or dives!" : ""));
 
-        const session = createReelInSession(store, castSession.catchResult, castSession.gear, hooksetQuality);
+        const session = createReelInSession(store, castSession.catchResult, castSession.gear, hooksetQuality,
+            castSession.dragLb);
         run.reelInSession = session;
         run.state.quality = hooksetQuality || "normal";
         run.state.lastPhase = null;

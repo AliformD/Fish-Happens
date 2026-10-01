@@ -416,8 +416,14 @@ function startMinigame(app, whenFinished) {
         // reads negative until that moment passes, which is what gives each
         // stage its settling beat without needing a separate timer. The beat
         // is rolled fresh for every stage - see rollStagePauseMs
-        // (js/game/fight.js). (Roadmap 4, phase 54.)
-        run.stageStartedAt = performance.now() + rollStagePauseMs(run.store);
+        // (js/game/fight.js). (Roadmap 4, phase 54.) Once a fish is on, the
+        // cast carries its own range, shorter for a harder fish. Never for
+        // the cast or the wait: the bite is already decided by then, and a
+        // different pause would give away that something is coming.
+        const fishIsOn = stageName !== "cast" && stageName !== "wait";
+        const encounterPause = fishIsOn && run.castSession && run.castSession.catchResult
+            ? run.castSession.encounterPause : null;
+        run.stageStartedAt = performance.now() + rollStagePauseMs(run.store, encounterPause);
 
         // Effects one stage puts on the whole panel - the bite's flash, the
         // wait's stirring water - end with that stage.

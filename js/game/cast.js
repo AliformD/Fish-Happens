@@ -281,6 +281,11 @@ function beginCast(store, gameState, castPowerFraction) {
         // The drag the player set on this reel before casting - the fight
         // reads it. (Roadmap 4, phase 58.)
         castSession.dragLb = computeDragSettingLb(store, gameState, gear);
+
+        // How long the beat before each step of the fight can last - shorter
+        // for a harder fish or a poor setup. (Angel, 2026-10-01.)
+        castSession.encounterPause = computeEncounterPause(store, gear, catchResult,
+            gameState.world.location);
     }
 
     return castSession;

@@ -12,11 +12,11 @@
 // Runs inside the shell in view-minigame.js - see that file for what "run" is.
 // ---------------------------------------------------------------------------
 
-// How long after the stage goes live before the rhythm starts flashing,
-// how long a flash lasts, and the breath between the flashes and the rings.
+// How long after the stage goes live before the rhythm starts flashing, and
+// how long a flash lasts. The breath between the flashes and the rings is
+// rod_pull.breath_ms in game_config.json.
 const ROD_PULL_LEAD_IN_MS = 250;
 const ROD_PULL_FLASH_MS = 180;
-const ROD_PULL_BREATH_MS = 600;
 
 const MINIGAME_ROD_PULL_STAGE = {
 
@@ -28,13 +28,14 @@ const MINIGAME_ROD_PULL_STAGE = {
             (note || "") + "Watch the rhythm. Then press as each ring closes on its circle.");
 
         const pattern = buildRodPullPattern(store, castSession.catchResult.catchable);
-        const approachMs = getRodPullConfig(store).approachMs;
+        const rodPullConfig = getRodPullConfig(store);
+        const approachMs = rodPullConfig.approachMs;
         const lastOffset = pattern.offsets[pattern.offsets.length - 1];
 
         // Every moment on the stage's own clock: the flashes first, then - after
         // a breath, and time for the first ring to close - the real beats.
         const start = run.stageStartedAt + ROD_PULL_LEAD_IN_MS;
-        const firstBeat = start + lastOffset + ROD_PULL_BREATH_MS + approachMs;
+        const firstBeat = start + lastOffset + rodPullConfig.breathMs + approachMs;
 
         run.state.quality = hooksetQuality || "normal";
         run.state.approachMs = approachMs;
