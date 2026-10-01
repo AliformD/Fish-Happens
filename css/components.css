@@ -2964,47 +2964,69 @@ input.field-input::placeholder {
     position: relative;
 }
 
-/* --- Tutorial card -------------------------------------------------------
-   The new-player tour (js/ui/view-tutorial.js). Pinned to the bottom of the
-   screen, above the game but below a cast or a catch pop-up, so the tab it
-   is describing stays in view and usable. */
+/* --- Tutorial ------------------------------------------------------------
+   The new-player tutorial (js/ui/view-tutorial.js): cards in the middle of
+   the screen with the game dimmed behind them, and the tips that pause the
+   practice catch (pauseForTip, js/ui/view-minigame.js). */
 
-body.tutorial-showing {
-    /* Room to scroll the bottom of a screen out from under the card. */
-    padding-bottom: 280px;
+.tutorial-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+
+    background-color: rgba(3, 9, 11, 0.72);
+    animation: minigame-fade-in var(--motion-fast) var(--ease-out);
 }
 
-.tutorial-card {
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    /* Just above the tab bar, so the tab being talked about stays tappable. */
-    bottom: calc(var(--tabbar-space) + 10px);
-    z-index: 80;
-
-    max-width: 480px;
-    margin: 0 auto;
-    max-height: 60vh;
-    overflow-y: auto;
+.tutorial-card,
+.minigame-tip {
+    width: 100%;
+    max-width: 460px;
 
     background-color: var(--colour-panel);
     border: 1px solid var(--colour-line);
     border-top: 4px solid var(--colour-accent);
     border-radius: var(--corner);
-    padding: 12px 16px 14px;
+    padding: 14px 16px 16px;
     box-shadow: var(--shadow-raised);
-}
 
-/* Only a new step drops in - not every redraw of the same one. */
-.tutorial-card-new {
     animation: reveal-drop 320ms var(--ease-spring);
 }
 
-.tutorial-top-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+/* A tip sits at the top of the catch, over the water, leaving the panel it
+   talks about in view (dimmed) underneath. */
+.minigame-tip {
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: 12px;
+    right: 12px;
+    margin: 0 auto;
+    z-index: 2;
+}
+
+.minigame-paused .minigame-controls,
+.minigame-paused .minigame-graphics {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.minigame-tutorial-exit {
+    margin: -8px 0 0;
+    min-height: 0;
+    padding: 2px 0;
+    text-align: right;
+    font-size: 0.78rem;
+    color: var(--colour-text-quiet);
+}
+
+.minigame-paused .minigame-tutorial-exit {
+    visibility: hidden;
 }
 
 .tutorial-count {
@@ -3014,28 +3036,15 @@ body.tutorial-showing {
     letter-spacing: 0.1em;
 }
 
-.tutorial-close {
-    min-width: var(--tap-target);
-    min-height: var(--tap-target);
-    margin: -8px -10px -8px 0;
-    color: var(--colour-text-quiet);
-    font-size: 1.5rem;
-    line-height: 1;
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .tutorial-close:hover { color: var(--colour-text); }
-}
-
 .tutorial-title {
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     letter-spacing: var(--display-track);
-    margin: 2px 0 6px;
+    margin: 2px 0 8px;
 }
 
 .tutorial-text {
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     line-height: 1.45;
     margin: 0 0 8px;
 }
@@ -3047,210 +3056,4 @@ body.tutorial-showing {
 
 .tutorial-buttons > button {
     flex: 1;
-}
-
-/* ---------------------------------------------------------------------------
-   BIG MOMENTS (facelift concept C, 2026-09-30)
-   Light rays for catches and box openings, the coin shower on a sale, the
-   card for one that got away, and the travel map.
-   --------------------------------------------------------------------------- */
-
-/* --- Light rays -------------------------------------------------------------
-   A slowly turning fan of light, faded out toward its edge. The colour comes
-   from the rarity, and rarer means brighter. Hidden until -on is added. */
-.light-rays {
-    --ray-colour: rgba(139, 163, 166, 0.35);
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 340px;
-    height: 340px;
-    margin: -170px 0 0 -170px;
-    border-radius: 50%;
-    pointer-events: none;
-    opacity: 0;
-    background: repeating-conic-gradient(from 0deg, var(--ray-colour) 0deg 6deg, transparent 6deg 20deg);
-    -webkit-mask-image: radial-gradient(circle, #000 12%, transparent 66%);
-    mask-image: radial-gradient(circle, #000 12%, transparent 66%);
-    transition: opacity 700ms var(--ease-out);
-    animation: light-rays-turn 18s linear infinite;
-}
-
-.light-rays-on { opacity: 0.35; }
-
-.light-rays-uncommon  { --ray-colour: rgba(94, 196, 137, 0.45); }
-.light-rays-rare      { --ray-colour: rgba(72, 178, 216, 0.55); }
-.light-rays-epic      { --ray-colour: rgba(165, 131, 221, 0.6); }
-.light-rays-legendary { --ray-colour: rgba(215, 165, 68, 0.7); }
-.light-rays-mythic    { --ray-colour: rgba(224, 105, 155, 0.7); }
-
-.light-rays-on.light-rays-rare,
-.light-rays-on.light-rays-epic      { opacity: 0.6; }
-.light-rays-on.light-rays-legendary,
-.light-rays-on.light-rays-mythic    { opacity: 0.85; animation-duration: 10s; }
-
-@keyframes light-rays-turn {
-    to { transform: rotate(360deg); }
-}
-
-.catch-popup-art {
-    position: relative;
-}
-
-/* The fish sits in front of its rays. */
-.catch-popup-art .catch-art {
-    position: relative;
-}
-
-.catch-popup-panel {
-    overflow: hidden;
-}
-
-/* --- The coin shower -------------------------------------------------------*/
-.coin-burst {
-    position: fixed;
-    z-index: 120;
-    width: 0;
-    height: 0;
-    pointer-events: none;
-}
-
-.coin-burst-coin {
-    position: absolute;
-    left: -8px;
-    top: -8px;
-    animation: coin-fly 900ms cubic-bezier(0.2, 0.7, 0.4, 1) both;
-}
-
-@keyframes coin-fly {
-    0%   { transform: translate(0, 0) scale(0.6); opacity: 0; }
-    15%  { opacity: 1; }
-    55%  { transform: translate(var(--coin-x), var(--coin-y)) scale(1) rotate(160deg); opacity: 1; }
-    100% { transform: translate(var(--coin-x), calc(var(--coin-y) + 60px)) scale(0.9) rotate(300deg); opacity: 0; }
-}
-
-/* --- One that got away -----------------------------------------------------*/
-.lost-popup-panel {
-    border-top-color: var(--colour-line);
-    padding-top: 0;
-}
-
-.lost-popup-scene {
-    position: relative;
-    height: 150px;
-    margin: 0 -18px 14px;
-    border-bottom: 1px solid var(--colour-line);
-}
-
-.lost-popup-headline {
-    font-size: 1.4rem;
-}
-
-.lost-popup-explanation {
-    color: var(--colour-text-quiet);
-    font-size: 0.95rem;
-}
-
-/* --- The travel map --------------------------------------------------------*/
-.travel-map {
-    background: radial-gradient(120% 90% at 50% 100%, #10323a, #0a1c21 70%);
-    border: 1px solid var(--colour-line);
-    border-radius: var(--corner);
-    padding: 8px 8px 10px;
-    box-shadow: var(--shadow-panel);
-}
-
-.travel-map-svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-width: 520px;
-    margin: 0 auto;
-    overflow: visible;
-}
-
-.travel-map-route {
-    fill: none;
-    stroke: rgba(143, 173, 176, 0.35);
-    stroke-width: 2;
-    stroke-dasharray: 2 6;
-    stroke-linecap: round;
-}
-
-.travel-map-tier {
-    fill: var(--colour-text-faint);
-    font-family: var(--font-body);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-.travel-map-node {
-    cursor: pointer;
-    outline: none;
-}
-
-.travel-map-dot {
-    stroke-width: 2.5;
-    transition: transform var(--motion-fast) var(--ease-spring);
-    transform-box: fill-box;
-    transform-origin: center;
-}
-
-.travel-map-node:hover .travel-map-dot,
-.travel-map-node:focus-visible .travel-map-dot {
-    transform: scale(1.25);
-}
-
-.travel-map-here .travel-map-dot   { fill: var(--colour-accent); stroke: #eaf4f2; }
-.travel-map-here .travel-map-halo  { fill: rgba(49, 182, 166, 0.2); stroke: rgba(49, 182, 166, 0.6); stroke-width: 1.5; }
-.travel-map-open .travel-map-dot   { fill: var(--colour-panel); stroke: var(--colour-accent); }
-.travel-map-next .travel-map-dot   { fill: var(--colour-panel); stroke: var(--colour-gold); }
-.travel-map-locked .travel-map-dot { fill: var(--colour-panel); stroke: var(--colour-text-faint); }
-
-.travel-map-name {
-    font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 700;
-    fill: var(--colour-text);
-    paint-order: stroke;
-    stroke: #071316;
-    stroke-width: 3px;
-}
-
-.travel-map-next .travel-map-name { fill: var(--colour-gold); }
-
-.travel-map-legend {
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-    margin-top: 4px;
-    font-size: 0.72rem;
-    color: var(--colour-text-quiet);
-}
-
-.travel-map-key::before {
-    content: "";
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    margin-right: 5px;
-    border-radius: 50%;
-    border: 2px solid;
-    vertical-align: -1px;
-}
-
-.travel-map-key-open::before   { border-color: var(--colour-accent); }
-.travel-map-key-next::before   { border-color: var(--colour-gold); }
-.travel-map-key-locked::before { border-color: var(--colour-text-faint); }
-
-/* The card a map tap scrolled to lights up for a moment. */
-.travel-card-flash {
-    animation: travel-card-flash 1.2s var(--ease-out);
-}
-
-@keyframes travel-card-flash {
-    0%, 30% { border-color: var(--colour-accent); box-shadow: 0 0 0 3px rgba(49, 182, 166, 0.35), var(--shadow-panel); }
-    100%    { box-shadow: var(--shadow-panel); }
 }
