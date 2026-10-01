@@ -1887,13 +1887,13 @@ const pauseCalm = computeEncounterPause(store, tieredGear("creek"), pauseFish("c
 const pauseHardest = computeEncounterPause(store, tieredGear("ocean"), pauseFish("mythic", 1), "new_zealand");
 const pauseCreekHardest = computeEncounterPause(store, tieredGear("creek"), pauseFish("mythic", 1), "cypress_creek_texas");
 
-check("an easy fish at the creek gets the calm range, 1.5 to 2.5 seconds",
-    pauseCalm.minMs === 1500 && pauseCalm.maxMs === 2500, pauseCalm.minMs + "-" + pauseCalm.maxMs);
-check("the hardest fish at the ocean gets the fastest range, from 450ms",
-    pauseHardest.difficulty === 1 && Math.round(pauseHardest.minMs) === 450 && Math.round(pauseHardest.maxMs) === 750,
+check("an easy fish at the creek gets the calm range, 0.9 to 1.5 seconds (Angel, 2026-10-01: 40% shorter than first tried)",
+    pauseCalm.minMs === 900 && pauseCalm.maxMs === 1500, pauseCalm.minMs + "-" + pauseCalm.maxMs);
+check("the hardest fish at the ocean gets the fastest range, from 270ms",
+    pauseHardest.difficulty === 1 && Math.round(pauseHardest.minMs) === 270 && Math.round(pauseHardest.maxMs) === 450,
     pauseHardest.minMs + "-" + pauseHardest.maxMs);
-check("the creek has a higher floor - even a mythic giant there never goes below 1 second",
-    pauseCreekHardest.minMs >= 1000, String(pauseCreekHardest.minMs));
+check("the creek has a higher floor - even a mythic giant there never goes below 0.6 seconds",
+    pauseCreekHardest.minMs >= 600, String(pauseCreekHardest.minMs));
 check("rarer fish get a shorter pause than commons of the same size",
     computeEncounterPause(store, tieredGear("lake"), pauseFish("rare", 0.3), "lake_erie").maxMs
         < computeEncounterPause(store, tieredGear("lake"), pauseFish("common", 0.3), "lake_erie").maxMs);
@@ -1910,13 +1910,13 @@ check("poor gear (creek gear at the ocean, a mismatched reel) shortens the pause
     goodGearPause.maxMs + " -> " + badGearPause.maxMs);
 check("poor gear adds no more than its cap",
     badGearPause.gearDifficulty <= store.gameConfig.fight.encounter_pause.gear.max + 1e-9);
-check("poor gear alone never pushes the pause below 800ms",
+check("poor gear alone never pushes the pause below 480ms",
     (function () {
         for (const rarity of ["common", "uncommon", "rare"]) {
             for (const fraction of [0, 0.3, 0.6]) {
                 const fishOnly = computeEncounterPause(store, tieredGear("ocean"), pauseFish(rarity, fraction), "new_zealand");
                 const withGear = computeEncounterPause(store, outclassedAtOcean, pauseFish(rarity, fraction), "new_zealand");
-                if (withGear.minMs < Math.min(fishOnly.minMs, 800) - 1e-9) { return false; }
+                if (withGear.minMs < Math.min(fishOnly.minMs, 480) - 1e-9) { return false; }
             }
         }
         return true;
