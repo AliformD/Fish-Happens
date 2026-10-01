@@ -29,6 +29,7 @@ const {
     requestSlotPickerOnNextLoad,
     planFightStages, buildHooksetBar, judgeHooksetBar, computeHooksetGrace,
     computeHooksetMissEscapeChance, rollHooksetMissEscape, computeCatchAfterHooksetChance,
+    judgeBiteReaction, applyQuickHook, computeSlowReactionEscapeChance, rollSlowReactionEscape,
     decideCatchAfterHookset, finishCastEscaped,
     buildRodPullPattern, judgeRodPullPress, findMissedRodPullBeats,
     computeRodPullMissEscapeChance, computeCatchAfterRodPullChance,
@@ -760,6 +761,32 @@ check("a missed hook set loses rarer fish more often, and bigger ones more often
         && recordMythic <= hooksetConfig.escape_chance_cap
         && overCap === hooksetConfig.escape_chance_cap;
 })());
+check("the bite: a strike inside the reaction window is quick; late, never pressed, or pressing as the water stirred is slow", (function () {
+    const windowMs = hooksetConfig.reaction_window_ms;
+    return judgeBiteReaction(store, 0, false) === "quick"
+        && judgeBiteReaction(store, windowMs, false) === "quick"
+        && judgeBiteReaction(store, windowMs + 1, false) === "slow"
+        && judgeBiteReaction(store, null, false) === "slow"
+        && judgeBiteReaction(store, 100, true) === "slow";
+})());
+
+check("a slow strike risks its share of the missed-set escape chance, and a quick one adds its bonus to the fish's sale", (function () {
+    const catchResult = { catchable: { rarity: "rare", type: "fish" }, fractionOfRange: 0.5 };
+    const slow = computeSlowReactionEscapeChance(store, catchResult);
+    const missed = computeHooksetMissEscapeChance(store, catchResult);
+    const castSession = {};
+    applyQuickHook(store, castSession);
+    let escapes = 0;
+    for (let index = 0; index < 4000; index++) {
+        if (rollSlowReactionEscape(store, catchResult)) { escapes += 1; }
+    }
+    return Math.abs(slow - missed * hooksetConfig.slow_reaction_escape_share) < 1e-9
+        && slow > 0 && slow < missed
+        && Math.abs(escapes / 4000 - slow) < 0.03
+        && castSession.quickHookValueBonus === hooksetConfig.quick_hook_value_bonus
+        && castSession.quickHookValueBonus > 1;
+})());
+
 check("and the roll really follows that chance", (function () {
     const catchResult = { catchable: { rarity: "epic", type: "fish" }, fractionOfRange: 0.5 };
     const expected = computeHooksetMissEscapeChance(store, catchResult);
@@ -5783,6 +5810,16 @@ check("a Heads up! win reaches the fish in the livewell, multiplied with the per
             { catchResult: makeLandedCatchResult(venueFishList[0]), baitMessage: null, gearMessages: [] }, 1);
         return outcome.storedItem && Math.abs(outcome.storedItem.valueBonus - 1.15 * 1.04) < 1e-9
             && plain.storedItem && plain.storedItem.valueBonus === undefined;
+    })());
+
+check("a quick strike at the bite reaches the fish in the livewell too, multiplied with the other bonuses",
+    venueFishList.length === 0 ? false : (function () {
+        const state = richPlayer();
+        state.world.location = A_PLACE;
+        const outcome = finishCastLanded(store, state,
+            { catchResult: makeLandedCatchResult(venueFishList[0]), baitMessage: null, gearMessages: [],
+              quickHookValueBonus: 1.05, headsUpValueBonus: 1.04 }, 1.15);
+        return outcome.storedItem && Math.abs(outcome.storedItem.valueBonus - 1.15 * 1.05 * 1.04) < 1e-9;
     })());
 
 // ---------------------------------------------------------------------------

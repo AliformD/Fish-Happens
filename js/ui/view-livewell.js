@@ -168,8 +168,10 @@ function makeLivewellCard(app, storedItem) {
         breakdownRows.push(makeStatRow(bonus.label, "x" + bonus.multiplier, "stat-bonus"));
     }
 
+    // A quick hook, a perfect hook set and a won Heads up! all land in this
+    // one number (finishCastLanded, js/game/cast.js).
     if (priceDetails.hooksetBonus !== 1) {
-        breakdownRows.push(makeStatRow("Perfect hookset",
+        breakdownRows.push(makeStatRow("Skill bonus",
             "x" + priceDetails.hooksetBonus.toFixed(2), "stat-bonus"));
     }
 

@@ -26,7 +26,8 @@
 //   wait    the bobber flies out, lands and floats (depth moves it further out)
 //   nibble  the bobber twitches - something is close
 //   bite    the bobber vanishes in a splash, under a gold "!" whose ring
-//           runs down with the time left to set the hook (reactionLeft, 1 to 0)
+//           runs down with the time left to strike (reactionLeft, 1 to 0);
+//           steady keeps it up, full and still, after a quick strike
 //   fight   the rod bends and the line cuts about as the fish runs
 //   reel    the fish's shadow comes closer (progress 0 = far, 1 = at your feet)
 //   jump    the fish leaps clear of the water
@@ -121,6 +122,30 @@ function createWaterScene(canvas, options) {
     let frameHandle = null;
     let running = false;
 
+    // The size of the canvas, kept up to date by a ResizeObserver so the
+    // painter never has to measure the page itself every frame (measuring
+    // makes the browser stop and lay the whole page out again first).
+    let measuredBox = null;
+    const resizeWatcher = typeof ResizeObserver === "function"
+        ? new ResizeObserver(function (entries) {
+            const box = entries[entries.length - 1].contentRect;
+            measuredBox = { width: box.width, height: box.height };
+            requestPaint();
+        })
+        : null;
+
+    // The parts of the picture that do not move - the sky, the sun or the
+    // moon and stars, the far side and the colour of the water - painted
+    // once into a hidden canvas and copied in whole every frame. Copying
+    // one finished picture is far cheaper than painting those big colour
+    // fades from scratch sixty times a second. Painted again only when
+    // something it shows changes (the size, the place, the time, the
+    // weather). backgroundKey is a note of what it was painted for.
+    const background = document.createElement("canvas");
+    const backgroundContext = background.getContext("2d");
+    let backgroundKey = "";
+    let pixelRatio = 1;
+
     // A random start, so two scenes side by side never ripple in step.
     const seed = Math.random() * 10;
 
@@ -130,14 +155,22 @@ function createWaterScene(canvas, options) {
         stars.push({ x: Math.random(), y: Math.random(), size: Math.random() < 0.2 ? 1.6 : 1 });
     }
 
+    // How many real screen pixels to paint for each pixel of the page. A
+    // sharp phone or laptop screen has two or three; the water is a soft
+    // picture, so it is painted at up to one and a half and gently scaled
+    // up. That is less than half the painting of a full-sharpness canvas,
+    // with no difference you can see in soft water.
+    const MAX_PIXEL_RATIO = 1.5;
+
     function fitToSize() {
-        const box = canvas.getBoundingClientRect();
-        const pixelRatio = Math.min(2, window.devicePixelRatio || 1);
+        const box = measuredBox || canvas.getBoundingClientRect();
+        const newRatio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);
         const newWidth = Math.max(1, Math.round(box.width));
         const newHeight = Math.max(1, Math.round(box.height));
-        if (newWidth !== width || newHeight !== height) {
+        if (newWidth !== width || newHeight !== height || newRatio !== pixelRatio) {
             width = newWidth;
             height = newHeight;
+            pixelRatio = newRatio;
             canvas.width = Math.round(width * pixelRatio);
             canvas.height = Math.round(height * pixelRatio);
         }
@@ -146,7 +179,7 @@ function createWaterScene(canvas, options) {
 
     // ---- Painting, back to front ----------------------------------------
 
-    function paintSky(horizonY, seconds) {
+    function paintSky(context, horizonY) {
         const sky = SCENE_SKIES[look.time] || SCENE_SKIES.day;
         const gradient = context.createLinearGradient(0, 0, 0, horizonY);
         gradient.addColorStop(0, sky[0]);
@@ -191,8 +224,10 @@ function createWaterScene(canvas, options) {
             context.arc(sunX, sunY, Math.max(10, height * 0.03), 0, Math.PI * 2);
             context.fill();
         }
+    }
 
-        // Cloud banks drifting slowly across.
+    // Cloud banks drifting slowly across.
+    function paintClouds(horizonY, seconds) {
         const cloudCount = { clear: 1, cloudy: 5, rain: 6, storm: 7, fog: 3 }[look.weather] || 1;
         const cloudShade = look.weather === "storm" ? "rgba(20, 30, 36, 0.55)"
             : look.weather === "rain" ? "rgba(90, 110, 116, 0.45)"
@@ -209,7 +244,7 @@ function createWaterScene(canvas, options) {
         }
     }
 
-    function paintFarSide(horizonY, water) {
+    function paintFarSide(context, horizonY, water) {
         if (!water.shore) {
             return;
         }
@@ -231,13 +266,34 @@ function createWaterScene(canvas, options) {
         context.fill();
     }
 
-    function paintWater(horizonY, water, seconds) {
+    function paintWaterColour(context, horizonY, water) {
         const gradient = context.createLinearGradient(0, horizonY, 0, height);
         gradient.addColorStop(0, water.top);
         gradient.addColorStop(1, water.low);
         context.fillStyle = gradient;
         context.fillRect(0, horizonY, width, height - horizonY);
+    }
 
+    // Everything that stays put, painted into the hidden background canvas
+    // when it is out of date, then copied onto the real one.
+    function paintBackground(horizonY, water) {
+        const key = [canvas.width, canvas.height, horizonY, look.tier, look.time,
+            look.weather, look.clockMinutes].join("|");
+        if (key !== backgroundKey) {
+            backgroundKey = key;
+            background.width = canvas.width;
+            background.height = canvas.height;
+            backgroundContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+            paintSky(backgroundContext, horizonY);
+            paintFarSide(backgroundContext, horizonY, water);
+            paintWaterColour(backgroundContext, horizonY, water);
+        }
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.drawImage(background, 0, 0);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    }
+
+    function paintWater(horizonY, water, seconds) {
         // Ripple lines, spaced further apart the closer they are, which is
         // what makes flat water read as stretching away from you.
         context.lineWidth = 1;
@@ -264,14 +320,14 @@ function createWaterScene(canvas, options) {
         // A river's current: short streaks sliding downstream.
         if (water.flow) {
             context.strokeStyle = "rgba(234, 244, 242, 0.16)";
+            context.beginPath();
             for (let index = 0; index < 14; index++) {
                 const x = ((index * 53 + seconds * 34) % (width + 40)) - 20;
                 const y = horizonY + 18 + (index * 37) % Math.max(20, height - horizonY - 30);
-                context.beginPath();
                 context.moveTo(x, y);
                 context.lineTo(x + 16, y);
-                context.stroke();
             }
+            context.stroke();
         }
     }
 
@@ -280,14 +336,15 @@ function createWaterScene(canvas, options) {
             context.strokeStyle = "rgba(200, 225, 228, 0.22)";
             context.lineWidth = 1;
             const drops = look.weather === "storm" ? 90 : 55;
+            // All the drops as one shape, drawn in one go.
+            context.beginPath();
             for (let index = 0; index < drops; index++) {
                 const x = ((index * 97.3 + seconds * 60) % (width + 40)) - 20;
                 const y = ((index * 61.7 + seconds * 420) % (height + 40)) - 20;
-                context.beginPath();
                 context.moveTo(x, y);
                 context.lineTo(x - 3, y + 10);
-                context.stroke();
             }
+            context.stroke();
         }
         if (look.weather === "storm") {
             // Now and then the whole sky lights up.
@@ -368,11 +425,12 @@ function createWaterScene(canvas, options) {
     // The gold "!" over the bobber when a fish bites. The ring round it
     // runs down as the hook-set bar fills, so the player can see how long
     // is left to react. timeLeft goes from 1 (all the time) to 0 (none).
-    function paintReactionMark(x, y, timeLeft, age, seconds) {
+    function paintReactionMark(x, y, timeLeft, age, seconds, steady) {
         const left = Math.max(0, Math.min(1, timeLeft));
-        // Pops in, then beats - faster as time runs out.
+        // Pops in, then beats - faster as time runs out. Kept up after a
+        // quick strike (steady), it just sits there, full, as a well done.
         const pop = still ? 1 : Math.min(1, age / 0.18);
-        const beat = still ? 0 : Math.max(0, Math.sin(seconds * (6 + (1 - left) * 10))) * 0.08;
+        const beat = (still || steady) ? 0 : Math.max(0, Math.sin(seconds * (6 + (1 - left) * 10))) * 0.08;
         const scale = (0.6 + pop * 0.4) * (1 + beat);
         const radius = 15;
 
@@ -532,7 +590,7 @@ function createWaterScene(canvas, options) {
             paintRings(bobberHome.x, bobberHome.y, seconds * 2, 2);
             paintSplash(bobberHome.x, bobberHome.y, (age % 1.2), 1);
             if (typeof action.reactionLeft === "number") {
-                paintReactionMark(bobberHome.x, bobberHome.y - 34, action.reactionLeft, age, seconds);
+                paintReactionMark(bobberHome.x, bobberHome.y - 34, action.reactionLeft, age, seconds, action.steady === true);
             }
             return;
         }
@@ -616,8 +674,8 @@ function createWaterScene(canvas, options) {
         const horizonY = Math.round(stageHeight * water.horizon);
         const seconds = still ? seed : now / 1000 + seed;
 
-        paintSky(horizonY, seconds);
-        paintFarSide(horizonY, water);
+        paintBackground(horizonY, water);
+        paintClouds(horizonY, seconds);
         paintWater(horizonY, water, seconds);
         paintAction(horizonY, seconds, still ? actionStartedAt + 5000 : now);
         paintWeatherOverWater(horizonY, seconds);
@@ -647,6 +705,9 @@ function createWaterScene(canvas, options) {
     function start() {
         if (!running) {
             running = true;
+            if (resizeWatcher) {
+                resizeWatcher.observe(canvas);
+            }
             // A still scene still needs one fresh paint when it is resized,
             // and every scene repaints the moment the game is shown again.
             window.addEventListener("resize", requestPaint);
@@ -657,6 +718,9 @@ function createWaterScene(canvas, options) {
 
     function stop() {
         running = false;
+        if (resizeWatcher) {
+            resizeWatcher.disconnect();
+        }
         window.removeEventListener("resize", requestPaint);
         document.removeEventListener("visibilitychange", requestPaint);
         if (frameHandle !== null) {

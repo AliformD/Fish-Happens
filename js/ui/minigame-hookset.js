@@ -1,8 +1,18 @@
 // ---------------------------------------------------------------------------
 // minigame-hookset.js
-// Stage 4: Fish Happens. The bite hits - the signature sound, a flash and a
-// shake - and the hook-set bar starts to fill. Stop it inside the target;
-// the bright strip in the middle is a perfect set. (Roadmap 4, phase 56.)
+// Stage 4: Fish Happens, in two beats.
+//
+// The bite (MINIGAME_BITE_STAGE). The fish takes the bait - the signature
+// sound, a flash and a shake - and a gold "!" pops up over the bobber, its
+// ring running down. Strike before it runs out for a quick hook: the fish
+// sells for a little more, and the "!" stays up through the bar as a
+// well done. Too slow, and the "!" goes - and the fish may let go right
+// there. What counts as quick, and what it is worth, is decided in
+// js/game/encounter.js (judgeBiteReaction).
+//
+// The bar (MINIGAME_HOOKSET_STAGE). The hook-set bar starts to fill. Stop it
+// inside the target; the bright strip in the middle is a perfect set.
+// (Roadmap 4, phase 56.)
 //
 // The bar itself was rolled when the cast landed (buildHooksetBar,
 // js/game/fight.js): how fast it fills, and where its target sits. What a
@@ -12,17 +22,91 @@
 // Runs inside the shell in view-minigame.js - see that file for what "run" is.
 // ---------------------------------------------------------------------------
 
-const MINIGAME_HOOKSET_STAGE = {
+const MINIGAME_BITE_STAGE = {
 
-    begin: function (run) {
-        run.setStage("hookset", "Fish Happens", "FISH HAPPENS!",
-            "Stop the bar inside the target. The bright strip is a perfect set.");
+    /**
+     * jumpedTheGun is true when the player was already pressing as the water
+     * stirred (minigame-wait.js), which rules out a quick hook this time.
+     */
+    begin: function (run, jumpedTheGun) {
+        run.setStage("bite", "Fish Happens", "STRIKE!",
+            "It bit! Strike now for a quick hook.");
+
+        // The bite is the very moment to react, so this stage has no
+        // settling beat: its clock starts now, when the "!" appears.
+        run.stageStartedAt = performance.now();
+        run.state.jumpedTheGun = jumpedTheGun === true;
+        run.state.windowMs = getHooksetConfig(run.store).reactionWindowMs;
+        run.state.taken = false;
 
         // The bite itself: the sound, a flash and a shake, all at once.
         playSound(run.app, "fish_happens");
         run.panel.classList.remove("fish-happens-alert");
         void run.panel.offsetWidth;
         run.panel.classList.add("fish-happens-alert");
+
+        run.addBigButton("STRIKE", function () { run.pressPrimary(); });
+    },
+
+    frame: function (run, now) {
+        if (run.state.taken) {
+            return;
+        }
+        // The ring ran out with no strike.
+        if (now - run.stageStartedAt > run.state.windowMs) {
+            run.state.taken = true;
+            MINIGAME_BITE_STAGE.tooSlow(run);
+        }
+    },
+
+    press: function (run, pressedAt) {
+        if (run.currentStage !== "bite" || run.state.taken) {
+            return;
+        }
+        run.state.taken = true;
+
+        const reactionMs = pressedAt - run.stageStartedAt;
+        if (judgeBiteReaction(run.store, reactionMs, run.state.jumpedTheGun) === "quick") {
+            applyQuickHook(run.store, run.castSession);
+            playSound(run.app, "rod_pull_hit");
+            run.enterStage(MINIGAME_HOOKSET_STAGE, "Quick hook! ");
+            return;
+        }
+
+        // In time, but the button was already going as the water stirred:
+        // no bonus, and no harm either.
+        if (run.state.jumpedTheGun && reactionMs <= run.state.windowMs) {
+            run.enterStage(MINIGAME_HOOKSET_STAGE, "Too early for a quick hook. ");
+            return;
+        }
+
+        MINIGAME_BITE_STAGE.tooSlow(run);
+    },
+
+    /**
+     * Too slow (or too eager). The fish may let go right here; if it stays
+     * on, the bar goes on as normal, with no quick-hook bonus.
+     */
+    tooSlow: function (run) {
+        if (rollSlowReactionEscape(run.store, run.castSession.catchResult)) {
+            playSound(run.app, "hookset_miss");
+            run.finish(finishCastEscaped(run.store, run.gameState, run.castSession,
+                "It let go.",
+                "You were too slow to strike, and it dropped the bait."));
+            return;
+        }
+        run.enterStage(MINIGAME_HOOKSET_STAGE, "Slow strike, but it's still on! ");
+    }
+};
+
+const MINIGAME_HOOKSET_STAGE = {
+
+    /**
+     * note is a few words about the strike, shown ahead of the instructions.
+     */
+    begin: function (run, note) {
+        run.setStage("hookset", "Fish Happens", "FISH HAPPENS!",
+            (note || "") + "Stop the bar inside the target. The bright strip is a perfect set.");
 
         const bar = run.castSession.hooksetBar;
 

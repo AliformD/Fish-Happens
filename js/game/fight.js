@@ -319,7 +319,15 @@ function getHooksetConfig(store) {
         minimumFillMs: numberOr("minimum_fill_ms", 400),
         missSizeEscapeBonus: numberOr("miss_size_escape_bonus", 0.2),
         escapeChanceCap: numberOr("escape_chance_cap", 0.95),
-        nonFishCatchAfterHookset: numberOr("non_fish_catch_after_hookset", 0.85)
+        nonFishCatchAfterHookset: numberOr("non_fish_catch_after_hookset", 0.85),
+
+        // The bite itself, just before the bar: how long the "!" gives you
+        // to strike, what a quick strike is worth, and how much of a missed
+        // set's escape chance a slow one risks. See judgeBiteReaction,
+        // js/game/encounter.js.
+        reactionWindowMs: numberOr("reaction_window_ms", 600),
+        quickHookValueBonus: numberOr("quick_hook_value_bonus", 1.05),
+        slowReactionEscapeShare: numberOr("slow_reaction_escape_share", 0.5)
     };
 }
 

@@ -40,6 +40,50 @@ function rollHooksetMissEscape(store, catchResult) {
 }
 
 /**
+ * Judges the strike at the moment of the bite, when the gold "!" pops up
+ * over the bobber - before the Fish Happens bar. Returns "quick" or "slow".
+ *
+ * reactionMs is how long after the bite the button was pressed, or null if
+ * it was not pressed at all. It is quick only when it came inside
+ * hookset.reaction_window_ms, and the player had not already been pressing
+ * as the water stirred just before the bite (jumpedTheGun) - otherwise
+ * holding or hammering the button would win it every time.
+ */
+function judgeBiteReaction(store, reactionMs, jumpedTheGun) {
+    const windowMs = getHooksetConfig(store).reactionWindowMs;
+    if (jumpedTheGun || typeof reactionMs !== "number" || reactionMs < 0 || reactionMs > windowMs) {
+        return "slow";
+    }
+    return "quick";
+}
+
+/**
+ * A quick strike: the catch sells for hookset.quick_hook_value_bonus more,
+ * whatever happens with the bar after it. Kept on the cast, and multiplied
+ * in when it lands (finishCastLanded, js/game/cast.js).
+ */
+function applyQuickHook(store, castSession) {
+    castSession.quickHookValueBonus = getHooksetConfig(store).quickHookValueBonus;
+}
+
+/**
+ * The chance a fish gets away because the strike came too slowly: the
+ * missed-set chance (computeHooksetMissEscapeChance) times
+ * hookset.slow_reaction_escape_share.
+ */
+function computeSlowReactionEscapeChance(store, catchResult) {
+    const share = Math.max(0, Math.min(1, getHooksetConfig(store).slowReactionEscapeShare));
+    return computeHooksetMissEscapeChance(store, catchResult) * share;
+}
+
+/**
+ * Rolls whether a slow strike loses the fish. True means it is gone.
+ */
+function rollSlowReactionEscape(store, catchResult) {
+    return chanceSucceeds(computeSlowReactionEscapeChance(store, catchResult));
+}
+
+/**
  * The chance a cleanly hooked catch is simply caught, straight after the
  * hook set, with no fight at all.
  *
