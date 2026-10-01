@@ -116,7 +116,6 @@
       }
     ],
     "rarity_odds": {
-      "rarity_odds": {
       "common": 30,
       "uncommon": 40,
       "rare": 18,
@@ -142,8 +141,7 @@
         "pool": "baits_lures_rigs"
       }
     ],
-   "rarity_odds": {
-      "rarity_odds": {
+    "rarity_odds": {
       "common": 30,
       "uncommon": 40,
       "rare": 18,

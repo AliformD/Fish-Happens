@@ -1889,7 +1889,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 150,
-    "base_value": 2,
+    "base_value": 1,
     "size_lb": {
       "min": 0.05,
       "max": 0.4
@@ -1908,7 +1908,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 2,
+    "base_value": 1,
     "size_lb": {
       "min": 0.15,
       "max": 1.6
@@ -1959,7 +1959,6 @@ defineContent("fish_cypress_creek_texas.json", [
         "mid"
       ],
       "bait_tags": [
-        "worm",
         "insect",
         "minnow"
       ]
@@ -2016,9 +2015,8 @@ defineContent("fish_cypress_creek_texas.json", [
         "mid"
       ],
       "bait_tags": [
-        "worm",
-        "dough",
-        "insect"
+        "insect",
+        "dough"
       ]
     }
   },
@@ -2029,7 +2027,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "bass",
     "rarity": "common",
     "weight": 100,
-    "base_value": 2,
+    "base_value": 3,
     "size_lb": {
       "min": 1,
       "max": 8
@@ -2042,8 +2040,8 @@ defineContent("fish_cypress_creek_texas.json", [
         "cypress_creek_texas"
       ],
       "depth": [
-        "shallow",
-        "mid"
+        "mid",
+        "deep"
       ],
       "time": [
         "dawn",
@@ -2061,10 +2059,9 @@ defineContent("fish_cypress_creek_texas.json", [
         "fall"
       ],
       "bait_tags": [
-        "worm",
+        "crankbait",
         "minnow",
-        "spinner",
-        "crankbait"
+        "spinner"
       ],
       "min_line_lb": 8
     },
@@ -15449,10 +15446,11 @@ defineContent("tackleboxes.json", [
     ],
     "rarity_odds": {
       "common": 30,
-      "uncommon": 38,
-      "rare": 22,
+      "uncommon": 40,
+      "rare": 18,
       "epic": 8,
-      "legendary": 2
+      "legendary": 3,
+      "mythic": 1
     },
     "pity": {
       "rarity": "epic",
@@ -15474,10 +15472,11 @@ defineContent("tackleboxes.json", [
     ],
     "rarity_odds": {
       "common": 30,
-      "uncommon": 38,
-      "rare": 22,
+      "uncommon": 40,
+      "rare": 18,
       "epic": 8,
-      "legendary": 2
+      "legendary": 3,
+      "mythic": 1
     },
     "pity": {
       "rarity": "epic",
@@ -15502,8 +15501,8 @@ defineContent("tackleboxes.json", [
       "uncommon": 30,
       "rare": 30,
       "epic": 17,
-      "legendary": 7,
-      "mythic": 1
+      "legendary": 6,
+      "mythic": 2
     },
     "pity": {
       "rarity": "legendary",
@@ -15528,8 +15527,8 @@ defineContent("tackleboxes.json", [
       "uncommon": 30,
       "rare": 30,
       "epic": 17,
-      "legendary": 7,
-      "mythic": 1
+      "legendary": 6,
+      "mythic": 2
     },
     "pity": {
       "rarity": "legendary",
