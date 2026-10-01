@@ -7,6 +7,7 @@
 //   node tools/simulate-encounter.mjs
 //   node tools/simulate-encounter.mjs --encounters=4000
 //   node tools/simulate-encounter.mjs --lb=12
+//   node tools/simulate-encounter.mjs --drag=0.9   (drag set to 90% of the reel)
 //
 // Each encounter starts at the bite and runs the REAL rules of every stage
 // after it: Fish Happens (the hook set), Rod pull, Wear it out, Reel it in,
@@ -20,7 +21,9 @@
 //             for a moment after a jump or dive starts
 //
 // Every catch is a fish of --lb pounds (5 by default), on a sound setup for it
-// (a 50lb rod, 30lb line, a 20lb-drag reel set to 60% of the fish's weight),
+// (a 50lb rod, 30lb line, a 20lb-drag reel set to 60% of the fish's weight,
+// or to --drag of the reel's 20lb if given - the same drag runs Wear it out
+// and Reel it in),
 // so gear failure never decides anything here - that has its own lessons.
 // Its aggression is its tier's own, plus what size and luck add in the game.
 //
@@ -55,6 +58,7 @@ const settings = readArguments();
 const ENCOUNTERS = Number(settings.encounters) || 2000;
 const FISH_LB = Number(settings.lb) || 5;
 const FRAME = 1 / 60;
+const DRAG_LB = settings.drag ? Math.max(0.1, Math.min(1, Number(settings.drag))) * 20 : Math.min(20, FISH_LB * 0.6);
 
 const loadResult = loadAllContentFiles();
 const validationResult = validateAllContent(loadResult.rawFiles, loadResult.loadProblems);
@@ -144,7 +148,7 @@ function playRodPull(castSession, player, tally) {
 
 function playWearItOut(castSession, quality, player, tally) {
     const session = createFightSession(store, castSession.catchResult, gear, castSession.plan,
-        quality, 0, null, Math.min(20, FISH_LB * 0.6));
+        quality, 0, null, DRAG_LB);
     const seen = [];
     let elapsed = 0;
     while (session.stage === "fight" && elapsed < 180) {
@@ -160,7 +164,7 @@ function playWearItOut(castSession, quality, player, tally) {
 }
 
 function playReelIn(castSession, quality, player, tally) {
-    const session = createReelInSession(store, castSession.catchResult, gear, quality);
+    const session = createReelInSession(store, castSession.catchResult, gear, quality, DRAG_LB);
     const gap = 1 / player.tapsPerSecond;
     let elapsed = 0, sinceTap = gap, eventAge = 0;
     while (session.stage === "reeling" && elapsed < 180) {

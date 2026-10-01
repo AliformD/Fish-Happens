@@ -24,7 +24,7 @@ function getRodPullConfig(store) {
 
     const gaps = Array.isArray(config.beat_gaps_ms) && config.beat_gaps_ms.length > 0
         ? config.beat_gaps_ms.filter(gap => typeof gap === "number" && gap > 0)
-        : [320, 480, 640];
+        : [340, 520, 700];
 
     return {
         beatGapsMs: gaps.length > 0 ? gaps : [480],
@@ -32,6 +32,7 @@ function getRodPullConfig(store) {
         graceMs: numberOr("grace_ms", 120),
         offBeatMs: numberOr("off_beat_ms", 250),
         approachMs: numberOr("approach_ms", 700),
+        breathMs: numberOr("breath_ms", 800),
         firstMissEscape: numberOr("first_miss_escape", 0.25),
         escapePerExtraMiss: numberOr("escape_per_extra_miss", 0.28),
         nonFishCatchAfter: numberOr("non_fish_catch_after", 0.95)

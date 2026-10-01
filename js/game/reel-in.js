@@ -35,10 +35,10 @@ function getReelInConfig(store) {
         bandCenter: numberOr("band_center", 0.62),
         bandHalfWidth: numberOr("band_half_width", 0.16),
         centreShare: numberOr("centre_share", 0.33),
-        baseSeconds: numberOr("base_seconds", 4),
+        baseSeconds: numberOr("base_seconds", 7),
         edgeRate: numberOr("edge_rate", 0.4),
-        eventGapMinSeconds: numberOr("event_gap_min_seconds", 3),
-        eventGapMaxSeconds: numberOr("event_gap_max_seconds", 7),
+        eventGapMinSeconds: numberOr("event_gap_min_seconds", 2.5),
+        eventGapMaxSeconds: numberOr("event_gap_max_seconds", 5.5),
         eventGapAggressionCut: numberOr("event_gap_aggression_cut", 0.5),
         eventWarningMs: numberOr("event_warning_ms", 450),
         eventSecondsMin: numberOr("event_seconds_min", 0.8),
@@ -49,7 +49,10 @@ function getReelInConfig(store) {
         hookOutFirst: numberOr("hook_out_first", 0.05),
         hookOutPerExtra: numberOr("hook_out_per_extra", 0.03),
         perfectEventGapMultiplier: numberOr("perfect_event_gap_multiplier", 1.33),
-        perfectHookOutMultiplier: numberOr("perfect_hook_out_multiplier", 0.6)
+        perfectHookOutMultiplier: numberOr("perfect_hook_out_multiplier", 0.6),
+        dragDriftAtLoosest: numberOr("drag_drift_at_loosest", 1.5),
+        dragDriftAtDefault: numberOr("drag_drift_at_default", 1),
+        dragDriftAtTightest: numberOr("drag_drift_at_tightest", 0.6)
     };
 }
 
@@ -99,19 +102,55 @@ function rollReelInEventSeconds(session) {
 }
 
 /**
+ * How much the drag setting scales the fish's pull on the marker: higher with
+ * a loose drag (the marker drops back faster when you stop tapping), lower
+ * with a tight one. dragFraction is how far the drag is turned up, 0 to 1 of
+ * the reel's maximum. At the reel's default setting it is
+ * drag_drift_at_default (1 - no change), sliding to drag_drift_at_loosest at
+ * the lowest setting the game allows and drag_drift_at_tightest at the top.
+ * (Angel, 2026-10-01.)
+ */
+function computeReelInDragDrift(store, dragFraction) {
+    const config = getReelInConfig(store);
+    if (typeof dragFraction !== "number") {
+        return config.dragDriftAtDefault;
+    }
+    const fightConfig = getFightConfig(store);
+    const lowest = fightConfig.minDragFraction;
+    const middle = fightConfig.defaultDragFraction;
+    const fraction = Math.max(lowest, Math.min(1, dragFraction));
+
+    if (fraction <= middle) {
+        const share = middle > lowest ? (fraction - lowest) / (middle - lowest) : 1;
+        return config.dragDriftAtLoosest + (config.dragDriftAtDefault - config.dragDriftAtLoosest) * share;
+    }
+    const share = middle < 1 ? (fraction - middle) / (1 - middle) : 0;
+    return config.dragDriftAtDefault + (config.dragDriftAtTightest - config.dragDriftAtDefault) * share;
+}
+
+/**
  * Starts the Reel it in stage.
  *
  * catchResult carries the fish's own aggression (js/game/bite.js); junk and
  * special items have none, and never jump or dive. The fill time is
  * reel_in.base_seconds divided by the reel's retrieve speed (and the
  * mismatch penalty) - see computeRetrieveSpeed in js/game/fight.js.
+ *
+ * dragLb is the drag the player set (castSession.dragLb). Left out, the reel
+ * counts as sitting at its default setting.
  */
-function createReelInSession(store, catchResult, gear, hooksetQuality) {
+function createReelInSession(store, catchResult, gear, hooksetQuality, dragLb) {
     const config = getReelInConfig(store);
     const isFish = catchResult.catchable.type === "fish";
     const aggression = isFish && typeof catchResult.aggression === "number"
         ? Math.max(0, Math.min(1, catchResult.aggression))
         : 0;
+
+    // How far the drag is turned up, 0 to 1 of what this reel can do.
+    const maxDragLb = computeMaxDragLb(store, gear);
+    const dragFraction = typeof dragLb === "number" && dragLb > 0 && maxDragLb > 0
+        ? dragLb / maxDragLb : null;
+    const dragDrift = computeReelInDragDrift(store, dragFraction);
 
     const session = {
         stage: "reeling",
@@ -124,8 +163,11 @@ function createReelInSession(store, catchResult, gear, hooksetQuality) {
         bandFrom: Math.max(0, config.bandCenter - config.bandHalfWidth),
         bandTo: Math.min(1, config.bandCenter + config.bandHalfWidth),
 
-        // How hard the fish pulls the marker back, per second.
-        driftPerSecond: config.driftPerSecond * (config.driftCalmMultiplier + config.driftPerAggression * aggression),
+        // How hard the fish pulls the marker back, per second - harder
+        // against a loose drag, softer against a tight one.
+        dragDrift: dragDrift,
+        driftPerSecond: config.driftPerSecond * (config.driftCalmMultiplier + config.driftPerAggression * aggression)
+            * dragDrift,
 
         // 0 to 1 - the fish is in at 1.
         progress: 0,

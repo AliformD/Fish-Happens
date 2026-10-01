@@ -71,7 +71,7 @@ const {
     listMountedItemsForSpecies, computeMountedTrophyBonus, listSpeciesBonusesApplying,
     isVenueMastered, listCatchablesAtLocation, computeCatchHistoryAtLocation,
     hasVisitedLocation, orderVenueSectionsForJournal,
-    rollStagePauseMs, getCastBarSettings, computeCastBarPosition,
+    rollStagePauseMs, computeEncounterPause, getCastBarSettings, computeCastBarPosition,
     computeCastReachBonus, listCastDepthZones, equippedGearRarity,
     isSpawnable, computeSpawnBoost, buildSpawnPool, rollAggression,
     getPresentationSize, computePresentationBiteChance, findBiteRefusal,
@@ -1069,6 +1069,18 @@ function calmReelIn(gear) {
     return session;
 }
 
+check("Reel it in: the drag setting changes how fast the marker drops back - loose fastest, tight slowest (Angel, 2026-10-01)",
+    (function () {
+        const reelGear = Object.assign({}, fightTestGear, { reel: Object.assign({}, fightTestGear.reel, { drag_lb: 20 }) });
+        const loose = createReelInSession(store, fakeCatch("fish", "common", 5), reelGear, "normal", 2);
+        const middle = createReelInSession(store, fakeCatch("fish", "common", 5), reelGear, "normal", 10);
+        const tight = createReelInSession(store, fakeCatch("fish", "common", 5), reelGear, "normal", 20);
+        const unset = createReelInSession(store, fakeCatch("fish", "common", 5), reelGear, "normal");
+        return loose.driftPerSecond > middle.driftPerSecond && middle.driftPerSecond > tight.driftPerSecond
+            && Math.abs(middle.driftPerSecond - unset.driftPerSecond) < 1e-9
+            && Math.abs(loose.dragDrift - 1.5) < 1e-9 && Math.abs(tight.dragDrift - 0.6) < 1e-9;
+    })());
+
 check("no retrieve_speed at all behaves exactly as before - reels in over the base time",
     calmReelIn(fightTestGear).fillSeconds === baseReelSeconds);
 
@@ -1776,6 +1788,75 @@ check("the pause before each stage is always somewhere from 350 to 550ms, and re
     return rolls.every(ms => ms >= 350 && ms <= 550)
         && Math.max(...rolls) - Math.min(...rolls) > 100;
 })());
+
+// ---------------------------------------------------------------------------
+group("The pause between fight steps, by difficulty (Angel, 2026-10-01)");
+
+function pauseFish(rarity, fraction, lb) {
+    return {
+        catchable: { id: "x", name: "X", type: "fish", rarity: rarity, family: "test" },
+        sizeInPounds: typeof lb === "number" ? lb : 5,
+        fractionOfRange: fraction
+    };
+}
+// A tiered rod, reel and line that suit each other and the venue.
+function tieredGear(tier) {
+    return Object.assign({}, fightTestGear, {
+        rod: Object.assign({}, fightTestGear.rod, { tier: tier }),
+        reel: Object.assign({}, fightTestGear.reel, { tier: tier }),
+        line: Object.assign({}, fightTestGear.line, { tier: tier })
+    });
+}
+const pauseCalm = computeEncounterPause(store, tieredGear("creek"), pauseFish("common", 0), "cypress_creek_texas");
+const pauseHardest = computeEncounterPause(store, tieredGear("ocean"), pauseFish("mythic", 1), "new_zealand");
+const pauseCreekHardest = computeEncounterPause(store, tieredGear("creek"), pauseFish("mythic", 1), "cypress_creek_texas");
+
+check("an easy fish at the creek gets the calm range, 1.5 to 2.5 seconds",
+    pauseCalm.minMs === 1500 && pauseCalm.maxMs === 2500, pauseCalm.minMs + "-" + pauseCalm.maxMs);
+check("the hardest fish at the ocean gets the fastest range, from 450ms",
+    pauseHardest.difficulty === 1 && Math.round(pauseHardest.minMs) === 450 && Math.round(pauseHardest.maxMs) === 750,
+    pauseHardest.minMs + "-" + pauseHardest.maxMs);
+check("the creek has a higher floor - even a mythic giant there never goes below 1 second",
+    pauseCreekHardest.minMs >= 1000, String(pauseCreekHardest.minMs));
+check("rarer fish get a shorter pause than commons of the same size",
+    computeEncounterPause(store, tieredGear("lake"), pauseFish("rare", 0.3), "lake_erie").maxMs
+        < computeEncounterPause(store, tieredGear("lake"), pauseFish("common", 0.3), "lake_erie").maxMs);
+check("bigger fish (for their species) get a shorter pause than small ones",
+    computeEncounterPause(store, tieredGear("river"), pauseFish("common", 0.95), "river_bend").maxMs
+        < computeEncounterPause(store, tieredGear("river"), pauseFish("common", 0.1), "river_bend").maxMs);
+
+const outclassedAtOcean = Object.assign({}, tieredGear("creek"), { reel: Object.assign({}, fightTestGear.reel, { tier: "creek", family: "spincast" }),
+    rod: Object.assign({}, fightTestGear.rod, { tier: "creek", type: "casting", fits_reel_families: ["baitcaster"] }) });
+const goodGearPause = computeEncounterPause(store, tieredGear("ocean"), pauseFish("common", 0.2), "new_zealand");
+const badGearPause = computeEncounterPause(store, outclassedAtOcean, pauseFish("common", 0.2), "new_zealand");
+check("poor gear (creek gear at the ocean, a mismatched reel) shortens the pause",
+    badGearPause.gearDifficulty > 0 && badGearPause.maxMs < goodGearPause.maxMs,
+    goodGearPause.maxMs + " -> " + badGearPause.maxMs);
+check("poor gear adds no more than its cap",
+    badGearPause.gearDifficulty <= store.gameConfig.fight.encounter_pause.gear.max + 1e-9);
+check("poor gear alone never pushes the pause below 800ms",
+    (function () {
+        for (const rarity of ["common", "uncommon", "rare"]) {
+            for (const fraction of [0, 0.3, 0.6]) {
+                const fishOnly = computeEncounterPause(store, tieredGear("ocean"), pauseFish(rarity, fraction), "new_zealand");
+                const withGear = computeEncounterPause(store, outclassedAtOcean, pauseFish(rarity, fraction), "new_zealand");
+                if (withGear.minMs < Math.min(fishOnly.minMs, 800) - 1e-9) { return false; }
+            }
+        }
+        return true;
+    })());
+check("a big rare ocean fish on bad gear still goes as fast as the fish alone would (gear never makes it slower)",
+    computeEncounterPause(store, outclassedAtOcean, pauseFish("mythic", 1), "new_zealand").minMs <= pauseHardest.minMs + 1e-9);
+check("rolled pauses stay inside the range they were given",
+    (function () {
+        for (let index = 0; index < 300; index++) {
+            const ms = rollStagePauseMs(store, pauseHardest);
+            if (ms < pauseHardest.minMs || ms > pauseHardest.maxMs) { return false; }
+        }
+        return true;
+    })());
+check("junk counts as an easy catch",
+    computeEncounterPause(store, tieredGear("creek"), fakeCatch("junk", "common", null), "cypress_creek_texas").difficulty === 0);
 
 const rarityOrder = store.vocabulary.rarities;
 const castBarByRarity = rarityOrder.map(rarity => getCastBarSettings(store, rarity));
