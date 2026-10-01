@@ -424,8 +424,8 @@ function renderOneTrophyWall(app, container, tier) {
 
     container.appendChild(makePanel(tier.label + " (" + used + " of " + capacity + ")", [
         makeElement("p", "hint",
-            "Fish kept here are never sold. Keeping one costs you exactly what it was"
-            + " worth, which is what makes choosing to keep it mean something.")
+            "Hang your best catches here. A big one on the wall makes the rest of its kind"
+            + " sell for more, grow bigger and bite more often.")
     ]));
 
     const slots = displayCase.map(storedItem => makeTrophySlot(app, storedItem));
