@@ -135,7 +135,7 @@ function makeOutcomeCard(app, outcome) {
         card.appendChild(makeElement("div", "outcome-flag", "New discovery"));
     }
     if (outcome.justMasteredVenue) {
-        card.appendChild(makeElement("div", "outcome-flag", "Venue mastered!"));
+        card.appendChild(makeElement("div", "outcome-flag", "Venue mastered - title earned!"));
     }
 
     // The fish itself beside its name, the same picture the Livewell and
@@ -238,6 +238,14 @@ function makeWorldPanel(app) {
             "You've mastered this water. Gear never wears out here, and every catch"
             + " rolls a little bigger."));
     }
+    if (isTitleActiveHere(store, gameState)) {
+        children.push(makeElement("p", "hint title-active-note",
+            "Wearing \"" + describeTitleName(location) + "\" - fish from here sell for more,"
+            + " and boats cost less while you're here."));
+    } else if (venueMastered && getEquippedTitleLocation(store, gameState) !== world.location) {
+        children.push(makeElement("p", "hint",
+            "You've earned this place's title. Wear it from Livewell > Titles."));
+    }
 
     children.push(makeButton(
         travelIsOpen ? "Close the map" : "Travel somewhere else",
@@ -300,12 +308,17 @@ function makeBoatPanel(app) {
         ]);
     }
 
-    const cost = typeof location.boat_rental_cost === "number" ? location.boat_rental_cost : 0;
+    const rental = computeBoatRentalCost(store, gameState, location);
+    const cost = rental.cost;
     const canAfford = gameState.money >= cost;
 
     const children = [
         makeElement("p", "hint", "Rent a boat to reach " + depthWords + " here, until nightfall.")
     ];
+    if (rental.discounted) {
+        children.push(makeElement("p", "hint title-discount-note",
+            "Your title takes " + formatMoney(rental.fullCost - rental.cost) + " off."));
+    }
 
     children.push(makeButton(
         "Rent for " + formatMoney(cost),

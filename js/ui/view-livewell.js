@@ -424,8 +424,8 @@ function renderOneTrophyWall(app, container, tier) {
 
     container.appendChild(makePanel(tier.label + " (" + used + " of " + capacity + ")", [
         makeElement("p", "hint",
-            "Fish kept here are never sold. Keeping one costs you exactly what it was"
-            + " worth, which is what makes choosing to keep it mean something.")
+            "Hang your best catches here. A big one on the wall makes the rest of its kind"
+            + " sell for more, grow bigger and bite more often.")
     ]));
 
     const slots = displayCase.map(storedItem => makeTrophySlot(app, storedItem));
@@ -451,6 +451,92 @@ function renderDisplaySection(app, container) {
 }
 
 /**
+ * One title placard on the wall: a wooden board with a brass plate, the
+ * title engraved on it and the venue it came from underneath. Earned ones
+ * can be worn; the worn one glows. Ones not earned yet hang dark, with how
+ * many of that venue's fish are still missing. (Angel, 2026-10-01.)
+ */
+function makeTitlePlacard(app, titleRow) {
+    const classes = ["title-placard", "title-tier-" + (titleRow.location.tier || "creek")];
+    if (!titleRow.earned) { classes.push("title-placard-locked"); }
+    if (titleRow.equipped && titleRow.earned) { classes.push("title-placard-worn"); }
+
+    const placard = makeElement("div", classes.join(" "));
+
+    // Two little screws hold the brass plate to the board.
+    const plate = makeElement("div", "title-plate");
+    plate.appendChild(makeElement("span", "title-screw title-screw-left"));
+    plate.appendChild(makeElement("span", "title-screw title-screw-right"));
+    plate.appendChild(makeElement("div", "title-plate-name", titleRow.title));
+    placard.appendChild(plate);
+
+    placard.appendChild(makeElement("div", "title-placard-venue", titleRow.location.name));
+
+    if (!titleRow.earned) {
+        const track = makeElement("div", "title-progress-track");
+        const fill = makeElement("div", "title-progress-fill");
+        fill.style.width = (titleRow.total > 0 ? Math.round(titleRow.caught / titleRow.total * 100) : 0) + "%";
+        track.appendChild(fill);
+        placard.appendChild(track);
+        placard.appendChild(makeElement("div", "title-placard-status",
+            titleRow.caught + " of " + titleRow.total + " fish caught"));
+        return placard;
+    }
+
+    if (titleRow.equipped) {
+        placard.appendChild(makeElement("div", "title-placard-status title-placard-status-worn", "Wearing this"));
+        placard.appendChild(makeButton("Take it off", "secondary-button title-button", function () {
+            equipTitle(app.store, app.gameState, null);
+            app.save();
+            app.refresh();
+        }));
+    } else {
+        placard.appendChild(makeButton("Wear this title", "primary-button title-button", function () {
+            const result = equipTitle(app.store, app.gameState, titleRow.locationId);
+            if (!result.ok) {
+                window.alert(result.message);
+                return;
+            }
+            playSound(app, "coins");
+            app.save();
+            app.refresh();
+        }));
+    }
+    return placard;
+}
+
+/**
+ * The Titles wall: one placard per venue, creek to ocean.
+ */
+function renderTitlesSection(app, container) {
+    const store = app.store;
+    const gameState = app.gameState;
+    const config = getTitleConfig(store);
+    const titles = listTitles(store, gameState);
+    const earnedCount = titles.filter(row => row.earned).length;
+
+    const intro = [
+        makeElement("p", "hint",
+            "Catch every fish at a place to earn its title. Wear one at a time - changing is free."
+            + " A title only works at its own place: fish caught there sell for "
+            + Math.round(config.sellBonus * 100) + "% more, and while you're fishing there boat rentals"
+            + " and boats cost " + Math.round(config.boatRentalDiscount * 100) + "% less.")
+    ];
+
+    const wornLocationId = getEquippedTitleLocation(store, gameState);
+    if (wornLocationId) {
+        const wornLocation = findById(store, wornLocationId);
+        intro.push(makeElement("p", isTitleActiveHere(store, gameState) ? "hint title-active-note" : "hint",
+            isTitleActiveHere(store, gameState)
+                ? "Your title is working - you're fishing at " + wornLocation.name + "."
+                : "Your title only works at " + wornLocation.name + ". Travel there to use it."));
+    }
+
+    container.appendChild(makePanel("Titles (" + earnedCount + " of " + titles.length + ")", intro));
+    container.appendChild(makeBox("div", "title-wall", titles.map(row => makeTitlePlacard(app, row))));
+}
+
+/**
  * Draws the whole Livewell screen: what you caught, and what you kept.
  */
 function renderLivewellScreen(app, container) {
@@ -458,7 +544,8 @@ function renderLivewellScreen(app, container) {
 
     const sections = [
         { name: "livewell", label: "Livewell" },
-        { name: "display",  label: "Display case" }
+        { name: "display",  label: "Display case" },
+        { name: "titles",   label: "Titles" }
     ];
 
     container.appendChild(makeChipRow(sections, livewellSection, function (chosenName) {
@@ -475,6 +562,8 @@ function renderLivewellScreen(app, container) {
 
     if (livewellSection === "display") {
         renderDisplaySection(app, container);
+    } else if (livewellSection === "titles") {
+        renderTitlesSection(app, container);
     } else {
         renderLivewellSection(app, container);
     }
