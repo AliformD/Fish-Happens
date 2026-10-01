@@ -11828,7 +11828,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 400,
+    "unlock_cost": 550,
     "tier": "river",
     "gateway": true,
     "travel_fee_same_tier": 25,
