@@ -14,19 +14,18 @@ let livewellSection = "livewell";
  */
 function sellOneItem(app, storedItem) {
     const priceDetails = computeSellPrice(app.store, app.gameState, storedItem);
+    const roundedPrice = Math.round(priceDetails.finalPrice);
 
     removeFromLivewell(app.gameState, storedItem.instanceId);
-    // Whole coins now, the part-coin into the loose change jar (economy.js).
-    const payout = payOutSale(app.gameState, priceDetails.finalPrice);
+    app.gameState.money += roundedPrice;
     recordSale(app.store, app.gameState, storedItem.contentId);
 
     const catchable = app.store.byId[storedItem.contentId];
     const displayName = catchable ? catchable.name : storedItem.contentId;
 
-    recordEvent(app.store, app.gameState, "Sold a " + displayName + " for " + formatMoney(payout.coins)
-        + (payout.fromJar > 0 ? " (with a coin from your loose change)." : "."), "good");
+    recordEvent(app.store, app.gameState, "Sold a " + displayName + " for " + formatMoney(roundedPrice) + ".", "good");
 
-    return payout.coins;
+    return roundedPrice;
 }
 
 /**
@@ -36,14 +35,6 @@ function sellOneItem(app, storedItem) {
  * dropped, so 1.50 reads 1.5 and 2.00 reads 2.
  */
 function formatBaseValue(amount) {
-    return formatPartCoins(amount);
-}
-
-/**
- * A part-coin amount to at most two decimals, trailing zeros dropped:
- * 0.75, 0.5, 2.49, 3.
- */
-function formatPartCoins(amount) {
     const twoPlaces = Math.round(amount * 100) / 100;
     return Number.isInteger(twoPlaces) ? formatMoney(twoPlaces) : String(twoPlaces);
 }
@@ -99,8 +90,7 @@ function makeLivewellCard(app, storedItem) {
     }
 
     const priceDetails = computeSellPrice(store, app.gameState, storedItem);
-    const payout = previewSalePayout(app.gameState, priceDetails.finalPrice);
-    const roundedPrice = payout.coins;
+    const roundedPrice = Math.round(priceDetails.finalPrice);
 
     // The fish itself, drawn the same way the journal and the trophy wall
     // draw it, so one fish looks like one fish everywhere in the game rather
@@ -196,22 +186,9 @@ function makeLivewellCard(app, storedItem) {
         breakdownRows.push(makeStatRow(bonus.label, "x" + bonus.multiplier.toFixed(2), "stat-bonus"));
     }
 
-    // The multiplied-out total before it is split into whole coins and loose
-    // change, so the player can check the sum. Hidden when it is already a
-    // whole number of coins.
-    if (payout.leftover >= 0.005) {
-        breakdownRows.push(makeStatRowWithTip("Exact total", formatPartCoins(priceDetails.finalPrice),
-            "Everything above multiplied together. You are paid the whole coins now;"
-            + " the part-coin goes into your loose change jar."));
-    }
     breakdownRows.push(makeStatRow("Sells for", formatMoney(roundedPrice), "stat-total"));
 
     card.appendChild(makeBox("div", "stat-list", breakdownRows));
-
-    const looseChangeNote = describeLooseChange(payout);
-    if (looseChangeNote) {
-        card.appendChild(makeElement("p", "recovery-note loose-change-note", looseChangeNote));
-    }
 
     // How long the repeat-sale bonus lasts without selling another one.
     if (typeof priceDetails.daysUntilRecovery === "number") {
@@ -370,10 +347,9 @@ function renderLivewellSection(app, container) {
         return;
     }
 
-    const exactTotal = livewell.reduce(function (runningTotal, storedItem) {
-        return runningTotal + computeSellPrice(app.store, gameState, storedItem).finalPrice;
+    const totalIfSoldAll = livewell.reduce(function (runningTotal, storedItem) {
+        return runningTotal + Math.round(computeSellPrice(app.store, gameState, storedItem).finalPrice);
     }, 0);
-    const totalIfSoldAll = previewSalePayout(gameState, exactTotal).coins;
 
     const sellAllButton = makeButton(
         "Sell everything (" + formatMoney(totalIfSoldAll) + ")",
@@ -396,32 +372,11 @@ function renderLivewellSection(app, container) {
     container.appendChild(makePanel("Livewell (" + used + " of " + capacity + ")", [
         sellAllButton,
         makeElement("p", "hint",
-            describeRepeatSaleRule(app.store.gameConfig.economy)),
-        makeElement("p", "hint loose-change-jar",
-            "Loose change jar: " + formatPartCoins(readLooseChange(gameState)) + " of 1 coin."
-            + " Part-coins from your sales collect here, and every time it fills you get a bonus coin.")
+            describeRepeatSaleRule(app.store.gameConfig.economy))
     ]));
 
     const cards = livewell.map(storedItem => makeLivewellCard(app, storedItem));
     container.appendChild(makeBox("div", "catch-list", cards));
-}
-
-/**
- * The line under a sell card about its part-coin: where it goes, or that the
- * jar tipped a bonus coin into this sale. Null for a whole-coin price.
- */
-function describeLooseChange(payout) {
-    if (payout.fromJar > 0) {
-        return "Includes a bonus coin from your loose change jar"
-            + " (" + formatPartCoins(payout.jarBefore) + " + " + formatPartCoins(payout.leftover)
-            + " filled it). " + formatPartCoins(payout.jarAfter) + " stays in the jar.";
-    }
-    if (payout.leftover >= 0.005) {
-        return "The " + formatPartCoins(payout.leftover) + " left over goes into your loose change jar ("
-            + formatPartCoins(payout.jarBefore) + " now, " + formatPartCoins(payout.jarAfter)
-            + " after). When it reaches 1 you get a bonus coin.";
-    }
-    return null;
 }
 
 /**

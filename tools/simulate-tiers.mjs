@@ -149,9 +149,7 @@ function runKit(location, kit) {
             state.equippedSetup.lure = fresh.instanceId;
         }
         for (const storedItem of state.inventory.livewell.slice()) {
-            // The exact price: over a run the loose change jar (payOutSale in
-            // economy.js) pays out every part-coin, so nothing is rounded away.
-            earned += computeSellPrice(store, state, storedItem).finalPrice;
+            earned += Math.round(computeSellPrice(store, state, storedItem).finalPrice);
             removeFromLivewell(state, storedItem.instanceId);
             recordSale(store, state, storedItem.contentId);
         }
