@@ -419,8 +419,11 @@ function startMinigame(app, whenFinished) {
         // (js/game/fight.js). (Roadmap 4, phase 54.) Once a fish is on, the
         // cast carries its own range, shorter for a harder fish. Never for
         // the cast or the wait: the bite is already decided by then, and a
-        // different pause would give away that something is coming.
-        const fishIsOn = stageName !== "cast" && stageName !== "wait";
+        // different pause would give away that something is coming. Never
+        // for the Fish Happens bar either: it follows straight on from the
+        // strike, so it keeps the short beat (Angel, 2026-10-01).
+        const fishIsOn = stageName !== "cast" && stageName !== "wait"
+            && stageName !== "bite" && stageName !== "hookset";
         const encounterPause = fishIsOn && run.castSession && run.castSession.catchResult
             ? run.castSession.encounterPause : null;
         run.stageStartedAt = performance.now() + rollStagePauseMs(run.store, encounterPause);

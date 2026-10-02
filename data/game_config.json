@@ -220,14 +220,14 @@
     "_comment_wait": "When each fish swims by the bait: a random moment between wait_minimum_ms and wait_maximum_ms, divided by the bait's (or lure's) bite_speed_mod, so better bait brings every fish sooner. See the bite block for how many come by and what decides whether they bite. (Roadmap 4, phase 55 widened this from 15 to 25 seconds, since up to three fish now share it.)",
     "wait_minimum_ms": 2000,
     "wait_maximum_ms": 25000,
-    "_comment_stage_pause": "A settling beat before every new stage of a cast goes live, rolled fresh each time somewhere between these two numbers - long enough to see what the stage is asking for before it starts timing you, short enough that it never feels like waiting. Presses during it are ignored. (Roadmap 4, phase 54.) Since 2026-10-01 this only covers the cast and the wait - once something bites, encounter_pause below takes over.",
+    "_comment_stage_pause": "A settling beat before every new stage of a cast goes live, rolled fresh each time somewhere between these two numbers - long enough to see what the stage is asking for before it starts timing you, short enough that it never feels like waiting. Presses during it are ignored. (Roadmap 4, phase 54.) Since 2026-10-01 this only covers the cast, the wait and the Fish Happens bar right after the strike - for every step after that, encounter_pause below takes over.",
     "stage_pause_min_ms": 350,
     "stage_pause_max_ms": 550,
-    "_comment_encounter_pause": "Once a fish has bitten, the beat before each step of the fight (Fish Happens, Rod pull, Wear it out, Reel it in, Heads up!) is NOT the short stage_pause above - it is rolled from a range that shrinks as the fish gets harder (Angel, 2026-10-01: playtesters found it too quick). DIFFICULTY is a number from 0 (easy) to 1 (hardest): the venue's tier_difficulty, plus rarity_weight times the fish's rarity (common 0, uncommon 0.2 ... mythic 1), plus size_weight times how close it is to its species' maximum size (0 smallest, 1 the biggest). At difficulty 0 the pause is rolled anywhere in calm_ms. At difficulty 1 it is rolled from the venue's fastest_ms_by_tier to that plus hardest_spread_ms. In between, both ends slide smoothly. So the creek can never get faster than 1 second, the ocean can get down to 0.45 seconds. GEAR: a poor setup adds to the difficulty - mismatched_reel when the reel family does not suit the rod, per_outclassed_tier for every rod, reel or line piece per tier it is below the venue, fish_outweighs_line when the fish is heavier than the line - never more than max in total. Gear alone can never push a pause below gear_fastest_ms; only a big rare fish can go faster than that. Junk and special items count as common at their smallest. See computeEncounterPause, js/game/fight.js.",
+    "_comment_encounter_pause": "Once a fish has bitten, the beat before each step of the fight (Rod pull, Wear it out, Reel it in, Heads up!) is NOT the short stage_pause above - it is rolled from a range that shrinks as the fish gets harder (Angel, 2026-10-01: playtesters found it too quick; later the same day Angel cut every number here by 40% as the first version felt too long, and took the Fish Happens bar off it - right after the strike it keeps the short stage_pause). DIFFICULTY is a number from 0 (easy) to 1 (hardest): the venue's tier_difficulty, plus rarity_weight times the fish's rarity (common 0, uncommon 0.2 ... mythic 1), plus size_weight times how close it is to its species' maximum size (0 smallest, 1 the biggest). At difficulty 0 the pause is rolled anywhere in calm_ms. At difficulty 1 it is rolled from the venue's fastest_ms_by_tier to that plus hardest_spread_ms. In between, both ends slide smoothly. So the creek can never get faster than 0.6 seconds, the ocean can get down to 0.27 seconds. GEAR: a poor setup adds to the difficulty - mismatched_reel when the reel family does not suit the rod, per_outclassed_tier for every rod, reel or line piece per tier it is below the venue, fish_outweighs_line when the fish is heavier than the line - never more than max in total. Gear alone can never push a pause below gear_fastest_ms; only a big rare fish can go faster than that. Junk and special items count as common at their smallest. See computeEncounterPause, js/game/fight.js.",
     "encounter_pause": {
-      "calm_ms": [1500, 2500],
-      "hardest_spread_ms": 300,
-      "fastest_ms_by_tier": { "creek": 1000, "river": 800, "lake": 600, "ocean": 450 },
+      "calm_ms": [900, 1500],
+      "hardest_spread_ms": 180,
+      "fastest_ms_by_tier": { "creek": 600, "river": 480, "lake": 360, "ocean": 270 },
       "tier_difficulty": { "creek": 0, "river": 0.1, "lake": 0.2, "ocean": 0.3 },
       "rarity_weight": 0.45,
       "size_weight": 0.25,
@@ -237,7 +237,7 @@
         "fish_outweighs_line": 0.15,
         "max": 0.4
       },
-      "gear_fastest_ms": 800
+      "gear_fastest_ms": 480
     },
     "_comment_perfect_hookset": "A perfect hook set makes the rest of the fight slightly easier: the fish starts Wear it out with perfect_hookset_stamina_multiplier of its stamina, and a band perfect_hookset_band_bonus wider - and sells for perfect_hookset_value_bonus more. (Roadmap 4, phase 58 softened the stamina cut from 0.7 to 0.85 and added the band.)",
     "perfect_hookset_stamina_multiplier": 0.85,

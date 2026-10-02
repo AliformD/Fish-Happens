@@ -191,9 +191,9 @@ function computeEncounterPause(store, gear, catchResult, locationId) {
     gearDifficulty = Math.min(numberOr(gearConfig.max, 0.4), gearDifficulty);
 
     // --- From difficulty to a range ------------------------------------
-    const calm = Array.isArray(config.calm_ms) && config.calm_ms.length === 2 ? config.calm_ms : [1500, 2500];
-    const fastest = numberOr((config.fastest_ms_by_tier || {})[venueTier], 450);
-    const spread = numberOr(config.hardest_spread_ms, 300);
+    const calm = Array.isArray(config.calm_ms) && config.calm_ms.length === 2 ? config.calm_ms : [900, 1500];
+    const fastest = numberOr((config.fastest_ms_by_tier || {})[venueTier], 270);
+    const spread = numberOr(config.hardest_spread_ms, 180);
 
     function rangeAt(level) {
         return {
@@ -207,7 +207,7 @@ function computeEncounterPause(store, gear, catchResult, locationId) {
 
     // Gear alone never pushes a pause below gear_fastest_ms - only the fish
     // can go faster than that.
-    const gearFloor = numberOr(config.gear_fastest_ms, 800);
+    const gearFloor = numberOr(config.gear_fastest_ms, 480);
     return {
         minMs: Math.max(withGear.minMs, Math.min(fishOnly.minMs, gearFloor)),
         maxMs: Math.max(withGear.maxMs, Math.min(fishOnly.maxMs, gearFloor)),
