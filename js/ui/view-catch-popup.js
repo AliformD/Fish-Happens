@@ -143,7 +143,9 @@ function showCatchPopup(app, outcome, whenClosed) {
     // Only something that went into the livewell has a price - one released
     // because the livewell was full was never yours to sell.
     if (outcome.storedItem) {
-        const price = Math.round(computeSellPrice(store, app.gameState, outcome.storedItem).finalPrice);
+        // Whole coins, the same number the Livewell's Sell button shows.
+        const price = previewSalePayout(app.gameState,
+            computeSellPrice(store, app.gameState, outcome.storedItem).finalPrice).coins;
         if (price > 0) {
             const priceBox = makeElement("div", "catch-popup-stat catch-popup-stat-price");
             const priceValue = makeElement("div", "catch-popup-stat-value");

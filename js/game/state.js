@@ -109,6 +109,10 @@ function createNewGameState(store) {
 
         money: typeof config.starting_money === "number" ? config.starting_money : 0,
 
+        // The part-coin left over from fish sales, always under 1. Paid out
+        // as a whole coin when it fills. See payOutSale in economy.js.
+        looseChange: 0,
+
         // The world runs itself from here. world.js pushes the clock forward
         // after every cast and rolls the sky when a block runs out.
         //

@@ -82,7 +82,8 @@ const {
     listDiscoveredMarketTargets,
     canBuyJournalInfo, listJournalRumours, livesAtCurrentLocation,
     getTitleConfig, describeTitleName, listTitles, hasEarnedTitle, getEquippedTitleLocation,
-    isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost
+    isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost,
+    previewSalePayout, payOutSale, readLooseChange
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -4552,6 +4553,59 @@ check("the player is told how long until the next step comes back",
         const state = playerWhoSold(A_FISH.id, 3, 10);
         const days = daysUntilNextRecovery(store, state, A_FISH.id);
         return typeof days === "number" && days > 0 && days <= recoveryDays;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Loose change jar (Angel, 2026-10-02)");
+
+check("a new game starts with an empty loose change jar",
+    createNewGameState(store).looseChange === 0);
+
+check("a 2.49 sale pays 2 coins and puts 0.49 in the jar",
+    (function () {
+        const state = createNewGameState(store);
+        const moneyBefore = state.money;
+        const payout = payOutSale(state, 2.49);
+        return payout.coins === 2 && state.money === moneyBefore + 2
+            && Math.abs(state.looseChange - 0.49) < 1e-9;
+    })());
+
+check("the jar tips in a bonus coin when it fills, keeping the rest",
+    (function () {
+        const state = createNewGameState(store);
+        state.looseChange = 0.6;
+        const payout = payOutSale(state, 2.49);
+        return payout.coins === 3 && payout.fromJar === 1
+            && Math.abs(state.looseChange - 0.09) < 1e-9;
+    })());
+
+check("over many sales the jar pays the exact total, never losing a part-coin",
+    (function () {
+        const state = createNewGameState(store);
+        state.money = 0;
+        let exact = 0;
+        for (let sale = 0; sale < 1000; sale += 1) {
+            const price = 1 + ((sale * 0.37) % 3);
+            exact += price;
+            payOutSale(state, price);
+        }
+        return Math.abs((state.money + state.looseChange) - exact) < 0.01;
+    })());
+
+check("an older save with no jar reads as an empty jar",
+    (function () {
+        const state = createNewGameState(store);
+        delete state.looseChange;
+        return readLooseChange(state) === 0 && previewSalePayout(state, 2.49).coins === 2;
+    })());
+
+check("a preview never changes the money or the jar",
+    (function () {
+        const state = createNewGameState(store);
+        state.looseChange = 0.6;
+        const moneyBefore = state.money;
+        previewSalePayout(state, 2.49);
+        return state.money === moneyBefore && state.looseChange === 0.6;
     })());
 
 // ---------------------------------------------------------------------------

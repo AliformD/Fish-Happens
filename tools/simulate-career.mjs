@@ -36,7 +36,7 @@ const { api, dataFileProblems } = await loadGameForTools();
 const {
     loadAllContentFiles, validateAllContent, buildContentStore,
     createNewGameState, ensureFreeBaitAvailable, refreshWorld, performCast,
-    computeSellPrice, recordSale, removeFromLivewell, openTackleBox,
+    computeSellPrice, payOutSale, recordSale, removeFromLivewell, openTackleBox,
     claimEmergencyGear, effectiveGearRarity, buyBait
 } = api;
 
@@ -185,10 +185,12 @@ function playOneCareer() {
         }
 
         for (const storedItem of state.inventory.livewell.slice()) {
-            const price = Math.round(computeSellPrice(store, state, storedItem).finalPrice);
+            // Whole coins, the part-coin into the loose change jar - exactly
+            // as the game's Sell button pays (payOutSale in economy.js).
+            const exactPrice = computeSellPrice(store, state, storedItem).finalPrice;
             const catchable = store.byId[storedItem.contentId];
             removeFromLivewell(state, storedItem.instanceId);
-            state.money += price;
+            const price = payOutSale(state, exactPrice).coins;
             recordSale(store, state, storedItem.contentId);
             session.earned += price;
             if (catchable && catchable.type === "fish") {

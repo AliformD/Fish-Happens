@@ -455,3 +455,51 @@ function recordSale(store, gameState, contentId) {
         lastSoldDay: gameState.world.day
     };
 }
+
+/**
+ * The loose change jar (Angel, 2026-10-02).
+ *
+ * Money is always whole coins, but a creek fish can be worth 2.49 of them.
+ * Rounding to the nearest coin was fair on average, yet a 2.49 paying 2 felt
+ * like losing half a coin every sale. So nothing is rounded away any more:
+ * the sale pays the whole coins, and the bit left over (the 0.49) drops into
+ * gameState.looseChange. Each time the jar adds up to a full coin, that coin
+ * is paid out on top of the next sale. Over many sales this pays exactly the
+ * true value - the same money the old rounding paid on average - so the
+ * balance does not move.
+ *
+ * previewSalePayout only looks; payOutSale actually pays. Both return
+ *   { coins, jarBefore, jarAfter, leftover, fromJar }
+ * where leftover is this sale's own part-coin and fromJar is the extra coin
+ * (0 or 1) the jar tipped in. Older saves have no jar yet, which reads as 0.
+ */
+function readLooseChange(gameState) {
+    const jar = gameState.looseChange;
+    return (typeof jar === "number" && jar > 0 && jar < 1) ? jar : 0;
+}
+
+function previewSalePayout(gameState, exactPrice) {
+    // The tiny nudge stops 2.9999999 (a floating point hiccup) paying 2.
+    const price = Math.max(0, exactPrice);
+    const jarBefore = readLooseChange(gameState);
+    const ownCoins = Math.floor(price + 1e-9);
+    const total = jarBefore + price;
+    const coins = Math.floor(total + 1e-9);
+    // Kept to 4 decimal places so thousands of sales never pile up drift.
+    const jarAfter = Math.max(0, Math.round((total - coins) * 10000) / 10000);
+
+    return {
+        coins: coins,
+        jarBefore: jarBefore,
+        jarAfter: jarAfter,
+        leftover: Math.max(0, price - ownCoins),
+        fromJar: coins - ownCoins
+    };
+}
+
+function payOutSale(gameState, exactPrice) {
+    const payout = previewSalePayout(gameState, exactPrice);
+    gameState.money += payout.coins;
+    gameState.looseChange = payout.jarAfter;
+    return payout;
+}
