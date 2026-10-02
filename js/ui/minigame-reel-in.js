@@ -56,6 +56,11 @@ const MINIGAME_REEL_IN_STAGE = {
         centre.style.left = ((session.bandCenter - centreWidth / 2) * 100) + "%";
         centre.style.width = (centreWidth * 100) + "%";
 
+        // The range can move on the rarest fish, so draw() places it again
+        // every frame.
+        run.state.range = range;
+        run.state.centre = centre;
+
         run.state.marker = makeElement("div", "tension-marker reel-marker");
 
         run.graphics.appendChild(makeElement("div", "meter-label", "Line"));
@@ -153,6 +158,13 @@ const MINIGAME_REEL_IN_STAGE = {
     draw: function (run) {
         const session = run.reelInSession;
         const marker = run.state.marker;
+
+        const bandWidth = session.bandTo - session.bandFrom;
+        const centreWidth = bandWidth * session.config.centreShare;
+        run.state.range.style.left = (session.bandFrom * 100) + "%";
+        run.state.range.style.width = (bandWidth * 100) + "%";
+        run.state.centre.style.left = ((session.bandCenter - centreWidth / 2) * 100) + "%";
+        run.state.centre.style.width = (centreWidth * 100) + "%";
         marker.style.left = (session.marker * 100) + "%";
         marker.classList.toggle("marker-danger", computeReelInFillRate(session, session.marker) === 0);
 

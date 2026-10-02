@@ -194,6 +194,17 @@ function createReelInSession(store, catchResult, gear, hooksetQuality, dragLb) {
         bandFrom: Math.max(0, config.bandCenter - config.bandHalfWidth),
         bandTo: Math.min(1, config.bandCenter + config.bandHalfWidth),
 
+        // Where the range started, and how it moves from there - on the
+        // rarest fish it drifts, and on rare fish and up it may close in as
+        // the fish comes in (computeBandMotion, js/game/fight.js). The three
+        // band numbers above are where it is right now. (Angel, 2026-10-02.)
+        homeBandCenter: config.bandCenter,
+        homeBandWidth: Math.min(1, config.bandCenter + config.bandHalfWidth)
+            - Math.max(0, config.bandCenter - config.bandHalfWidth),
+        bandMotion: computeBandMotion(store.gameConfig.reel_in, catchResult.catchable),
+        narrowProgress: 0,
+        elapsedSeconds: 0,
+
         // How hard the fish pulls the marker back, per second - harder
         // against a loose drag, softer against a tight one.
         dragDrift: dragDrift,
@@ -250,6 +261,18 @@ function advanceReelIn(session, deltaSeconds) {
         return session.stage;
     }
     const config = session.config;
+
+    // --- The range moves ----------------------------------------------------
+    // Never opening back up when a jump costs some progress.
+    session.elapsedSeconds = (session.elapsedSeconds || 0) + deltaSeconds;
+    if (session.bandMotion && typeof session.homeBandCenter === "number") {
+        session.narrowProgress = Math.max(session.narrowProgress || 0, session.progress);
+        const band = placeMovingBand(session.bandMotion, session.homeBandCenter, session.homeBandWidth,
+            session.narrowProgress, session.elapsedSeconds, 0.06);
+        session.bandFrom = band.from;
+        session.bandTo = band.to;
+        session.bandCenter = (band.from + band.to) / 2;
+    }
 
     // --- Jumps and dives --------------------------------------------------
     if (session.event !== null) {

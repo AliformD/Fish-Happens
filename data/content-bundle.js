@@ -10514,6 +10514,40 @@ defineContent("game_config.json", {
     "tension_speed_band_exponent": 0.6,
     "_comment_stamina": "How fast the fish tires while you keep pressure on. It only recovers when the line actually goes slack, which is what makes min_tension_floor matter.",
     "stamina_drain_per_second": 3.8,
+    "_comment_wear_out_length": "Stretches the whole of Wear it out in time (Angel, 2026-10-02: it ended slightly too quickly). The fish tires, and gets its strength back, this many times more slowly - every stamina rate above, the tier's stamina_recovery_rate and run_stamina_recovery alike - so the fight plays the same, just this much longer. 1 is how it was; 1.25 is a quarter longer.",
+    "wear_out_length_multiplier": 1.25,
+    "_comment_band_motion": "The green band in Wear it out moves (Angel, 2026-10-02: holding it in one spot was too simple). DRIFT: the band's centre wanders gently side to side, never more than band_drift_by_rarity of the meter away from where it started (0.05 = 5% of the bar), so rarer fish drift a little further. It wanders on two slow waves, band_drift_periods_seconds long, so it never settles into an exact back-and-forth, and it eases in over band_drift_ramp_seconds so the fight always starts dead centre. NARROWING: rare fish and up have a chance of the band slowly closing in as the fish tires - by the time the fish is spent it is narrowing_at_end narrower (0.3 = 30%). chance is how often that happens, rolled fresh for every fight. The drag still sets how wide the band starts. Never narrower than 0.04 of the bar. See computeBandMotion, js/game/fight.js.",
+    "band_drift_by_rarity": {
+      "common": 0.03,
+      "uncommon": 0.04,
+      "rare": 0.05,
+      "epic": 0.06,
+      "legendary": 0.07,
+      "mythic": 0.08
+    },
+    "band_drift_periods_seconds": [
+      4.5,
+      2.7
+    ],
+    "band_drift_ramp_seconds": 1.5,
+    "band_narrowing_by_rarity": {
+      "rare": {
+        "chance": 0.5,
+        "narrowing_at_end": 0.3
+      },
+      "epic": {
+        "chance": 0.65,
+        "narrowing_at_end": 0.36
+      },
+      "legendary": {
+        "chance": 0.8,
+        "narrowing_at_end": 0.42
+      },
+      "mythic": {
+        "chance": 1,
+        "narrowing_at_end": 0.48
+      }
+    },
     "_comment_danger": "How long you can sit outside the safe band before losing the fish. Filling at 1.0 per second means about one second of slack line, or one second of over-pulling, and it is gone.",
     "danger_fill_per_second": 1,
     "danger_drain_per_second": 1.5,
@@ -10690,7 +10724,36 @@ defineContent("game_config.json", {
     "_comment_drag_drift": "The DRAG SETTING changes how fast the fish pulls the marker back when you stop tapping (Angel, 2026-10-01). The pull is multiplied by drag_drift_at_loosest with the drag turned all the way down, drag_drift_at_default at the reel's default setting, and drag_drift_at_tightest turned all the way up, sliding smoothly in between. So a tight drag makes Reel it in easier - but in Wear it out a tight drag is what snaps the line on a fish heavier than the line, so only a loose drag can land those. That is the trade-off: tight for easy fish, loose for a wider variety at a harder Reel it in.",
     "drag_drift_at_loosest": 1.5,
     "drag_drift_at_default": 1,
-    "drag_drift_at_tightest": 0.6
+    "drag_drift_at_tightest": 0.6,
+    "_comment_band_motion": "The green range moves too (Angel, 2026-10-02), the same way as Wear it out's band (see fight._comment_band_motion): it DRIFTS side to side by up to band_drift_by_rarity - only for the top rarities, so ordinary fish stay a steady rhythm - and for rare fish and up it has a chance of NARROWING as the fish comes in, narrowing_at_end narrower once it is all the way in. Never narrower than 0.03 either side of the centre. Junk and special items never move.",
+    "band_drift_by_rarity": {
+      "epic": 0.04,
+      "legendary": 0.07,
+      "mythic": 0.1
+    },
+    "band_drift_periods_seconds": [
+      3.8,
+      2.3
+    ],
+    "band_drift_ramp_seconds": 1.5,
+    "band_narrowing_by_rarity": {
+      "rare": {
+        "chance": 0.5,
+        "narrowing_at_end": 0.3
+      },
+      "epic": {
+        "chance": 0.65,
+        "narrowing_at_end": 0.36
+      },
+      "legendary": {
+        "chance": 0.8,
+        "narrowing_at_end": 0.42
+      },
+      "mythic": {
+        "chance": 1,
+        "narrowing_at_end": 0.48
+      }
+    }
   },
   "_comment_heads_up": "Stage 8 of a cast - Heads up!, a surprise. As Rod pull, Wear it out or Reel it in starts, trigger_chance of the time (never with Simplified Fights on) the player must tap at the right speed for one of durations_seconds. A dial shows their taps per minute - the taps in the last rate_window_seconds (never counted over less than rate_minimum_window_seconds, so two quick first taps cannot spike it) - with the hidden target from target_apm_by_rarity marked green, no numbers. Every earlier Heads up! in the same encounter raises both ends by repeat_step_apm. While the needle is in the green a bar fills; it needs required_share of the time. Win: the fish sells for win_bonus_min..max more. Lose: a fresh random lose_escape_min..max chance it gets away. See js/game/heads-up.js. (Roadmap 4, phase 60.)",
   "heads_up": {

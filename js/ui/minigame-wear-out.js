@@ -75,10 +75,13 @@ function buildTensionMeter(run) {
 
     const track = makeElement("div", "bar-track tension-bar");
 
+    // The band moves during the fight (computeBandMotion, js/game/fight.js),
+    // so drawFightMeters places it again every frame.
     const safeBand = makeElement("div", "safe-band");
     safeBand.style.left = (fightSession.bandFloor * 100) + "%";
     safeBand.style.width = ((fightSession.bandTop - fightSession.bandFloor) * 100) + "%";
     track.appendChild(safeBand);
+    run.state.safeBand = safeBand;
 
     run.state.tensionMarker = makeElement("div", "tension-marker");
     track.appendChild(run.state.tensionMarker);
@@ -154,6 +157,10 @@ function drawFightMeters(run) {
     const state = run.state;
 
     state.tensionMarker.style.left = (fightSession.tension * 100) + "%";
+    if (state.safeBand) {
+        state.safeBand.style.left = (fightSession.bandFloor * 100) + "%";
+        state.safeBand.style.width = ((fightSession.bandTop - fightSession.bandFloor) * 100) + "%";
+    }
 
     const insideBand = fightSession.tension >= fightSession.bandFloor
         && fightSession.tension <= fightSession.bandTop;
