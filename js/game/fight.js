@@ -52,6 +52,7 @@ function getFightConfig(store) {
         tensionFallPerSecond: numberOr("tension_fall_per_second", 0.7),
 
         staminaDrainPerSecond: numberOr("stamina_drain_per_second", 3.8),
+        wearOutLengthMultiplier: Math.max(0.1, numberOr("wear_out_length_multiplier", 1.25)),
 
         tensionSpeedReferenceBand: numberOr("tension_speed_reference_band", 0.5),
         tensionSpeedBandExponent: numberOr("tension_speed_band_exponent", 0.6),
@@ -686,6 +687,87 @@ function computeDragEffects(store, dragLb, fishLb, lineLb, aggression) {
 }
 
 // ---------------------------------------------------------------------------
+// A green band that moves (Angel, 2026-10-02) - shared by Wear it out and
+// Reel it in
+// ---------------------------------------------------------------------------
+
+/**
+ * Rolls how one fight's green band will move, from a block of game_config
+ * (fight or reel_in) that holds band_drift_by_rarity,
+ * band_drift_periods_seconds, band_drift_ramp_seconds and
+ * band_narrowing_by_rarity - see fight._comment_band_motion.
+ *
+ * Returns { driftAmplitude, periods, phases, rampSeconds, narrowing }:
+ * driftAmplitude is the furthest the band's centre can wander (a share of
+ * the bar), and narrowing is how much narrower it is by the end (0 when this
+ * fight does not narrow at all). Junk and special items never move.
+ */
+function computeBandMotion(configBlock, catchable) {
+    const config = configBlock || {};
+    const isFish = Boolean(catchable) && catchable.type === "fish";
+    const rarity = isFish ? catchable.rarity : null;
+
+    const driftTable = config.band_drift_by_rarity || {};
+    const driftAmplitude = isFish && typeof driftTable[rarity] === "number" ? Math.max(0, driftTable[rarity]) : 0;
+
+    const periods = Array.isArray(config.band_drift_periods_seconds)
+        && config.band_drift_periods_seconds.length === 2
+        && config.band_drift_periods_seconds.every(period => typeof period === "number" && period > 0)
+        ? config.band_drift_periods_seconds : [4.5, 2.7];
+
+    const narrowRow = isFish ? (config.band_narrowing_by_rarity || {})[rarity] : null;
+    let narrowing = 0;
+    if (narrowRow && typeof narrowRow.narrowing_at_end === "number"
+        && chanceSucceeds(typeof narrowRow.chance === "number" ? narrowRow.chance : 1)) {
+        narrowing = Math.max(0, Math.min(0.9, narrowRow.narrowing_at_end));
+    }
+
+    return {
+        driftAmplitude: driftAmplitude,
+        periods: periods,
+        phases: [randomBetween(0, Math.PI * 2), randomBetween(0, Math.PI * 2)],
+        rampSeconds: typeof config.band_drift_ramp_seconds === "number" ? config.band_drift_ramp_seconds : 1.5,
+        narrowing: narrowing
+    };
+}
+
+/**
+ * How far the band's centre has wandered from home after this many seconds:
+ * two slow waves added together, so it never repeats exactly, eased in from
+ * zero so every fight starts centred. Never further than driftAmplitude.
+ */
+function computeBandDriftOffset(motion, seconds) {
+    if (!motion || motion.driftAmplitude <= 0) {
+        return 0;
+    }
+    const ramp = motion.rampSeconds > 0 ? Math.min(1, Math.max(0, seconds) / motion.rampSeconds) : 1;
+    const wave = 0.6 * Math.sin((Math.PI * 2 * seconds) / motion.periods[0] + motion.phases[0])
+        + 0.4 * Math.sin((Math.PI * 2 * seconds) / motion.periods[1] + motion.phases[1]);
+    return motion.driftAmplitude * ramp * wave;
+}
+
+/**
+ * Where a moving band sits right now, as { from, to }: centred on home plus
+ * the drift, and narrowed by motion.narrowing times progress (0 at the
+ * start, 1 at the end). Never narrower than minimumWidth, and shifted back
+ * inside the bar (keeping a margin) rather than running off either end.
+ */
+function placeMovingBand(motion, homeCentre, homeWidth, progress, seconds, minimumWidth) {
+    const narrowBy = motion ? motion.narrowing * Math.max(0, Math.min(1, progress)) : 0;
+    const width = Math.max(Math.min(minimumWidth, homeWidth), homeWidth * (1 - narrowBy));
+    let centre = homeCentre + computeBandDriftOffset(motion, seconds);
+
+    const margin = 0.01;
+    if (centre - width / 2 < margin) {
+        centre = margin + width / 2;
+    }
+    if (centre + width / 2 > 1 - margin) {
+        centre = 1 - margin - width / 2;
+    }
+    return { from: centre - width / 2, to: centre + width / 2 };
+}
+
+// ---------------------------------------------------------------------------
 // Stage 6 of the encounter - Wear it out
 // ---------------------------------------------------------------------------
 
@@ -770,6 +852,15 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         tension: bandFloor + (bandWidth / 2),
         bandFloor: bandFloor,
         bandTop: bandTop,
+
+        // Where the band started, and how it moves from there - it drifts,
+        // and on rare fish and up it may close in as the fish tires
+        // (computeBandMotion). bandFloor and bandTop above are where it is
+        // right now. (Angel, 2026-10-02.)
+        homeBandFloor: bandFloor,
+        homeBandWidth: bandTop - bandFloor,
+        bandMotion: computeBandMotion(store.gameConfig.fight, catchResult.catchable),
+        narrowProgress: 0,
         tensionSpeedFactor: tensionSpeedFactor,
 
         // The drag the player set, and everything it does to this fight.
@@ -778,8 +869,8 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
 
         stamina: stamina,
         maximumStamina: stamina,
-        staminaRecoveryPerSecond: typeof tier.stamina_recovery_rate === "number"
-            ? tier.stamina_recovery_rate : 0.5,
+        staminaRecoveryPerSecond: (typeof tier.stamina_recovery_rate === "number"
+            ? tier.stamina_recovery_rate : 0.5) / fightConfig.wearOutLengthMultiplier,
 
         // Danger fills while the line is outside the safe band, and drains
         // while it is inside. When it fills up, the fish is gone.
@@ -834,6 +925,19 @@ function advanceFight(session, deltaSeconds, playerInput) {
         return session.stage;
     }
 
+    // --- The band moves ----------------------------------------------------
+    // It drifts, and may close in as the fish tires - never opening back up
+    // when it gets some strength back on a run. (Angel, 2026-10-02.)
+    if (session.bandMotion && typeof session.homeBandFloor === "number") {
+        const tired = session.maximumStamina > 0 ? 1 - session.stamina / session.maximumStamina : 0;
+        session.narrowProgress = Math.max(session.narrowProgress || 0, tired);
+        const band = placeMovingBand(session.bandMotion,
+            session.homeBandFloor + session.homeBandWidth / 2, session.homeBandWidth,
+            session.narrowProgress, session.elapsedSeconds, 0.04);
+        session.bandFloor = band.from;
+        session.bandTop = band.to;
+    }
+
     // --- Runs ---------------------------------------------------------------
     if (session.running > 0) {
         session.running = Math.max(0, session.running - deltaSeconds);
@@ -870,9 +974,13 @@ function advanceFight(session, deltaSeconds, playerInput) {
 
     if (isRunning) {
         // Taking line, and getting some of its strength back doing it.
-        session.stamina += config.runStaminaRecovery * session.maximumStamina * deltaSeconds;
+        // (Every stamina rate is slowed by wear_out_length_multiplier, which
+        // stretches the whole fight - see createFightSession.)
+        session.stamina += config.runStaminaRecovery * session.maximumStamina * deltaSeconds
+            / config.wearOutLengthMultiplier;
     } else if (isPulling && keepingPressureOn) {
-        session.stamina -= config.staminaDrainPerSecond * drag.drainMultiplier * deltaSeconds;
+        session.stamina -= config.staminaDrainPerSecond * drag.drainMultiplier * deltaSeconds
+            / config.wearOutLengthMultiplier;
     } else if (!keepingPressureOn) {
         // The line has gone slack, so the fish gets a breather.
         //

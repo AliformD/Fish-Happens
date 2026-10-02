@@ -124,7 +124,7 @@ const NAMES_THE_TOOLS_USE = [
     "listSpeciesBonusesApplying", "isVenueMastered",
     "listCatchablesAtLocation", "computeCatchHistoryAtLocation",
     "hasVisitedLocation", "orderVenueSectionsForJournal",
-    "rollStagePauseMs", "computeEncounterPause", "computeRarityScore", "computeSizeScore", "getCastBarSettings", "computeCastBarPosition",
+    "rollStagePauseMs", "computeEncounterPause", "computeRarityScore", "computeBandMotion", "computeBandDriftOffset", "placeMovingBand", "computeSizeScore", "getCastBarSettings", "computeCastBarPosition",
     "computeCastReachBonus", "listCastDepthZones", "equippedGearRarity",
     "isSpawnable", "computeSpawnBoost", "buildSpawnPool", "rollAggression",
     "getPresentationSize", "computePresentationBiteChance", "findBiteRefusal",

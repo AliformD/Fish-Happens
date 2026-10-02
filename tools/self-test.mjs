@@ -71,7 +71,7 @@ const {
     listMountedItemsForSpecies, computeMountedTrophyBonus, listSpeciesBonusesApplying,
     isVenueMastered, listCatchablesAtLocation, computeCatchHistoryAtLocation,
     hasVisitedLocation, orderVenueSectionsForJournal,
-    rollStagePauseMs, computeEncounterPause, getCastBarSettings, computeCastBarPosition,
+    rollStagePauseMs, computeEncounterPause, computeBandMotion, computeBandDriftOffset, placeMovingBand, getCastBarSettings, computeCastBarPosition,
     computeCastReachBonus, listCastDepthZones, equippedGearRarity,
     isSpawnable, computeSpawnBoost, buildSpawnPool, rollAggression,
     getPresentationSize, computePresentationBiteChance, findBiteRefusal,
@@ -1863,6 +1863,142 @@ check("the pause before each stage is always somewhere from 350 to 550ms, and re
     }
     return rolls.every(ms => ms >= 350 && ms <= 550)
         && Math.max(...rolls) - Math.min(...rolls) > 100;
+})());
+
+// ---------------------------------------------------------------------------
+group("Moving green bands and a longer Wear it out (Angel, 2026-10-02)");
+
+const motionFish = rarity => ({ id: "x", name: "X", type: "fish", rarity: rarity, family: "test" });
+const fightMotion = rarity => computeBandMotion(store.gameConfig.fight, motionFish(rarity));
+const reelMotion = rarity => computeBandMotion(store.gameConfig.reel_in, motionFish(rarity));
+
+check("Wear it out: every fish's band drifts a little, rarer fish a little further",
+    fightMotion("common").driftAmplitude > 0
+        && fightMotion("mythic").driftAmplitude > fightMotion("common").driftAmplitude
+        && fightMotion("mythic").driftAmplitude <= 0.1);
+check("common and uncommon fish never get a narrowing band, a mythic always does", (function () {
+    for (let index = 0; index < 200; index++) {
+        if (fightMotion("common").narrowing !== 0 || fightMotion("uncommon").narrowing !== 0) { return false; }
+        if (reelMotion("uncommon").narrowing !== 0) { return false; }
+        if (fightMotion("mythic").narrowing <= 0) { return false; }
+    }
+    return true;
+})());
+check("a rare fish's band narrows some of the time, by 30% at the end", (function () {
+    let narrowed = 0;
+    for (let index = 0; index < 1000; index++) {
+        const motion = fightMotion("rare");
+        if (motion.narrowing > 0) {
+            narrowed++;
+            if (Math.abs(motion.narrowing - 0.3) > 1e-9) { return false; }
+        }
+    }
+    return narrowed > 400 && narrowed < 600;
+})());
+check("rarer fish narrow further by the end - rare, epic, legendary, mythic",
+    ["rare", "epic", "legendary", "mythic"].map(rarity =>
+        store.gameConfig.fight.band_narrowing_by_rarity[rarity].narrowing_at_end)
+        .every((narrowing, index, all) => index === 0 || narrowing > all[index - 1]));
+check("Reel it in: only the top rarities drift, and junk never moves at all",
+    reelMotion("common").driftAmplitude === 0 && reelMotion("rare").driftAmplitude === 0
+        && reelMotion("mythic").driftAmplitude > reelMotion("epic").driftAmplitude
+        && reelMotion("epic").driftAmplitude > 0
+        && computeBandMotion(store.gameConfig.reel_in, { type: "junk", rarity: "mythic" }).driftAmplitude === 0
+        && computeBandMotion(store.gameConfig.fight, { type: "junk", rarity: "mythic" }).narrowing === 0);
+check("the drift starts at zero, really moves, and never goes past its amplitude", (function () {
+    const motion = fightMotion("mythic");
+    if (computeBandDriftOffset(motion, 0) !== 0) { return false; }
+    let lowest = Infinity, highest = -Infinity;
+    for (let seconds = 0; seconds < 60; seconds += 0.05) {
+        const offset = computeBandDriftOffset(motion, seconds);
+        if (Math.abs(offset) > motion.driftAmplitude + 1e-9) { return false; }
+        lowest = Math.min(lowest, offset);
+        highest = Math.max(highest, offset);
+    }
+    return highest - lowest > motion.driftAmplitude;
+})());
+check("a narrowing band is narrowing_at_end narrower at the end, and never leaves the bar", (function () {
+    const motion = { driftAmplitude: 0.3, periods: [4.5, 2.7], phases: [0, 0], rampSeconds: 0, narrowing: 0.4 };
+    const atEnd = placeMovingBand(motion, 0.5, 0.2, 1, 0, 0.04);
+    if (Math.abs((atEnd.to - atEnd.from) - 0.12) > 1e-9) { return false; }
+    for (let seconds = 0; seconds < 20; seconds += 0.1) {
+        const band = placeMovingBand(motion, 0.85, 0.3, 0, seconds, 0.04);
+        if (band.from < 0.01 - 1e-9 || band.to > 0.99 + 1e-9) { return false; }
+    }
+    return (placeMovingBand(motion, 0.5, 0.05, 1, 0, 0.04).to - placeMovingBand(motion, 0.5, 0.05, 1, 0, 0.04).from) >= 0.04 - 1e-9;
+})());
+
+function motionFight(rarity) {
+    const catchResult = fakeCatch("fish", rarity, 5);
+    catchResult.aggression = 0.3;
+    return createFightSession(store, catchResult, fightTestGear, { style: "tension", wearOut: true }, "normal");
+}
+check("in a real fight the band closes in as the fish tires, and does not open again when it recovers", (function () {
+    const session = motionFight("mythic");
+    session.drag.runChancePerSecond = 0;
+    const homeWidth = session.bandTop - session.bandFloor;
+    session.stamina = session.maximumStamina * 0.1;
+    session.tension = (session.bandFloor + session.bandTop) / 2;
+    advanceFight(session, 1 / 60, { pulling: true });
+    const tiredWidth = session.bandTop - session.bandFloor;
+    session.stamina = session.maximumStamina;
+    session.tension = (session.bandFloor + session.bandTop) / 2;
+    advanceFight(session, 1 / 60, { pulling: true });
+    const afterRecovery = session.bandTop - session.bandFloor;
+    return tiredWidth < homeWidth * 0.7 && Math.abs(afterRecovery - tiredWidth) < 0.01;
+})());
+check("and it drifts: a few seconds in, the band has moved from where it started", (function () {
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const session = motionFight("common");
+        session.drag.runChancePerSecond = 0;
+        const startFloor = session.bandFloor;
+        let furthest = 0;
+        for (let frame = 0; frame < 60 * 6 && session.stage === "fight"; frame++) {
+            session.tension = (session.bandFloor + session.bandTop) / 2;
+            session.stamina = session.maximumStamina;
+            advanceFight(session, 1 / 60, { pulling: false });
+            furthest = Math.max(furthest, Math.abs(session.bandFloor - startFloor));
+        }
+        if (furthest > 0.01) { return true; }
+    }
+    return false;
+})());
+check("Reel it in on a mythic: the range narrows as the fish comes in and its centre moves", (function () {
+    const catchResult = fakeCatch("fish", "mythic", 5);
+    catchResult.aggression = 0.5;
+    const session = createReelInSession(store, catchResult, fightTestGear, "normal");
+    session.hasEvents = false;
+    const homeWidth = session.bandTo - session.bandFrom;
+    const homeCentre = session.bandCenter;
+    let moved = 0;
+    for (let frame = 0; frame < 60 * 5; frame++) {
+        session.marker = session.bandCenter;
+        session.progress = Math.min(0.95, session.progress);
+        advanceReelIn(session, 1 / 60);
+        moved = Math.max(moved, Math.abs(session.bandCenter - homeCentre));
+    }
+    session.progress = 0.95;
+    advanceReelIn(session, 1 / 60);
+    return moved > 0.01 && (session.bandTo - session.bandFrom) < homeWidth * 0.6;
+})());
+check("Wear it out lasts wear_out_length_multiplier (1.25) times as long - same fight, same hand, just slower", (function () {
+    function timeToSpend(fightStore) {
+        const catchResult = fakeCatch("fish", "uncommon", 5);
+        catchResult.aggression = 0.3;
+        const session = createFightSession(fightStore, catchResult, fightTestGear, { style: "tension", wearOut: true }, "normal");
+        session.drag.runChancePerSecond = 0;
+        let frames = 0;
+        while (session.stage === "fight" && frames < 60 * 120) {
+            session.tension = (session.bandFloor + session.bandTop) / 2;
+            advanceFight(session, 1 / 60, { pulling: true });
+            frames++;
+        }
+        return frames / 60;
+    }
+    const oldStore = Object.assign({}, store, { gameConfig: Object.assign({}, store.gameConfig, {
+        fight: Object.assign({}, store.gameConfig.fight, { wear_out_length_multiplier: 1 }) }) });
+    const ratio = timeToSpend(store) / timeToSpend(oldStore);
+    return store.gameConfig.fight.wear_out_length_multiplier === 1.25 && Math.abs(ratio - 1.25) < 0.03;
 })());
 
 // ---------------------------------------------------------------------------
