@@ -54,7 +54,7 @@
   {
     "id": "river_tackle_box",
     "name": "River Tackle Box",
-    "cost": 75,
+    "cost": 100,
     "tier": "river",
     "slots": 1,
     "guaranteed": [
@@ -106,7 +106,7 @@
   {
     "id": "lake_tackle_box",
     "name": "Lake Tackle Box",
-    "cost": 200,
+    "cost": 250,
     "tier": "lake",
     "slots": 1,
     "guaranteed": [

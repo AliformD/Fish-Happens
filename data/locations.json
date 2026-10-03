@@ -32,7 +32,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 150,
+    "unlock_cost": 300,
     "tier": "river",
     "gateway": true,
     "travel_fee_same_tier": 25,
@@ -110,7 +110,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1150,
+    "unlock_cost": 1300,
     "tier": "lake",
     "gateway": true,
     "travel_fee_same_tier": 100,

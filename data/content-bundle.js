@@ -12257,7 +12257,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 150,
+    "unlock_cost": 300,
     "tier": "river",
     "gateway": true,
     "travel_fee_same_tier": 25,
@@ -12335,7 +12335,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1150,
+    "unlock_cost": 1300,
     "tier": "lake",
     "gateway": true,
     "travel_fee_same_tier": 100,
@@ -15927,7 +15927,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "river_tackle_box",
     "name": "River Tackle Box",
-    "cost": 75,
+    "cost": 100,
     "tier": "river",
     "slots": 1,
     "guaranteed": [
@@ -15979,7 +15979,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "lake_tackle_box",
     "name": "Lake Tackle Box",
-    "cost": 200,
+    "cost": 250,
     "tier": "lake",
     "slots": 1,
     "guaranteed": [
