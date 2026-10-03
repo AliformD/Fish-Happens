@@ -208,8 +208,8 @@ function makePerfectSetupBlock(app, catchable, journalEntry) {
  * once at phase 4. Ones not earned yet are shown as locked lines, so the
  * player can see how much there is still to learn.
  */
-function makeRequirementsBlock(app, catchable, phase) {
-    const requirementRows = listFishRequirements(app.store, catchable);
+function makeRequirementsBlock(app, catchable, phase, locationId) {
+    const requirementRows = listFishRequirements(app.store, catchable, locationId);
     const revealedCount = countRevealedRequirements(app.store, app.gameState, catchable, requirementRows.length);
 
     const rows = requirementRows.map(function (row, index) {
@@ -282,7 +282,7 @@ function makeBuyInfoButton(app, catchable, targetPhase) {
  * that means it has been caught, but it can also be info the player paid for
  * without catching one - then the catch details are left off.
  */
-function makeKnownCard(app, catchable, phase) {
+function makeKnownCard(app, catchable, phase, locationId) {
     const journalEntry = getJournalEntry(app.gameState, catchable.id);
     const isCaught = journalEntry !== null;
     const isExpanded = expandedEntryId === catchable.id;
@@ -354,7 +354,7 @@ function makeKnownCard(app, catchable, phase) {
     // Junk and special items have nothing to work out - only fish get the
     // "what it needs" block.
     if (catchable.type === "fish") {
-        card.appendChild(makeRequirementsBlock(app, catchable, phase));
+        card.appendChild(makeRequirementsBlock(app, catchable, phase, locationId));
     }
 
     if (isCaught) {
@@ -390,7 +390,7 @@ function makeKnownCard(app, catchable, phase) {
  * on the line. You never saw it properly, so the name is jumbled up and the
  * shape stays dark - but the hints it left are written down here.
  */
-function makeGlimpsedCard(app, catchable) {
+function makeGlimpsedCard(app, catchable, locationId) {
     // A card bought up from "?????" has no glimpse behind it - only the
     // rumours that were paid for (Angel, 2026-10-01).
     const record = (app.gameState.glimpsed || {})[catchable.id] || null;
@@ -419,7 +419,7 @@ function makeGlimpsedCard(app, catchable) {
 
     const hints = (record && Array.isArray(record.hints) ? record.hints : []).slice();
     if ((app.gameState.journalInfoBought || {})[catchable.id] >= 2) {
-        for (const rumour of listJournalRumours(catchable)) {
+        for (const rumour of listJournalRumours(catchable, locationId)) {
             hints.push(rumour);
         }
     }
@@ -646,7 +646,8 @@ function renderVenuesSection(app, container) {
     // one - so folders on top of a single-venue list would be noise.
     if (journalFilter === "reachable") {
         sortCaughtFirst(app.gameState, entriesToShow);
-        const cards = entriesToShow.map(catchable => makeJournalCard(app, catchable));
+        const cards = entriesToShow.map(catchable =>
+            makeJournalCard(app, catchable, app.gameState.world.location));
         container.appendChild(makeBox("div", "journal-list", cards));
         return;
     }
@@ -684,7 +685,8 @@ function renderVenuesSection(app, container) {
 
         if (isOpen) {
             sortCaughtFirst(app.gameState, section.catchables);
-            const cards = section.catchables.map(catchable => makeJournalCard(app, catchable));
+            const cards = section.catchables.map(catchable =>
+                makeJournalCard(app, catchable, section.locationId));
             group.appendChild(makeBox("div", "journal-list", cards));
         }
 
@@ -748,14 +750,16 @@ function sortCaughtFirst(gameState, catchables) {
 /**
  * Picks the right card for how much the player knows about this entry -
  * see computeJournalPhase in js/game/journal.js for the four phases.
+ * locationId is the venue whose section the card sits in: a fish that is
+ * fished differently there shows that venue's needs.
  */
-function makeJournalCard(app, catchable) {
+function makeJournalCard(app, catchable, locationId) {
     const phase = computeJournalPhase(app.store, app.gameState, catchable.id);
     if (phase >= 3) {
-        return makeKnownCard(app, catchable, phase);
+        return makeKnownCard(app, catchable, phase, locationId);
     }
     if (phase === 2) {
-        return makeGlimpsedCard(app, catchable);
+        return makeGlimpsedCard(app, catchable, locationId);
     }
     return makeUnknownCard(app, catchable);
 }

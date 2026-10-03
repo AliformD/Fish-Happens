@@ -190,7 +190,9 @@
     "name": "Jerkbait",
     "tier": "river",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "jerkbait"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "trout": 1.5
@@ -222,7 +224,9 @@
     "name": "Topwater Popper",
     "tier": "creek",
     "size": "small",
-    "tags": [],
+    "tags": [
+      "topwater"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -241,7 +245,9 @@
     "name": "Topwater Walker",
     "tier": "lake",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "topwater"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -261,7 +267,9 @@
     "name": "Topwater Prop Bait",
     "tier": "river",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "topwater"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -280,7 +288,9 @@
     "name": "Frog Lure",
     "tier": "lake",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "topwater"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -300,7 +310,9 @@
     "name": "Swimbait \u2013 Hard",
     "tier": "lake",
     "size": "large",
-    "tags": [],
+    "tags": [
+      "swimbait"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "pike": 1.5
@@ -317,7 +329,9 @@
     "name": "Glide Bait",
     "tier": "lake",
     "size": "large",
-    "tags": [],
+    "tags": [
+      "swimbait"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "pike": 1.5
@@ -334,7 +348,9 @@
     "name": "Pencil Popper",
     "tier": "ocean",
     "size": "large",
-    "tags": [],
+    "tags": [
+      "topwater"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -432,7 +448,8 @@
     "tier": "creek",
     "size": "small",
     "tags": [
-      "worm"
+      "worm",
+      "soft_plastic"
     ],
     "family_weight_mods": {
       "bass": 1.5,
@@ -451,7 +468,8 @@
     "tier": "creek",
     "size": "small",
     "tags": [
-      "worm"
+      "worm",
+      "soft_plastic"
     ],
     "family_weight_mods": {
       "bass": 1.5,
@@ -469,7 +487,9 @@
     "name": "Stick Bait",
     "tier": "creek",
     "size": "small",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "panfish": 1.5
@@ -486,7 +506,9 @@
     "name": "Creature Bait",
     "tier": "river",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.8
     },
@@ -503,7 +525,8 @@
     "tier": "creek",
     "size": "small",
     "tags": [
-      "crustacean"
+      "crustacean",
+      "soft_plastic"
     ],
     "family_weight_mods": {
       "bass": 1.8
@@ -520,7 +543,9 @@
     "name": "Tube",
     "tier": "creek",
     "size": "small",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "panfish": 1.5
@@ -537,7 +562,9 @@
     "name": "Grub",
     "tier": "creek",
     "size": "small",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.4,
       "walleye": 1.4,
@@ -555,7 +582,9 @@
     "name": "Curly-Tail Grub",
     "tier": "creek",
     "size": "small",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "type_weight_mods": {
       "junk": 0.6
     },
@@ -569,7 +598,8 @@
     "tier": "river",
     "size": "medium",
     "tags": [
-      "minnow"
+      "minnow",
+      "swimbait"
     ],
     "family_weight_mods": {
       "bass": 1.5,
@@ -588,7 +618,8 @@
     "tier": "creek",
     "size": "small",
     "tags": [
-      "minnow"
+      "minnow",
+      "swimbait"
     ],
     "family_weight_mods": {
       "walleye": 1.5,
@@ -607,7 +638,8 @@
     "tier": "river",
     "size": "small",
     "tags": [
-      "minnow"
+      "minnow",
+      "swimbait"
     ],
     "family_weight_mods": {
       "bass": 1.8
@@ -644,7 +676,8 @@
     "tier": "river",
     "size": "medium",
     "tags": [
-      "minnow"
+      "minnow",
+      "swimbait"
     ],
     "type_weight_mods": {
       "junk": 0.6
@@ -658,7 +691,10 @@
     "name": "Soft Frog",
     "tier": "lake",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "topwater",
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "pike": 1.5
@@ -675,7 +711,9 @@
     "name": "Soft Lizard",
     "tier": "river",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.8
     },
@@ -692,7 +730,8 @@
     "tier": "river",
     "size": "small",
     "tags": [
-      "crustacean"
+      "crustacean",
+      "soft_plastic"
     ],
     "family_weight_mods": {
       "bass": 1.5,

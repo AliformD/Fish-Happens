@@ -133,7 +133,7 @@
       ],
       "bait_tags": [
         "insect",
-        "dough"        
+        "dough"
       ]
     }
   },
@@ -178,9 +178,19 @@
       "bait_tags": [
         "crankbait",
         "minnow",
-        "spinner"        
+        "spinner"
       ],
       "min_line_lb": 8
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "crankbait",
+          "spinner",
+          "soft_plastic",
+          "swimbait"
+        ]
+      }
     },
     "perfect_setup": {
       "rod": "finesse_bass_rod",
@@ -219,6 +229,17 @@
         "spinner",
         "insect"
       ]
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "minnow",
+          "insect"
+        ],
+        "rig_tags": [
+          "float"
+        ]
+      }
     }
   },
   {
@@ -255,6 +276,13 @@
       ],
       "min_line_lb": 10
     },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "bottom"
+        ]
+      }
+    },
     "perfect_setup": {
       "bait": "chicken_liver_bait",
       "depth": "deep"
@@ -288,6 +316,18 @@
         "minnow"
       ],
       "min_line_lb": 12
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "soft_plastic",
+          "swimbait",
+          "spinner"
+        ],
+        "rig_tags": [
+          "weedless"
+        ]
+      }
     }
   },
   {
@@ -324,6 +364,18 @@
         "crustacean"
       ],
       "min_line_lb": 10
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "soft_plastic",
+          "crustacean"
+        ],
+        "rig_tags": [
+          "finesse",
+          "drift"
+        ]
+      }
     }
   },
   {
@@ -354,6 +406,13 @@
         "crustacean",
         "cutbait"
       ]
+    },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "bottom"
+        ]
+      }
     }
   },
   {

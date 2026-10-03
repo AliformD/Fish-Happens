@@ -174,6 +174,7 @@ Add a `requires` block. Every field inside it is optional.
 | `weather` | `clear`, `cloudy`, `rain`, `storm`, `fog`. |
 | `seasons` | `spring`, `summer`, `fall`, `winter`. |
 | `bait_tags` | Needs **at least one** of these tags on the hook. Tags come from baits, lures and rigs. |
+| `rig_tags` | Needs a **rig** carrying at least one of these tags: `bottom`, `float`, `drift`, `finesse`, `weedless`. Only the rig's own tags count, never the bait's or lure's. Checked on top of `bait_tags`, so the fish needs both. |
 | `max_line_visibility` | Refuses line more visible than this. `1` is nearly invisible line, `5` is very visible. |
 | `min_line_lb` | **The odd one out — read below.** |
 
@@ -186,6 +187,32 @@ player loses it and gets told *"your 8lb line snapped"*.
 
 That is deliberate. It is how a player finds out that something bigger lives
 here, and it is the strongest reason they have to go looking for better gear.
+
+### Fishing a fish differently in one place: `requires_at`
+
+A fish that lives in several places can need different things in one of
+them. Add a `requires_at` block keyed by location id, and list only the
+fields that are different there. Everything else comes from `requires`.
+
+```json
+"requires": {
+  "locations": ["cypress_creek_texas", "river_bend", "lake_erie"],
+  "depth": ["mid", "deep"],
+  "bait_tags": ["worm", "stinkbait", "cutbait"]
+},
+"requires_at": {
+  "river_bend": { "rig_tags": ["bottom"] }
+}
+```
+
+Channel catfish bite a worm on a bare hook at the creek and at Lake Erie,
+but at Cypress River Bend they also want a bottom rig. The journal shows
+each place's version in that place's section.
+
+- `locations` can't go in a `requires_at` block. Where a fish lives is only
+  ever set in `requires.locations`; the checker warns you if you try.
+- A `requires_at` key has to be one of the fish's own `locations`, or the
+  block never comes into play. The checker warns about that too.
 
 ---
 
@@ -374,8 +401,11 @@ The most useful fields:
   adds to the line's own `strength_lb` — see `computeEffectiveLineStrength`,
   `js/engine/conditions.js`). Like lures, a rig never wears down gradually;
   instead a failed cast risks losing it outright, same mechanic, same
-  `durability.lure_rig_loss_chance_by_rarity` table. Nothing requires a rig
-  at all — the slot is optional, and most setups fish just fine without one.
+  `durability.lure_rig_loss_chance_by_rarity` table. The slot is optional,
+  but a fish can ask for one: its `rig_tags` requirement is matched against
+  the rig's `tags` only. The five rig-only tags are `bottom` (on the bottom),
+  `float` (under a bobber), `drift` (rolled along by the current), `finesse`
+  (small and slow) and `weedless` (slides through cover).
 
 ### Category words: writing a rod without typing its numbers
 
@@ -934,6 +964,11 @@ node tools/simulate.mjs --time=night --weather=rain --depth=deep
 - **Add a new rarity.** Add it to `vocabulary.rarities` in `game_config.json`,
   add a matching block to `difficulty_tiers.json`, and add a colour in
   `css/base.css`. Then it works everywhere.
+- **Fold or remove a piece of gear.** Add the old id to `retired_content` in
+  `game_config.json`, pointing at what replaced it:
+  `"ned_rig": "finesse_rig"`. A save that still holds the old item gets the
+  new one instead, equipped and in saved setups too. Without that line the
+  item just disappears from the save, with a warning.
 
 ## Things that will bite you
 

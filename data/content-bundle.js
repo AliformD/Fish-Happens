@@ -40,22 +40,18 @@ defineContent("baits.json", [
     "size": "medium",
     "rarity": "common",
     "tags": [
-      "worm",
-      "dough",
-      "corn",
-      "bread"
+      "worm"
     ],
     "bite_speed_mod": 1.05,
     "family_weight_mods": {
       "walleye": 1.27,
       "bass": 1.27,
-      "catfish": 1.27,
-      "carp": 1.27
+      "catfish": 1.27
     },
     "consumable": true,
     "uses": 18,
     "value": 7,
-    "description": "Walleye, bass, catfish, carp. Large, durable natural bait."
+    "description": "Walleye, bass, catfish. A big, juicy worm that stays on the hook."
   },
   {
     "id": "maggots_bait",
@@ -113,6 +109,44 @@ defineContent("baits.json", [
     "uses": 20,
     "value": 7,
     "description": "Trout, panfish, river fish. Surface/natural presentation."
+  },
+  {
+    "id": "dough_ball_bait",
+    "name": "Dough Balls",
+    "tier": "river",
+    "size": "small",
+    "rarity": "common",
+    "tags": [
+      "dough",
+      "bread"
+    ],
+    "bite_speed_mod": 1,
+    "family_weight_mods": {
+      "carp": 1.3,
+      "baitfish": 1.3
+    },
+    "consumable": true,
+    "uses": 20,
+    "value": 8,
+    "description": "Carp, shad, panfish. Soft bread dough squeezed onto the hook."
+  },
+  {
+    "id": "sweet_corn_bait",
+    "name": "Sweet Corn",
+    "tier": "river",
+    "size": "small",
+    "rarity": "common",
+    "tags": [
+      "corn"
+    ],
+    "bite_speed_mod": 1,
+    "family_weight_mods": {
+      "carp": 1.5
+    },
+    "consumable": true,
+    "uses": 25,
+    "value": 6,
+    "description": "Carp. A few kernels of sweet corn - carp can't leave it alone."
   },
   {
     "id": "leeches_bait",
@@ -2065,6 +2099,16 @@ defineContent("fish_cypress_creek_texas.json", [
       ],
       "min_line_lb": 8
     },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "crankbait",
+          "spinner",
+          "soft_plastic",
+          "swimbait"
+        ]
+      }
+    },
     "perfect_setup": {
       "rod": "finesse_bass_rod",
       "lure": "inline_spinner_lure",
@@ -2102,6 +2146,17 @@ defineContent("fish_cypress_creek_texas.json", [
         "spinner",
         "insect"
       ]
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "minnow",
+          "insect"
+        ],
+        "rig_tags": [
+          "float"
+        ]
+      }
     }
   },
   {
@@ -2138,6 +2193,13 @@ defineContent("fish_cypress_creek_texas.json", [
       ],
       "min_line_lb": 10
     },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "bottom"
+        ]
+      }
+    },
     "perfect_setup": {
       "bait": "chicken_liver_bait",
       "depth": "deep"
@@ -2171,6 +2233,18 @@ defineContent("fish_cypress_creek_texas.json", [
         "minnow"
       ],
       "min_line_lb": 12
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "soft_plastic",
+          "swimbait",
+          "spinner"
+        ],
+        "rig_tags": [
+          "weedless"
+        ]
+      }
     }
   },
   {
@@ -2207,6 +2281,18 @@ defineContent("fish_cypress_creek_texas.json", [
         "crustacean"
       ],
       "min_line_lb": 10
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "soft_plastic",
+          "crustacean"
+        ],
+        "rig_tags": [
+          "finesse",
+          "drift"
+        ]
+      }
     }
   },
   {
@@ -2237,6 +2323,13 @@ defineContent("fish_cypress_creek_texas.json", [
         "crustacean",
         "cutbait"
       ]
+    },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "bottom"
+        ]
+      }
     }
   },
   {
@@ -9139,6 +9232,14 @@ defineContent("fish_river_bend.json", [
         "insect",
         "minnow"
       ]
+    },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "float",
+          "finesse"
+        ]
+      }
     }
   },
   {
@@ -9170,6 +9271,16 @@ defineContent("fish_river_bend.json", [
         "spoon"
       ],
       "min_line_lb": 10
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "spoon",
+          "spinner",
+          "swimbait",
+          "topwater"
+        ]
+      }
     }
   },
   {
@@ -9201,6 +9312,13 @@ defineContent("fish_river_bend.json", [
         "bread"
       ],
       "min_line_lb": 10
+    },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "bottom"
+        ]
+      }
     }
   },
   {
@@ -9231,6 +9349,13 @@ defineContent("fish_river_bend.json", [
         "cutbait",
         "dough"
       ]
+    },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "bottom"
+        ]
+      }
     }
   },
   {
@@ -9267,6 +9392,16 @@ defineContent("fish_river_bend.json", [
         "crankbait"
       ],
       "min_line_lb": 14
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "spoon",
+          "crankbait",
+          "jerkbait",
+          "swimbait"
+        ]
+      }
     }
   },
   {
@@ -9301,6 +9436,18 @@ defineContent("fish_river_bend.json", [
         "crankbait"
       ],
       "min_line_lb": 15
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "minnow",
+          "worm",
+          "baitfish"
+        ],
+        "rig_tags": [
+          "drift"
+        ]
+      }
     }
   },
   {
@@ -9334,6 +9481,13 @@ defineContent("fish_river_bend.json", [
         "cutbait"
       ],
       "min_line_lb": 20
+    },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "float"
+        ]
+      }
     }
   },
   {
@@ -9368,6 +9522,16 @@ defineContent("fish_river_bend.json", [
         "minnow"
       ],
       "min_line_lb": 20
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "jerkbait",
+          "swimbait",
+          "spinner",
+          "crankbait"
+        ]
+      }
     }
   },
   {
@@ -9399,6 +9563,13 @@ defineContent("fish_river_bend.json", [
         "cutbait"
       ],
       "min_line_lb": 25
+    },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "bottom"
+        ]
+      }
     }
   },
   {
@@ -9441,6 +9612,13 @@ defineContent("fish_river_bend.json", [
       ],
       "min_line_lb": 30,
       "max_line_visibility": 2
+    },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "float"
+        ]
+      }
     }
   },
   {
@@ -9470,6 +9648,17 @@ defineContent("fish_river_bend.json", [
         "bread",
         "insect"
       ]
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "dough",
+          "bread"
+        ],
+        "rig_tags": [
+          "float"
+        ]
+      }
     }
   },
   {
@@ -9499,6 +9688,16 @@ defineContent("fish_river_bend.json", [
         "spinner",
         "flash"
       ]
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "spinner",
+          "spoon",
+          "flash",
+          "jig"
+        ]
+      }
     }
   },
   {
@@ -9530,6 +9729,16 @@ defineContent("fish_river_bend.json", [
         "flash"
       ],
       "min_line_lb": 15
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "spoon",
+          "swimbait",
+          "jerkbait",
+          "flash"
+        ]
+      }
     }
   },
   {
@@ -9560,6 +9769,9 @@ defineContent("fish_river_bend.json", [
         "minnow",
         "baitfish"
       ],
+      "rig_tags": [
+        "bottom"
+      ],
       "min_line_lb": 25
     }
   },
@@ -9584,18 +9796,20 @@ defineContent("fish_river_bend.json", [
         "shallow",
         "mid"
       ],
-      "seasons": [
-        "winter",
-        "spring"
-      ],
       "weather": [
         "clear",
         "cloudy"
       ],
+      "seasons": [
+        "winter",
+        "spring"
+      ],
       "bait_tags": [
         "insect",
-        "worm",
-        "spinner"
+        "worm"
+      ],
+      "rig_tags": [
+        "drift"
       ],
       "max_line_visibility": 2
     }
@@ -9629,6 +9843,19 @@ defineContent("fish_river_bend.json", [
         "spinner",
         "dough"
       ]
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "insect",
+          "worm",
+          "dough"
+        ],
+        "rig_tags": [
+          "drift",
+          "float"
+        ]
+      }
     }
   },
   {
@@ -9657,6 +9884,15 @@ defineContent("fish_river_bend.json", [
         "worm",
         "spinner"
       ]
+    },
+    "requires_at": {
+      "river_bend": {
+        "bait_tags": [
+          "spinner",
+          "swimbait",
+          "topwater"
+        ]
+      }
     }
   },
   {
@@ -9681,8 +9917,10 @@ defineContent("fish_river_bend.json", [
       ],
       "bait_tags": [
         "cutbait",
-        "stinkbait",
-        "deep"
+        "stinkbait"
+      ],
+      "rig_tags": [
+        "bottom"
       ],
       "min_line_lb": 30
     }
@@ -9714,6 +9952,13 @@ defineContent("fish_river_bend.json", [
         "crustacean"
       ],
       "min_line_lb": 40
+    },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "bottom"
+        ]
+      }
     }
   },
   {
@@ -9746,6 +9991,13 @@ defineContent("fish_river_bend.json", [
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "requires_at": {
+      "river_bend": {
+        "rig_tags": [
+          "bottom"
+        ]
+      }
     }
   }
 ]);
@@ -10261,7 +10513,18 @@ defineContent("game_config.json", {
     },
     "_comment_bait": "Question 2: bait IS purchasable directly, so running out is never a dead end. This multiplies the bait's value to get its shelf price.",
     "bait_price_multiplier": 1,
+    "_comment_bait_sell": "Bait (except the free bait, worms) can be sold back for its shelf price times this, scaled by how many casts are left in the stack. Set to 0 to make bait unsellable.",
+    "bait_sells_for_fraction": 0.3,
     "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."
+  },
+  "_comment_retired_content": "Gear that was folded into another item. A save that still holds one of the old ids gets the new item instead, so nobody loses a rig they owned. Old id on the left, what it became on the right. (Angel, 2026-10-03: the five finesse bass rigs became one Finesse Rig, and the Weighted Swimbait rig became the Swimbait Hook.)",
+  "retired_content": {
+    "ned_rig": "finesse_rig",
+    "wacky_rig": "finesse_rig",
+    "neko_rig": "finesse_rig",
+    "shaky_head_rig": "finesse_rig",
+    "drop_shot_rig": "finesse_rig",
+    "weighted_swimbait_rig": "swimbait_hook_rig"
   },
   "_comment_gear_tier_odds": "Which tier's gear a tackle box hands out. Every box in tackleboxes.json names its own tier, and every piece of gear names the tier it belongs to. These are relative weights, not percentages that must add to 100: same_tier is the box's own tier, one_tier_down and one_tier_up are the tiers either side of it, and further is shared between every tier two or more steps away. A tier that does not exist (nothing is below creek) just drops out, so a creek box is about 98% creek gear, 2% river gear and a tiny chance of lake or ocean gear.",
   "gear_tier_odds": {
@@ -11994,7 +12257,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 550,
+    "unlock_cost": 300,
     "tier": "river",
     "gateway": true,
     "travel_fee_same_tier": 25,
@@ -12013,7 +12276,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 450,
+    "unlock_cost": 275,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -12031,7 +12294,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 500,
+    "unlock_cost": 270,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -12049,7 +12312,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 4000,
+    "unlock_cost": 1250,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -12072,7 +12335,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 12000,
+    "unlock_cost": 1300,
     "tier": "lake",
     "gateway": true,
     "travel_fee_same_tier": 100,
@@ -12095,7 +12358,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 4000,
+    "unlock_cost": 1200,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -12117,7 +12380,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 6000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -12139,7 +12402,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 60000,
+    "unlock_cost": 6575,
     "tier": "ocean",
     "gateway": true,
     "travel_fee_same_tier": 300,
@@ -12160,7 +12423,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 3000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -12182,7 +12445,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 3975,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -12205,7 +12468,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 3975,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -12228,7 +12491,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 4000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -12434,7 +12697,9 @@ defineContent("lures.json", [
     "name": "Jerkbait",
     "tier": "river",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "jerkbait"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "trout": 1.5
@@ -12466,7 +12731,9 @@ defineContent("lures.json", [
     "name": "Topwater Popper",
     "tier": "creek",
     "size": "small",
-    "tags": [],
+    "tags": [
+      "topwater"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -12485,7 +12752,9 @@ defineContent("lures.json", [
     "name": "Topwater Walker",
     "tier": "lake",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "topwater"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -12505,7 +12774,9 @@ defineContent("lures.json", [
     "name": "Topwater Prop Bait",
     "tier": "river",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "topwater"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -12524,7 +12795,9 @@ defineContent("lures.json", [
     "name": "Frog Lure",
     "tier": "lake",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "topwater"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -12544,7 +12817,9 @@ defineContent("lures.json", [
     "name": "Swimbait – Hard",
     "tier": "lake",
     "size": "large",
-    "tags": [],
+    "tags": [
+      "swimbait"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "pike": 1.5
@@ -12561,7 +12836,9 @@ defineContent("lures.json", [
     "name": "Glide Bait",
     "tier": "lake",
     "size": "large",
-    "tags": [],
+    "tags": [
+      "swimbait"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "pike": 1.5
@@ -12578,7 +12855,9 @@ defineContent("lures.json", [
     "name": "Pencil Popper",
     "tier": "ocean",
     "size": "large",
-    "tags": [],
+    "tags": [
+      "topwater"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -12676,7 +12955,8 @@ defineContent("lures.json", [
     "tier": "creek",
     "size": "small",
     "tags": [
-      "worm"
+      "worm",
+      "soft_plastic"
     ],
     "family_weight_mods": {
       "bass": 1.5,
@@ -12695,7 +12975,8 @@ defineContent("lures.json", [
     "tier": "creek",
     "size": "small",
     "tags": [
-      "worm"
+      "worm",
+      "soft_plastic"
     ],
     "family_weight_mods": {
       "bass": 1.5,
@@ -12713,7 +12994,9 @@ defineContent("lures.json", [
     "name": "Stick Bait",
     "tier": "creek",
     "size": "small",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "panfish": 1.5
@@ -12730,7 +13013,9 @@ defineContent("lures.json", [
     "name": "Creature Bait",
     "tier": "river",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.8
     },
@@ -12747,7 +13032,8 @@ defineContent("lures.json", [
     "tier": "creek",
     "size": "small",
     "tags": [
-      "crustacean"
+      "crustacean",
+      "soft_plastic"
     ],
     "family_weight_mods": {
       "bass": 1.8
@@ -12764,7 +13050,9 @@ defineContent("lures.json", [
     "name": "Tube",
     "tier": "creek",
     "size": "small",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "panfish": 1.5
@@ -12781,7 +13069,9 @@ defineContent("lures.json", [
     "name": "Grub",
     "tier": "creek",
     "size": "small",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.4,
       "walleye": 1.4,
@@ -12799,7 +13089,9 @@ defineContent("lures.json", [
     "name": "Curly-Tail Grub",
     "tier": "creek",
     "size": "small",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "type_weight_mods": {
       "junk": 0.6
     },
@@ -12813,7 +13105,8 @@ defineContent("lures.json", [
     "tier": "river",
     "size": "medium",
     "tags": [
-      "minnow"
+      "minnow",
+      "swimbait"
     ],
     "family_weight_mods": {
       "bass": 1.5,
@@ -12832,7 +13125,8 @@ defineContent("lures.json", [
     "tier": "creek",
     "size": "small",
     "tags": [
-      "minnow"
+      "minnow",
+      "swimbait"
     ],
     "family_weight_mods": {
       "walleye": 1.5,
@@ -12851,7 +13145,8 @@ defineContent("lures.json", [
     "tier": "river",
     "size": "small",
     "tags": [
-      "minnow"
+      "minnow",
+      "swimbait"
     ],
     "family_weight_mods": {
       "bass": 1.8
@@ -12888,7 +13183,8 @@ defineContent("lures.json", [
     "tier": "river",
     "size": "medium",
     "tags": [
-      "minnow"
+      "minnow",
+      "swimbait"
     ],
     "type_weight_mods": {
       "junk": 0.6
@@ -12902,7 +13198,10 @@ defineContent("lures.json", [
     "name": "Soft Frog",
     "tier": "lake",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "topwater",
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
       "pike": 1.5
@@ -12919,7 +13218,9 @@ defineContent("lures.json", [
     "name": "Soft Lizard",
     "tier": "river",
     "size": "medium",
-    "tags": [],
+    "tags": [
+      "soft_plastic"
+    ],
     "family_weight_mods": {
       "bass": 1.8
     },
@@ -12936,7 +13237,8 @@ defineContent("lures.json", [
     "tier": "river",
     "size": "small",
     "tags": [
-      "crustacean"
+      "crustacean",
+      "soft_plastic"
     ],
     "family_weight_mods": {
       "bass": 1.5,
@@ -13734,13 +14036,19 @@ defineContent("rigs.json", [
     "id": "weighted_hook_rig",
     "name": "Weighted Hook",
     "tier": "creek",
+    "tags": [
+      "bottom"
+    ],
     "value": 5,
-    "description": "Live/dead bait. Adds casting weight."
+    "description": "Live/dead bait. A weighted hook that sinks your bait to the bottom."
   },
   {
     "id": "split_shot_rig",
     "name": "Split Shot",
     "tier": "creek",
+    "tags": [
+      "drift"
+    ],
     "depth_bonus": [
       "mid"
     ],
@@ -13749,12 +14057,15 @@ defineContent("rigs.json", [
       "trout": 1.3
     },
     "value": 5,
-    "description": "Panfish, trout. Light weight, finesse presentation."
+    "description": "Panfish, trout. Light weights that let your bait drift naturally with the current."
   },
   {
     "id": "slip_sinker_rig",
     "name": "Slip Sinker",
     "tier": "creek",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "mid"
     ],
@@ -13765,6 +14076,9 @@ defineContent("rigs.json", [
     "id": "slip_bobber_rig",
     "name": "Slip Bobber",
     "tier": "creek",
+    "tags": [
+      "float"
+    ],
     "depth_bonus": [
       "mid"
     ],
@@ -13780,6 +14094,9 @@ defineContent("rigs.json", [
     "id": "fixed_bobber_rig",
     "name": "Fixed Bobber",
     "tier": "creek",
+    "tags": [
+      "float"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -13796,6 +14113,9 @@ defineContent("rigs.json", [
     "id": "bottom_rig",
     "name": "Bottom Rig",
     "tier": "river",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -13809,6 +14129,9 @@ defineContent("rigs.json", [
     "id": "sliding_sinker_rig",
     "name": "Sliding Sinker Rig",
     "tier": "river",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -13816,12 +14139,15 @@ defineContent("rigs.json", [
       "catfish": 1.4
     },
     "value": 25,
-    "description": "bottom-feeding fish  live/dead bait;. Keeps bait near the bottom while allowing the fish to take line with relatively little resistance from the sinker."
+    "description": "Catfish, bottom feeders. Keeps live or dead bait on the bottom and lets the fish take line without feeling the sinker."
   },
   {
     "id": "paternoster_rig",
     "name": "Paternoster Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -13832,6 +14158,9 @@ defineContent("rigs.json", [
     "id": "high_low_rig",
     "name": "High-Low Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -13842,72 +14171,44 @@ defineContent("rigs.json", [
     "id": "carolina_rig",
     "name": "Carolina Rig",
     "tier": "river",
+    "tags": [
+      "bottom"
+    ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 1.5,
+      "catfish": 1.2
     },
     "value": 27,
-    "description": "Bass. Bottom-contact soft plastic."
+    "description": "Bass, catfish. A sliding sinker dragged slowly along the bottom."
   },
   {
     "id": "texas_rig",
     "name": "Texas Rig",
     "tier": "river",
+    "tags": [
+      "weedless"
+    ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 1.8,
+      "primitive": 1.3
     },
     "value": 28,
-    "description": "Bass, vegetation. Weed-resistant soft plastic."
+    "description": "Bass, bowfin. A weed-proof soft plastic for thick cover."
   },
   {
-    "id": "drop_shot_rig",
-    "name": "Drop Shot Rig",
+    "id": "finesse_rig",
+    "name": "Finesse Rig",
     "tier": "river",
+    "tags": [
+      "finesse"
+    ],
     "family_weight_mods": {
-      "bass": 1.6,
-      "walleye": 1.4
-    },
-    "value": 28,
-    "description": "Bass, walleye. Suspended finesse presentation."
-  },
-  {
-    "id": "ned_rig",
-    "name": "Ned Rig",
-    "tier": "river",
-    "family_weight_mods": {
-      "bass": 1.7
-    },
-    "value": 29,
-    "description": "Finesse bass. Small bottom presentation."
-  },
-  {
-    "id": "wacky_rig",
-    "name": "Wacky Rig",
-    "tier": "river",
-    "family_weight_mods": {
-      "bass": 1.7
+      "bass": 1.7,
+      "panfish": 1.3,
+      "walleye": 1.2
     },
     "value": 30,
-    "description": "Finesse bass. Slow soft-plastic action."
-  },
-  {
-    "id": "neko_rig",
-    "name": "Neko Rig",
-    "tier": "river",
-    "family_weight_mods": {
-      "bass": 1.7
-    },
-    "value": 30,
-    "description": "Finesse bass. Weighted vertical soft plastic."
-  },
-  {
-    "id": "shaky_head_rig",
-    "name": "Shaky Head",
-    "tier": "river",
-    "family_weight_mods": {
-      "bass": 1.7
-    },
-    "value": 31,
-    "description": "Finesse bass. Bottom-dwelling soft plastic."
+    "description": "Smallmouth, perch, walleye. A small, slow soft-plastic or bait presentation for picky fish. Covers the ned, wacky, neko, shaky head and drop shot rigs."
   },
   {
     "id": "football_jig_rig",
@@ -13929,22 +14230,16 @@ defineContent("rigs.json", [
     "id": "swimbait_hook_rig",
     "name": "Swimbait Hook",
     "tier": "river",
-    "family_weight_mods": {
-      "bass": 1.5
-    },
-    "value": 33,
-    "description": "Bass, predators. Weedless soft swimbait."
-  },
-  {
-    "id": "weighted_swimbait_rig",
-    "name": "Weighted Swimbait",
-    "tier": "river",
+    "tags": [
+      "weedless"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
-      "pike": 1.4
+      "pike": 1.4,
+      "primitive": 1.2
     },
     "value": 33,
-    "description": "Bass, pike. Deeper soft-plastic presentation."
+    "description": "Bass, pike, bowfin. A weedless hook for soft swimbaits."
   },
   {
     "id": "spinner_rig",
@@ -13967,8 +14262,8 @@ defineContent("rigs.json", [
     "name": "Crawler Harness",
     "tier": "river",
     "tags": [
-      "worm",
-      "spinner"
+      "spinner",
+      "drift"
     ],
     "depth_bonus": [
       "mid"
@@ -13977,12 +14272,15 @@ defineContent("rigs.json", [
       "walleye": 1.8
     },
     "value": 35,
-    "description": "Walleye. Slow trolling/bottom presentation."
+    "description": "Walleye. Spinner blades in front of a nightcrawler, drifted slowly with the current. Needs a worm on it."
   },
   {
     "id": "three_way_rig",
     "name": "Three-Way Rig",
     "tier": "river",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -13993,29 +14291,65 @@ defineContent("rigs.json", [
     "id": "drift_rig",
     "name": "Drift Rig",
     "tier": "river",
+    "tags": [
+      "drift"
+    ],
+    "depth_bonus": [
+      "mid"
+    ],
+    "family_weight_mods": {
+      "trout": 1.5,
+      "walleye": 1.3
+    },
     "value": 36,
-    "description": "River fishing. Natural bait drift."
+    "description": "Trout, walleye. A light sinker that bounces your bait along with the current, the way real food moves."
+  },
+  {
+    "id": "river_float_rig",
+    "name": "River Float",
+    "tier": "river",
+    "tags": [
+      "float"
+    ],
+    "depth_bonus": [
+      "mid"
+    ],
+    "family_weight_mods": {
+      "panfish": 1.3,
+      "trout": 1.3,
+      "gar": 1.4
+    },
+    "value": 30,
+    "description": "Crappie, trout, gar. A long float that holds your bait at the right depth in moving water."
   },
   {
     "id": "live_bait_rig",
     "name": "Live Bait Rig",
     "tier": "river",
     "tags": [
-      "minnow"
+      "bottom",
+      "drift"
     ],
+    "family_weight_mods": {
+      "walleye": 1.3,
+      "catfish": 1.2
+    },
     "value": 37,
-    "description": "Predators. Large live bait."
+    "description": "Walleye, catfish. A slip-sinker rig for walking live bait slowly along the bottom."
   },
   {
     "id": "dead_bait_rig",
     "name": "Dead Bait Rig",
     "tier": "river",
+    "tags": [
+      "bottom"
+    ],
     "family_weight_mods": {
       "pike": 1.5,
       "catfish": 1.4
     },
     "value": 37,
-    "description": "Pike, catfish. Dead bait presentation."
+    "description": "Pike, catfish. Dead bait laid on the bottom."
   },
   {
     "id": "steel_leader_rig",
@@ -14045,6 +14379,9 @@ defineContent("rigs.json", [
     "id": "steel_bobber_rig",
     "name": "Steel Bobber Rig",
     "tier": "lake",
+    "tags": [
+      "float"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -14059,6 +14396,9 @@ defineContent("rigs.json", [
     "id": "steel_bottom_rig",
     "name": "Steel Bottom Rig",
     "tier": "lake",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -14142,6 +14482,9 @@ defineContent("rigs.json", [
     "id": "heavy_bottom_rig",
     "name": "Heavy Bottom Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -14152,6 +14495,9 @@ defineContent("rigs.json", [
     "id": "deep_drop_rig",
     "name": "Deep Drop Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -14162,6 +14508,9 @@ defineContent("rigs.json", [
     "id": "electric_deep_drop_rig",
     "name": "Electric Deep Drop",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -14172,6 +14521,9 @@ defineContent("rigs.json", [
     "id": "heavy_bait_rig",
     "name": "Heavy Bait Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -14192,6 +14544,9 @@ defineContent("rigs.json", [
     "id": "surf_bait_rig",
     "name": "Surf Bait Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "value": 49,
     "description": "Shore fishing. Long-distance bait presentation."
   },
@@ -14199,6 +14554,9 @@ defineContent("rigs.json", [
     "id": "heavy_surf_rig",
     "name": "Heavy Surf Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "value": 49,
     "description": "Large shore fish. Heavy bait/rough conditions."
   },
@@ -15569,7 +15927,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "river_tackle_box",
     "name": "River Tackle Box",
-    "cost": 150,
+    "cost": 100,
     "tier": "river",
     "slots": 1,
     "guaranteed": [
@@ -15621,7 +15979,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "lake_tackle_box",
     "name": "Lake Tackle Box",
-    "cost": 500,
+    "cost": 250,
     "tier": "lake",
     "slots": 1,
     "guaranteed": [
@@ -15673,7 +16031,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "ocean_tackle_box",
     "name": "Offshore Tackle Crate",
-    "cost": 1600,
+    "cost": 1100,
     "tier": "ocean",
     "slots": 1,
     "guaranteed": [
@@ -15699,7 +16057,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "ocean_bait_box",
     "name": "Saltwater Bait Cooler",
-    "cost": 250,
+    "cost": 300,
     "tier": "ocean",
     "slots": 1,
     "guaranteed": [

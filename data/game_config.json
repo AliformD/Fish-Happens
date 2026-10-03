@@ -43,7 +43,18 @@
     },
     "_comment_bait": "Question 2: bait IS purchasable directly, so running out is never a dead end. This multiplies the bait's value to get its shelf price.",
     "bait_price_multiplier": 1,
+    "_comment_bait_sell": "Bait (except the free bait, worms) can be sold back for its shelf price times this, scaled by how many casts are left in the stack. Set to 0 to make bait unsellable.",
+    "bait_sells_for_fraction": 0.3,
     "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."
+  },
+  "_comment_retired_content": "Gear that was folded into another item. A save that still holds one of the old ids gets the new item instead, so nobody loses a rig they owned. Old id on the left, what it became on the right. (Angel, 2026-10-03: the five finesse bass rigs became one Finesse Rig, and the Weighted Swimbait rig became the Swimbait Hook.)",
+  "retired_content": {
+    "ned_rig": "finesse_rig",
+    "wacky_rig": "finesse_rig",
+    "neko_rig": "finesse_rig",
+    "shaky_head_rig": "finesse_rig",
+    "drop_shot_rig": "finesse_rig",
+    "weighted_swimbait_rig": "swimbait_hook_rig"
   },
   "_comment_gear_tier_odds": "Which tier's gear a tackle box hands out. Every box in tackleboxes.json names its own tier, and every piece of gear names the tier it belongs to. These are relative weights, not percentages that must add to 100: same_tier is the box's own tier, one_tier_down and one_tier_up are the tiers either side of it, and further is shared between every tier two or more steps away. A tier that does not exist (nothing is below creek) just drops out, so a creek box is about 98% creek gear, 2% river gear and a tiny chance of lake or ocean gear.",
   "gear_tier_odds": {

@@ -42,7 +42,7 @@ const SPAWN_REQUIREMENTS = ["locations", "depth", "seasons"];
  * The requirements a fish checks before it bites, in the order it checks
  * them. The first one that fails is the one its hint talks about.
  */
-const BITE_REQUIREMENTS = ["time", "weather", "bait_tags", "max_line_visibility"];
+const BITE_REQUIREMENTS = ["time", "weather", "bait_tags", "rig_tags", "max_line_visibility"];
 
 /**
  * Reads the bite tuning block out of game_config, with sane fallbacks so a
@@ -75,7 +75,9 @@ function getBiteConfig(store) {
  * has no check for is ignored, the same as filterCatchables does.
  */
 function findFailedRequirement(catchable, conditions, requirementNames) {
-    const requires = catchable.requires;
+    // A fish fished differently at this location answers with that
+    // location's requirements - see requirementsAt in js/engine/filter.js.
+    const requires = requirementsAt(catchable, conditions.location);
     if (!requires || typeof requires !== "object") {
         return null;
     }
@@ -115,7 +117,7 @@ function isSpawnable(catchable, conditions) {
     if (catchable.type === "fish") {
         return findFailedRequirement(catchable, conditions, SPAWN_REQUIREMENTS) === null;
     }
-    const requires = catchable.requires;
+    const requires = requirementsAt(catchable, conditions.location);
     if (!requires || typeof requires !== "object") {
         return true;
     }
@@ -314,6 +316,8 @@ function buildRefusalHint(reason, sizeInPounds, gear) {
             return glimpse + " moved below, but it didn't like this weather.";
         case "bait_tags":
             return glimpse + " nosed " + onTheHook + " and turned away. It wants something else on the hook.";
+        case "rig_tags":
+            return glimpse + " nosed " + onTheHook + " but didn't like how it was fished. Try a different rig.";
         case "max_line_visibility":
             return glimpse + " swirled at " + onTheHook + ", then spooked at your line.";
         case "unfelt":

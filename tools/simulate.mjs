@@ -246,7 +246,7 @@ const failureCounts = {};
 // Why fish that swam by did not bite - see findBiteRefusal, js/game/bite.js.
 const refusalCounts = {};
 const REFUSAL_LABELS = {
-    time: "wrong time", weather: "wrong weather", bait_tags: "wrong bait",
+    time: "wrong time", weather: "wrong weather", bait_tags: "wrong bait", rig_tags: "wrong rig",
     max_line_visibility: "saw the line", unfelt: "too small to feel",
     too_big: "bait too small", too_small: "bait too big"
 };

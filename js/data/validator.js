@@ -300,6 +300,74 @@ function checkFieldValue(report, context, fileName, entryLabel, fieldPath, value
             return;
         }
 
+        case "rigTagList": {
+            if (!Array.isArray(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be a list of rig tags in square brackets, for example [\"bottom\", \"float\"].");
+                return;
+            }
+            value.forEach(function (item, itemIndex) {
+                if (typeof item !== "string") {
+                    report.error(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
+                        "Every rig tag needs to be text in quotes.");
+                    return;
+                }
+                // Same reasoning as baitTagList: a misspelled rig tag makes a
+                // fish silently uncatchable, so it is worth a warning.
+                if (!context.allRigTags.includes(item)) {
+                    const suggestion = suggestClosestWord(item, context.allRigTags);
+                    report.warning(fileName, entryLabel, fieldPath + "[" + itemIndex + "]",
+                        "No rig currently has the tag \"" + item + "\","
+                        + " so nothing you own can catch this yet.",
+                        suggestion
+                            ? "Did you mean \"" + suggestion + "\"? If not, add the tag to a rig."
+                            : "Add this tag to a rig in rigs.json, or remove it here.");
+                }
+            });
+            return;
+        }
+
+        case "requiresByLocation": {
+            if (!isPlainObject(value)) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This needs to be a block inside curly brackets, with a location id for each"
+                    + " place this fish is fished differently, for example"
+                    + " { \"river_bend\": { \"rig_tags\": [\"bottom\"] } }.");
+                return;
+            }
+            const knownLocations = context.idsByStore.locations || [];
+            for (const locationId of Object.keys(value)) {
+                if (locationId.startsWith("_")) {
+                    continue;
+                }
+                if (!knownLocations.includes(locationId)) {
+                    const suggestion = suggestClosestWord(locationId, knownLocations);
+                    report.error(fileName, entryLabel, fieldPath + "." + locationId,
+                        "\"" + locationId + "\" is not a location in locations.json.",
+                        suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+                    continue;
+                }
+                if (!isPlainObject(value[locationId])) {
+                    report.error(fileName, entryLabel, fieldPath + "." + locationId,
+                        "This needs to be a block inside curly brackets listing what is different there.");
+                    continue;
+                }
+                // Where a fish lives is the one thing a place can't change -
+                // requirementsAt skips it - so say so plainly rather than
+                // with the general "unknown field" note.
+                const changes = Object.assign({}, value[locationId]);
+                if (changes.locations !== undefined) {
+                    report.warning(fileName, entryLabel, fieldPath + "." + locationId + ".locations",
+                        "Where a fish lives can't be changed for one place, so this is ignored.",
+                        "List every place it lives in requires.locations instead.");
+                    delete changes.locations;
+                }
+                checkFieldsAgainstRules(report, context, fileName, entryLabel, changes,
+                    rule.nestedFields, fieldPath + "." + locationId + ".");
+            }
+            return;
+        }
+
         case "range": {
             if (!isPlainObject(value)) {
                 report.error(fileName, entryLabel, fieldPath,
@@ -456,6 +524,26 @@ const WHOLE_ENTRY_CHECKS = {
                 "This is a fish with no size range, so it will be caught with no recorded"
                 + " weight at all and its sell price will never vary.",
                 "Add something like \"size_lb\": { \"min\": 1.0, \"max\": 8.0 }.");
+        }
+    },
+
+    requiresAtMustBeItsOwnPlaces: function (report, context, fileName, entryLabel, entry) {
+        if (!isPlainObject(entry.requires_at)) {
+            return;
+        }
+        const places = entry.requires && Array.isArray(entry.requires.locations)
+            ? entry.requires.locations : null;
+        if (places === null) {
+            return;
+        }
+        for (const locationId of Object.keys(entry.requires_at)) {
+            if (locationId.startsWith("_") || places.includes(locationId)) {
+                continue;
+            }
+            report.warning(fileName, entryLabel, "requires_at." + locationId,
+                "This fish doesn't live at \"" + locationId + "\" (it isn't in requires.locations),"
+                + " so this block never comes into play.",
+                "Add \"" + locationId + "\" to requires.locations, or remove this block.");
         }
     },
 
@@ -681,10 +769,26 @@ function buildValidationContext(rawFiles) {
         }
     }
 
+    // The tags only rigs carry - what a fish's rig_tags is checked against.
+    const allRigTags = [];
+    const rigFile = rawFiles["rigs.json"];
+    if (Array.isArray(rigFile)) {
+        for (const entry of rigFile) {
+            if (isPlainObject(entry) && Array.isArray(entry.tags)) {
+                for (const tag of entry.tags) {
+                    if (typeof tag === "string" && !allRigTags.includes(tag)) {
+                        allRigTags.push(tag);
+                    }
+                }
+            }
+        }
+    }
+
     return {
         vocabulary: vocabulary,
         idsByStore: idsByStore,
         allKnownTags: allKnownTags,
+        allRigTags: allRigTags,
         gameConfig: isPlainObject(gameConfig) ? gameConfig : null
     };
 }
@@ -1217,7 +1321,20 @@ function findStrongestRod(acceptedByFile) {
  * Checks that at least one line setup can satisfy an entry's line demands.
  */
 function checkLineDemandsCanBeMet(report, fileName, entry, lineOptions) {
-    const requires = entry.requires;
+    checkOneLineDemand(report, fileName, entry.id, "requires", entry.requires, lineOptions);
+
+    // A location that changes the line demands is checked the same way.
+    if (isPlainObject(entry.requires_at)) {
+        for (const locationId of Object.keys(entry.requires_at)) {
+            if (!locationId.startsWith("_") && isPlainObject(entry.requires_at[locationId])) {
+                checkOneLineDemand(report, fileName, entry.id, "requires_at." + locationId,
+                    requirementsAt(entry, locationId), lineOptions);
+            }
+        }
+    }
+}
+
+function checkOneLineDemand(report, fileName, entryId, fieldPath, requires, lineOptions) {
     if (!requires || typeof requires !== "object") {
         return;
     }
@@ -1251,7 +1368,7 @@ function checkLineDemandsCanBeMet(report, fileName, entry, lineOptions) {
     if (wantsStrength) { demands.push("at least " + requires.min_line_lb + "lb"); }
     if (wantsStealth)  { demands.push("visibility " + requires.max_line_visibility + " or lower"); }
 
-    report.warning(fileName, entry.id, "requires",
+    report.warning(fileName, entryId, fieldPath,
         "No line in lines.json is " + demands.join(" AND ") + ", even with the best rig bonus,"
         + " so nothing the player can build will ever catch this.",
         "Add a line to lines.json that meets both, or relax one of these two numbers.");

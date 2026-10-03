@@ -294,7 +294,8 @@ const GEAR_STAT_TIPS = {
         + " can hold bigger fish.",
     "Reaches": "Which water depths this rod can cast to at all.",
     "Tags": "What the fish see on your hook. Each fish only bites on certain tags,"
-        + " like worm or minnow."
+        + " like worm or minnow. A rig's tags also say how it's fished (bottom, float,"
+        + " drift, finesse or weedless), and some fish only bite on the right kind of rig."
 };
 
 /**
@@ -800,9 +801,31 @@ function makeCompartment(app, storeName) {
             if (!entry) {
                 return null;
             }
-            return makeGearCard(app, entry, 1, stack.usesRemaining === Infinity
+            const card = makeGearCard(app, entry, 1, stack.usesRemaining === Infinity
                 ? "\u221E Never runs out"
                 : stack.usesRemaining + " casts left");
+
+            // Bait from a tackle box you have no use for can be sold, so it
+            // is never stuck in the bait box. Worms (the free bait) never
+            // sell - baitCanBeSold says no to them.
+            if (baitCanBeSold(store, stack)) {
+                const price = baitSellPrice(store, entry, stack);
+                card.appendChild(makeButton("Sell all " + stack.usesRemaining + " for " + formatMoney(price),
+                    "secondary-button", function () {
+                        const confirmed = window.confirm("Sell your " + entry.name + " ("
+                            + stack.usesRemaining + " casts left) for " + formatMoney(price) + "?");
+                        if (!confirmed) {
+                            return;
+                        }
+                        const result = sellBaitStack(store, gameState, stack.contentId);
+                        if (!result.ok) {
+                            window.alert(result.message);
+                        }
+                        app.save();
+                        app.refresh();
+                    }));
+            }
+            return card;
         }).filter(card => card !== null);
 
         return baitCards.length > 0
