@@ -29,9 +29,22 @@ const REQUIRES_FIELDS = {
     weather:            { kind: "wordList", vocabulary: "weather_states" },
     seasons:            { kind: "wordList", vocabulary: "seasons" },
     bait_tags:          { kind: "baitTagList" },
+
+    // How the bait has to be fished - "bottom", "float", "drift" and so on.
+    // Only rigs carry these tags. Checked on top of bait_tags: the fish
+    // needs one of its bait tags AND one of these. (Angel, 2026-10-03.)
+    rig_tags:           { kind: "rigTagList" },
+
     min_line_lb:        { kind: "number", minimum: 0 },
     max_line_visibility: { kind: "number", minimum: 1, maximum: 5 }
 };
+
+/**
+ * The fields a "requires_at" block can change for one location - every
+ * requirement except where the fish lives, which only "requires" decides.
+ */
+const REQUIRES_AT_FIELDS = Object.assign({}, REQUIRES_FIELDS);
+delete REQUIRES_AT_FIELDS.locations;
 
 /**
  * The optional "perfect_setup" block a catchable can carry (roadmap 2,
@@ -69,6 +82,14 @@ const CATCHABLE_SCHEMA = {
         grants:         { required: false, kind: "object" },
         requires:       { required: false, kind: "nested", nestedFields: REQUIRES_FIELDS },
 
+        // A fish that lives in more than one place can be fished differently
+        // in one of them. Each key is a location id from requires.locations,
+        // and its block lists only the fields that are different there -
+        // everything else comes from "requires". For example:
+        //   "requires_at": { "river_bend": { "rig_tags": ["bottom"] } }
+        // See requirementsAt in js/engine/filter.js. (Angel, 2026-10-03.)
+        requires_at:    { required: false, kind: "requiresByLocation", nestedFields: REQUIRES_AT_FIELDS },
+
         // The setup this species likes best, if it has one at all. Matching
         // a named field raises the odds of hooking it; a field left out
         // means no preference, and a field that just doesn't match never
@@ -83,7 +104,7 @@ const CATCHABLE_SCHEMA = {
         artwork:        { required: false, kind: "text" }
     },
     // Rules that need to look at more than one field at once.
-    wholeEntryChecks: ["fishNeedsSizeRange", "perfectSetupDepthMustBeReachable"]
+    wholeEntryChecks: ["fishNeedsSizeRange", "perfectSetupDepthMustBeReachable", "requiresAtMustBeItsOwnPlaces"]
 };
 
 /**

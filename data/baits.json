@@ -27,22 +27,18 @@
     "size": "medium",
     "rarity": "common",
     "tags": [
-      "worm",
-      "dough",
-      "corn",
-      "bread"
+      "worm"
     ],
     "bite_speed_mod": 1.05,
     "family_weight_mods": {
       "walleye": 1.27,
       "bass": 1.27,
-      "catfish": 1.27,
-      "carp": 1.27
+      "catfish": 1.27
     },
     "consumable": true,
     "uses": 18,
     "value": 7,
-    "description": "Walleye, bass, catfish, carp. Large, durable natural bait."
+    "description": "Walleye, bass, catfish. A big, juicy worm that stays on the hook."
   },
   {
     "id": "maggots_bait",
@@ -100,6 +96,44 @@
     "uses": 20,
     "value": 7,
     "description": "Trout, panfish, river fish. Surface/natural presentation."
+  },
+  {
+    "id": "dough_ball_bait",
+    "name": "Dough Balls",
+    "tier": "river",
+    "size": "small",
+    "rarity": "common",
+    "tags": [
+      "dough",
+      "bread"
+    ],
+    "bite_speed_mod": 1.0,
+    "family_weight_mods": {
+      "carp": 1.3,
+      "baitfish": 1.3
+    },
+    "consumable": true,
+    "uses": 20,
+    "value": 8,
+    "description": "Carp, shad, panfish. Soft bread dough squeezed onto the hook."
+  },
+  {
+    "id": "sweet_corn_bait",
+    "name": "Sweet Corn",
+    "tier": "river",
+    "size": "small",
+    "rarity": "common",
+    "tags": [
+      "corn"
+    ],
+    "bite_speed_mod": 1.0,
+    "family_weight_mods": {
+      "carp": 1.5
+    },
+    "consumable": true,
+    "uses": 25,
+    "value": 6,
+    "description": "Carp. A few kernels of sweet corn - carp can't leave it alone."
   },
   {
     "id": "leeches_bait",

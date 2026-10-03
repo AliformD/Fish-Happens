@@ -59,7 +59,7 @@ const NAMES_THE_TOOLS_USE = [
     "isTitleActiveHere", "equipTitle", "computeTitleSellBonus", "computeBoatRentalCost", "computeBoatPurchaseCost",
     "countRevealedRequirements", "estimateFishValue", "listDiscoveredMarketTargets",
     "findById", "getFightSettings",
-    "filterCatchables", "applyWeightModifiers", "sumWeights",
+    "filterCatchables", "requirementsAt", "applyWeightModifiers", "sumWeights",
     "pickWeightedEntry", "rollSize",
     "resolveCatch", "previewPool",
     "resolveSetupGear", "contentIdForEquippedSlot", "findSetupProblems", "computeEffectiveLineStrength",

@@ -23,7 +23,11 @@
 //   - a rod that reaches one of its depths, can hold it and can feel it,
 //     and a reel that fits that rod,
 //   - a line that meets its min_line_lb and is quiet enough,
-//   - one of the bait_tags it wants (from a bait, lure or rig).
+//   - one of the bait_tags it wants (from a bait, lure or rig),
+//   - and one of the rig_tags it wants, if any (from a rig only).
+// A fish that is fished differently at one venue (a "requires_at" entry,
+// see requirementsAt in js/engine/filter.js) is checked with that venue's
+// version of its requirements.
 // "A typical one" means the top of the typical size band in game_config's
 // catch.size_bands - most catches are that size or smaller.
 //
@@ -42,7 +46,7 @@
 import { loadGameForTools } from "./node-environment.mjs";
 
 const { api, dataFileProblems } = await loadGameForTools();
-const { loadAllContentFiles, validateAllContent, buildContentStore, findById } = api;
+const { loadAllContentFiles, validateAllContent, buildContentStore, findById, requirementsAt } = api;
 
 const showAll = process.argv.includes("--all");
 
@@ -105,7 +109,7 @@ function reelFitsRod(rod, reel) {
  * to maxRank.
  */
 function whyNotLandable(fish, location, minRank, maxRank) {
-    const requires = fish.requires || {};
+    const requires = requirementsAt(fish, location ? location.id : null) || {};
     const size = fish.size_lb
         ? fish.size_lb.min + TYPICAL_FRACTION * (fish.size_lb.max - fish.size_lb.min)
         : 0;
@@ -177,6 +181,19 @@ function whyNotLandable(fish, location, minRank, maxRank) {
         }
         if (!requires.bait_tags.some(tag => tags.has(tag))) {
             return "bait";
+        }
+    }
+
+    // Rig tags only count when they are on a rig.
+    if (Array.isArray(requires.rig_tags) && requires.rig_tags.length > 0) {
+        const rigTags = new Set();
+        for (const rig of gearInTiers("rigs", 0, maxRank)) {
+            for (const tag of rig.tags || []) {
+                rigTags.add(tag);
+            }
+        }
+        if (!requires.rig_tags.some(tag => rigTags.has(tag))) {
+            return "rig";
         }
     }
 

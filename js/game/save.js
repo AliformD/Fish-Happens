@@ -156,6 +156,38 @@ function removeMissingContent(store, gameState, warnings) {
         return contentId !== null && contentId !== undefined && store.byId[contentId] !== undefined;
     }
 
+    // Content that was folded into something else carries over as what it
+    // became, instead of vanishing from the save. game_config's
+    // retired_content block maps each old id to its replacement - the five
+    // finesse rigs that became one Finesse Rig, say. (Angel, 2026-10-03.)
+    const retiredContent = (store.gameConfig && store.gameConfig.retired_content) || {};
+    function replacementFor(contentId) {
+        const replacement = retiredContent[contentId];
+        return typeof replacement === "string" && contentExists(replacement) ? replacement : null;
+    }
+    for (const storeName of Object.keys(gameState.inventory || {})) {
+        const list = gameState.inventory[storeName];
+        if (!Array.isArray(list)) {
+            continue;
+        }
+        for (const item of list) {
+            if (item && !contentExists(item.contentId) && replacementFor(item.contentId)) {
+                const replacement = replacementFor(item.contentId);
+                warnings.push("Your " + capitaliseFirstLetter(readableId(item.contentId)) + " is now a "
+                    + store.byId[replacement].name + " - it was folded into that.");
+                item.contentId = replacement;
+            }
+        }
+    }
+    for (const saved of gameState.savedSetups || []) {
+        for (const slotName of Object.keys((saved && saved.slots) || {})) {
+            const contentId = saved.slots[slotName];
+            if (!contentExists(contentId) && replacementFor(contentId)) {
+                saved.slots[slotName] = replacementFor(contentId);
+            }
+        }
+    }
+
     // Gear, bait, livewell and all four trophy walls hold contentIds. This has to run
     // BEFORE the equipped-setup check below, because that check needs to know
     // the final, pruned gear inventory to tell "instance sold" apart from

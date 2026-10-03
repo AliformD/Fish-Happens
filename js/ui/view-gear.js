@@ -294,7 +294,8 @@ const GEAR_STAT_TIPS = {
         + " can hold bigger fish.",
     "Reaches": "Which water depths this rod can cast to at all.",
     "Tags": "What the fish see on your hook. Each fish only bites on certain tags,"
-        + " like worm or minnow."
+        + " like worm or minnow. A rig's tags also say how it's fished (bottom, float,"
+        + " drift, finesse or weedless), and some fish only bite on the right kind of rig."
 };
 
 /**

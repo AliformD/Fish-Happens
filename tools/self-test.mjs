@@ -2309,10 +2309,14 @@ check("a hint says what went wrong and roughly how big - never which fish it was
 // A real place, a rod that can feel anything, and a bait with no size, so the
 // only things deciding a bite are the same requirements the old catch pool
 // used - which means what gets hooked should come out in exactly the old
-// pool's proportions.
+// pool's proportions. That only holds where nearly every fish takes the bait
+// (junk is rolled on its own, so the fewer casts that bite, the bigger junk's
+// share of what does). Cypress River Bend used to be that place for a worm;
+// since its catfish want a bottom rig and its bass want lures (Angel,
+// 2026-10-03) it is the Nile, where three fish in four still take one.
 const biteTestState = createNewGameState(store);
 const biteTestWorld = Object.assign({}, biteTestState.world,
-    { location: "river_bend", depth: "mid", time: "day", weather: "clear", season: "summer" });
+    { location: "nile_river_egypt", depth: "mid", time: "day", weather: "clear", season: "summer" });
 const biteTestGear = {
     rod: Object.assign({}, store.byId["all_around_spinning_rod"], { min_fish_lb: 0 }),
     reel: store.byId["creek_button_50_reel"], line: store.byId["finesse_mono_line"],
@@ -8492,6 +8496,201 @@ check("a misspelled animal in game_config is reported by the content check",
         brokenConfig.wildlife.animals.creek = ["brid"];
         return hasProblemMentioning(validateFakeContent({ "game_config.json": brokenConfig }), "warning", "brid");
     })());
+
+// ---------------------------------------------------------------------------
+group("Rigs that matter, and fish fished differently in one place (Angel, 2026-10-03)");
+
+const { requirementsAt } = api;
+
+// A made-up fish that lives in two places and is fished differently in one.
+const twoPlaceFish = {
+    id: "two_place_fish", type: "fish", weight: 10,
+    requires: { locations: ["place_a", "place_b"], time: ["day"], bait_tags: ["worm"] },
+    requires_at: { place_b: { bait_tags: ["minnow"], rig_tags: ["float"], locations: ["somewhere_else"] } }
+};
+
+check("a fish with nothing different in a place keeps its own requirements there",
+    requirementsAt(twoPlaceFish, "place_a") === twoPlaceFish.requires
+        && requirementsAt(twoPlaceFish, null) === twoPlaceFish.requires
+        && requirementsAt(noRestrictions, "place_b") === noRestrictions.requires);
+
+check("in a place with its own block, those fields are swapped in and the rest stay as they were",
+    (function () {
+        const there = requirementsAt(twoPlaceFish, "place_b");
+        return there.bait_tags.join() === "minnow" && there.rig_tags.join() === "float"
+            && there.time.join() === "day"
+            && twoPlaceFish.requires.bait_tags.join() === "worm" && twoPlaceFish.requires.rig_tags === undefined;
+    })());
+
+check("a requires_at block can never move a fish somewhere else",
+    requirementsAt(twoPlaceFish, "place_b").locations.join() === "place_a,place_b");
+
+check("the filter uses the version of the fish for the place being fished",
+    (function () {
+        const atA = Object.assign({}, testConditions, { location: "place_a", tags: ["worm"], rig_tags: [] });
+        const atB = Object.assign({}, testConditions, { location: "place_b", tags: ["worm"], rig_tags: [] });
+        const atBRigged = Object.assign({}, atB, { tags: ["minnow"], rig_tags: ["float"] });
+        return filterCatchables([twoPlaceFish], atA, false).possible.length === 1
+            && filterCatchables([twoPlaceFish], atB, false).possible.length === 0
+            && filterCatchables([twoPlaceFish], atBRigged, false).possible.length === 1;
+    })());
+
+const wantsFloatRig = { id: "wants_float_rig", type: "fish", weight: 10, requires: { rig_tags: ["float"] } };
+
+check("a fish that wants a float rig bites when the rig carries \"float\"",
+    filterCatchables([wantsFloatRig], Object.assign({}, testConditions, { rig_tags: ["float"] }), false)
+        .possible.length === 1);
+
+check("but not when only a bait or lure carries that tag - a lure is not a rig",
+    filterCatchables([wantsFloatRig], Object.assign({}, testConditions, { tags: ["worm", "float"], rig_tags: [] }), false)
+        .possible.length === 0
+    && filterCatchables([wantsFloatRig], testConditions, false).possible.length === 0);
+
+check("the water sees the rig's own tags kept apart from the bait's and lure's",
+    (function () {
+        const state = playerWithWormAndSpinner();
+        const bottomRig = store.lists.rigs.find(rig => (rig.tags || []).includes("bottom"));
+        state.equippedSetup.rig = addGear(store, state, bottomRig.id).instanceId;
+        const conditions = buildConditionSet(store, resolveSetupGear(store, state), state.world);
+        const noRig = buildConditionSet(store, resolveSetupGear(store, playerWithWormAndSpinner()),
+            playerWithWormAndSpinner().world);
+        return conditions.rig_tags.join() === bottomRig.tags.join()
+            && !conditions.rig_tags.some(tag => wormBait.tags.includes(tag) || spinnerLure.tags.includes(tag))
+            && conditions.tags.includes("bottom") && noRig.rig_tags.length === 0;
+    })());
+
+check("a fish turned off by the rig says so, and points at the rig",
+    buildRefusalHint("rig_tags", 3, noSizeGear).includes("rig")
+        && BITE_REQUIREMENTS.indexOf("rig_tags") === BITE_REQUIREMENTS.indexOf("bait_tags") + 1);
+
+check("rig-only tags (bottom, float, drift, finesse, weedless) are on rigs and on no bait or lure",
+    ["bottom", "float", "drift", "finesse", "weedless"].every(tag =>
+        store.lists.rigs.some(rig => (rig.tags || []).includes(tag))
+        && !store.lists.baits.concat(store.lists.lures).some(item => (item.tags || []).includes(tag))));
+
+check("every lure has at least one tag, so no lure is dead weight on its own",
+    store.lists.lures.every(lure => Array.isArray(lure.tags) && lure.tags.length > 0),
+    store.lists.lures.filter(lure => !Array.isArray(lure.tags) || lure.tags.length === 0).map(lure => lure.id).join(", "));
+
+check("Nightcrawler is a worm now - dough, corn and bread come from their own baits in the shop",
+    (function () {
+        const crawler = store.lists.baits.find(bait => /nightcrawler/i.test(bait.name));
+        const carriers = tag => store.lists.baits.filter(bait => (bait.tags || []).includes(tag));
+        return crawler && crawler.tags.join() === "worm"
+            && ["dough", "corn", "bread"].every(tag => carriers(tag).length > 0
+                && carriers(tag).every(bait => bait !== crawler));
+    })());
+
+// Cypress River Bend's three ways to fish (Angel, 2026-10-03): bottom
+// fishing, lures for the predators, and live bait under a float or drifting.
+// Its common fish are split between them, so a worm alone no longer catches
+// everything there - but a new arrival still catches something.
+const riverBendFish = store.lists.fish.filter(fish => (fish.requires.locations || []).includes("river_bend"));
+const riverBendCommons = riverBendFish.filter(fish => fish.rarity === "common")
+    .map(fish => requirementsAt(fish, "river_bend"));
+const tagsOnSomeBait = new Set(store.lists.baits.flatMap(bait => bait.tags || []));
+const bitesBareWorm = requires => (!requires.bait_tags || requires.bait_tags.includes("worm"))
+    && !(requires.rig_tags && requires.rig_tags.length > 0);
+const needsBottomRig = requires => (requires.rig_tags || []).includes("bottom");
+const needsLure = requires => Array.isArray(requires.bait_tags) && requires.bait_tags.length > 0
+    && !requires.bait_tags.some(tag => tagsOnSomeBait.has(tag));
+const isLiveBait = requires => !needsBottomRig(requires) && !needsLure(requires);
+
+check("at Cypress River Bend, at least two commons each want a bottom rig, a lure, and live bait",
+    riverBendCommons.filter(needsBottomRig).length >= 2
+        && riverBendCommons.filter(needsLure).length >= 2
+        && riverBendCommons.filter(isLiveBait).length >= 2,
+    "bottom " + riverBendCommons.filter(needsBottomRig).length + ", lure " + riverBendCommons.filter(needsLure).length
+        + ", live " + riverBendCommons.filter(isLiveBait).length);
+
+check("at Cypress River Bend, a bare worm takes fewer than a third of the commons - but at least one",
+    (function () {
+        const takers = riverBendCommons.filter(bitesBareWorm).length;
+        return takers >= 1 && takers < riverBendCommons.length / 3;
+    })(),
+    riverBendCommons.filter(bitesBareWorm).length + " of " + riverBendCommons.length);
+
+check("Cypress Creek is still worm country: the River Bend changes don't reach the creek",
+    store.lists.fish.filter(fish => (fish.requires.locations || []).includes("cypress_creek_texas"))
+        .every(fish => !(requirementsAt(fish, "cypress_creek_texas").rig_tags || []).length));
+
+check("the journal shows how a fish is fished at the venue being read",
+    (function () {
+        const shared = store.lists.fish.find(fish => fish.requires_at && fish.requires_at.river_bend
+            && Array.isArray(fish.requires_at.river_bend.rig_tags) && !fish.requires.rig_tags);
+        const home = shared && (shared.requires.locations || []).find(place => place !== "river_bend");
+        if (!home) {
+            return false;
+        }
+        const atRiverBend = listFishRequirements(store, shared, "river_bend");
+        const atHome = listFishRequirements(store, shared, home);
+        const rigRow = atRiverBend.find(row => row.key === "rig_tags");
+        return rigRow !== undefined && / rig$/.test(rigRow.value) && rigRow.label === "Rig"
+            && !atHome.some(row => row.key === "rig_tags");
+    })());
+
+check("a requires_at block for a place the fish doesn't live is a warning",
+    hasProblemMentioning(validateFakeContent({ "fish_cypress_creek_texas.json": [{
+        id: "at_fish", name: "At Fish", type: "fish", rarity: "common", weight: 10, base_value: 1,
+        size_lb: { min: 1, max: 2 },
+        requires: { locations: ["river_bend"] }, requires_at: { cypress_creek_texas: { rig_tags: ["bottom"] } }
+    }] }), "warning", "this block never comes into play"));
+
+check("a requires_at block for a place that doesn't exist is an error, with a spelling suggestion",
+    (function () {
+        const problems = validateFakeContent({ "fish_cypress_creek_texas.json": [{
+            id: "at_fish", name: "At Fish", type: "fish", rarity: "common", weight: 10, base_value: 1,
+            size_lb: { min: 1, max: 2 },
+            requires: { locations: ["river_bend"] }, requires_at: { river_bnd: { rig_tags: ["bottom"] } }
+        }] });
+        return hasProblemMentioning(problems, "error", "not a location") && hasProblemMentioning(problems, "error", "river_bend");
+    })());
+
+check("a requires_at block can't change where a fish lives - that field is flagged",
+    hasProblemMentioning(validateFakeContent({ "fish_cypress_creek_texas.json": [{
+        id: "at_fish", name: "At Fish", type: "fish", rarity: "common", weight: 10, base_value: 1,
+        size_lb: { min: 1, max: 2 },
+        requires: { locations: ["river_bend"] }, requires_at: { river_bend: { locations: ["nile_river_egypt"] } }
+    }] }), "warning", "can't be changed for one place"));
+
+check("a rig tag no rig carries is a warning, with a spelling suggestion",
+    (function () {
+        const problems = validateFakeContent({ "fish_cypress_creek_texas.json": [{
+            id: "at_fish", name: "At Fish", type: "fish", rarity: "common", weight: 10, base_value: 1,
+            size_lb: { min: 1, max: 2 },
+            requires: { locations: ["river_bend"], rig_tags: ["botom"] }
+        }] });
+        return hasProblemMentioning(problems, "warning", "no rig currently has the tag \"botom\"")
+            && hasProblemMentioning(problems, "warning", "did you mean \"bottom\"");
+    })());
+
+check("a save holding a rig that was folded away gets the rig it became - equipped and in saved setups too",
+    (function () {
+        const retired = store.gameConfig.retired_content || {};
+        const oldId = Object.keys(retired).find(id => !id.startsWith("_") && store.byId[id] === undefined
+            && store.byId[retired[id]] !== undefined);
+        if (!oldId) {
+            return false;
+        }
+        const state = createNewGameState(store);
+        const instance = addGear(store, state, retired[oldId]);
+        instance.contentId = oldId;
+        state.equippedSetup.rig = instance.instanceId;
+        state.savedSetups = [{ name: "Old favourite", slots: { rig: oldId } }];
+        saveGame(state);
+        const loaded = loadGameOrStartNew(store);
+        const kept = loaded.gameState.inventory.gear.find(item => item.instanceId === instance.instanceId);
+        const result = kept !== undefined && kept.contentId === retired[oldId]
+            && loaded.gameState.equippedSetup.rig === instance.instanceId
+            && loaded.gameState.savedSetups[0].slots.rig === retired[oldId]
+            && loaded.warnings.some(text => text.includes(store.byId[retired[oldId]].name));
+        saveGame(createNewGameState(store));
+        return result;
+    })());
+
+check("every rig folded away names a rig that exists",
+    Object.entries(store.gameConfig.retired_content || {}).every(([oldId, newId]) =>
+        store.byId[oldId] === undefined && store.byId[newId] !== undefined && store.byId[newId]._storeName === "rigs"));
 
 // ---------------------------------------------------------------------------
 

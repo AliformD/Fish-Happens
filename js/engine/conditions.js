@@ -253,6 +253,10 @@ function buildConditionSet(store, gear, worldState) {
         weather: worldState.weather,
         season: worldState.season,
         tags: collectTags(gear),
+        // The rig's own tags, kept apart from the pooled list above. A fish
+        // whose requires has rig_tags ["bottom"] wants a bottom RIG, and a
+        // bait or lure can't stand in for one.
+        rig_tags: (gear.rig && Array.isArray(gear.rig.tags)) ? gear.rig.tags.slice() : [],
         line_lb: computeEffectiveLineStrength(gear),
         line_visibility: (gear.line && typeof gear.line.visibility === "number")
             ? gear.line.visibility

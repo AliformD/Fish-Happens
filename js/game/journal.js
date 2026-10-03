@@ -776,9 +776,11 @@ function canBuyJournalInfo(store, gameState, catchable) {
  * when it feeds, but never what it bites on (that is what catching it, or
  * the dearer info, is for). Worked out from the fish's own requirements so
  * every fish has something, and the same fish always says the same thing.
+ * locationId, when given, is the venue being asked about - a fish fished
+ * differently there (requires_at) is talked about the way it is there.
  */
-function listJournalRumours(catchable) {
-    const requires = catchable.requires || {};
+function listJournalRumours(catchable, locationId) {
+    const requires = requirementsAt(catchable, locationId) || {};
     const rumours = [];
 
     if (Array.isArray(requires.depth) && requires.depth.length > 0) {
@@ -834,14 +836,18 @@ function buyJournalInfo(store, gameState, contentId) {
 
 /**
  * Everything a fish needs, in the order a card reveals it - where it lives,
- * then how deep, what it bites on, when, and what line it takes. Only the
- * requirements this fish actually has are listed; one that would just say
- * "any" is left out, except where it lives, which every card shows.
+ * then how deep, what it bites on, how it's fished (the rig), when, and what
+ * line it takes. Only the requirements this fish actually has are listed;
+ * one that would just say "any" is left out, except where it lives, which
+ * every card shows.
+ *
+ * locationId is the venue the card is being read at. A fish that is fished
+ * differently there (its requires_at block) shows that venue's version.
  *
  * Returns [{ key, label, value }] with readable values.
  */
-function listFishRequirements(store, catchable) {
-    const requires = catchable.requires || {};
+function listFishRequirements(store, catchable, locationId) {
+    const requires = requirementsAt(catchable, locationId) || {};
     const rows = [];
 
     function joinWords(list) {
@@ -865,6 +871,11 @@ function listFishRequirements(store, catchable) {
     }
     if (Array.isArray(requires.bait_tags) && requires.bait_tags.length > 0) {
         rows.push({ key: "bait_tags", label: "Bites on", value: joinWords(requires.bait_tags) });
+    }
+    if (Array.isArray(requires.rig_tags) && requires.rig_tags.length > 0) {
+        rows.push({ key: "rig_tags", label: "Rig", value: requires.rig_tags
+            .map(tag => capitaliseFirstLetter(readableId(tag)))
+            .join(" or ") + " rig" });
     }
     if (Array.isArray(requires.time) && requires.time.length > 0) {
         rows.push({ key: "time", label: "Time of day", value: joinWords(requires.time) });

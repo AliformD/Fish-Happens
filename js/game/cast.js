@@ -42,7 +42,8 @@ function findGearFailure(store, gear, catchResult, strictLine) {
     const sizeInPounds = catchResult.sizeInPounds;
 
     const effectiveLineStrength = computeEffectiveLineStrength(gear);
-    const requires = catchable.requires || {};
+    const whereCaught = catchResult.conditions ? catchResult.conditions.location : null;
+    const requires = requirementsAt(catchable, whereCaught) || {};
 
     // 1. The species outclasses the line entirely.
     if (typeof requires.min_line_lb === "number" && effectiveLineStrength < requires.min_line_lb) {

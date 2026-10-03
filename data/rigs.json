@@ -14,13 +14,19 @@
     "id": "weighted_hook_rig",
     "name": "Weighted Hook",
     "tier": "creek",
+    "tags": [
+      "bottom"
+    ],
     "value": 5,
-    "description": "Live/dead bait. Adds casting weight."
+    "description": "Live/dead bait. A weighted hook that sinks your bait to the bottom."
   },
   {
     "id": "split_shot_rig",
     "name": "Split Shot",
     "tier": "creek",
+    "tags": [
+      "drift"
+    ],
     "depth_bonus": [
       "mid"
     ],
@@ -29,12 +35,15 @@
       "trout": 1.3
     },
     "value": 5,
-    "description": "Panfish, trout. Light weight, finesse presentation."
+    "description": "Panfish, trout. Light weights that let your bait drift naturally with the current."
   },
   {
     "id": "slip_sinker_rig",
     "name": "Slip Sinker",
     "tier": "creek",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "mid"
     ],
@@ -45,6 +54,9 @@
     "id": "slip_bobber_rig",
     "name": "Slip Bobber",
     "tier": "creek",
+    "tags": [
+      "float"
+    ],
     "depth_bonus": [
       "mid"
     ],
@@ -60,6 +72,9 @@
     "id": "fixed_bobber_rig",
     "name": "Fixed Bobber",
     "tier": "creek",
+    "tags": [
+      "float"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -76,6 +91,9 @@
     "id": "bottom_rig",
     "name": "Bottom Rig",
     "tier": "river",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -89,6 +107,9 @@
     "id": "sliding_sinker_rig",
     "name": "Sliding Sinker Rig",
     "tier": "river",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -96,12 +117,15 @@
       "catfish": 1.4
     },
     "value": 25,
-    "description": "bottom-feeding fish  live/dead bait;. Keeps bait near the bottom while allowing the fish to take line with relatively little resistance from the sinker."
+    "description": "Catfish, bottom feeders. Keeps live or dead bait on the bottom and lets the fish take line without feeling the sinker."
   },
   {
     "id": "paternoster_rig",
     "name": "Paternoster Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -112,6 +136,9 @@
     "id": "high_low_rig",
     "name": "High-Low Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -122,72 +149,44 @@
     "id": "carolina_rig",
     "name": "Carolina Rig",
     "tier": "river",
+    "tags": [
+      "bottom"
+    ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 1.5,
+      "catfish": 1.2
     },
     "value": 27,
-    "description": "Bass. Bottom-contact soft plastic."
+    "description": "Bass, catfish. A sliding sinker dragged slowly along the bottom."
   },
   {
     "id": "texas_rig",
     "name": "Texas Rig",
     "tier": "river",
+    "tags": [
+      "weedless"
+    ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 1.8,
+      "primitive": 1.3
     },
     "value": 28,
-    "description": "Bass, vegetation. Weed-resistant soft plastic."
+    "description": "Bass, bowfin. A weed-proof soft plastic for thick cover."
   },
   {
-    "id": "drop_shot_rig",
-    "name": "Drop Shot Rig",
+    "id": "finesse_rig",
+    "name": "Finesse Rig",
     "tier": "river",
+    "tags": [
+      "finesse"
+    ],
     "family_weight_mods": {
-      "bass": 1.6,
-      "walleye": 1.4
-    },
-    "value": 28,
-    "description": "Bass, walleye. Suspended finesse presentation."
-  },
-  {
-    "id": "ned_rig",
-    "name": "Ned Rig",
-    "tier": "river",
-    "family_weight_mods": {
-      "bass": 1.7
-    },
-    "value": 29,
-    "description": "Finesse bass. Small bottom presentation."
-  },
-  {
-    "id": "wacky_rig",
-    "name": "Wacky Rig",
-    "tier": "river",
-    "family_weight_mods": {
-      "bass": 1.7
+      "bass": 1.7,
+      "panfish": 1.3,
+      "walleye": 1.2
     },
     "value": 30,
-    "description": "Finesse bass. Slow soft-plastic action."
-  },
-  {
-    "id": "neko_rig",
-    "name": "Neko Rig",
-    "tier": "river",
-    "family_weight_mods": {
-      "bass": 1.7
-    },
-    "value": 30,
-    "description": "Finesse bass. Weighted vertical soft plastic."
-  },
-  {
-    "id": "shaky_head_rig",
-    "name": "Shaky Head",
-    "tier": "river",
-    "family_weight_mods": {
-      "bass": 1.7
-    },
-    "value": 31,
-    "description": "Finesse bass. Bottom-dwelling soft plastic."
+    "description": "Smallmouth, perch, walleye. A small, slow soft-plastic or bait presentation for picky fish. Covers the ned, wacky, neko, shaky head and drop shot rigs."
   },
   {
     "id": "football_jig_rig",
@@ -209,22 +208,16 @@
     "id": "swimbait_hook_rig",
     "name": "Swimbait Hook",
     "tier": "river",
-    "family_weight_mods": {
-      "bass": 1.5
-    },
-    "value": 33,
-    "description": "Bass, predators. Weedless soft swimbait."
-  },
-  {
-    "id": "weighted_swimbait_rig",
-    "name": "Weighted Swimbait",
-    "tier": "river",
+    "tags": [
+      "weedless"
+    ],
     "family_weight_mods": {
       "bass": 1.5,
-      "pike": 1.4
+      "pike": 1.4,
+      "primitive": 1.2
     },
     "value": 33,
-    "description": "Bass, pike. Deeper soft-plastic presentation."
+    "description": "Bass, pike, bowfin. A weedless hook for soft swimbaits."
   },
   {
     "id": "spinner_rig",
@@ -247,8 +240,8 @@
     "name": "Crawler Harness",
     "tier": "river",
     "tags": [
-      "worm",
-      "spinner"
+      "spinner",
+      "drift"
     ],
     "depth_bonus": [
       "mid"
@@ -257,12 +250,15 @@
       "walleye": 1.8
     },
     "value": 35,
-    "description": "Walleye. Slow trolling/bottom presentation."
+    "description": "Walleye. Spinner blades in front of a nightcrawler, drifted slowly with the current. Needs a worm on it."
   },
   {
     "id": "three_way_rig",
     "name": "Three-Way Rig",
     "tier": "river",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -273,29 +269,65 @@
     "id": "drift_rig",
     "name": "Drift Rig",
     "tier": "river",
+    "tags": [
+      "drift"
+    ],
+    "depth_bonus": [
+      "mid"
+    ],
+    "family_weight_mods": {
+      "trout": 1.5,
+      "walleye": 1.3
+    },
     "value": 36,
-    "description": "River fishing. Natural bait drift."
+    "description": "Trout, walleye. A light sinker that bounces your bait along with the current, the way real food moves."
+  },
+  {
+    "id": "river_float_rig",
+    "name": "River Float",
+    "tier": "river",
+    "tags": [
+      "float"
+    ],
+    "depth_bonus": [
+      "mid"
+    ],
+    "family_weight_mods": {
+      "panfish": 1.3,
+      "trout": 1.3,
+      "gar": 1.4
+    },
+    "value": 30,
+    "description": "Crappie, trout, gar. A long float that holds your bait at the right depth in moving water."
   },
   {
     "id": "live_bait_rig",
     "name": "Live Bait Rig",
     "tier": "river",
     "tags": [
-      "minnow"
+      "bottom",
+      "drift"
     ],
+    "family_weight_mods": {
+      "walleye": 1.3,
+      "catfish": 1.2
+    },
     "value": 37,
-    "description": "Predators. Large live bait."
+    "description": "Walleye, catfish. A slip-sinker rig for walking live bait slowly along the bottom."
   },
   {
     "id": "dead_bait_rig",
     "name": "Dead Bait Rig",
     "tier": "river",
+    "tags": [
+      "bottom"
+    ],
     "family_weight_mods": {
       "pike": 1.5,
       "catfish": 1.4
     },
     "value": 37,
-    "description": "Pike, catfish. Dead bait presentation."
+    "description": "Pike, catfish. Dead bait laid on the bottom."
   },
   {
     "id": "steel_leader_rig",
@@ -325,6 +357,9 @@
     "id": "steel_bobber_rig",
     "name": "Steel Bobber Rig",
     "tier": "lake",
+    "tags": [
+      "float"
+    ],
     "depth_lock": [
       "shallow"
     ],
@@ -339,6 +374,9 @@
     "id": "steel_bottom_rig",
     "name": "Steel Bottom Rig",
     "tier": "lake",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -422,6 +460,9 @@
     "id": "heavy_bottom_rig",
     "name": "Heavy Bottom Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -432,6 +473,9 @@
     "id": "deep_drop_rig",
     "name": "Deep Drop Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -442,6 +486,9 @@
     "id": "electric_deep_drop_rig",
     "name": "Electric Deep Drop",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -452,6 +499,9 @@
     "id": "heavy_bait_rig",
     "name": "Heavy Bait Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "depth_bonus": [
       "deep"
     ],
@@ -472,6 +522,9 @@
     "id": "surf_bait_rig",
     "name": "Surf Bait Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "value": 49,
     "description": "Shore fishing. Long-distance bait presentation."
   },
@@ -479,6 +532,9 @@
     "id": "heavy_surf_rig",
     "name": "Heavy Surf Rig",
     "tier": "ocean",
+    "tags": [
+      "bottom"
+    ],
     "value": 49,
     "description": "Large shore fish. Heavy bait/rough conditions."
   },

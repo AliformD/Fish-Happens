@@ -17,7 +17,7 @@ import { loadGameForTools } from "./node-environment.mjs";
 const { api, dataFileProblems } = await loadGameForTools();
 const { loadAllContentFiles, validateAllContent, buildContentStore,
         createNewGameState, refreshWorld, resolveSetupGear, previewPool,
-        findReachableDepths, listFishableDepths, findById } = api;
+        findReachableDepths, listFishableDepths, findById, requirementsAt } = api;
 
 const ESCAPE = String.fromCharCode(27);
 const useColour = process.stdout.isTTY;
@@ -162,7 +162,7 @@ for (const place of store.lists.locations) {
 console.log("");
 
 // --- Bait tags -------------------------------------------------------------
-console.log(bold("What each bait tag is worth"));
+console.log(bold("What each bait, lure and rig tag is worth"));
 const tagsOnGear = [];
 for (const gearItem of store.lists.allGear) {
     for (const tag of (gearItem.tags || [])) {
@@ -177,8 +177,19 @@ for (const tag of tagsOnGear) {
 }
 let fishWithNoTagNeed = 0;
 for (const entry of fish) {
-    const wanted = (entry.requires || {}).bait_tags;
-    if (!Array.isArray(wanted) || wanted.length === 0) {
+    // A fish can want other tags in one of its places (requires_at), and a
+    // rig tag is as much a reason to own a piece of gear as a bait tag.
+    const versions = [entry.requires || {}].concat(Object.keys(entry.requires_at || {})
+        .map(placeId => requirementsAt(entry, placeId) || {}));
+    const wanted = [];
+    for (const requires of versions) {
+        for (const tag of (requires.bait_tags || []).concat(requires.rig_tags || [])) {
+            if (!wanted.includes(tag)) {
+                wanted.push(tag);
+            }
+        }
+    }
+    if (wanted.length === 0) {
         fishWithNoTagNeed += 1;
         continue;
     }
@@ -232,7 +243,7 @@ for (const entry of store.lists.catchables) {
     let everCatchable = false;
 
     for (const place of store.lists.locations) {
-        const requires = entry.requires || {};
+        const requires = requirementsAt(entry, place.id) || {};
         if (Array.isArray(requires.locations) && !requires.locations.includes(place.id)) {
             continue;
         }
