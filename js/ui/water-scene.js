@@ -105,6 +105,19 @@ function prefersStillWater(app) {
 // The modes that are all the same bobber floating where it landed.
 const WAIT_MODES = ["wait", "nibble"];
 
+// How sharp the water is painted, shared by every scene so a catch starts at
+// what the Fish tab already learned. See "Keeping the frame rate up" inside
+// createWaterScene. Starts at the sharpest; only ever steps down, and only
+// when this device has shown it cannot keep up.
+const SCENE_SHARPNESS_STEPS = [1.5, 1.25, 1];
+const sceneSharpness = { step: 0 };
+
+// When the next background animal may roll, shared by every scene too. The
+// Fish tab and each catch have their own scene, so a clock kept per scene
+// started over with every cast - and a player who kept casting never saw an
+// animal. (js/game/wildlife.js picks which animal.)
+const sceneWildlifeClock = { nextCheckAt: null };
+
 function createWaterScene(canvas, options) {
     const context = canvas.getContext("2d");
     const still = options && options.still === true;
@@ -166,12 +179,11 @@ function createWaterScene(canvas, options) {
     // sharp phone or laptop screen has two or three; the water is a soft
     // picture, so it is painted at up to one and a half and gently scaled
     // up. That is less than half the painting of a full-sharpness canvas,
-    // with no difference you can see in soft water.
-    const MAX_PIXEL_RATIO = 1.5;
-
+    // with no difference you can see in soft water. On a device that cannot
+    // keep up even so, it steps down further (see below).
     function fitToSize() {
         const box = measuredBox || canvas.getBoundingClientRect();
-        const newRatio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1);
+        const newRatio = Math.min(SCENE_SHARPNESS_STEPS[sceneSharpness.step], window.devicePixelRatio || 1);
         const newWidth = Math.max(1, Math.round(box.width));
         const newHeight = Math.max(1, Math.round(box.height));
         if (newWidth !== width || newHeight !== height || newRatio !== pixelRatio) {
@@ -340,23 +352,38 @@ function createWaterScene(canvas, options) {
     function paintWater(horizonY, water, seconds) {
         // Ripple lines, spaced further apart the closer they are, which is
         // what makes flat water read as stretching away from you.
+        //
+        // Drawn in a few batches of rows rather than one line at a time, and
+        // with a point every 10 pixels: each stroke the browser has to fill
+        // costs, and these waves are long and gentle enough that fewer points
+        // trace the same curve. (Frame-rate pass, 2026-10-03.)
         context.lineWidth = 1;
         const speed = water.flow ? 3 : water.swell ? 1.4 : 1;
-        for (let row = 0; row < 12; row++) {
-            const y = horizonY + 8 + row * row * (height - horizonY) / 150;
-            if (y > height) {
-                break;
-            }
-            context.strokeStyle = "rgba(234, 244, 242, " + (0.06 + row * 0.006) + ")";
+        const ROWS = 12;
+        const ROWS_PER_BATCH = 3;
+        for (let firstRow = 0; firstRow < ROWS; firstRow += ROWS_PER_BATCH) {
+            // The rows get a touch brighter as they come closer; a batch
+            // shares the brightness of its middle row.
+            const middleRow = firstRow + (ROWS_PER_BATCH - 1) / 2;
+            context.strokeStyle = "rgba(234, 244, 242, " + (0.06 + middleRow * 0.006).toFixed(3) + ")";
             context.beginPath();
-            const amplitude = water.swell ? 1.5 + row * 0.9 : 0.8 + row * 0.35;
-            for (let x = 0; x <= width; x += 6) {
-                const wave = Math.sin(x * 0.045 + seconds * speed * (1 + row * 0.1) + row) * amplitude;
-                if (x === 0) {
-                    context.moveTo(x, y + wave);
-                } else {
-                    context.lineTo(x, y + wave);
+            let drewAny = false;
+            for (let row = firstRow; row < firstRow + ROWS_PER_BATCH; row++) {
+                const y = horizonY + 8 + row * row * (height - horizonY) / 150;
+                if (y > height) {
+                    break;
                 }
+                drewAny = true;
+                const amplitude = water.swell ? 1.5 + row * 0.9 : 0.8 + row * 0.35;
+                const phase = seconds * speed * (1 + row * 0.1) + row;
+                context.moveTo(0, y + Math.sin(phase) * amplitude);
+                for (let x = 10; x < width + 10; x += 10) {
+                    const pointX = Math.min(x, width);
+                    context.lineTo(pointX, y + Math.sin(pointX * 0.045 + phase) * amplitude);
+                }
+            }
+            if (!drewAny) {
+                break;
             }
             context.stroke();
         }
@@ -402,21 +429,52 @@ function createWaterScene(canvas, options) {
             }
         }
         if (look.weather === "fog") {
+            // Fog does not move, but a colour fade the size of the whole
+            // picture is one of the most expensive things to paint. So the
+            // fog (and the night or dusk shade on top of it) is painted once
+            // into a hidden canvas and copied in whole each frame, the same
+            // trick as the background. Laying one finished see-through layer
+            // on top looks exactly the same as laying the two on one by one.
+            paintFogOverlay(horizonY);
+            return;
+        }
+        paintTimeShade(context);
+    }
+
+    // The night or dusk shade over the whole picture.
+    function paintTimeShade(target) {
+        if (look.time === "night") {
+            target.fillStyle = "rgba(3, 9, 11, 0.4)";
+            target.fillRect(0, 0, width, height);
+        } else if (look.time === "dusk" || look.time === "dawn") {
+            target.fillStyle = "rgba(90, 40, 20, 0.08)";
+            target.fillRect(0, 0, width, height);
+        }
+    }
+
+    const fogLayer = document.createElement("canvas");
+    const fogContext = fogLayer.getContext("2d");
+    let fogKey = "";
+
+    function paintFogOverlay(horizonY) {
+        const key = [canvas.width, canvas.height, horizonY, stageHeight, look.time].join("|");
+        if (key !== fogKey) {
+            fogKey = key;
+            fogLayer.width = canvas.width;
+            fogLayer.height = canvas.height;
+            fogContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
             const fogDepth = Math.max(60, stageHeight * 0.12);
-            const fog = context.createLinearGradient(0, horizonY - fogDepth, 0, horizonY + fogDepth * 1.5);
+            const fog = fogContext.createLinearGradient(0, horizonY - fogDepth, 0, horizonY + fogDepth * 1.5);
             fog.addColorStop(0, "rgba(180, 200, 202, 0)");
             fog.addColorStop(0.5, "rgba(180, 200, 202, 0.42)");
             fog.addColorStop(1, "rgba(180, 200, 202, 0.08)");
-            context.fillStyle = fog;
-            context.fillRect(0, 0, width, height);
+            fogContext.fillStyle = fog;
+            fogContext.fillRect(0, 0, width, height);
+            paintTimeShade(fogContext);
         }
-        if (look.time === "night") {
-            context.fillStyle = "rgba(3, 9, 11, 0.4)";
-            context.fillRect(0, 0, width, height);
-        } else if (look.time === "dusk" || look.time === "dawn") {
-            context.fillStyle = "rgba(90, 40, 20, 0.08)";
-            context.fillRect(0, 0, width, height);
-        }
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        context.drawImage(fogLayer, 0, 0);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     }
 
     // ---- The action -----------------------------------------------------
@@ -721,7 +779,6 @@ function createWaterScene(canvas, options) {
     const WILDLIFE_MODES = ["idle", "cast", "wait", "nibble"];
 
     let wildlife = null;
-    let nextWildlifeCheckAt = null;
 
     // Animals are drawn far away, so small; a bigger screen gets a slightly
     // bigger animal, within limits.
@@ -765,12 +822,12 @@ function createWaterScene(canvas, options) {
             wildlife = null;
             return;
         }
-        if (nextWildlifeCheckAt === null) {
-            nextWildlifeCheckAt = now + rollWildlifeWaitMs(wildlifeSettings);
+        if (sceneWildlifeClock.nextCheckAt === null) {
+            sceneWildlifeClock.nextCheckAt = now + rollWildlifeWaitMs(wildlifeSettings);
             return;
         }
-        if (now >= nextWildlifeCheckAt) {
-            nextWildlifeCheckAt = now + rollWildlifeWaitMs(wildlifeSettings);
+        if (now >= sceneWildlifeClock.nextCheckAt) {
+            sceneWildlifeClock.nextCheckAt = now + rollWildlifeWaitMs(wildlifeSettings);
             if (!wildlife) {
                 const kind = rollWildlife(wildlifeSettings, look.tier);
                 if (kind) {
@@ -848,26 +905,28 @@ function createWaterScene(canvas, options) {
 
     // River and lake: a fish jumps clear of the water far off.
     function paintFarJumpingFish(horizonY, age, size) {
-        const waterY = horizonY + (stageHeight - horizonY) * (0.05 + wildlife.lane * 0.1);
+        // Out in the middle distance: far enough to be background, near
+        // enough to see it is a fish. (Angel found it too far off at first.)
+        const waterY = horizonY + (stageHeight - horizonY) * (0.16 + wildlife.lane * 0.14);
         const x = width * wildlife.across;
         const leapStart = 0.25;
         const leapLength = 0.9;
         const leap = (age - leapStart) / leapLength;
         if (age < leapStart + 0.1) {
-            paintFarRings(x, waterY, age, size, 0.2);
+            paintFarRings(x, waterY, age, size * 1.3, 0.2);
         }
         if (leap > 0 && leap < 1) {
-            const fishX = x + wildlife.direction * leap * 22 * size;
-            const fishY = waterY - Math.sin(Math.PI * leap) * 20 * size;
+            const fishX = x + wildlife.direction * leap * 30 * size;
+            const fishY = waterY - Math.sin(Math.PI * leap) * 28 * size;
             context.save();
-            context.globalAlpha = 0.85;
+            context.globalAlpha = 0.9;
             context.translate(fishX, fishY);
-            context.scale(0.42 * size * wildlife.direction, 0.42 * size);
+            context.scale(0.62 * size * wildlife.direction, 0.62 * size);
             paintLeapingFish(0, 0, leap);
             context.restore();
         }
         if (leap >= 0.95) {
-            paintFarRings(x + wildlife.direction * 22 * size, waterY, age - leapStart - leapLength, size);
+            paintFarRings(x + wildlife.direction * 30 * size, waterY, age - leapStart - leapLength, size * 1.3);
         }
     }
 
@@ -1125,12 +1184,73 @@ function createWaterScene(canvas, options) {
         paintWeatherOverWater(horizonY, seconds);
     }
 
+    // ---- Keeping the frame rate up ----------------------------------------
+    //
+    // Almost all the work of the water is the browser filling in pixels, so
+    // the number of pixels is what decides the frame rate. The scene watches
+    // how long frames are really taking; if they stay slow for two checks in
+    // a row (a phone or computer that is struggling), it paints a little less
+    // sharp - one step at a time, down to one pixel per page pixel. That is
+    // about half the pixels of the sharpest step, and the soft water looks
+    // much the same. A fast device never steps down at all.
+    const FRAME_CHECK_LENGTH = 60;   // frames per check, about a second
+    const SLOW_FRAME_MS = 22;        // slower than this on average is struggling
+    const LONG_FRAME_MS = 26;        // a frame this long is a visible stutter
+    const LONG_FRAME_SHARE = 0.08;   // stuttering on more than 1 frame in 12 is struggling too
+    const SETTLE_MS = 1500;          // ignore the first moments after starting
+    let frameCheck = null;
+
+    function resetFrameCheck(now) {
+        frameCheck = { startedAt: null, frames: 0, longFrames: 0, slowChecks: 0, lastAt: null, settleUntil: now + SETTLE_MS };
+    }
+    resetFrameCheck(performance.now());
+
+    function watchFrameRate(now) {
+        if (still || sceneSharpness.step >= SCENE_SHARPNESS_STEPS.length - 1 || now < frameCheck.settleUntil) {
+            return;
+        }
+        // A long gap means the game was hidden or paused, not slow: start
+        // the check again rather than count it.
+        if (frameCheck.lastAt !== null && now - frameCheck.lastAt > 250) {
+            frameCheck.startedAt = null;
+        }
+        const sinceLast = frameCheck.lastAt === null ? 0 : now - frameCheck.lastAt;
+        frameCheck.lastAt = now;
+        if (frameCheck.startedAt === null) {
+            frameCheck.startedAt = now;
+            frameCheck.frames = 0;
+            frameCheck.longFrames = 0;
+            return;
+        }
+        frameCheck.frames += 1;
+        if (sinceLast > LONG_FRAME_MS) {
+            frameCheck.longFrames += 1;
+        }
+        if (frameCheck.frames < FRAME_CHECK_LENGTH) {
+            return;
+        }
+        const averageMs = (now - frameCheck.startedAt) / frameCheck.frames;
+        const struggling = averageMs > SLOW_FRAME_MS
+            || frameCheck.longFrames / frameCheck.frames > LONG_FRAME_SHARE;
+        frameCheck.slowChecks = struggling ? frameCheck.slowChecks + 1 : 0;
+        frameCheck.startedAt = now;
+        frameCheck.frames = 0;
+        frameCheck.longFrames = 0;
+        if (frameCheck.slowChecks >= 2) {
+            sceneSharpness.step += 1;
+            frameCheck.slowChecks = 0;
+            // Give the new size a moment before judging it.
+            frameCheck.settleUntil = now + SETTLE_MS;
+        }
+    }
+
     function onFrame(now) {
         frameHandle = null;
         if (!running) {
             return;
         }
         if (!document.hidden) {
+            watchFrameRate(now);
             paint(now);
         }
         if (running && !still) {
@@ -1149,9 +1269,7 @@ function createWaterScene(canvas, options) {
     function start() {
         if (!running) {
             running = true;
-            // Back on the page: the next animal is a fresh wait away,
-            // rather than one going off the moment the tab is opened.
-            nextWildlifeCheckAt = null;
+            resetFrameCheck(performance.now());
             if (resizeWatcher) {
                 resizeWatcher.observe(canvas);
             }
