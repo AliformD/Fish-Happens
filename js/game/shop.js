@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // shop.js
-// Spending money: upgrades, bait, and selling gear back.
+// Spending money: upgrades, bait, and selling gear and bait back.
 //
 // Design spec section 8.3 lists the money sinks. This file holds the ones that
 // are not tackle boxes (those live in crates.js) or location unlocks (world.js).
@@ -462,6 +462,76 @@ function sellGear(store, gameState, instanceId) {
     recordEvent(store, gameState, "Sold a " + gearEntry.name + " for " + formatMoney(price) + ".", "neutral");
 
     return { ok: true, message: "Sold the " + gearEntry.name + ".", earned: price };
+}
+
+// ---------------------------------------------------------------------------
+// Selling bait back
+// ---------------------------------------------------------------------------
+
+/**
+ * What a bait stack fetches second hand: its shelf price, times the shop's
+ * bait_sells_for_fraction, scaled by how much of the stack is left. Half a
+ * stack of minnows is worth half a full one.
+ *
+ * The free bait (worms) never sells. It never runs out, so it has no
+ * "how much is left", and its job is to always be there - a player who sold
+ * it would have nothing to fish their way back out of being broke with.
+ * Returns 0 for anything that cannot be sold.
+ */
+function baitSellPrice(store, baitEntry, stack) {
+    if (!baitEntry || !stack || !baitCanBeSold(store, stack)) {
+        return 0;
+    }
+
+    const shopConfig = store.gameConfig.shop || {};
+    const fraction = shopConfig.bait_sells_for_fraction;
+    const usesPerStack = typeof baitEntry.uses === "number" && baitEntry.uses > 0 ? baitEntry.uses : 1;
+    const portionLeft = stack.usesRemaining / usesPerStack;
+
+    // At least 1 coin, so even the last few casts of a stack are worth
+    // clicking Sell on rather than being stuck in the bait box.
+    return Math.max(1, Math.round(baitShelfPrice(store, baitEntry) * fraction * portionLeft));
+}
+
+function baitCanBeSold(store, stack) {
+    const shopConfig = store.gameConfig.shop || {};
+    if (typeof shopConfig.bait_sells_for_fraction !== "number" || shopConfig.bait_sells_for_fraction <= 0) {
+        return false;
+    }
+    if (!stack || stack.isFreeBait || stack.usesRemaining === Infinity
+        || stack.contentId === store.gameConfig.free_bait) {
+        return false;
+    }
+    return typeof stack.usesRemaining === "number" && stack.usesRemaining > 0;
+}
+
+/**
+ * Sells a whole bait stack - the way out for a tackle box full of bait the
+ * player does not want. Takes it off the rod if it was the equipped bait.
+ */
+function sellBaitStack(store, gameState, baitContentId) {
+    const stack = findBaitStack(gameState, baitContentId);
+    if (!stack) {
+        return { ok: false, message: "You do not have that bait." };
+    }
+
+    const baitEntry = findById(store, baitContentId);
+    if (!baitCanBeSold(store, stack)) {
+        return { ok: false, message: "That one can't be sold." };
+    }
+
+    const price = baitSellPrice(store, baitEntry, stack);
+    removeBaitStack(gameState, stack);
+    gameState.money += price;
+
+    if (gameState.equippedSetup.bait === baitContentId) {
+        gameState.equippedSetup.bait = null;
+    }
+
+    const name = baitEntry ? baitEntry.name : baitContentId;
+    recordEvent(store, gameState, "Sold your " + name + " for " + formatMoney(price) + ".", "neutral");
+
+    return { ok: true, message: "Sold the " + name + ".", earned: price };
 }
 
 // ---------------------------------------------------------------------------

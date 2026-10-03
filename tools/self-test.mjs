@@ -53,7 +53,7 @@ const {
     findGearOfRarity, pickGearOfRarity, rollRarity, rarityToStampOnInstance, rollGearTier, GEAR_POOL_GROUPS,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBoat, playerOwnsBoat, boatIsAvailable, describeBoatChain, hasReachedOceanTier,
-    buyBait, baitShelfPrice, sellGear, gearSellPrice,
+    buyBait, baitShelfPrice, baitSellPrice, baitCanBeSold, sellBaitStack, sellGear, gearSellPrice,
     claimEmergencyGear, takeNextInstanceId,
     saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack, addGear,
     stowGrantedBait, stowGrantedGear,
@@ -3515,6 +3515,43 @@ check("buying a bait you already carry tops it up instead of taking a slot",
         return getUsedSlots(state, "bait") === slotsAfterFirst
             && findBaitStack(state, bait.id).usesRemaining > usesAfterFirst;
     })());
+
+check("selling a bait stack pays for what is left and frees the slot",
+    (function () {
+        const state = richPlayer();
+        const bait = store.lists.baits.find(b => b.id !== store.gameConfig.free_bait);
+        buyBait(store, state, bait.id);
+        state.equippedSetup.bait = bait.id;
+        const stack = findBaitStack(state, bait.id);
+        const fullPrice = baitSellPrice(store, bait, stack);
+        stack.usesRemaining = Math.max(1, Math.floor(stack.usesRemaining / 2));
+        const halfPrice = baitSellPrice(store, bait, stack);
+        const moneyBefore = state.money;
+
+        const result = sellBaitStack(store, state, bait.id);
+        return result.ok
+            && fullPrice > 0 && halfPrice >= 1 && halfPrice <= fullPrice
+            && fullPrice < baitShelfPrice(store, bait)
+            && state.money === moneyBefore + halfPrice
+            && findBaitStack(state, bait.id) === null
+            && state.equippedSetup.bait === null;
+    })(),
+    "bait from a box you do not want should never be stuck in the bait box");
+
+check("the free bait (worms) can never be sold",
+    (function () {
+        const state = richPlayer();
+        ensureFreeBaitAvailable(store, state);
+        const freeId = store.gameConfig.free_bait;
+        const stack = findBaitStack(state, freeId);
+        const moneyBefore = state.money;
+        const result = sellBaitStack(store, state, freeId);
+        return stack !== null && !baitCanBeSold(store, stack)
+            && baitSellPrice(store, store.byId[freeId], stack) === 0
+            && !result.ok && state.money === moneyBefore
+            && findBaitStack(state, freeId) === stack;
+    })(),
+    "worms are the safety net that stops a broke player getting stuck");
 
 // ---------------------------------------------------------------------------
 group("Storage upgrades (design spec 9.1)");

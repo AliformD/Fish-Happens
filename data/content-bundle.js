@@ -10261,6 +10261,8 @@ defineContent("game_config.json", {
     },
     "_comment_bait": "Question 2: bait IS purchasable directly, so running out is never a dead end. This multiplies the bait's value to get its shelf price.",
     "bait_price_multiplier": 1,
+    "_comment_bait_sell": "Bait (except the free bait, worms) can be sold back for its shelf price times this, scaled by how many casts are left in the stack. Set to 0 to make bait unsellable.",
+    "bait_sells_for_fraction": 0.3,
     "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."
   },
   "_comment_gear_tier_odds": "Which tier's gear a tackle box hands out. Every box in tackleboxes.json names its own tier, and every piece of gear names the tier it belongs to. These are relative weights, not percentages that must add to 100: same_tier is the box's own tier, one_tier_down and one_tier_up are the tiers either side of it, and further is shared between every tier two or more steps away. A tier that does not exist (nothing is below creek) just drops out, so a creek box is about 98% creek gear, 2% river gear and a tiny chance of lake or ocean gear.",
@@ -11994,7 +11996,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 550,
+    "unlock_cost": 150,
     "tier": "river",
     "gateway": true,
     "travel_fee_same_tier": 25,
@@ -12013,7 +12015,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 450,
+    "unlock_cost": 275,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -12031,7 +12033,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 500,
+    "unlock_cost": 270,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -12049,7 +12051,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 4000,
+    "unlock_cost": 1250,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -12072,7 +12074,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 12000,
+    "unlock_cost": 1150,
     "tier": "lake",
     "gateway": true,
     "travel_fee_same_tier": 100,
@@ -12095,7 +12097,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 4000,
+    "unlock_cost": 1200,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -12117,7 +12119,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 6000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -12139,7 +12141,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 60000,
+    "unlock_cost": 6575,
     "tier": "ocean",
     "gateway": true,
     "travel_fee_same_tier": 300,
@@ -12160,7 +12162,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 3000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -12182,7 +12184,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 3975,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -12205,7 +12207,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 3975,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -12228,7 +12230,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 4000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -15569,7 +15571,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "river_tackle_box",
     "name": "River Tackle Box",
-    "cost": 150,
+    "cost": 75,
     "tier": "river",
     "slots": 1,
     "guaranteed": [
@@ -15621,7 +15623,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "lake_tackle_box",
     "name": "Lake Tackle Box",
-    "cost": 500,
+    "cost": 200,
     "tier": "lake",
     "slots": 1,
     "guaranteed": [
@@ -15673,7 +15675,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "ocean_tackle_box",
     "name": "Offshore Tackle Crate",
-    "cost": 1600,
+    "cost": 1100,
     "tier": "ocean",
     "slots": 1,
     "guaranteed": [
@@ -15699,7 +15701,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "ocean_bait_box",
     "name": "Saltwater Bait Cooler",
-    "cost": 250,
+    "cost": 300,
     "tier": "ocean",
     "slots": 1,
     "guaranteed": [
