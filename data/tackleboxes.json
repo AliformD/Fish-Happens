@@ -54,7 +54,7 @@
   {
     "id": "river_tackle_box",
     "name": "River Tackle Box",
-    "cost": 150,
+    "cost": 75,
     "tier": "river",
     "slots": 1,
     "guaranteed": [
@@ -106,7 +106,7 @@
   {
     "id": "lake_tackle_box",
     "name": "Lake Tackle Box",
-    "cost": 500,
+    "cost": 200,
     "tier": "lake",
     "slots": 1,
     "guaranteed": [
@@ -158,7 +158,7 @@
   {
     "id": "ocean_tackle_box",
     "name": "Offshore Tackle Crate",
-    "cost": 1600,
+    "cost": 1100,
     "tier": "ocean",
     "slots": 1,
     "guaranteed": [
@@ -184,7 +184,7 @@
   {
     "id": "ocean_bait_box",
     "name": "Saltwater Bait Cooler",
-    "cost": 250,
+    "cost": 300,
     "tier": "ocean",
     "slots": 1,
     "guaranteed": [
