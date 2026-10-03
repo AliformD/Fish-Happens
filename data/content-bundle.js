@@ -1889,7 +1889,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "baitfish",
     "rarity": "common",
     "weight": 150,
-    "base_value": 1,
+    "base_value": 1.334,
     "size_lb": {
       "min": 0.05,
       "max": 0.4
@@ -1908,7 +1908,7 @@ defineContent("fish_cypress_creek_texas.json", [
     "family": "panfish",
     "rarity": "common",
     "weight": 120,
-    "base_value": 1,
+    "base_value": 1.334,
     "size_lb": {
       "min": 0.15,
       "max": 1.6

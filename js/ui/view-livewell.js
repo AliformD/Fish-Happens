@@ -29,12 +29,14 @@ function sellOneItem(app, storedItem) {
 }
 
 /**
- * A base value at creek prices can be a half (a base of 3 at x0.5 is 1.5),
- * so show one decimal when it is not a whole number rather than rounding
- * 1.5 up to a "2" the rest of the sum does not add up to.
+ * A base value at creek prices is often a part-coin (a base of 1 at x0.75 is
+ * 0.75), so show up to two decimals rather than rounding it to a "0.8" the
+ * rest of the sum does not add up to (Angel, 2026-10-02). Trailing zeros are
+ * dropped, so 1.50 reads 1.5 and 2.00 reads 2.
  */
 function formatBaseValue(amount) {
-    return Number.isInteger(Math.round(amount * 10) / 10) ? formatMoney(amount) : amount.toFixed(1);
+    const twoPlaces = Math.round(amount * 100) / 100;
+    return Number.isInteger(twoPlaces) ? formatMoney(twoPlaces) : String(twoPlaces);
 }
 
 /**
