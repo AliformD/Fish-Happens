@@ -32,7 +32,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 550,
+    "unlock_cost": 150,
     "tier": "river",
     "gateway": true,
     "travel_fee_same_tier": 25,
@@ -51,7 +51,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 450,
+    "unlock_cost": 275,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -69,7 +69,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 500,
+    "unlock_cost": 270,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -87,7 +87,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 4000,
+    "unlock_cost": 1250,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -110,7 +110,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 12000,
+    "unlock_cost": 1150,
     "tier": "lake",
     "gateway": true,
     "travel_fee_same_tier": 100,
@@ -133,7 +133,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 4000,
+    "unlock_cost": 1200,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -155,7 +155,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 6000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -177,7 +177,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 60000,
+    "unlock_cost": 6575,
     "tier": "ocean",
     "gateway": true,
     "travel_fee_same_tier": 300,
@@ -198,7 +198,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 3000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -220,7 +220,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 3975,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -243,7 +243,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 3975,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -266,7 +266,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 15000,
+    "unlock_cost": 4000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
