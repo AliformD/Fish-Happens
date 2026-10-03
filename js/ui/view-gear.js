@@ -556,7 +556,7 @@ function makeConditionPreview(app) {
 
     const location = findById(store, gameState.world.location);
     const fishableDepths = listFishableDepths(gameState.world, location);
-    const reachableDepths = findReachableDepths(store, gear, fishableDepths);
+    const reachableDepths = findReachableDepths(store, gear, fishableDepths, listBoatDepths(gameState.world, location));
     const lineStrength = computeEffectiveLineStrength(gear);
     const fitness = computeSetupFitness(store, gear);
 

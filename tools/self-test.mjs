@@ -48,7 +48,7 @@ const {
     refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
     rollDayType, rollWeatherBlock, findWeatherProfile,
     isLocationUnlocked, unlockLocation, travelToLocation, computeTravelFee, findTierGateway, findUnlockBlocker,
-    isBoatRentalActive, listFishableDepths, rentBoat,
+    isBoatRentalActive, listFishableDepths, listBoatDepths, rentBoat,
     openTackleBox, rollTackleBoxContents, boxesUntilPity, rollSpecialGrants,
     findGearOfRarity, pickGearOfRarity, rollRarity, rarityToStampOnInstance, rollGearTier, GEAR_POOL_GROUPS,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
@@ -2800,8 +2800,27 @@ check("a rental from an earlier day does not carry over",
     !listFishableDepths(
         { boatRental: { locationId: "boat_test", day: 1 }, day: 2, time: "day" }, boatLocation
     ).includes("deep"));
-check("a rental does not survive into the night",
+// A rental lasts through the night and runs out at dawn (Angel, 2026-10-03).
+// rentBoat writes down when: dawn (5:00) the morning after the rental day.
+const rentalToDawn = { locationId: "boat_test", day: 1, endsOnDay: 2, endsAtMinutes: 5 * 60 };
+check("a rental lasts on into that night",
+    listFishableDepths(
+        { boatRental: rentalToDawn, day: 1, clockMinutes: 22 * 60, time: "night" }, boatLocation
+    ).includes("deep"));
+check("and on past midnight, until dawn",
+    listFishableDepths(
+        { boatRental: rentalToDawn, day: 2, clockMinutes: 4 * 60 + 50, time: "night" }, boatLocation
+    ).includes("deep"));
+check("a rental runs out at dawn the next morning",
     !listFishableDepths(
+        { boatRental: rentalToDawn, day: 2, clockMinutes: 5 * 60, time: "dawn" }, boatLocation
+    ).includes("deep"));
+check("and is still gone by the next night",
+    !listFishableDepths(
+        { boatRental: rentalToDawn, day: 2, clockMinutes: 21 * 60, time: "night" }, boatLocation
+    ).includes("deep"));
+check("a rental saved before it had an end time still lasts the day it was rented, night included",
+    listFishableDepths(
         { boatRental: { locationId: "boat_test", day: 1 }, day: 1, time: "night" }, boatLocation
     ).includes("deep"));
 check("isBoatRentalActive agrees with what listFishableDepths does with the same state",
@@ -2851,6 +2870,44 @@ check("the rental is now active here",
     isBoatRentalActive(rentState.world, syntheticBoatSpot.id) === true);
 check("renting again the same day at the same place is refused",
     rentBoat(store, rentState).ok === false);
+check("a rental is booked until dawn the next morning",
+    rentState.world.boatRental.endsOnDay === rentState.world.day + 1
+    && rentState.world.boatRental.endsAtMinutes === store.gameConfig.boats.rental_ends_at_hour * 60);
+
+// Out on a boat, any rod fishes the boat-only water - the boat takes you right
+// over it (Angel, 2026-10-03). A rod that only reaches shallow and mid.
+const bankRod = store.lists.rods.find(rod => Array.isArray(rod.depth_reach)
+    && rod.depth_reach.includes("shallow") && !rod.depth_reach.includes("deep"));
+const bankRodGear = { rod: bankRod, reel: null, line: null, bait: null, lure: null, rig: null };
+const bankRodWithBoat = findReachableDepths(store, bankRodGear, ["shallow", "mid", "deep"],
+    listBoatDepths(rentState.world, syntheticBoatSpot));
+check("with a rented boat, a rod that can't reach deep from the bank can fish deep",
+    bankRod !== undefined && bankRodWithBoat.includes("deep"));
+check("without the boat, that rod still can't",
+    !findReachableDepths(store, bankRodGear, ["shallow", "mid", "deep"],
+        listBoatDepths({ boatRental: null, day: 1, time: "day" }, syntheticBoatSpot)).includes("deep"));
+check("a full cast with that rod lands in the deep water from the boat",
+    depthFromCastPower(store, bankRodGear, ["shallow", "mid", "deep"], 1.0,
+        listBoatDepths(rentState.world, syntheticBoatSpot)) === "deep");
+check("an owned boat does the same as a rental",
+    listBoatDepths({ boatRental: null, ownsBoat: true, day: 1, time: "day" }, syntheticBoatSpot).includes("deep"));
+check("a float that pins the bait to the top still keeps it there, boat or not",
+    (function () {
+        const bobber = store.lists.rigs.find(rig => Array.isArray(rig.depth_lock) && rig.depth_lock.includes("shallow"));
+        if (!bobber) { return false; }
+        const reach = findReachableDepths(store, Object.assign({}, bankRodGear, { rig: bobber }),
+            ["shallow", "mid", "deep"], ["deep"]);
+        return reach.length === 1 && reach[0] === "shallow";
+    })());
+
+const nightfallState = boatTestState();
+nightfallState.money = syntheticBoatSpot.boat_rental_cost;
+nightfallState.world.clockMinutes = 19 * 60;
+rentBoat(store, nightfallState);
+nightfallState.world.clockMinutes = 23 * 60;
+nightfallState.world.time = "night";
+check("a boat rented in the day is still out on the water at 11 at night",
+    isBoatRentalActive(nightfallState.world, syntheticBoatSpot.id) === true);
 
 delete store.byId[syntheticBoatSpot.id];
 

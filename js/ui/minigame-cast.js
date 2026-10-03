@@ -30,7 +30,7 @@ const MINIGAME_CAST_STAGE = {
 
         run.state.barSettings = getCastBarSettings(store, equippedGearRarity(store, gameState, "rod"));
         run.state.wobblePhase = randomFraction();
-        run.state.zones = listCastDepthZones(store, gear, fishableDepths);
+        run.state.zones = listCastDepthZones(store, gear, fishableDepths, listBoatDepths(gameState.world, location));
 
         // The zones, drawn behind the bar's fill. Each one is labelled with
         // its depth, so the bar reads "Shallow | Mid | Deep" at a glance.

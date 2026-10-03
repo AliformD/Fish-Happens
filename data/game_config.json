@@ -537,12 +537,13 @@
       "mythic": 0.02
     }
   },
-  "_comment_boats": "A universal, un-owned boat rental (roadmap 2, phase 27) - a boat_rental_cost paid at a location gets you into its boat_only_depths until nightfall. Phase 28 adds real boats you can buy outright, which skip this fee entirely.",
+  "_comment_boats": "A universal, un-owned boat rental (roadmap 2, phase 27) - a boat_rental_cost paid at a location gets you into its boat_only_depths. The dock rents during rentable_time_bands, and a rental lasts through that night until rental_ends_at_hour the next morning (5 = when dawn starts). Out on a boat, rented or owned, any rod can fish the boat-only depths - the boat takes you right over that water (Angel, 2026-10-03). Phase 28 adds real boats you can buy outright, which skip this fee entirely.",
   "boats": {
     "rentable_time_bands": [
       "dawn",
       "day"
-    ]
+    ],
+    "rental_ends_at_hour": 5
   },
   "_comment_familiarity": "How well the player knows one species, purely from the number of times they have caught it - entry.count in the journal, nothing new to track. Ranks are a ladder read top-down: the highest rank whose count you have reached is the one that applies. size_boost_at_max_rank and sell_bonus_at_max_rank both scale linearly with rank progress, reaching their full amount only at the last rank (Mastery) - a smooth curve, not a single unlock. See computeFamiliarityRank/computeSizeRollModifiers in journal.js and computeSpeciesBonus in economy.js. (Roadmap 2, phase 30.)",
   "familiarity": {

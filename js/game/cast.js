@@ -203,7 +203,8 @@ function beginCast(store, gameState, castPowerFraction) {
     // reach it. Everything else about the world comes from the world state.
     const location = findById(store, gameState.world.location);
     const fishableDepths = listFishableDepths(gameState.world, location);
-    const castDepth = depthFromCastPower(store, gear, fishableDepths, castPowerFraction);
+    const castDepth = depthFromCastPower(store, gear, fishableDepths, castPowerFraction,
+        listBoatDepths(gameState.world, location));
 
     // A full copy of the world, not a hand-picked list of fields - so that
     // buildConditionSet's own internal depth check (which re-derives

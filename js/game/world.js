@@ -372,8 +372,8 @@ function advanceTimeAfterCast(store, gameState) {
     if (world.time !== bandBefore) {
         changes.push({ kind: "time", text: "It is " + world.time + " now." });
     }
-    if (world.time === "night" && bandBefore !== "night" && rentalActiveBefore) {
-        changes.push({ kind: "boat", text: "Your boat rental ran out with the light." });
+    if (rentalActiveBefore && !isBoatRentalActive(world, world.location)) {
+        changes.push({ kind: "boat", text: "Your boat rental ran out with the night." });
     }
     if (world.weather !== weatherBefore) {
         changes.push({ kind: "weather", text: describeWeather(store, gameState) + "." });
@@ -590,27 +590,33 @@ function travelToLocation(store, gameState, locationId) {
 /**
  * Is a rented boat still good, right here, right now?
  *
- * A rental is scoped to one location, one in-game day, and burns out at
- * nightfall - it never carries over to a new location, a new day, or into
- * the night, however much of the day was left when it was bought.
- * (Roadmap 2, phase 27.)
+ * A rental is scoped to one location. It lasts the rest of the day it was
+ * rented and on through that night, running out at dawn the next morning
+ * (rentBoat writes down exactly when, from boats.rental_ends_at_hour). It
+ * never carries over to a new location. (Roadmap 2, phase 27; lasting through
+ * the night is Angel's rule, 2026-10-03.)
  */
 function isBoatRentalActive(worldState, locationId) {
     const rental = worldState.boatRental;
-    if (!rental) {
+    if (!rental || rental.locationId !== locationId) {
         return false;
     }
-    return rental.locationId === locationId
-        && rental.day === worldState.day
-        && worldState.time !== "night";
+    if (typeof rental.endsOnDay === "number") {
+        const minutes = typeof worldState.clockMinutes === "number" ? worldState.clockMinutes : 0;
+        return worldState.day < rental.endsOnDay
+            || (worldState.day === rental.endsOnDay && minutes < rental.endsAtMinutes);
+    }
+    // A rental saved before it carried an end time lasts the day it was rented.
+    return rental.day === worldState.day;
 }
 
 /**
  * Which depths can actually be fished right now at this location.
  *
- * This is the ONE function in the game that knows boats exist. Everything
- * downstream of it - findReachableDepths, chooseDepth, depthFromCastPower -
- * takes a plain depth array and stays entirely unaware of boats or rentals.
+ * This and listBoatDepths below are the only functions in the game that know
+ * boats exist. Everything downstream of them - findReachableDepths,
+ * chooseDepth, depthFromCastPower - takes plain depth arrays and stays
+ * entirely unaware of boats or rentals.
  * A boat-only depth opens up either from a same-day rental or from owning a
  * boat outright (worldState.ownsBoat, kept current by refreshBoatOwnership -
  * roadmap 2, phase 28), whichever applies.
@@ -629,6 +635,21 @@ function listFishableDepths(worldState, location) {
     return location.available_depths.filter(function (depth) {
         return boatActive || !boatOnly.includes(depth);
     });
+}
+
+/**
+ * The boat-only depths the player is out on a boat over right now - empty
+ * without a boat. The boat takes you right over that water, so any setup can
+ * fish it, whatever depths the rod reaches on its own (Angel, 2026-10-03).
+ * Hand it to findReachableDepths, depthFromCastPower and friends alongside
+ * listFishableDepths.
+ */
+function listBoatDepths(worldState, location) {
+    if (!location || !Array.isArray(location.boat_only_depths)) {
+        return [];
+    }
+    const boatActive = worldState.ownsBoat === true || isBoatRentalActive(worldState, location.id);
+    return boatActive ? location.boat_only_depths.slice() : [];
 }
 
 /**
@@ -692,9 +713,11 @@ function rentBoat(store, gameState) {
     }
 
     gameState.money -= cost;
-    world.boatRental = { locationId: location.id, day: world.day };
+    // It runs out at dawn the next morning, after the night is over.
+    const endsAtHour = typeof boatConfig.rental_ends_at_hour === "number" ? boatConfig.rental_ends_at_hour : 5;
+    world.boatRental = { locationId: location.id, day: world.day, endsOnDay: world.day + 1, endsAtMinutes: endsAtHour * 60 };
 
     recordEvent(store, gameState, "Rented a boat at " + location.name + ".", "great");
 
-    return { ok: true, message: "Boat rented until nightfall." };
+    return { ok: true, message: "Boat rented until dawn tomorrow - any rod can fish the deep water now." };
 }

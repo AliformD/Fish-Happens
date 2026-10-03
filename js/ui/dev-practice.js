@@ -121,7 +121,8 @@ function beginPracticeCast(store, gameState, castPowerFraction, dials) {
 
     const location = findById(store, gameState.world.location);
     const fishableDepths = listFishableDepths(gameState.world, location);
-    const castDepth = depthFromCastPower(store, gear, fishableDepths, castPowerFraction);
+    const castDepth = depthFromCastPower(store, gear, fishableDepths, castPowerFraction,
+        listBoatDepths(gameState.world, location));
     const castWorld = Object.assign({}, gameState.world, { depth: castDepth });
     const conditions = buildConditionSet(store, gear, castWorld);
 
