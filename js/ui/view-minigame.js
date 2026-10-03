@@ -178,7 +178,10 @@ function startMinigame(app, whenFinished) {
     const sceneCanvas = makeElement("canvas", "minigame-scene");
     sceneCanvas.setAttribute("aria-hidden", "true");
     overlay.appendChild(sceneCanvas);
-    const scene = createWaterScene(sceneCanvas, { still: prefersStillWater(app) });
+    const scene = createWaterScene(sceneCanvas, {
+        still: prefersStillWater(app),
+        wildlife: getWildlifeConfig(app.store)
+    });
     scene.setLook(sceneLookFromGame(app));
 
     // A thin strip of steps along the top of the panel, lighting up as the

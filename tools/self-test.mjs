@@ -82,7 +82,8 @@ const {
     listDiscoveredMarketTargets,
     canBuyJournalInfo, listJournalRumours, livesAtCurrentLocation,
     getTitleConfig, describeTitleName, listTitles, hasEarnedTitle, getEquippedTitleLocation,
-    isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost
+    isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost,
+    WILDLIFE_ANIMALS, getWildlifeConfig, rollWildlifeWaitMs, pickWildlifeAnimal, rollWildlife
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -8390,6 +8391,70 @@ check("sounds.json has the nibble and coins sounds, each with a file",
         return sound && sound._storeName === "sounds" && sound.kind === "file"
             && sound.file === "assets/sounds/" + id + ".wav";
     }));
+
+// ---------------------------------------------------------------------------
+group("Background wildlife in the water scene (Angel, 2026-10-03)");
+
+const wildlifeConfig = getWildlifeConfig(store);
+
+check("the real game_config rolls every 20 to 45 seconds at a 30% chance",
+    wildlifeConfig.secondsMin === 20 && wildlifeConfig.secondsMax === 45 && wildlifeConfig.chance === 0.3);
+
+check("every animal named in game_config is one the scene can draw",
+    Object.values(wildlifeConfig.animals).every(list => list.every(animal => WILDLIFE_ANIMALS.includes(animal)))
+    && Object.values(wildlifeConfig.rareAnimals).every(rare => WILDLIFE_ANIMALS.includes(rare.animal)));
+
+check("each tier gets only its own animals (creek bird, river fish, lake duck/fish/monster, ocean dolphins/orca/gulls)",
+    (function () {
+        const allowed = {
+            creek: ["bird"], river: ["jumping_fish"],
+            lake: ["duck", "jumping_fish", "lake_monster"], ocean: ["dolphins", "orca", "seagulls"]
+        };
+        for (const tier of Object.keys(allowed)) {
+            for (let roll = 0; roll < 300; roll++) {
+                if (!allowed[tier].includes(pickWildlifeAnimal(wildlifeConfig, tier))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+check("the waits between rolls stay inside 20 to 45 seconds",
+    Array.from({ length: 500 }, () => rollWildlifeWaitMs(wildlifeConfig))
+        .every(ms => ms >= 20000 && ms <= 45000));
+
+check("about 30% of rolls show an animal",
+    (function () {
+        let shown = 0;
+        for (let roll = 0; roll < 20000; roll++) {
+            if (rollWildlife(wildlifeConfig, "creek")) {
+                shown += 1;
+            }
+        }
+        return shown > 5600 && shown < 6400;
+    })());
+
+check("the lake monster is about 1 lake animal in 1000",
+    (function () {
+        let monsters = 0;
+        for (let roll = 0; roll < 200000; roll++) {
+            if (pickWildlifeAnimal(wildlifeConfig, "lake") === "lake_monster") {
+                monsters += 1;
+            }
+        }
+        return monsters > 120 && monsters < 290;
+    })());
+
+check("a game_config with no wildlife block still gets the default animals",
+    getWildlifeConfig({ gameConfig: {} }).animals.ocean.length === 3);
+
+check("a misspelled animal in game_config is reported by the content check",
+    (function () {
+        const brokenConfig = JSON.parse(JSON.stringify(loadResult.rawFiles["game_config.json"]));
+        brokenConfig.wildlife.animals.creek = ["brid"];
+        return hasProblemMentioning(validateFakeContent({ "game_config.json": brokenConfig }), "warning", "brid");
+    })());
 
 // ---------------------------------------------------------------------------
 
