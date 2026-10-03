@@ -957,6 +957,65 @@ function validateGameConfig(report, context, fileData, rawFiles) {
             }
         }
     }
+
+    validateWildlifeBlock(report, fileData.wildlife);
+}
+
+/**
+ * The background animals in game_config.json (js/game/wildlife.js). Only
+ * for looks, so a mistake is a warning: the animal is just never shown.
+ */
+function validateWildlifeBlock(report, wildlife) {
+    const fileName = "game_config.json";
+    if (wildlife === undefined || typeof WILDLIFE_ANIMALS === "undefined") {
+        return;
+    }
+    if (!isPlainObject(wildlife)) {
+        report.warning(fileName, "wildlife", "",
+            "This needs to be a block inside curly brackets, so the default animals are used instead.");
+        return;
+    }
+    function checkAnimal(fieldPath, animal) {
+        if (!WILDLIFE_ANIMALS.includes(animal)) {
+            const suggestion = suggestClosestWord(String(animal), WILDLIFE_ANIMALS);
+            report.warning(fileName, "wildlife", fieldPath,
+                "\"" + animal + "\" is not an animal the water scene can draw, so it is never shown."
+                + " The animals are: " + WILDLIFE_ANIMALS.join(", ") + ".",
+                suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+        }
+    }
+    if (isPlainObject(wildlife.animals)) {
+        for (const tier of Object.keys(wildlife.animals)) {
+            const list = wildlife.animals[tier];
+            if (!Array.isArray(list)) {
+                report.warning(fileName, "wildlife", "animals." + tier,
+                    "This needs to be a list of animals in square brackets.");
+                continue;
+            }
+            list.forEach(function (animal, index) {
+                checkAnimal("animals." + tier + "[" + index + "]", animal);
+            });
+        }
+    }
+    if (isPlainObject(wildlife.rare_animals)) {
+        for (const tier of Object.keys(wildlife.rare_animals)) {
+            const rare = wildlife.rare_animals[tier];
+            if (!isPlainObject(rare)) {
+                continue;
+            }
+            checkAnimal("rare_animals." + tier + ".animal", rare.animal);
+            if (typeof rare.one_in !== "number" || rare.one_in < 1) {
+                report.warning(fileName, "wildlife", "rare_animals." + tier + ".one_in",
+                    "This needs to be a number of 1 or more (1000 means 1 time in 1000).");
+            }
+        }
+    }
+    const minimum = wildlife.seconds_between_checks_min;
+    const maximum = wildlife.seconds_between_checks_max;
+    if (typeof minimum === "number" && typeof maximum === "number" && maximum < minimum) {
+        report.warning(fileName, "wildlife", "seconds_between_checks_max",
+            "This is smaller than seconds_between_checks_min, so the minimum is used for both.");
+    }
 }
 
 function checkIdListAgainstStores(report, context, fileName, fieldName, value, storeName) {

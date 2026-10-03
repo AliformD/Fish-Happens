@@ -990,7 +990,7 @@ function makeSceneHero(app, castButton) {
         fishTabScene = {
             canvas: canvas,
             still: still,
-            scene: createWaterScene(canvas, { still: still })
+            scene: createWaterScene(canvas, { still: still, wildlife: getWildlifeConfig(app.store) })
         };
     }
 
@@ -998,6 +998,12 @@ function makeSceneHero(app, castButton) {
     hero.appendChild(fishTabScene.canvas);
     fishTabScene.scene.setLook(sceneLookFromGame(app));
     fishTabScene.scene.setAction({ mode: "idle" });
+    // An animal asked for from the Developer tools plays as soon as the
+    // Fish tab is back on screen.
+    if (app.pendingWildlife) {
+        fishTabScene.scene.showWildlife(app.pendingWildlife);
+        app.pendingWildlife = null;
+    }
 
     const castDock = makeElement("div", "scene-cast-dock");
     castDock.appendChild(castButton);

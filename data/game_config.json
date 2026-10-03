@@ -481,6 +481,22 @@
     "_comment_rare_catch_mention": "A catch this unlikely or rarer gets an \"About 1 cast in N with this setup\" line. Deliberately low: saying \"1 cast in 12\" about a bluegill would make the line meaningless by the time something genuinely rare turned up. 0.02 is one cast in fifty.",
     "rare_catch_mention_below": 0.02
   },
+  "_comment_wildlife": "Background animals in the living water on the Fish tab (Angel, 2026-10-03). Purely for looks - they never change a catch. Every so often (a random wait between the two numbers of seconds) the game rolls chance_per_check; on a success one animal from that tier's list plays somewhere in the background. A tier's rare animal, if it has one, replaces the normal pick 1 time in one_in. They only appear while nothing is on the line yet (looking at the water, cast, waiting, nibble), never during a fight, and never with Reduce motion on. Animal names the game knows: bird, jumping_fish, duck, lake_monster, dolphins, orca, seagulls.",
+  "wildlife": {
+    "seconds_between_checks_min": 20,
+    "seconds_between_checks_max": 45,
+    "chance_per_check": 0.3,
+    "animals": {
+      "creek": ["bird"],
+      "river": ["jumping_fish"],
+      "lake": ["duck", "jumping_fish"],
+      "ocean": ["dolphins", "orca", "seagulls"]
+    },
+    "_comment_rare_animals": "1 in 1000 of the lake's animals is the monster. With the numbers above an animal plays about every 2 minutes, so most players will only ever see it once or twice, if at all.",
+    "rare_animals": {
+      "lake": { "animal": "lake_monster", "one_in": 1000 }
+    }
+  },
   "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
   "durability": {
     "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity. Raised 3x on 2026-09-27 (Angel): at the old values a common rod lasted 45 casts and a line 30, so replacing gear from boxes cost about as much as a creek day earned. Now a common rod lasts about 135 casts (5 or so 25-cast sittings) and a line about 90, so something needs replacing every couple of sittings - often enough that opening boxes stays exciting, cheap enough that it never eats the whole day. Check with node tools/simulate-career.mjs.",

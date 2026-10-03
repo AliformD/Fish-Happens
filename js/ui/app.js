@@ -576,6 +576,16 @@ function drawDeveloperTools(app, container) {
     }));
     developerPanel.appendChild(testButtons);
 
+    // Background animals are rare on purpose, so this plays one on demand.
+    // It shows on the Fish tab, whatever the place (the lake monster too).
+    const animalOptions = WILDLIFE_ANIMALS.map(function (animal) {
+        return { value: animal, label: capitaliseFirstLetter(readableId(animal)) };
+    });
+    developerPanel.appendChild(makeDropdown("Show a background animal", animalOptions, null, function (animal) {
+        app.pendingWildlife = animal;
+        app.showScreen("fish");
+    }));
+
     container.appendChild(developerPanel);
 
     // --- Content testing --------------------------------------------------

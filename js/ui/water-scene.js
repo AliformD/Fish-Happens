@@ -12,6 +12,8 @@
 //                lake, and nothing but horizon for the ocean
 //   the water    its colour and movement set by the kind of water - rivers
 //                flow, the ocean swells
+//   wildlife     now and then a background animal: a bird, a jumping fish,
+//                a duck, dolphins... (js/game/wildlife.js picks which)
 //   the action   your rod, the line, the bobber, splashes and the fish,
 //                depending on what is happening right now
 //
@@ -106,6 +108,10 @@ const WAIT_MODES = ["wait", "nibble"];
 function createWaterScene(canvas, options) {
     const context = canvas.getContext("2d");
     const still = options && options.still === true;
+    // The wildlife settings (getWildlifeConfig in js/game/wildlife.js), or
+    // nothing for a scene that should stay empty of animals. A still scene
+    // never gets them - they only make sense moving.
+    const wildlifeSettings = (!still && options && options.wildlife) || null;
 
     let look = { tier: "creek", time: "day", weather: "clear", clockMinutes: 12 * 60 };
     let action = { mode: "idle" };
@@ -703,6 +709,398 @@ function createWaterScene(canvas, options) {
         }
     }
 
+    // ---- Background wildlife ---------------------------------------------
+    //
+    // Now and then an animal plays far off in the picture (js/game/wildlife.js
+    // picks which, and when). Only one at a time, and each is a handful of
+    // simple shapes, so it costs next to nothing to draw. Between animals the
+    // only work each frame is one "is it time yet?" check.
+
+    // The moments an animal may show: nothing on the line yet. Never during
+    // a fight, where the player needs to watch the action.
+    const WILDLIFE_MODES = ["idle", "cast", "wait", "nibble"];
+
+    let wildlife = null;
+    let nextWildlifeCheckAt = null;
+
+    // Animals are drawn far away, so small; a bigger screen gets a slightly
+    // bigger animal, within limits.
+    function wildlifeSize() {
+        return Math.max(0.9, Math.min(1.6, stageHeight / 300));
+    }
+
+    // How long each animal takes, in seconds. Birds cross the whole sky,
+    // so theirs depends on how wide it is.
+    function wildlifeDuration(kind, size) {
+        if (kind === "bird") {
+            return (width + 80) / (110 * size);
+        }
+        if (kind === "seagulls") {
+            return (width + 160) / (70 * size);
+        }
+        return { jumping_fish: 2.4, duck: 12, lake_monster: 10, dolphins: 4.6, orca: 6 }[kind] || 4;
+    }
+
+    function startWildlife(kind, now) {
+        const size = wildlifeSize();
+        wildlife = {
+            kind: kind,
+            startedAt: now,
+            duration: wildlifeDuration(kind, size),
+            direction: Math.random() < 0.5 ? 1 : -1,
+            // Where across (0 = left, 1 = right) and how far off (0 = right
+            // at the horizon, 1 = a little nearer).
+            across: 0.12 + Math.random() * 0.76,
+            lane: Math.random()
+        };
+    }
+
+    // Called every frame: rolls when it is time, and ends an animal whose
+    // time is up. Cheap - just a couple of comparisons most frames.
+    function updateWildlife(now) {
+        if (wildlife && (now - wildlife.startedAt) / 1000 > wildlife.duration) {
+            wildlife = null;
+        }
+        if (WILDLIFE_MODES.indexOf(action.mode) === -1) {
+            wildlife = null;
+            return;
+        }
+        if (nextWildlifeCheckAt === null) {
+            nextWildlifeCheckAt = now + rollWildlifeWaitMs(wildlifeSettings);
+            return;
+        }
+        if (now >= nextWildlifeCheckAt) {
+            nextWildlifeCheckAt = now + rollWildlifeWaitMs(wildlifeSettings);
+            if (!wildlife) {
+                const kind = rollWildlife(wildlifeSettings, look.tier);
+                if (kind) {
+                    startWildlife(kind, now);
+                }
+            }
+        }
+    }
+
+    // Lets only the part above the water line show, so an animal looks like
+    // it is coming up out of the water rather than floating in front of it.
+    function clipAboveWater(waterY) {
+        context.save();
+        context.beginPath();
+        context.rect(0, 0, width, waterY);
+        context.clip();
+    }
+
+    // Small rings spreading on the water far away.
+    function paintFarRings(x, y, age, size, strength) {
+        const fade = Math.max(0, (strength || 0.35) - age * 0.22);
+        if (fade <= 0) {
+            return;
+        }
+        context.strokeStyle = "rgba(234, 244, 242, " + fade + ")";
+        context.lineWidth = 1;
+        context.beginPath();
+        for (let ring = 0; ring < 2; ring++) {
+            const grow = age * 10 + ring * 4;
+            context.moveTo(x + (3 + grow) * size, y);
+            context.ellipse(x, y, (3 + grow) * size, (1 + grow * 0.22) * size, 0, 0, Math.PI * 2);
+        }
+        context.stroke();
+    }
+
+    // A bird seen from below: two wings that beat, as one stroked line.
+    function paintBirdShape(x, y, size, flap, colour) {
+        const lift = flap * 5 * size;
+        context.strokeStyle = colour;
+        context.lineWidth = 1.6 * size;
+        context.lineCap = "round";
+        context.beginPath();
+        context.moveTo(x - 9 * size, y - lift);
+        context.quadraticCurveTo(x - 4 * size, y - 4 * size - lift * 0.3, x, y);
+        context.quadraticCurveTo(x + 4 * size, y - 4 * size - lift * 0.3, x + 9 * size, y - lift);
+        context.stroke();
+        context.lineWidth = 1;
+    }
+
+    // Creek: one bird flying across the sky, beating its wings then gliding.
+    function paintFlyingBird(horizonY, age, size) {
+        const share = age / wildlife.duration;
+        const startX = wildlife.direction > 0 ? -40 : width + 40;
+        const x = startX + wildlife.direction * share * (width + 80);
+        const y = horizonY * (0.22 + wildlife.lane * 0.38) + Math.sin(age * 1.3) * 6 * size;
+        const gliding = (age % 3) > 1.8;
+        const flap = gliding ? 0.25 : Math.sin(age * 11);
+        paintBirdShape(x, y, size, flap, "rgba(10, 26, 30, 0.75)");
+    }
+
+    // Ocean: two or three gulls drifting over together, pale and slow.
+    function paintSeagulls(horizonY, age, size) {
+        const share = age / wildlife.duration;
+        const startX = wildlife.direction > 0 ? -80 : width + 80;
+        const leadX = startX + wildlife.direction * share * (width + 160);
+        const count = wildlife.lane < 0.5 ? 2 : 3;
+        for (let gull = 0; gull < count; gull++) {
+            const x = leadX - wildlife.direction * gull * 34 * size;
+            const y = horizonY * (0.25 + wildlife.lane * 0.3) + gull * 9 * size
+                + Math.sin(age * 0.9 + gull * 2) * 5 * size;
+            const flap = Math.sin(age * 5 + gull * 1.7) > 0.3 ? Math.sin(age * 7 + gull) : 0.35;
+            paintBirdShape(x, y, size * 1.1, flap, "rgba(234, 244, 242, 0.8)");
+        }
+    }
+
+    // River and lake: a fish jumps clear of the water far off.
+    function paintFarJumpingFish(horizonY, age, size) {
+        const waterY = horizonY + (stageHeight - horizonY) * (0.05 + wildlife.lane * 0.1);
+        const x = width * wildlife.across;
+        const leapStart = 0.25;
+        const leapLength = 0.9;
+        const leap = (age - leapStart) / leapLength;
+        if (age < leapStart + 0.1) {
+            paintFarRings(x, waterY, age, size, 0.2);
+        }
+        if (leap > 0 && leap < 1) {
+            const fishX = x + wildlife.direction * leap * 22 * size;
+            const fishY = waterY - Math.sin(Math.PI * leap) * 20 * size;
+            context.save();
+            context.globalAlpha = 0.85;
+            context.translate(fishX, fishY);
+            context.scale(0.42 * size * wildlife.direction, 0.42 * size);
+            paintLeapingFish(0, 0, leap);
+            context.restore();
+        }
+        if (leap >= 0.95) {
+            paintFarRings(x + wildlife.direction * 22 * size, waterY, age - leapStart - leapLength, size);
+        }
+    }
+
+    // How strongly an animal shows: fading in at the start and out at the
+    // end, so it never pops on or off.
+    function fadeInOut(age, duration, fadeTime) {
+        return Math.max(0, Math.min(1, age / fadeTime, (duration - age) / fadeTime));
+    }
+
+    // Lake: a duck paddling along near the far shore, leaving a little wake.
+    function paintDuck(horizonY, age, size) {
+        const waterY = horizonY + (stageHeight - horizonY) * (0.04 + wildlife.lane * 0.08);
+        const x = width * wildlife.across + wildlife.direction * (age - wildlife.duration / 2) * 14 * size;
+        const y = waterY + Math.sin(age * 2.2) * 0.6;
+        const strength = fadeInOut(age, wildlife.duration, 1.5);
+        context.save();
+        context.globalAlpha = strength;
+        context.translate(x, y);
+        context.scale(size * 0.8 * wildlife.direction, size * 0.8);
+        // The wake: a narrow V trailing behind.
+        context.strokeStyle = "rgba(234, 244, 242, 0.3)";
+        context.beginPath();
+        context.moveTo(-9, 0.5);
+        context.lineTo(-34, -1.5);
+        context.moveTo(-9, 1.5);
+        context.lineTo(-34, 5);
+        context.stroke();
+        // The body sits half in the water, so only its top half shows.
+        context.fillStyle = "rgba(14, 30, 28, 0.9)";
+        context.beginPath();
+        context.ellipse(0, 1, 10, 5, 0, Math.PI, 0);
+        context.closePath();
+        context.fill();
+        // A little upturned tail.
+        context.beginPath();
+        context.moveTo(-8, 0);
+        context.lineTo(-13, -4);
+        context.lineTo(-6, -2.5);
+        context.closePath();
+        context.fill();
+        // Neck and head.
+        context.fillRect(4.5, -8, 3, 6);
+        context.beginPath();
+        context.arc(6.5, -8.5, 3.2, 0, Math.PI * 2);
+        context.fill();
+        // The beak.
+        context.fillStyle = "rgba(201, 154, 58, 0.9)";
+        context.beginPath();
+        context.moveTo(9, -9.5);
+        context.lineTo(13.5, -8.2);
+        context.lineTo(9, -7);
+        context.closePath();
+        context.fill();
+        context.restore();
+    }
+
+    // Lake, very rarely: a monster's long neck and head rise out of the water
+    // near the far shore, look about, and slip back down. Drawn faint, so
+    // the player is never quite sure they saw it.
+    function paintLakeMonster(horizonY, age, size) {
+        const waterY = horizonY + (stageHeight - horizonY) * (0.03 + wildlife.lane * 0.05);
+        const x = width * wildlife.across;
+        const duration = wildlife.duration;
+        // 0 = under the water, 1 = fully up.
+        const up = Math.max(0, Math.min(1, age / 2.5, (duration - 1 - age) / 2.5));
+        const sway = Math.sin(age * 0.8) * 2;
+        paintFarRings(x, waterY, age % 3, size, 0.25);
+
+        clipAboveWater(waterY);
+        context.globalAlpha = 0.35;
+        context.translate(x, waterY + (1 - up) * 42 * size);
+        context.scale(size * wildlife.direction, size);
+        context.fillStyle = "#081618";
+        context.strokeStyle = "#081618";
+        // A hump of the back behind the neck.
+        context.beginPath();
+        context.ellipse(-22, 2, 10, 6, 0, Math.PI, 0);
+        context.fill();
+        // The long curved neck...
+        context.lineWidth = 6;
+        context.lineCap = "round";
+        context.beginPath();
+        context.moveTo(0, 4);
+        context.quadraticCurveTo(5, -16, sway - 1, -32);
+        context.stroke();
+        // ...and the head on top, looking forward.
+        context.beginPath();
+        context.ellipse(sway + 3, -33, 7.5, 3.6, 0.15, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+        context.lineWidth = 1;
+    }
+
+    // One dolphin, nose to the right, about 30 across before scaling.
+    function paintDolphinShape() {
+        context.fillStyle = "rgba(93, 122, 133, 0.9)";
+        context.beginPath();
+        context.ellipse(0, 0, 14, 4.2, 0, 0, Math.PI * 2);
+        context.fill();
+        // Snout.
+        context.beginPath();
+        context.ellipse(14, 0.6, 4, 1.4, 0, 0, Math.PI * 2);
+        context.fill();
+        // Back fin.
+        context.beginPath();
+        context.moveTo(-3, -3.5);
+        context.quadraticCurveTo(-4, -9, -8, -10);
+        context.lineTo(-7, -3);
+        context.closePath();
+        context.fill();
+        // Tail.
+        context.beginPath();
+        context.moveTo(-13, 0);
+        context.lineTo(-20, -4);
+        context.lineTo(-18, 0);
+        context.lineTo(-20, 4);
+        context.closePath();
+        context.fill();
+    }
+
+    // Ocean: a little pod of dolphins arcing out of the water one after the
+    // other as they travel along.
+    function paintDolphins(horizonY, age, size) {
+        const waterY = horizonY + (stageHeight - horizonY) * (0.05 + wildlife.lane * 0.08);
+        const startX = width * wildlife.across - wildlife.direction * 40 * size;
+        const count = wildlife.lane < 0.4 ? 2 : 3;
+        clipAboveWater(waterY + 1);
+        for (let dolphin = 0; dolphin < count; dolphin++) {
+            for (let jump = 0; jump < 2; jump++) {
+                const leapStart = 0.2 + dolphin * 0.45 + jump * 1.9;
+                const leap = (age - leapStart) / 1.3;
+                if (leap <= 0 || leap >= 1) {
+                    continue;
+                }
+                const travel = (leapStart + leap * 1.3) * 22 * size;
+                const x = startX + wildlife.direction * (travel + leap * 40 * size - dolphin * 18 * size);
+                const y = waterY + 4 * size - Math.sin(Math.PI * leap) * 20 * size;
+                context.save();
+                context.translate(x, y);
+                context.scale(size * 0.75 * wildlife.direction, size * 0.75);
+                context.rotate(-0.85 * Math.cos(Math.PI * leap));
+                paintDolphinShape();
+                context.restore();
+            }
+        }
+        context.restore();
+        // Splashes where they go in, under the clip so they show in full.
+        for (let dolphin = 0; dolphin < count; dolphin++) {
+            for (let jump = 0; jump < 2; jump++) {
+                const leapStart = 0.2 + dolphin * 0.45 + jump * 1.9;
+                const after = age - leapStart - 1.3;
+                if (after > 0 && after < 1.5) {
+                    const travel = (leapStart + 1.3) * 22 * size;
+                    const x = startX + wildlife.direction * (travel + 40 * size - dolphin * 18 * size);
+                    paintFarRings(x, waterY, after, size, 0.3);
+                }
+            }
+        }
+    }
+
+    // Ocean: an orca rolls up through the surface - a puff from its blowhole,
+    // the tall black fin, the white patch - and slides back under.
+    function paintOrca(horizonY, age, size) {
+        const waterY = horizonY + (stageHeight - horizonY) * (0.05 + wildlife.lane * 0.08);
+        const duration = wildlife.duration;
+        const roll = Math.max(0, Math.min(1, (age - 0.6) / (duration - 1.4)));
+        const up = Math.sin(Math.PI * roll);
+        const x = width * wildlife.across + wildlife.direction * (age - duration / 2) * 9 * size;
+
+        // The blow: a little cloud of spray rising and fading.
+        if (age < 2.2) {
+            const rise = age * 14 * size;
+            const fade = Math.max(0, 0.55 - age * 0.25);
+            context.fillStyle = "rgba(234, 244, 242, " + fade + ")";
+            context.beginPath();
+            for (let puff = 0; puff < 4; puff++) {
+                const puffX = x + wildlife.direction * 18 * size + (puff - 1.5) * 3 * size;
+                const puffY = waterY - 6 * size - rise - (puff % 2) * 4 * size;
+                context.moveTo(puffX + 3 * size, puffY);
+                context.arc(puffX, puffY, (2 + age) * size, 0, Math.PI * 2);
+            }
+            context.fill();
+        }
+
+        clipAboveWater(waterY + 1);
+        context.translate(x, waterY + (1 - up) * 30 * size + 2 * size);
+        context.scale(size * 0.85 * wildlife.direction, size * 0.85);
+        context.fillStyle = "rgba(8, 14, 16, 0.92)";
+        context.beginPath();
+        context.ellipse(0, 0, 32, 9, 0, 0, Math.PI * 2);
+        context.fill();
+        // The tall back fin.
+        context.beginPath();
+        context.moveTo(-8, -7);
+        context.quadraticCurveTo(-3, -18, -1, -30);
+        context.quadraticCurveTo(3, -16, 6, -7);
+        context.closePath();
+        context.fill();
+        // The white patch behind the eye, and the grey saddle behind the fin.
+        context.fillStyle = "rgba(234, 244, 242, 0.85)";
+        context.beginPath();
+        context.ellipse(19, -3.5, 5.5, 2, -0.15, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = "rgba(143, 173, 176, 0.45)";
+        context.beginPath();
+        context.ellipse(-12, -6, 6, 2, 0, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+
+        paintFarRings(x, waterY, (age * 0.8) % 2.5, size, 0.25);
+    }
+
+    const WILDLIFE_PAINTERS = {
+        bird: paintFlyingBird,
+        seagulls: paintSeagulls,
+        jumping_fish: paintFarJumpingFish,
+        duck: paintDuck,
+        lake_monster: paintLakeMonster,
+        dolphins: paintDolphins,
+        orca: paintOrca
+    };
+
+    function paintWildlife(horizonY, now) {
+        if (!wildlife) {
+            return;
+        }
+        const painter = WILDLIFE_PAINTERS[wildlife.kind];
+        if (painter) {
+            painter(horizonY, (now - wildlife.startedAt) / 1000, wildlifeSize());
+        }
+        context.globalAlpha = 1;
+    }
+
     // ---- The loop -------------------------------------------------------
 
     function paint(now) {
@@ -719,6 +1117,10 @@ function createWaterScene(canvas, options) {
         paintBackground(horizonY, water);
         paintClouds(horizonY, seconds);
         paintWater(horizonY, water, seconds);
+        if (wildlifeSettings) {
+            updateWildlife(now);
+            paintWildlife(horizonY, now);
+        }
         paintAction(horizonY, seconds, still ? actionStartedAt + 5000 : now);
         paintWeatherOverWater(horizonY, seconds);
     }
@@ -747,6 +1149,9 @@ function createWaterScene(canvas, options) {
     function start() {
         if (!running) {
             running = true;
+            // Back on the page: the next animal is a fresh wait away,
+            // rather than one going off the moment the tab is opened.
+            nextWildlifeCheckAt = null;
             if (resizeWatcher) {
                 resizeWatcher.observe(canvas);
             }
@@ -793,6 +1198,14 @@ function createWaterScene(canvas, options) {
         setCoveredAtBottom: function (pixels) {
             if (Math.abs(pixels - coveredAtBottom) > 2) {
                 coveredAtBottom = pixels;
+                requestPaint();
+            }
+        },
+        // Plays one background animal straight away, whatever the place
+        // (for the Developer tools). Does nothing in a still scene.
+        showWildlife: function (kind) {
+            if (wildlifeSettings) {
+                startWildlife(kind, performance.now());
                 requestPaint();
             }
         },
