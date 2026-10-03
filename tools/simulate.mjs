@@ -32,7 +32,7 @@ const {
     loadAllContentFiles, validateAllContent, buildContentStore,
     createNewGameState, ensureFreeBaitAvailable, performCast,
     previewPool, resolveSetupGear, refreshWorld, advanceTimeAfterCast,
-    findById, findReachableDepths, listFishableDepths, GEAR_STORE_FOR_SLOT,
+    findById, findReachableDepths, listFishableDepths, listBoatDepths, GEAR_STORE_FOR_SLOT,
     computeSellPrice, recordSale, removeFromLivewell
 } = api;
 
@@ -198,7 +198,7 @@ let fixedCastPower = null;
 if (options.depth) {
     const location = findById(store, gameState.world.location);
     const fishableDepths = listFishableDepths(gameState.world, location);
-    const reachable = findReachableDepths(store, gear, fishableDepths);
+    const reachable = findReachableDepths(store, gear, fishableDepths, listBoatDepths(gameState.world, location));
     const wantedIndex = reachable.indexOf(options.depth);
 
     if (wantedIndex < 0) {

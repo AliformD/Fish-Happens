@@ -322,8 +322,8 @@ function computeCastReachBonus(store, gear) {
  * its own clamp - the same overflow/underflow guards below that already exist
  * for a cast_power_fraction of 0 or 1 catch it just as well.
  */
-function depthFromCastPower(store, gear, fishableDepths, castPowerFraction) {
-    const reachableDepths = findReachableDepths(store, gear, fishableDepths);
+function depthFromCastPower(store, gear, fishableDepths, castPowerFraction, boatDepths) {
+    const reachableDepths = findReachableDepths(store, gear, fishableDepths, boatDepths);
 
     if (reachableDepths.length === 0) {
         return null;
@@ -355,8 +355,8 @@ function depthFromCastPower(store, gear, fishableDepths, castPowerFraction) {
  * entirely off the bar is left out. An empty list means nowhere to cast.
  * (Roadmap 4, phase 54.)
  */
-function listCastDepthZones(store, gear, fishableDepths) {
-    const reachableDepths = findReachableDepths(store, gear, fishableDepths);
+function listCastDepthZones(store, gear, fishableDepths, boatDepths) {
+    const reachableDepths = findReachableDepths(store, gear, fishableDepths, boatDepths);
     const count = reachableDepths.length;
     if (count === 0) {
         return [];

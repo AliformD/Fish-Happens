@@ -269,7 +269,8 @@ function makeWorldPanel(app) {
  * Returns null (rendered as nothing) when this location has no
  * boat_only_depths at all, so the panel only ever shows up somewhere it's
  * relevant. Otherwise exactly one of four states: owned outright (roadmap 2,
- * phase 28 - no button, never expires), a rental already active here today,
+ * phase 28 - no button, never expires), a rental already active here (it
+ * lasts through the night),
  * rentable right now with a button, or closed for the hour with an
  * explanation and no button. (Roadmap 2, phase 27.)
  */
@@ -287,13 +288,13 @@ function makeBoatPanel(app) {
 
     if ((gameState.boats || []).length > 0) {
         return makePanel("Boat", [
-            makeElement("p", "hint", "You own a boat - reaches " + depthWords + " here, any time.")
+            makeElement("p", "hint", "You own a boat - any rod reaches " + depthWords + " water here, any time.")
         ]);
     }
 
     if (isBoatRentalActive(world, location.id)) {
         return makePanel("Boat", [
-            makeElement("p", "hint", "Boat rented - reaches " + depthWords + " until nightfall.")
+            makeElement("p", "hint", "Boat rented - any rod reaches " + depthWords + " water here until dawn tomorrow.")
         ]);
     }
 
@@ -313,7 +314,7 @@ function makeBoatPanel(app) {
     const canAfford = gameState.money >= cost;
 
     const children = [
-        makeElement("p", "hint", "Rent a boat to reach " + depthWords + " here, until nightfall.")
+        makeElement("p", "hint", "Rent a boat to fish " + depthWords + " water here with any rod, until dawn tomorrow.")
     ];
     if (rental.discounted) {
         children.push(makeElement("p", "hint title-discount-note",
@@ -643,7 +644,7 @@ function makeSetupSummary(app) {
     } else {
         const location = findById(store, app.gameState.world.location);
         const fishableDepths = listFishableDepths(app.gameState.world, location);
-        const reachableDepths = findReachableDepths(store, gear, fishableDepths);
+        const reachableDepths = findReachableDepths(store, gear, fishableDepths, listBoatDepths(app.gameState.world, location));
         const lineStrength = computeEffectiveLineStrength(gear);
 
         const derived = makeBox("div", "stat-list", [
@@ -774,7 +775,7 @@ function describeSetupReachProblem(app) {
 
     const location = findById(store, app.gameState.world.location);
     const fishableDepths = listFishableDepths(app.gameState.world, location);
-    const reachableDepths = findReachableDepths(store, gear, fishableDepths);
+    const reachableDepths = findReachableDepths(store, gear, fishableDepths, listBoatDepths(app.gameState.world, location));
 
     if (reachableDepths.length === 0) {
         const boatOnly = (location && Array.isArray(location.boat_only_depths)) ? location.boat_only_depths : [];
