@@ -170,3 +170,60 @@ function suggestClosestWord(misspelledWord, listOfCorrectWords) {
     }
     return null;
 }
+
+/**
+ * Does a fish's name match what the player typed into a search box?
+ *
+ * Capitals, spaces and punctuation are ignored, so "large mouth" finds
+ * "Largemouth Bass" and "kingmackerel" finds "King Mackerel". Small typos
+ * are forgiven too (Angel, 2026-10-04 - "I make frequent typos"): once you
+ * have typed four letters, one wrong, missing, extra or swapped letter
+ * still counts, and two once you have typed seven. So "bluegil",
+ * "bleugill" and "mackeral" all still find their fish.
+ *
+ * The typo check compares what you typed against the start of each word in
+ * the name - typing "trout" matches "Rainbow Trout" - rather than anywhere
+ * in the middle, which would match nearly everything.
+ */
+function nameMatchesSearch(name, searchText) {
+    const squash = text => String(text).toLowerCase().replace(/[^a-z0-9]/g, "");
+    const typed = squash(searchText);
+    if (typed === "") {
+        return true;
+    }
+
+    const squashedName = squash(name);
+    if (squashedName.includes(typed)) {
+        return true;
+    }
+
+    const allowedEdits = typed.length >= 7 ? 2 : typed.length >= 4 ? 1 : 0;
+    if (allowedEdits === 0) {
+        return false;
+    }
+
+    // Where each word of the name starts, counted in the squashed name.
+    const wordStarts = [];
+    let position = 0;
+    for (const word of String(name).toLowerCase().split(/[^a-z0-9]+/)) {
+        if (word !== "") {
+            wordStarts.push(position);
+            position += word.length;
+        }
+    }
+
+    for (const start of wordStarts) {
+        // A typo can make what you typed a letter or two longer or shorter
+        // than the bit of the name it is meant to be, so try a few lengths.
+        for (let length = typed.length - allowedEdits; length <= typed.length + allowedEdits; length++) {
+            if (length < 1 || start + length > squashedName.length) {
+                continue;
+            }
+            if (countEditsBetween(typed, squashedName.slice(start, start + length)) <= allowedEdits) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
