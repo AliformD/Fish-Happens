@@ -398,40 +398,23 @@ function renderLivewellSection(app, container) {
 }
 
 /**
- * The line under Sell everything saying what bonus it pays right now and
- * why, or how full the livewell needs to be to earn one. Hover or tap it for
- * the full rule.
+ * The short "Livewell bonus" line under Sell everything. Hover or tap it
+ * for how the bonus works.
  */
 function makeSellAllBonusLine(store, bonus) {
-    const config = ((store.gameConfig || {}).economy || {}).sell_all_bonus || {};
-    const startPercent = typeof config.same_rarity_start_percent === "number" ? config.same_rarity_start_percent : 4;
-    const stepPercent = typeof config.same_rarity_step_percent === "number" ? config.same_rarity_step_percent : 2;
-    const lowest = typeof config.size_min_percent === "number" ? config.size_min_percent : 2;
-    const highest = typeof config.size_max_percent === "number" ? config.size_max_percent : 6;
-
-    let text;
-    if (!bonus.eligible) {
-        text = "Sell-all bonus: fill your livewell to at least " + bonus.itemsNeeded + " of "
-            + bonus.capacity + " to earn extra for selling it all at once.";
-    } else {
-        text = "Sell-all bonus: +" + bonus.sizePercent + "% for a " + bonus.capacity + "-slot livewell";
-        if (bonus.sharedRarity) {
-            text += ", +" + bonus.rarityPercent + "% because every fish is " + bonus.sharedRarity;
-        }
-        text += " (+" + formatMoney(bonus.bonusAmount) + ").";
-    }
-
-    const tip = "Selling your whole livewell at once pays extra, as long as it is at least half full."
-        + " A bigger livewell pays more: +" + lowest + "% to start, up to +" + highest
-        + "% with every livewell upgrade and boat. If every fish is the same rarity you get more on top:"
-        + " +" + startPercent + "% for all uncommon, and +" + stepPercent
-        + "% more for each rarity above that. Junk does not spoil it.";
+    // Kept to two words so the area under Sell everything stays clean
+    // (Angel, 2026-10-04); the percentage only appears once it is earned,
+    // and the rule itself lives in the pop-up.
+    const text = bonus.eligible ? "Livewell bonus +" + bonus.totalPercent + "%" : "Livewell bonus";
+    const tip = "Sell your whole livewell at once for a bonus. A bigger livewell gives a bigger bonus,"
+        + " and if every fish is the same rarity the bonus is even bigger."
+        + " Your livewell must be at least half full.";
 
     const line = makeElement("p", "hint sell-all-bonus" + (bonus.eligible ? " sell-all-bonus-on" : ""));
     const label = makeElement("span", "has-tip", text);
     label.setAttribute("data-tip", tip);
     label.setAttribute("tabindex", "0");
-    label.setAttribute("aria-label", text + " " + tip);
+    label.setAttribute("aria-label", text + ". " + tip);
     line.appendChild(label);
     return line;
 }

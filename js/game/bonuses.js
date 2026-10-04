@@ -221,7 +221,7 @@ function listSomeNames(names, howMany) {
  * is a bonus on top, never a rule about what can be sold.
  */
 function describeBonusDetails(store, gameState, bonus) {
-    const pays = "pays x" + bonus.multiplier + " while this lasts";
+    const pays = " sells for x" + bonus.multiplier + ".";
     const config = getBonusConfig(store);
     let text = "";
 
@@ -230,53 +230,45 @@ function describeBonusDetails(store, gameState, bonus) {
             .map(id => store.byId[id])
             .filter(c => c && c.type === "fish" && c.family === bonus.targetValue)
             .map(c => c.name);
-        text = "Any fish from the " + readableId(bonus.targetValue) + " family " + pays + ", any size, from anywhere.";
+        text = "Any " + readableId(bonus.targetValue) + pays;
         if (known.length > 0) {
-            text += " Ones you have caught: " + listSomeNames(known, 5) + ".";
+            text += " You have caught: " + listSomeNames(known, 5) + ".";
         }
 
     } else if (bonus.kind === "rarity") {
-        text = "Any " + bonus.targetValue + " fish " + pays
-            + ". Look for the " + bonus.targetValue + " tag on the fish card. Any species, any size.";
+        text = "Any " + bonus.targetValue + " fish" + pays;
 
     } else if (bonus.kind === "water_type") {
         const places = store.lists.locations
             .filter(l => l.water_type === bonus.targetValue
                 && (!gameState || isLocationUnlocked(store, gameState, l.id)))
             .map(l => l.name);
-        text = "Any fish caught in " + bonus.targetValue + " " + pays + ".";
+        text = "Any fish caught in " + bonus.targetValue + pays;
         if (places.length > 0) {
-            text += " Your " + bonus.targetValue + " spots: " + listSomeNames(places, 5) + ".";
+            text += " Spots: " + listSomeNames(places, 5) + ".";
         }
 
     } else if (bonus.kind === "trophy") {
         const topPercent = Math.round((1 - config.trophyMinimumFraction) * 100);
-        text = "Any big fish " + pays + ": one in the top " + topPercent
-            + "% of its species' size range. The size bar on the catch card shows how close a fish came to its max.";
+        text = "Any fish in the biggest " + topPercent + "% for its species" + pays;
 
     } else if (bonus.kind === "pan_size") {
         const bottomPercent = Math.round(config.panSizeMaximumFraction * 100);
-        text = "Restaurants want plate-sized fish. Any fish in the smallest " + bottomPercent
-            + "% of its species' size range " + pays + ". Small ones finally pay off.";
+        text = "Any fish in the smallest " + bottomPercent + "% for its species" + pays;
 
     } else if (bonus.kind === "species") {
         const catchable = store.byId[bonus.targetValue];
-        const name = catchable ? catchable.name : readableId(bonus.targetValue);
-        text = "A restaurant wants " + name + " for its menu. Every " + name + " you sell " + pays
-            + ", any size, from anywhere. Check its journal page for what it bites on.";
+        text = "Any " + (catchable ? catchable.name : readableId(bonus.targetValue)) + pays;
 
     } else if (bonus.kind === "location") {
         const location = findById(store, bonus.targetValue);
-        const name = location ? location.name : readableId(bonus.targetValue);
-        text = "Anything caught at " + name + " " + pays
-            + ", even fish already sitting in your livewell from there.";
+        text = "Any fish caught at " + (location ? location.name : readableId(bonus.targetValue)) + pays;
 
     } else if (bonus.kind === "junk") {
-        text = "Groups are paying to get junk out of the water. Anything you have dragged up "
-            + pays + ".";
+        text = "Any junk" + pays;
     }
 
-    return text + " Everything else still sells at its normal price.";
+    return text + " Everything else sells at its normal price.";
 }
 
 /**
