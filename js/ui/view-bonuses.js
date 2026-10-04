@@ -30,14 +30,17 @@ function makeBonusBoard(app, compact) {
         const row = makeElement("div", urgent ? "bonus-row bonus-urgent" : "bonus-row");
 
         const left = makeElement("div", "bonus-text");
-        left.appendChild(makeElement("span", "bonus-label", bonus.label));
+        // Hover or tap the name to see exactly what the market is asking for
+        // (Angel, 2026-10-04). The pop-up box is the shared .has-tip style.
+        const details = describeBonusDetails(app.store, gameState, bonus);
+        const label = makeElement("span", "bonus-label has-tip", bonus.label);
+        label.setAttribute("data-tip", details);
+        label.setAttribute("tabindex", "0");
+        label.setAttribute("aria-label", bonus.label + ": " + details);
+        left.appendChild(label);
         left.appendChild(makeElement("span",
             urgent ? "bonus-countdown bonus-countdown-urgent" : "bonus-countdown",
             describeTimeLeft(gameState, bonus)));
-        if (bonus.kind === "junk") {
-            left.appendChild(makeElement("span", "bonus-countdown",
-                "Groups are paying to get junk out of the water. Anything you have dragged up sells for more."));
-        }
         row.appendChild(left);
 
         row.appendChild(makeElement("span", "bonus-multiplier", bonus.multiplier + "x"));
@@ -48,8 +51,9 @@ function makeBonusBoard(app, compact) {
 
     if (!compact) {
         children.push(makeElement("p", "hint",
-            "The market wants something new about once a day. If it wants something you cannot reach yet,"
-            + " that is worth remembering next time you are standing in the shop."));
+            "The market wants something new every 12 hours. Hover or tap a want to see what counts."
+            + " If it wants something you cannot reach yet, that is worth remembering next time you are"
+            + " standing in the shop."));
     }
 
     return makePanel(bonuses.length === 1 ? "The market wants" : "The market wants", children);

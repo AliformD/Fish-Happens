@@ -60,6 +60,7 @@ const NAMES_THE_TOOLS_USE = [
     "getTitleConfig", "describeTitleName", "listTitles", "hasEarnedTitle", "getEquippedTitleLocation",
     "isTitleActiveHere", "equipTitle", "computeTitleSellBonus", "computeBoatRentalCost", "computeBoatPurchaseCost",
     "countRevealedRequirements", "estimateFishValue", "listDiscoveredMarketTargets",
+    "describeBonusLabel", "describeBonusDetails", "computeSellAllBonus", "computeLargestLivewellCapacity",
     "findById", "getFightSettings",
     "filterCatchables", "requirementsAt", "applyWeightModifiers", "sumWeights",
     "pickWeightedEntry", "rollSize",

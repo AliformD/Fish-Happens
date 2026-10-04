@@ -168,7 +168,8 @@ function makeLivewellCard(app, storedItem) {
     // Name each bonus that is paying out, rather than showing one number the
     // player has to work backwards from.
     for (const bonus of (priceDetails.bonusesApplying || [])) {
-        breakdownRows.push(makeStatRow(bonus.label, "x" + bonus.multiplier, "stat-bonus"));
+        breakdownRows.push(makeStatRowWithTip(bonus.label, "x" + bonus.multiplier,
+            describeBonusDetails(app.store, app.gameState, bonus), "stat-bonus"));
     }
 
     // A quick hook, a perfect hook set and a won Heads up! all land in this
@@ -352,16 +353,31 @@ function renderLivewellSection(app, container) {
         return runningTotal + Math.round(computeSellPrice(app.store, gameState, storedItem).finalPrice);
     }, 0);
 
+    // Selling the lot at once pays a little extra (computeSellAllBonus,
+    // js/game/economy.js) - shown on the button, so it is never a surprise.
+    const sellAllBonus = computeSellAllBonus(app.store, gameState, totalIfSoldAll);
+
     const sellAllButton = makeButton(
-        "Sell everything (" + formatMoney(totalIfSoldAll) + ")",
+        "Sell everything (" + formatMoney(totalIfSoldAll + sellAllBonus.bonusAmount) + ")",
         "primary-button money-button",
         function () {
             const itemsToSell = livewell.slice();
+            // Worked out before anything leaves the livewell - selling empties
+            // it, and an empty livewell earns no bonus.
+            const bonusAtSale = computeSellAllBonus(app.store, gameState, totalIfSoldAll);
             let earned = 0;
             for (const storedItem of itemsToSell) {
                 earned += sellOneItem(app, storedItem);
             }
-            recordEvent(app.store, gameState, "Sold the whole livewell for " + formatMoney(earned) + ".", "good");
+            const bonusAmount = Math.round(earned * bonusAtSale.totalPercent / 100);
+            if (bonusAmount > 0) {
+                gameState.money += bonusAmount;
+                recordMoney(gameState, "earned", "sellAll", bonusAmount);
+                recordEvent(app.store, gameState, "Sold the whole livewell for " + formatMoney(earned)
+                    + ", plus a " + formatMoney(bonusAmount) + " sell-all bonus.", "good");
+            } else {
+                recordEvent(app.store, gameState, "Sold the whole livewell for " + formatMoney(earned) + ".", "good");
+            }
             // One jingle for the whole sale, not one per fish.
             playSound(app, "coins");
             playCoinBurst(this);
@@ -372,12 +388,35 @@ function renderLivewellSection(app, container) {
 
     container.appendChild(makePanel("Livewell (" + used + " of " + capacity + ")", [
         sellAllButton,
+        makeSellAllBonusLine(app.store, sellAllBonus),
         makeElement("p", "hint",
             describeRepeatSaleRule(app.store.gameConfig.economy))
     ]));
 
     const cards = livewell.map(storedItem => makeLivewellCard(app, storedItem));
     container.appendChild(makeBox("div", "catch-list", cards));
+}
+
+/**
+ * The short "Livewell bonus" line under Sell everything. Hover or tap it
+ * for how the bonus works.
+ */
+function makeSellAllBonusLine(store, bonus) {
+    // Kept to two words so the area under Sell everything stays clean
+    // (Angel, 2026-10-04); the percentage only appears once it is earned,
+    // and the rule itself lives in the pop-up.
+    const text = bonus.eligible ? "Livewell bonus +" + bonus.totalPercent + "%" : "Livewell bonus";
+    const tip = "Sell your whole livewell at once for a bonus. A bigger livewell gives a bigger bonus,"
+        + " and if every fish is the same rarity the bonus is even bigger."
+        + " Your livewell must be at least half full.";
+
+    const line = makeElement("p", "hint sell-all-bonus" + (bonus.eligible ? " sell-all-bonus-on" : ""));
+    const label = makeElement("span", "has-tip", text);
+    label.setAttribute("data-tip", tip);
+    label.setAttribute("tabindex", "0");
+    label.setAttribute("aria-label", text + ". " + tip);
+    line.appendChild(label);
+    return line;
 }
 
 /**

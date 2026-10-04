@@ -2,9 +2,9 @@
 // bonuses.js
 // Rotating sale bonuses. (Design spec 8.2.)
 //
-// About once an in-game day the market wants something different: bass, or
-// rare fish, or saltwater, or trophies. Whatever it wants sells for one and a
-// half to three times its usual price for most of the day. It only ever asks
+// Every twelve in-game hours the market wants something different: bass, or
+// rare fish, or saltwater, or trophies, one species, one place, small fish.
+// Whatever it wants sells for more than its usual price until the next change. It only ever asks
 // for a family, rarity or water type the player has already found.
 //
 // THIS IS THE SYSTEM THAT MAKES GEAR VARIETY MATTER. A bonus on a fish the
@@ -48,10 +48,13 @@ function getBonusConfig(store) {
         rollEveryHours: range("roll_every_hours", 6, 10),
         howManyAtOnce: range("how_many_at_once", 1, 3),
         multiplier: range("multiplier", 1.5, 3.0),
+        multiplierByKind: config.multiplier_by_kind || {},
         durationHours: range("duration_hours", 8, 24),
         kinds: Array.isArray(config.kinds) ? config.kinds : ["family", "rarity"],
         trophyMinimumFraction: typeof config.trophy_min_fraction === "number"
             ? config.trophy_min_fraction : 0.75,
+        panSizeMaximumFraction: typeof config.pan_size_max_fraction === "number"
+            ? config.pan_size_max_fraction : 0.4,
         urgentBelowHours: typeof config.urgent_below_hours === "number"
             ? config.urgent_below_hours : 5
     };
@@ -114,17 +117,21 @@ function listDiscoveredMarketTargets(store, gameState) {
         return {
             families: listFamiliesInContent(store),
             rarities: listRaritiesInContent(store),
-            waterTypes: listWaterTypesInContent(store)
+            waterTypes: listWaterTypesInContent(store),
+            species: store.lists.catchables.filter(c => c.type === "fish").map(c => c.id),
+            locations: store.lists.locations.map(location => location.id)
         };
     }
 
     const families = [];
     const rarities = [];
+    const species = [];
     for (const contentId of Object.keys(gameState.journal || {})) {
         const catchable = store.byId[contentId];
         if (!catchable || catchable.type !== "fish") {
             continue;
         }
+        species.push(catchable.id);
         if (catchable.family && !families.includes(catchable.family)) {
             families.push(catchable.family);
         }
@@ -134,60 +141,172 @@ function listDiscoveredMarketTargets(store, gameState) {
     }
 
     const waterTypes = [];
+    const locations = [];
     for (const location of store.lists.locations) {
-        if (location.water_type && !waterTypes.includes(location.water_type)
-            && isLocationUnlocked(store, gameState, location.id)) {
+        if (!isLocationUnlocked(store, gameState, location.id)) {
+            continue;
+        }
+        locations.push(location.id);
+        if (location.water_type && !waterTypes.includes(location.water_type)) {
             waterTypes.push(location.water_type);
         }
     }
 
-    return { families: families, rarities: rarities, waterTypes: waterTypes };
+    return {
+        families: families,
+        rarities: rarities,
+        waterTypes: waterTypes,
+        species: species,
+        locations: locations
+    };
+}
+
+/**
+ * The short name a want goes by on the board - "Bass are in demand",
+ * "Trophy fish". Built from what the want is about rather than stored once,
+ * so a name tidied up here (Angel, 2026-10-04: "Trophy catches only" made it
+ * sound like nothing else would sell) reaches wants already on a saved board.
+ */
+function describeBonusLabel(store, bonus) {
+    const target = bonus.targetValue;
+
+    if (bonus.kind === "family") {
+        return capitaliseFirstLetter(readableId(target)) + " are in demand";
+    }
+    if (bonus.kind === "rarity") {
+        return "Collectors want " + target + " fish";
+    }
+    if (bonus.kind === "water_type") {
+        return capitaliseFirstLetter(target) + " catches are wanted";
+    }
+    if (bonus.kind === "trophy") {
+        return "Trophy fish";
+    }
+    if (bonus.kind === "species") {
+        const catchable = store.byId[target];
+        return "A chef wants " + (catchable ? catchable.name : readableId(target));
+    }
+    if (bonus.kind === "location") {
+        const location = findById(store, target);
+        return "Fish from " + (location ? location.name : readableId(target));
+    }
+    if (bonus.kind === "pan_size") {
+        return "Pan-size fish";
+    }
+    return bonus.label || "";
+}
+
+/**
+ * A few names from a list, "a, b, c and 2 more", for the explanations below.
+ */
+function listSomeNames(names, howMany) {
+    if (names.length === 0) {
+        return "";
+    }
+    const shown = names.slice(0, howMany);
+    const extra = names.length - shown.length;
+    if (extra > 0) {
+        return shown.join(", ") + " and " + extra + " more";
+    }
+    if (shown.length === 1) {
+        return shown[0];
+    }
+    return shown.slice(0, -1).join(", ") + " and " + shown[shown.length - 1];
+}
+
+/**
+ * What a want is actually asking for, in plain words - the text that pops up
+ * when the player hovers or taps a want on the board (Angel, 2026-10-04).
+ * Always ends by saying everything else still sells as normal, because a want
+ * is a bonus on top, never a rule about what can be sold.
+ */
+function describeBonusDetails(store, gameState, bonus) {
+    const pays = " sells for x" + bonus.multiplier + ".";
+    const config = getBonusConfig(store);
+    let text = "";
+
+    if (bonus.kind === "family") {
+        const known = Object.keys((gameState && gameState.journal) || {})
+            .map(id => store.byId[id])
+            .filter(c => c && c.type === "fish" && c.family === bonus.targetValue)
+            .map(c => c.name);
+        text = "Any " + readableId(bonus.targetValue) + pays;
+        if (known.length > 0) {
+            text += " You have caught: " + listSomeNames(known, 5) + ".";
+        }
+
+    } else if (bonus.kind === "rarity") {
+        text = "Any " + bonus.targetValue + " fish" + pays;
+
+    } else if (bonus.kind === "water_type") {
+        const places = store.lists.locations
+            .filter(l => l.water_type === bonus.targetValue
+                && (!gameState || isLocationUnlocked(store, gameState, l.id)))
+            .map(l => l.name);
+        text = "Any fish caught in " + bonus.targetValue + pays;
+        if (places.length > 0) {
+            text += " Spots: " + listSomeNames(places, 5) + ".";
+        }
+
+    } else if (bonus.kind === "trophy") {
+        const topPercent = Math.round((1 - config.trophyMinimumFraction) * 100);
+        text = "Any fish in the biggest " + topPercent + "% for its species" + pays;
+
+    } else if (bonus.kind === "pan_size") {
+        const bottomPercent = Math.round(config.panSizeMaximumFraction * 100);
+        text = "Any fish in the smallest " + bottomPercent + "% for its species" + pays;
+
+    } else if (bonus.kind === "species") {
+        const catchable = store.byId[bonus.targetValue];
+        text = "Any " + (catchable ? catchable.name : readableId(bonus.targetValue)) + pays;
+
+    } else if (bonus.kind === "location") {
+        const location = findById(store, bonus.targetValue);
+        text = "Any fish caught at " + (location ? location.name : readableId(bonus.targetValue)) + pays;
+
+    } else if (bonus.kind === "junk") {
+        text = "Any junk" + pays;
+    }
+
+    return text + " Everything else sells at its normal price.";
 }
 
 /**
  * Builds one bonus of a given kind, or null when there is nothing the player
  * has found yet that this kind of bonus could be about.
+ *
+ * avoidKeys lists "kind|target" pairs the board just had, so the same want is
+ * not picked twice in a row when there is anything else to pick.
  */
-function makeBonusOfKind(store, kind, multiplier, endsAtMinute, gameState) {
-    let targetValue = null;
-    let label = "";
+function makeBonusOfKind(store, kind, multiplier, endsAtMinute, gameState, avoidKeys) {
     const discovered = listDiscoveredMarketTargets(store, gameState);
+    const choicesByKind = {
+        family: discovered.families,
+        rarity: discovered.rarities,
+        water_type: discovered.waterTypes,
+        species: discovered.species,
+        location: discovered.locations,
+        trophy: [null],
+        pan_size: [null]
+    };
 
-    if (kind === "family") {
-        targetValue = pickOneFrom(discovered.families);
-        if (targetValue === null) {
-            return null;
-        }
-        label = capitaliseFirstLetter(readableId(targetValue)) + " are in demand";
-
-    } else if (kind === "rarity") {
-        targetValue = pickOneFrom(discovered.rarities);
-        if (targetValue === null) {
-            return null;
-        }
-        label = "Collectors want " + targetValue + " fish";
-
-    } else if (kind === "water_type") {
-        targetValue = pickOneFrom(discovered.waterTypes);
-        if (targetValue === null) {
-            return null;
-        }
-        label = capitaliseFirstLetter(targetValue) + " catches are wanted";
-
-    } else if (kind === "trophy") {
-        label = "Trophy catches only";
-
-    } else {
+    const choices = choicesByKind[kind];
+    if (!choices || choices.length === 0) {
         return null;
     }
 
-    return {
+    const fresh = choices.filter(choice => !(avoidKeys || []).includes(kind + "|" + choice));
+    const targetValue = pickOneFrom(fresh.length > 0 ? fresh : choices);
+
+    const bonus = {
         kind: kind,
         targetValue: targetValue,
         multiplier: multiplier,
-        label: label,
+        label: "",
         endsAtMinute: endsAtMinute
     };
+    bonus.label = describeBonusLabel(store, bonus);
+    return bonus;
 }
 
 /**
@@ -297,6 +416,23 @@ function bonusAppliesTo(store, bonus, catchable, caughtItem) {
         return fraction >= config.trophyMinimumFraction;
     }
 
+    if (bonus.kind === "species") {
+        return catchable.id === bonus.targetValue;
+    }
+
+    if (bonus.kind === "location") {
+        return catchable.type === "fish" && caughtItem !== null && caughtItem !== undefined
+            && caughtItem.caughtAtLocation === bonus.targetValue;
+    }
+
+    if (bonus.kind === "pan_size") {
+        if (catchable.type !== "fish" || !caughtItem || typeof caughtItem.sizeInPounds !== "number") {
+            return false;
+        }
+        const config = getBonusConfig(store);
+        return fractionOfSizeRange(catchable, caughtItem.sizeInPounds) <= config.panSizeMaximumFraction;
+    }
+
     return false;
 }
 
@@ -330,6 +466,20 @@ function refreshBonuses(store, gameState) {
     }
     gameState.activeBonuses = stillRunning;
 
+    // A board saved under an older name ("Trophy catches only") reads the
+    // current one, so a tidied-up name reaches saves already in play.
+    for (const bonus of gameState.activeBonuses) {
+        bonus.label = describeBonusLabel(store, bonus);
+    }
+
+    // A save from when the market turned over about once a day can have its
+    // next change booked further out than the board now ever waits.
+    const longestWaitMinutes = Math.round(config.rollEveryHours.maximum * 60);
+    if (typeof gameState.nextBonusRollMinute === "number"
+        && gameState.nextBonusRollMinute > now + longestWaitMinutes) {
+        gameState.nextBonusRollMinute = now + longestWaitMinutes;
+    }
+
     // Not time for a new set yet.
     if (typeof gameState.nextBonusRollMinute === "number" && gameState.nextBonusRollMinute > now) {
         return { expired: expired, arrived: [] };
@@ -337,25 +487,46 @@ function refreshBonuses(store, gameState) {
 
     // Roll a fresh board. The old one goes entirely - overlapping bonuses that
     // linger would make the countdown meaningless.
+    const previousKeys = gameState.activeBonuses.concat(expired)
+        .map(bonus => bonus.kind + "|" + bonus.targetValue);
+    const previousKinds = gameState.activeBonuses.concat(expired).map(bonus => bonus.kind);
+    for (const bonus of gameState.activeBonuses) {
+        expired.push(bonus);
+    }
+    gameState.activeBonuses = [];
+
     const howMany = randomWholeNumber(config.howManyAtOnce.minimum, config.howManyAtOnce.maximum);
     const arrived = [];
 
     // Only the kinds that have something found to be about. A brand new
-    // player has caught nothing yet, so they only see trophy or water wants.
+    // player has caught nothing yet, so they only see the wants that are
+    // about size or where a fish was caught.
     const usableKinds = config.kinds.filter(function (kind) {
         return makeBonusOfKind(store, kind, 1, now, gameState) !== null;
     });
 
-    for (let index = 0; index < howMany && usableKinds.length > 0; index++) {
-        const kind = pickOneFrom(usableKinds);
+    // The same kind of want twice in a row felt like the market never
+    // changed (Angel, 2026-10-04), so the last board's kinds sit out this
+    // roll whenever anything else is available.
+    const freshKinds = usableKinds.filter(kind => !previousKinds.includes(kind));
+    const kindsToPickFrom = freshKinds.length > 0 ? freshKinds : usableKinds;
 
-        const multiplier = Math.round(
-            randomBetween(config.multiplier.minimum, config.multiplier.maximum) * 10) / 10;
+    for (let index = 0; index < howMany && kindsToPickFrom.length > 0; index++) {
+        const kind = pickOneFrom(kindsToPickFrom);
+
+        // Wants that cover nearly everything the player catches (a water
+        // type, a place) pay less than narrow ones, or an always-on board
+        // would simply be a raise. multiplier_by_kind in game_config.
+        const kindRange = config.multiplierByKind[kind] || {};
+        const lowest = typeof kindRange.min === "number" ? kindRange.min : config.multiplier.minimum;
+        const highest = typeof kindRange.max === "number" ? kindRange.max : config.multiplier.maximum;
+        const multiplier = Math.round(randomBetween(lowest, highest) * 10) / 10;
 
         const durationHours = randomBetween(config.durationHours.minimum, config.durationHours.maximum);
         const endsAtMinute = now + Math.round(durationHours * 60);
 
-        const bonus = makeBonusOfKind(store, kind, multiplier, endsAtMinute, gameState);
+        const bonus = makeBonusOfKind(store, kind, multiplier, endsAtMinute, gameState,
+            previousKeys.concat(arrived.map(other => other.kind + "|" + other.targetValue)));
 
         // The content cannot support this kind of bonus at all - no families
         // written yet, say. Skip it rather than showing an empty demand.

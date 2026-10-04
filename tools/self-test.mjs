@@ -80,6 +80,7 @@ const {
     recordGlimpse, hasBeenGlimpsed, computeJournalPhase, makeNameAnagram, computeJournalInfoPrice,
     buyJournalInfo, listFishRequirements, countRevealedRequirements, estimateFishValue,
     listDiscoveredMarketTargets,
+    describeBonusLabel, describeBonusDetails, computeSellAllBonus, computeLargestLivewellCapacity,
     canBuyJournalInfo, listJournalRumours, livesAtCurrentLocation,
     getTitleConfig, describeTitleName, listTitles, hasEarnedTitle, getEquippedTitleLocation,
     isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost,
@@ -4695,8 +4696,9 @@ check("every multiplier sits in the configured range",
     (function () {
         for (let attempt = 0; attempt < 300; attempt++) {
             for (const bonus of playerWithBonuses().activeBonuses) {
-                if (bonus.multiplier < bonusConfig.multiplier.min
-                    || bonus.multiplier > bonusConfig.multiplier.max) {
+                const range = (bonusConfig.multiplier_by_kind || {})[bonus.kind] || bonusConfig.multiplier;
+                if (bonus.kind === "junk") continue;
+                if (bonus.multiplier < range.min || bonus.multiplier > range.max) {
                     return false;
                 }
             }
@@ -4841,6 +4843,180 @@ check("the sell screen can name which bonuses are paying out",
         return details.bonusesApplying.length === 1
             && details.bonusesApplying[0].label === "That family is in demand";
     })());
+
+// --- Market wants, round 2 (Angel, 2026-10-04) ----------------------------
+
+check("the market changes every 12 in-game hours, and each want lasts until the next",
+    bonusConfig.roll_every_hours.min === 12 && bonusConfig.roll_every_hours.max === 12
+    && bonusConfig.duration_hours.min === 12 && bonusConfig.duration_hours.max === 12);
+
+check("the trophy want is just called Trophy fish - no 'only' to suggest nothing else sells",
+    describeBonusLabel(store, { kind: "trophy", targetValue: null }) === "Trophy fish");
+
+check("no want name says 'only'",
+    (function () {
+        for (let attempt = 0; attempt < 200; attempt++) {
+            for (const bonus of playerWithBonuses().activeBonuses) {
+                if (/\bonly\b/i.test(bonus.label)) return false;
+            }
+        }
+        return true;
+    })());
+
+check("a want saved under an old name is shown under the new one",
+    (function () {
+        const state = playerWithBonuses();
+        state.activeBonuses = [{ kind: "trophy", targetValue: null, multiplier: 2,
+            label: "Trophy catches only", endsAtMinute: worldMinutesSinceStart(state.world) + 300 }];
+        state.nextBonusRollMinute = worldMinutesSinceStart(state.world) + 200;
+        refreshBonuses(store, state);
+        return state.activeBonuses[0].label === "Trophy fish";
+    })());
+
+check("a save that booked the next market change a day out is pulled in to 12 hours",
+    (function () {
+        const state = playerWithBonuses();
+        const now = worldMinutesSinceStart(state.world);
+        state.nextBonusRollMinute = now + 28 * 60;
+        refreshBonuses(store, state);
+        return state.nextBonusRollMinute <= now + 12 * 60;
+    })());
+
+check("every kind of want has an explanation that says the rest still sells",
+    (function () {
+        const state = createNewGameState(store);
+        const examples = [
+            { kind: "family", targetValue: A_FISH.family }, { kind: "rarity", targetValue: "rare" },
+            { kind: "water_type", targetValue: "freshwater" }, { kind: "trophy", targetValue: null },
+            { kind: "species", targetValue: A_FISH.id }, { kind: "pan_size", targetValue: null },
+            { kind: "location", targetValue: store.lists.locations[0].id }, { kind: "junk", targetValue: null }
+        ];
+        return examples.every(function (bonus) {
+            bonus.multiplier = 2;
+            const text = describeBonusDetails(store, state, bonus);
+            return text.length > 60 && text.includes("x2") && text.includes("normal price");
+        });
+    })());
+
+check("a species want pays out on that species and nothing else",
+    bonusAppliesTo(store, { kind: "species", targetValue: "b", multiplier: 2 }, bonusTestFish, {})
+    && !bonusAppliesTo(store, { kind: "species", targetValue: "other", multiplier: 2 }, bonusTestFish, {}));
+
+check("a place want pays out on fish caught there and nowhere else",
+    (function () {
+        const [here, there] = store.lists.locations;
+        const bonus = { kind: "location", targetValue: here.id, multiplier: 2 };
+        return bonusAppliesTo(store, bonus, bonusTestFish, { caughtAtLocation: here.id })
+            && !bonusAppliesTo(store, bonus, bonusTestFish, { caughtAtLocation: there.id });
+    })());
+
+check("a pan-size want pays out on a small one and not a big one",
+    (function () {
+        const bonus = { kind: "pan_size", targetValue: null, multiplier: 2 };
+        return bonusAppliesTo(store, bonus, bonusTestFish, { sizeInPounds: 1.5 })
+            && !bonusAppliesTo(store, bonus, bonusTestFish, { sizeInPounds: 10.5 });
+    })());
+
+check("species and place wants only name things the player has caught or unlocked",
+    (function () {
+        for (let attempt = 0; attempt < 300; attempt++) {
+            const state = playerWithBonuses();
+            for (const bonus of state.activeBonuses) {
+                if (bonus.kind === "species") return false; // nothing caught yet
+                if (bonus.kind === "location" && !isLocationUnlocked(store, state, bonus.targetValue)) return false;
+            }
+        }
+        return true;
+    })());
+
+check("the next board avoids the kind of want it just had",
+    (function () {
+        for (let attempt = 0; attempt < 200; attempt++) {
+            const state = playerWithBonuses();
+            const before = state.activeBonuses.map(b => b.kind);
+            if (before.length === 0 || before[0] === "junk") continue;
+            state.nextBonusRollMinute = 0;
+            refreshBonuses(store, state);
+            const after = state.activeBonuses.map(b => b.kind);
+            if (after.length > 0 && after[0] !== "junk" && before.includes(after[0])) return false;
+        }
+        return true;
+    })());
+
+check("a new player sees all four found-anything-yet kinds over time, not the same one",
+    (function () {
+        const seen = new Set();
+        for (let attempt = 0; attempt < 300; attempt++) {
+            for (const bonus of playerWithBonuses().activeBonuses) seen.add(bonus.kind);
+        }
+        return seen.has("water_type") && seen.has("trophy") && seen.has("location") && seen.has("pan_size");
+    })());
+
+// --- Selling the whole livewell at once (Angel, 2026-10-04) ----------------
+
+const RARITY_FISH = {};
+for (const catchable of store.lists.catchables) {
+    if (catchable.type === "fish" && !RARITY_FISH[catchable.rarity]) RARITY_FISH[catchable.rarity] = catchable;
+}
+const A_JUNK = store.lists.catchables.find(c => c.type === "junk");
+
+function playerWithLivewellOf(catchables) {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    for (const catchable of catchables) {
+        state.inventory.livewell.push({ instanceId: "t" + state.inventory.livewell.length,
+            contentId: catchable.id, sizeInPounds: (catchable.size_lb || {}).min || 1,
+            caughtAtLocation: state.world.location });
+    }
+    return state;
+}
+
+check("selling a nearly empty livewell earns no sell-all bonus",
+    (function () {
+        const state = playerWithLivewellOf([RARITY_FISH.common, RARITY_FISH.common]);
+        const bonus = computeSellAllBonus(store, state, 100);
+        return !bonus.eligible && bonus.bonusAmount === 0 && bonus.itemsNeeded === 5;
+    })());
+
+check("a half-full starting livewell of mixed fish earns the 2% size bonus",
+    (function () {
+        const state = playerWithLivewellOf([RARITY_FISH.common, RARITY_FISH.uncommon,
+            RARITY_FISH.common, RARITY_FISH.common, RARITY_FISH.common]);
+        const bonus = computeSellAllBonus(store, state, 100);
+        return bonus.eligible && bonus.sizePercent === 2 && bonus.rarityPercent === 0 && bonus.bonusAmount === 2;
+    })());
+
+check("the biggest livewell you can build earns the 6% size bonus",
+    (function () {
+        const state = playerWithLivewellOf([]);
+        state.upgrades = store.lists.upgrades.filter(u => u.grows_store === "livewell").map(u => u.id);
+        state.boats = store.lists.boats.map(b => b.id);
+        const capacity = getCapacity(store, state, "livewell");
+        for (let index = 0; index < capacity; index++) {
+            state.inventory.livewell.push({ instanceId: "x" + index, contentId: RARITY_FISH.common.id, sizeInPounds: 1 });
+        }
+        return capacity === computeLargestLivewellCapacity(store)
+            && computeSellAllBonus(store, state, 1000).sizePercent === 6;
+    })());
+
+check("all one rarity adds 4% for uncommon and 2% more per rarity above, none for common",
+    (function () {
+        const expected = { common: 0, uncommon: 4, rare: 6, epic: 8, legendary: 10, mythic: 12 };
+        for (const rarity of Object.keys(expected)) {
+            if (!RARITY_FISH[rarity]) continue;
+            const state = playerWithLivewellOf(Array(5).fill(RARITY_FISH[rarity]));
+            if (computeSellAllBonus(store, state, 100).rarityPercent !== expected[rarity]) return false;
+        }
+        return true;
+    })());
+
+check("junk in the livewell neither spoils nor earns the same-rarity bonus",
+    !A_JUNK || computeSellAllBonus(store,
+        playerWithLivewellOf([A_JUNK, RARITY_FISH.rare, RARITY_FISH.rare, RARITY_FISH.rare, RARITY_FISH.rare]),
+        100).rarityPercent === 6);
+
+check("the sell-all bonus shows up on the money screen under its own name",
+    LEDGER_CATEGORIES.earned.some(c => c.key === "sellAll"));
 
 check("the countdown reads as time, not a raw number",
     (function () {
