@@ -299,5 +299,14 @@
     "file": "assets/sounds/crate_pity.wav",
     "base_volume": 0.6,
     "description": "The pity slot landing. Deliberately calmer and steadier than the rarity chimes above - it was always coming, so it should not sound like luck."
+  },
+  {
+    "id": "crate_bonus",
+    "name": "Reveal - bonus item",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_bonus.wav",
+    "base_volume": 0.65,
+    "description": "A box or chest giving an extra item on top (Angel, 2026-10-04). A whoosh up into a bouncy run of plucked notes and a little ta-da - deliberately unlike the six rarity bells, so a bonus sounds like its own special event."
   }
 ]

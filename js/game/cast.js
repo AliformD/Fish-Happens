@@ -396,6 +396,26 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
         }
     }
 
+    // A chest opened on the spot (the Sunken Chest) has nothing left to
+    // keep once its gear is out - it never takes a livewell slot, so a full
+    // livewell cannot cost the player one. (Angel, 2026-10-04.)
+    if (isOpenedOnCatch(catchResult.catchable)) {
+        recordEvent(store, gameState, "Hauled up a " + catchResult.catchable.name + "!", "great");
+        return {
+            kind: "landed",
+            catchResult: catchResult,
+            storedItem: null,
+            justMasteredVenue: justMasteredVenue,
+            isFirstEver: isFirstEver,
+            isPersonalBest: isPersonalBest,
+            granted: granted,
+            grantOverflow: grantOverflow,
+            baitMessage: castSession.baitMessage,
+            gearMessages: castSession.gearMessages,
+            worldChanges: castSession.worldChanges
+        };
+    }
+
     const livewellHasRoom = hasRoomIn(store, gameState, "livewell");
 
     if (!livewellHasRoom) {

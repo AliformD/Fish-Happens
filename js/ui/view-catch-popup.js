@@ -16,6 +16,13 @@
  */
 function makeCatchArt(catchable, sizeInPixels) {
     const art = makeElement("div", "catch-art");
+    if (isOpenedOnCatch(catchable)) {
+        // A sunken chest is drawn as the same box the reveal opens.
+        const chest = makeCrateIcon(Math.round(sizeInPixels * 0.67));
+        chest.svg.classList.add("crate-icon-sunken");
+        art.appendChild(chest.svg);
+        return art;
+    }
     art.appendChild(catchable.type === "fish"
         ? makeFishArt(catchable, sizeInPixels)
         : makeSilhouette(catchable, true, Math.round(sizeInPixels * 0.67)));
@@ -102,8 +109,15 @@ function showCatchPopup(app, outcome, whenClosed) {
         panel.appendChild(flags);
     }
 
+    // Gear inside (a sunken chest, a lost tackle box...) is opened the
+    // moment the card is closed, with the full box-opening reveal.
+    // (Angel, 2026-10-04.)
+    const granted = Array.isArray(outcome.granted) ? outcome.granted : [];
+    const hasSomethingInside = granted.length > 0;
+
     panel.appendChild(makeElement("p", "catch-popup-kicker",
-        catchable.type === "junk" ? "Well, that's not a fish..." : "You caught"));
+        catchable.type === "junk" ? "Well, that's not a fish..."
+            : hasSomethingInside ? "You hauled up" : "You caught"));
 
     // Light rays behind the catch, in its rarity's colour - soft for a
     // common fish, bright and turning for a rare one (facelift concept C).
@@ -176,7 +190,14 @@ function showCatchPopup(app, outcome, whenClosed) {
             "Your livewell is full, so it went back in the water. It is still in your journal."));
     }
 
-    const closeButton = makeButton(catchable.type === "junk" ? "Ha. Okay." : "Nice!", "primary-button catch-popup-close", closeIt);
+    if (hasSomethingInside) {
+        panel.appendChild(makeElement("p", "outcome-hint catch-popup-inside",
+            "There's something inside. Open it up!"));
+    }
+
+    const closeButton = makeButton(
+        hasSomethingInside ? "Open it!" : catchable.type === "junk" ? "Ha. Okay." : "Nice!",
+        "primary-button catch-popup-close", closeIt);
     panel.appendChild(closeButton);
 
     overlay.appendChild(panel);
@@ -214,6 +235,17 @@ function showCatchPopup(app, outcome, whenClosed) {
         window.removeEventListener("keydown", onKeyDown);
         if (overlay.parentNode) {
             overlay.parentNode.removeChild(overlay);
+        }
+        if (hasSomethingInside) {
+            const overflow = Array.isArray(outcome.grantOverflow) ? outcome.grantOverflow : [];
+            showRevealOverlay(app, catchable.name, granted, overflow, function () {
+                app.save();
+                app.refresh();
+                if (typeof whenClosed === "function") {
+                    whenClosed();
+                }
+            });
+            return;
         }
         if (typeof whenClosed === "function") {
             whenClosed();

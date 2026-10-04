@@ -266,6 +266,69 @@ function rarityToStampOnInstance(result) {
 }
 
 /**
+ * How many bonus items one opening adds on top (Angel, 2026-10-04). The
+ * chance in game_config's loot_bonus_items is rolled once; every time it
+ * hits, it is rolled again for one more - so two items is uncommon, three is
+ * rare and four is a story. max_extra stops it running away.
+ */
+function rollBonusItemCount(store) {
+    const bonusConfig = (store.gameConfig || {}).loot_bonus_items || {};
+    const chance = typeof bonusConfig.chance === "number" ? bonusConfig.chance : 0;
+    const maxExtra = typeof bonusConfig.max_extra === "number" ? bonusConfig.max_extra : 5;
+    if (chance <= 0) {
+        return 0;
+    }
+
+    let extra = 0;
+    while (extra < maxExtra && chanceSucceeds(chance)) {
+        extra += 1;
+    }
+    return extra;
+}
+
+/**
+ * One more pull from a box, rolled exactly like its own slot would be, and
+ * marked isBonus so the reveal screen can make a fuss of it. Null when the
+ * box's pool has no gear at all.
+ */
+function rollBonusPull(store, tackleBox, poolName, minimumRarity) {
+    const rarityName = rollRarity(store, tackleBox, minimumRarity || null);
+    const rolledTier = rollGearTier(store, tackleBox);
+    const picked = pickGearOfRarity(store, poolName, rarityName, tierChoicesFor(rolledTier, tackleBox));
+    if (!picked) {
+        return null;
+    }
+    return {
+        gear: picked.gear,
+        rarityGiven: picked.rarityGiven,
+        wasGuaranteed: false,
+        wasPity: false,
+        isBonus: true,
+        poolName: poolName
+    };
+}
+
+/**
+ * Adds any bonus items onto the end of a box's results. The bonus pulls come
+ * from the pool of the box's first slot, so a bait box's bonus is still bait
+ * and a tackle box's is still a rod, reel or line.
+ */
+function addBonusPulls(store, tackleBox, results, minimumRarity) {
+    if (results.length === 0) {
+        return results;
+    }
+    const poolName = results[0].poolName || "any_gear";
+    const extraCount = rollBonusItemCount(store);
+    for (let index = 0; index < extraCount; index++) {
+        const bonus = rollBonusPull(store, tackleBox, poolName, minimumRarity);
+        if (bonus) {
+            results.push(bonus);
+        }
+    }
+    return results;
+}
+
+/**
  * Works out what one box would contain, without spending anything.
  *
  * Split out from buying so that the reveal screen, the tests and the
@@ -309,7 +372,9 @@ function rollTackleBoxContents(store, gameState, tackleBox) {
         }
     }
 
-    return applyPity(store, gameState, tackleBox, results);
+    // Pity is settled on the box's own slots first, then any bonus items go
+    // on the end - a bonus is luck on top, never a replacement.
+    return addBonusPulls(store, tackleBox, applyPity(store, gameState, tackleBox, results));
 }
 
 /**
@@ -495,10 +560,17 @@ function rollSpecialGrants(store, gameState, catchable) {
     // offshore holds ocean gear. It rolls exactly like one pull from that
     // tier's own tackle box - the same rarity odds, the same gear tier
     // odds - with the grant's min_rarity as a floor.
+    // The Sunken Chest (pool "rods_reels_lines") is always the tier's TACKLE
+    // box, never its bait box (Angel, 2026-10-04) - so the box picked is the
+    // one of this tier whose own slot draws from the same pool, falling back
+    // to the first box of the tier for a pool no box uses (like any_gear).
     const location = gameState.world ? findById(store, gameState.world.location) : null;
-    const tierBox = location && Array.isArray(store.lists.tackleboxes)
-        ? store.lists.tackleboxes.find(box => box.tier === location.tier) || null
-        : null;
+    const boxesOfTier = location && Array.isArray(store.lists.tackleboxes)
+        ? store.lists.tackleboxes.filter(box => box.tier === location.tier)
+        : [];
+    const tierBox = boxesOfTier.find(box => Array.isArray(box.guaranteed)
+            && box.guaranteed.some(promise => promise && promise.pool === poolName))
+        || boxesOfTier[0] || null;
 
     const results = [];
 
@@ -508,7 +580,7 @@ function rollSpecialGrants(store, gameState, catchable) {
             const rolledTier = rollGearTier(store, tierBox);
             const picked = pickGearOfRarity(store, poolName, rarityName, tierChoicesFor(rolledTier, tierBox));
             if (picked) {
-                results.push({ gear: picked.gear, rarityGiven: picked.rarityGiven, wasGuaranteed: false, wasPity: false });
+                results.push({ gear: picked.gear, rarityGiven: picked.rarityGiven, wasGuaranteed: false, wasPity: false, poolName: poolName });
             }
             continue;
         }
@@ -546,5 +618,155 @@ function rollSpecialGrants(store, gameState, catchable) {
         }
     }
 
+    // A chest pulled out of the water gets the same chance of bonus items as
+    // a box from the shop (Angel, 2026-10-04).
+    if (tierBox) {
+        addBonusPulls(store, tierBox, results, minimumRarity);
+    }
+
     return results;
+}
+
+/**
+ * True for a special item that is opened the moment it is landed (the
+ * Sunken Chest) rather than kept in the livewell to sell.
+ */
+function isOpenedOnCatch(catchable) {
+    return Boolean(catchable && catchable.grants && catchable.grants.opened_on_catch === true);
+}
+
+// ---------------------------------------------------------------------------
+// The full-bag safety net (Angel, 2026-10-04)
+//
+// Whatever a box or chest hands over that will not fit is never lost. The
+// reveal screen offers two ways out for each one: sell the new item on the
+// spot, or sell something already in the bag to make room and keep the new
+// one. Anything still left when the screen closes is sold for the player
+// rather than thrown away. A result that has been dealt with carries
+// settled: "sold" or "kept".
+// ---------------------------------------------------------------------------
+
+/**
+ * Which inventory a pulled item lives in - "bait" for a bait, "gear" for
+ * everything else (see stowGrantedGear in inventory.js).
+ */
+function overflowStoreName(result) {
+    return result.gear && result.gear._storeName === "baits" ? "bait" : "gear";
+}
+
+/**
+ * What a pulled item that did not fit sells for straight out of the box: a
+ * full stack's resale price for a bait, the usual second-hand price for gear.
+ */
+function overflowSellPrice(store, result) {
+    if (overflowStoreName(result) === "bait") {
+        const fullStack = {
+            contentId: result.gear.id,
+            usesRemaining: typeof result.gear.uses === "number" ? result.gear.uses : 1
+        };
+        return baitSellPrice(store, result.gear, fullStack);
+    }
+    return gearSellPrice(store, result.gear, result.rarityGiven);
+}
+
+/**
+ * Sells one item that did not fit, straight out of the box.
+ */
+function sellOverflowItem(store, gameState, result) {
+    if (result.settled) {
+        return { ok: false, message: "That one is already dealt with." };
+    }
+    const price = overflowSellPrice(store, result);
+    gameState.money += price;
+    recordMoney(gameState, "earned", overflowStoreName(result), price);
+    recordEvent(store, gameState,
+        "Sold a " + result.gear.name + " straight out of the box for " + formatMoney(price) + ".", "neutral");
+    result.settled = "sold";
+    return { ok: true, earned: price };
+}
+
+/**
+ * Everything already in the bag that could be sold to make room for one item
+ * that did not fit - from the same inventory it needs a slot in. Each row is
+ * { kind, id, name, rarity, price, inUse }, cheapest first, with anything on
+ * the rod right now last, so the obvious pick is at the top.
+ */
+function listRoomMakers(store, gameState, result) {
+    const rows = [];
+    const equippedIds = Object.values(gameState.equippedSetup || {});
+
+    if (overflowStoreName(result) === "bait") {
+        for (const stack of gameState.inventory.bait) {
+            const baitEntry = store.byId[stack.contentId];
+            if (!baitEntry || !baitCanBeSold(store, stack)) {
+                continue;
+            }
+            rows.push({
+                kind: "bait", id: stack.contentId, name: baitEntry.name,
+                rarity: baitEntry.rarity || "common",
+                price: baitSellPrice(store, baitEntry, stack),
+                inUse: gameState.equippedSetup.bait === stack.contentId
+            });
+        }
+    } else {
+        for (const instance of gameState.inventory.gear) {
+            const gearEntry = store.byId[instance.contentId];
+            if (!gearEntry) {
+                continue;
+            }
+            const rarity = effectiveGearRarity(gearEntry, instance);
+            rows.push({
+                kind: "gear", id: instance.instanceId, name: gearEntry.name,
+                rarity: rarity || "common",
+                price: gearSellPrice(store, gearEntry, rarity),
+                inUse: equippedIds.includes(instance.instanceId)
+            });
+        }
+    }
+
+    rows.sort((first, second) => (first.inUse - second.inUse) || (first.price - second.price));
+    return rows;
+}
+
+/**
+ * Sells one thing from the bag (a row from listRoomMakers) and puts the item
+ * that did not fit in its place.
+ */
+function swapOverflowIn(store, gameState, result, kind, id) {
+    if (result.settled) {
+        return { ok: false, message: "That one is already dealt with." };
+    }
+
+    const sold = kind === "bait"
+        ? sellBaitStack(store, gameState, id)
+        : sellGear(store, gameState, id);
+    if (!sold.ok) {
+        return sold;
+    }
+
+    if (stowGrantedGear(store, gameState, result.gear.id, rarityToStampOnInstance(result)) === null) {
+        // Selling one thing should always free one slot. If it somehow did
+        // not, the new item is sold too rather than lost.
+        sellOverflowItem(store, gameState, result);
+        return { ok: false, message: "Still no room, so the new one was sold as well." };
+    }
+
+    recordEvent(store, gameState, "Made room for a " + result.gear.name + ".", "good");
+    result.settled = "kept";
+    return { ok: true, earned: sold.earned };
+}
+
+/**
+ * Sells everything that did not fit and has not been dealt with yet - what
+ * happens when the reveal screen is closed with something still waiting.
+ * Returns the total earned.
+ */
+function sellUnsettledOverflow(store, gameState, overflow) {
+    let total = 0;
+    for (const result of overflow) {
+        if (!result.settled) {
+            total += sellOverflowItem(store, gameState, result).earned || 0;
+        }
+    }
+    return total;
 }

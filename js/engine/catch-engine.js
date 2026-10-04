@@ -95,6 +95,31 @@ function getJunkChance(store, worldState) {
 }
 
 /**
+ * The Sunken Chest (Angel, 2026-10-04): the one catch that turns up at the
+ * same steady chance everywhere, whatever the setup. Returns
+ * { catchable, chance } with chance 0 to 1, or null when there is no chest
+ * in the content (or game_config.sunken_chest is missing or switched off).
+ */
+function getSunkenChest(store) {
+    const chestConfig = (store.gameConfig || {}).sunken_chest || {};
+    const catchable = chestConfig.catchable_id && store.byId ? store.byId[chestConfig.catchable_id] : null;
+    if (!catchable || typeof chestConfig.one_in_casts !== "number" || chestConfig.one_in_casts < 1) {
+        return null;
+    }
+    return { catchable: catchable, chance: 1 / chestConfig.one_in_casts };
+}
+
+/**
+ * True for a catchable that is never weighed against the fish at all, because
+ * it rolls on its own every cast (the Sunken Chest, above). The normal pools
+ * leave it out, so a setup can never make it more or less likely.
+ */
+function rollsOnItsOwn(store, catchable) {
+    const chestConfig = (store.gameConfig || {}).sunken_chest || {};
+    return Boolean(chestConfig.catchable_id) && catchable.id === chestConfig.catchable_id;
+}
+
+/**
  * Rescales the junk in a weighted pool so that, together, it is exactly
  * junkChance of the whole pool - however good or bad the setup is for the
  * fish. Everything else keeps its weight. A pool with no fish (or no junk)
@@ -130,7 +155,9 @@ function previewPool(store, gear, worldState, collectReasons) {
     const modifierSources = listModifierSources(gear);
     const perfectSetupContext = buildPerfectSetupContext(store, gear, conditions);
 
-    const filterResult = filterCatchables(store.lists.catchables, conditions, collectReasons === true);
+    const filterResult = filterCatchables(
+        store.lists.catchables.filter(catchable => !rollsOnItsOwn(store, catchable)),
+        conditions, collectReasons === true);
     const weighted = applyJunkShare(
         applyWeightModifiers(filterResult.possible, modifierSources, perfectSetupContext),
         getJunkChance(store, worldState));

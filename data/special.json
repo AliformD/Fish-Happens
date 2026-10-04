@@ -109,5 +109,20 @@
       ],
       "min_line_lb": 40
     }
+  },
+  {
+    "id": "sunken_chest",
+    "name": "Sunken Chest",
+    "type": "special",
+    "family": "cache",
+    "rarity": "rare",
+    "weight": 1,
+    "base_value": 0,
+    "description": "Barnacles on the lid and a lock rusted half through. Whatever went down with it was somebody's best tackle.",
+    "grants": {
+      "pool": "rods_reels_lines",
+      "count": 1,
+      "opened_on_catch": true
+    }
   }
 ]

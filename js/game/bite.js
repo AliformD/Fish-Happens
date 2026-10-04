@@ -160,7 +160,8 @@ function buildSpawnPool(store, gear, worldState, gameState) {
     const conditions = buildConditionSet(store, gear, worldState);
     const perfectSetupContext = buildPerfectSetupContext(store, gear, conditions);
 
-    const spawnable = store.lists.catchables.filter(catchable => isSpawnable(catchable, conditions));
+    const spawnable = store.lists.catchables.filter(catchable =>
+        !rollsOnItsOwn(store, catchable) && isSpawnable(catchable, conditions));
     const weighted = applyWeightModifiers(spawnable, listModifierSources(gear), perfectSetupContext);
 
     for (const item of weighted) {
@@ -368,6 +369,33 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
         arrivals.push(rollWaitMilliseconds(store, gear));
     }
     arrivals.sort((first, second) => first - second);
+
+    // The Sunken Chest comes first: its own steady chance, every cast, at
+    // every venue, whatever the setup (Angel, 2026-10-04; see getSunkenChest
+    // in catch-engine.js). It bites at the first arrival, like junk does.
+    const sunkenChest = getSunkenChest(store);
+    if (sunkenChest && chanceSucceeds(sunkenChest.chance)) {
+        return {
+            conditions: pool.conditions,
+            passers: [{ catchable: sunkenChest.catchable, sizeInPounds: null, refusal: null, hint: null, arriveAtMs: arrivals[0] }],
+            hooked: {
+                catchable: sunkenChest.catchable,
+                sizeInPounds: null,
+                isTrophy: false,
+                isWorldRecord: false,
+                sizeBandId: null,
+                fractionOfRange: 0,
+                aggression: 0,
+                conditions: pool.conditions,
+                wasFallback: false,
+                poolSize: pool.weighted.length,
+                chanceOfThisCatch: sunkenChest.chance,
+                isPerfectSetupMatch: false
+            },
+            biteAtMs: arrivals[0],
+            endsAtMs: arrivals[0]
+        };
+    }
 
     // Junk is rolled on its own, once per cast, before any fish comes by -
     // so it turns up at the same rare rate whether the setup is perfect for

@@ -584,6 +584,42 @@ function drawDeveloperTools(app, container) {
     }));
     developerPanel.appendChild(testButtons);
 
+    // The Sunken Chest is rare on purpose (1 cast in 150), so these haul one
+    // up on demand at the place you are fishing - the second one forces a
+    // bonus item, to see and hear that moment too. (Angel, 2026-10-04.)
+    const chestButtons = makeElement("div", "button-row");
+    function haulUpChest(forceBonus) {
+        const chest = getSunkenChest(app.store);
+        if (!chest) {
+            return;
+        }
+        const bonusConfig = app.store.gameConfig.loot_bonus_items;
+        if (forceBonus) {
+            app.store.gameConfig.loot_bonus_items = { chance: 1, max_extra: 1 };
+        }
+        let outcome;
+        try {
+            outcome = finishCastLanded(app.store, app.gameState, {
+                catchResult: {
+                    catchable: chest.catchable, sizeInPounds: null, isTrophy: false, isWorldRecord: false,
+                    conditions: { location: app.gameState.world.location }, chanceOfThisCatch: chest.chance
+                },
+                gearMessages: [], worldChanges: []
+            }, 1);
+        } finally {
+            app.store.gameConfig.loot_bonus_items = bonusConfig;
+        }
+        app.save();
+        showCatchPopup(app, outcome);
+    }
+    chestButtons.appendChild(makeButton("Haul up a Sunken Chest", "secondary-button", function () {
+        haulUpChest(false);
+    }));
+    chestButtons.appendChild(makeButton("...with a bonus item", "secondary-button", function () {
+        haulUpChest(true);
+    }));
+    developerPanel.appendChild(chestButtons);
+
     // Background animals are rare on purpose, so this plays one on demand.
     // It shows on the Fish tab, whatever the place (the lake monster too).
     const animalOptions = WILDLIFE_ANIMALS.map(function (animal) {

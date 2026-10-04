@@ -800,6 +800,24 @@ const SOUNDS = {
         }
     },
 
+    // A bonus item (Angel, 2026-10-04): an extra pull nobody paid for. It has
+    // to sound unlike any rarity chime, so it is a quick whoosh up into a
+    // bright, bouncy two-octave run of plucked notes (triangle, not bells),
+    // a little "ta-da" pair on top and a sparkle as it rings out.
+    crate_bonus: {
+        duration: 1.6, peak: 0.8, room: { wet: 0.35, size: 0.74 },
+        build: function (desk) {
+            desk.noise(0.0, 0.28, "bandpass", 500, 5000, 0.12, 1.4);
+            [C5, E5, G5, C6, E6, G6].forEach(function (note, i) {
+                desk.tone(0.18 + i * 0.045, note, 0.22, "triangle", 0.16);
+            });
+            desk.tone(0.5, G6, 0.12, "triangle", 0.18);
+            desk.tone(0.62, C7, 0.7, "triangle", 0.2);
+            desk.bell(0.62, C6, 0.08, 1.0);
+            desk.shimmer(0.55, 0.9, 0.035);
+        }
+    },
+
     // The pity slot. Deliberately NOT a rising run like the rarity reveals:
     // two notes together with a slow, soft start - settling rather than
     // surprising. It was always coming; it should not sound like luck.

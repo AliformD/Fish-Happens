@@ -187,6 +187,14 @@ function makeOutcomeCard(app, outcome) {
             "About 1 cast in " + oneIn + " with this setup."));
     }
 
+    // What came out of a chest or a lost tackle box, as a reminder once the
+    // reveal is closed.
+    if (Array.isArray(outcome.granted) && outcome.granted.length > 0) {
+        card.appendChild(makeElement("p", "outcome-line",
+            "Inside: " + outcome.granted.map(result => result.gear.name
+                + (result.isBonus ? " (bonus!)" : "")).join(", ") + "."));
+    }
+
     if (outcome.kind === "released") {
         card.appendChild(makeElement("p", "outcome-hint",
             "Your livewell is full, so it went back in the water. It is recorded in your journal."

@@ -47,7 +47,9 @@ function bestRarityInBox(store, results) {
  * Shows the contents of an opened box.
  *
  * results comes from crates.js. overflow lists anything that would not fit in
- * the gear inventory - those get a Sell button rather than being lost.
+ * the gear inventory - those get a choice (sell it, or sell something else to
+ * make room) rather than being lost. A result marked isBonus is an extra item
+ * on top of the box's own (loot_bonus_items) and gets its own celebration.
  */
 function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
 
@@ -96,6 +98,11 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         if (pendingTimer !== null) {
             window.clearTimeout(pendingTimer);
         }
+        // Nothing that did not fit is ever lost: whatever is still waiting
+        // is sold on the way out. (Angel, 2026-10-04.)
+        if (sellUnsettledOverflow(store, app.gameState, overflow) > 0) {
+            app.save();
+        }
         if (overlay.parentNode) {
             overlay.parentNode.removeChild(overlay);
         }
@@ -118,7 +125,8 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         // which css/components.css uses to swap out the bouncy entrance for
         // something steadier - it was owed, not lucky.
         const card = makeElement("div", "reveal-card reveal-" + rarity
-            + (result.wasPity ? " reveal-card-pity" : ""));
+            + (result.wasPity ? " reveal-card-pity" : "")
+            + (result.isBonus ? " reveal-card-bonus" : ""));
 
         const heading = makeElement("div", "gear-heading");
         heading.appendChild(makeElement("span", "gear-name", gearEntry.name));
@@ -128,7 +136,9 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         card.appendChild(makeElement("div", "reveal-kind",
             describeStoreName(gearEntry._storeName)));
 
-        if (result.wasPity) {
+        if (result.isBonus) {
+            card.appendChild(makeElement("div", "reveal-flag reveal-flag-bonus", "Bonus item!"));
+        } else if (result.wasPity) {
             card.appendChild(makeElement("div", "reveal-flag",
                 "Owed to you - the counter came due"));
         } else if (result.wasGuaranteed) {
@@ -140,28 +150,118 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         }
 
         // Anything that did not fit gets a way out, so nothing is ever lost
-        // silently to a full inventory.
-        const didNotFit = overflow.indexOf(result) >= 0;
-        if (didNotFit) {
-            card.appendChild(makeElement("p", "warn-line",
-                "No room in your gear inventory."));
-
-            const price = gearSellPrice(store, gearEntry, result.rarityGiven);
-            const sellButton = makeButton("Sell it for " + formatMoney(price),
-                "secondary-button", function () {
-                    app.gameState.money += price;
-                    recordMoney(app.gameState, "earned", "gear", price);
-                    recordEvent(app.store, app.gameState,
-                        "Sold a " + gearEntry.name + " straight out of the box.", "neutral");
-                    sellButton.disabled = true;
-                    sellButton.textContent = "Sold for " + formatMoney(price);
-                    app.save();
-                });
-            card.appendChild(sellButton);
+        // to a full inventory (Angel, 2026-10-04): sell the new item, or sell
+        // something already in the bag to make room for it.
+        if (overflow.indexOf(result) >= 0) {
+            card.appendChild(makeOverflowChoices(result));
         }
 
         return card;
     }
+
+    /**
+     * The two ways out for one item that did not fit: sell it, or pick
+     * something from the bag to sell in its place. The block redraws itself
+     * once the player has chosen.
+     */
+    function makeOverflowChoices(result) {
+        const block = makeElement("div", "overflow-choices");
+        const isBait = overflowStoreName(result) === "bait";
+
+        function settledLine(text) {
+            clearChildren(block);
+            block.appendChild(makeElement("p", "overflow-settled", text));
+            updateFinishText();
+        }
+
+        function drawChoices() {
+            clearChildren(block);
+            block.appendChild(makeElement("p", "warn-line",
+                isBait ? "No room in your bait box." : "No room in your gear inventory."));
+
+            const price = overflowSellPrice(store, result);
+            const buttons = makeElement("div", "overflow-buttons");
+            buttons.appendChild(makeButton("Sell it for " + formatMoney(price), "secondary-button", function () {
+                const sold = sellOverflowItem(store, app.gameState, result);
+                if (sold.ok) {
+                    app.save();
+                    settledLine("Sold for " + formatMoney(sold.earned) + ".");
+                }
+            }));
+
+            const roomMakers = listRoomMakers(store, app.gameState, result);
+            if (roomMakers.length > 0) {
+                buttons.appendChild(makeButton("Keep it - sell something else", "primary-button", drawRoomMakers));
+            }
+            block.appendChild(buttons);
+        }
+
+        function drawRoomMakers() {
+            clearChildren(block);
+            block.appendChild(makeElement("p", "overflow-pick-title",
+                "Pick one to sell. " + result.gear.name + " takes its place."));
+
+            const list = makeElement("div", "overflow-pick-list");
+            for (const row of listRoomMakers(store, app.gameState, result)) {
+                const button = makeElement("button", "overflow-pick-row overflow-pick-" + row.rarity);
+                button.type = "button";
+                const nameLine = makeElement("span", "overflow-pick-name", row.name);
+                if (row.inUse) {
+                    nameLine.appendChild(makeElement("span", "overflow-pick-inuse", " (in use)"));
+                }
+                button.appendChild(nameLine);
+                const ownedEntry = row.kind === "bait" ? store.byId[row.id] : null;
+                const kindText = row.kind === "bait"
+                    ? describeStoreName(ownedEntry ? ownedEntry._storeName : "baits")
+                    : describeStoreName((store.byId[(app.gameState.inventory.gear
+                        .find(instance => instance.instanceId === row.id) || {}).contentId] || {})._storeName);
+                button.appendChild(makeElement("span", "overflow-pick-kind", kindText));
+                button.appendChild(makeTag(capitaliseFirstLetter(row.rarity), row.rarity));
+                button.appendChild(makeElement("span", "overflow-pick-price", formatMoney(row.price)));
+                button.addEventListener("click", function () {
+                    const swapped = swapOverflowIn(store, app.gameState, result, row.kind, row.id);
+                    app.save();
+                    if (swapped.ok) {
+                        settledLine("Kept! Sold your " + row.name + " for " + formatMoney(swapped.earned)
+                            + " to make room.");
+                    } else if (result.settled === "sold") {
+                        settledLine(swapped.message);
+                    } else {
+                        drawRoomMakers();
+                    }
+                });
+                list.appendChild(button);
+            }
+            block.appendChild(list);
+            block.appendChild(makeButton("Back", "secondary-button overflow-back", drawChoices));
+        }
+
+        drawChoices();
+        return block;
+    }
+
+    /**
+     * A bonus item is its own little event (Angel, 2026-10-04): its own
+     * sound, a flash across the box and a "Bonus!" that bursts out over it.
+     */
+    function celebrateBonus() {
+        playSound(app, "crate_bonus");
+        const burst = makeElement("div", "bonus-burst");
+        burst.appendChild(makeElement("span", "bonus-burst-text", "Bonus!"));
+        panel.appendChild(burst);
+        panel.classList.remove("reveal-panel-bonus");
+        void panel.offsetWidth;
+        panel.classList.add("reveal-panel-bonus");
+        window.setTimeout(function () {
+            if (burst.parentNode) {
+                burst.parentNode.removeChild(burst);
+            }
+        }, 1600);
+    }
+
+    // The "1 of 2" count covers the box's own slots only, so a bonus item is
+    // a real surprise rather than something the counter gave away.
+    const ownSlotCount = results.filter(result => !result.isBonus).length;
 
     /**
      * Reveals the next slot, then queues the one after it. The sound is the
@@ -180,24 +280,57 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         revealedCount += 1;
 
         cardArea.appendChild(makeRevealCard(result));
-        subtitle.textContent = revealedCount + " of " + results.length;
 
-        playSound(app, result.wasPity ? "crate_pity" : "crate_reveal_" + result.rarityGiven);
+        if (result.isBonus) {
+            subtitle.textContent = "Bonus item!";
+            celebrateBonus();
+        } else {
+            subtitle.textContent = Math.min(revealedCount, ownSlotCount) + " of " + ownSlotCount;
+            playSound(app, result.wasPity ? "crate_pity" : "crate_reveal_" + result.rarityGiven);
+        }
 
+        // A bonus item still to come gets a held breath first, and a hint
+        // that the box is not empty yet.
+        const nextResult = results[revealedCount];
+        if (nextResult && nextResult.isBonus) {
+            subtitle.textContent = "Wait... there's something else in here!";
+        }
         pendingTimer = window.setTimeout(revealNext,
-            revealedCount < results.length
-                ? pauseBeforeRevealing(store, results[revealedCount].rarityGiven)
+            nextResult
+                ? pauseBeforeRevealing(store, nextResult.rarityGiven) + (nextResult.isBonus ? 650 : 0)
                 : 300);
     }
 
+    let finished = false;
+
     function finishRevealing() {
         pendingTimer = null;
-        subtitle.textContent = overflow.length > 0
-            ? "Some of it would not fit. Sell it above, or it stays in the box."
-            : "All of it is in your gear inventory.";
+        finished = true;
+        updateFinishText();
+    }
+
+    /**
+     * The closing line and the Done button, redrawn whenever an item that
+     * did not fit gets sorted out. Pressing Done with anything still waiting
+     * sells it, so nothing is ever thrown away.
+     */
+    function updateFinishText() {
+        if (!finished) {
+            return;
+        }
+        const waiting = overflow.filter(result => !result.settled);
+        const bonusCount = results.filter(result => result.isBonus).length;
+        const bonusText = bonusCount === 0 ? ""
+            : bonusCount === 1 ? "A bonus item on top! " : bonusCount + " bonus items on top! ";
+
+        subtitle.textContent = bonusText + (waiting.length > 0
+            ? "Your bag is full. Sell the new item, or sell something you have to keep it."
+                + " Anything left when you press Done is sold for you."
+            : overflow.length > 0 ? "All sorted." : "All of it is in your gear inventory.");
 
         clearChildren(footer);
-        footer.appendChild(makeButton("Done", "primary-button", closeOverlay));
+        footer.appendChild(makeButton(waiting.length > 0 ? "Done (sell the rest)" : "Done",
+            "primary-button", closeOverlay));
     }
 
     /**
@@ -215,9 +348,14 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         if (stage.parentNode) {
             stage.parentNode.removeChild(stage);
         }
+        let skippedPastBonus = false;
         while (revealedCount < results.length) {
+            skippedPastBonus = skippedPastBonus || results[revealedCount].isBonus === true;
             cardArea.appendChild(makeRevealCard(results[revealedCount]));
             revealedCount += 1;
+        }
+        if (skippedPastBonus) {
+            celebrateBonus();
         }
         finishRevealing();
     }

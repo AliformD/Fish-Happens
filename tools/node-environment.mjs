@@ -97,6 +97,8 @@ const NAMES_THE_TOOLS_USE = [
     "isLocationUnlocked", "unlockLocation", "findTierGateway", "findUnlockBlocker", "travelToLocation", "computeTravelFee", "describeSeasonProgress",
     "isBoatRentalActive", "listFishableDepths", "listBoatDepths", "refreshBoatRental", "refreshBoatOwnership", "rentBoat",
     "openTackleBox", "rollTackleBoxContents", "boxesUntilPity", "rollSpecialGrants",
+    "rollBonusItemCount", "isOpenedOnCatch", "getSunkenChest", "rollsOnItsOwn",
+    "overflowSellPrice", "sellOverflowItem", "listRoomMakers", "swapOverflowIn", "sellUnsettledOverflow",
     "findGearOfRarity", "pickGearOfRarity", "rollRarity", "rarityToStampOnInstance",
     "rollGearTier", "listGearInPool", "tierChoicesFor", "GEAR_POOL_GROUPS",
     "buyUpgrade", "playerOwnsUpgrade", "upgradeIsAvailable", "describeUpgradeChain",

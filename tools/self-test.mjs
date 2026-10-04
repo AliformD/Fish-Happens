@@ -2350,7 +2350,10 @@ check("what gets hooked comes out in the same proportions the old single-roll ca
     // The four most likely things in the old pool, each within 2.5 points.
     return oldPool.weighted.slice(0, 4).every(item =>
         Math.abs((hookedCounts[item.catchable.id] || 0) / hookedTotal - expectedShare[item.catchable.id]) < 0.025)
-        && Object.keys(hookedCounts).every(id => expectedShare[id] !== undefined);
+        // The Sunken Chest rolls on its own, outside the old pool, so it is
+        // the one thing allowed to turn up here that the pool never listed.
+        && Object.keys(hookedCounts).every(id => expectedShare[id] !== undefined
+            || id === store.gameConfig.sunken_chest.catchable_id);
 })());
 
 check("and nothing bites about as often as three fish in a row all refusing", (function () {
@@ -2993,7 +2996,10 @@ check("a box gives exactly as many slots as it promises",
     (function () {
         const state = richPlayer();
         for (let attempt = 0; attempt < 200; attempt++) {
-            if (rollTackleBoxContents(store, state, boxToTest).length !== boxToTest.slots) {
+            // Bonus items (loot_bonus_items) ride on top of the box's own
+            // slots, so only the box's own slots are counted here.
+            const ownSlots = rollTackleBoxContents(store, state, boxToTest).filter(result => !result.isBonus);
+            if (ownSlots.length !== boxToTest.slots) {
                 return false;
             }
         }
@@ -8876,6 +8882,210 @@ check("an older save with no money book still loads, with an empty one",
 check("the money book loads before world.js, which writes the end-of-day recap",
     indexHtmlText.indexOf("js/game/ledger.js") > 0
         && indexHtmlText.indexOf("js/game/ledger.js") < indexHtmlText.indexOf("js/game/world.js"));
+
+group("Sunken chests, bonus items and the full-bag safety net (Angel, 2026-10-04)");
+
+const {
+    rollBonusItemCount, isOpenedOnCatch, getSunkenChest, rollsOnItsOwn,
+    overflowSellPrice, sellOverflowItem, listRoomMakers, swapOverflowIn, sellUnsettledOverflow
+} = api;
+
+// Runs fn with some game_config blocks swapped out, then puts them back.
+function withConfig(overrides, fn) {
+    const saved = {};
+    for (const key of Object.keys(overrides)) {
+        saved[key] = store.gameConfig[key];
+        store.gameConfig[key] = overrides[key];
+    }
+    try {
+        return fn();
+    } finally {
+        for (const key of Object.keys(saved)) {
+            store.gameConfig[key] = saved[key];
+        }
+    }
+}
+
+const chestEntry = store.byId[store.gameConfig.sunken_chest.catchable_id];
+
+check("the Sunken Chest exists, is opened on the spot and draws rods, reels and lines",
+    Boolean(chestEntry) && isOpenedOnCatch(chestEntry) && chestEntry.grants.pool === "rods_reels_lines"
+        && !chestEntry.requires);
+
+check("the chest never sits in the normal catch pools, so no setup changes its odds",
+    previewPool(store, biteTestGear, biteTestWorld, false).weighted.every(item => !rollsOnItsOwn(store, item.catchable))
+        && buildSpawnPool(store, biteTestGear, biteTestWorld, biteTestState).weighted
+            .every(item => !rollsOnItsOwn(store, item.catchable)));
+
+check("the chest turns up at its set rate, with a good setup or a hopeless one, at every venue",
+    (function () {
+        const chance = getSunkenChest(store).chance;
+        const hopelessGear = Object.assign({}, biteTestGear, { bait: null, lure: null });
+        const casts = 15000;
+        for (const place of ["cypress_creek_texas", "nile_river_egypt", "lake_erie", "offshore_wreck"]) {
+            for (const gear of [biteTestGear, hopelessGear]) {
+                const world = Object.assign({}, biteTestWorld, { location: place });
+                let chests = 0;
+                for (let index = 0; index < casts; index++) {
+                    const spawn = rollEncounterSpawn(store, gear, world, biteTestState);
+                    if (spawn.hooked && spawn.hooked.catchable === chestEntry) {
+                        chests += 1;
+                    }
+                }
+                if (Math.abs(chests / casts - chance) > chance * 0.35) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })(), "1 in " + store.gameConfig.sunken_chest.one_in_casts + " casts");
+
+check("a chest from each tier holds that tier's tackle-box gear - never bait, lures or rigs",
+    withConfig({ loot_bonus_items: { chance: 0 } }, function () {
+        const allowed = ["rods", "reels", "lines"];
+        for (const place of ["cypress_creek_texas", "river_bend", "lake_erie", "offshore_wreck"]) {
+            const state = createNewGameState(store);
+            state.world.location = place;
+            const tier = store.byId[place].tier;
+            let ownTier = 0;
+            for (let index = 0; index < 300; index++) {
+                const grants = rollSpecialGrants(store, state, chestEntry);
+                if (grants.length !== 1 || !allowed.includes(grants[0].gear._storeName)) {
+                    return false;
+                }
+                if (grants[0].gear.tier === tier) {
+                    ownTier += 1;
+                }
+            }
+            if (ownTier < 200) {
+                return false;
+            }
+        }
+        return true;
+    }));
+
+check("a landed chest is opened, never takes a livewell slot, and still works with the livewell full",
+    withConfig({ loot_bonus_items: { chance: 0 } }, function () {
+        const state = richPlayer();
+        const livewellCap = getCapacity(store, state, "livewell");
+        while (state.inventory.livewell.length < livewellCap) {
+            state.inventory.livewell.push({ instanceId: "fill" + state.inventory.livewell.length, contentId: "bluegill" });
+        }
+        const gearBefore = state.inventory.gear.length;
+        const session = {
+            catchResult: { catchable: chestEntry, sizeInPounds: null, conditions: { location: state.world.location } },
+            gearMessages: [], worldChanges: []
+        };
+        const outcome = finishCastLanded(store, state, session, 1);
+        return outcome.kind === "landed" && outcome.storedItem === null
+            && outcome.granted.length === 1 && state.inventory.gear.length === gearBefore + 1
+            && state.inventory.livewell.length === livewellCap;
+    }));
+
+check("bonus items: the 7% chance is rolled again for each extra, and capped",
+    (function () {
+        const opens = 40000;
+        let twoOrMore = 0;
+        let threeOrMore = 0;
+        for (let index = 0; index < opens; index++) {
+            const extra = rollBonusItemCount(store);
+            if (extra >= 1) { twoOrMore += 1; }
+            if (extra >= 2) { threeOrMore += 1; }
+        }
+        const chance = store.gameConfig.loot_bonus_items.chance;
+        const capped = withConfig({ loot_bonus_items: { chance: 1, max_extra: 3 } }, () => rollBonusItemCount(store));
+        const off = withConfig({ loot_bonus_items: { chance: 0, max_extra: 3 } }, () => rollBonusItemCount(store));
+        return chance === 0.07
+            && Math.abs(twoOrMore / opens - chance) < 0.01
+            && Math.abs(threeOrMore / opens - chance * chance) < 0.003
+            && capped === 3 && off === 0;
+    })());
+
+check("a bought box's bonus items are marked, come from the same pool, and are stowed like the rest",
+    withConfig({ loot_bonus_items: { chance: 1, max_extra: 2 } }, function () {
+        const baitBox = store.lists.tackleboxes.find(box => box.id === "creek_bait_box");
+        const tackleBox = store.lists.tackleboxes.find(box => box.id === "creek_tackle_box");
+        const state = richPlayer();
+        const gearBefore = state.inventory.gear.length;
+        const opened = openTackleBox(store, state, tackleBox.id);
+        const bait = rollTackleBoxContents(store, state, baitBox);
+        const baitStores = GEAR_POOL_GROUPS.baits_lures_rigs;
+        return opened.ok && opened.results.length === 3
+            && opened.results.filter(result => result.isBonus).length === 2
+            && opened.results.every(result => ["rods", "reels", "lines"].includes(result.gear._storeName))
+            && state.inventory.gear.length === gearBefore + 3
+            && bait.length === 3 && bait.every(result => baitStores.includes(result.gear._storeName));
+    }));
+
+check("a fished-up chest gets bonus items too",
+    withConfig({ loot_bonus_items: { chance: 1, max_extra: 2 } }, function () {
+        const state = createNewGameState(store);
+        const grants = rollSpecialGrants(store, state, chestEntry);
+        return grants.length === 3 && grants.filter(result => result.isBonus).length === 2;
+    }));
+
+// A player whose gear bag is completely full, for the safety net below.
+function fullBagPlayer() {
+    const state = createNewGameState(store);
+    refreshWorld(store, state);
+    const cap = getCapacity(store, state, "gear");
+    const filler = store.lists.rods.find(rod => gearSellPrice(store, rod, rod.rarity) > 0);
+    while (state.inventory.gear.length < cap) {
+        addGear(store, state, filler.id);
+    }
+    return state;
+}
+
+check("buying a box with a full bag hands the item back to deal with, not into thin air",
+    withConfig({ loot_bonus_items: { chance: 0 } }, function () {
+        const state = fullBagPlayer();
+        state.money = 100000;
+        const opened = openTackleBox(store, state, "creek_tackle_box");
+        return opened.ok && opened.overflow.length === 1;
+    }));
+
+check("selling the new item straight out of the box pays its price and goes in the money book",
+    withConfig({ loot_bonus_items: { chance: 0 } }, function () {
+        const state = fullBagPlayer();
+        state.money = 1000;
+        const opened = openTackleBox(store, state, "creek_tackle_box");
+        const moneyBefore = state.money;
+        const price = overflowSellPrice(store, opened.overflow[0]);
+        const sold = sellOverflowItem(store, state, opened.overflow[0]);
+        const again = sellOverflowItem(store, state, opened.overflow[0]);
+        const gearRow = summariseToday(state).earned.find(row => row.key === "gear");
+        return sold.ok && !again.ok && state.money === moneyBefore + price
+            && opened.overflow[0].settled === "sold" && gearRow && gearRow.amount === price;
+    }));
+
+check("selling something from the bag makes room and keeps the new item",
+    withConfig({ loot_bonus_items: { chance: 0 } }, function () {
+        const state = fullBagPlayer();
+        state.money = 1000;
+        const opened = openTackleBox(store, state, "creek_tackle_box");
+        const newItem = opened.overflow[0];
+        const choices = listRoomMakers(store, state, newItem);
+        const pick = choices[0];
+        const moneyBefore = state.money;
+        const swapped = swapOverflowIn(store, state, newItem, pick.kind, pick.id);
+        return choices.length === state.inventory.gear.length && swapped.ok
+            && newItem.settled === "kept"
+            && !state.inventory.gear.some(instance => instance.instanceId === pick.id)
+            && state.inventory.gear.some(instance => instance.contentId === newItem.gear.id)
+            && state.money === moneyBefore + pick.price;
+    }));
+
+check("closing the reveal with something still unsorted sells it rather than losing it",
+    withConfig({ loot_bonus_items: { chance: 1, max_extra: 1 } }, function () {
+        const state = fullBagPlayer();
+        state.money = 1000;
+        const opened = openTackleBox(store, state, "creek_tackle_box");
+        sellOverflowItem(store, state, opened.overflow[0]);
+        const moneyBefore = state.money;
+        const earned = sellUnsettledOverflow(store, state, opened.overflow);
+        return opened.overflow.length === 2 && earned === overflowSellPrice(store, opened.overflow[1])
+            && state.money === moneyBefore + earned && opened.overflow.every(result => result.settled === "sold");
+    }));
 
 // ---------------------------------------------------------------------------
 
