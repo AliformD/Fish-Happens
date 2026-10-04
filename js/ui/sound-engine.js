@@ -197,7 +197,7 @@ function loadFileSounds(app) {
  * Plays an already-decoded file sound. Returns false when it is not loaded
  * (or Web Audio failed), so the caller can fall back to an <audio> element.
  */
-function playDecodedSound(descriptor, volume, endsWithStage) {
+function playDecodedSound(descriptor, volume, endsWithStage, pitchRatio) {
     const buffer = decodedSounds[descriptor.id];
     const context = getSharedAudioContext();
     if (!buffer || !context) {
@@ -221,12 +221,13 @@ function playDecodedSound(descriptor, volume, endsWithStage) {
     const gainNode = context.createGain();
     source.buffer = buffer;
     source.loop = false;
+    source.playbackRate.value = pitchRatio;
     gainNode.gain.value = volume;
     source.connect(gainNode);
     gainNode.connect(context.destination);
     source.start();
 
-    const entry = trackPlayingEffect(descriptor.id, endsWithStage === true, buffer.duration * 1000, function () {
+    const entry = trackPlayingEffect(descriptor.id, endsWithStage === true, buffer.duration * 1000 / pitchRatio, function () {
         source.stop();
     });
     source.onended = function () {
@@ -236,9 +237,9 @@ function playDecodedSound(descriptor, volume, endsWithStage) {
     return true;
 }
 
-function playFileSound(descriptor, volume, endsWithStage) {
+function playFileSound(descriptor, volume, endsWithStage, pitchRatio) {
     try {
-        if (playDecodedSound(descriptor, volume, endsWithStage)) {
+        if (playDecodedSound(descriptor, volume, endsWithStage, pitchRatio)) {
             return;
         }
     } catch (decodedError) {
@@ -258,9 +259,15 @@ function playFileSound(descriptor, volume, endsWithStage) {
         element.loop = false;
         element.currentTime = 0;
         element.volume = volume;
+        // A raised pitch plays the file faster. preservesPitch off, or the
+        // browser would keep the pitch and only change the speed.
+        element.preservesPitch = false;
+        element.mozPreservesPitch = false;
+        element.webkitPreservesPitch = false;
+        element.playbackRate = pitchRatio;
 
         const knownLengthMs = isFinite(element.duration) && element.duration > 0
-            ? element.duration * 1000
+            ? element.duration * 1000 / pitchRatio
             : EFFECT_LONGEST_MS;
         const entry = trackPlayingEffect(descriptor.id, endsWithStage === true, knownLengthMs, function () {
             element.pause();
@@ -280,7 +287,7 @@ function playFileSound(descriptor, volume, endsWithStage) {
     }
 }
 
-function playSynthSound(descriptor, volume, endsWithStage) {
+function playSynthSound(descriptor, volume, endsWithStage, pitchRatio) {
     try {
         const context = getSharedAudioContext();
         if (!context) {
@@ -289,7 +296,7 @@ function playSynthSound(descriptor, volume, endsWithStage) {
 
         const synth = descriptor.synth || {};
         const durationSeconds = (typeof synth.duration_ms === "number" ? synth.duration_ms : 60) / 1000;
-        const frequency = typeof synth.frequency === "number" ? synth.frequency : 440;
+        const frequency = (typeof synth.frequency === "number" ? synth.frequency : 440) * pitchRatio;
 
         const oscillator = context.createOscillator();
         const gainNode = context.createGain();
@@ -330,6 +337,9 @@ function playSynthSound(descriptor, volume, endsWithStage) {
  *
  * options.endsWithStage: true for a sound that belongs to one stage of a
  * catch - it is cut off when that stage ends (see stopStageSounds).
+ * options.pitchSteps: semitones to raise (or, below 0, lower) the sound by -
+ * 12 is one octave up. Used by the Rod pull, where each good press in a row
+ * plays a little higher.
  */
 function playSound(app, soundId, options) {
     try {
@@ -346,10 +356,14 @@ function playSound(app, soundId, options) {
         loadFileSounds(app);
 
         const endsWithStage = !!(options && options.endsWithStage);
+        const pitchSteps = options && typeof options.pitchSteps === "number" && isFinite(options.pitchSteps)
+            ? Math.max(-24, Math.min(24, options.pitchSteps))
+            : 0;
+        const pitchRatio = Math.pow(2, pitchSteps / 12);
         if (descriptor.kind === "synth") {
-            playSynthSound(descriptor, volume, endsWithStage);
+            playSynthSound(descriptor, volume, endsWithStage, pitchRatio);
         } else {
-            playFileSound(descriptor, volume, endsWithStage);
+            playFileSound(descriptor, volume, endsWithStage, pitchRatio);
         }
     } catch (outerError) {
         // Belt and braces - see the file header. Sound must never be able to

@@ -45,8 +45,27 @@ function getRodPullConfig(store) {
         breathMs: numberOr("breath_ms", 800),
         firstMissEscape: numberOr("first_miss_escape", 0.25),
         escapePerExtraMiss: numberOr("escape_per_extra_miss", 0.28),
-        nonFishCatchAfter: numberOr("non_fish_catch_after", 0.95)
+        nonFishCatchAfter: numberOr("non_fish_catch_after", 0.95),
+        hitPitchSteps: Array.isArray(config.hit_pitch_steps)
+            ? config.hit_pitch_steps.filter(step => typeof step === "number" && isFinite(step))
+            : []
     };
+}
+
+/**
+ * How many semitones to raise the hit sound for one good press, so a run
+ * of good presses climbs a scale (Angel, 2026-10-04). hitsInARow counts this
+ * press: 1 is the first good press, 2 the next... A miss starts the count
+ * over. Past the end of rod_pull.hit_pitch_steps the pitch stays on the top
+ * note rather than climbing forever. No list (or an empty one) means 0 -
+ * every hit at its normal pitch, as before.
+ */
+function computeRodPullHitPitchStep(store, hitsInARow) {
+    const steps = getRodPullConfig(store).hitPitchSteps;
+    if (steps.length === 0 || !(hitsInARow >= 1)) {
+        return 0;
+    }
+    return steps[Math.min(Math.floor(hitsInARow), steps.length) - 1];
 }
 
 /**

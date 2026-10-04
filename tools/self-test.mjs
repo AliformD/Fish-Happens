@@ -32,7 +32,7 @@ const {
     judgeBiteReaction, applyQuickHook, computeSlowReactionEscapeChance, rollSlowReactionEscape,
     decideCatchAfterHookset, finishCastEscaped,
     buildRodPullPattern, computeRodPullRhythm, judgeRodPullPress, findMissedRodPullBeats,
-    computeRodPullMissEscapeChance, computeCatchAfterRodPullChance,
+    computeRodPullMissEscapeChance, computeCatchAfterRodPullChance, computeRodPullHitPitchStep,
     computeMaxDragLb, getDragFraction, setDragFraction, computeDragSettingLb, computeDragEffects,
     createFightSession, advanceFight, describeFightLoss,
     computeRetrieveSpeed, getReelInConfig, createReelInSession, computeReelInBaseSeconds, advanceReelIn, reelInTap,
@@ -939,6 +939,11 @@ check("a beat that goes by without a press is a miss - only once it is past the 
     const done = findMissedRodPullBeats(store, beatTimes, [true, false, false], 1600 + rodPullConfig.grace_ms);
     // With the first beat already played, only the second has gone by unplayed.
     return early.length === 0 && late.join() === "0" && done.join() === "1";
+})());
+
+check("good presses in a row climb a major scale, stay on the top note, and start over from the bottom", (function () {
+    const steps = [1, 2, 3, 4, 5, 6, 7, 8, 9, 20].map(hits => computeRodPullHitPitchStep(store, hits));
+    return steps.join(",") === "0,2,4,5,7,9,11,12,12,12" && computeRodPullHitPitchStep(store, 0) === 0;
 })());
 
 check("each miss in an encounter is likelier to lose the fish: 25%, 53%, 81%, then certain", (function () {
