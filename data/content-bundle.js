@@ -10654,6 +10654,16 @@ defineContent("game_config.json", {
     },
     "default_one_in_casts": 40
   },
+  "_comment_sunken_chest": "The Sunken Chest (Angel, 2026-10-04). A catch that can come up at ANY venue, with ANY setup, at the same steady chance: every cast rolls for it on its own, before junk and before any fish comes by, at 1 in one_in_casts. Your gear, bait, depth and time of day make no difference - that is on purpose, so it is a fun surprise and a small catch-up for anyone, but never a money machine. It is opened the moment it is landed (it never goes in the livewell) and holds what one pull from the TACKLE box of that venue's tier would (rods, reels and lines - never bait), so a creek chest is a creek box and an ocean chest is an ocean box. 150 is about once every two in-game days of fishing. Bigger = rarer. catchable_id is the item in special.json.",
+  "sunken_chest": {
+    "catchable_id": "sunken_chest",
+    "one_in_casts": 150
+  },
+  "_comment_loot_bonus_items": "Bonus items (Angel, 2026-10-04). Every time a loot box or chest is opened - bought from the shop (bait or tackle) or fished up - there is a chance of one extra item on top. That same chance is rolled again for each extra, so: 2 items about 7 in 100 opens, 3 items about 1 in 200, 4 items about 1 in 3,000. max_extra caps it so a box can never go on forever. A bonus item is rolled exactly like the box's own item. 0 turns bonuses off.",
+  "loot_bonus_items": {
+    "chance": 0.07,
+    "max_extra": 5
+  },
   "_comment_journal_cards": "The Journal's four card phases (Angel, 2026-09-27). Phase 1 is '?????'. Phase 2 comes from a glimpse - a fish that swam off from your bait or got away on the line - and shows its name jumbled up plus the hints it left. Phase 3 is the first catch: the real name and your first-found details. Phase 4 comes at full_info_catches catches and shows everything the fish needs (place, depth, time, bait, line and so on); the catches in between reveal those one bit at a time. A fish never seen at all (phase 1) can be bought up to phase 2 for buy_spotted_info_multiplier times its value, but only while you are fishing at a venue it lives in (Angel, 2026-10-01) - that gets its jumbled name plus a rumour or two about where and when it feeds. From phase 2 on the player can pay to jump ahead to phase 3 or 4 - the price is the fish's value times buy_basic_info_multiplier or buy_full_info_multiplier, never below min_price. Paying only buys the information, not the catch. The fish's value is its base_value times the tier price of the first place it lives.",
   "journal_cards": {
     "full_info_catches": 5,
@@ -15784,6 +15794,15 @@ defineContent("sounds.json", [
     "file": "assets/sounds/crate_pity.wav",
     "base_volume": 0.6,
     "description": "The pity slot landing. Deliberately calmer and steadier than the rarity chimes above - it was always coming, so it should not sound like luck."
+  },
+  {
+    "id": "crate_bonus",
+    "name": "Reveal - bonus item",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_bonus.wav",
+    "base_volume": 0.65,
+    "description": "A box or chest giving an extra item on top (Angel, 2026-10-04). A whoosh up into a bouncy run of plucked notes and a little ta-da - deliberately unlike the six rarity bells, so a bonus sounds like its own special event."
   }
 ]);
 
@@ -15897,6 +15916,21 @@ defineContent("special.json", [
         "offshore_wreck"
       ],
       "min_line_lb": 40
+    }
+  },
+  {
+    "id": "sunken_chest",
+    "name": "Sunken Chest",
+    "type": "special",
+    "family": "cache",
+    "rarity": "rare",
+    "weight": 1,
+    "base_value": 0,
+    "description": "Barnacles on the lid and a lock rusted half through. Whatever went down with it was somebody's best tackle.",
+    "grants": {
+      "pool": "rods_reels_lines",
+      "count": 1,
+      "opened_on_catch": true
     }
   }
 ]);

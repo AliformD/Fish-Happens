@@ -2103,6 +2103,161 @@ body.reduce-motion .cast-button::after {
 }
 
 /* ---------------------------------------------------------------------------
+   Bonus items and the full-bag safety net (Angel, 2026-10-04)
+   A bonus item is its own little event: the panel flashes gold, "Bonus!"
+   bursts out over the box, and the card itself drops in with a bigger bounce
+   and a gold edge. Reduce motion (base.css) turns all of the movement off.
+   --------------------------------------------------------------------------- */
+.reveal-panel {
+    position: relative;
+}
+
+.reveal-card-bonus {
+    --glow-colour: rgba(215, 165, 68, 0.55);
+    border: 1px solid var(--colour-gold);
+    border-left-width: 4px;
+    box-shadow: 0 0 18px var(--glow-colour), var(--shadow-panel);
+    animation: reveal-bonus-pop 560ms var(--ease-spring), reveal-card-glow-pulse 1.4s ease-in-out infinite 560ms;
+}
+
+@keyframes reveal-bonus-pop {
+    0%   { opacity: 0; transform: scale(0.6) rotate(-3deg); }
+    60%  { opacity: 1; transform: scale(1.06) rotate(1deg); }
+    100% { opacity: 1; transform: none; }
+}
+
+.reveal-flag-bonus {
+    background: linear-gradient(90deg, #f2cf6b, var(--colour-gold), #f2cf6b);
+    background-size: 200% 100%;
+    animation: bonus-flag-shine 1.6s linear infinite;
+}
+
+@keyframes bonus-flag-shine {
+    from { background-position: 0% 0; }
+    to   { background-position: 200% 0; }
+}
+
+.reveal-panel-bonus {
+    animation: reveal-panel-flash 700ms var(--ease-out);
+}
+
+@keyframes reveal-panel-flash {
+    0%   { box-shadow: 0 0 0 0 rgba(215, 165, 68, 0.0), var(--shadow-raised); }
+    25%  { box-shadow: 0 0 46px 8px rgba(215, 165, 68, 0.55), var(--shadow-raised); }
+    100% { box-shadow: 0 0 0 0 rgba(215, 165, 68, 0.0), var(--shadow-raised); }
+}
+
+.bonus-burst {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 38%;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.bonus-burst-text {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    font-weight: 800;
+    letter-spacing: var(--display-track);
+    color: var(--colour-gold);
+    text-shadow: 0 0 18px rgba(215, 165, 68, 0.8), 0 2px 0 rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    animation: bonus-burst 1.5s var(--ease-out) forwards;
+}
+
+@keyframes bonus-burst {
+    0%   { opacity: 0; transform: scale(0.3) rotate(-8deg); }
+    20%  { opacity: 1; transform: scale(1.25) rotate(3deg); }
+    35%  { transform: scale(1) rotate(0deg); }
+    75%  { opacity: 1; transform: scale(1) translateY(-6px); }
+    100% { opacity: 0; transform: scale(1.1) translateY(-26px); }
+}
+
+.overflow-choices {
+    margin-top: 8px;
+}
+
+.overflow-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.overflow-settled {
+    margin-top: 6px;
+    color: var(--colour-text-quiet);
+    font-size: 0.86rem;
+}
+
+.overflow-pick-title {
+    font-size: 0.86rem;
+    margin-bottom: 6px;
+}
+
+.overflow-pick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 260px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+}
+
+.overflow-pick-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    cursor: pointer;
+}
+
+.overflow-pick-row:hover,
+.overflow-pick-row:focus-visible {
+    border-color: var(--colour-gold);
+}
+
+.overflow-pick-name {
+    flex: 1;
+    font-weight: 600;
+}
+
+.overflow-pick-kind {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--colour-text-faint);
+}
+
+.overflow-pick-inuse {
+    font-weight: 400;
+    color: var(--colour-text-faint);
+}
+
+.overflow-pick-price {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* A chest pulled out of the water: the same box the reveal opens, gone
+   green with age. */
+.crate-icon-sunken .crate-body,
+.crate-icon-sunken .crate-lid-shape { fill: #3d5a4c; }
+.crate-icon-sunken .crate-band      { fill: #6b7d5a; }
+.crate-icon-sunken .crate-latch     { fill: #a8843c; }
+
+/* ---------------------------------------------------------------------------
    THE SHOP
    --------------------------------------------------------------------------- */
 
