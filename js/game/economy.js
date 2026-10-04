@@ -167,7 +167,7 @@ function computeBonusMultiplier(store, gameState, catchable, caughtItem) {
     let multiplier = 1;
 
     for (const bonus of (gameState.activeBonuses || [])) {
-        if (bonusAppliesTo(store, bonus, catchable, caughtItem)) {
+        if (bonusAppliesTo(store, bonus, catchable, caughtItem, gameState)) {
             multiplier = multiplier * bonus.multiplier;
         }
     }
@@ -183,7 +183,7 @@ function listBonusesApplyingTo(store, gameState, catchable, caughtItem) {
     const matching = [];
 
     for (const bonus of (gameState.activeBonuses || [])) {
-        if (bonusAppliesTo(store, bonus, catchable, caughtItem)) {
+        if (bonusAppliesTo(store, bonus, catchable, caughtItem, gameState)) {
             matching.push(bonus);
         }
     }

@@ -55,6 +55,9 @@ function getBonusConfig(store) {
             ? config.trophy_min_fraction : 0.75,
         panSizeMaximumFraction: typeof config.pan_size_max_fraction === "number"
             ? config.pan_size_max_fraction : 0.4,
+        dietTags: config.diet_tags || { worm: "worms", minnow: "minnows", insect: "insects" },
+        newcomerBelowCount: typeof config.newcomer_below_count === "number"
+            ? config.newcomer_below_count : 5,
         urgentBelowHours: typeof config.urgent_below_hours === "number"
             ? config.urgent_below_hours : 5
     };
@@ -162,6 +165,81 @@ function listDiscoveredMarketTargets(store, gameState) {
 }
 
 /**
+ * Every value a fish lists for one of its requires fields, at any place -
+ * its own "requires" plus each place's "requires_at" swap. A fish that only
+ * takes worms at one spot still counts as a worm eater.
+ */
+function listRequirementValues(catchable, fieldName) {
+    const values = [];
+    const blocks = [catchable.requires || {}];
+    for (const placeBlock of Object.values(catchable.requires_at || {})) {
+        blocks.push(placeBlock || {});
+    }
+    for (const block of blocks) {
+        for (const value of (Array.isArray(block[fieldName]) ? block[fieldName] : [])) {
+            if (!values.includes(value)) {
+                values.push(value);
+            }
+        }
+    }
+    return values;
+}
+
+/**
+ * A weight that reads like a number a person would say: 3 lb, 15 lb, 40 lb.
+ * Half of a species' biggest size, so a "fish over" want is reachable.
+ */
+function heavyweightThresholdFor(catchable) {
+    const biggest = catchable.size_lb && typeof catchable.size_lb.max === "number" ? catchable.size_lb.max : 0;
+    const half = biggest / 2;
+    if (half < 1) {
+        return null;
+    }
+    if (half < 10) {
+        return Math.round(half);
+    }
+    if (half < 50) {
+        return Math.round(half / 5) * 5;
+    }
+    return Math.round(half / 10) * 10;
+}
+
+/**
+ * The extra want targets added in round 3 (Angel, 2026-10-04): depths, baits
+ * and weights read from the species the player has caught (or every species,
+ * with no player), so they never ask for something not found yet.
+ */
+function listExtraMarketTargets(store, speciesIds) {
+    const config = getBonusConfig(store);
+    const depths = [];
+    const diets = [];
+    const weights = [];
+
+    for (const id of speciesIds) {
+        const catchable = store.byId[id];
+        if (!catchable) {
+            continue;
+        }
+        for (const depth of listRequirementValues(catchable, "depth")) {
+            if (!depths.includes(depth)) {
+                depths.push(depth);
+            }
+        }
+        for (const tag of listRequirementValues(catchable, "bait_tags")) {
+            if (config.dietTags[tag] && !diets.includes(tag)) {
+                diets.push(tag);
+            }
+        }
+        const weight = heavyweightThresholdFor(catchable);
+        if (weight !== null && !weights.includes(weight)) {
+            weights.push(weight);
+        }
+    }
+
+    return { depths: depths, diets: diets, weights: weights };
+}
+
+/**
  * The short name a want goes by on the board - "Bass are in demand",
  * "Trophy fish". Built from what the want is about rather than stored once,
  * so a name tidied up here (Angel, 2026-10-04: "Trophy catches only" made it
@@ -192,6 +270,19 @@ function describeBonusLabel(store, bonus) {
     }
     if (bonus.kind === "pan_size") {
         return "Pan-size fish";
+    }
+    if (bonus.kind === "depth") {
+        return capitaliseFirstLetter(target === "mid" ? "mid-water" : target + " water") + " fish";
+    }
+    if (bonus.kind === "diet") {
+        const words = getBonusConfig(store).dietTags[target] || readableId(target);
+        return "Fish that eat " + words;
+    }
+    if (bonus.kind === "heavyweight") {
+        return "Fish over " + target + " lb";
+    }
+    if (bonus.kind === "newcomer") {
+        return "Something new";
     }
     return bonus.label || "";
 }
@@ -264,6 +355,19 @@ function describeBonusDetails(store, gameState, bonus) {
         const location = findById(store, bonus.targetValue);
         text = "Any fish caught at " + (location ? location.name : readableId(bonus.targetValue)) + pays;
 
+    } else if (bonus.kind === "depth") {
+        text = "Any fish that lives in " + (bonus.targetValue === "mid" ? "mid" : bonus.targetValue)
+            + " water" + pays;
+
+    } else if (bonus.kind === "diet") {
+        text = "Any fish that bites on " + (config.dietTags[bonus.targetValue] || readableId(bonus.targetValue)) + pays;
+
+    } else if (bonus.kind === "heavyweight") {
+        text = "Any fish weighing " + bonus.targetValue + " lb or more" + pays;
+
+    } else if (bonus.kind === "newcomer") {
+        text = "Any species you have caught fewer than " + config.newcomerBelowCount + " times" + pays;
+
     } else if (bonus.kind === "junk") {
         text = "Any junk" + pays;
     }
@@ -280,6 +384,7 @@ function describeBonusDetails(store, gameState, bonus) {
  */
 function makeBonusOfKind(store, kind, multiplier, endsAtMinute, gameState, avoidKeys) {
     const discovered = listDiscoveredMarketTargets(store, gameState);
+    const extra = listExtraMarketTargets(store, discovered.species);
     const choicesByKind = {
         family: discovered.families,
         rarity: discovered.rarities,
@@ -287,7 +392,11 @@ function makeBonusOfKind(store, kind, multiplier, endsAtMinute, gameState, avoid
         species: discovered.species,
         location: discovered.locations,
         trophy: [null],
-        pan_size: [null]
+        pan_size: [null],
+        depth: extra.depths,
+        diet: extra.diets,
+        heavyweight: extra.weights,
+        newcomer: discovered.species.length > 0 ? [null] : []
     };
 
     const choices = choicesByKind[kind];
@@ -386,9 +495,10 @@ function fractionOfSizeRange(catchable, sizeInPounds) {
  *
  * caughtItem carries what the catch remembered about itself - its size and
  * where it was landed - because a water_type bonus needs to know where it came
- * from, and the fish entry alone cannot say.
+ * from, and the fish entry alone cannot say. gameStateForNewcomer is only
+ * needed by the "Something new" want, which reads the journal's catch count.
  */
-function bonusAppliesTo(store, bonus, catchable, caughtItem) {
+function bonusAppliesTo(store, bonus, catchable, caughtItem, gameStateForNewcomer) {
     if (!bonus || typeof bonus.multiplier !== "number") {
         return false;
     }
@@ -423,6 +533,28 @@ function bonusAppliesTo(store, bonus, catchable, caughtItem) {
     if (bonus.kind === "location") {
         return catchable.type === "fish" && caughtItem !== null && caughtItem !== undefined
             && caughtItem.caughtAtLocation === bonus.targetValue;
+    }
+
+    if (bonus.kind === "depth") {
+        return catchable.type === "fish" && listRequirementValues(catchable, "depth").includes(bonus.targetValue);
+    }
+
+    if (bonus.kind === "diet") {
+        return catchable.type === "fish" && listRequirementValues(catchable, "bait_tags").includes(bonus.targetValue);
+    }
+
+    if (bonus.kind === "heavyweight") {
+        return catchable.type === "fish" && caughtItem !== null && caughtItem !== undefined
+            && typeof caughtItem.sizeInPounds === "number" && caughtItem.sizeInPounds >= bonus.targetValue;
+    }
+
+    if (bonus.kind === "newcomer") {
+        if (catchable.type !== "fish") {
+            return false;
+        }
+        const entry = gameStateForNewcomer ? (gameStateForNewcomer.journal || {})[catchable.id] : null;
+        const count = entry && typeof entry.count === "number" ? entry.count : 0;
+        return count < getBonusConfig(store).newcomerBelowCount;
     }
 
     if (bonus.kind === "pan_size") {
@@ -480,8 +612,12 @@ function refreshBonuses(store, gameState) {
         gameState.nextBonusRollMinute = now + longestWaitMinutes;
     }
 
-    // Not time for a new set yet.
-    if (typeof gameState.nextBonusRollMinute === "number" && gameState.nextBonusRollMinute > now) {
+    // Not time for a new set yet - unless the board has gone empty. There
+    // should always be a want up (Angel, 2026-10-04): an old save whose want
+    // ran out before its next change, or a junk drive shorter than the
+    // 12-hour cycle, used to leave the board blank for hours.
+    if (typeof gameState.nextBonusRollMinute === "number" && gameState.nextBonusRollMinute > now
+        && gameState.activeBonuses.length > 0) {
         return { expired: expired, arrived: [] };
     }
 

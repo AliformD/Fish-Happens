@@ -4765,9 +4765,13 @@ check("bonuses expire once their time runs out",
         // Walk the clock past the last of them.
         state.world.day += Math.ceil(longest / (24 * 60)) + 2;
         state.nextBonusRollMinute = worldMinutesSinceStart(state.world) + 100000;
+        const before = state.activeBonuses.slice();
         refreshBonuses(store, state);
 
-        return state.activeBonuses.length === 0;
+        // The old ones are gone - and the board is never left empty, so a
+        // fresh want has taken their place.
+        return before.every(old => !state.activeBonuses.includes(old))
+            && state.activeBonuses.length > 0;
     })());
 
 check("a fresh board arrives on schedule",
@@ -4895,7 +4899,9 @@ check("every kind of want has an explanation that says the rest still sells",
             { kind: "family", targetValue: A_FISH.family }, { kind: "rarity", targetValue: "rare" },
             { kind: "water_type", targetValue: "freshwater" }, { kind: "trophy", targetValue: null },
             { kind: "species", targetValue: A_FISH.id }, { kind: "pan_size", targetValue: null },
-            { kind: "location", targetValue: store.lists.locations[0].id }, { kind: "junk", targetValue: null }
+            { kind: "location", targetValue: store.lists.locations[0].id }, { kind: "junk", targetValue: null },
+            { kind: "depth", targetValue: "deep" }, { kind: "diet", targetValue: "worm" },
+            { kind: "heavyweight", targetValue: 5 }, { kind: "newcomer", targetValue: null }
         ];
         return examples.every(function (bonus) {
             bonus.multiplier = 2;
@@ -4956,6 +4962,92 @@ check("a new player sees all four found-anything-yet kinds over time, not the sa
             for (const bonus of playerWithBonuses().activeBonuses) seen.add(bonus.kind);
         }
         return seen.has("water_type") && seen.has("trophy") && seen.has("location") && seen.has("pan_size");
+    })());
+
+// --- Market wants, round 3 (Angel, 2026-10-04) ----------------------------
+
+check("a board that has gone empty is refilled even before its next change is due",
+    (function () {
+        const state = playerWithBonuses();
+        state.activeBonuses = [];
+        state.nextBonusRollMinute = worldMinutesSinceStart(state.world) + 600;
+        refreshBonuses(store, state);
+        return state.activeBonuses.length > 0;
+    })(),
+    "Angel opened an older save and saw no market wants at all");
+
+check("a brand new game has a want up before the first cast",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        refreshBonuses(store, state);
+        return state.activeBonuses.length > 0;
+    })());
+
+check("a depth want pays out on fish that live at that depth",
+    (function () {
+        const deepFish = store.lists.catchables.find(c => c.type === "fish"
+            && (c.requires || {}).depth && c.requires.depth.length === 1 && c.requires.depth[0] === "deep");
+        const shallowFish = store.lists.catchables.find(c => c.type === "fish"
+            && (c.requires || {}).depth && c.requires.depth.length === 1 && c.requires.depth[0] === "shallow"
+            && !c.requires_at);
+        const bonus = { kind: "depth", targetValue: "deep", multiplier: 2 };
+        return bonusAppliesTo(store, bonus, deepFish, {}) && !bonusAppliesTo(store, bonus, shallowFish, {});
+    })());
+
+check("a diet want pays out on fish that bite that bait",
+    (function () {
+        const wormFish = store.lists.catchables.find(c => c.type === "fish"
+            && ((c.requires || {}).bait_tags || []).includes("worm"));
+        const bonus = { kind: "diet", targetValue: "worm", multiplier: 2 };
+        return bonusAppliesTo(store, bonus, wormFish, {})
+            && !bonusAppliesTo(store, { kind: "diet", targetValue: "not_a_bait", multiplier: 2 }, wormFish, {});
+    })());
+
+check("a heavyweight want pays out on fish at or over the weight",
+    (function () {
+        const bonus = { kind: "heavyweight", targetValue: 5, multiplier: 2 };
+        return bonusAppliesTo(store, bonus, bonusTestFish, { sizeInPounds: 5 })
+            && !bonusAppliesTo(store, bonus, bonusTestFish, { sizeInPounds: 4.9 });
+    })());
+
+check("a 'Something new' want pays out on species caught fewer than 5 times",
+    (function () {
+        const state = createNewGameState(store);
+        const bonus = { kind: "newcomer", targetValue: null, multiplier: 2 };
+        state.journal[A_FISH.id] = { count: 4 };
+        const yes = bonusAppliesTo(store, bonus, A_FISH, {}, state);
+        state.journal[A_FISH.id] = { count: 5 };
+        return yes && !bonusAppliesTo(store, bonus, A_FISH, {}, state);
+    })());
+
+check("the new wants only show up once the player has caught something they can be about",
+    (function () {
+        for (let attempt = 0; attempt < 200; attempt++) {
+            for (const bonus of playerWithBonuses().activeBonuses) {
+                if (["depth", "diet", "heavyweight", "newcomer"].includes(bonus.kind)) return false;
+            }
+        }
+        return true;
+    })());
+
+check("a player with some catches sees every new kind of want over time, with readable names",
+    (function () {
+        const seen = new Set();
+        for (let attempt = 0; attempt < 400; attempt++) {
+            const state = createNewGameState(store);
+            refreshWorld(store, state);
+            for (const fish of store.lists.catchables.filter(c => c.type === "fish").slice(0, 40)) {
+                state.journal[fish.id] = { count: 1 };
+            }
+            state.nextBonusRollMinute = 0;
+            refreshBonuses(store, state);
+            for (const bonus of state.activeBonuses) {
+                if (!bonus.label || bonus.label.includes("undefined")) return false;
+                seen.add(bonus.kind);
+            }
+        }
+        return ["depth", "diet", "heavyweight", "newcomer"].every(kind => seen.has(kind));
     })());
 
 // --- Selling the whole livewell at once (Angel, 2026-10-04) ----------------
