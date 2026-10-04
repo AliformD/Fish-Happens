@@ -3621,3 +3621,26 @@ input.field-input::placeholder {
 .money-day-past .money-subhead:first-child {
     margin-top: 2px;
 }
+
+/* ---------------------------------------------------------------------------
+   Phones: no frosted glass. (Angel, 2026-10-04: the game lagged on an
+   iPhone.) Blurring whatever is behind a panel has to be redone every time
+   that picture changes, and behind the catch panel the water is redrawn
+   every frame. A phone does that blur on every frame of a fight, so on
+   touch screens the glass panels use a plain, slightly darker see-through
+   colour instead. It looks almost the same and costs nothing.
+   --------------------------------------------------------------------------- */
+@media (hover: none) {
+    #app-header,
+    #app-tabs,
+    .minigame-panel,
+    .reveal,
+    .time-band-banner,
+    .catch-popup {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+    #app-header     { background-color: rgba(9, 26, 31, 0.95); }
+    #app-tabs       { background-color: rgba(7, 19, 22, 0.96); }
+    .minigame-panel { background-color: rgba(9, 24, 29, 0.92); }
+}

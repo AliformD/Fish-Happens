@@ -140,7 +140,110 @@ function forgetPlayingEffect(soundId) {
     }
 }
 
+// DECODED SOUNDS (Angel, 2026-10-04: on an iPhone the effects lagged behind
+// what was on screen). An <audio> element can take a noticeable moment to
+// start on a phone, and an iPhone ignores its volume. So when the game is
+// served from a web address, every file sound is loaded once into memory
+// and played through Web Audio instead, which starts at once and follows the
+// volume sliders. Opened straight off the hard drive (file://) the browser
+// will not let the page read its own files, so the <audio> element below
+// stays as the fallback, and is also used for any sound not loaded yet.
+const decodedSounds = {};
+let decodedSoundsRequested = false;
+
+function canDecodeFileSounds() {
+    return typeof window !== "undefined"
+        && window.location && /^https?:$/.test(window.location.protocol)
+        && typeof window.fetch === "function";
+}
+
+/**
+ * Starts loading every file sound into memory, once. Called on the first
+ * sound the game plays, which is always inside a tap or click.
+ */
+function loadFileSounds(app) {
+    if (decodedSoundsRequested || !canDecodeFileSounds()) {
+        return;
+    }
+    const context = getSharedAudioContext();
+    if (!context) {
+        return;
+    }
+    decodedSoundsRequested = true;
+
+    for (const descriptor of Object.values(app.store.byId)) {
+        if (!descriptor || descriptor._storeName !== "sounds" || descriptor.kind === "synth" || !descriptor.file) {
+            continue;
+        }
+        window.fetch(descriptor.file)
+            .then(function (response) {
+                return response.ok ? response.arrayBuffer() : null;
+            })
+            .then(function (bytes) {
+                if (!bytes) {
+                    return;
+                }
+                // The callback form, because older iPhones never return a
+                // promise from decodeAudioData.
+                context.decodeAudioData(bytes, function (buffer) {
+                    decodedSounds[descriptor.id] = buffer;
+                }, function () { /* undecodable - the <audio> fallback covers it */ });
+            })
+            .catch(function () { /* missing - the <audio> fallback covers it */ });
+    }
+}
+
+/**
+ * Plays an already-decoded file sound. Returns false when it is not loaded
+ * (or Web Audio failed), so the caller can fall back to an <audio> element.
+ */
+function playDecodedSound(descriptor, volume, endsWithStage) {
+    const buffer = decodedSounds[descriptor.id];
+    const context = getSharedAudioContext();
+    if (!buffer || !context) {
+        return false;
+    }
+    if (context.state === "suspended" && typeof context.resume === "function") {
+        const resuming = context.resume();
+        if (resuming && typeof resuming.catch === "function") {
+            resuming.catch(function () { /* still blocked - silence is correct */ });
+        }
+    }
+
+    // Playing the same sound again restarts it, as the pooled elements do.
+    for (const entry of Array.from(playingEffects)) {
+        if (entry.id === descriptor.id) {
+            entry.stop();
+        }
+    }
+
+    const source = context.createBufferSource();
+    const gainNode = context.createGain();
+    source.buffer = buffer;
+    source.loop = false;
+    gainNode.gain.value = volume;
+    source.connect(gainNode);
+    gainNode.connect(context.destination);
+    source.start();
+
+    const entry = trackPlayingEffect(descriptor.id, endsWithStage === true, buffer.duration * 1000, function () {
+        source.stop();
+    });
+    source.onended = function () {
+        playingEffects.delete(entry);
+        window.clearTimeout(entry.timer);
+    };
+    return true;
+}
+
 function playFileSound(descriptor, volume, endsWithStage) {
+    try {
+        if (playDecodedSound(descriptor, volume, endsWithStage)) {
+            return;
+        }
+    } catch (decodedError) {
+        // Fall through to the <audio> element below.
+    }
     try {
         let element = audioElementCache[descriptor.id];
         if (!element) {
@@ -239,6 +342,8 @@ function playSound(app, soundId, options) {
         if (volume <= 0) {
             return;
         }
+
+        loadFileSounds(app);
 
         const endsWithStage = !!(options && options.endsWithStage);
         if (descriptor.kind === "synth") {
