@@ -310,6 +310,17 @@
         "saltwater"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": [
+        "anchovy_bait",
+        "soft_crab_lure"
+      ],
+      "rig": "surf_bait_rig",
+      "depth": [
+        "shallow",
+        "mid"
+      ]
     }
   },
   {
@@ -341,6 +352,11 @@
         "saltwater"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "sabiki_fish_finder_rig",
+      "depth": "deep"
     }
   },
   {
@@ -377,6 +393,14 @@
         "jig"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "heavy_surf_rig",
+      "depth": [
+        "mid",
+        "deep"
+      ]
     }
   },
   {
@@ -411,6 +435,14 @@
       ],
       "min_line_lb": 20,
       "max_line_visibility": 2
+    },
+    "perfect_setup": {
+      "hook": [
+        "mussel_bait",
+        "saltwater_shrimp_fly_lure"
+      ],
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -457,8 +489,8 @@
       "min_line_lb": 50
     },
     "perfect_setup": {
-      "rod": "offshore_stand_up_rod",
-      "line": "extreme_braid_line",
+      "hook": "soft_eel_lure",
+      "rig": "paternoster_rig",
       "depth": "deep"
     }
   }

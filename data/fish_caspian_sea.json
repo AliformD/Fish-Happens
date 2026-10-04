@@ -30,6 +30,11 @@
         "deep"
       ],
       "min_line_lb": 100
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "steel_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -62,6 +67,11 @@
         "crustacean"
       ],
       "min_line_lb": 75
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -90,6 +100,11 @@
         "crustacean"
       ],
       "min_line_lb": 45
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "sliding_sinker_rig",
+      "depth": "deep"
     }
   },
   {
@@ -119,6 +134,11 @@
         "crustacean"
       ],
       "min_line_lb": 40
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "three_way_rig",
+      "depth": "deep"
     }
   },
   {
@@ -148,6 +168,11 @@
         "crustacean"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "trolling_rig",
+      "depth": "mid"
     }
   },
   {
@@ -176,6 +201,11 @@
         "crustacean"
       ],
       "min_line_lb": 45
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "three_way_rig",
+      "depth": "deep"
     }
   },
   {

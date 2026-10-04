@@ -242,6 +242,14 @@
           "drift"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": [
+        "minnow_bait",
+        "minnow_plastic_lure"
+      ],
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -282,6 +290,14 @@
           "float"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "streamer_lure"
+      ],
+      "rig": "river_float_rig",
+      "depth": "mid"
     }
   },
   {
@@ -326,6 +342,11 @@
           "crankbait"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "paddle_tail_swimbait_lure",
+      "rig": "steel_predator_rig",
+      "depth": "deep"
     }
   },
   {
@@ -364,6 +385,11 @@
           "bottom"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "steel_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -413,6 +439,14 @@
           "float"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": [
+        "shiner_bait",
+        "paddle_tail_swimbait_lure"
+      ],
+      "rig": "river_float_rig",
+      "depth": "mid"
     }
   },
   {
@@ -717,6 +751,11 @@
         "bottom"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -753,6 +792,11 @@
           "bottom"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "three_way_rig",
+      "depth": "deep"
     }
   },
   {
@@ -792,6 +836,14 @@
           "bottom"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": [
+        "cut_bait",
+        "soft_plastic_worm_lure"
+      ],
+      "rig": "sliding_sinker_rig",
+      "depth": "deep"
     }
   }
 ]

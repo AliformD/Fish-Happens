@@ -59,6 +59,11 @@
         "bread"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "sweet_corn_bait",
+      "rig": "slip_sinker_rig",
+      "depth": "mid"
     }
   },
   {
@@ -87,6 +92,14 @@
       ],
       "min_line_lb": 40,
       "max_line_visibility": 2
+    },
+    "perfect_setup": {
+      "hook": [
+        "large_baitfish_bait",
+        "glide_bait_lure"
+      ],
+      "rig": "downrigger_rig",
+      "depth": "deep"
     }
   },
   {
@@ -115,6 +128,11 @@
         "crankbait"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "spoon_lure",
+      "rig": "downrigger_rig",
+      "depth": "deep"
     }
   },
   {
@@ -175,6 +193,14 @@
         "worm"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "shiner_bait",
+        "minnow_plug_lure"
+      ],
+      "rig": "jigging_rig",
+      "depth": "deep"
     }
   },
   {

@@ -162,7 +162,7 @@ function makeBiggestCatchBlock(app, catchable, journalEntry) {
  * phase 30.)
  */
 const PERFECT_SETUP_FIELD_LABELS = {
-    rod: "Rod", line: "Line", bait: "Bait", lure: "Lure", rig: "Rig", depth: "Depth"
+    rod: "Rod", line: "Line", hook: "Bait or lure", bait: "Bait", lure: "Lure", rig: "Rig", depth: "Depth"
 };
 
 /**
@@ -186,14 +186,15 @@ function makePerfectSetupBlock(app, catchable, journalEntry) {
             continue;
         }
 
-        const rawValue = catchable.perfect_setup[fieldName];
-        let displayValue;
-        if (fieldName === "depth") {
-            displayValue = capitaliseFirstLetter(rawValue) + " water";
-        } else {
+        // A field can name one thing or a list where any one will do.
+        const rawValues = [].concat(catchable.perfect_setup[fieldName]);
+        const displayValue = rawValues.map(function (rawValue) {
+            if (fieldName === "depth") {
+                return capitaliseFirstLetter(rawValue) + " water";
+            }
             const referenced = findById(app.store, rawValue);
-            displayValue = referenced ? referenced.name : rawValue;
-        }
+            return referenced ? referenced.name : rawValue;
+        }).join(" or ");
 
         rows.push(makeStatRow(PERFECT_SETUP_FIELD_LABELS[fieldName], displayValue));
     }

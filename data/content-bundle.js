@@ -23,10 +23,10 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 1.1,
     "family_weight_mods": {
-      "panfish": 1.27,
-      "trout": 1.27,
-      "bass": 1.27,
-      "catfish": 1.27
+      "panfish": 1.8,
+      "trout": 1.8,
+      "bass": 1.8,
+      "catfish": 1.8
     },
     "consumable": true,
     "uses": 20,
@@ -44,9 +44,10 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 1.05,
     "family_weight_mods": {
-      "walleye": 1.27,
-      "bass": 1.27,
-      "catfish": 1.27
+      "walleye": 1.8,
+      "bass": 1.8,
+      "catfish": 1.8,
+      "sturgeon": 2
     },
     "consumable": true,
     "uses": 18,
@@ -64,8 +65,10 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 0.9,
     "family_weight_mods": {
-      "panfish": 1.4,
-      "trout": 1.4
+      "panfish": 2.3,
+      "trout": 2.3,
+      "mbuna": 2.3,
+      "cyprinid": 2
     },
     "consumable": true,
     "uses": 25,
@@ -83,8 +86,9 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 1.15,
     "family_weight_mods": {
-      "panfish": 1.4,
-      "trout": 1.4
+      "panfish": 2.3,
+      "trout": 2.3,
+      "cichlid": 2
     },
     "consumable": true,
     "uses": 22,
@@ -102,8 +106,8 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 1.1,
     "family_weight_mods": {
-      "trout": 1.4,
-      "panfish": 1.4
+      "trout": 2.3,
+      "panfish": 2.3
     },
     "consumable": true,
     "uses": 20,
@@ -122,8 +126,8 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 1,
     "family_weight_mods": {
-      "carp": 1.3,
-      "baitfish": 1.3
+      "carp": 1.9,
+      "baitfish": 1.9
     },
     "consumable": true,
     "uses": 20,
@@ -141,7 +145,7 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 1,
     "family_weight_mods": {
-      "carp": 1.5
+      "carp": 2.8
     },
     "consumable": true,
     "uses": 25,
@@ -159,9 +163,9 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 1.2,
     "family_weight_mods": {
-      "walleye": 1.32,
-      "bass": 1.32,
-      "panfish": 1.32
+      "walleye": 2,
+      "bass": 2,
+      "panfish": 2
     },
     "consumable": true,
     "uses": 15,
@@ -179,9 +183,9 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 1.2,
     "family_weight_mods": {
-      "bass": 1.32,
-      "walleye": 1.32,
-      "panfish": 1.32
+      "bass": 2,
+      "walleye": 2,
+      "panfish": 2
     },
     "consumable": true,
     "uses": 15,
@@ -200,9 +204,9 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 1.25,
     "family_weight_mods": {
-      "bass": 1.32,
-      "walleye": 1.32,
-      "pike": 1.32
+      "bass": 2,
+      "walleye": 2,
+      "pike": 2
     },
     "consumable": true,
     "uses": 14,
@@ -222,7 +226,12 @@ defineContent("baits.json", [
     "consumable": true,
     "uses": 15,
     "value": 9,
-    "description": "Freshwater predators. General predator bait."
+    "description": "Freshwater predators. General predator bait.",
+    "family_weight_mods": {
+      "characin": 2.5,
+      "cichlid": 2,
+      "knifefish": 2
+    }
   },
   {
     "id": "large_baitfish_bait",
@@ -235,8 +244,8 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 1,
     "family_weight_mods": {
-      "pike": 1.4,
-      "catfish": 1.4
+      "pike": 2.3,
+      "catfish": 2.3
     },
     "consumable": true,
     "uses": 12,
@@ -257,7 +266,16 @@ defineContent("baits.json", [
     "consumable": true,
     "uses": 15,
     "value": 22,
-    "description": "Coastal, estuary, ocean. Highly attractive natural bait."
+    "description": "Coastal, estuary, ocean. Highly attractive natural bait.",
+    "family_weight_mods": {
+      "snapper": 2.5,
+      "porgy": 2.5,
+      "bonefish": 3,
+      "grunter": 2.5,
+      "tripletail": 2.5,
+      "wrasse": 2,
+      "emperor": 2.5
+    }
   },
   {
     "id": "squid_strip_bait",
@@ -272,7 +290,16 @@ defineContent("baits.json", [
     "consumable": true,
     "uses": 14,
     "value": 18,
-    "description": "Ocean, bottom fish. Tough saltwater bait."
+    "description": "Ocean, bottom fish. Tough saltwater bait.",
+    "family_weight_mods": {
+      "snapper": 2.5,
+      "grouper": 2.5,
+      "hake": 2.5,
+      "cod": 2.5,
+      "dory": 2,
+      "seabass": 2.5,
+      "trumpeter": 2
+    }
   },
   {
     "id": "mackerel_strip_bait",
@@ -287,7 +314,15 @@ defineContent("baits.json", [
     "consumable": true,
     "uses": 12,
     "value": 20,
-    "description": "Large ocean predators. Strong scent/oily bait."
+    "description": "Large ocean predators. Strong scent/oily bait.",
+    "family_weight_mods": {
+      "shark": 3,
+      "deepsea_shark": 3,
+      "tuna": 2.5,
+      "billfish": 2.5,
+      "grouper": 2.5,
+      "cobia": 2.5
+    }
   },
   {
     "id": "sardine_bait",
@@ -303,7 +338,15 @@ defineContent("baits.json", [
     "consumable": true,
     "uses": 14,
     "value": 16,
-    "description": "Ocean predators. Oily schooling baitfish."
+    "description": "Ocean predators. Oily schooling baitfish.",
+    "family_weight_mods": {
+      "tuna": 3,
+      "jack": 2.5,
+      "mackerel": 2.5,
+      "dolphinfish": 2.5,
+      "kahawai": 2.5,
+      "bluefish": 2.5
+    }
   },
   {
     "id": "anchovy_bait",
@@ -319,7 +362,14 @@ defineContent("baits.json", [
     "consumable": true,
     "uses": 16,
     "value": 14,
-    "description": "Ocean predators. Small oily baitfish."
+    "description": "Ocean predators. Small oily baitfish.",
+    "family_weight_mods": {
+      "mackerel": 3,
+      "jack": 2.5,
+      "halfbeak": 2.5,
+      "needlefish": 2.5,
+      "seabass": 2
+    }
   },
   {
     "id": "crab_bait",
@@ -335,7 +385,15 @@ defineContent("baits.json", [
     "consumable": true,
     "uses": 12,
     "value": 20,
-    "description": "Coastal/bottom fish. Tough shellfish bait."
+    "description": "Coastal/bottom fish. Tough shellfish bait.",
+    "family_weight_mods": {
+      "grouper": 2.5,
+      "porgy": 2.5,
+      "triggerfish": 3,
+      "wrasse": 3,
+      "tripletail": 3,
+      "cobia": 2.5
+    }
   },
   {
     "id": "mussel_bait",
@@ -351,7 +409,14 @@ defineContent("baits.json", [
     "consumable": true,
     "uses": 14,
     "value": 15,
-    "description": "Bottom feeders. Natural scent/presentation."
+    "description": "Bottom feeders. Natural scent/presentation.",
+    "family_weight_mods": {
+      "porgy": 3,
+      "wrasse": 2.5,
+      "triggerfish": 2.5,
+      "mullet": 2.5,
+      "flatfish": 2.5
+    }
   },
   {
     "id": "cut_bait",
@@ -365,7 +430,12 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 0.9,
     "family_weight_mods": {
-      "catfish": 1.65
+      "catfish": 3.5,
+      "shark": 2.5,
+      "deepsea_shark": 2.5,
+      "houndshark": 2.5,
+      "snapper": 2,
+      "characin": 2.5
     },
     "type_weight_mods": {
       "junk": 0.7
@@ -387,8 +457,9 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 0.8,
     "family_weight_mods": {
-      "pike": 1.4,
-      "catfish": 1.4
+      "pike": 2.3,
+      "catfish": 2.3,
+      "sturgeon": 2.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -409,7 +480,7 @@ defineContent("baits.json", [
     ],
     "bite_speed_mod": 0.8,
     "family_weight_mods": {
-      "catfish": 1.65
+      "catfish": 3.5
     },
     "type_weight_mods": {
       "junk": 0.5,
@@ -563,6 +634,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "deep"
       ],
       "min_line_lb": 90
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "texas_rig",
+      "depth": "deep"
     }
   },
   {
@@ -595,6 +671,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "deep"
       ],
       "min_line_lb": 90
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -772,6 +853,14 @@ defineContent("fish_amazon_river_brazil.json", [
         "minnow"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": [
+        "shiner_bait",
+        "paddle_tail_swimbait_lure"
+      ],
+      "rig": "football_jig_rig",
+      "depth": "deep"
     }
   },
   {
@@ -804,6 +893,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "minnow"
       ],
       "min_line_lb": 35
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -1005,6 +1099,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -1231,6 +1330,14 @@ defineContent("fish_amazon_river_brazil.json", [
         "spinner"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "minnow_bait",
+        "spinnerbait_lure"
+      ],
+      "rig": "three_way_rig",
+      "depth": "deep"
     }
   },
   {
@@ -1295,6 +1402,11 @@ defineContent("fish_caspian_sea.json", [
         "deep"
       ],
       "min_line_lb": 100
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "steel_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -1327,6 +1439,11 @@ defineContent("fish_caspian_sea.json", [
         "crustacean"
       ],
       "min_line_lb": 75
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -1355,6 +1472,11 @@ defineContent("fish_caspian_sea.json", [
         "crustacean"
       ],
       "min_line_lb": 45
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "sliding_sinker_rig",
+      "depth": "deep"
     }
   },
   {
@@ -1384,6 +1506,11 @@ defineContent("fish_caspian_sea.json", [
         "crustacean"
       ],
       "min_line_lb": 40
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "three_way_rig",
+      "depth": "deep"
     }
   },
   {
@@ -1413,6 +1540,11 @@ defineContent("fish_caspian_sea.json", [
         "crustacean"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "trolling_rig",
+      "depth": "mid"
     }
   },
   {
@@ -1441,6 +1573,11 @@ defineContent("fish_caspian_sea.json", [
         "crustacean"
       ],
       "min_line_lb": 45
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "three_way_rig",
+      "depth": "deep"
     }
   },
   {
@@ -2471,6 +2608,14 @@ defineContent("fish_cypress_creek_texas.json", [
         "stinkbait"
       ],
       "min_line_lb": 40
+    },
+    "perfect_setup": {
+      "hook": [
+        "shiner_bait",
+        "paddle_tail_swimbait_lure"
+      ],
+      "rig": "river_float_rig",
+      "depth": "mid"
     }
   },
   {
@@ -2499,6 +2644,14 @@ defineContent("fish_cypress_creek_texas.json", [
         "cutbait"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "paddle_tail_shad_lure"
+      ],
+      "rig": "texas_rig",
+      "depth": "mid"
     }
   }
 ]);
@@ -2531,6 +2684,13 @@ defineContent("fish_key_west_florida.json", [
         "minnow"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "shrimp_bait",
+        "soft_shrimp_lure"
+      ],
+      "depth": "shallow"
     }
   },
   {
@@ -2559,6 +2719,10 @@ defineContent("fish_key_west_florida.json", [
         "crustacean"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "jerk_shad_lure",
+      "depth": "shallow"
     }
   },
   {
@@ -2810,6 +2974,13 @@ defineContent("fish_key_west_florida.json", [
         "minnow"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": [
+        "crab_bait",
+        "soft_crab_lure"
+      ],
+      "depth": "shallow"
     }
   },
   {
@@ -2900,6 +3071,11 @@ defineContent("fish_key_west_florida.json", [
         "jig"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "stand_up_rig",
+      "depth": "mid"
     }
   },
   {
@@ -2929,6 +3105,11 @@ defineContent("fish_key_west_florida.json", [
         "jig"
       ],
       "min_line_lb": 40
+    },
+    "perfect_setup": {
+      "hook": "heavy_casting_jig_lure",
+      "rig": "stand_up_rig",
+      "depth": "mid"
     }
   },
   {
@@ -2988,6 +3169,13 @@ defineContent("fish_key_west_florida.json", [
         "baitfish"
       ],
       "min_line_lb": 40
+    },
+    "perfect_setup": {
+      "hook": [
+        "sardine_bait",
+        "spoon_heavy_lure"
+      ],
+      "depth": "mid"
     }
   },
   {
@@ -3075,6 +3263,14 @@ defineContent("fish_key_west_florida.json", [
         "crustacean"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": [
+        "mussel_bait",
+        "soft_crawfish_lure"
+      ],
+      "rig": "deep_jigging_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3104,6 +3300,11 @@ defineContent("fish_key_west_florida.json", [
         "crustacean"
       ],
       "min_line_lb": 50
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "high_low_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3191,6 +3392,14 @@ defineContent("fish_key_west_florida.json", [
         "jig"
       ],
       "min_line_lb": 50
+    },
+    "perfect_setup": {
+      "hook": [
+        "cut_bait",
+        "heavy_casting_jig_lure"
+      ],
+      "rig": "heavy_bottom_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3248,6 +3457,11 @@ defineContent("fish_key_west_florida.json", [
         "baitfish"
       ],
       "min_line_lb": 35
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "heavy_bottom_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3304,6 +3518,13 @@ defineContent("fish_key_west_florida.json", [
         "crustacean"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": [
+        "crab_bait",
+        "soft_crab_lure"
+      ],
+      "depth": "mid"
     }
   },
   {
@@ -3389,6 +3610,14 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 80
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "soft_eel_lure"
+      ],
+      "rig": "heavy_surf_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3420,6 +3649,11 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 100
+    },
+    "perfect_setup": {
+      "hook": "mackerel_strip_bait",
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3479,6 +3713,11 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 100
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3509,6 +3748,11 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 110
+    },
+    "perfect_setup": {
+      "hook": "soft_eel_lure",
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3540,6 +3784,11 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 110
+    },
+    "perfect_setup": {
+      "hook": "large_baitfish_bait",
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3570,6 +3819,11 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 80
+    },
+    "perfect_setup": {
+      "hook": "mackerel_strip_bait",
+      "rig": "heavy_surf_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3628,6 +3882,11 @@ defineContent("fish_key_west_florida.json", [
         "cutbait"
       ],
       "min_line_lb": 70
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3659,6 +3918,14 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 90
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "soft_eel_lure"
+      ],
+      "rig": "heavy_surf_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3690,6 +3957,11 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 110
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3720,6 +3992,11 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 100
+    },
+    "perfect_setup": {
+      "hook": "mackerel_strip_bait",
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3750,6 +4027,11 @@ defineContent("fish_key_west_florida.json", [
         "deep"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3779,6 +4061,11 @@ defineContent("fish_key_west_florida.json", [
         "deep"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3809,6 +4096,11 @@ defineContent("fish_key_west_florida.json", [
         "deep"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3867,6 +4159,14 @@ defineContent("fish_key_west_florida.json", [
         "deep"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": [
+        "sardine_bait",
+        "crankbait_deep_lure"
+      ],
+      "rig": "paternoster_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3897,6 +4197,14 @@ defineContent("fish_key_west_florida.json", [
         "deep"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": [
+        "sardine_bait",
+        "crankbait_deep_lure"
+      ],
+      "rig": "jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3926,6 +4234,11 @@ defineContent("fish_key_west_florida.json", [
         "deep"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "football_jig_rig",
+      "depth": "deep"
     }
   },
   {
@@ -3955,6 +4268,11 @@ defineContent("fish_key_west_florida.json", [
         "deep"
       ],
       "min_line_lb": 90
+    },
+    "perfect_setup": {
+      "hook": "heavy_casting_jig_lure",
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4071,6 +4389,14 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 80
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "soft_eel_lure"
+      ],
+      "rig": "deep_drop_rig",
+      "depth": "deep"
     }
   }
 ]);
@@ -4136,6 +4462,11 @@ defineContent("fish_lake_erie.json", [
         "bread"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "sweet_corn_bait",
+      "rig": "slip_sinker_rig",
+      "depth": "mid"
     }
   },
   {
@@ -4164,6 +4495,14 @@ defineContent("fish_lake_erie.json", [
       ],
       "min_line_lb": 40,
       "max_line_visibility": 2
+    },
+    "perfect_setup": {
+      "hook": [
+        "large_baitfish_bait",
+        "glide_bait_lure"
+      ],
+      "rig": "downrigger_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4192,6 +4531,11 @@ defineContent("fish_lake_erie.json", [
         "crankbait"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "spoon_lure",
+      "rig": "downrigger_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4252,6 +4596,14 @@ defineContent("fish_lake_erie.json", [
         "worm"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "shiner_bait",
+        "minnow_plug_lure"
+      ],
+      "rig": "jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4427,6 +4779,11 @@ defineContent("fish_lake_malawi.json", [
         "insect"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "trolling_rig",
+      "depth": "mid"
     }
   },
   {
@@ -4458,6 +4815,11 @@ defineContent("fish_lake_malawi.json", [
         "insect"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -4658,6 +5020,11 @@ defineContent("fish_lake_malawi.json", [
         "minnow"
       ],
       "min_line_lb": 14
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4691,6 +5058,14 @@ defineContent("fish_lake_malawi.json", [
         "spinner"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": [
+        "shiner_bait",
+        "minnow_plug_lure"
+      ],
+      "rig": "steel_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4777,6 +5152,13 @@ defineContent("fish_lake_malawi.json", [
         "corn"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "sweet_corn_bait",
+        "finesse_worm_lure"
+      ],
+      "depth": "shallow"
     }
   }
 ]);
@@ -4959,6 +5341,14 @@ defineContent("fish_mozambique.json", [
         "flash"
       ],
       "min_line_lb": 50
+    },
+    "perfect_setup": {
+      "hook": [
+        "sardine_bait",
+        "heavy_casting_jig_lure"
+      ],
+      "rig": "deep_jigging_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -5203,6 +5593,11 @@ defineContent("fish_mozambique.json", [
         "worm"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "surf_bait_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -5354,6 +5749,11 @@ defineContent("fish_mozambique.json", [
         "spoon"
       ],
       "min_line_lb": 60
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "stand_up_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5413,6 +5813,11 @@ defineContent("fish_mozambique.json", [
         "baitfish"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "sabiki_fish_finder_rig",
+      "depth": "mid"
     }
   },
   {
@@ -5444,6 +5849,11 @@ defineContent("fish_mozambique.json", [
         "saltwater"
       ],
       "min_line_lb": 105
+    },
+    "perfect_setup": {
+      "hook": "large_baitfish_bait",
+      "rig": "stand_up_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5474,6 +5884,14 @@ defineContent("fish_mozambique.json", [
         "jig"
       ],
       "min_line_lb": 70
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "spoon_heavy_lure"
+      ],
+      "rig": "stand_up_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5504,6 +5922,11 @@ defineContent("fish_mozambique.json", [
         "jig"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "metal_jig_lure",
+      "rig": "stand_up_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5565,6 +5988,14 @@ defineContent("fish_mozambique.json", [
         "minnow"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": [
+        "sardine_bait",
+        "jerk_shad_lure"
+      ],
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5715,6 +6146,14 @@ defineContent("fish_mozambique.json", [
         "jig"
       ],
       "min_line_lb": 60
+    },
+    "perfect_setup": {
+      "hook": [
+        "cut_bait",
+        "heavy_casting_jig_lure"
+      ],
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5745,6 +6184,11 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 90
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5775,6 +6219,14 @@ defineContent("fish_mozambique.json", [
         "jig"
       ],
       "min_line_lb": 80
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "heavy_casting_jig_lure"
+      ],
+      "rig": "deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5804,6 +6256,11 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "high_low_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5895,6 +6352,14 @@ defineContent("fish_mozambique.json", [
         "flash"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": [
+        "anchovy_bait",
+        "saltwater_clouser_lure"
+      ],
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6014,6 +6479,11 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 40
+    },
+    "perfect_setup": {
+      "hook": "heavy_casting_jig_lure",
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6044,6 +6514,11 @@ defineContent("fish_mozambique.json", [
         "saltwater"
       ],
       "min_line_lb": 110
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6074,6 +6549,11 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "high_low_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6103,6 +6583,14 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "cut_bait",
+        "heavy_casting_jig_lure"
+      ],
+      "rig": "paternoster_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6133,6 +6621,14 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": [
+        "anchovy_bait",
+        "crankbait_deep_lure"
+      ],
+      "rig": "paternoster_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6163,6 +6659,14 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": [
+        "anchovy_bait",
+        "crankbait_deep_lure"
+      ],
+      "rig": "deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6193,6 +6697,14 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": [
+        "anchovy_bait",
+        "crankbait_deep_lure"
+      ],
+      "rig": "jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6223,6 +6735,11 @@ defineContent("fish_mozambique.json", [
         "jig"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "metal_jig_lure",
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6253,6 +6770,11 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "paternoster_rig",
+      "depth": "mid"
     }
   },
   {
@@ -6282,6 +6804,14 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 60
+    },
+    "perfect_setup": {
+      "hook": [
+        "cut_bait",
+        "crankbait_deep_lure"
+      ],
+      "rig": "high_low_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6519,6 +7049,11 @@ defineContent("fish_new_zealand.json", [
         "baitfish"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "surf_bait_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -6548,6 +7083,11 @@ defineContent("fish_new_zealand.json", [
         "saltwater"
       ],
       "min_line_lb": 40
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "surf_bait_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -6665,6 +7205,14 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 50
+    },
+    "perfect_setup": {
+      "hook": [
+        "sardine_bait",
+        "metal_jig_lure"
+      ],
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6726,6 +7274,14 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 40
+    },
+    "perfect_setup": {
+      "hook": [
+        "sardine_bait",
+        "bucktail_jig_lure"
+      ],
+      "rig": "paternoster_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6938,6 +7494,11 @@ defineContent("fish_new_zealand.json", [
         "flash"
       ],
       "min_line_lb": 90
+    },
+    "perfect_setup": {
+      "hook": "heavy_casting_jig_lure",
+      "rig": "stand_up_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6968,6 +7529,11 @@ defineContent("fish_new_zealand.json", [
         "saltwater"
       ],
       "min_line_lb": 100
+    },
+    "perfect_setup": {
+      "hook": "mackerel_strip_bait",
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7089,6 +7655,14 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "anchovy_bait",
+        "heavy_casting_jig_lure"
+      ],
+      "rig": "deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7119,6 +7693,14 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": [
+        "anchovy_bait",
+        "crankbait_deep_lure"
+      ],
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7149,6 +7731,14 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": [
+        "sardine_bait",
+        "crankbait_deep_lure"
+      ],
+      "rig": "deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7179,6 +7769,11 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "high_low_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7209,6 +7804,14 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "heavy_casting_jig_lure"
+      ],
+      "rig": "high_low_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7238,6 +7841,11 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7267,6 +7875,14 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "anchovy_bait",
+        "heavy_casting_jig_lure"
+      ],
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7421,6 +8037,11 @@ defineContent("fish_nile_river_egypt.json", [
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "football_jig_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7453,6 +8074,11 @@ defineContent("fish_nile_river_egypt.json", [
         "worm"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "worm_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7519,6 +8145,11 @@ defineContent("fish_nile_river_egypt.json", [
         "crustacean"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "sweet_corn_bait",
+      "rig": "slip_sinker_rig",
+      "depth": "mid"
     }
   },
   {
@@ -7724,6 +8355,11 @@ defineContent("fish_nile_river_egypt.json", [
         "minnow"
       ],
       "min_line_lb": 50
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7809,6 +8445,14 @@ defineContent("fish_nile_river_egypt.json", [
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "crankbait_deep_lure"
+      ],
+      "rig": "river_float_rig",
+      "depth": "mid"
     }
   },
   {
@@ -7841,6 +8485,14 @@ defineContent("fish_nile_river_egypt.json", [
         "minnow"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "shiner_bait",
+        "fluke_lure"
+      ],
+      "rig": "texas_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -7903,6 +8555,14 @@ defineContent("fish_nile_river_egypt.json", [
         "crustacean"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "soft_crawfish_lure"
+      ],
+      "rig": "swimbait_hook_rig",
+      "depth": "mid"
     }
   },
   {
@@ -8044,6 +8704,14 @@ defineContent("fish_nile_river_egypt.json", [
         "insect"
       ],
       "min_line_lb": 18
+    },
+    "perfect_setup": {
+      "hook": [
+        "minnow_bait",
+        "streamer_lure"
+      ],
+      "rig": "texas_rig",
+      "depth": "shallow"
     }
   }
 ]);
@@ -8102,6 +8770,11 @@ defineContent("fish_offshore_wreck.json", [
         "spoon"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "heavy_casting_jig_lure",
+      "rig": "high_low_rig",
+      "depth": "deep"
     }
   },
   {
@@ -8132,6 +8805,11 @@ defineContent("fish_offshore_wreck.json", [
         "deep"
       ],
       "min_line_lb": 80
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   }
 ]);
@@ -8196,6 +8874,11 @@ defineContent("fish_osaka_bay.json", [
       ],
       "min_line_lb": 80,
       "max_line_visibility": 3
+    },
+    "perfect_setup": {
+      "hook": "squid_strip_bait",
+      "rig": "stand_up_rig",
+      "depth": "deep"
     }
   },
   {
@@ -8507,6 +9190,11 @@ defineContent("fish_osaka_bay.json", [
         "saltwater"
       ],
       "min_line_lb": 100
+    },
+    "perfect_setup": {
+      "hook": "heavy_casting_jig_lure",
+      "rig": "stand_up_rig",
+      "depth": "deep"
     }
   },
   {
@@ -8540,6 +9228,14 @@ defineContent("fish_osaka_bay.json", [
         "saltwater"
       ],
       "min_line_lb": 60
+    },
+    "perfect_setup": {
+      "hook": [
+        "mackerel_strip_bait",
+        "heavy_casting_jig_lure"
+      ],
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -8571,6 +9267,11 @@ defineContent("fish_osaka_bay.json", [
         "minnow"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "saltwater_clouser_lure",
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -8633,6 +9334,11 @@ defineContent("fish_osaka_bay.json", [
         "jig"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "saltwater_clouser_lure",
+      "rig": "sabiki_fish_finder_rig",
+      "depth": "mid"
     }
   },
   {
@@ -8666,6 +9372,14 @@ defineContent("fish_osaka_bay.json", [
         "saltwater"
       ],
       "min_line_lb": 100
+    },
+    "perfect_setup": {
+      "hook": [
+        "mackerel_strip_bait",
+        "soft_eel_lure"
+      ],
+      "rig": "stand_up_rig",
+      "depth": "deep"
     }
   },
   {
@@ -8907,6 +9621,14 @@ defineContent("fish_osaka_bay.json", [
         "jig"
       ],
       "min_line_lb": 6
+    },
+    "perfect_setup": {
+      "hook": [
+        "shrimp_bait",
+        "saltwater_shrimp_fly_lure"
+      ],
+      "rig": "deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -8966,6 +9688,11 @@ defineContent("fish_osaka_bay.json", [
         "jig"
       ],
       "min_line_lb": 6
+    },
+    "perfect_setup": {
+      "hook": "shrimp_bait",
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9054,6 +9781,14 @@ defineContent("fish_osaka_bay.json", [
         "minnow"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "shrimp_bait",
+        "jerk_shad_lure"
+      ],
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9140,6 +9875,14 @@ defineContent("fish_osaka_bay.json", [
         "shrimp",
         "jig"
       ]
+    },
+    "perfect_setup": {
+      "hook": [
+        "cut_bait",
+        "metal_jig_lure"
+      ],
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9170,6 +9913,14 @@ defineContent("fish_osaka_bay.json", [
         "jig"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "shrimp_bait",
+        "soft_shrimp_lure"
+      ],
+      "rig": "paternoster_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9200,6 +9951,14 @@ defineContent("fish_osaka_bay.json", [
         "jig"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": [
+        "sardine_bait",
+        "bucktail_jig_lure"
+      ],
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   }
 ]);
@@ -9448,6 +10207,14 @@ defineContent("fish_river_bend.json", [
           "drift"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": [
+        "minnow_bait",
+        "minnow_plastic_lure"
+      ],
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -9488,6 +10255,14 @@ defineContent("fish_river_bend.json", [
           "float"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": [
+        "dead_baitfish_bait",
+        "streamer_lure"
+      ],
+      "rig": "river_float_rig",
+      "depth": "mid"
     }
   },
   {
@@ -9532,6 +10307,11 @@ defineContent("fish_river_bend.json", [
           "crankbait"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "paddle_tail_swimbait_lure",
+      "rig": "steel_predator_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9570,6 +10350,11 @@ defineContent("fish_river_bend.json", [
           "bottom"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "steel_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9619,6 +10404,14 @@ defineContent("fish_river_bend.json", [
           "float"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": [
+        "shiner_bait",
+        "paddle_tail_swimbait_lure"
+      ],
+      "rig": "river_float_rig",
+      "depth": "mid"
     }
   },
   {
@@ -9923,6 +10716,11 @@ defineContent("fish_river_bend.json", [
         "bottom"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9959,6 +10757,11 @@ defineContent("fish_river_bend.json", [
           "bottom"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "three_way_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9998,6 +10801,14 @@ defineContent("fish_river_bend.json", [
           "bottom"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": [
+        "cut_bait",
+        "soft_plastic_worm_lure"
+      ],
+      "rig": "sliding_sinker_rig",
+      "depth": "deep"
     }
   }
 ]);
@@ -10314,6 +11125,17 @@ defineContent("fish_salt_jetty.json", [
         "saltwater"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": [
+        "anchovy_bait",
+        "soft_crab_lure"
+      ],
+      "rig": "surf_bait_rig",
+      "depth": [
+        "shallow",
+        "mid"
+      ]
     }
   },
   {
@@ -10345,6 +11167,11 @@ defineContent("fish_salt_jetty.json", [
         "saltwater"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "sabiki_fish_finder_rig",
+      "depth": "deep"
     }
   },
   {
@@ -10381,6 +11208,14 @@ defineContent("fish_salt_jetty.json", [
         "jig"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "heavy_surf_rig",
+      "depth": [
+        "mid",
+        "deep"
+      ]
     }
   },
   {
@@ -10415,6 +11250,14 @@ defineContent("fish_salt_jetty.json", [
       ],
       "min_line_lb": 20,
       "max_line_visibility": 2
+    },
+    "perfect_setup": {
+      "hook": [
+        "mussel_bait",
+        "saltwater_shrimp_fly_lure"
+      ],
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -10461,8 +11304,8 @@ defineContent("fish_salt_jetty.json", [
       "min_line_lb": 50
     },
     "perfect_setup": {
-      "rod": "offshore_stand_up_rod",
-      "line": "extreme_braid_line",
+      "hook": "soft_eel_lure",
+      "rig": "paternoster_rig",
       "depth": "deep"
     }
   }
@@ -11141,15 +11984,21 @@ defineContent("game_config.json", {
     "lose_escape_min": 0.03,
     "lose_escape_max": 0.15
   },
-  "_comment_bite": "Stages 2 and 3 of a cast - Waiting, and Will it bite? Up to fish_per_cast fish swim by the bait, each chosen by venue, depth and season. Each checks the time of day, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it (presentation_size_table). The first one that is happy bites; one that is not swims off and leaves a hint. leave_after_ms is how long after the last fish swims off before the cast ends with nothing. size_falloff_power is how fast the odds drop outside a bait's size range: at twice its top weight a fish bites (1/2)^power of the time. aggression_size_bonus and aggression_luck shape each fish's aggression on top of its tier's own (difficulty_tiers.json). See js/game/bite.js. (Roadmap 4, phase 55.)",
+  "_comment_bite": "Stages 2 and 3 of a cast - Waiting, and Will it bite? Up to fish_per_cast fish swim by the bait, each chosen by venue, depth and season. Each checks the time of day, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it (presentation_size_table). The first one that is happy bites; one that is not swims off and leaves a hint. leave_after_ms is how long after the last fish swims off before the cast ends with nothing. size_falloff_power is how fast the odds drop outside a bait's size range: at twice its top weight a fish bites (1/2)^power of the time. aggression_size_bonus and aggression_luck shape each fish's aggression on top of its tier's own (difficulty_tiers.json). See js/game/bite.js. (Roadmap 4, phase 55.) quiet_cast_chance_by_tier: the chance, by the place's tier, that a cast is simply quiet and nothing comes by at all - it keeps a day's takings near what they were before setups could target fish, without touching prices (Angel, 2026-10-04). Targeted fish are lifted to make up for it, so their 1-in-N odds still hold per cast.",
   "bite": {
     "fish_per_cast": 5,
     "leave_after_ms": 1200,
     "size_falloff_power": 2,
     "aggression_size_bonus": 0.2,
-    "aggression_luck": 0.1
+    "aggression_luck": 0.1,
+    "quiet_cast_chance_by_tier": {
+      "creek": 0.25,
+      "river": 0.55,
+      "lake": 0.55,
+      "ocean": 0.55
+    }
   },
-  "_comment_targeting": "How much your setup decides which fish swims over (Angel, 2026-10-04). dislike_hook: a fish that does not want what is on your hook, or how your rig fishes it, is this many times as likely to come by (0.15 = about 7 times less often). wrong_time: the same for a fish that is not feeding at this hour or in this weather. Both still come by sometimes, so their hints keep teaching. one_in_by_rarity: with a fish's whole perfect_setup matched, and its time and weather right, it takes about 1 in this many of the fish that come by - so about 1 in this many casts. A rarity left out here gets no targeting, only catch.perfect_setup_bonus_per_field. Matching only some of the setup gives (fields matched / fields named) to the power partial_power of that: 2 of 3 is about half. max_total_share caps how much of the water targeted fish can take between them, so a setup that suits several rare fish at once never crowds out everything else. Run node tools/check-targeting.mjs to see the real numbers for every fish. See js/game/bite.js.",
+  "_comment_targeting": "How much your setup decides which fish swims over (Angel, 2026-10-04). dislike_hook: a fish that does not want what is on your hook, or how your rig fishes it, is this many times as likely to come by (0.15 = about 7 times less often). wrong_time: the same for a fish that is not feeding at this hour or in this weather. Both still come by sometimes, so their hints keep teaching. one_in_by_rarity: with a fish's whole perfect_setup matched, and its time and weather right, it takes about 1 in this many of the fish that come by - so about 1 in this many casts. A rarity left out here gets no targeting, only catch.perfect_setup_bonus_per_field. Matching only some of the setup gives (fields matched / fields named) to the power partial_power of that: 2 of 3 is about half. max_total_share caps how much of the water targeted fish can take between them, so a setup that suits several rare fish at once never crowds out everything else. min_take_chance: a fish that would turn this setup down more often than not anyway (bait far too small or too big for it, too small for the rod to feel) gets no lift at all below this chance of taking it. Run node tools/check-targeting.mjs to see the real numbers for every fish. See js/game/bite.js.",
   "targeting": {
     "dislike_hook": 0.15,
     "wrong_time": 0.3,
@@ -11160,7 +12009,8 @@ defineContent("game_config.json", {
       "mythic": 100
     },
     "partial_power": 2,
-    "max_total_share": 0.8
+    "max_total_share": 0.8,
+    "min_take_chance": 0.25
   },
   "_comment_weather_moods": "Bad weather changes who is out (Angel, 2026-10-04). In each weather named under by_weather, a small fish (the biggest of its kind is small_fish_max_lb or less) comes by small_fish times as often, and a predator comes by predators times as often and is predator_aggression_bonus more aggressive, so it fights harder. A fish that is both small and a predator counts as small: it hides. Predators are the fish whose family is in predator_families; a fish can say \"predator\": true or false itself to override that. note is the line shown when the weather turns. See js/game/bite.js.",
   "weather_moods": {
@@ -12663,8 +13513,8 @@ defineContent("lures.json", [
       "flash"
     ],
     "family_weight_mods": {
-      "trout": 1.5,
-      "pike": 1.5
+      "trout": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12684,8 +13534,8 @@ defineContent("lures.json", [
       "flash"
     ],
     "family_weight_mods": {
-      "trout": 1.5,
-      "panfish": 1.5
+      "trout": 2.8,
+      "panfish": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12704,8 +13554,8 @@ defineContent("lures.json", [
       "flash"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12723,7 +13573,7 @@ defineContent("lures.json", [
       "flash"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12744,8 +13594,8 @@ defineContent("lures.json", [
       "deep"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12763,7 +13613,7 @@ defineContent("lures.json", [
       "crankbait"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12784,8 +13634,8 @@ defineContent("lures.json", [
       "mid"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12807,8 +13657,8 @@ defineContent("lures.json", [
       "deep"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12829,8 +13679,8 @@ defineContent("lures.json", [
       "deep"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12848,8 +13698,8 @@ defineContent("lures.json", [
       "jerkbait"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "trout": 1.5
+      "bass": 2.8,
+      "trout": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12871,7 +13721,12 @@ defineContent("lures.json", [
     },
     "bite_speed_mod": 1,
     "value": 75,
-    "description": "Predators, salmon, ocean. Baitfish imitation."
+    "description": "Predators, salmon, ocean. Baitfish imitation.",
+    "family_weight_mods": {
+      "pike": 2.3,
+      "walleye": 2.3,
+      "trout": 2.3
+    }
   },
   {
     "id": "topwater_popper_lure",
@@ -12885,7 +13740,7 @@ defineContent("lures.json", [
       "shallow"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12906,8 +13761,8 @@ defineContent("lures.json", [
       "shallow"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12928,7 +13783,7 @@ defineContent("lures.json", [
       "shallow"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12949,8 +13804,8 @@ defineContent("lures.json", [
       "shallow"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12968,8 +13823,8 @@ defineContent("lures.json", [
       "swimbait"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -12987,8 +13842,8 @@ defineContent("lures.json", [
       "swimbait"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13013,7 +13868,14 @@ defineContent("lures.json", [
     },
     "bite_speed_mod": 1,
     "value": 72,
-    "description": "Saltwater predators. Long-range surface lure."
+    "description": "Saltwater predators. Long-range surface lure.",
+    "family_weight_mods": {
+      "tuna": 2.5,
+      "jack": 3,
+      "bluefish": 3,
+      "barracuda": 2.5,
+      "kahawai": 2.5
+    }
   },
   {
     "id": "metal_jig_lure",
@@ -13031,7 +13893,12 @@ defineContent("lures.json", [
     },
     "bite_speed_mod": 1,
     "value": 80,
-    "description": "Ocean, large lakes, predators. Vertical/long-distance jigging."
+    "description": "Ocean, large lakes, predators. Vertical/long-distance jigging.",
+    "family_weight_mods": {
+      "trout": 2.3,
+      "whitefish": 2.3,
+      "burbot": 2
+    }
   },
   {
     "id": "heavy_casting_jig_lure",
@@ -13050,7 +13917,14 @@ defineContent("lures.json", [
     },
     "bite_speed_mod": 1,
     "value": 85,
-    "description": "Offshore/shore predators. Long casts + deep water."
+    "description": "Offshore/shore predators. Long casts + deep water.",
+    "family_weight_mods": {
+      "tuna": 2.5,
+      "jack": 2.5,
+      "grouper": 2.5,
+      "wahoo": 2.5,
+      "snapper": 2
+    }
   },
   {
     "id": "bucktail_jig_lure",
@@ -13064,8 +13938,8 @@ defineContent("lures.json", [
       "mid"
     ],
     "family_weight_mods": {
-      "pike": 1.5,
-      "bass": 1.5
+      "pike": 2.8,
+      "bass": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13087,7 +13961,7 @@ defineContent("lures.json", [
       "deep"
     ],
     "family_weight_mods": {
-      "pike": 1.8
+      "pike": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13106,8 +13980,8 @@ defineContent("lures.json", [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13126,8 +14000,8 @@ defineContent("lures.json", [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13145,8 +14019,8 @@ defineContent("lures.json", [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "panfish": 1.5
+      "bass": 2.8,
+      "panfish": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13164,7 +14038,7 @@ defineContent("lures.json", [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13183,7 +14057,7 @@ defineContent("lures.json", [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13201,8 +14075,8 @@ defineContent("lures.json", [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "panfish": 1.5
+      "bass": 2.8,
+      "panfish": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13220,9 +14094,9 @@ defineContent("lures.json", [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.4,
-      "walleye": 1.4,
-      "panfish": 1.4
+      "bass": 2.3,
+      "walleye": 2.3,
+      "panfish": 2.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13256,8 +14130,8 @@ defineContent("lures.json", [
       "swimbait"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13276,8 +14150,8 @@ defineContent("lures.json", [
       "swimbait"
     ],
     "family_weight_mods": {
-      "walleye": 1.5,
-      "bass": 1.5
+      "walleye": 2.8,
+      "bass": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13296,7 +14170,7 @@ defineContent("lures.json", [
       "swimbait"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13314,8 +14188,11 @@ defineContent("lures.json", [
       "minnow"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8,
+      "snook": 3,
+      "seabass": 2.5,
+      "barracuda": 2.5
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13350,8 +14227,8 @@ defineContent("lures.json", [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13369,7 +14246,7 @@ defineContent("lures.json", [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13388,8 +14265,8 @@ defineContent("lures.json", [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13411,7 +14288,13 @@ defineContent("lures.json", [
     },
     "bite_speed_mod": 1,
     "value": 20,
-    "description": "Saltwater, tropical. Shrimp imitation."
+    "description": "Saltwater, tropical. Shrimp imitation.",
+    "family_weight_mods": {
+      "bonefish": 3,
+      "snook": 2.5,
+      "snapper": 2,
+      "tripletail": 2.5
+    }
   },
   {
     "id": "soft_crab_lure",
@@ -13426,7 +14309,13 @@ defineContent("lures.json", [
     },
     "bite_speed_mod": 1,
     "value": 20,
-    "description": "Saltwater bottom fish. Crab imitation."
+    "description": "Saltwater bottom fish. Crab imitation.",
+    "family_weight_mods": {
+      "bonefish": 2.5,
+      "triggerfish": 2.5,
+      "tripletail": 2.5,
+      "wrasse": 2.5
+    }
   },
   {
     "id": "soft_squid_lure",
@@ -13441,7 +14330,13 @@ defineContent("lures.json", [
     },
     "bite_speed_mod": 1,
     "value": 20,
-    "description": "Ocean. Cephalopod imitation."
+    "description": "Ocean. Cephalopod imitation.",
+    "family_weight_mods": {
+      "snapper": 2.5,
+      "grouper": 2.5,
+      "hake": 2.5,
+      "dory": 2.5
+    }
   },
   {
     "id": "soft_eel_lure",
@@ -13456,7 +14351,13 @@ defineContent("lures.json", [
     },
     "bite_speed_mod": 1,
     "value": 22,
-    "description": "Ocean predators. Long swimming profile."
+    "description": "Ocean predators. Long swimming profile.",
+    "family_weight_mods": {
+      "cobia": 3,
+      "tarpon": 3,
+      "seabass": 2.5,
+      "grouper": 2
+    }
   },
   {
     "id": "dry_fly_lure",
@@ -13470,7 +14371,7 @@ defineContent("lures.json", [
       "shallow"
     ],
     "family_weight_mods": {
-      "trout": 1.8
+      "trout": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13488,7 +14389,7 @@ defineContent("lures.json", [
       "insect"
     ],
     "family_weight_mods": {
-      "trout": 1.8
+      "trout": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13506,7 +14407,7 @@ defineContent("lures.json", [
       "insect"
     ],
     "family_weight_mods": {
-      "trout": 1.8
+      "trout": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13524,8 +14425,8 @@ defineContent("lures.json", [
       "minnow"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "trout": 1.5
+      "bass": 2.8,
+      "trout": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13543,8 +14444,8 @@ defineContent("lures.json", [
       "insect"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "panfish": 1.5
+      "bass": 2.8,
+      "panfish": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13562,7 +14463,7 @@ defineContent("lures.json", [
       "saltwater"
     ],
     "family_weight_mods": {
-      "pike": 1.8
+      "pike": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -13588,7 +14489,14 @@ defineContent("lures.json", [
     },
     "bite_speed_mod": 1,
     "value": 42,
-    "description": "Coastal predators. Deep baitfish presentation."
+    "description": "Coastal predators. Deep baitfish presentation.",
+    "family_weight_mods": {
+      "jack": 2.5,
+      "ladyfish": 3,
+      "needlefish": 2.5,
+      "bluefish": 2.5,
+      "snook": 2
+    }
   },
   {
     "id": "saltwater_shrimp_fly_lure",
@@ -13604,7 +14512,12 @@ defineContent("lures.json", [
     },
     "bite_speed_mod": 1,
     "value": 38,
-    "description": "Coastal fish. Shrimp imitation."
+    "description": "Coastal fish. Shrimp imitation.",
+    "family_weight_mods": {
+      "bonefish": 3,
+      "ladyfish": 2.5,
+      "snook": 2.5
+    }
   }
 ]);
 
@@ -14200,8 +15113,8 @@ defineContent("rigs.json", [
       "mid"
     ],
     "family_weight_mods": {
-      "panfish": 1.3,
-      "trout": 1.3
+      "panfish": 1.9,
+      "trout": 1.9
     },
     "value": 5,
     "description": "Panfish, trout. Light weights that let your bait drift naturally with the current."
@@ -14217,7 +15130,11 @@ defineContent("rigs.json", [
       "mid"
     ],
     "value": 6,
-    "description": "Bottom bait. Lets bait sit on bottom."
+    "description": "Bottom bait. Lets bait sit on bottom.",
+    "family_weight_mods": {
+      "catfish": 1.9,
+      "carp": 1.9
+    }
   },
   {
     "id": "slip_bobber_rig",
@@ -14230,9 +15147,9 @@ defineContent("rigs.json", [
       "mid"
     ],
     "family_weight_mods": {
-      "panfish": 1.3,
-      "walleye": 1.3,
-      "trout": 1.3
+      "panfish": 1.9,
+      "walleye": 1.9,
+      "trout": 1.9
     },
     "value": 23,
     "description": "Panfish, walleye, trout. Suspended bait."
@@ -14248,7 +15165,7 @@ defineContent("rigs.json", [
       "shallow"
     ],
     "family_weight_mods": {
-      "panfish": 1.5
+      "panfish": 2.8
     },
     "type_weight_mods": {
       "junk": 0.4
@@ -14267,7 +15184,7 @@ defineContent("rigs.json", [
       "deep"
     ],
     "family_weight_mods": {
-      "catfish": 1.6
+      "catfish": 3.2
     },
     "value": 24,
     "description": "Catfish, freshwater. Bait presented on bottom."
@@ -14283,7 +15200,7 @@ defineContent("rigs.json", [
       "deep"
     ],
     "family_weight_mods": {
-      "catfish": 1.4
+      "catfish": 2.3
     },
     "value": 25,
     "description": "Catfish, bottom feeders. Keeps live or dead bait on the bottom and lets the fish take line without feeling the sinker."
@@ -14299,7 +15216,13 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 26,
-    "description": "Surf, bottom fishing. Keeps bait elevated above bottom."
+    "description": "Surf, bottom fishing. Keeps bait elevated above bottom.",
+    "family_weight_mods": {
+      "snapper": 2,
+      "porgy": 2,
+      "hake": 2,
+      "gurnard": 2
+    }
   },
   {
     "id": "high_low_rig",
@@ -14312,7 +15235,13 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 26,
-    "description": "Surf, saltwater. Multiple bait presentations."
+    "description": "Surf, saltwater. Multiple bait presentations.",
+    "family_weight_mods": {
+      "porgy": 2.5,
+      "snapper": 2,
+      "flatfish": 2,
+      "whiting": 2.5
+    }
   },
   {
     "id": "carolina_rig",
@@ -14322,8 +15251,8 @@ defineContent("rigs.json", [
       "bottom"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "catfish": 1.2
+      "bass": 2.8,
+      "catfish": 1.6
     },
     "value": 27,
     "description": "Bass, catfish. A sliding sinker dragged slowly along the bottom."
@@ -14336,8 +15265,8 @@ defineContent("rigs.json", [
       "weedless"
     ],
     "family_weight_mods": {
-      "bass": 1.8,
-      "primitive": 1.3
+      "bass": 4.3,
+      "primitive": 1.9
     },
     "value": 28,
     "description": "Bass, bowfin. A weed-proof soft plastic for thick cover."
@@ -14350,9 +15279,9 @@ defineContent("rigs.json", [
       "finesse"
     ],
     "family_weight_mods": {
-      "bass": 1.7,
-      "panfish": 1.3,
-      "walleye": 1.2
+      "bass": 3.8,
+      "panfish": 1.9,
+      "walleye": 1.6
     },
     "value": 30,
     "description": "Smallmouth, perch, walleye. A small, slow soft-plastic or bait presentation for picky fish. Covers the ned, wacky, neko, shaky head and drop shot rigs."
@@ -14368,7 +15297,7 @@ defineContent("rigs.json", [
       "deep"
     ],
     "family_weight_mods": {
-      "bass": 1.6
+      "bass": 3.2
     },
     "value": 32,
     "description": "Bass. Deep rocky-bottom presentation."
@@ -14381,9 +15310,9 @@ defineContent("rigs.json", [
       "weedless"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.4,
-      "primitive": 1.2
+      "bass": 2.8,
+      "pike": 2.3,
+      "primitive": 1.6
     },
     "value": 33,
     "description": "Bass, pike, bowfin. A weedless hook for soft swimbaits."
@@ -14397,9 +15326,9 @@ defineContent("rigs.json", [
       "flash"
     ],
     "family_weight_mods": {
-      "bass": 1.3,
-      "trout": 1.3,
-      "walleye": 1.3
+      "bass": 1.9,
+      "trout": 1.9,
+      "walleye": 1.9
     },
     "value": 34,
     "description": "Bass, trout, walleye. Flash/vibration."
@@ -14416,7 +15345,7 @@ defineContent("rigs.json", [
       "mid"
     ],
     "family_weight_mods": {
-      "walleye": 1.8
+      "walleye": 4.3
     },
     "value": 35,
     "description": "Walleye. Spinner blades in front of a nightcrawler, drifted slowly with the current. Needs a worm on it."
@@ -14432,7 +15361,12 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 35,
-    "description": "Rivers, catfish. Keeps bait off bottom/current."
+    "description": "Rivers, catfish. Keeps bait off bottom/current.",
+    "family_weight_mods": {
+      "walleye": 2,
+      "catfish": 2,
+      "sturgeon": 2.3
+    }
   },
   {
     "id": "drift_rig",
@@ -14445,8 +15379,8 @@ defineContent("rigs.json", [
       "mid"
     ],
     "family_weight_mods": {
-      "trout": 1.5,
-      "walleye": 1.3
+      "trout": 2.8,
+      "walleye": 1.9
     },
     "value": 36,
     "description": "Trout, walleye. A light sinker that bounces your bait along with the current, the way real food moves."
@@ -14462,9 +15396,9 @@ defineContent("rigs.json", [
       "mid"
     ],
     "family_weight_mods": {
-      "panfish": 1.3,
-      "trout": 1.3,
-      "gar": 1.4
+      "panfish": 1.9,
+      "trout": 1.9,
+      "gar": 2.3
     },
     "value": 30,
     "description": "Crappie, trout, gar. A long float that holds your bait at the right depth in moving water."
@@ -14478,8 +15412,8 @@ defineContent("rigs.json", [
       "drift"
     ],
     "family_weight_mods": {
-      "walleye": 1.3,
-      "catfish": 1.2
+      "walleye": 1.9,
+      "catfish": 1.6
     },
     "value": 37,
     "description": "Walleye, catfish. A slip-sinker rig for walking live bait slowly along the bottom."
@@ -14492,8 +15426,8 @@ defineContent("rigs.json", [
       "bottom"
     ],
     "family_weight_mods": {
-      "pike": 1.5,
-      "catfish": 1.4
+      "pike": 2.8,
+      "catfish": 2.3
     },
     "value": 37,
     "description": "Pike, catfish. Dead bait laid on the bottom."
@@ -14504,8 +15438,8 @@ defineContent("rigs.json", [
     "tier": "lake",
     "line_strength_bonus_lb": 10,
     "family_weight_mods": {
-      "pike": 1.6,
-      "gar": 1.6
+      "pike": 3.2,
+      "gar": 3.2
     },
     "value": 114,
     "description": "Pike, muskie. Tooth protection."
@@ -14516,8 +15450,8 @@ defineContent("rigs.json", [
     "tier": "lake",
     "line_strength_bonus_lb": 14,
     "family_weight_mods": {
-      "pike": 1.7,
-      "gar": 1.7
+      "pike": 3.8,
+      "gar": 3.8
     },
     "value": 117,
     "description": "Large pike/muskie. Heavy bait + tooth protection."
@@ -14534,7 +15468,7 @@ defineContent("rigs.json", [
     ],
     "line_strength_bonus_lb": 10,
     "family_weight_mods": {
-      "pike": 1.5
+      "pike": 2.8
     },
     "value": 119,
     "description": "Pike, muskie. Suspended bait + tooth protection."
@@ -14551,7 +15485,7 @@ defineContent("rigs.json", [
     ],
     "line_strength_bonus_lb": 12,
     "family_weight_mods": {
-      "pike": 1.5
+      "pike": 2.8
     },
     "value": 121,
     "description": "Pike, large predators. Bottom bait + tooth protection."
@@ -14564,7 +15498,7 @@ defineContent("rigs.json", [
       "mid"
     ],
     "family_weight_mods": {
-      "walleye": 1.6
+      "walleye": 3.2
     },
     "value": 123,
     "description": "Walleye, salmon, lake trout. Controlled boat presentation."
@@ -14577,14 +15511,18 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 125,
-    "description": "Great Lakes. Deep trolling."
+    "description": "Great Lakes. Deep trolling.",
+    "family_weight_mods": {
+      "trout": 2.8,
+      "whitefish": 2.3
+    }
   },
   {
     "id": "planer_board_rig",
     "name": "Planer Board Rig",
     "tier": "lake",
     "family_weight_mods": {
-      "walleye": 1.5
+      "walleye": 2.8
     },
     "value": 127,
     "description": "Walleye, salmon. Spreads bait/lures away from boat."
@@ -14597,7 +15535,11 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 129,
-    "description": "Deep trolling. Gets lure deep without extreme weight."
+    "description": "Deep trolling. Gets lure deep without extreme weight.",
+    "family_weight_mods": {
+      "trout": 2.3,
+      "walleye": 2.3
+    }
   },
   {
     "id": "jigging_rig",
@@ -14610,7 +15552,12 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 131,
-    "description": "Offshore, deep lakes. Vertical jig presentation."
+    "description": "Offshore, deep lakes. Vertical jig presentation.",
+    "family_weight_mods": {
+      "walleye": 2.3,
+      "burbot": 2.3,
+      "whitefish": 2.3
+    }
   },
   {
     "id": "deep_jigging_rig",
@@ -14623,7 +15570,13 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 133,
-    "description": "Large predators. Heavy vertical jigging."
+    "description": "Large predators. Heavy vertical jigging.",
+    "family_weight_mods": {
+      "grouper": 2.5,
+      "snapper": 2.5,
+      "jack": 2.5,
+      "tuna": 2
+    }
   },
   {
     "id": "heavy_bottom_rig",
@@ -14636,7 +15589,12 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 135,
-    "description": "Offshore. Deep bait fishing."
+    "description": "Offshore. Deep bait fishing.",
+    "family_weight_mods": {
+      "grouper": 2.8,
+      "cod": 2.5,
+      "hake": 2.5
+    }
   },
   {
     "id": "deep_drop_rig",
@@ -14649,7 +15607,15 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 137,
-    "description": "Offshore. Extreme-depth bait fishing."
+    "description": "Offshore. Extreme-depth bait fishing.",
+    "family_weight_mods": {
+      "deepsea_shark": 2.5,
+      "grenadier": 3,
+      "roughy": 3,
+      "oreo": 3,
+      "alfonsino": 2.5,
+      "wreckfish": 2.5
+    }
   },
   {
     "id": "electric_deep_drop_rig",
@@ -14662,7 +15628,18 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 140,
-    "description": "Electric reels. Deep-water automated retrieval."
+    "description": "Electric reels. Deep-water automated retrieval.",
+    "family_weight_mods": {
+      "deepsea_shark": 2.5,
+      "grenadier": 3,
+      "roughy": 3,
+      "oreo": 3,
+      "wreckfish": 2.5,
+      "tilefish": 2.5,
+      "kingklip": 2.5,
+      "sablefish": 2.5,
+      "thornyhead": 2.5
+    }
   },
   {
     "id": "heavy_bait_rig",
@@ -14675,7 +15652,12 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 142,
-    "description": "Big game. Large bait + heavy terminal tackle."
+    "description": "Big game. Large bait + heavy terminal tackle.",
+    "family_weight_mods": {
+      "shark": 2.8,
+      "houndshark": 2.5,
+      "cobia": 2.5
+    }
   },
   {
     "id": "stand_up_rig",
@@ -14685,7 +15667,12 @@ defineContent("rigs.json", [
       "deep"
     ],
     "value": 144,
-    "description": "Offshore big game. Designed for stand-up fighting."
+    "description": "Offshore big game. Designed for stand-up fighting.",
+    "family_weight_mods": {
+      "tuna": 2.8,
+      "billfish": 2.8,
+      "shark": 2.5
+    }
   },
   {
     "id": "surf_bait_rig",
@@ -14695,7 +15682,13 @@ defineContent("rigs.json", [
       "bottom"
     ],
     "value": 49,
-    "description": "Shore fishing. Long-distance bait presentation."
+    "description": "Shore fishing. Long-distance bait presentation.",
+    "family_weight_mods": {
+      "houndshark": 2.5,
+      "flatfish": 2.5,
+      "drum": 2.5,
+      "bluefish": 2
+    }
   },
   {
     "id": "heavy_surf_rig",
@@ -14705,7 +15698,12 @@ defineContent("rigs.json", [
       "bottom"
     ],
     "value": 49,
-    "description": "Large shore fish. Heavy bait/rough conditions."
+    "description": "Large shore fish. Heavy bait/rough conditions.",
+    "family_weight_mods": {
+      "shark": 2.8,
+      "drum": 2.5,
+      "cobia": 2.5
+    }
   },
   {
     "id": "sabiki_fish_finder_rig",
@@ -14720,7 +15718,12 @@ defineContent("rigs.json", [
       "junk": 0.5
     },
     "value": 50,
-    "description": "Bait gathering. Multiple small hooks for schooling fish."
+    "description": "Bait gathering. Multiple small hooks for schooling fish.",
+    "family_weight_mods": {
+      "mackerel": 3,
+      "baitfish": 3,
+      "halfbeak": 2.5
+    }
   },
   {
     "id": "loaner_rig",

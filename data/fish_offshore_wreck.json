@@ -52,6 +52,11 @@
         "spoon"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "heavy_casting_jig_lure",
+      "rig": "high_low_rig",
+      "depth": "deep"
     }
   },
   {
@@ -82,6 +87,11 @@
         "deep"
       ],
       "min_line_lb": 80
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   }
 ]
