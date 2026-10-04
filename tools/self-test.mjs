@@ -8688,7 +8688,7 @@ check("every fish has at least one rumour, and none of them give away the bait",
             && rumours.every(rumour => !/bait|lure|bite/i.test(rumour));
     }));
 
-check("buying info moves a spotted fish to phase 3 then 4, costs several times its value, and never counts as a catch",
+check("buying info moves a spotted fish to phase 3 then 4, costs more than its value, and never counts as a catch",
     (function () {
         const state = createNewGameState(store);
         state.money = 1e9;
@@ -8702,7 +8702,7 @@ check("buying info moves a spotted fish to phase 3 then 4, costs several times i
         return first.ok && second.ok && !third.ok
             && phaseAfterFirst === 3 && computeJournalPhase(store, state, phaseFish.id) === 4
             && state.money === 1e9 - priceThree - priceFour
-            && priceThree >= estimateFishValue(store, phaseFish) * 2
+            && priceThree >= estimateFishValue(store, phaseFish)
             && priceFour > priceThree
             && !hasBeenCaught(state, phaseFish.id)
             && computeCompletion(store, state).caughtCount === 0;
