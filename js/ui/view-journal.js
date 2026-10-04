@@ -21,6 +21,12 @@ let expandedEntryId = null;
 // draw can open just the venue the player is standing at; see syncOpenVenues.
 let openVenueIds = null;
 let lastJournalLocationId = null;
+
+// What is typed in the Venues search box, and which folders were open before
+// the player started typing - put back the moment the box is cleared, so a
+// quick search does not leave every folder hanging open.
+let journalSearch = "";
+let openVenueIdsBeforeSearch = null;
 const ANYWHERE_SECTION_KEY = "__anywhere__";
 
 /**
@@ -595,6 +601,94 @@ function renderVenuesSection(app, container) {
         app.refresh();
     }));
 
+    // --- Search -----------------------------------------------------------
+    // Typing redraws only the list underneath, not the whole screen, so the
+    // box keeps its place and the keyboard stays up on a phone.
+    const results = makeElement("div", "journal-results");
+    container.appendChild(makeJournalSearchBox(app, results));
+    container.appendChild(results);
+    drawVenueResults(app, results);
+}
+
+/**
+ * The search box over the Venues list: type part of a fish's name and only
+ * the fish that match stay, with their venue folders opened. Only fish the
+ * player has identified can be found - searching by the real name of an
+ * unknown or jumbled fish would give its name away.
+ */
+function makeJournalSearchBox(app, results) {
+    const row = makeElement("div", "journal-search");
+
+    const field = makeElement("input", "field-input journal-search-input");
+    field.type = "search";
+    field.placeholder = "Search fish you've identified";
+    field.value = journalSearch;
+    field.setAttribute("aria-label", "Search the journal for a fish");
+    field.autocomplete = "off";
+    field.spellcheck = false;
+
+    const clearButton = makeButton("\u00D7", "journal-search-clear", function () {
+        setSearch("");
+        field.focus();
+    });
+    clearButton.setAttribute("aria-label", "Clear the search");
+    clearButton.hidden = journalSearch === "";
+
+    function setSearch(text) {
+        const wasSearching = journalSearch.trim() !== "";
+        const isSearching = text.trim() !== "";
+
+        if (!wasSearching && isSearching) {
+            openVenueIdsBeforeSearch = (openVenueIds || []).slice();
+        }
+        if (wasSearching && !isSearching && openVenueIdsBeforeSearch !== null) {
+            openVenueIds = openVenueIdsBeforeSearch;
+            openVenueIdsBeforeSearch = null;
+        }
+
+        journalSearch = text;
+        field.value = text;
+        clearButton.hidden = text === "";
+        clearChildren(results);
+        drawVenueResults(app, results, isSearching);
+    }
+
+    field.addEventListener("input", function () {
+        setSearch(field.value);
+    });
+    field.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && field.value !== "") {
+            event.preventDefault();
+            setSearch("");
+        }
+    });
+
+    row.appendChild(field);
+    row.appendChild(clearButton);
+    return row;
+}
+
+/**
+ * True when a catchable should stay in the list for the current search.
+ * Nothing typed keeps everything; otherwise it has to be identified (card
+ * phase 3 or more) and its name has to match.
+ */
+function matchesJournalSearch(app, catchable) {
+    if (journalSearch.trim() === "") {
+        return true;
+    }
+    return computeJournalPhase(app.store, app.gameState, catchable.id) >= 3
+        && nameMatchesSearch(catchable.name, journalSearch);
+}
+
+/**
+ * Everything under the filters and the search box: the venue folders and
+ * the cards inside them. openMatches is true when the search text just
+ * changed, and opens every folder that has a match in it.
+ */
+function drawVenueResults(app, container, openMatches) {
+    const store = app.store;
+
     // --- Which entries to show -------------------------------------------
     let reachableIds = null;
 
@@ -622,6 +716,9 @@ function renderVenuesSection(app, container) {
     }
 
     const entriesToShow = store.lists.catchables.filter(function (catchable) {
+        if (!matchesJournalSearch(app, catchable)) {
+            return false;
+        }
         if (journalFilter === "all") {
             return true;
         }
@@ -636,7 +733,10 @@ function renderVenuesSection(app, container) {
 
     if (entriesToShow.length === 0) {
         container.appendChild(makeElement("p", "display-empty",
-            journalFilter === "reachable"
+            journalSearch.trim() !== ""
+                ? "No fish you've identified match \u201C" + journalSearch.trim() + "\u201D"
+                    + (journalFilter === "all" ? "" : " under this filter") + "."
+                : journalFilter === "reachable"
                 ? "Nothing at all can bite on this setup right now."
                 : "Nothing to show under this filter."));
         return;
@@ -657,6 +757,10 @@ function renderVenuesSection(app, container) {
     const sections = orderVenueSectionsForJournal(store, app.gameState,
         groupCatchablesByLocation(store, entriesToShow, true));
     const completionByLocation = computeCompletionByLocation(store, app.gameState);
+
+    if (openMatches) {
+        openVenueIds = sections.map(venueSectionKey);
+    }
 
     // Open all / Close all. "Open all" only when everything is shut, so the
     // one button always does the obvious thing.

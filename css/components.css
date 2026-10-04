@@ -369,6 +369,47 @@ body.reduce-motion .cast-button::after {
     color: var(--colour-text-quiet);
 }
 
+/* --- Journal search box ------------------------------------------------ */
+
+.journal-search {
+    position: relative;
+}
+
+.journal-search-input {
+    padding-right: 44px;
+}
+
+/* The browser's own little clear cross doubles up with ours. */
+.journal-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.journal-search-clear {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 100%;
+
+    background: none;
+    border: none;
+    color: var(--colour-text-quiet);
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.journal-search-clear[hidden] {
+    display: none;
+}
+
+/* Holds what the search box filters, laid out like the screen around it. */
+.journal-results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
 /* --- Journal venue folders (a header you tap to open or close) --------- */
 
 .venue-toolbar {

@@ -25,7 +25,7 @@ const {
     computeSizeMultiplier, computeRepeatSaleMultiplier, computeSellPrice,
     createNewGameState, saveGame, loadGameOrStartNew, suggestClosestWord,
     slotStorageKey, listSlots, createNewSlot, copySlot, deleteSlot, renameSlot,
-    loadSlot, peekSlotSummary, importSlotFromText, decideStartupSlot,
+    loadSlot, peekSlotSummary, nameMatchesSearch, importSlotFromText, decideStartupSlot,
     requestSlotPickerOnNextLoad,
     planFightStages, buildHooksetBar, judgeHooksetBar, computeHooksetGrace,
     computeHooksetMissEscapeChance, rollHooksetMissEscape, computeCatchAfterHooksetChance,
@@ -8323,6 +8323,23 @@ check("the jumbled name is the same letters as the real name, the same every tim
         }
         return true;
     })());
+
+// Angel, 2026-10-04: the Journal search forgives capitals, spaces and small
+// typos, but does not match nearly everything.
+check("journal search finds a fish through capitals, spaces and small typos",
+    nameMatchesSearch("Largemouth Bass", "large mouth")
+    && nameMatchesSearch("Bluegill", "BLUE")
+    && nameMatchesSearch("Bluegill", "bluegil")
+    && nameMatchesSearch("Bluegill", "bleugill")
+    && nameMatchesSearch("King Mackerel", "mackeral")
+    && nameMatchesSearch("Rainbow Trout", "trout")
+    && nameMatchesSearch("Rainbow Trout", ""));
+
+check("journal search does not match fish that are only loosely alike",
+    !nameMatchesSearch("Rainbow Trout", "tuna")
+    && !nameMatchesSearch("Bluegill", "bas")
+    && !nameMatchesSearch("Smallmouth Bass", "large")
+    && !nameMatchesSearch("Yellowfin Tuna", "bluefin"));
 
 // Angel, 2026-10-01: a fish never seen can be asked about for a price, but
 // only at a venue it lives in, and only fish.

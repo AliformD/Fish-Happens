@@ -74,7 +74,7 @@ const NAMES_THE_TOOLS_USE = [
     "slotStorageKey", "listSlots", "createNewSlot", "copySlot", "deleteSlot",
     "renameSlot", "loadSlot", "peekSlotSummary", "looksLikeASave", "importSlotFromText",
     "decideStartupSlot", "requestSlotPickerOnNextLoad", "consumeForcedSlotPickerRequest",
-    "suggestClosestWord", "countEditsBetween",
+    "suggestClosestWord", "countEditsBetween", "nameMatchesSearch",
     "planFightStages", "buildHooksetBar", "judgeHooksetBar", "computeHooksetGrace",
     "computeHooksetMissEscapeChance", "rollHooksetMissEscape", "computeCatchAfterHooksetChance",
     "judgeBiteReaction", "applyQuickHook", "computeSlowReactionEscapeChance", "rollSlowReactionEscape",
