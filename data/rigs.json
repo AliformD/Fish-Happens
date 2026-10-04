@@ -31,8 +31,8 @@
       "mid"
     ],
     "family_weight_mods": {
-      "panfish": 1.3,
-      "trout": 1.3
+      "panfish": 1.9,
+      "trout": 1.9
     },
     "value": 5,
     "description": "Panfish, trout. Light weights that let your bait drift naturally with the current."
@@ -48,7 +48,11 @@
       "mid"
     ],
     "value": 6,
-    "description": "Bottom bait. Lets bait sit on bottom."
+    "description": "Bottom bait. Lets bait sit on bottom.",
+    "family_weight_mods": {
+      "catfish": 1.9,
+      "carp": 1.9
+    }
   },
   {
     "id": "slip_bobber_rig",
@@ -61,9 +65,9 @@
       "mid"
     ],
     "family_weight_mods": {
-      "panfish": 1.3,
-      "walleye": 1.3,
-      "trout": 1.3
+      "panfish": 1.9,
+      "walleye": 1.9,
+      "trout": 1.9
     },
     "value": 23,
     "description": "Panfish, walleye, trout. Suspended bait."
@@ -79,7 +83,7 @@
       "shallow"
     ],
     "family_weight_mods": {
-      "panfish": 1.5
+      "panfish": 2.8
     },
     "type_weight_mods": {
       "junk": 0.4
@@ -98,7 +102,7 @@
       "deep"
     ],
     "family_weight_mods": {
-      "catfish": 1.6
+      "catfish": 3.2
     },
     "value": 24,
     "description": "Catfish, freshwater. Bait presented on bottom."
@@ -114,7 +118,7 @@
       "deep"
     ],
     "family_weight_mods": {
-      "catfish": 1.4
+      "catfish": 2.3
     },
     "value": 25,
     "description": "Catfish, bottom feeders. Keeps live or dead bait on the bottom and lets the fish take line without feeling the sinker."
@@ -130,7 +134,13 @@
       "deep"
     ],
     "value": 26,
-    "description": "Surf, bottom fishing. Keeps bait elevated above bottom."
+    "description": "Surf, bottom fishing. Keeps bait elevated above bottom.",
+    "family_weight_mods": {
+      "snapper": 2,
+      "porgy": 2,
+      "hake": 2,
+      "gurnard": 2
+    }
   },
   {
     "id": "high_low_rig",
@@ -143,7 +153,13 @@
       "deep"
     ],
     "value": 26,
-    "description": "Surf, saltwater. Multiple bait presentations."
+    "description": "Surf, saltwater. Multiple bait presentations.",
+    "family_weight_mods": {
+      "porgy": 2.5,
+      "snapper": 2,
+      "flatfish": 2,
+      "whiting": 2.5
+    }
   },
   {
     "id": "carolina_rig",
@@ -153,8 +169,8 @@
       "bottom"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "catfish": 1.2
+      "bass": 2.8,
+      "catfish": 1.6
     },
     "value": 27,
     "description": "Bass, catfish. A sliding sinker dragged slowly along the bottom."
@@ -167,8 +183,8 @@
       "weedless"
     ],
     "family_weight_mods": {
-      "bass": 1.8,
-      "primitive": 1.3
+      "bass": 4.3,
+      "primitive": 1.9
     },
     "value": 28,
     "description": "Bass, bowfin. A weed-proof soft plastic for thick cover."
@@ -181,9 +197,9 @@
       "finesse"
     ],
     "family_weight_mods": {
-      "bass": 1.7,
-      "panfish": 1.3,
-      "walleye": 1.2
+      "bass": 3.8,
+      "panfish": 1.9,
+      "walleye": 1.6
     },
     "value": 30,
     "description": "Smallmouth, perch, walleye. A small, slow soft-plastic or bait presentation for picky fish. Covers the ned, wacky, neko, shaky head and drop shot rigs."
@@ -199,7 +215,7 @@
       "deep"
     ],
     "family_weight_mods": {
-      "bass": 1.6
+      "bass": 3.2
     },
     "value": 32,
     "description": "Bass. Deep rocky-bottom presentation."
@@ -212,9 +228,9 @@
       "weedless"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.4,
-      "primitive": 1.2
+      "bass": 2.8,
+      "pike": 2.3,
+      "primitive": 1.6
     },
     "value": 33,
     "description": "Bass, pike, bowfin. A weedless hook for soft swimbaits."
@@ -228,9 +244,9 @@
       "flash"
     ],
     "family_weight_mods": {
-      "bass": 1.3,
-      "trout": 1.3,
-      "walleye": 1.3
+      "bass": 1.9,
+      "trout": 1.9,
+      "walleye": 1.9
     },
     "value": 34,
     "description": "Bass, trout, walleye. Flash/vibration."
@@ -247,7 +263,7 @@
       "mid"
     ],
     "family_weight_mods": {
-      "walleye": 1.8
+      "walleye": 4.3
     },
     "value": 35,
     "description": "Walleye. Spinner blades in front of a nightcrawler, drifted slowly with the current. Needs a worm on it."
@@ -263,7 +279,12 @@
       "deep"
     ],
     "value": 35,
-    "description": "Rivers, catfish. Keeps bait off bottom/current."
+    "description": "Rivers, catfish. Keeps bait off bottom/current.",
+    "family_weight_mods": {
+      "walleye": 2,
+      "catfish": 2,
+      "sturgeon": 2.3
+    }
   },
   {
     "id": "drift_rig",
@@ -276,8 +297,8 @@
       "mid"
     ],
     "family_weight_mods": {
-      "trout": 1.5,
-      "walleye": 1.3
+      "trout": 2.8,
+      "walleye": 1.9
     },
     "value": 36,
     "description": "Trout, walleye. A light sinker that bounces your bait along with the current, the way real food moves."
@@ -293,9 +314,9 @@
       "mid"
     ],
     "family_weight_mods": {
-      "panfish": 1.3,
-      "trout": 1.3,
-      "gar": 1.4
+      "panfish": 1.9,
+      "trout": 1.9,
+      "gar": 2.3
     },
     "value": 30,
     "description": "Crappie, trout, gar. A long float that holds your bait at the right depth in moving water."
@@ -309,8 +330,8 @@
       "drift"
     ],
     "family_weight_mods": {
-      "walleye": 1.3,
-      "catfish": 1.2
+      "walleye": 1.9,
+      "catfish": 1.6
     },
     "value": 37,
     "description": "Walleye, catfish. A slip-sinker rig for walking live bait slowly along the bottom."
@@ -323,8 +344,8 @@
       "bottom"
     ],
     "family_weight_mods": {
-      "pike": 1.5,
-      "catfish": 1.4
+      "pike": 2.8,
+      "catfish": 2.3
     },
     "value": 37,
     "description": "Pike, catfish. Dead bait laid on the bottom."
@@ -335,8 +356,8 @@
     "tier": "lake",
     "line_strength_bonus_lb": 10,
     "family_weight_mods": {
-      "pike": 1.6,
-      "gar": 1.6
+      "pike": 3.2,
+      "gar": 3.2
     },
     "value": 114,
     "description": "Pike, muskie. Tooth protection."
@@ -347,8 +368,8 @@
     "tier": "lake",
     "line_strength_bonus_lb": 14,
     "family_weight_mods": {
-      "pike": 1.7,
-      "gar": 1.7
+      "pike": 3.8,
+      "gar": 3.8
     },
     "value": 117,
     "description": "Large pike/muskie. Heavy bait + tooth protection."
@@ -365,7 +386,7 @@
     ],
     "line_strength_bonus_lb": 10,
     "family_weight_mods": {
-      "pike": 1.5
+      "pike": 2.8
     },
     "value": 119,
     "description": "Pike, muskie. Suspended bait + tooth protection."
@@ -382,7 +403,7 @@
     ],
     "line_strength_bonus_lb": 12,
     "family_weight_mods": {
-      "pike": 1.5
+      "pike": 2.8
     },
     "value": 121,
     "description": "Pike, large predators. Bottom bait + tooth protection."
@@ -395,7 +416,7 @@
       "mid"
     ],
     "family_weight_mods": {
-      "walleye": 1.6
+      "walleye": 3.2
     },
     "value": 123,
     "description": "Walleye, salmon, lake trout. Controlled boat presentation."
@@ -408,14 +429,18 @@
       "deep"
     ],
     "value": 125,
-    "description": "Great Lakes. Deep trolling."
+    "description": "Great Lakes. Deep trolling.",
+    "family_weight_mods": {
+      "trout": 2.8,
+      "whitefish": 2.3
+    }
   },
   {
     "id": "planer_board_rig",
     "name": "Planer Board Rig",
     "tier": "lake",
     "family_weight_mods": {
-      "walleye": 1.5
+      "walleye": 2.8
     },
     "value": 127,
     "description": "Walleye, salmon. Spreads bait/lures away from boat."
@@ -428,7 +453,11 @@
       "deep"
     ],
     "value": 129,
-    "description": "Deep trolling. Gets lure deep without extreme weight."
+    "description": "Deep trolling. Gets lure deep without extreme weight.",
+    "family_weight_mods": {
+      "trout": 2.3,
+      "walleye": 2.3
+    }
   },
   {
     "id": "jigging_rig",
@@ -441,7 +470,12 @@
       "deep"
     ],
     "value": 131,
-    "description": "Offshore, deep lakes. Vertical jig presentation."
+    "description": "Offshore, deep lakes. Vertical jig presentation.",
+    "family_weight_mods": {
+      "walleye": 2.3,
+      "burbot": 2.3,
+      "whitefish": 2.3
+    }
   },
   {
     "id": "deep_jigging_rig",
@@ -454,7 +488,13 @@
       "deep"
     ],
     "value": 133,
-    "description": "Large predators. Heavy vertical jigging."
+    "description": "Large predators. Heavy vertical jigging.",
+    "family_weight_mods": {
+      "grouper": 2.5,
+      "snapper": 2.5,
+      "jack": 2.5,
+      "tuna": 2
+    }
   },
   {
     "id": "heavy_bottom_rig",
@@ -467,7 +507,12 @@
       "deep"
     ],
     "value": 135,
-    "description": "Offshore. Deep bait fishing."
+    "description": "Offshore. Deep bait fishing.",
+    "family_weight_mods": {
+      "grouper": 2.8,
+      "cod": 2.5,
+      "hake": 2.5
+    }
   },
   {
     "id": "deep_drop_rig",
@@ -480,7 +525,15 @@
       "deep"
     ],
     "value": 137,
-    "description": "Offshore. Extreme-depth bait fishing."
+    "description": "Offshore. Extreme-depth bait fishing.",
+    "family_weight_mods": {
+      "deepsea_shark": 2.5,
+      "grenadier": 3,
+      "roughy": 3,
+      "oreo": 3,
+      "alfonsino": 2.5,
+      "wreckfish": 2.5
+    }
   },
   {
     "id": "electric_deep_drop_rig",
@@ -493,7 +546,18 @@
       "deep"
     ],
     "value": 140,
-    "description": "Electric reels. Deep-water automated retrieval."
+    "description": "Electric reels. Deep-water automated retrieval.",
+    "family_weight_mods": {
+      "deepsea_shark": 2.5,
+      "grenadier": 3,
+      "roughy": 3,
+      "oreo": 3,
+      "wreckfish": 2.5,
+      "tilefish": 2.5,
+      "kingklip": 2.5,
+      "sablefish": 2.5,
+      "thornyhead": 2.5
+    }
   },
   {
     "id": "heavy_bait_rig",
@@ -506,7 +570,12 @@
       "deep"
     ],
     "value": 142,
-    "description": "Big game. Large bait + heavy terminal tackle."
+    "description": "Big game. Large bait + heavy terminal tackle.",
+    "family_weight_mods": {
+      "shark": 2.8,
+      "houndshark": 2.5,
+      "cobia": 2.5
+    }
   },
   {
     "id": "stand_up_rig",
@@ -516,7 +585,12 @@
       "deep"
     ],
     "value": 144,
-    "description": "Offshore big game. Designed for stand-up fighting."
+    "description": "Offshore big game. Designed for stand-up fighting.",
+    "family_weight_mods": {
+      "tuna": 2.8,
+      "billfish": 2.8,
+      "shark": 2.5
+    }
   },
   {
     "id": "surf_bait_rig",
@@ -526,7 +600,13 @@
       "bottom"
     ],
     "value": 49,
-    "description": "Shore fishing. Long-distance bait presentation."
+    "description": "Shore fishing. Long-distance bait presentation.",
+    "family_weight_mods": {
+      "houndshark": 2.5,
+      "flatfish": 2.5,
+      "drum": 2.5,
+      "bluefish": 2
+    }
   },
   {
     "id": "heavy_surf_rig",
@@ -536,7 +616,12 @@
       "bottom"
     ],
     "value": 49,
-    "description": "Large shore fish. Heavy bait/rough conditions."
+    "description": "Large shore fish. Heavy bait/rough conditions.",
+    "family_weight_mods": {
+      "shark": 2.8,
+      "drum": 2.5,
+      "cobia": 2.5
+    }
   },
   {
     "id": "sabiki_fish_finder_rig",
@@ -551,7 +636,12 @@
       "junk": 0.5
     },
     "value": 50,
-    "description": "Bait gathering. Multiple small hooks for schooling fish."
+    "description": "Bait gathering. Multiple small hooks for schooling fish.",
+    "family_weight_mods": {
+      "mackerel": 3,
+      "baitfish": 3,
+      "halfbeak": 2.5
+    }
   },
   {
     "id": "loaner_rig",

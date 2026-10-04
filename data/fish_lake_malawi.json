@@ -54,6 +54,11 @@
         "insect"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "trolling_rig",
+      "depth": "mid"
     }
   },
   {
@@ -85,6 +90,11 @@
         "insect"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -285,6 +295,11 @@
         "minnow"
       ],
       "min_line_lb": 14
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -318,6 +333,14 @@
         "spinner"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": [
+        "shiner_bait",
+        "minnow_plug_lure"
+      ],
+      "rig": "steel_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -404,6 +427,13 @@
         "corn"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": [
+        "sweet_corn_bait",
+        "finesse_worm_lure"
+      ],
+      "depth": "shallow"
     }
   }
 ]

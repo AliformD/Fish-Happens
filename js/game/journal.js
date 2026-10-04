@@ -44,7 +44,7 @@ function makeConditionKey(conditions) {
  * name is simply skipped, never revealed as a placeholder. (Roadmap 2,
  * phase 30.)
  */
-const PERFECT_SETUP_REVEAL_ORDER = ["rod", "line", "bait", "lure", "rig", "depth"];
+const PERFECT_SETUP_REVEAL_ORDER = ["hook", "bait", "lure", "rig", "depth", "rod", "line"];
 
 /**
  * Which familiarity rank a catch count has reached - the highest rank in
@@ -163,7 +163,7 @@ function revealPerfectSetupProgress(store, catchResult, entry, countBefore) {
     }
 
     if (catchResult.isPerfectSetupMatch) {
-        entry.revealedFields = Object.keys(perfectSetup);
+        entry.revealedFields = listPerfectSetupFields(perfectSetup);
         return;
     }
 

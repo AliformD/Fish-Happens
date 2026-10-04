@@ -52,14 +52,20 @@ delete REQUIRES_AT_FIELDS.locations;
  * missing field just means the species has no preference there. Deliberately
  * no "reel" field: a reel affects the fight, never what bites in the first
  * place, so it has nothing to be "preferred" about.
+ *
+ * Each field can be one id or a list where any one counts (Angel,
+ * 2026-10-04). "hook" is a bait OR a lure - whichever is on the hook - so a
+ * fish can name its favourite things to eat without forcing the player to
+ * carry both at once.
  */
 const PERFECT_SETUP_FIELDS = {
-    rod:    { kind: "id",   references: "rods" },
-    line:   { kind: "id",   references: "lines" },
-    bait:   { kind: "id",   references: "baits" },
-    lure:   { kind: "id",   references: "lures" },
-    rig:    { kind: "id",   references: "rigs" },
-    depth:  { kind: "word", vocabulary: "depths" }
+    rod:    { kind: "oneOrMoreIds",   references: "rods" },
+    line:   { kind: "oneOrMoreIds",   references: "lines" },
+    hook:   { kind: "oneOrMoreIds",   references: ["baits", "lures"] },
+    bait:   { kind: "oneOrMoreIds",   references: "baits" },
+    lure:   { kind: "oneOrMoreIds",   references: "lures" },
+    rig:    { kind: "oneOrMoreIds",   references: "rigs" },
+    depth:  { kind: "oneOrMoreWords", vocabulary: "depths" }
 };
 
 /**
@@ -96,6 +102,11 @@ const CATCHABLE_SCHEMA = {
         // hurts. See applyWeightModifiers in js/engine/weights.js.
         // (Roadmap 2, phase 29.)
         perfect_setup:  { required: false, kind: "nested", nestedFields: PERFECT_SETUP_FIELDS },
+
+        // Whether bad weather brings this fish out hunting. Left out, its
+        // family decides (game_config weather_moods.predator_families).
+        // (Angel, 2026-10-04.)
+        predator:       { required: false, kind: "boolean" },
 
         // An escape hatch for hand-drawn art. When set, the Journal shows
         // this image instead of drawing the family's procedural shape - see

@@ -18,12 +18,45 @@
  */
 function countMatchingPerfectSetupFields(perfectSetup, currentSetup) {
     let matches = 0;
-    for (const fieldName of Object.keys(perfectSetup)) {
-        if (perfectSetup[fieldName] === currentSetup[fieldName]) {
+    for (const fieldName of listPerfectSetupFields(perfectSetup)) {
+        if (perfectSetupFieldMatches(fieldName, perfectSetup[fieldName], currentSetup)) {
             matches += 1;
         }
     }
     return matches;
+}
+
+/**
+ * The fields a perfect_setup actually names - notes (starting "_") left out.
+ */
+function listPerfectSetupFields(perfectSetup) {
+    return Object.keys(perfectSetup || {}).filter(fieldName => !fieldName.startsWith("_"));
+}
+
+/**
+ * Does one perfect_setup field match the current setup? The field can name
+ * one value or a list where any one counts. "hook" is matched by whatever is
+ * on the hook, the bait or the lure. (Angel, 2026-10-04.)
+ */
+function perfectSetupFieldMatches(fieldName, wanted, currentSetup) {
+    const options = Array.isArray(wanted) ? wanted : [wanted];
+    if (fieldName === "hook") {
+        return (currentSetup.bait != null && options.includes(currentSetup.bait))
+            || (currentSetup.lure != null && options.includes(currentSetup.lure));
+    }
+    return currentSetup[fieldName] != null && options.includes(currentSetup[fieldName]);
+}
+
+/**
+ * How much of a catchable's perfect_setup the current setup matches, 0 to 1.
+ * Zero for a catchable with no perfect_setup at all.
+ */
+function perfectSetupMatchFraction(catchable, currentSetup) {
+    const fieldNames = listPerfectSetupFields(catchable ? catchable.perfect_setup : null);
+    if (fieldNames.length === 0 || !currentSetup) {
+        return 0;
+    }
+    return countMatchingPerfectSetupFields(catchable.perfect_setup, currentSetup) / fieldNames.length;
 }
 
 /**
@@ -36,7 +69,7 @@ function perfectSetupFullyMatches(catchable, currentSetup) {
     if (!catchable.perfect_setup) {
         return false;
     }
-    const fieldNames = Object.keys(catchable.perfect_setup);
+    const fieldNames = listPerfectSetupFields(catchable.perfect_setup);
     return fieldNames.length > 0
         && countMatchingPerfectSetupFields(catchable.perfect_setup, currentSetup) === fieldNames.length;
 }

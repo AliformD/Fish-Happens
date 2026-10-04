@@ -10,10 +10,10 @@
     ],
     "bite_speed_mod": 1.1,
     "family_weight_mods": {
-      "panfish": 1.27,
-      "trout": 1.27,
-      "bass": 1.27,
-      "catfish": 1.27
+      "panfish": 1.8,
+      "trout": 1.8,
+      "bass": 1.8,
+      "catfish": 1.8
     },
     "consumable": true,
     "uses": 20,
@@ -31,9 +31,10 @@
     ],
     "bite_speed_mod": 1.05,
     "family_weight_mods": {
-      "walleye": 1.27,
-      "bass": 1.27,
-      "catfish": 1.27
+      "walleye": 1.8,
+      "bass": 1.8,
+      "catfish": 1.8,
+      "sturgeon": 2
     },
     "consumable": true,
     "uses": 18,
@@ -51,8 +52,10 @@
     ],
     "bite_speed_mod": 0.9,
     "family_weight_mods": {
-      "panfish": 1.4,
-      "trout": 1.4
+      "panfish": 2.3,
+      "trout": 2.3,
+      "mbuna": 2.3,
+      "cyprinid": 2
     },
     "consumable": true,
     "uses": 25,
@@ -70,8 +73,9 @@
     ],
     "bite_speed_mod": 1.15,
     "family_weight_mods": {
-      "panfish": 1.4,
-      "trout": 1.4
+      "panfish": 2.3,
+      "trout": 2.3,
+      "cichlid": 2
     },
     "consumable": true,
     "uses": 22,
@@ -89,8 +93,8 @@
     ],
     "bite_speed_mod": 1.1,
     "family_weight_mods": {
-      "trout": 1.4,
-      "panfish": 1.4
+      "trout": 2.3,
+      "panfish": 2.3
     },
     "consumable": true,
     "uses": 20,
@@ -109,8 +113,8 @@
     ],
     "bite_speed_mod": 1.0,
     "family_weight_mods": {
-      "carp": 1.3,
-      "baitfish": 1.3
+      "carp": 1.9,
+      "baitfish": 1.9
     },
     "consumable": true,
     "uses": 20,
@@ -128,7 +132,7 @@
     ],
     "bite_speed_mod": 1.0,
     "family_weight_mods": {
-      "carp": 1.5
+      "carp": 2.8
     },
     "consumable": true,
     "uses": 25,
@@ -146,9 +150,9 @@
     ],
     "bite_speed_mod": 1.2,
     "family_weight_mods": {
-      "walleye": 1.32,
-      "bass": 1.32,
-      "panfish": 1.32
+      "walleye": 2.0,
+      "bass": 2.0,
+      "panfish": 2.0
     },
     "consumable": true,
     "uses": 15,
@@ -166,9 +170,9 @@
     ],
     "bite_speed_mod": 1.2,
     "family_weight_mods": {
-      "bass": 1.32,
-      "walleye": 1.32,
-      "panfish": 1.32
+      "bass": 2.0,
+      "walleye": 2.0,
+      "panfish": 2.0
     },
     "consumable": true,
     "uses": 15,
@@ -187,9 +191,9 @@
     ],
     "bite_speed_mod": 1.25,
     "family_weight_mods": {
-      "bass": 1.32,
-      "walleye": 1.32,
-      "pike": 1.32
+      "bass": 2.0,
+      "walleye": 2.0,
+      "pike": 2.0
     },
     "consumable": true,
     "uses": 14,
@@ -209,7 +213,12 @@
     "consumable": true,
     "uses": 15,
     "value": 9,
-    "description": "Freshwater predators. General predator bait."
+    "description": "Freshwater predators. General predator bait.",
+    "family_weight_mods": {
+      "characin": 2.5,
+      "cichlid": 2,
+      "knifefish": 2
+    }
   },
   {
     "id": "large_baitfish_bait",
@@ -222,8 +231,8 @@
     ],
     "bite_speed_mod": 1.0,
     "family_weight_mods": {
-      "pike": 1.4,
-      "catfish": 1.4
+      "pike": 2.3,
+      "catfish": 2.3
     },
     "consumable": true,
     "uses": 12,
@@ -244,7 +253,16 @@
     "consumable": true,
     "uses": 15,
     "value": 22,
-    "description": "Coastal, estuary, ocean. Highly attractive natural bait."
+    "description": "Coastal, estuary, ocean. Highly attractive natural bait.",
+    "family_weight_mods": {
+      "snapper": 2.5,
+      "porgy": 2.5,
+      "bonefish": 3,
+      "grunter": 2.5,
+      "tripletail": 2.5,
+      "wrasse": 2,
+      "emperor": 2.5
+    }
   },
   {
     "id": "squid_strip_bait",
@@ -259,7 +277,16 @@
     "consumable": true,
     "uses": 14,
     "value": 18,
-    "description": "Ocean, bottom fish. Tough saltwater bait."
+    "description": "Ocean, bottom fish. Tough saltwater bait.",
+    "family_weight_mods": {
+      "snapper": 2.5,
+      "grouper": 2.5,
+      "hake": 2.5,
+      "cod": 2.5,
+      "dory": 2,
+      "seabass": 2.5,
+      "trumpeter": 2
+    }
   },
   {
     "id": "mackerel_strip_bait",
@@ -274,7 +301,15 @@
     "consumable": true,
     "uses": 12,
     "value": 20,
-    "description": "Large ocean predators. Strong scent/oily bait."
+    "description": "Large ocean predators. Strong scent/oily bait.",
+    "family_weight_mods": {
+      "shark": 3,
+      "deepsea_shark": 3,
+      "tuna": 2.5,
+      "billfish": 2.5,
+      "grouper": 2.5,
+      "cobia": 2.5
+    }
   },
   {
     "id": "sardine_bait",
@@ -290,7 +325,15 @@
     "consumable": true,
     "uses": 14,
     "value": 16,
-    "description": "Ocean predators. Oily schooling baitfish."
+    "description": "Ocean predators. Oily schooling baitfish.",
+    "family_weight_mods": {
+      "tuna": 3,
+      "jack": 2.5,
+      "mackerel": 2.5,
+      "dolphinfish": 2.5,
+      "kahawai": 2.5,
+      "bluefish": 2.5
+    }
   },
   {
     "id": "anchovy_bait",
@@ -306,7 +349,14 @@
     "consumable": true,
     "uses": 16,
     "value": 14,
-    "description": "Ocean predators. Small oily baitfish."
+    "description": "Ocean predators. Small oily baitfish.",
+    "family_weight_mods": {
+      "mackerel": 3,
+      "jack": 2.5,
+      "halfbeak": 2.5,
+      "needlefish": 2.5,
+      "seabass": 2
+    }
   },
   {
     "id": "crab_bait",
@@ -322,7 +372,15 @@
     "consumable": true,
     "uses": 12,
     "value": 20,
-    "description": "Coastal/bottom fish. Tough shellfish bait."
+    "description": "Coastal/bottom fish. Tough shellfish bait.",
+    "family_weight_mods": {
+      "grouper": 2.5,
+      "porgy": 2.5,
+      "triggerfish": 3,
+      "wrasse": 3,
+      "tripletail": 3,
+      "cobia": 2.5
+    }
   },
   {
     "id": "mussel_bait",
@@ -338,7 +396,14 @@
     "consumable": true,
     "uses": 14,
     "value": 15,
-    "description": "Bottom feeders. Natural scent/presentation."
+    "description": "Bottom feeders. Natural scent/presentation.",
+    "family_weight_mods": {
+      "porgy": 3,
+      "wrasse": 2.5,
+      "triggerfish": 2.5,
+      "mullet": 2.5,
+      "flatfish": 2.5
+    }
   },
   {
     "id": "cut_bait",
@@ -352,7 +417,12 @@
     ],
     "bite_speed_mod": 0.9,
     "family_weight_mods": {
-      "catfish": 1.65
+      "catfish": 3.5,
+      "shark": 2.5,
+      "deepsea_shark": 2.5,
+      "houndshark": 2.5,
+      "snapper": 2,
+      "characin": 2.5
     },
     "type_weight_mods": {
       "junk": 0.7
@@ -374,8 +444,9 @@
     ],
     "bite_speed_mod": 0.8,
     "family_weight_mods": {
-      "pike": 1.4,
-      "catfish": 1.4
+      "pike": 2.3,
+      "catfish": 2.3,
+      "sturgeon": 2.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -396,7 +467,7 @@
     ],
     "bite_speed_mod": 0.8,
     "family_weight_mods": {
-      "catfish": 1.65
+      "catfish": 3.5
     },
     "type_weight_mods": {
       "junk": 0.5,

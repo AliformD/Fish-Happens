@@ -9,8 +9,8 @@
       "flash"
     ],
     "family_weight_mods": {
-      "trout": 1.5,
-      "pike": 1.5
+      "trout": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -30,8 +30,8 @@
       "flash"
     ],
     "family_weight_mods": {
-      "trout": 1.5,
-      "panfish": 1.5
+      "trout": 2.8,
+      "panfish": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -50,8 +50,8 @@
       "flash"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -69,7 +69,7 @@
       "flash"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -90,8 +90,8 @@
       "deep"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -109,7 +109,7 @@
       "crankbait"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -130,8 +130,8 @@
       "mid"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -153,8 +153,8 @@
       "deep"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -175,8 +175,8 @@
       "deep"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -194,8 +194,8 @@
       "jerkbait"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "trout": 1.5
+      "bass": 2.8,
+      "trout": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -217,7 +217,12 @@
     },
     "bite_speed_mod": 1.0,
     "value": 75,
-    "description": "Predators, salmon, ocean. Baitfish imitation."
+    "description": "Predators, salmon, ocean. Baitfish imitation.",
+    "family_weight_mods": {
+      "pike": 2.3,
+      "walleye": 2.3,
+      "trout": 2.3
+    }
   },
   {
     "id": "topwater_popper_lure",
@@ -231,7 +236,7 @@
       "shallow"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -252,8 +257,8 @@
       "shallow"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -274,7 +279,7 @@
       "shallow"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -295,8 +300,8 @@
       "shallow"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -314,8 +319,8 @@
       "swimbait"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -333,8 +338,8 @@
       "swimbait"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -359,7 +364,14 @@
     },
     "bite_speed_mod": 1.0,
     "value": 72,
-    "description": "Saltwater predators. Long-range surface lure."
+    "description": "Saltwater predators. Long-range surface lure.",
+    "family_weight_mods": {
+      "tuna": 2.5,
+      "jack": 3,
+      "bluefish": 3,
+      "barracuda": 2.5,
+      "kahawai": 2.5
+    }
   },
   {
     "id": "metal_jig_lure",
@@ -377,7 +389,12 @@
     },
     "bite_speed_mod": 1.0,
     "value": 80,
-    "description": "Ocean, large lakes, predators. Vertical/long-distance jigging."
+    "description": "Ocean, large lakes, predators. Vertical/long-distance jigging.",
+    "family_weight_mods": {
+      "trout": 2.3,
+      "whitefish": 2.3,
+      "burbot": 2
+    }
   },
   {
     "id": "heavy_casting_jig_lure",
@@ -396,7 +413,14 @@
     },
     "bite_speed_mod": 1.0,
     "value": 85,
-    "description": "Offshore/shore predators. Long casts + deep water."
+    "description": "Offshore/shore predators. Long casts + deep water.",
+    "family_weight_mods": {
+      "tuna": 2.5,
+      "jack": 2.5,
+      "grouper": 2.5,
+      "wahoo": 2.5,
+      "snapper": 2
+    }
   },
   {
     "id": "bucktail_jig_lure",
@@ -410,8 +434,8 @@
       "mid"
     ],
     "family_weight_mods": {
-      "pike": 1.5,
-      "bass": 1.5
+      "pike": 2.8,
+      "bass": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -433,7 +457,7 @@
       "deep"
     ],
     "family_weight_mods": {
-      "pike": 1.8
+      "pike": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -452,8 +476,8 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -472,8 +496,8 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -491,8 +515,8 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "panfish": 1.5
+      "bass": 2.8,
+      "panfish": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -510,7 +534,7 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -529,7 +553,7 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -547,8 +571,8 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "panfish": 1.5
+      "bass": 2.8,
+      "panfish": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -566,9 +590,9 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.4,
-      "walleye": 1.4,
-      "panfish": 1.4
+      "bass": 2.3,
+      "walleye": 2.3,
+      "panfish": 2.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -602,8 +626,8 @@
       "swimbait"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -622,8 +646,8 @@
       "swimbait"
     ],
     "family_weight_mods": {
-      "walleye": 1.5,
-      "bass": 1.5
+      "walleye": 2.8,
+      "bass": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -642,7 +666,7 @@
       "swimbait"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -660,8 +684,11 @@
       "minnow"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8,
+      "snook": 3,
+      "seabass": 2.5,
+      "barracuda": 2.5
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -696,8 +723,8 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "pike": 1.5
+      "bass": 2.8,
+      "pike": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -715,7 +742,7 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.8
+      "bass": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -734,8 +761,8 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "walleye": 1.5
+      "bass": 2.8,
+      "walleye": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -757,7 +784,13 @@
     },
     "bite_speed_mod": 1.0,
     "value": 20,
-    "description": "Saltwater, tropical. Shrimp imitation."
+    "description": "Saltwater, tropical. Shrimp imitation.",
+    "family_weight_mods": {
+      "bonefish": 3,
+      "snook": 2.5,
+      "snapper": 2,
+      "tripletail": 2.5
+    }
   },
   {
     "id": "soft_crab_lure",
@@ -772,7 +805,13 @@
     },
     "bite_speed_mod": 1.0,
     "value": 20,
-    "description": "Saltwater bottom fish. Crab imitation."
+    "description": "Saltwater bottom fish. Crab imitation.",
+    "family_weight_mods": {
+      "bonefish": 2.5,
+      "triggerfish": 2.5,
+      "tripletail": 2.5,
+      "wrasse": 2.5
+    }
   },
   {
     "id": "soft_squid_lure",
@@ -787,7 +826,13 @@
     },
     "bite_speed_mod": 1.0,
     "value": 20,
-    "description": "Ocean. Cephalopod imitation."
+    "description": "Ocean. Cephalopod imitation.",
+    "family_weight_mods": {
+      "snapper": 2.5,
+      "grouper": 2.5,
+      "hake": 2.5,
+      "dory": 2.5
+    }
   },
   {
     "id": "soft_eel_lure",
@@ -802,7 +847,13 @@
     },
     "bite_speed_mod": 1.0,
     "value": 22,
-    "description": "Ocean predators. Long swimming profile."
+    "description": "Ocean predators. Long swimming profile.",
+    "family_weight_mods": {
+      "cobia": 3,
+      "tarpon": 3,
+      "seabass": 2.5,
+      "grouper": 2
+    }
   },
   {
     "id": "dry_fly_lure",
@@ -816,7 +867,7 @@
       "shallow"
     ],
     "family_weight_mods": {
-      "trout": 1.8
+      "trout": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -834,7 +885,7 @@
       "insect"
     ],
     "family_weight_mods": {
-      "trout": 1.8
+      "trout": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -852,7 +903,7 @@
       "insect"
     ],
     "family_weight_mods": {
-      "trout": 1.8
+      "trout": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -870,8 +921,8 @@
       "minnow"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "trout": 1.5
+      "bass": 2.8,
+      "trout": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -889,8 +940,8 @@
       "insect"
     ],
     "family_weight_mods": {
-      "bass": 1.5,
-      "panfish": 1.5
+      "bass": 2.8,
+      "panfish": 2.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -908,7 +959,7 @@
       "saltwater"
     ],
     "family_weight_mods": {
-      "pike": 1.8
+      "pike": 4.3
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -934,7 +985,14 @@
     },
     "bite_speed_mod": 1.0,
     "value": 42,
-    "description": "Coastal predators. Deep baitfish presentation."
+    "description": "Coastal predators. Deep baitfish presentation.",
+    "family_weight_mods": {
+      "jack": 2.5,
+      "ladyfish": 3,
+      "needlefish": 2.5,
+      "bluefish": 2.5,
+      "snook": 2
+    }
   },
   {
     "id": "saltwater_shrimp_fly_lure",
@@ -950,6 +1008,11 @@
     },
     "bite_speed_mod": 1.0,
     "value": 38,
-    "description": "Coastal fish. Shrimp imitation."
+    "description": "Coastal fish. Shrimp imitation.",
+    "family_weight_mods": {
+      "bonefish": 3,
+      "ladyfish": 2.5,
+      "snook": 2.5
+    }
   }
 ]
