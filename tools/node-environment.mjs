@@ -80,7 +80,7 @@ const NAMES_THE_TOOLS_USE = [
     "judgeBiteReaction", "applyQuickHook", "computeSlowReactionEscapeChance", "rollSlowReactionEscape",
     "decideCatchAfterHookset", "finishCastEscaped",
     "buildRodPullPattern", "computeRodPullRhythm", "judgeRodPullPress", "findMissedRodPullBeats", "getRodPullConfig",
-    "computeRodPullMissEscapeChance", "computeCatchAfterRodPullChance",
+    "computeRodPullMissEscapeChance", "computeCatchAfterRodPullChance", "computeRodPullHitPitchStep",
     "computeMaxDragLb", "getDragFraction", "setDragFraction", "computeDragSettingLb",
     "computeDragEffects",
     "computeRetrieveSpeed", "getReelInConfig", "createReelInSession", "computeReelInDragDrift", "computeReelInBaseSeconds", "advanceReelIn", "reelInTap",

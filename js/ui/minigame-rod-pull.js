@@ -43,6 +43,8 @@ const MINIGAME_ROD_PULL_STAGE = {
         run.state.flashed = pattern.offsets.map(() => false);
         run.state.beatTimes = pattern.offsets.map(offset => firstBeat + offset);
         run.state.judged = pattern.offsets.map(() => false);
+        // Good presses in a row - each one plays the hit a little higher.
+        run.state.hitsInARow = 0;
 
         // A doomed rod or line gives way partway through the rhythm - the fish
         // is felt first, the same lesson the old fight taught.
@@ -152,8 +154,11 @@ const MINIGAME_ROD_PULL_STAGE = {
         state.circles[index].circle.classList.add(result === "hit" ? "rod-pull-hit" : "rod-pull-miss");
 
         if (result === "hit") {
-            playSound(run.app, "rod_pull_hit");
+            state.hitsInARow += 1;
+            playSound(run.app, "rod_pull_hit",
+                { pitchSteps: computeRodPullHitPitchStep(store, state.hitsInARow) });
         } else {
+            state.hitsInARow = 0;
             playSound(run.app, "hookset_miss");
             castSession.rodPullMisses += 1;
             if (chanceSucceeds(computeRodPullMissEscapeChance(store, castSession.rodPullMisses))) {

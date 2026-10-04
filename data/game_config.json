@@ -425,7 +425,9 @@
     "approach_ms": 700,
     "first_miss_escape": 0.25,
     "escape_per_extra_miss": 0.28,
-    "non_fish_catch_after": 0.95
+    "non_fish_catch_after": 0.95,
+    "_comment_hit_pitch": "Each good press in a row plays the hit sound a little higher, climbing a major scale (Angel, 2026-10-04: more satisfying). The numbers are semitones above the sound's normal pitch for the 1st, 2nd, 3rd... good press in a row: 0, 2, 4, 5, 7, 9, 11, 12 is do-re-mi-fa-so-la-ti-do. A miss starts it over from the bottom. Past the end of the list it stays on the last note. An empty list turns this off.",
+    "hit_pitch_steps": [0, 2, 4, 5, 7, 9, 11, 12]
   },
   "_comment_reel_in": "Stage 7 of a cast - Reel it in, once the fish is spent. Every tap pushes a marker tap_push along the bar; the fish pulls it back drift_per_second, times (drift_calm_multiplier + drift_per_aggression x its aggression). The target range is band_center plus or minus band_half_width (centre_share of it is drawn as the bright centre). With the marker in range the fish comes in: over the fish's own reel-in time at the centre (see _comment_duration below), falling to edge_rate of that speed at the range's edge, and nothing outside it. Fish (never junk or special items) JUMP or DIVE: the gap before each is rolled between event_gap_min_seconds and event_gap_max_seconds - an aggressive fish rolls from the shorter end, its top end pulled down by up to event_gap_aggression_cut of the span; a warning shows for event_warning_ms; then it lasts event_seconds_min..max (aggressive fish use more of the span). Taps during one push nothing, and each rolls the hook pulling free: hook_out_first, plus hook_out_per_extra for every extra tap in the same one. A jump costs jump_progress_loss_min..max of the progress, but the fish does not pull while it is in the air; a dive pulls the marker back dive_drift_multiplier times as hard. A perfect hook set spaces them out by perfect_event_gap_multiplier (never past event_gap_max_seconds) and multiplies the hook-out chance by perfect_hook_out_multiplier. See js/game/reel-in.js. (Roadmap 4, phase 59.)",
   "reel_in": {
