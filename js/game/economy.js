@@ -275,9 +275,17 @@ function computeSellPrice(store, gameState, caughtItem) {
     }
 
     const economyConfig = store.gameConfig.economy || {};
-    const junkValue = catchable.type === "junk"
+    // An opened box (a Lost Tackle Box, a strongbox...) handed its gear over
+    // the moment it was landed, so what is left in the livewell is only the
+    // empty box - it sells like junk, not for its full value (Angel,
+    // 2026-10-04: a 150-coin empty box on top of a free item was too much).
+    // isEmptiedBox needs no save flag: a box with gear inside is always
+    // opened as it is caught, so every one already in a livewell is empty.
+    const isEmptyBox = isEmptiedBox(catchable);
+    const junkValue = catchable.type === "junk" || isEmptyBox
         ? computeJunkValueAt(store, caughtItem.caughtAtLocation) : null;
     const baseValue = junkValue !== null ? junkValue
+        : isEmptyBox ? leftoverBoxFallbackValue(store, catchable)
         : (typeof catchable.base_value === "number" ? catchable.base_value : 0);
     const timesSold = effectiveTimesSold(store, gameState, catchable.id);
 
@@ -313,7 +321,7 @@ function computeSellPrice(store, gameState, caughtItem) {
     // worth nothing at the counter now that creek prices sit below 1x.
     const rawPrice = baseValue * sizeMultiplier * repeatSaleMultiplier * bonusMultiplier
         * hooksetBonus * speciesBonusMultiplier * venue.multiplier;
-    const finalPrice = (catchable.type === "fish" || catchable.type === "junk") && baseValue > 0
+    const finalPrice = (catchable.type === "fish" || catchable.type === "junk" || isEmptyBox) && baseValue > 0
         ? Math.max(1, rawPrice) : rawPrice;
 
     return {
@@ -387,6 +395,33 @@ function computeJunkValueAt(store, locationId) {
     }
     const share = (store.gameConfig.economy || {}).junk_value_share_of_cheapest_fish;
     return cheapest * (typeof share === "number" ? share : 0.25);
+}
+
+/**
+ * True for a caught item that held gear (a grants block) - it was opened when
+ * it was landed, so any copy of it kept in the livewell is just the empty box.
+ */
+function isEmptiedBox(catchable) {
+    return Boolean(catchable && catchable.grants);
+}
+
+/**
+ * The name to show for a caught item: "Lost Tackle Box (empty)" once its
+ * gear has been taken out, otherwise just its name.
+ */
+function describeCaughtItemName(catchable) {
+    return isEmptiedBox(catchable) ? catchable.name + " (empty)" : catchable.name;
+}
+
+/**
+ * What an empty box sells for when there is no recorded place to price it
+ * like junk from: the same share of its own base_value that junk gets of a
+ * fish, so it is still small change.
+ */
+function leftoverBoxFallbackValue(store, catchable) {
+    const share = (store.gameConfig.economy || {}).junk_value_share_of_cheapest_fish;
+    const value = typeof catchable.base_value === "number" ? catchable.base_value : 0;
+    return value * (typeof share === "number" ? share : 0.25) * 0.1;
 }
 
 /**
