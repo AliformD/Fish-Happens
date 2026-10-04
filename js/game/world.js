@@ -349,6 +349,14 @@ function advanceTimeAfterCast(store, gameState) {
     while (world.clockMinutes >= MINUTES_IN_A_DAY) {
         world.clockMinutes -= MINUTES_IN_A_DAY;
         world.blockEndsAtMinutes = 0;
+
+        // A one-line recap of the day just ended in the event log, when any
+        // money moved in it. The full breakdown is behind the money pill.
+        const recap = describeDayRecap(gameState, world.day);
+        if (recap) {
+            recordEvent(store, gameState, recap, "neutral");
+        }
+
         startNewDay(store, gameState);
     }
 
@@ -502,6 +510,7 @@ function unlockLocation(store, gameState, locationId) {
     }
 
     gameState.money -= cost;
+    recordMoney(gameState, "spent", "unlocks", cost);
 
     if (!Array.isArray(gameState.unlockedLocations)) {
         gameState.unlockedLocations = [];
@@ -568,6 +577,7 @@ function travelToLocation(store, gameState, locationId) {
     }
 
     gameState.money -= fee;
+    recordMoney(gameState, "spent", "travel", fee);
     gameState.world.location = locationId;
 
     // The new place has its own weather profile, so the current block no longer
@@ -713,6 +723,7 @@ function rentBoat(store, gameState) {
     }
 
     gameState.money -= cost;
+    recordMoney(gameState, "spent", "boatRental", cost);
     // It runs out at dawn the next morning, after the night is over.
     const endsAtHour = typeof boatConfig.rental_ends_at_hour === "number" ? boatConfig.rental_ends_at_hour : 5;
     world.boatRental = { locationId: location.id, day: world.day, endsOnDay: world.day + 1, endsAtMinutes: endsAtHour * 60 };

@@ -126,6 +126,7 @@ function buyUpgrade(store, gameState, upgradeId) {
     }
 
     gameState.money -= cost;
+    recordMoney(gameState, "spent", "upgrades", cost);
 
     if (!Array.isArray(gameState.upgrades)) {
         gameState.upgrades = [];
@@ -247,6 +248,7 @@ function buyBoat(store, gameState, boatId) {
     }
 
     gameState.money -= cost;
+    recordMoney(gameState, "spent", "boats", cost);
 
     if (!Array.isArray(gameState.boats)) {
         gameState.boats = [];
@@ -325,6 +327,7 @@ function buyBait(store, gameState, baitId) {
             return { ok: false, message: "That one never runs out. Save your money." };
         }
         gameState.money -= price;
+        recordMoney(gameState, "spent", "bait", price);
         existingStack.usesRemaining += usesPerStack;
         recordEvent(store, gameState, "Restocked " + baitEntry.name + ".", "neutral");
         return { ok: true, message: "Topped up your " + baitEntry.name + "." };
@@ -335,6 +338,7 @@ function buyBait(store, gameState, baitId) {
     }
 
     gameState.money -= price;
+    recordMoney(gameState, "spent", "bait", price);
     gameState.inventory.bait.push({ contentId: baitId, usesRemaining: usesPerStack });
     recordEvent(store, gameState, "Bought " + baitEntry.name + ".", "neutral");
 
@@ -449,6 +453,7 @@ function sellGear(store, gameState, instanceId) {
     const price = gearSellPrice(store, gearEntry, effectiveGearRarity(gearEntry, instance));
     inventory.splice(foundIndex, 1);
     gameState.money += price;
+    recordMoney(gameState, "earned", "gear", price);
 
     // If the exact instance sold was the one on the rod, take it off. A spare
     // of the same gear stays equipped - equippedSetup names an instance now,
@@ -523,6 +528,7 @@ function sellBaitStack(store, gameState, baitContentId) {
     const price = baitSellPrice(store, baitEntry, stack);
     removeBaitStack(gameState, stack);
     gameState.money += price;
+    recordMoney(gameState, "earned", "bait", price);
 
     if (gameState.equippedSetup.bait === baitContentId) {
         gameState.equippedSetup.bait = null;

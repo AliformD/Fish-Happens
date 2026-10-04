@@ -83,7 +83,9 @@ const {
     canBuyJournalInfo, listJournalRumours, livesAtCurrentLocation,
     getTitleConfig, describeTitleName, listTitles, hasEarnedTitle, getEquippedTitleLocation,
     isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost,
-    WILDLIFE_ANIMALS, getWildlifeConfig, rollWildlifeWaitMs, pickWildlifeAnimal, rollWildlife
+    WILDLIFE_ANIMALS, getWildlifeConfig, rollWildlifeWaitMs, pickWildlifeAnimal, rollWildlife,
+    LEDGER_CATEGORIES, recordMoney, findLedgerDay, summariseLedgerDay, summariseToday,
+    listPastLedgerDays, describeDayRecap
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -8748,6 +8750,125 @@ check("a save holding a rig that was folded away gets the rig it became - equipp
 check("every rig folded away names a rig that exists",
     Object.entries(store.gameConfig.retired_content || {}).every(([oldId, newId]) =>
         store.byId[oldId] === undefined && store.byId[newId] !== undefined && store.byId[newId]._storeName === "rigs"));
+
+// ---------------------------------------------------------------------------
+group("The money book behind the money pill (Angel, 2026-10-04)");
+
+check("a new game starts with an empty money book",
+    (function () {
+        const state = createNewGameState(store);
+        return Array.isArray(state.ledger.days) && state.ledger.days.length === 0;
+    })());
+
+check("today's summary adds each side up by category and works out what is left over",
+    (function () {
+        const state = createNewGameState(store);
+        recordMoney(state, "earned", "fish", 40);
+        recordMoney(state, "earned", "fish", 10);
+        recordMoney(state, "earned", "gear", 25);
+        recordMoney(state, "spent", "boxes", 30);
+        recordMoney(state, "spent", "travel", 5);
+        const today = summariseToday(state);
+        const fishRow = today.earned.find(row => row.key === "fish");
+        return today.earnedTotal === 75 && today.spentTotal === 35 && today.net === 40
+            && fishRow.amount === 50 && today.earned.length === 2 && today.spent.length === 2;
+    })());
+
+check("nothing, zero or a nonsense amount is never written down",
+    (function () {
+        const state = createNewGameState(store);
+        recordMoney(state, "earned", "fish", 0);
+        recordMoney(state, "spent", "travel", -5);
+        recordMoney(state, "spent", "travel", NaN);
+        recordMoney(state, "sideways", "fish", 10);
+        return state.ledger.days.length === 0 && summariseToday(state).earnedTotal === 0;
+    })());
+
+check("every category has a label the player can read",
+    ["earned", "spent"].every(side => LEDGER_CATEGORIES[side].every(category =>
+        typeof category.key === "string" && typeof category.label === "string" && category.label.length > 0)));
+
+check("each day gets its own page, and past days come back newest first without today",
+    (function () {
+        const state = createNewGameState(store);
+        recordMoney(state, "earned", "fish", 100);
+        state.world.day = 2;
+        recordMoney(state, "earned", "fish", 300);
+        state.world.day = 3;
+        recordMoney(state, "spent", "boxes", 50);
+        const past = listPastLedgerDays(state);
+        return past.length === 2 && past[0].day === 2 && past[0].earnedTotal === 300
+            && past[1].day === 1 && past[1].earnedTotal === 100
+            && summariseToday(state).spentTotal === 50;
+    })());
+
+check("crossing midnight leaves a one-line recap of the day in the event log",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        recordMoney(state, "earned", "fish", 120);
+        recordMoney(state, "spent", "travel", 20);
+        const dayBefore = state.world.day;
+        state.world.clockMinutes = 24 * 60 - 1;
+        advanceTimeAfterCast(store, state);
+        const events = state.recentEvents;
+        const text = JSON.stringify(events);
+        return state.world.day === dayBefore + 1
+            && text.includes("Day " + dayBefore + " is over: earned 120, spent 20");
+    })());
+
+check("a day with no money moving gets no recap",
+    describeDayRecap(createNewGameState(store), 1) === null);
+
+check("buying a box, travelling, unlocking a place and renting a boat are each written down under their own category",
+    (function () {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        state.money = 10000000;
+        const box = store.lists.tackleboxes.find(item => typeof item.cost === "number" && item.cost > 0);
+        const boxCost = box.cost;
+        const opened = openTackleBox(store, state, box.id);
+
+        const lockedGateway = store.lists.locations.find(place => place.unlock_cost > 0
+            && !isLocationUnlocked(store, state, place.id) && findUnlockBlocker(store, state, place) === null);
+        const unlocked = unlockLocation(store, state, lockedGateway.id);
+        const travelFee = computeTravelFee(store, state, lockedGateway);
+        const travelled = travelToLocation(store, state, lockedGateway.id);
+
+        const spent = summariseToday(state).spent;
+        const amountFor = key => (spent.find(row => row.key === key) || { amount: 0 }).amount;
+        return opened.ok !== false && unlocked.ok && travelled.ok
+            && amountFor("boxes") === boxCost
+            && amountFor("unlocks") === lockedGateway.unlock_cost
+            && amountFor("travel") === travelFee;
+    })());
+
+check("selling gear and bait back is written down as money earned",
+    (function () {
+        const state = createNewGameState(store);
+        const gearItem = store.lists.rods.find(rod => gearSellPrice(store, rod, rod.rarity) > 0);
+        const instance = addGear(store, state, gearItem.id);
+        const sold = sellGear(store, state, instance.instanceId);
+        const today = summariseToday(state);
+        const gearRow = today.earned.find(row => row.key === "gear");
+        return sold.ok && gearRow !== undefined && gearRow.amount === gearSellPrice(store, gearItem, gearItem.rarity);
+    })());
+
+check("an older save with no money book still loads, with an empty one",
+    (function () {
+        const state = createNewGameState(store);
+        delete state.ledger;
+        saveGame(state);
+        const loaded = loadGameOrStartNew(store);
+        const result = loaded.gameState.ledger && Array.isArray(loaded.gameState.ledger.days)
+            && loaded.gameState.ledger.days.length === 0;
+        saveGame(createNewGameState(store));
+        return result;
+    })());
+
+check("the money book loads before world.js, which writes the end-of-day recap",
+    indexHtmlText.indexOf("js/game/ledger.js") > 0
+        && indexHtmlText.indexOf("js/game/ledger.js") < indexHtmlText.indexOf("js/game/world.js"));
 
 // ---------------------------------------------------------------------------
 

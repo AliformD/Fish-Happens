@@ -201,10 +201,18 @@ function drawHeader(app) {
         + "  \u00b7  " + capitaliseFirstLetter(world.season || "?") + ", day " + world.day));
     topRow.appendChild(placeBlock);
 
-    const moneyPill = makeElement("div", "money-pill");
+    // A button: tapping it opens today's earnings and spending (view-money.js).
+    const moneyPill = makeElement("button", "money-pill");
+    moneyPill.type = "button";
     moneyPill.appendChild(makeCoinIcon(16));
     moneyPill.appendChild(makeElement("span", "money-pill-amount", formatMoney(app.gameState.money)));
-    moneyPill.title = "Money";
+    moneyPill.title = "Money - tap to see what you earned and spent today";
+    moneyPill.setAttribute("aria-label", "Money: " + formatMoney(app.gameState.money)
+        + ". Show what you earned and spent today.");
+    moneyPill.addEventListener("click", function () {
+        moneyPill.blur();
+        showMoneyPopup(app);
+    });
     topRow.appendChild(moneyPill);
 
     // Carries a one-shot entrance whenever the time band has just changed -

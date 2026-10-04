@@ -454,6 +454,7 @@ function openTackleBox(store, gameState, tackleBoxId) {
     }
 
     gameState.money -= cost;
+    recordMoney(gameState, "spent", "boxes", cost);
     updatePityCounter(store, gameState, tackleBox, results);
 
     // Try to stow everything. Whatever will not fit is handed back. A bait

@@ -51,6 +51,8 @@ const NAMES_THE_TOOLS_USE = [
     "GameContent", "CONTENT_FILES", "CATEGORY_TABLES",
     "loadAllContentFiles", "validateAllContent", "buildContentStore",
     "recordEvent",
+    "LEDGER_CATEGORIES", "recordMoney", "findLedgerDay", "summariseLedgerDay", "summariseToday",
+    "listPastLedgerDays", "describeDayRecap",
     "recordGlimpse", "hasBeenGlimpsed", "computeJournalPhase", "makeNameAnagram",
     "computeJournalInfoPrice", "buyJournalInfo", "listFishRequirements",
     "canBuyJournalInfo", "listJournalRumours", "livesAtCurrentLocation",
