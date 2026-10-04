@@ -774,9 +774,9 @@ function createWaterScene(canvas, options) {
     // simple shapes, so it costs next to nothing to draw. Between animals the
     // only work each frame is one "is it time yet?" check.
 
-    // The moments an animal may show: nothing on the line yet. Never during
-    // a fight, where the player needs to watch the action.
-    const WILDLIFE_MODES = ["idle", "cast", "wait", "nibble"];
+    // Animals can show at any moment of a catch, fight included (Angel,
+    // 2026-10-04): they stay small and far off near the horizon, out of the
+    // way of the rod, the line and the bars.
 
     let wildlife = null;
 
@@ -817,10 +817,6 @@ function createWaterScene(canvas, options) {
     function updateWildlife(now) {
         if (wildlife && (now - wildlife.startedAt) / 1000 > wildlife.duration) {
             wildlife = null;
-        }
-        if (WILDLIFE_MODES.indexOf(action.mode) === -1) {
-            wildlife = null;
-            return;
         }
         if (sceneWildlifeClock.nextCheckAt === null) {
             sceneWildlifeClock.nextCheckAt = now + rollWildlifeWaitMs(wildlifeSettings);
