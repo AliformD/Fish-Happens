@@ -11507,13 +11507,13 @@ defineContent("game_config.json", {
     "chance": 0.07,
     "max_extra": 5
   },
-  "_comment_journal_cards": "The Journal's four card phases (Angel, 2026-09-27). Phase 1 is '?????'. Phase 2 comes from a glimpse - a fish that swam off from your bait or got away on the line - and shows its name jumbled up plus the hints it left. Phase 3 is the first catch: the real name and your first-found details. Phase 4 comes at full_info_catches catches and shows everything the fish needs (place, depth, time, bait, line and so on); the catches in between reveal those one bit at a time. A fish never seen at all (phase 1) can be bought up to phase 2 for buy_spotted_info_multiplier times its value, but only while you are fishing at a venue it lives in (Angel, 2026-10-01) - that gets its jumbled name plus a rumour or two about where and when it feeds. From phase 2 on the player can pay to jump ahead to phase 3 or 4 - the price is the fish's value times buy_basic_info_multiplier or buy_full_info_multiplier, never below min_price. Paying only buys the information, not the catch. The fish's value is its base_value times the tier price of the first place it lives.",
+  "_comment_journal_cards": "The Journal's four card phases (Angel, 2026-09-27). Phase 1 is '?????'. Phase 2 comes from a glimpse - a fish that swam off from your bait or got away on the line - and shows its name jumbled up plus the hints it left. Phase 3 is the first catch: the real name and your first-found details. Phase 4 comes at full_info_catches catches and shows everything the fish needs (place, depth, time, bait, line and so on); the catches in between reveal those one bit at a time. A fish never seen at all (phase 1) can be bought up to phase 2 for buy_spotted_info_multiplier times its value, but only while you are fishing at a venue it lives in (Angel, 2026-10-01) - that gets its jumbled name plus a rumour or two about where and when it feeds. From phase 2 on the player can pay to jump ahead to phase 3 or 4 - the price is the fish's value times buy_basic_info_multiplier or buy_full_info_multiplier, never below min_price. Paying only buys the information, not the catch. All four prices were cut to a quarter of what they were (Angel, 2026-10-04 - up to 500-800 for one fish was far more than intended; it should be grindable, not pocket change). The fish's value is its base_value times the tier price of the first place it lives.",
   "journal_cards": {
     "full_info_catches": 5,
-    "buy_spotted_info_multiplier": 2,
-    "buy_basic_info_multiplier": 5,
-    "buy_full_info_multiplier": 12,
-    "min_price": 25,
+    "buy_spotted_info_multiplier": 0.5,
+    "buy_basic_info_multiplier": 1.25,
+    "buy_full_info_multiplier": 3,
+    "min_price": 6,
     "hints_kept": 3
   },
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",

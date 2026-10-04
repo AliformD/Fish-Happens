@@ -603,10 +603,10 @@ function getJournalCardConfig(store) {
     }
     return {
         fullInfoCatches: numberOr(config.full_info_catches, 5),
-        spottedInfoMultiplier: numberOr(config.buy_spotted_info_multiplier, 2),
-        basicInfoMultiplier: numberOr(config.buy_basic_info_multiplier, 5),
-        fullInfoMultiplier: numberOr(config.buy_full_info_multiplier, 12),
-        minPrice: numberOr(config.min_price, 25),
+        spottedInfoMultiplier: numberOr(config.buy_spotted_info_multiplier, 0.5),
+        basicInfoMultiplier: numberOr(config.buy_basic_info_multiplier, 1.25),
+        fullInfoMultiplier: numberOr(config.buy_full_info_multiplier, 3),
+        minPrice: numberOr(config.min_price, 6),
         hintsKept: numberOr(config.hints_kept, 3)
     };
 }
