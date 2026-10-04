@@ -22,7 +22,7 @@ function sellOneItem(app, storedItem) {
 
     const catchable = app.store.byId[storedItem.contentId];
     recordMoney(app.gameState, "earned", !catchable || catchable.type === "fish" ? "fish" : "junk", roundedPrice);
-    const displayName = catchable ? catchable.name : storedItem.contentId;
+    const displayName = catchable ? describeCaughtItemName(catchable) : storedItem.contentId;
 
     recordEvent(app.store, app.gameState, "Sold a " + displayName + " for " + formatMoney(roundedPrice) + ".", "good");
 
@@ -105,7 +105,7 @@ function makeLivewellCard(app, storedItem) {
     const titleBlock = makeElement("div", "catch-title");
 
     const heading = makeElement("div", "gear-heading");
-    heading.appendChild(makeElement("span", "gear-name", catchable.name));
+    heading.appendChild(makeElement("span", "gear-name", describeCaughtItemName(catchable)));
     heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
     if (storedItem.isTrophy) {
         heading.appendChild(makeTag("Trophy", "trophy"));

@@ -9263,6 +9263,26 @@ check("closing the reveal with something still unsorted sells it rather than los
             && state.money === moneyBefore + earned && opened.overflow.every(result => result.settled === "sold");
     }));
 
+check("an opened Lost Tackle Box left in the livewell is an empty box worth small change, not 150",
+    (function () {
+        const { isEmptiedBox, describeCaughtItemName } = api;
+        const lostBox = store.byId["lost_tacklebox"];
+        const state = richPlayer();
+        const session = {
+            catchResult: { catchable: lostBox, sizeInPounds: null, conditions: { location: state.world.location } },
+            gearMessages: [], worldChanges: []
+        };
+        const outcome = finishCastLanded(store, state, session, 1);
+        const price = computeSellPrice(store, state, outcome.storedItem).finalPrice;
+        const boot = store.lists.junk[0];
+        const bootPrice = computeSellPrice(store, state,
+            { contentId: boot.id, sizeInPounds: null, caughtAtLocation: state.world.location }).finalPrice;
+        return isEmptiedBox(lostBox) && outcome.granted.length >= 1 && outcome.storedItem !== null
+            && price > 0 && price < lostBox.base_value * 0.2 && Math.abs(price - bootPrice) < 0.01
+            && describeCaughtItemName(lostBox) === "Lost Tackle Box (empty)"
+            && describeCaughtItemName(store.byId["message_bottle"]) === "Message in a Bottle";
+    })());
+
 // ---------------------------------------------------------------------------
 
 console.log("");
