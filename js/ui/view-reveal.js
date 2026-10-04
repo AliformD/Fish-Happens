@@ -150,6 +150,7 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
             const sellButton = makeButton("Sell it for " + formatMoney(price),
                 "secondary-button", function () {
                     app.gameState.money += price;
+                    recordMoney(app.gameState, "earned", "gear", price);
                     recordEvent(app.store, app.gameState,
                         "Sold a " + gearEntry.name + " straight out of the box.", "neutral");
                     sellButton.disabled = true;

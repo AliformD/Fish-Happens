@@ -21,6 +21,7 @@ function sellOneItem(app, storedItem) {
     recordSale(app.store, app.gameState, storedItem.contentId);
 
     const catchable = app.store.byId[storedItem.contentId];
+    recordMoney(app.gameState, "earned", !catchable || catchable.type === "fish" ? "fish" : "junk", roundedPrice);
     const displayName = catchable ? catchable.name : storedItem.contentId;
 
     recordEvent(app.store, app.gameState, "Sold a " + displayName + " for " + formatMoney(roundedPrice) + ".", "good");

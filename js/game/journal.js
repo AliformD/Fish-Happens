@@ -826,6 +826,7 @@ function buyJournalInfo(store, gameState, contentId) {
     }
 
     gameState.money -= price;
+    recordMoney(gameState, "spent", "journal", price);
     if (!gameState.journalInfoBought) {
         gameState.journalInfoBought = {};
     }

@@ -109,6 +109,15 @@ body {
     font-weight: 700;
     font-size: 0.95rem;
     font-variant-numeric: tabular-nums;
+    line-height: inherit;
+    cursor: pointer;
+    transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+/* Tapping it opens the money screen (view-money.js). */
+.money-pill:hover,
+.money-pill:focus-visible {
+    background-color: rgba(215, 165, 68, 0.22);
 }
 
 .coin-icon {

@@ -185,6 +185,10 @@ function createNewGameState(store) {
         // a catch. See buyJournalInfo in journal.js.
         journalInfoBought: {},
 
+        // Money in and out per in-game day, by category, for the screen
+        // behind the money pill. See ledger.js.
+        ledger: { days: [] },
+
         // The venue id of the title the player is wearing, or null. Titles
         // are earned by catching every fish at a venue. See titles.js.
         equippedTitle: null,
