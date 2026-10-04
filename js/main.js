@@ -101,6 +101,10 @@ function start() {
 function bootIntoSlot(store, problems, slotId) {
     const saveResult = loadSlot(store, slotId);
 
+    // The market only turned over after a cast, so a new game or a save whose
+    // want had run out opened with an empty board. Fill it in straight away.
+    refreshBonuses(store, saveResult.gameState);
+
     const app = createApp(store, saveResult.gameState, problems, saveResult.warnings, slotId);
 
     // Handy while building content: type "game" in the browser console to poke

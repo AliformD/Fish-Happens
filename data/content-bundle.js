@@ -10701,13 +10701,21 @@ defineContent("game_config.json", {
       "pan_size": {
         "min": 1.3,
         "max": 2
+      },
+      "depth": {
+        "min": 1.3,
+        "max": 2
+      },
+      "newcomer": {
+        "min": 1.3,
+        "max": 2
       }
     },
     "duration_hours": {
       "min": 12,
       "max": 12
     },
-    "_comment_kinds": "What a want can be about: a fish family, a rarity, a water type, trophy-size fish, one species (only ones you have caught), one place (only ones you have unlocked), or small pan-size fish. Each reads the content rather than a written list, so a new family, species or place gets picked up on its own. Take a kind out of this list to stop it appearing.",
+    "_comment_kinds": "What a want can be about: a fish family, a rarity, a water type, trophy-size fish, one species (only ones you have caught), one place (only ones you have unlocked), small pan-size fish, fish that live at a depth, fish that eat a bait (diet_tags below), fish over a weight (half of a caught species' biggest size, rounded), or 'Something new' (species caught fewer than newcomer_below_count times). Depths, baits and weights come from species the player has caught. Each reads the content rather than a written list, so a new family, species or place gets picked up on its own. Take a kind out of this list to stop it appearing.",
     "kinds": [
       "family",
       "rarity",
@@ -10715,12 +10723,30 @@ defineContent("game_config.json", {
       "trophy",
       "species",
       "location",
-      "pan_size"
+      "pan_size",
+      "depth",
+      "diet",
+      "heavyweight",
+      "newcomer"
     ],
     "_comment_trophy": "A trophy bonus pays out on anything caught at or above this fraction of its size range.",
     "trophy_min_fraction": 0.75,
     "_comment_pan_size": "A pan-size bonus pays out on any fish at or below this fraction of its size range.",
     "pan_size_max_fraction": 0.4,
+    "_comment_diet": "The baits a 'Fish that eat ...' want can name, and the words shown for each. Lure-style tags are left out on purpose - the want is about what a fish eats.",
+    "diet_tags": {
+      "worm": "worms",
+      "minnow": "minnows",
+      "insect": "insects",
+      "shrimp": "shrimp",
+      "crustacean": "crayfish and crabs",
+      "cutbait": "cut bait",
+      "dough": "dough bait",
+      "corn": "corn",
+      "bread": "bread"
+    },
+    "_comment_newcomer": "The 'Something new' want pays on any species caught fewer than this many times.",
+    "newcomer_below_count": 5,
     "_comment_urgent": "A bonus with this many hours or fewer left is highlighted, so a good deal about to expire is hard to miss.",
     "urgent_below_hours": 5,
     "_comment_junk_drive": "A rare clean-up drive (Angel, 2026-09-27). Each time the market board changes (every 12 in-game hours) there is chance_per_board of it being swapped for this instead: for duration_hours, junk sells for multiplier times its usual price. Only after the player has caught some junk. 0.025 is about once every 20 in-game days - raise it to see it more, lower it to see it less, 0 turns it off. One of the names is picked at random.",
