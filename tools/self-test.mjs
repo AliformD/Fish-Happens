@@ -2341,6 +2341,11 @@ const biteTestGear = {
     bait: Object.assign({}, store.byId["worm_bait"], { size: undefined }), lure: null, rig: null
 };
 
+// Quiet casts (bite.quiet_cast_chance_by_tier) are switched off for these
+// checks of who comes by and bites, and checked on their own after them.
+const savedQuietCasts = store.gameConfig.bite.quiet_cast_chance_by_tier;
+store.gameConfig.bite.quiet_cast_chance_by_tier = {};
+
 check("what gets hooked comes out in the same proportions the old single-roll catch pool gave", (function () {
     const oldPool = previewPool(store, biteTestGear, biteTestWorld, false);
     const expectedShare = {};
@@ -2423,6 +2428,23 @@ check("every fish arrives inside the wait window, in order, and the wait ends on
     return true;
 })());
 
+store.gameConfig.bite.quiet_cast_chance_by_tier = savedQuietCasts;
+check("a quiet cast has nothing come by at all, as often as its tier says (Angel, 2026-10-04)", (function () {
+    const quiet = api.getQuietCastChance(store, biteTestWorld.location);
+    let quietCasts = 0;
+    const casts = 4000;
+    for (let index = 0; index < casts; index++) {
+        const spawn = rollEncounterSpawn(store, biteTestGear, biteTestWorld, biteTestState);
+        if (spawn.passers.length === 0 && !spawn.hooked) {
+            quietCasts += 1;
+        }
+    }
+    // Junk and the chest are rolled first, so they take a few of the casts.
+    const fishCasts = 1 - api.getJunkChance(store, biteTestWorld) - api.getSunkenChest(store).chance;
+    return quiet > 0 && quiet === store.gameConfig.bite.quiet_cast_chance_by_tier[store.byId.nile_river_egypt.tier]
+        && Math.abs(quietCasts / casts - quiet * fishCasts) < 0.03;
+})());
+
 check("what bites carries everything the rest of the cast needs, plus its size fraction and its aggression", (function () {
     for (let index = 0; index < 50; index++) {
         const hooked = rollEncounterSpawn(store, biteTestGear, biteTestWorld, biteTestState).hooked;
@@ -2463,13 +2485,19 @@ check("a mounted trophy boosts its species by its size band, a world record the 
 })());
 check("the boost really changes the spawn roll's weights", (function () {
     const state = createNewGameState(store);
+    // Measured against another common fish, since targeting can rescale the
+    // fish as a whole (applyTargeting) - only their shares matter.
     const before = buildSpawnPool(store, biteTestGear, biteTestWorld, state).weighted;
-    const target = before.find(item => item.catchable.type === "fish");
+    const commons = before.filter(item => item.catchable.type === "fish" && item.catchable.rarity === "common");
+    const target = commons[0];
+    const other = commons[1];
     const ranks = store.gameConfig.familiarity.ranks;
     state.journal[target.catchable.id] = { count: ranks[ranks.length - 1].count, conditionsSeen: [] };
-    const after = buildSpawnPool(store, biteTestGear, biteTestWorld, state).weighted
-        .find(item => item.catchable === target.catchable);
-    return Math.abs(after.finalWeight / target.finalWeight - (1 + store.gameConfig.familiarity.spawn_boost_at_max_rank)) < 1e-9;
+    const afterPool = buildSpawnPool(store, biteTestGear, biteTestWorld, state).weighted;
+    const after = afterPool.find(item => item.catchable === target.catchable);
+    const otherAfter = afterPool.find(item => item.catchable === other.catchable);
+    return Math.abs((after.finalWeight / otherAfter.finalWeight) / (target.finalWeight / other.finalWeight)
+        - (1 + store.gameConfig.familiarity.spawn_boost_at_max_rank)) < 1e-9;
 })());
 
 check("rarer fish are more aggressive on average, bigger ones too, and it always stays between 0 and 1", (function () {
@@ -6275,6 +6303,10 @@ const rareTarget = { id: "rare_target", type: "fish", rarity: "rare", family: "b
 const commonFiller = { id: "filler", type: "fish", rarity: "common", family: "panfish", weight: 100,
     requires: { bait_tags: ["worm"] } };
 const fullMatch = { bait: "worm_bait", lure: null, rig: "drift_rig", depth: "mid" };
+// Junk and the Sunken Chest take a few casts of their own, so a fish's
+// share of what is left is lifted to make up for them.
+const fishCastShare = 1 - api.getJunkChance(store, { location: interestWorld.location })
+    - api.getSunkenChest(store).chance;
 function targetShareAfter(pool, setup, conditions) {
     const items = pool.map(entry => ({ catchable: entry, finalWeight: entry.weight }));
     applyTargeting(store, items, conditions || interestWorld, setup);
@@ -6282,17 +6314,24 @@ function targetShareAfter(pool, setup, conditions) {
     return items[0].finalWeight / total;
 }
 check("a rare fish fished its perfect way takes 1 in one_in_by_rarity.rare of the water",
-    Math.abs(targetShareAfter([rareTarget, commonFiller], fullMatch) - 1 / targetingConfig.one_in_by_rarity.rare) < 1e-9);
+    Math.abs(targetShareAfter([rareTarget, commonFiller], fullMatch)
+        - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6);
 check("matching 2 of its 3 fields gives (2/3)^partial_power of that",
     Math.abs(targetShareAfter([rareTarget, commonFiller], Object.assign({}, fullMatch, { depth: "deep" }))
-        - Math.pow(2 / 3, targetingConfig.partial_power) / targetingConfig.one_in_by_rarity.rare) < 1e-9);
+        - Math.pow(2 / 3, targetingConfig.partial_power) / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6);
 check("a fish that would refuse this setup is never targeted",
     computeTargetShare(store, rareTarget, Object.assign({}, interestWorld, { tags: ["minnow"] }), fullMatch) === 0);
 check("a rarity with no target, or no match at all, is left alone",
     computeTargetShare(store, Object.assign({}, rareTarget, { rarity: "common" }), interestWorld, fullMatch) === 0
     && computeTargetShare(store, rareTarget, interestWorld, { bait: "x", rig: "y", depth: "deep" }) === 0);
-check("targeting only ever helps: an already likelier fish keeps its weight",
-    targetShareAfter([Object.assign({}, rareTarget, { weight: 1000 }), commonFiller], fullMatch) > 0.9);
+check("rarity is a ceiling: even alone with one common fish, a rare takes no more than its target share",
+    Math.abs(targetShareAfter([Object.assign({}, rareTarget, { weight: 1000 }), commonFiller], fullMatch)
+        - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6
+    && Math.abs(targetShareAfter([Object.assign({}, rareTarget, { weight: 1000, perfect_setup: undefined }), commonFiller], fullMatch)
+        - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6);
+check("a rare fish already between its floor and ceiling keeps its own weight",
+    Math.abs(targetShareAfter([Object.assign({}, rareTarget, { weight: 20, perfect_setup: undefined }), commonFiller], fullMatch)
+        - 20 / 120) < 1e-9);
 check("several targeted fish together never take more than max_total_share",
     (function () {
         const many = [0, 1, 2, 3, 4].map(n => Object.assign({}, rareTarget, { id: "t" + n }));
@@ -6300,7 +6339,26 @@ check("several targeted fish together never take more than max_total_share",
         applyTargeting(store, items, interestWorld, fullMatch);
         const total = items.reduce((sum, item) => sum + item.finalWeight, 0);
         const targeted = items.slice(0, 5).reduce((sum, item) => sum + item.finalWeight, 0);
-        return Math.abs(targeted / total - targetingConfig.max_total_share) < 1e-9;
+        return Math.abs(targeted / total - targetingConfig.max_total_share / fishCastShare) < 1e-9;
+    })());
+check("a special item turns up as often after targeting as before",
+    (function () {
+        const special = { id: "lost_box", type: "special", weight: 5 };
+        const items = [rareTarget, commonFiller, special].map(entry => ({ catchable: entry, finalWeight: entry.weight }));
+        const before = 5 / items.reduce((sum, item) => sum + item.finalWeight, 0);
+        applyTargeting(store, items, interestWorld, fullMatch);
+        const after = items[2].finalWeight / items.reduce((sum, item) => sum + item.finalWeight, 0);
+        return Math.abs(after - before) < 1e-9;
+    })());
+check("with the water full of fish that turn the setup down, the target still bites 1 cast in 3",
+    (function () {
+        const refuser = { id: "refuser", type: "fish", rarity: "common", family: "panfish", weight: 1000,
+            requires: { bait_tags: ["minnow"] } };
+        const items = [rareTarget, refuser].map(entry => ({ catchable: entry, finalWeight: entry.weight }));
+        applyTargeting(store, items, interestWorld, fullMatch);
+        const refusing = items[1].finalWeight / (items[0].finalWeight + items[1].finalWeight);
+        const castRate = 1 - Math.pow(refusing, store.gameConfig.bite.fish_per_cast);
+        return Math.abs(castRate - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6;
     })());
 check("Angel's targets: rare 1 in 3, epic 1 in 20, legendary 1 in 45, mythic 1 in 100",
     targetingConfig.one_in_by_rarity.rare === 3 && targetingConfig.one_in_by_rarity.epic === 20
@@ -7159,8 +7217,7 @@ check("starter_setup.rod, emergency_gear.rod and every fish's perfect_setup.rod 
     const rodIds = new Set(store.lists.rods.map(r => r.id));
     const startOk = rodIds.has(config.starter_setup.rod) && rodIds.has(config.emergency_gear.rod);
     const perfectSetupRodIds = store.lists.fish
-        .map(f => f.perfect_setup && f.perfect_setup.rod)
-        .filter(Boolean);
+        .flatMap(f => [].concat((f.perfect_setup && f.perfect_setup.rod) || []));
     return startOk && perfectSetupRodIds.length > 0 && perfectSetupRodIds.every(id => rodIds.has(id));
 })());
 
@@ -7244,10 +7301,11 @@ check("starter_setup.line, the line in starter_gear, emergency_gear.line and eve
     const startOk = lineIds.has(config.starter_setup.line) && lineIds.has(config.emergency_gear.line);
     const starterGearLineId = config.starter_gear.find(id => (store.byId[id] || {})._storeName === "lines");
     const perfectSetupLineIds = store.lists.fish
-        .map(f => f.perfect_setup && f.perfect_setup.line)
-        .filter(Boolean);
+        .flatMap(f => [].concat((f.perfect_setup && f.perfect_setup.line) || []));
+    // No fish names a favourite line at the moment (a line decides what you
+    // can land, not what bites - Angel, 2026-10-04), so none is fine.
     return startOk && lineIds.has(starterGearLineId)
-        && perfectSetupLineIds.length > 0 && perfectSetupLineIds.every(id => lineIds.has(id));
+        && perfectSetupLineIds.every(id => lineIds.has(id));
 })());
 
 check("starter_setup.line and the line in starter_gear both have a rarity of their own - no box roll behind them", (function () {
@@ -7336,8 +7394,7 @@ check("starter_setup.bait, free_bait, every entry of starter_bait, and every fis
     const config = store.gameConfig;
     const baitIds = new Set(store.lists.baits.map(b => b.id));
     const perfectSetupBaitIds = store.lists.fish
-        .map(f => f.perfect_setup && f.perfect_setup.bait)
-        .filter(Boolean);
+        .flatMap(f => [].concat((f.perfect_setup && f.perfect_setup.bait) || []));
     return baitIds.has(config.starter_setup.bait)
         && baitIds.has(config.free_bait)
         && config.starter_bait.every(id => baitIds.has(id))
@@ -7391,11 +7448,15 @@ check("a real, rarity-less lure or rig still resolves to a real loss-risk percen
         && typeof lossTable[rolledRarity] === "number";
 })());
 
+check("every fish's perfect_setup.hook names a real bait or lure", (function () {
+    const hookIds = store.lists.fish.flatMap(f => [].concat((f.perfect_setup && f.perfect_setup.hook) || []));
+    return hookIds.length > 0 && hookIds.every(id => store.lists.baits.concat(store.lists.lures).some(item => item.id === id));
+})());
+
 check("every fish's perfect_setup.lure references a real lure", (function () {
     const lureIds = new Set(store.lists.lures.map(l => l.id));
     const perfectSetupLureIds = store.lists.fish
-        .map(f => f.perfect_setup && f.perfect_setup.lure)
-        .filter(Boolean);
+        .flatMap(f => [].concat((f.perfect_setup && f.perfect_setup.lure) || []));
     return perfectSetupLureIds.length > 0 && perfectSetupLureIds.every(id => lureIds.has(id));
 })());
 

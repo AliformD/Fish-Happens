@@ -8,6 +8,7 @@
 //   node tools/check-targeting.mjs --all         every fish, one line each
 //   node tools/check-targeting.mjs --casts=4000  more casts per fish (slower, steadier)
 //   node tools/check-targeting.mjs --fish=walleye,moonlit_gar
+//   node tools/check-targeting.mjs --why        also name what else bit instead
 //
 // For every rare, epic, legendary and mythic fish, at every place it lives,
 // this builds its perfect_setup (the first choice in each field) and casts
@@ -48,32 +49,45 @@ const validation = validateAllContent(loadResult.rawFiles, dataFileProblems.conc
 const store = buildContentStore(validation.acceptedByFile, validation.vocabulary);
 const oneInByRarity = (store.gameConfig.targeting || {}).one_in_by_rarity || {};
 
-function firstOf(value) {
-    return Array.isArray(value) ? value[0] : value;
+function listOf(value) {
+    return value === undefined ? [] : (Array.isArray(value) ? value : [value]);
 }
 
-/** The fish's perfect_setup turned into bait, lure, rig and depth. */
-function hookAndRig(fish) {
+/**
+ * The fish's perfect_setup turned into bait, lure, rig and depth at one
+ * place: for each field, the first choice the fish actually takes there.
+ */
+function hookAndRig(fish, requires, depthIndex) {
     const setup = fish.perfect_setup;
-    const hookId = firstOf(setup.hook) || firstOf(setup.bait) || firstOf(setup.lure);
-    const hookItem = hookId ? findById(store, hookId) : null;
+    const takes = item => item && (!requires.bait_tags
+        || (item.tags || []).some(tag => requires.bait_tags.includes(tag)));
+    const hookItems = listOf(setup.hook).concat(listOf(setup.bait), listOf(setup.lure))
+        .map(id => findById(store, id)).filter(Boolean);
+    const hookItem = hookItems.find(takes) || hookItems[0] || null;
+    const rigs = listOf(setup.rig).map(id => findById(store, id)).filter(Boolean);
+    const rig = rigs.find(entry => !requires.rig_tags
+        || (entry.tags || []).some(tag => requires.rig_tags.includes(tag))) || rigs[0] || null;
+    const depths = listOf(setup.depth).filter(depth => !requires.depth || requires.depth.includes(depth));
     return {
-        bait: hookItem && store.lists.baits.includes(hookItem) ? hookItem : (setup.bait ? findById(store, firstOf(setup.bait)) : null),
-        lure: hookItem && store.lists.lures.includes(hookItem) ? hookItem : (setup.lure ? findById(store, firstOf(setup.lure)) : null),
-        rig: setup.rig ? findById(store, firstOf(setup.rig)) : null,
-        rod: setup.rod ? findById(store, firstOf(setup.rod)) : null,
-        line: setup.line ? findById(store, firstOf(setup.line)) : null,
-        depth: firstOf(setup.depth) || null
+        bait: hookItem && store.lists.baits.includes(hookItem) ? hookItem : null,
+        lure: hookItem && store.lists.lures.includes(hookItem) ? hookItem : null,
+        rig: rig,
+        rod: setup.rod ? findById(store, listOf(setup.rod)[0]) : null,
+        line: setup.line ? findById(store, listOf(setup.line)[0]) : null,
+        depth: depths[depthIndex || 0] || null,
+        depthChoices: depths.length
     };
 }
 
 /** A rod, reel and line that can land a typical one of this fish. */
 function pickRodReelLine(fish, requires, wanted) {
     const typicalLb = fish.size_lb ? fish.size_lb.min + (fish.size_lb.max - fish.size_lb.min) * 0.45 : 1;
-    const rod = wanted.rod || store.lists.rods
-        .filter(entry => (entry.min_fish_lb || 0) <= (fish.size_lb ? fish.size_lb.min : 0)
-            && (entry.max_fish_lb || 0) >= typicalLb)
-        .sort((a, b) => a.max_fish_lb - b.max_fish_lb)[0] || store.lists.rods[0];
+    const holds = entry => (entry.min_fish_lb || 0) <= (fish.size_lb ? fish.size_lb.min : 0)
+        && (entry.max_fish_lb || 0) >= typicalLb;
+    const reaches = entry => !wanted.depth || (entry.depth_reach || []).includes(wanted.depth);
+    const lightestFirst = (a, b) => a.max_fish_lb - b.max_fish_lb;
+    const rod = wanted.rod || store.lists.rods.filter(entry => holds(entry) && reaches(entry)).sort(lightestFirst)[0]
+        || store.lists.rods.filter(holds).sort(lightestFirst)[0] || store.lists.rods[0];
     const visibilityLimit = typeof requires.max_line_visibility === "number" ? requires.max_line_visibility : 5;
     const line = wanted.line || store.lists.lines
         .filter(entry => (entry.visibility || 5) <= visibilityLimit
@@ -85,9 +99,9 @@ function pickRodReelLine(fish, requires, wanted) {
 }
 
 /** Measures one fish at one place. Returns a row for the report. */
-function measure(fish, locationId) {
+function measure(fish, locationId, depthIndex) {
     const requires = requirementsAt(fish, locationId) || {};
-    const wanted = hookAndRig(fish);
+    const wanted = hookAndRig(fish, requires, depthIndex);
     const gear = Object.assign({ bait: wanted.bait, lure: wanted.lure, rig: wanted.rig },
         pickRodReelLine(fish, requires, wanted));
 
@@ -103,6 +117,10 @@ function measure(fish, locationId) {
 
     const conditions = buildConditionSet(store, gear, world);
     if (wanted.depth && conditions.depth !== wanted.depth) {
+        // A list of depths only needs one that works here.
+        if ((depthIndex || 0) + 1 < wanted.depthChoices) {
+            return measure(fish, locationId, (depthIndex || 0) + 1);
+        }
         return { problem: "CAN'T BUILD", why: "the setup reaches " + conditions.depth + ", not " + wanted.depth };
     }
     const refusal = findBiteRefusal(store, gear, conditions, fish, null);
@@ -111,12 +129,25 @@ function measure(fish, locationId) {
     }
 
     let bites = 0;
+    const otherBites = {};
+    const ownRefusals = {};
     for (let index = 0; index < castCount; index++) {
         const spawn = rollEncounterSpawn(store, gear, world, gameState);
+        for (const passer of spawn.passers || []) {
+            if (passer.catchable.id === fish.id && passer.refusal) {
+                ownRefusals[passer.refusal] = (ownRefusals[passer.refusal] || 0) + 1;
+            }
+        }
         if (spawn.hooked && spawn.hooked.catchable.id === fish.id) {
             bites += 1;
+        } else {
+            const otherId = spawn.hooked ? spawn.hooked.catchable.id : "(nothing)";
+            otherBites[otherId] = (otherBites[otherId] || 0) + 1;
         }
     }
+    const instead = Object.entries(otherBites).sort((a, b) => b[1] - a[1]).slice(0, 4)
+        .map(([otherId, count]) => otherId + " " + Math.round(count / castCount * 100) + "%").join(", ")
+        + (Object.keys(ownRefusals).length ? "; it refused: " + JSON.stringify(ownRefusals) : "");
     const oneIn = oneInByRarity[fish.rarity];
     const rate = bites / castCount;
     const ratio = rate * oneIn;
@@ -126,6 +157,7 @@ function measure(fish, locationId) {
         problem: Math.abs(ratio - 1) > tolerance ? "OFF TARGET" : null,
         why: "1 in " + (bites > 0 ? Math.round(1 / rate) : "never") + " (target 1 in " + oneIn + ")",
         setup: setupWords + ", " + world.time + ", " + world.weather + ", " + world.season
+            + ", " + gear.rod.id + (options.why ? "; instead: " + instead : "")
     };
 }
 

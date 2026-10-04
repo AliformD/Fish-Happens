@@ -64,6 +64,19 @@ function getBiteConfig(store) {
     };
 }
 
+/**
+ * The chance a cast at this place is simply quiet - nothing comes by at all
+ * (bite.quiet_cast_chance_by_tier, by the place's tier). Keeps a day's
+ * takings near what they were before setups could target fish, without
+ * touching prices (Angel, 2026-10-04). 0 when not set.
+ */
+function getQuietCastChance(store, locationId) {
+    const byTier = (store.gameConfig.bite || {}).quiet_cast_chance_by_tier || {};
+    const location = store.byId ? store.byId[locationId] : null;
+    const chance = location ? byTier[location.tier] : undefined;
+    return typeof chance === "number" ? Math.max(0, Math.min(0.9, chance)) : 0;
+}
+
 // ---------------------------------------------------------------------------
 // 1. Spawn
 // ---------------------------------------------------------------------------
@@ -170,7 +183,7 @@ function buildSpawnPool(store, gear, worldState, gameState) {
             * computeInterestMultiplier(store, item.catchable, conditions)
             * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather);
     }
-    applyTargeting(store, weighted, conditions, perfectSetupContext);
+    applyTargeting(store, weighted, conditions, perfectSetupContext, gear);
 
     return {
         conditions: conditions,
@@ -212,7 +225,8 @@ function getTargetingConfig(store) {
         wrongTime: Math.max(0, numberOr("wrong_time", 1)),
         oneInByRarity: config.one_in_by_rarity || {},
         partialPower: Math.max(0, numberOr("partial_power", 2)),
-        maxTotalShare: Math.max(0, Math.min(0.95, numberOr("max_total_share", 0.8)))
+        maxTotalShare: Math.max(0, Math.min(0.95, numberOr("max_total_share", 0.8))),
+        minTakeChance: Math.max(0, Math.min(1, numberOr("min_take_chance", 0.25)))
     };
 }
 
@@ -349,52 +363,224 @@ function computeTargetShare(store, catchable, conditions, perfectSetupContext) {
 }
 
 /**
- * Raises every targeted fish in the pool to its share of the water (see
- * computeTargetShare), working the shares out against everything else that
- * could come by. A fish already more likely than that keeps its own weight -
- * targeting only ever helps. When several targeted fish together would take
- * more than targeting.max_total_share, they are scaled back evenly.
+ * Sets how often each rare-or-better fish is the one that bites, as a
+ * share of casts, worked out against everything else that could come by:
+ *
+ *   - a floor: a fish fished its perfect way (or partly) rises to its share
+ *     from computeTargetShare;
+ *   - a ceiling: no fish of a targetable rarity ever takes more than
+ *     1 / targeting.one_in_by_rarity of the water, however few other fish
+ *     like this setup. Rarity still means rare, even in a narrow pool.
+ *
+ * A fish already between the two keeps its own weight. When the fish set
+ * this way would together take more than targeting.max_total_share, the
+ * ones only partly matched are scaled back first.
  *
  * Changes the pool's finalWeight values in place. Each item can carry
- * spawnBoost (familiarity or a mounted trophy), which lifts its share the
- * same way it lifts its weight.
+ * spawnBoost (familiarity or a mounted trophy), which lifts its floor and
+ * its ceiling the same way it lifts its weight, and the weather's mood
+ * does the same.
  */
-function applyTargeting(store, weighted, conditions, perfectSetupContext) {
+function applyTargeting(store, weighted, conditions, perfectSetupContext, gear) {
     const config = getTargetingConfig(store);
-    const targets = [];
-    let otherWeight = 0;
+    const fishPerCast = getBiteConfig(store).fishPerCast;
 
+    // Who would actually take this setup, and who only comes over to turn
+    // its nose up. Shares are of the CASTS, so both matter: refusers waste
+    // passes, and a rare fish that is the only taker here still has to be
+    // the one that swims by. A fish that takes it only some of the time -
+    // too small for the rod to feel, or the bait the wrong size for it -
+    // counts as that much of a taker.
+    // Special items (a strongbox, a lost tackle box) never turn a setup
+    // down, so they take some of the bites too. Junk is rolled on its own.
+    let takerWeight = 0;
+    let refuserWeight = 0;
+    let specialWeight = 0;
+    const takers = [];
     for (const item of weighted) {
         if (item.catchable.type !== "fish") {
+            if (item.catchable.type !== "junk") {
+                specialWeight += item.finalWeight;
+            }
             continue;
         }
-        const share = computeTargetShare(store, item.catchable, conditions, perfectSetupContext)
-            * (1 + (item.spawnBoost || 0))
-            * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather);
-        if (share > 0) {
-            targets.push({ item: item, share: share });
-        } else {
-            otherWeight += item.finalWeight;
+        const takeChance = wouldTakeThisSetup(item.catchable, conditions)
+            ? estimateTakeChance(store, gear, conditions, item.catchable) : 0;
+        if (takeChance > 0) {
+            takers.push({ item: item, takeChance: takeChance });
         }
+        takerWeight += item.finalWeight * takeChance;
+        refuserWeight += item.finalWeight * (1 - takeChance);
     }
-
-    if (targets.length === 0 || otherWeight <= 0) {
+    if (takerWeight <= 0) {
         return;
     }
 
-    let totalShare = 0;
-    for (const target of targets) {
-        totalShare += target.share;
-    }
-    const scale = totalShare > config.maxTotalShare ? config.maxTotalShare / totalShare : 1;
-    totalShare = totalShare * scale;
+    // Junk and the Sunken Chest take a few casts before any fish comes by,
+    // so the fish's own share of the rest is lifted to make up for them.
+    const sunkenChest = getSunkenChest(store);
+    // A quiet cast (nothing comes by at all) is made up for the same way.
+    const castsLeftForFish = Math.max(0.05, (1 - getJunkChance(store, { location: conditions.location })
+        - (sunkenChest ? sunkenChest.chance : 0)) * (1 - getQuietCastChance(store, conditions.location)));
 
-    // Solving share = weight / (weight + everything else) for each one, with
-    // all the targeted fish together taking totalShare of the water.
-    const weightPerShare = otherWeight / (1 - totalShare);
-    for (const target of targets) {
-        target.item.finalWeight = Math.max(target.item.finalWeight, target.share * scale * weightPerShare);
+    // The chance a cast ends with something biting, and so how often one
+    // taker of a given weight is the fish that bites.
+    function castRate(weight, takersTotal, refusers) {
+        const refusing = refusers === undefined ? refuserWeight : refusers;
+        const takingTotal = takersTotal + specialWeight;
+        const allTotal = takingTotal + refusing;
+        return allTotal > 0 && takingTotal > 0
+            ? (weight / takingTotal) * (1 - Math.pow(refusing / allTotal, fishPerCast)) : 0;
     }
+
+    const fixed = [];
+    let otherWeight = 0;
+    let fixedRefuserWeight = 0;
+    for (const { item, takeChance } of takers) {
+        const takingWeight = item.finalWeight * takeChance;
+        const oneIn = config.oneInByRarity[item.catchable.rarity];
+        if (typeof oneIn !== "number" || oneIn < 1) {
+            otherWeight += takingWeight;
+            continue;
+        }
+        const lift = (1 + (item.spawnBoost || 0))
+            * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather);
+        const ceiling = Math.min(1, lift / oneIn / castsLeftForFish);
+        const natural = castRate(takingWeight, takerWeight);
+        // A fish this setup mostly can't hook (the bait far too small for
+        // it, say) isn't brought over to only turn it down: no lift for it.
+        const floor = takeChance < config.minTakeChance ? Math.min(natural, ceiling) : Math.min(ceiling,
+            computeTargetShare(store, item.catchable, conditions, perfectSetupContext) * lift / castsLeftForFish);
+
+        if (natural < floor || natural > ceiling) {
+            fixed.push({ item: item, takeChance: takeChance, rate: natural < floor ? floor : ceiling,
+                isFullMatch: perfectSetupFullyMatches(item.catchable, perfectSetupContext) });
+            fixedRefuserWeight += item.finalWeight * (1 - takeChance);
+        } else {
+            otherWeight += takingWeight;
+        }
+    }
+
+    if (fixed.length === 0) {
+        return;
+    }
+
+    // Over the cap, the fish this setup only partly suits give way first:
+    // the one it is perfect for keeps its share whenever it can.
+    let fullRate = 0;
+    let partRate = 0;
+    for (const entry of fixed) {
+        if (entry.isFullMatch) {
+            fullRate += entry.rate;
+        } else {
+            partRate += entry.rate;
+        }
+    }
+    // The cap is a share of the casts, like the targets themselves.
+    const cap = Math.min(0.95, config.maxTotalShare / castsLeftForFish);
+    const fullScale = fullRate > cap ? cap / fullRate : 1;
+    const roomForParts = Math.max(0, cap - fullRate * fullScale);
+    const partScale = partRate > roomForParts ? (partRate > 0 ? roomForParts / partRate : 0) : 1;
+    let totalRate = 0;
+    for (const entry of fixed) {
+        entry.rate = entry.rate * (entry.isFullMatch ? fullScale : partScale);
+        totalRate += entry.rate;
+    }
+    if (totalRate <= 0) {
+        return;
+    }
+
+    // Find the combined taking weight of the fixed fish that makes them,
+    // together, bite on totalRate of casts - more weight always means more
+    // of the bites, so halving the gap homes in on it - then share it out.
+    // The fish as a whole keep the weight they had, so a special item turns
+    // up as often as ever: whatever the fixed fish gain, the rest give up in
+    // proportion. A fixed fish that only sometimes takes it brings its
+    // refusing part along with it, so that grows with its weight too.
+    const fishWeightBefore = takerWeight + refuserWeight;
+    const otherRefusers = refuserWeight - fixedRefuserWeight;
+    const restWeight = otherWeight + otherRefusers;
+    let refusingPerTaking = 0;
+    for (const entry of fixed) {
+        refusingPerTaking += entry.rate / totalRate * (1 - entry.takeChance) / entry.takeChance;
+    }
+    const mostFixedWeight = fishWeightBefore / (1 + refusingPerTaking);
+    function restScale(fixedWeight) {
+        return restWeight > 0 ? Math.max(0, fishWeightBefore - fixedWeight * (1 + refusingPerTaking)) / restWeight : 0;
+    }
+    function rateOfFixed(fixedWeight) {
+        const scale = restScale(fixedWeight);
+        return castRate(fixedWeight, fixedWeight + otherWeight * scale,
+            otherRefusers * scale + fixedWeight * refusingPerTaking);
+    }
+    let low = 0;
+    let high = mostFixedWeight;
+    for (let step = 0; step < 60; step++) {
+        const middle = (low + high) / 2;
+        if (rateOfFixed(middle) < totalRate) {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+    const fixedWeight = (low + high) / 2;
+    const scale = restScale(fixedWeight);
+    for (const item of weighted) {
+        if (item.catchable.type === "fish") {
+            item.finalWeight = item.finalWeight * scale;
+        }
+    }
+    for (const entry of fixed) {
+        entry.item.finalWeight = fixedWeight * entry.rate / totalRate / entry.takeChance;
+    }
+}
+
+/**
+ * Roughly how often a fish of this species that takes this setup actually
+ * bites, 0 to 1: a typical one of its kind has to be big enough for the rod
+ * to feel, and the bait or lure a sensible size for it
+ * (computePresentationBiteChance). Without gear, always 1.
+ */
+function estimateTakeChance(store, gear, conditions, catchable) {
+    if (!gear || !catchable.size_lb || typeof catchable.size_lb.min !== "number") {
+        return 1;
+    }
+    // A few sizes across its range, each as likely as its size band
+    // (catch.size_bands), since a bigger one may be felt or suit the bait.
+    const range = catchable.size_lb.max - catchable.size_lb.min;
+    const sizeBands = (store.gameConfig.catch || {}).size_bands;
+    const pointsPerBand = 5;
+    const samples = [];
+    (Array.isArray(sizeBands) && sizeBands.length > 0 ? sizeBands : [{ max_fraction: 1, odds_weight: 1 }])
+        .forEach((band, index, bands) => {
+            const bandFloor = index === 0 ? 0 : bands[index - 1].max_fraction;
+            const bandWeight = typeof band.odds_weight === "number" ? band.odds_weight : 0;
+            for (let point = 0; point < pointsPerBand; point++) {
+                samples.push({
+                    fraction: bandFloor + (band.max_fraction - bandFloor) * (point + 0.5) / pointsPerBand,
+                    weight: bandWeight / pointsPerBand
+                });
+            }
+        });
+    let chance = 0;
+    let totalWeight = 0;
+    for (const sample of samples) {
+        const sizeInPounds = catchable.size_lb.min + range * sample.fraction;
+        const felt = typeof conditions.min_fish_lb !== "number" || sizeInPounds >= conditions.min_fish_lb;
+        chance += sample.weight * (felt ? computePresentationBiteChance(store, gear, sizeInPounds).chance : 0);
+        totalWeight += sample.weight;
+    }
+    return totalWeight > 0 ? chance / totalWeight : 1;
+}
+
+/**
+ * Would this fish take this setup, going by its requirements alone? Size
+ * and feel are per fish, so they are left out; a line it can see still
+ * counts, since that fish swirls at the bait before it spooks.
+ */
+function wouldTakeThisSetup(catchable, conditions) {
+    const failed = findFailedRequirement(catchable, conditions, BITE_REQUIREMENTS);
+    return failed === null || failed === "max_line_visibility";
 }
 
 // ---------------------------------------------------------------------------
@@ -664,9 +850,10 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
     pool.weighted = fishPool;
     pool.totalWeight = sumWeights(fishPool);
 
-    // Nothing but junk could be here, and the junk roll missed: nothing
-    // comes by at all this cast.
-    if (fishPool.length === 0) {
+    // Nothing but junk could be here, and the junk roll missed - or the
+    // water is simply quiet this cast (bite.quiet_cast_chance): nothing
+    // comes by at all.
+    if (fishPool.length === 0 || chanceSucceeds(getQuietCastChance(store, pool.conditions.location))) {
         return {
             conditions: pool.conditions,
             passers: [],
