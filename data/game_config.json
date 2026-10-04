@@ -128,6 +128,15 @@
     "size_multiplier_at_min_size": 0.7,
     "size_multiplier_at_max_size": 2.5,
     "_comment_repeat_sale": "The more of one fish you sell, the more the buyer pays for it (Angel, 2026-09-27). Every sale adds repeat_sale_step to that species' price multiplier, up to repeat_sale_cap - at 0.03 and 1.5 that is +3% a sale, maxing out after about 17 sales.",
+    "_comment_sell_all_bonus": "Selling the whole livewell at once with Sell everything pays a bonus on the total (Angel, 2026-10-04). Size part: from size_min_percent with the starting livewell up to size_max_percent with the biggest livewell you can build (every upgrade and boat). Same-rarity part: if every fish in the sale is the same rarity, starting at same_rarity_start_percent for same_rarity_starts_at and adding same_rarity_step_percent per rarity above (uncommon 4, rare 6, epic 8, legendary 10, mythic 12). Junk does not count towards or against the rarity check. Both need the livewell at least min_full_fraction full, so selling one fish is not a bulk sale.",
+    "sell_all_bonus": {
+      "size_min_percent": 2,
+      "size_max_percent": 6,
+      "same_rarity_starts_at": "uncommon",
+      "same_rarity_start_percent": 4,
+      "same_rarity_step_percent": 2,
+      "min_full_fraction": 0.5
+    },
     "repeat_sale_step": 0.03,
     "repeat_sale_cap": 1.5,
     "_comment_repeat_sale_by_rarity": "Rarer fish climb on a curve instead of a straight line (Angel, 2026-09-28), so going after one rare fish on purpose pays off more than piling up commons. Each sale multiplies that fish's price by growth, up to cap. Uncommon at 1.06: x1.34 after 5 sales, x1.79 after 10, capped at x2 after 12. Rare at 1.08: x1.47 after 5, x2.16 after 10, capped at x2.5 after 12. A rarity not listed here (common) uses repeat_sale_step and repeat_sale_cap above.",
@@ -171,10 +180,10 @@
   },
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
   "bonuses": {
-    "_comment_pace": "About one market want per in-game day (Angel, 2026-09-27). Each want lasts most of a day, and a new one replaces it roughly every 24 hours.",
+    "_comment_pace": "The market changes every 12 in-game hours (Angel, 2026-10-04 - once a day was too long a stretch of selling into a market that did not match your catch, worst early on). Each want lasts until the next change, so one is always up. The board avoids repeating the kind of want it just had.",
     "roll_every_hours": {
-      "min": 20,
-      "max": 28
+      "min": 12,
+      "max": 12
     },
     "how_many_at_once": {
       "min": 1,
@@ -184,24 +193,35 @@
       "min": 1.5,
       "max": 3
     },
+    "_comment_multiplier_by_kind": "Wants that cover nearly everything you catch (a whole water type, one place) pay less than narrow ones, or an always-on board would just be a raise. Kinds not listed here use the multiplier range above.",
+    "multiplier_by_kind": {
+      "water_type": { "min": 1.2, "max": 1.5 },
+      "location": { "min": 1.2, "max": 1.5 },
+      "pan_size": { "min": 1.3, "max": 2 }
+    },
     "duration_hours": {
       "min": 12,
-      "max": 24
+      "max": 12
     },
-    "_comment_kinds": "What a bonus can target. Every one of these reads the content rather than a written list, so a new family or a new rarity gets picked up on its own.",
+    "_comment_kinds": "What a want can be about: a fish family, a rarity, a water type, trophy-size fish, one species (only ones you have caught), one place (only ones you have unlocked), or small pan-size fish. Each reads the content rather than a written list, so a new family, species or place gets picked up on its own. Take a kind out of this list to stop it appearing.",
     "kinds": [
       "family",
       "rarity",
       "water_type",
-      "trophy"
+      "trophy",
+      "species",
+      "location",
+      "pan_size"
     ],
     "_comment_trophy": "A trophy bonus pays out on anything caught at or above this fraction of its size range.",
     "trophy_min_fraction": 0.75,
+    "_comment_pan_size": "A pan-size bonus pays out on any fish at or below this fraction of its size range.",
+    "pan_size_max_fraction": 0.4,
     "_comment_urgent": "A bonus with this many hours or fewer left is highlighted, so a good deal about to expire is hard to miss.",
     "urgent_below_hours": 5,
-    "_comment_junk_drive": "A rare clean-up drive (Angel, 2026-09-27). Each time the market board changes (about once an in-game day) there is chance_per_board of it being swapped for this instead: for duration_hours, junk sells for multiplier times its usual price. Only after the player has caught some junk. 0.05 is about once every 20 in-game days - raise it to see it more, lower it to see it less, 0 turns it off. One of the names is picked at random.",
+    "_comment_junk_drive": "A rare clean-up drive (Angel, 2026-09-27). Each time the market board changes (every 12 in-game hours) there is chance_per_board of it being swapped for this instead: for duration_hours, junk sells for multiplier times its usual price. Only after the player has caught some junk. 0.025 is about once every 20 in-game days - raise it to see it more, lower it to see it less, 0 turns it off. One of the names is picked at random.",
     "junk_drive": {
-      "chance_per_board": 0.05,
+      "chance_per_board": 0.025,
       "multiplier": 4,
       "duration_hours": 8,
       "names": [

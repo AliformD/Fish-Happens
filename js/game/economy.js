@@ -455,3 +455,105 @@ function recordSale(store, gameState, contentId) {
         lastSoldDay: gameState.world.day
     };
 }
+
+// ---------------------------------------------------------------------------
+// Selling the whole livewell at once (Angel, 2026-10-04)
+// ---------------------------------------------------------------------------
+
+/**
+ * The biggest the livewell can ever get: the starting size plus every
+ * livewell upgrade and every boat. Read from the content, so a new upgrade
+ * moves the top of the sell-all scale on its own.
+ */
+function computeLargestLivewellCapacity(store) {
+    const caps = store.gameConfig.inventory_caps || {};
+    let total = typeof caps.livewell === "number" ? caps.livewell : 0;
+
+    for (const upgrade of (store.lists.upgrades || [])) {
+        if (upgrade.grows_store === "livewell" && typeof upgrade.extra_slots === "number") {
+            total += upgrade.extra_slots;
+        }
+    }
+    for (const boat of (store.lists.boats || [])) {
+        if (boat.grows && typeof boat.grows.livewell === "number") {
+            total += boat.grows.livewell;
+        }
+    }
+    return total;
+}
+
+/**
+ * The extra a Sell everything pays on top of the fish themselves.
+ *
+ * Two parts, added together:
+ * - a bigger livewell earns more (size_min_percent with the starting one,
+ *   size_max_percent with the biggest that can be built);
+ * - a sale where every fish is the same rarity earns more again, more for a
+ *   rarer rarity.
+ * Both only count once the livewell is at least min_full_fraction full, so
+ * one fish sold on its own is not a bulk sale.
+ *
+ * saleTotal is what the items sell for one at a time. Returns every piece so
+ * the Livewell screen can explain exactly where the bonus came from.
+ */
+function computeSellAllBonus(store, gameState, saleTotal) {
+    const config = ((store.gameConfig || {}).economy || {}).sell_all_bonus || {};
+    const livewell = gameState.inventory.livewell || [];
+    const capacity = getCapacity(store, gameState, "livewell");
+
+    const minFullFraction = typeof config.min_full_fraction === "number" ? config.min_full_fraction : 0.5;
+    const itemsNeeded = Math.max(1, Math.ceil(capacity * minFullFraction));
+
+    const result = {
+        eligible: false,
+        itemsNeeded: itemsNeeded,
+        capacity: capacity,
+        sizePercent: 0,
+        rarityPercent: 0,
+        sharedRarity: null,
+        totalPercent: 0,
+        bonusAmount: 0
+    };
+
+    if (livewell.length < itemsNeeded) {
+        return result;
+    }
+    result.eligible = true;
+
+    // Size part: a straight line from the starting livewell to the largest.
+    const lowest = typeof config.size_min_percent === "number" ? config.size_min_percent : 2;
+    const highest = typeof config.size_max_percent === "number" ? config.size_max_percent : 6;
+    const startingSize = (store.gameConfig.inventory_caps || {}).livewell || capacity;
+    const largestSize = computeLargestLivewellCapacity(store);
+    let progress = largestSize > startingSize ? (capacity - startingSize) / (largestSize - startingSize) : 1;
+    progress = Math.max(0, Math.min(1, progress));
+    result.sizePercent = Math.round((lowest + (highest - lowest) * progress) * 10) / 10;
+
+    // Same-rarity part. Only fish are looked at - a boot in the livewell
+    // neither spoils nor earns it.
+    const rarities = [];
+    for (const storedItem of livewell) {
+        const catchable = store.byId[storedItem.contentId];
+        if (catchable && catchable.type === "fish" && !rarities.includes(catchable.rarity)) {
+            rarities.push(catchable.rarity);
+        }
+    }
+    if (rarities.length === 1) {
+        const order = (store.vocabulary && store.vocabulary.rarities)
+            || ["common", "uncommon", "rare", "epic", "legendary", "mythic"];
+        const startsAt = order.indexOf(config.same_rarity_starts_at || "uncommon");
+        const position = order.indexOf(rarities[0]);
+        if (startsAt >= 0 && position >= startsAt) {
+            const startPercent = typeof config.same_rarity_start_percent === "number"
+                ? config.same_rarity_start_percent : 4;
+            const stepPercent = typeof config.same_rarity_step_percent === "number"
+                ? config.same_rarity_step_percent : 2;
+            result.sharedRarity = rarities[0];
+            result.rarityPercent = startPercent + stepPercent * (position - startsAt);
+        }
+    }
+
+    result.totalPercent = Math.round((result.sizePercent + result.rarityPercent) * 10) / 10;
+    result.bonusAmount = Math.round(saleTotal * result.totalPercent / 100);
+    return result;
+}

@@ -168,7 +168,8 @@ function makeLivewellCard(app, storedItem) {
     // Name each bonus that is paying out, rather than showing one number the
     // player has to work backwards from.
     for (const bonus of (priceDetails.bonusesApplying || [])) {
-        breakdownRows.push(makeStatRow(bonus.label, "x" + bonus.multiplier, "stat-bonus"));
+        breakdownRows.push(makeStatRowWithTip(bonus.label, "x" + bonus.multiplier,
+            describeBonusDetails(app.store, app.gameState, bonus), "stat-bonus"));
     }
 
     // A quick hook, a perfect hook set and a won Heads up! all land in this
@@ -352,16 +353,31 @@ function renderLivewellSection(app, container) {
         return runningTotal + Math.round(computeSellPrice(app.store, gameState, storedItem).finalPrice);
     }, 0);
 
+    // Selling the lot at once pays a little extra (computeSellAllBonus,
+    // js/game/economy.js) - shown on the button, so it is never a surprise.
+    const sellAllBonus = computeSellAllBonus(app.store, gameState, totalIfSoldAll);
+
     const sellAllButton = makeButton(
-        "Sell everything (" + formatMoney(totalIfSoldAll) + ")",
+        "Sell everything (" + formatMoney(totalIfSoldAll + sellAllBonus.bonusAmount) + ")",
         "primary-button money-button",
         function () {
             const itemsToSell = livewell.slice();
+            // Worked out before anything leaves the livewell - selling empties
+            // it, and an empty livewell earns no bonus.
+            const bonusAtSale = computeSellAllBonus(app.store, gameState, totalIfSoldAll);
             let earned = 0;
             for (const storedItem of itemsToSell) {
                 earned += sellOneItem(app, storedItem);
             }
-            recordEvent(app.store, gameState, "Sold the whole livewell for " + formatMoney(earned) + ".", "good");
+            const bonusAmount = Math.round(earned * bonusAtSale.totalPercent / 100);
+            if (bonusAmount > 0) {
+                gameState.money += bonusAmount;
+                recordMoney(gameState, "earned", "sellAll", bonusAmount);
+                recordEvent(app.store, gameState, "Sold the whole livewell for " + formatMoney(earned)
+                    + ", plus a " + formatMoney(bonusAmount) + " sell-all bonus.", "good");
+            } else {
+                recordEvent(app.store, gameState, "Sold the whole livewell for " + formatMoney(earned) + ".", "good");
+            }
             // One jingle for the whole sale, not one per fish.
             playSound(app, "coins");
             playCoinBurst(this);
@@ -372,12 +388,52 @@ function renderLivewellSection(app, container) {
 
     container.appendChild(makePanel("Livewell (" + used + " of " + capacity + ")", [
         sellAllButton,
+        makeSellAllBonusLine(app.store, sellAllBonus),
         makeElement("p", "hint",
             describeRepeatSaleRule(app.store.gameConfig.economy))
     ]));
 
     const cards = livewell.map(storedItem => makeLivewellCard(app, storedItem));
     container.appendChild(makeBox("div", "catch-list", cards));
+}
+
+/**
+ * The line under Sell everything saying what bonus it pays right now and
+ * why, or how full the livewell needs to be to earn one. Hover or tap it for
+ * the full rule.
+ */
+function makeSellAllBonusLine(store, bonus) {
+    const config = ((store.gameConfig || {}).economy || {}).sell_all_bonus || {};
+    const startPercent = typeof config.same_rarity_start_percent === "number" ? config.same_rarity_start_percent : 4;
+    const stepPercent = typeof config.same_rarity_step_percent === "number" ? config.same_rarity_step_percent : 2;
+    const lowest = typeof config.size_min_percent === "number" ? config.size_min_percent : 2;
+    const highest = typeof config.size_max_percent === "number" ? config.size_max_percent : 6;
+
+    let text;
+    if (!bonus.eligible) {
+        text = "Sell-all bonus: fill your livewell to at least " + bonus.itemsNeeded + " of "
+            + bonus.capacity + " to earn extra for selling it all at once.";
+    } else {
+        text = "Sell-all bonus: +" + bonus.sizePercent + "% for a " + bonus.capacity + "-slot livewell";
+        if (bonus.sharedRarity) {
+            text += ", +" + bonus.rarityPercent + "% because every fish is " + bonus.sharedRarity;
+        }
+        text += " (+" + formatMoney(bonus.bonusAmount) + ").";
+    }
+
+    const tip = "Selling your whole livewell at once pays extra, as long as it is at least half full."
+        + " A bigger livewell pays more: +" + lowest + "% to start, up to +" + highest
+        + "% with every livewell upgrade and boat. If every fish is the same rarity you get more on top:"
+        + " +" + startPercent + "% for all uncommon, and +" + stepPercent
+        + "% more for each rarity above that. Junk does not spoil it.";
+
+    const line = makeElement("p", "hint sell-all-bonus" + (bonus.eligible ? " sell-all-bonus-on" : ""));
+    const label = makeElement("span", "has-tip", text);
+    label.setAttribute("data-tip", tip);
+    label.setAttribute("tabindex", "0");
+    label.setAttribute("aria-label", text + " " + tip);
+    line.appendChild(label);
+    return line;
 }
 
 /**
