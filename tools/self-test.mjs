@@ -2305,6 +2305,13 @@ check("a hint says what went wrong and roughly how big - never which fish it was
         && buildRefusalHint("time", 300, noSizeGear).includes("huge")
         && buildRefusalHint("bait_tags", 3, noSizeGear).includes("test worm");
 })());
+check("with a bait and a lure both on, a hint names both - the fish weighed them together",
+    (function () {
+        const worm = store.byId.worm_bait;
+        const topwater = store.lists.lures.find(lure => (lure.tags || []).includes("topwater"));
+        const hint = buildRefusalHint("bait_tags", 3, Object.assign({}, noSizeGear, { bait: worm, lure: topwater }));
+        return hint.includes("your worm and " + topwater.name.toLowerCase());
+    })());
 
 // A real place, a rod that can feel anything, and a bait with no size, so the
 // only things deciding a bite are the same requirements the old catch pool

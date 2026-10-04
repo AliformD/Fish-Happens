@@ -305,8 +305,11 @@ function describeGlimpse(sizeInPounds) {
  * roughly how big the fish was - never which fish it was.
  */
 function buildRefusalHint(reason, sizeInPounds, gear) {
-    const hookItem = gear.bait || gear.lure;
-    const onTheHook = hookItem ? "your " + hookItem.name.toLowerCase() : "your hook";
+    // Name everything on the hook. A fish weighs the bait and the lure
+    // together, so naming only the bait made it look as if the lure was
+    // being ignored (Angel, 2026-10-04).
+    const hookNames = [gear.bait, gear.lure].filter(Boolean).map(item => item.name.toLowerCase());
+    const onTheHook = hookNames.length > 0 ? "your " + hookNames.join(" and ") : "your hook";
     const glimpse = describeGlimpse(sizeInPounds);
 
     switch (reason) {
