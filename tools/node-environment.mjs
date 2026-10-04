@@ -134,7 +134,10 @@ const NAMES_THE_TOOLS_USE = [
     "computeCastReachBonus", "listCastDepthZones", "equippedGearRarity",
     "isSpawnable", "computeSpawnBoost", "buildSpawnPool", "rollAggression",
     "getPresentationSize", "computePresentationBiteChance", "findBiteRefusal",
-    "buildRefusalHint", "rollEncounterSpawn", "finishCastNoBite", "SPAWN_REQUIREMENTS",
+    "buildRefusalHint", "rollEncounterSpawn",
+    "getTargetingConfig", "computeInterestMultiplier", "getWeatherMood", "isSmallFish", "isPredatorFish",
+    "computeWeatherMoodMultiplier", "computeWeatherAggressionBonus", "computeTargetShare", "applyTargeting",
+    "perfectSetupFieldMatches", "perfectSetupMatchFraction", "listPerfectSetupFields", "finishCastNoBite", "SPAWN_REQUIREMENTS",
     "BITE_REQUIREMENTS"
 ];
 

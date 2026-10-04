@@ -384,7 +384,10 @@ function advanceTimeAfterCast(store, gameState) {
         changes.push({ kind: "boat", text: "Your boat rental ran out with the night." });
     }
     if (world.weather !== weatherBefore) {
-        changes.push({ kind: "weather", text: describeWeather(store, gameState) + "." });
+        // Weather with a mood (a storm, rain) says what it does to the fish.
+        const mood = getWeatherMood(store, world.weather);
+        changes.push({ kind: "weather", text: describeWeather(store, gameState) + "."
+            + (mood && mood.note ? " " + mood.note : "") });
     }
 
     return changes;

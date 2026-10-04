@@ -523,11 +523,49 @@
   },
   "_comment_bite": "Stages 2 and 3 of a cast - Waiting, and Will it bite? Up to fish_per_cast fish swim by the bait, each chosen by venue, depth and season. Each checks the time of day, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it (presentation_size_table). The first one that is happy bites; one that is not swims off and leaves a hint. leave_after_ms is how long after the last fish swims off before the cast ends with nothing. size_falloff_power is how fast the odds drop outside a bait's size range: at twice its top weight a fish bites (1/2)^power of the time. aggression_size_bonus and aggression_luck shape each fish's aggression on top of its tier's own (difficulty_tiers.json). See js/game/bite.js. (Roadmap 4, phase 55.)",
   "bite": {
-    "fish_per_cast": 3,
+    "fish_per_cast": 5,
     "leave_after_ms": 1200,
     "size_falloff_power": 2,
     "aggression_size_bonus": 0.2,
     "aggression_luck": 0.1
+  },
+  "_comment_targeting": "How much your setup decides which fish swims over (Angel, 2026-10-04). dislike_hook: a fish that does not want what is on your hook, or how your rig fishes it, is this many times as likely to come by (0.15 = about 7 times less often). wrong_time: the same for a fish that is not feeding at this hour or in this weather. Both still come by sometimes, so their hints keep teaching. one_in_by_rarity: with a fish's whole perfect_setup matched, and its time and weather right, it takes about 1 in this many of the fish that come by - so about 1 in this many casts. A rarity left out here gets no targeting, only catch.perfect_setup_bonus_per_field. Matching only some of the setup gives (fields matched / fields named) to the power partial_power of that: 2 of 3 is about half. max_total_share caps how much of the water targeted fish can take between them, so a setup that suits several rare fish at once never crowds out everything else. Run node tools/check-targeting.mjs to see the real numbers for every fish. See js/game/bite.js.",
+  "targeting": {
+    "dislike_hook": 0.15,
+    "wrong_time": 0.3,
+    "one_in_by_rarity": {
+      "rare": 3,
+      "epic": 20,
+      "legendary": 45,
+      "mythic": 100
+    },
+    "partial_power": 2,
+    "max_total_share": 0.8
+  },
+  "_comment_weather_moods": "Bad weather changes who is out (Angel, 2026-10-04). In each weather named under by_weather, a small fish (the biggest of its kind is small_fish_max_lb or less) comes by small_fish times as often, and a predator comes by predators times as often and is predator_aggression_bonus more aggressive, so it fights harder. A fish that is both small and a predator counts as small: it hides. Predators are the fish whose family is in predator_families; a fish can say \"predator\": true or false itself to override that. note is the line shown when the weather turns. See js/game/bite.js.",
+  "weather_moods": {
+    "small_fish_max_lb": 5,
+    "predator_families": [
+      "pike", "bass", "walleye", "gar", "catfish", "trout", "burbot", "eel", "knifefish",
+      "shark", "deepsea_shark", "houndshark", "jack", "barracuda", "tuna", "billfish", "wahoo",
+      "mackerel", "snake_mackerel", "hairtail", "lancetfish", "grouper", "snapper", "snook",
+      "tarpon", "cobia", "bluefish", "dolphinfish", "needlefish", "ladyfish", "kahawai",
+      "seabass", "cod", "hake", "kingklip", "dory", "anglerfish"
+    ],
+    "by_weather": {
+      "storm": {
+        "small_fish": 0.2,
+        "predators": 2.5,
+        "predator_aggression_bonus": 0.15,
+        "note": "Small fish are hiding from the storm, and the big predators are out hunting."
+      },
+      "rain": {
+        "small_fish": 0.6,
+        "predators": 1.75,
+        "predator_aggression_bonus": 0.075,
+        "note": "The rain is sending small fish deeper, and the predators are getting bolder."
+      }
+    }
   },
   "_comment_presentation_size_table": "What a bait or lure's size word stands for: the range of fish weights that will happily take it. A fish outside the range might still bite, but the further outside, the less likely - see size_falloff_power in the bite block. With a bait and a lure both on, the bigger of the two is what the fish sees. A size with no max_fish_lb has no upper limit. (Roadmap 4, phase 55.)",
   "presentation_size_table": {

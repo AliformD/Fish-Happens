@@ -226,6 +226,47 @@ function checkFieldValue(report, context, fileName, entryLabel, fieldPath, value
             return;
         }
 
+        // One id, or a list of ids where any one will do - a perfect_setup
+        // field. rule.references can name several stores ("a bait or a
+        // lure"). (Angel, 2026-10-04.)
+        case "oneOrMoreIds": {
+            const storeNames = Array.isArray(rule.references) ? rule.references : [rule.references];
+            const knownIds = [];
+            for (const storeName of storeNames) {
+                knownIds.push(...(context.idsByStore[storeName] || []));
+            }
+            const describe = storeNames.map(describeReferenceTarget).join(" or ");
+            const items = Array.isArray(value) ? value : [value];
+            if (items.length === 0) {
+                report.error(fileName, entryLabel, fieldPath,
+                    "This list is empty. Name at least one " + describe + ", or remove the field.");
+                return;
+            }
+            items.forEach(function (item) {
+                if (typeof item !== "string") {
+                    report.error(fileName, entryLabel, fieldPath,
+                        "This needs to be the id of a " + describe + " in quotes, or a list of them in"
+                        + " square brackets - for example \"" + (knownIds[0] || "some_id") + "\".");
+                    return;
+                }
+                if (!knownIds.includes(item)) {
+                    const suggestion = suggestClosestWord(item, knownIds);
+                    report.error(fileName, entryLabel, fieldPath,
+                        "There is no " + describe + " with the id \"" + item + "\".",
+                        suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+                }
+            });
+            return;
+        }
+
+        // One word, or a list of words where any one will do.
+        case "oneOrMoreWords": {
+            const items = Array.isArray(value) ? value : [value];
+            checkFieldValue(report, context, fileName, entryLabel, fieldPath, items,
+                { kind: "wordList", vocabulary: rule.vocabulary });
+            return;
+        }
+
         case "numberMapOfRanges": {
             if (!isPlainObject(value)) {
                 report.error(fileName, entryLabel, fieldPath,
@@ -548,16 +589,20 @@ const WHOLE_ENTRY_CHECKS = {
     },
 
     perfectSetupDepthMustBeReachable: function (report, context, fileName, entryLabel, entry) {
-        if (!entry.perfect_setup || typeof entry.perfect_setup.depth !== "string") {
+        if (!entry.perfect_setup || entry.perfect_setup.depth === undefined) {
             return;
         }
         const requiredDepths = entry.requires && Array.isArray(entry.requires.depth)
             ? entry.requires.depth : null;
-        if (requiredDepths && !requiredDepths.includes(entry.perfect_setup.depth)) {
-            report.error(fileName, entryLabel, "perfect_setup.depth",
-                "\"" + entry.perfect_setup.depth + "\" is not one of this fish's own requires.depth"
-                + " values, so the perfect setup could never actually apply.",
-                "Pick a depth from requires.depth, or drop this fish's depth restriction.");
+        const wantedDepths = Array.isArray(entry.perfect_setup.depth)
+            ? entry.perfect_setup.depth : [entry.perfect_setup.depth];
+        for (const depth of wantedDepths) {
+            if (typeof depth === "string" && requiredDepths && !requiredDepths.includes(depth)) {
+                report.error(fileName, entryLabel, "perfect_setup.depth",
+                    "\"" + depth + "\" is not one of this fish's own requires.depth"
+                    + " values, so the perfect setup could never actually apply.",
+                    "Pick a depth from requires.depth, or drop this fish's depth restriction.");
+            }
         }
     },
 

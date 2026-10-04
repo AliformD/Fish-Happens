@@ -11,7 +11,10 @@
 //      reached, and the season. Weighted exactly the way the catch pool
 //      always was (rarity weight, bait/lure/rig attraction, perfect-setup
 //      matches), plus a little extra for a species the player has mounted or
-//      knows well.
+//      knows well. Then the setup and the weather decide who bothers to come
+//      over (section 1b below): a fish that dislikes the hook rarely does,
+//      storms hide small fish and bring out predators, and a rare fish fished
+//      its perfect way takes a set share of the water. (Angel, 2026-10-04.)
 //
 //   2. PASS BY. Up to bite.fish_per_cast of them swim past the bait, one at a
 //      time. Each is given its size and its aggression the moment it appears.
@@ -22,11 +25,8 @@
 //      one that is happy bites. One that is not swims off and leaves a hint -
 //      never its name.
 //
-// Because every fish is drawn the same way and only the ones that are happy
-// bite, what ends up hooked comes out in the same proportions the old single
-// roll produced. What is new is the empty cast: when the setup is wrong for
-// most of what lives here, sometimes nothing bites at all - and the hints say
-// why.
+// When the setup is wrong for most of what lives here, sometimes nothing
+// bites at all - and the hints say why.
 //
 // Junk and special items have no opinions. They keep ALL of their conditions
 // at the spawn step, exactly as before, and are simply snagged if they come by.
@@ -165,8 +165,12 @@ function buildSpawnPool(store, gear, worldState, gameState) {
     const weighted = applyWeightModifiers(spawnable, listModifierSources(gear), perfectSetupContext);
 
     for (const item of weighted) {
-        item.finalWeight = item.finalWeight * (1 + computeSpawnBoost(store, gameState, item.catchable));
+        item.spawnBoost = computeSpawnBoost(store, gameState, item.catchable);
+        item.finalWeight = item.finalWeight * (1 + item.spawnBoost)
+            * computeInterestMultiplier(store, item.catchable, conditions)
+            * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather);
     }
+    applyTargeting(store, weighted, conditions, perfectSetupContext);
 
     return {
         conditions: conditions,
@@ -177,6 +181,223 @@ function buildSpawnPool(store, gear, worldState, gameState) {
 }
 
 // ---------------------------------------------------------------------------
+// 1b. Who bothers to come over (Angel, 2026-10-04)
+//
+// The right setup should let a player TARGET a fish: rare fish stay rare,
+// but much less so for someone fishing exactly the way that fish likes.
+// Three things decide who swims over, on top of the weights above:
+//
+//   - Interest. A fish that wants something else on the hook, or is not
+//     feeding at this hour or in this weather, rarely comes over at all, so
+//     it doesn't spend one of the cast's few chances on a refusal.
+//   - The weather's mood. Storms send small fish into hiding and bring the
+//     big predators out.
+//   - Targeting. A rare fish whose perfect_setup is matched takes a set share
+//     of everything that comes by - about 1 cast in targeting.one_in_by_rarity.
+// ---------------------------------------------------------------------------
+
+/**
+ * Reads the targeting block out of game_config, with sane fallbacks. A
+ * missing block switches targeting off: every multiplier is 1.
+ */
+function getTargetingConfig(store) {
+    const config = (store.gameConfig || {}).targeting || {};
+
+    function numberOr(fieldName, fallback) {
+        return typeof config[fieldName] === "number" ? config[fieldName] : fallback;
+    }
+
+    return {
+        dislikeHook: Math.max(0, numberOr("dislike_hook", 1)),
+        wrongTime: Math.max(0, numberOr("wrong_time", 1)),
+        oneInByRarity: config.one_in_by_rarity || {},
+        partialPower: Math.max(0, numberOr("partial_power", 2)),
+        maxTotalShare: Math.max(0, Math.min(0.95, numberOr("max_total_share", 0.8)))
+    };
+}
+
+/**
+ * How likely a fish is to bother coming over, given what it thinks of this
+ * setup: targeting.dislike_hook when it wants something else on the hook or
+ * a different rig, targeting.wrong_time when it isn't feeding at this hour
+ * or in this weather, 1 otherwise. A fish that would spook at the line still
+ * comes over - seeing it swirl and turn away is how the player learns.
+ * Junk and special items are always 1.
+ */
+function computeInterestMultiplier(store, catchable, conditions) {
+    if (!catchable || catchable.type !== "fish") {
+        return 1;
+    }
+    const config = getTargetingConfig(store);
+    const failed = findFailedRequirement(catchable, conditions, BITE_REQUIREMENTS);
+
+    if (failed === "bait_tags" || failed === "rig_tags") {
+        return config.dislikeHook;
+    }
+    if (failed === "time" || failed === "weather") {
+        return config.wrongTime;
+    }
+    return 1;
+}
+
+/**
+ * The mood a weather state puts the water in - weather_moods.by_weather in
+ * game_config - or null when it has none (clear, cloudy, fog).
+ */
+function getWeatherMood(store, weather) {
+    const config = (store.gameConfig || {}).weather_moods || {};
+    const mood = (config.by_weather || {})[weather];
+    if (!mood || typeof mood !== "object") {
+        return null;
+    }
+
+    function numberOr(value, fallback) {
+        return typeof value === "number" && value >= 0 ? value : fallback;
+    }
+
+    return {
+        smallFish: numberOr(mood.small_fish, 1),
+        predators: numberOr(mood.predators, 1),
+        predatorAggressionBonus: numberOr(mood.predator_aggression_bonus, 0),
+        note: typeof mood.note === "string" ? mood.note : null
+    };
+}
+
+/**
+ * True for a fish that never gets big - the biggest of its kind is
+ * weather_moods.small_fish_max_lb or less.
+ */
+function isSmallFish(store, catchable) {
+    const config = (store.gameConfig || {}).weather_moods || {};
+    const limit = typeof config.small_fish_max_lb === "number" ? config.small_fish_max_lb : 0;
+    return Boolean(catchable && catchable.type === "fish" && catchable.size_lb
+        && typeof catchable.size_lb.max === "number" && catchable.size_lb.max <= limit);
+}
+
+/**
+ * True for a fish that hunts: its own "predator" field when it has one,
+ * otherwise whether its family is in weather_moods.predator_families.
+ */
+function isPredatorFish(store, catchable) {
+    if (!catchable || catchable.type !== "fish") {
+        return false;
+    }
+    if (typeof catchable.predator === "boolean") {
+        return catchable.predator;
+    }
+    const families = ((store.gameConfig || {}).weather_moods || {}).predator_families;
+    return Array.isArray(families) && families.includes(catchable.family);
+}
+
+/**
+ * How much more (or less) often this fish comes by in this weather. A small
+ * fish hides even if it is a predator; a bigger predator comes out hunting.
+ */
+function computeWeatherMoodMultiplier(store, catchable, weather) {
+    const mood = getWeatherMood(store, weather);
+    if (!mood || !catchable || catchable.type !== "fish") {
+        return 1;
+    }
+    if (isSmallFish(store, catchable)) {
+        return mood.smallFish;
+    }
+    if (isPredatorFish(store, catchable)) {
+        return mood.predators;
+    }
+    return 1;
+}
+
+/**
+ * How much fiercer this fish is in this weather - a predator out hunting in
+ * a storm fights harder. Zero for anything else.
+ */
+function computeWeatherAggressionBonus(store, catchable, weather) {
+    const mood = getWeatherMood(store, weather);
+    if (!mood || isSmallFish(store, catchable) || !isPredatorFish(store, catchable)) {
+        return 0;
+    }
+    return mood.predatorAggressionBonus;
+}
+
+/**
+ * The share of the water a fish aims for with this setup, 0 to 1, before
+ * the weather and the cap: 1 / targeting.one_in_by_rarity for its rarity,
+ * scaled down by (fields matched / fields named) ^ partial_power for a setup
+ * that only partly matches its perfect_setup. Zero when its rarity is not
+ * targetable, it has no perfect_setup, nothing matches, or it would refuse
+ * this setup anyway (wrong hook, rig, hour or weather) - targeting a fish
+ * means fishing the way it bites.
+ */
+function computeTargetShare(store, catchable, conditions, perfectSetupContext) {
+    if (!catchable || catchable.type !== "fish" || !catchable.perfect_setup) {
+        return 0;
+    }
+    const config = getTargetingConfig(store);
+    const oneIn = config.oneInByRarity[catchable.rarity];
+    if (typeof oneIn !== "number" || oneIn < 1) {
+        return 0;
+    }
+    const matched = perfectSetupMatchFraction(catchable, perfectSetupContext);
+    if (matched <= 0) {
+        return 0;
+    }
+    const failed = findFailedRequirement(catchable, conditions, BITE_REQUIREMENTS);
+    if (failed !== null && failed !== "max_line_visibility") {
+        return 0;
+    }
+    return Math.pow(matched, config.partialPower) / oneIn;
+}
+
+/**
+ * Raises every targeted fish in the pool to its share of the water (see
+ * computeTargetShare), working the shares out against everything else that
+ * could come by. A fish already more likely than that keeps its own weight -
+ * targeting only ever helps. When several targeted fish together would take
+ * more than targeting.max_total_share, they are scaled back evenly.
+ *
+ * Changes the pool's finalWeight values in place. Each item can carry
+ * spawnBoost (familiarity or a mounted trophy), which lifts its share the
+ * same way it lifts its weight.
+ */
+function applyTargeting(store, weighted, conditions, perfectSetupContext) {
+    const config = getTargetingConfig(store);
+    const targets = [];
+    let otherWeight = 0;
+
+    for (const item of weighted) {
+        if (item.catchable.type !== "fish") {
+            continue;
+        }
+        const share = computeTargetShare(store, item.catchable, conditions, perfectSetupContext)
+            * (1 + (item.spawnBoost || 0))
+            * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather);
+        if (share > 0) {
+            targets.push({ item: item, share: share });
+        } else {
+            otherWeight += item.finalWeight;
+        }
+    }
+
+    if (targets.length === 0 || otherWeight <= 0) {
+        return;
+    }
+
+    let totalShare = 0;
+    for (const target of targets) {
+        totalShare += target.share;
+    }
+    const scale = totalShare > config.maxTotalShare ? config.maxTotalShare / totalShare : 1;
+    totalShare = totalShare * scale;
+
+    // Solving share = weight / (weight + everything else) for each one, with
+    // all the targeted fish together taking totalShare of the water.
+    const weightPerShare = otherWeight / (1 - totalShare);
+    for (const target of targets) {
+        target.item.finalWeight = Math.max(target.item.finalWeight, target.share * scale * weightPerShare);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // 2. The fish itself
 // ---------------------------------------------------------------------------
 
@@ -184,11 +405,12 @@ function buildSpawnPool(store, gear, worldState, gameState) {
  * How aggressive this one fish is, 0 to 1 - rolled once, the moment it
  * appears. Rarer species start higher (each difficulty tier's own
  * `aggression`), a fish near the top of its size range is fiercer still, and
- * a little luck either way means no two are quite the same. Junk and special
+ * a little luck either way means no two are quite the same, and a predator
+ * hunting in a storm (weather, optional) is fiercer again. Junk and special
  * items have none at all. It decides how often a hooked fish runs, jumps and
  * dives later in the fight.
  */
-function rollAggression(store, catchable, fractionOfRange) {
+function rollAggression(store, catchable, fractionOfRange, weather) {
     if (catchable.type !== "fish") {
         return 0;
     }
@@ -198,8 +420,10 @@ function rollAggression(store, catchable, fractionOfRange) {
     const base = typeof tier.aggression === "number" ? tier.aggression : 0.3;
     const sizePart = Math.max(0, Math.min(1, fractionOfRange || 0)) * biteConfig.aggressionSizeBonus;
     const luck = randomBetween(-biteConfig.aggressionLuck, biteConfig.aggressionLuck);
+    // A predator out hunting in a storm is fiercer (weather_moods).
+    const weatherPart = computeWeatherAggressionBonus(store, catchable, weather);
 
-    return Math.max(0, Math.min(1, base + sizePart + luck));
+    return Math.max(0, Math.min(1, base + sizePart + luck + weatherPart));
 }
 
 // ---------------------------------------------------------------------------
@@ -500,7 +724,7 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
                 isWorldRecord: sizeResult.isWorldRecord,
                 sizeBandId: sizeResult.bandId,
                 fractionOfRange: sizeResult.fractionOfRange,
-                aggression: rollAggression(store, catchable, sizeResult.fractionOfRange),
+                aggression: rollAggression(store, catchable, sizeResult.fractionOfRange, pool.conditions.weather),
                 conditions: pool.conditions,
                 wasFallback: false,
                 poolSize: pool.weighted.length,

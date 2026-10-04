@@ -76,6 +76,9 @@ const {
     isSpawnable, computeSpawnBoost, buildSpawnPool, rollAggression,
     getPresentationSize, computePresentationBiteChance, findBiteRefusal,
     buildRefusalHint, rollEncounterSpawn, finishCastNoBite, BITE_REQUIREMENTS,
+    getTargetingConfig, computeInterestMultiplier, getWeatherMood, isSmallFish, isPredatorFish,
+    computeWeatherMoodMultiplier, computeWeatherAggressionBonus, computeTargetShare, applyTargeting,
+    perfectSetupFieldMatches, perfectSetupMatchFraction,
     previewPool, performCast, ensureFreeBaitAvailable, CONTENT_FILES, CATEGORY_TABLES, recordEvent,
     recordGlimpse, hasBeenGlimpsed, computeJournalPhase, makeNameAnagram, computeJournalInfoPrice,
     buyJournalInfo, listFishRequirements, countRevealedRequirements, estimateFishValue,
@@ -2362,11 +2365,25 @@ check("what gets hooked comes out in the same proportions the old single-roll ca
             || id === store.gameConfig.sunken_chest.catchable_id);
 })());
 
-check("and nothing bites about as often as three fish in a row all refusing", (function () {
+check("and nothing bites about as often as every fish in a row refusing", (function () {
+    // Worked out from the spawn pool itself, which already has the fish that
+    // dislike a worm coming by less often (targeting.dislike_hook). One fish a
+    // cast here, so empty casts are common enough to measure.
+    const savedFishPerCast = store.gameConfig.bite.fish_per_cast;
+    store.gameConfig.bite.fish_per_cast = 1;
     const spawnPool = buildSpawnPool(store, biteTestGear, biteTestWorld, biteTestState);
-    const oldPool = previewPool(store, biteTestGear, biteTestWorld, false);
-    const refuseShare = 1 - (oldPool.totalWeight / spawnPool.totalWeight);
-    const expected = Math.pow(refuseShare, store.gameConfig.bite.fish_per_cast);
+    let fishWeight = 0;
+    let refusingWeight = 0;
+    for (const item of spawnPool.weighted) {
+        if (item.catchable.type !== "fish") {
+            continue;
+        }
+        fishWeight += item.finalWeight;
+        if (findBiteRefusal(store, biteTestGear, spawnPool.conditions, item.catchable, null) !== null) {
+            refusingWeight += item.finalWeight;
+        }
+    }
+    const expected = refusingWeight / fishWeight;
     let empty = 0;
     const casts = 6000;
     for (let index = 0; index < casts; index++) {
@@ -2374,13 +2391,10 @@ check("and nothing bites about as often as three fish in a row all refusing", (f
             empty += 1;
         }
     }
-    // The formula treats the three fish as fully independent, which runs
-    // about a point high once most fish refuse a worm (Angel's 2026-10-01
-    // creek edits took worms off bass, warmouth and golden shiner), so
-    // allow 2.5 points rather than 1.5.
+    store.gameConfig.bite.fish_per_cast = savedFishPerCast;
+    // Junk and the chest take a few casts of their own, so allow 2.5 points.
     return expected > 0.005 && Math.abs(empty / casts - expected) < 0.025;
-})(), "the old pool covers " + (previewPool(store, biteTestGear, biteTestWorld, false).totalWeight
-    / buildSpawnPool(store, biteTestGear, biteTestWorld, biteTestState).totalWeight * 100).toFixed(1) + "% of the spawn weight");
+})());
 
 check("every fish arrives inside the wait window, in order, and the wait ends on the bite - or after the last one leaves", (function () {
     const config = store.gameConfig;
@@ -6191,6 +6205,123 @@ check("matching none of them leaves this fish's real base weight untouched",
     noMatchRealWeight === richestPerfectSetup.weight);
 check("so the real matching case is noticeably higher than the real no-match case",
     matchingRealWeight > noMatchRealWeight);
+
+// ---------------------------------------------------------------------------
+group("Targeting a fish with your setup (Angel, 2026-10-04)");
+
+check("a perfect_setup field can name a list, and any one of it counts",
+    perfectSetupFieldMatches("rig", ["a_rig", "b_rig"], { rig: "b_rig" })
+    && !perfectSetupFieldMatches("rig", ["a_rig", "b_rig"], { rig: "c_rig" })
+    && perfectSetupFieldMatches("depth", "mid", { depth: "mid" }));
+check("\"hook\" is matched by the bait or the lure, whichever is on",
+    perfectSetupFieldMatches("hook", ["minnow_bait", "spoon_lure"], { bait: null, lure: "spoon_lure" })
+    && perfectSetupFieldMatches("hook", ["minnow_bait"], { bait: "minnow_bait", lure: null })
+    && !perfectSetupFieldMatches("hook", ["minnow_bait"], { bait: null, lure: null }));
+check("the match fraction counts named fields only, notes left out",
+    Math.abs(perfectSetupMatchFraction({ perfect_setup: { hook: "x", rig: "y", depth: "mid", _note: "hi" } },
+        { bait: "x", rig: "nope", depth: "mid" }) - 2 / 3) < 1e-9
+    && perfectSetupMatchFraction({ id: "none" }, { bait: "x" }) === 0);
+
+const targetingConfig = store.gameConfig.targeting;
+const interestWorld = { location: "test_place", depth: "mid", time: "day", weather: "clear", season: "summer",
+    tags: ["worm"], rig_tags: [], line_visibility: 3, min_fish_lb: 0 };
+const pickyEater = { id: "picky_eater", type: "fish", rarity: "rare", family: "bass",
+    requires: { bait_tags: ["minnow"] } };
+const nightOwl = { id: "night_owl", type: "fish", rarity: "rare", family: "bass",
+    requires: { bait_tags: ["worm"], time: ["night"] } };
+const happyEater = { id: "happy_eater", type: "fish", rarity: "rare", family: "bass",
+    requires: { bait_tags: ["worm"] } };
+check("a fish that wants something else on the hook comes by targeting.dislike_hook as often",
+    computeInterestMultiplier(store, pickyEater, interestWorld) === targetingConfig.dislike_hook);
+check("a fish not feeding at this hour comes by targeting.wrong_time as often",
+    computeInterestMultiplier(store, nightOwl, interestWorld) === targetingConfig.wrong_time);
+check("a fish happy with the setup, and junk, are untouched",
+    computeInterestMultiplier(store, happyEater, interestWorld) === 1
+    && computeInterestMultiplier(store, { id: "boot", type: "junk" }, interestWorld) === 1);
+
+const moods = store.gameConfig.weather_moods;
+const smallPerch = { id: "s", type: "fish", family: "walleye", size_lb: { min: 0.1, max: moods.small_fish_max_lb } };
+const bigPike = { id: "p", type: "fish", family: "pike", size_lb: { min: 2, max: 40 } };
+const bigCarp = { id: "c", type: "fish", family: "carp", size_lb: { min: 2, max: 40 } };
+check("in a storm, small fish hide - even small predators", computeWeatherMoodMultiplier(store, smallPerch, "storm")
+    === moods.by_weather.storm.small_fish && isPredatorFish(store, smallPerch) && isSmallFish(store, smallPerch));
+check("in a storm, big predators come out and fight harder",
+    computeWeatherMoodMultiplier(store, bigPike, "storm") === moods.by_weather.storm.predators
+    && computeWeatherAggressionBonus(store, bigPike, "storm") === moods.by_weather.storm.predator_aggression_bonus
+    && computeWeatherAggressionBonus(store, smallPerch, "storm") === 0);
+check("a big fish that isn't a predator, and clear weather, are untouched",
+    computeWeatherMoodMultiplier(store, bigCarp, "storm") === 1
+    && computeWeatherMoodMultiplier(store, bigPike, "clear") === 1
+    && getWeatherMood(store, "clear") === null);
+check("rain does less than a storm", moods.by_weather.rain.predators < moods.by_weather.storm.predators
+    && moods.by_weather.rain.small_fish > moods.by_weather.storm.small_fish);
+check("a fish's own \"predator\" field beats its family",
+    !isPredatorFish(store, Object.assign({}, bigPike, { predator: false }))
+    && isPredatorFish(store, Object.assign({}, bigCarp, { predator: true })));
+check("a predator's storm aggression is added to its roll",
+    (function () {
+        const realPike = store.lists.fish.find(fish => isPredatorFish(store, fish) && !isSmallFish(store, fish)
+            && fish.rarity === "common");
+        let calm = 0, stormy = 0;
+        for (let index = 0; index < 400; index++) {
+            calm += rollAggression(store, realPike, 0.5, "clear");
+            stormy += rollAggression(store, realPike, 0.5, "storm");
+        }
+        return stormy > calm;
+    })());
+
+const rareTarget = { id: "rare_target", type: "fish", rarity: "rare", family: "bass", weight: 10,
+    requires: { bait_tags: ["worm"] }, perfect_setup: { hook: "worm_bait", rig: "drift_rig", depth: "mid" } };
+const commonFiller = { id: "filler", type: "fish", rarity: "common", family: "panfish", weight: 100,
+    requires: { bait_tags: ["worm"] } };
+const fullMatch = { bait: "worm_bait", lure: null, rig: "drift_rig", depth: "mid" };
+function targetShareAfter(pool, setup, conditions) {
+    const items = pool.map(entry => ({ catchable: entry, finalWeight: entry.weight }));
+    applyTargeting(store, items, conditions || interestWorld, setup);
+    const total = items.reduce((sum, item) => sum + item.finalWeight, 0);
+    return items[0].finalWeight / total;
+}
+check("a rare fish fished its perfect way takes 1 in one_in_by_rarity.rare of the water",
+    Math.abs(targetShareAfter([rareTarget, commonFiller], fullMatch) - 1 / targetingConfig.one_in_by_rarity.rare) < 1e-9);
+check("matching 2 of its 3 fields gives (2/3)^partial_power of that",
+    Math.abs(targetShareAfter([rareTarget, commonFiller], Object.assign({}, fullMatch, { depth: "deep" }))
+        - Math.pow(2 / 3, targetingConfig.partial_power) / targetingConfig.one_in_by_rarity.rare) < 1e-9);
+check("a fish that would refuse this setup is never targeted",
+    computeTargetShare(store, rareTarget, Object.assign({}, interestWorld, { tags: ["minnow"] }), fullMatch) === 0);
+check("a rarity with no target, or no match at all, is left alone",
+    computeTargetShare(store, Object.assign({}, rareTarget, { rarity: "common" }), interestWorld, fullMatch) === 0
+    && computeTargetShare(store, rareTarget, interestWorld, { bait: "x", rig: "y", depth: "deep" }) === 0);
+check("targeting only ever helps: an already likelier fish keeps its weight",
+    targetShareAfter([Object.assign({}, rareTarget, { weight: 1000 }), commonFiller], fullMatch) > 0.9);
+check("several targeted fish together never take more than max_total_share",
+    (function () {
+        const many = [0, 1, 2, 3, 4].map(n => Object.assign({}, rareTarget, { id: "t" + n }));
+        const items = many.concat([commonFiller]).map(entry => ({ catchable: entry, finalWeight: entry.weight }));
+        applyTargeting(store, items, interestWorld, fullMatch);
+        const total = items.reduce((sum, item) => sum + item.finalWeight, 0);
+        const targeted = items.slice(0, 5).reduce((sum, item) => sum + item.finalWeight, 0);
+        return Math.abs(targeted / total - targetingConfig.max_total_share) < 1e-9;
+    })());
+check("Angel's targets: rare 1 in 3, epic 1 in 20, legendary 1 in 45, mythic 1 in 100",
+    targetingConfig.one_in_by_rarity.rare === 3 && targetingConfig.one_in_by_rarity.epic === 20
+    && targetingConfig.one_in_by_rarity.legendary === 45 && targetingConfig.one_in_by_rarity.mythic === 100);
+check("5 fish come by each cast", store.gameConfig.bite.fish_per_cast === 5);
+
+check("a perfect_setup can name a list and a hook, and a bad id in the list is caught",
+    (function () {
+        const good = validateFakeContent({
+            "fish_cypress_creek_texas.json": [{ id: "listy", name: "Listy", type: "fish", rarity: "rare",
+                weight: 10, base_value: 1, size_lb: { min: 1, max: 2 }, requires: { depth: ["mid"] },
+                perfect_setup: { hook: ["worm_bait", "spoon_lure"], rig: ["drift_rig"], depth: ["mid"] } }]
+        });
+        const bad = validateFakeContent({
+            "fish_cypress_creek_texas.json": [{ id: "listy", name: "Listy", type: "fish", rarity: "rare",
+                weight: 10, base_value: 1, size_lb: { min: 1, max: 2 },
+                perfect_setup: { hook: ["worm_bait", "no_such_thing"] } }]
+        });
+        return !good.some(problem => problem.severity === "error" && String(problem.fieldPath).includes("perfect_setup"))
+            && hasProblemMentioning(bad, "error", "no_such_thing");
+    })());
 
 // ---------------------------------------------------------------------------
 group("Catch familiarity (roadmap 2, phase 30)");
