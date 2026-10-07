@@ -347,7 +347,7 @@ function reelInTap(session) {
     if (isReelInEventActive(session)) {
         session.event.taps += 1;
         const chance = hookOutChanceFromConfig(session.config, session.event.taps, session.hooksetQuality);
-        if (chanceSucceeds(chance)) {
+        if (chanceSucceedsFromBag("reel_in_hook_out", chance)) {
             session.stage = "lost";
             session.failureReason = session.event.type;
             return "hook_out";

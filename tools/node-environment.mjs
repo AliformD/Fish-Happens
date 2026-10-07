@@ -49,6 +49,7 @@ async function readScriptListFromIndexHtml() {
  */
 const NAMES_THE_TOOLS_USE = [
     "GameContent", "CONTENT_FILES", "CATEGORY_TABLES",
+    "useMarbleBags", "randomFractionFromBag", "chanceSucceedsFromBag",
     "loadAllContentFiles", "validateAllContent", "buildContentStore",
     "recordEvent",
     "LEDGER_CATEGORIES", "recordMoney", "findLedgerDay", "summariseLedgerDay", "summariseToday",

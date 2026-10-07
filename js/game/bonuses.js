@@ -448,7 +448,7 @@ function makeJunkDrive(store, gameState, now) {
     if (!config || typeof config.chance_per_board !== "number" || config.chance_per_board <= 0) {
         return null;
     }
-    if (!hasCaughtAnyJunk(store, gameState) || !chanceSucceeds(config.chance_per_board)) {
+    if (!hasCaughtAnyJunk(store, gameState) || !chanceSucceedsFromBag("junk_drive", config.chance_per_board)) {
         return null;
     }
 

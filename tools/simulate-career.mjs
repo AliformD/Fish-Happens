@@ -17,6 +17,7 @@
 //   node tools/simulate-career.mjs
 //   node tools/simulate-career.mjs --policy=spender --sessions=40
 //   node tools/simulate-career.mjs --location=river_bend --runs=20
+//   node tools/simulate-career.mjs --bags=off   (plain luck, no marble bags)
 //
 // Try a change without editing any file (these only affect this run):
 //   --tier_creek=0.7          creek tier price multiplier
@@ -37,7 +38,7 @@ const {
     loadAllContentFiles, validateAllContent, buildContentStore,
     createNewGameState, ensureFreeBaitAvailable, refreshWorld, performCast,
     computeSellPrice, recordSale, removeFromLivewell, openTackleBox,
-    claimEmergencyGear, effectiveGearRarity, buyBait
+    claimEmergencyGear, effectiveGearRarity, buyBait, useMarbleBags
 } = api;
 
 const options = {};
@@ -110,6 +111,9 @@ function bestSpare(state, slotName) {
 
 function playOneCareer() {
     const state = createNewGameState(store);
+    // Luck evens out through the save's marble bags, as in the game
+    // (js/util/random.js). --bags=off rolls on plain luck to compare.
+    useMarbleBags(options.bags === "off" ? null : state.marbleBags, store.gameConfig.marble_bags);
     ensureFreeBaitAvailable(store, state);
     state.unlockedLocations = store.lists.locations.map(place => place.id);
     state.world.location = locationId;

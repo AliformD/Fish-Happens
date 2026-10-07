@@ -54,7 +54,7 @@ function shouldTriggerHeadsUp(store, gameState) {
     if (gameState.settings && gameState.settings.simplifiedFights) {
         return false;
     }
-    return chanceSucceeds(getHeadsUpConfig(store).triggerChance);
+    return chanceSucceedsFromBag("heads_up_trigger", getHeadsUpConfig(store).triggerChance);
 }
 
 /**
@@ -182,5 +182,5 @@ function awardHeadsUpWin(store, castSession) {
 function rollHeadsUpLoseEscape(store) {
     const config = getHeadsUpConfig(store);
     const chance = randomBetween(config.loseEscapeMin, config.loseEscapeMax);
-    return { chance: chance, escaped: chanceSucceeds(chance) };
+    return { chance: chance, escaped: chanceSucceedsFromBag("heads_up_escape", chance) };
 }

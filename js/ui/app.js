@@ -28,6 +28,10 @@ const SCREENS = [
  */
 function createApp(store, gameState, problems, loadWarnings, activeSlotId) {
 
+    // Every bagged roll from here on draws from this save's marble bags
+    // (js/util/random.js).
+    useMarbleBags(gameState.marbleBags, store.gameConfig.marble_bags);
+
     const app = {
         store: store,
         gameState: gameState,

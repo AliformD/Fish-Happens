@@ -87,7 +87,7 @@ function findGearFailure(store, gear, catchResult, strictLine) {
     //    back like this - junk and special items are just snagged.
     if (catchable.type === "fish" && catchResult.conditions) {
         const outclassed = computeOutclassedGear(store, gear, catchResult.conditions.location);
-        if (outclassed.chance > 0 && chanceSucceeds(outclassed.chance)) {
+        if (outclassed.chance > 0 && chanceSucceedsFromBag("outclassed_gear", outclassed.chance)) {
             const piece = pickOneFrom(outclassed.pieces);
             const venueTier = capitaliseFirstLetter(outclassed.venueTier);
             return {

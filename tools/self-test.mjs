@@ -4610,7 +4610,10 @@ check("end to end: a rarity-less rod pulled from a box gets its own rolled rarit
         // Real store, with just this one rod's pool and byId swapped out -
         // everything else (config, the rest of the content) is the real
         // thing, exactly what openTackleBox and addGear actually read.
+        // No 7% bonus item: this checks the one slot, and a bonus pull made
+        // it fail about one run in fourteen.
         const fakeStore = Object.assign({}, store, {
+            gameConfig: Object.assign({}, store.gameConfig, { loot_bonus_items: { chance: 0 } }),
             lists: Object.assign({}, store.lists, {
                 rods: [rarelessBoxRod],
                 allGear: [rarelessBoxRod]
@@ -9588,6 +9591,184 @@ check("an opened Lost Tackle Box left in the livewell is an empty box worth smal
             && describeCaughtItemName(lostBox) === "Lost Tackle Box (empty)"
             && describeCaughtItemName(store.byId["message_bottle"]) === "Message in a Bottle";
     })());
+
+group("Marble bags (Angel, 2026-10-07)");
+
+{
+    const { useMarbleBags, randomFractionFromBag, chanceSucceedsFromBag } = api;
+    const bagConfig = store.gameConfig.marble_bags;
+
+    // A private set of bags for these checks, handed back to pure luck after.
+    function withBags(config, work) {
+        const bags = {};
+        const before = useMarbleBags(bags, config);
+        try {
+            return work(bags);
+        } finally {
+            useMarbleBags(before.bags, before.config);
+        }
+    }
+
+    check("game_config has a marble_bags block that is switched on with 4 decks",
+        bagConfig && bagConfig.on === true && bagConfig.decks_per_bag === 4 && typeof bagConfig.bags === "object");
+
+    check("a 25% roll in a 4-deck bag wins exactly 4 times in every 16",
+        withBags(bagConfig, function () {
+            for (let round = 0; round < 50; round++) {
+                let wins = 0;
+                for (let draw = 0; draw < 16; draw++) {
+                    if (chanceSucceedsFromBag("outclassed_gear", 0.25)) { wins += 1; }
+                }
+                if (wins !== 4) { return false; }
+            }
+            return true;
+        }));
+
+    check("every sixteenth of the ruler comes up exactly once per 16 draws of a 16-marble bag",
+        withBags({ on: true, decks_per_bag: 4, bags: { test: { deck_size: 4 } } }, function () {
+            for (let round = 0; round < 20; round++) {
+                const seen = new Set();
+                for (let draw = 0; draw < 16; draw++) {
+                    const fraction = randomFractionFromBag("test");
+                    if (!(fraction >= 0 && fraction < 1)) { return false; }
+                    seen.add(Math.floor(fraction * 16));
+                }
+                if (seen.size !== 16) { return false; }
+            }
+            return true;
+        }));
+
+    check("an auto deck is one win's worth: 1 in 150 makes a bag of 600 with exactly 4 wins",
+        withBags(bagConfig, function (bags) {
+            let wins = 0;
+            for (let draw = 0; draw < 600; draw++) {
+                if (chanceSucceedsFromBag("sunken_chest", 1 / 150)) { wins += 1; }
+            }
+            const keys = Object.keys(bags).filter(key => key.startsWith("sunken_chest"));
+            return wins === 4 && keys.length === 1 && bags[keys[0]].size === 600;
+        }));
+
+    check("an auto deck for 7% is 14 marbles (about 1 in 14), so the bag is 56",
+        withBags(bagConfig, function (bags) {
+            chanceSucceedsFromBag("box_bonus", 0.07);
+            const key = Object.keys(bags).find(name => name.startsWith("box_bonus"));
+            return key !== undefined && bags[key].size === 56;
+        }));
+
+    check("different chances keep separate auto bags (creek and ocean junk never share)",
+        withBags(bagConfig, function (bags) {
+            chanceSucceedsFromBag("junk", 1 / 40);
+            chanceSucceedsFromBag("junk", 1 / 80);
+            const sizes = Object.keys(bags).filter(key => key.startsWith("junk")).map(key => bags[key].size).sort((a, b) => a - b);
+            return sizes.length === 2 && sizes[0] === 160 && sizes[1] === 320;
+        }));
+
+    check("the long-run chances do not change: 100,000 bagged rolls average the real odds",
+        withBags(bagConfig, function () {
+            const cases = [["outclassed_gear", 0.25], ["box_bonus", 0.07], ["quiet_cast", 0.55], ["junk", 1 / 40],
+                ["hookset_miss_escape", 0.37]];
+            for (const [name, chance] of cases) {
+                let wins = 0;
+                const rolls = 100000;
+                for (let draw = 0; draw < rolls; draw++) {
+                    if (chanceSucceedsFromBag(name, chance)) { wins += 1; }
+                }
+                // About 4 standard deviations of pure luck, and bags vary far less.
+                const allowed = 4 * Math.sqrt(chance * (1 - chance) / rolls);
+                if (Math.abs(wins / rolls - chance) > allowed) { return false; }
+            }
+            return true;
+        }));
+
+    check("a weighted pick from a bag keeps each fish's share and is unaffected by list order",
+        withBags(bagConfig, function () {
+            const list = [
+                { catchable: { id: "rare" }, finalWeight: 5 },
+                { catchable: { id: "common" }, finalWeight: 80 },
+                { catchable: { id: "uncommon" }, finalWeight: 15 }
+            ];
+            const counts = { rare: 0, common: 0, uncommon: 0 };
+            for (let draw = 0; draw < 40000; draw++) {
+                counts[pickWeightedEntry(list, 100, "fish_pick").id] += 1;
+            }
+            return Math.abs(counts.rare / 40000 - 0.05) < 0.005
+                && Math.abs(counts.uncommon / 40000 - 0.15) < 0.008
+                && list[0].catchable.id === "rare";
+        }));
+
+    check("a roll with no bag listed, or a bag switched off, stays pure luck and saves nothing",
+        withBags({ on: true, decks_per_bag: 4, bags: { off_one: { deck_size: 4, on: false } } }, function (bags) {
+            chanceSucceedsFromBag("not_listed", 0.5);
+            chanceSucceedsFromBag("off_one", 0.5);
+            randomFractionFromBag("not_listed");
+            return Object.keys(bags).length === 0;
+        }));
+
+    check("switching every bag off at the top stays pure luck",
+        withBags({ on: false, decks_per_bag: 4, bags: { test: { deck_size: 4 } } }, function (bags) {
+            randomFractionFromBag("test");
+            return Object.keys(bags).length === 0;
+        }));
+
+    check("with no bags in use (the tools, by default) rolls are plain luck",
+        (function () {
+            const before = useMarbleBags(null, null);
+            const fraction = randomFractionFromBag("fish_pick");
+            useMarbleBags(before.bags, before.config);
+            return fraction >= 0 && fraction < 1;
+        })());
+
+    check("chance 0 never succeeds and chance 1 always does, from a bag too",
+        withBags(bagConfig, function () {
+            return !chanceSucceedsFromBag("outclassed_gear", 0) && chanceSucceedsFromBag("outclassed_gear", 1);
+        }));
+
+    check("a damaged bag in a save is simply refilled",
+        withBags(bagConfig, function (bags) {
+            bags["fish_pick"] = { size: 400, left: 7, used: "zz" };
+            const fraction = randomFractionFromBag("fish_pick");
+            return fraction >= 0 && fraction < 1 && bags["fish_pick"].size === 400;
+        }));
+
+    check("a new game starts with an empty marbleBags block (every bag full)",
+        (function () {
+            const fresh = createNewGameState(store);
+            return typeof fresh.marbleBags === "object" && fresh.marbleBags !== null
+                && Object.keys(fresh.marbleBags).length === 0;
+        })());
+
+    check("bags survive a save and load, and an older save without them loads with full bags",
+        (function () {
+            const key = "marble-bag-test";
+            const state = createNewGameState(store);
+            const before = useMarbleBags(state.marbleBags, bagConfig);
+            for (let draw = 0; draw < 5; draw++) {
+                chanceSucceedsFromBag("sunken_chest", 1 / 150);
+            }
+            useMarbleBags(before.bags, before.config);
+            saveGame(state, key);
+            const reloaded = loadGameOrStartNew(store, key).gameState;
+            const bagKey = Object.keys(reloaded.marbleBags).find(name => name.startsWith("sunken_chest"));
+            const keptIt = bagKey !== undefined && reloaded.marbleBags[bagKey].left === 595;
+
+            const oldSave = createNewGameState(store);
+            delete oldSave.marbleBags;
+            saveGame(oldSave, key);
+            const upgraded = loadGameOrStartNew(store, key).gameState;
+            return keptIt && typeof upgraded.marbleBags === "object" && Object.keys(upgraded.marbleBags).length === 0;
+        })());
+
+    check("the rolls that decide money and lost fish all draw from a bag (code check)",
+        (function () {
+            const wanted = ["fish_pick", "quiet_cast", "junk", "sunken_chest", "size_band", "world_record",
+                "bait_size_refusal", "hookset_miss_escape", "slow_hook_escape", "catch_after_hookset",
+                "rod_pull_miss_escape", "catch_after_rod_pull", "outclassed_gear", "heads_up_trigger",
+                "heads_up_escape", "reel_in_hook_out", "gear_loss", "box_rarity", "box_tier", "box_bonus",
+                "junk_drive", "weather_day"];
+            const listed = Object.keys(bagConfig.bags);
+            return wanted.every(name => listed.includes(name)) && listed.every(name => wanted.includes(name));
+        })());
+}
 
 // ---------------------------------------------------------------------------
 

@@ -161,7 +161,8 @@ const MINIGAME_ROD_PULL_STAGE = {
             state.hitsInARow = 0;
             playSound(run.app, "hookset_miss");
             castSession.rodPullMisses += 1;
-            if (chanceSucceeds(computeRodPullMissEscapeChance(store, castSession.rodPullMisses))) {
+            if (chanceSucceedsFromBag("rod_pull_miss_escape",
+                computeRodPullMissEscapeChance(store, castSession.rodPullMisses))) {
                 run.finish(finishCastEscaped(store, run.gameState, castSession,
                     "It shook loose.",
                     "You lost the rhythm and it slipped the hook mid-pull."));
@@ -188,7 +189,7 @@ const MINIGAME_ROD_PULL_STAGE = {
         const store = run.store;
         const castSession = run.castSession;
 
-        if (chanceSucceeds(computeCatchAfterRodPullChance(store, castSession))) {
+        if (chanceSucceedsFromBag("catch_after_rod_pull", computeCatchAfterRodPullChance(store, castSession))) {
             const bonus = run.state.quality === "perfect"
                 ? ((store.gameConfig.fight || {}).perfect_hookset_value_bonus || 1)
                 : 1;

@@ -203,6 +203,11 @@ function createNewGameState(store) {
         // rarity turning up. See crates.js.
         pityCounters: {},
 
+        // The marble bags that even out luck, one per kind of roll - which
+        // marbles are still in each. Empty means every bag starts full, which
+        // is also all an older save needs. See js/util/random.js.
+        marbleBags: {},
+
         // Upgrade ids the player has bought. See upgrades.json.
         upgrades: [],
 
