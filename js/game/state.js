@@ -262,8 +262,8 @@ function createNewGameState(store) {
             }
         },
 
-        // Content testing holds. Null means "let the world run". See the
-        // Content testing panel under More.
+        // The Hold settings in Developer mode. Null means "let the world
+        // run". See js/ui/view-dev-tools.js.
         frozenTime: null,
         frozenWeather: null,
         frozenSeason: null,

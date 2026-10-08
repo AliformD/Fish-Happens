@@ -3840,3 +3840,85 @@ input.field-input::placeholder {
     #app-tabs       { background-color: rgba(7, 19, 22, 0.96); }
     .minigame-panel { background-color: rgba(9, 24, 29, 0.92); }
 }
+
+/* ---------------------------------------------------------------------------
+   Developer mode's testing tools (js/ui/view-dev-tools.js). Only ever drawn
+   in Developer mode, so these stay plain.
+   --------------------------------------------------------------------------- */
+.dev-list {
+    margin: 6px 0 10px;
+}
+
+.dev-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.dev-row:last-child {
+    border-bottom: none;
+}
+
+.dev-row-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.88rem;
+}
+
+.dev-row .link-button {
+    width: auto;
+    flex: none;
+    text-align: right;
+}
+
+.dev-subhead {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--colour-text-quiet);
+}
+
+.dev-message {
+    color: var(--colour-good);
+}
+
+.dev-panel .field-grid + .secondary-button,
+.dev-panel .field + .secondary-button,
+.dev-panel .dev-list + .secondary-button {
+    margin-top: 10px;
+}
+
+.dev-panel .field-grid + .field-grid {
+    margin-top: 10px;
+}
+
+.dev-journal-steps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--colour-line);
+}
+
+.dev-journal-steps .link-button {
+    width: auto;
+    flex: 1;
+}
+
+.dev-journal-steps .link-button:last-child {
+    text-align: right;
+}
+
+.dev-journal-steps .link-button:disabled {
+    color: var(--colour-text-faint);
+    cursor: default;
+}
+
+.dev-journal-phase {
+    font-size: 0.75rem;
+    color: var(--colour-warn);
+    white-space: nowrap;
+}

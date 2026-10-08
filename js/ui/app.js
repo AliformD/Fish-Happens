@@ -558,9 +558,9 @@ function drawMoreScreen(app, container) {
 
 /**
  * Everything on the More screen that is for building and testing the game
- * rather than playing it: simplified fights, the sound tests, the clock and
- * sky overrides, the content check, and practising a catch. Only drawn in
- * Developer mode.
+ * rather than playing it: simplified fights, the sound tests, the testing
+ * tools (place, clock, sky, market, money, gear, Journal), the content
+ * check, and practising a catch. Only drawn in Developer mode.
  */
 function drawDeveloperTools(app, container) {
     const developerPanel = makeElement("section", "panel");
@@ -636,46 +636,11 @@ function drawDeveloperTools(app, container) {
 
     container.appendChild(developerPanel);
 
-    // --- Content testing --------------------------------------------------
-    // The world runs itself now, which is right for playing and awkward for
-    // writing content: waiting for a foggy summer night to check one fish is
-    // not a workflow. These put the clock and the sky back under your hand
-    // without taking the simulation out of the game.
-    const testingPanel = makeElement("section", "panel");
-    testingPanel.appendChild(makeElement("h2", "panel-title", "Content testing"));
-    testingPanel.appendChild(makeElement("p", "hint",
-        "For checking your own content. Setting one of these holds it there until"
-        + " you set it back to Let it run."));
-
-    const world = app.gameState.world;
-
-    function makeOverrideDropdown(labelText, worldField, allowedWords) {
-        const options = [{ value: null, label: "Let it run" }];
-        for (const word of allowedWords) {
-            options.push({ value: word, label: capitaliseFirstLetter(readableId(word)) });
-        }
-
-        const frozenField = "frozen" + worldField.charAt(0).toUpperCase() + worldField.slice(1);
-
-        return makeDropdown(labelText, options, app.gameState[frozenField] || null, function (newValue) {
-            app.gameState[frozenField] = newValue;
-
-            if (newValue !== null) {
-                world[worldField] = newValue;
-            }
-            app.save();
-            app.refresh();
-        });
-    }
-
-    const vocabulary = app.store.vocabulary;
-    testingPanel.appendChild(makeBox("div", "field-grid", [
-        makeOverrideDropdown("Time",    "time",    vocabulary.time_bands || []),
-        makeOverrideDropdown("Weather", "weather", vocabulary.weather_states || []),
-        makeOverrideDropdown("Season",  "season",  vocabulary.seasons || [])
-    ]));
-
-    container.appendChild(testingPanel);
+    // --- Testing tools ----------------------------------------------------
+    // Place, clock and sky, the market board, money, gear and the Journal,
+    // all under your hand for testing (js/ui/view-dev-tools.js). The Hold
+    // settings that used to be the Content testing panel live there too.
+    drawDevTestingTools(app, container);
 
     // The report clears whatever container it is given, so it gets its own
     // box to clear rather than wiping the panels above it.

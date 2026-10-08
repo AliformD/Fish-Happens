@@ -317,8 +317,9 @@ function refreshWorld(store, gameState) {
 /**
  * Holds time, weather or season at a chosen value.
  *
- * These are set from More > Content testing and exist so that checking a fish
- * that only bites on foggy summer nights does not mean waiting for one. When
+ * These are set from More > Place, time and weather (Developer mode) and
+ * exist so that checking a fish that only bites on foggy summer nights does
+ * not mean waiting for one. When
  * nothing is frozen this does nothing at all.
  */
 function applyContentTestingOverrides(gameState) {
