@@ -3866,6 +3866,15 @@ input.field-input::placeholder {
     font-size: 0.88rem;
 }
 
+.dev-helper-row {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--colour-line);
+}
+
+.dev-helper-row .hint {
+    margin: 2px 0 0;
+}
+
 .dev-row .link-button {
     width: auto;
     flex: none;

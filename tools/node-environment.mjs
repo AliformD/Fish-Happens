@@ -143,7 +143,9 @@ const NAMES_THE_TOOLS_USE = [
     "getTargetingConfig", "computeInterestMultiplier", "getWeatherMood", "isSmallFish", "isPredatorFish",
     "computeWeatherMoodMultiplier", "computeWeatherAggressionBonus", "computeTargetShare", "applyTargeting", "estimateTakeChance", "getQuietCastChance", "wouldTakeThisSetup",
     "perfectSetupFieldMatches", "perfectSetupMatchFraction", "listPerfectSetupFields", "finishCastNoBite", "SPAWN_REQUIREMENTS",
-    "BITE_REQUIREMENTS"
+    "BITE_REQUIREMENTS",
+    "listOwnedGearForHelper", "listHelperSetups", "estimateBitesPerCast", "estimateHelperFishValue",
+    "describeHelperChance", "describeHelperSetup", "analyseVenueForHelper"
 ];
 
 /**
