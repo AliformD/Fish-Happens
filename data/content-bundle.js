@@ -11984,7 +11984,7 @@ defineContent("game_config.json", {
     "lose_escape_min": 0.03,
     "lose_escape_max": 0.15
   },
-  "_comment_bite": "Stages 2 and 3 of a cast - Waiting, and Will it bite? Up to fish_per_cast fish swim by the bait, each chosen by venue, depth and season. Each checks the time of day, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it (presentation_size_table). The first one that is happy bites; one that is not swims off and leaves a hint. leave_after_ms is how long after the last fish swims off before the cast ends with nothing. size_falloff_power is how fast the odds drop outside a bait's size range: at twice its top weight a fish bites (1/2)^power of the time. aggression_size_bonus and aggression_luck shape each fish's aggression on top of its tier's own (difficulty_tiers.json). See js/game/bite.js. (Roadmap 4, phase 55.) quiet_cast_chance_by_tier: the chance, by the place's tier, that a cast is simply quiet and nothing comes by at all - it keeps a day's takings near what they were before setups could target fish, without touching prices (Angel, 2026-10-04). Targeted fish are lifted to make up for it, so their 1-in-N odds still hold per cast.",
+  "_comment_bite": "Stages 2 and 3 of a cast - Waiting, and Will it bite? Up to fish_per_cast fish swim by the bait, each chosen by venue, depth and season. Each checks the time of day, the weather, what is on the hook, how visible the line is, whether the rod can even feel it, and whether the bait is a sensible size for it (presentation_size_table). The first one that is happy bites; one that is not swims off and leaves a hint. leave_after_ms is how long after the last fish swims off before the cast ends with nothing. size_falloff_power is how fast the odds drop outside a bait's size range: at twice its top weight a fish bites (1/2)^power of the time. aggression_size_bonus and aggression_luck shape each fish's aggression on top of its tier's own (difficulty_tiers.json). See js/game/bite.js. (Roadmap 4, phase 55.) quiet_cast_chance_by_tier: the chance, by the place's tier, that a cast is simply quiet and nothing comes by at all - it keeps a day's takings near what they were before setups could target fish, without touching prices (Angel, 2026-10-04). Angel found that much dead time with no hints felt bad, so it is now 1 in 6 everywhere (2026-10-08), accepting that players earn more. Targeted fish are lifted to make up for it, so their 1-in-N odds still hold per cast.",
   "bite": {
     "fish_per_cast": 5,
     "leave_after_ms": 1200,
@@ -11992,10 +11992,10 @@ defineContent("game_config.json", {
     "aggression_size_bonus": 0.2,
     "aggression_luck": 0.1,
     "quiet_cast_chance_by_tier": {
-      "creek": 0.25,
-      "river": 0.55,
-      "lake": 0.55,
-      "ocean": 0.55
+      "creek": 0.1667,
+      "river": 0.1667,
+      "lake": 0.1667,
+      "ocean": 0.1667
     }
   },
   "_comment_targeting": "How much your setup decides which fish swims over (Angel, 2026-10-04). dislike_hook: a fish that does not want what is on your hook, or how your rig fishes it, is this many times as likely to come by (0.15 = about 7 times less often). wrong_time: the same for a fish that is not feeding at this hour or in this weather. Both still come by sometimes, so their hints keep teaching. one_in_by_rarity: with a fish's whole perfect_setup matched, and its time and weather right, it takes about 1 in this many of the fish that come by - so about 1 in this many casts. A rarity left out here gets no targeting, only catch.perfect_setup_bonus_per_field. Matching only some of the setup gives (fields matched / fields named) to the power partial_power of that: 2 of 3 is about half. max_total_share caps how much of the water targeted fish can take between them, so a setup that suits several rare fish at once never crowds out everything else. min_take_chance: a fish that would turn this setup down more often than not anyway (bait far too small or too big for it, too small for the rod to feel) gets no lift at all below this chance of taking it. Run node tools/check-targeting.mjs to see the real numbers for every fish. See js/game/bite.js.",
