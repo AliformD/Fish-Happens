@@ -3922,3 +3922,112 @@ input.field-input::placeholder {
     color: var(--colour-warn);
     white-space: nowrap;
 }
+
+/* --- Cards that fold down to their name (js/ui/card-fold.js) ------------ */
+
+.foldable-card {
+    position: relative;
+    cursor: pointer;
+}
+
+/* The little arrow in the corner of an open card, saying "tap to fold". */
+.card-fold-corner {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    color: var(--colour-text-faint);
+    font-size: 0.8rem;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* Keeps a long name and its tags clear of the corner arrow. */
+.foldable-card:not(.card-folded) > .gear-heading,
+.foldable-card:not(.card-folded) > .journal-top {
+    padding-right: 16px;
+}
+
+.foldable-card > .card-summary {
+    display: none;
+}
+
+.foldable-card.card-folded {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* Folded: everything but the one-line summary is hidden. */
+.foldable-card.card-folded > :not(.card-summary) {
+    display: none !important;
+}
+
+.foldable-card.card-folded > .card-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-fold-arrow {
+    flex: none;
+    color: var(--colour-accent);
+    font-size: 0.85rem;
+}
+
+.card-summary-heading {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+/* The toolbars that hold Sort, Minimize all and Open all. */
+.venue-toolbar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 16px;
+}
+
+.venue-toolbar .link-button,
+.venue-fold-row .link-button,
+.section-header .fold-all-button {
+    width: auto;
+}
+
+.venue-toolbar .sort-picker {
+    margin-right: auto;
+}
+
+.venue-fold-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: -8px 0 -6px;
+}
+
+.section-header .fold-all-button {
+    margin-left: auto;
+    min-height: 32px;
+    padding: 4px 0;
+    font-size: 0.8rem;
+}
+
+.fold-all-button[hidden] {
+    display: none;
+}
+
+.sort-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sort-picker-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--colour-text-quiet);
+}
+
+.sort-picker-select {
+    width: auto;
+    min-height: 36px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}

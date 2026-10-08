@@ -29,6 +29,10 @@ let journalSearch = "";
 let openVenueIdsBeforeSearch = null;
 const ANYWHERE_SECTION_KEY = "__anywhere__";
 
+// How the cards inside each venue are ordered: "default", "rarity" or "name"
+// (js/ui/card-fold.js). Not saved, like the filter chips.
+let journalSort = "default";
+
 /**
  * Turns one recorded set of conditions into a readable sentence.
  */
@@ -649,6 +653,9 @@ function makeJournalSearchBox(app, results) {
 
         journalSearch = text;
         field.value = text;
+        // Every new search shows its matches open, whatever was folded on
+        // the last one. Cards folded before searching come back folded.
+        unfoldCardsStartingWith(JOURNAL_SEARCH_FOLD_PREFIX);
         clearButton.hidden = text === "";
         clearChildren(results);
         drawVenueResults(app, results, isSearching);
@@ -746,9 +753,14 @@ function drawVenueResults(app, container, openMatches) {
     // "Catchable now" is already scoped to one venue - the player's current
     // one - so folders on top of a single-venue list would be noise.
     if (journalFilter === "reachable") {
-        sortCaughtFirst(app.gameState, entriesToShow);
-        const cards = entriesToShow.map(catchable =>
-            makeJournalCard(app, catchable, app.gameState.world.location));
+        const hereId = app.gameState.world.location;
+        const sorted = sortForJournal(app, entriesToShow);
+        container.appendChild(makeBox("div", "venue-toolbar", [
+            makeJournalSortPicker(app),
+            makeFoldAllButton(sorted.map(catchable => journalFoldKey(catchable, hereId)),
+                { fold: "Minimize all cards", unfold: "Expand all cards" })
+        ]));
+        const cards = sorted.map(catchable => makeJournalCard(app, catchable, hereId));
         container.appendChild(makeBox("div", "journal-list", cards));
         return;
     }
@@ -763,11 +775,22 @@ function drawVenueResults(app, container, openMatches) {
         openVenueIds = sections.map(venueSectionKey);
     }
 
+    // Every card on the page, open folder or not, for the "Minimize all
+    // cards" button - a folder opened afterwards shows its cards folded.
+    const everyFoldKey = [];
+    for (const section of sections) {
+        for (const catchable of section.catchables) {
+            everyFoldKey.push(journalFoldKey(catchable, section.locationId));
+        }
+    }
+
     // Open all / Close all. "Open all" only when everything is shut, so the
     // one button always does the obvious thing.
     const anyOpen = sections.some(section => openVenueIds.includes(venueSectionKey(section)));
     container.appendChild(makeBox("div", "venue-toolbar", [
-        makeButton(anyOpen ? "Close all" : "Open all", "link-button", function () {
+        makeJournalSortPicker(app),
+        makeFoldAllButton(everyFoldKey, { fold: "Minimize all cards", unfold: "Expand all cards" }),
+        makeButton(anyOpen ? "Close all" : "Open all", "link-button venue-open-all", function () {
             openVenueIds = anyOpen ? [] : sections.map(venueSectionKey);
             app.refresh();
         })
@@ -789,8 +812,12 @@ function drawVenueResults(app, container, openMatches) {
         group.appendChild(makeVenueToggle(app, section, venueStats, isOpen));
 
         if (isOpen) {
-            sortCaughtFirst(app.gameState, section.catchables);
-            const cards = section.catchables.map(catchable =>
+            const sorted = sortForJournal(app, section.catchables);
+            // Minimize or expand just this venue's cards.
+            group.appendChild(makeBox("div", "venue-fold-row", [
+                makeFoldAllButton(sorted.map(catchable => journalFoldKey(catchable, section.locationId)))
+            ]));
+            const cards = sorted.map(catchable =>
                 makeJournalCard(app, catchable, section.locationId));
             group.appendChild(makeBox("div", "journal-list", cards));
         }
@@ -853,6 +880,52 @@ function sortCaughtFirst(gameState, catchables) {
 }
 
 /**
+ * The order cards sit in inside one venue (or the "Catchable now" list), for
+ * the sort the player picked. Hands back a new sorted list.
+ *
+ * "Rarity" and "A-Z" only move the fish you have identified (card phase 3
+ * or more), which go first. Spotted and unknown fish stay after them in the
+ * usual order - sorting those by rarity or by their real name would give
+ * away what they are.
+ */
+function sortForJournal(app, catchables) {
+    const list = catchables.slice();
+    sortCaughtFirst(app.gameState, list);
+    if (journalSort === "default") {
+        return list;
+    }
+
+    const identified = list.filter(catchable =>
+        computeJournalPhase(app.store, app.gameState, catchable.id) >= 3);
+    const rest = list.filter(catchable => !identified.includes(catchable));
+    const rarityLadder = app.store.vocabulary.rarities || [];
+    identified.sort((first, second) => compareForSort(journalSort, rarityLadder, first, second));
+    return identified.concat(rest);
+}
+
+function makeJournalSortPicker(app) {
+    return makeSortPicker(journalSort, function (chosen) {
+        journalSort = chosen;
+        app.refresh();
+    });
+}
+
+// Cards folded while a search is typed get keys starting with this, so the
+// next search can open them all again without touching what was folded
+// before searching.
+const JOURNAL_SEARCH_FOLD_PREFIX = "journal-search:";
+
+/**
+ * The fold key for one Journal card. The same fish in two venues is two
+ * cards, folded separately, since "Minimize all" works one venue at a time.
+ */
+function journalFoldKey(catchable, locationId) {
+    const prefix = journalSearch.trim() !== "" ? JOURNAL_SEARCH_FOLD_PREFIX : "journal:";
+    return prefix + (locationId === null || locationId === undefined ? ANYWHERE_SECTION_KEY : locationId)
+        + ":" + catchable.id;
+}
+
+/**
  * Picks the right card for how much the player knows about this entry -
  * see computeJournalPhase in js/game/journal.js for the four phases.
  * locationId is the venue whose section the card sits in: a fish that is
@@ -874,5 +947,8 @@ function makeJournalCard(app, catchable, locationId) {
     if (app.gameState.settings.devMode === true && catchable.type === "fish") {
         card.appendChild(makeDevJournalSteps(app, catchable));
     }
-    return card;
+
+    // Tap the card to fold it down to its name and rarity (js/ui/card-fold.js).
+    return makeFoldableCard(card, journalFoldKey(catchable, locationId),
+        card.querySelector(".gear-heading"), ".tag-rank, .tag-here");
 }
