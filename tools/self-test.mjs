@@ -10157,10 +10157,121 @@ group("Gear Helper brain - looks, never touches (Angel, 2026-10-08)");
             return spare !== null && copies.length >= 2 && chosen.instance === copies[copies.length - 1];
         })());
 
+    const { chooseHelperGoals, listKnownFacts, computeGearHelperFee, getGearHelperConfig } = api;
+
+    // Every fish at the helper player's venue, straight from the content.
+    function fishAtVenue(state) {
+        return store.lists.catchables.filter(catchable => catchable.type === "fish"
+            && (catchable.requires.locations || []).includes(state.world.location));
+    }
+
+    check("choosing goals leaves the save exactly as it was too",
+        (function () {
+            const state = helperPlayer();
+            const savedText = JSON.stringify(state);
+            chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            return JSON.stringify(state) === savedText;
+        })());
+
+    check("with no bait and no lure, nothing is offered and it suggests opening boxes",
+        (function () {
+            const state = helperPlayer();
+            state.inventory.bait = [];
+            state.inventory.gear = state.inventory.gear.filter(instance =>
+                !store.lists.lures.includes(findById(store, instance.contentId)));
+            const goals = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            return goals.nothingWorks && goals.suggestBoxes && goals.offered.length === 0;
+        })());
+
+    check("a brand-new save is offered the money goal, and it names no fish the Journal hasn't",
+        (function () {
+            const state = helperPlayer();
+            const goals = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            const money = goals.offered.find(goal => goal.id === "make_money");
+            return !goals.nothingWorks && money !== undefined && money.catchable === null
+                && money.likely.length > 0 && money.likely.every(item => item.isNamed === false)
+                && goals.offered.every(goal => goal.id !== "chase_rare");
+        })());
+
+    check("the money setup earns at least as much per cast as the best setup for any one fish",
+        (function () {
+            const state = helperPlayer();
+            const analysis = analyseVenueForHelper(store, state);
+            const margin = getGearHelperConfig(store).sameSetupMargin;
+            return analysis.moneySetup !== null && analysis.fish.every(row => row.best === null
+                || analysis.moneySetup.valuePerCast >= row.best.valuePerCast * (1 - margin));
+        })());
+
+    check("a fish added to the content is found by the helper with no code change (Angel: read the JSON, not memorise it)",
+        (function () {
+            const state = helperPlayer();
+            const ladder = store.vocabulary.rarities;
+            // Copy a fish the starter gear already catches here, make it the
+            // rarest thing in the game, and let the Journal know it.
+            const analysis = analyseVenueForHelper(store, state);
+            const model = analysis.fish.find(row => row.best !== null).catchable;
+            const newFish = Object.assign({}, model, { id: "test_helper_new_fish", name: "Test Helper Fish",
+                rarity: ladder[ladder.length - 1] });
+            store.lists.catchables.push(newFish);
+            store.byId[newFish.id] = newFish;
+            state.journalInfoBought = { [newFish.id]: 4 };
+            try {
+                const goals = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+                const rare = goals.available.find(goal => goal.id === "chase_rare");
+                return rare !== undefined && rare.catchable === newFish && goals.offered[0] === rare;
+            } finally {
+                store.lists.catchables.splice(store.lists.catchables.indexOf(newFish), 1);
+                delete store.byId[newFish.id];
+            }
+        })());
+
+    check("chase_rare only names fish the Journal has named, of the rarity the config counts as rare",
+        (function () {
+            const state = helperPlayer();
+            const config = getGearHelperConfig(store);
+            const floor = store.vocabulary.rarities.indexOf(config.rareFrom);
+            state.journalInfoBought = {};
+            for (const catchable of fishAtVenue(state)) {
+                state.journalInfoBought[catchable.id] = 4;
+            }
+            const goals = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            const rare = goals.available.find(goal => goal.id === "chase_rare");
+            const reachableRare = analyseVenueForHelper(store, state).fish.some(row => row.best !== null
+                && store.vocabulary.rarities.indexOf(row.catchable.rarity) >= floor);
+            return reachableRare === (rare !== undefined)
+                && (rare === undefined || store.vocabulary.rarities.indexOf(rare.catchable.rarity) >= floor);
+        })());
+
+    check("what it says about a fish is never more than its Journal card shows",
+        (function () {
+            const state = helperPlayer();
+            const fish = fishAtVenue(state)[0];
+            const unknown = listKnownFacts(store, state, fish, state.world.location);
+            recordGlimpse(store, state, fish, "A test hint.", state.world.location);
+            const glimpsed = listKnownFacts(store, state, fish, state.world.location);
+            state.journalInfoBought = { [fish.id]: 4 };
+            const full = listKnownFacts(store, state, fish, state.world.location);
+            const allRows = listFishRequirements(store, fish, state.world.location);
+            return unknown.requirements.length === 0 && unknown.hints.length === 0
+                && glimpsed.requirements.length === 0 && glimpsed.hints[0] === "A test hint."
+                && full.requirements.length === allRows.length;
+        })());
+
+    check("the fee comes from the config by the venue's tier, and the first one is free",
+        (function () {
+            const state = helperPlayer();
+            const tier = findById(store, state.world.location).tier;
+            const config = getGearHelperConfig(store);
+            const first = computeGearHelperFee(store, state);
+            state.gearHelperUses = 1;
+            return first === (config.firstUseFree ? 0 : config.feeByTier[tier])
+                && computeGearHelperFee(store, state) === config.feeByTier[tier];
+        })());
+
     check("odds are put into words, never numbers",
-        describeHelperChance(0.5) === "a good chance" && describeHelperChance(0.1) === "a fair chance"
-        && describeHelperChance(0.03) === "an outside chance" && describeHelperChance(0.001) === "a long shot"
-        && describeHelperChance(0) === "no chance");
+        describeHelperChance(store, 0.5) === "a good chance" && describeHelperChance(store, 0.1) === "a fair chance"
+        && describeHelperChance(store, 0.03) === "an outside chance" && describeHelperChance(store, 0.001) === "a long shot"
+        && describeHelperChance(store, 0) === "no chance");
 }
 
 // ---------------------------------------------------------------------------

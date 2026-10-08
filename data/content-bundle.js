@@ -12323,6 +12323,42 @@ defineContent("game_config.json", {
     "boat_rental_discount": 0.1,
     "boat_purchase_discount": 0.1
   },
+  "_comment_gear_helper": "The Gear Helper (Angel, 2026-10-08; plan: https://claude.ai/code/artifact/faabd5df-260d-480a-b22e-60eef9f93055). A dock character looks at your gear, Journal and the water right now and offers two goals to work on. It never names a fish or gear in code: everything is read from the content files, so fish and gear can be added, removed or rebalanced freely. See js/game/gear-helper.js. fee_by_tier: what one piece of advice costs, by the venue's tier; the first one is free. rare_from: the lowest rarity the 'chase something rare' goal counts. same_setup_margin: two setups this close (0.05 = 5%) count as equally good, and then the one kinder to your gear wins. little_gear_fish: when this many fish or fewer here bite on anything you own, money comes first so you can open boxes. goal_priority: which goal is offered first when several have an answer (higher first). chance_words: how odds are put into words for players, from the highest step down - no numbers are ever shown.",
+  "gear_helper": {
+    "fee_by_tier": {
+      "creek": 10,
+      "river": 40,
+      "lake": 120,
+      "ocean": 400
+    },
+    "first_use_free": true,
+    "rare_from": "rare",
+    "same_setup_margin": 0.05,
+    "little_gear_fish": 3,
+    "goal_priority": {
+      "chase_rare": 30,
+      "use_your_setup": 20,
+      "make_money": 10
+    },
+    "chance_words": [
+      {
+        "at_least": 0.2,
+        "words": "a good chance"
+      },
+      {
+        "at_least": 0.07,
+        "words": "a fair chance"
+      },
+      {
+        "at_least": 0.02,
+        "words": "an outside chance"
+      },
+      {
+        "at_least": 0,
+        "words": "a long shot"
+      }
+    ]
+  },
   "_comment_gear_categories": "THE GEAR CATEGORY TABLES. A rod, reel or line can describe itself with one word - a rod's \"power\", \"action\" or \"length\", a reel's \"family\", a line's \"material\" - and the matching table below fills in the numbers that word stands for. Write a rod as { \"power\": \"medium_heavy\" } instead of typing max_fish_lb and min_fish_lb by hand, and every medium_heavy rod in the game moves together when you edit one row here. A number written on the item itself ALWAYS wins over the table, so one odd rod can still break the pattern. The words themselves have to be in the vocabulary at the bottom of this file, and every word there needs a row here. See CATEGORY_TABLES in js/data/manifest.js for how a table is wired to a field. (Roadmap 3, phases 35 and 37.)",
   "_comment_rod_power_table": "POWER is how much fish a rod can lift. It sets the weight range the rod can land: max_fish_lb is the ceiling, min_fish_lb the floor below which a fish is too small to register on it. Heavier is not better - a heavy rod cannot feel a bluegill, and the floor is what makes that true.",
   "rod_power_table": {

@@ -455,8 +455,10 @@ function makeDevHelperPanel(app) {
 
     panel.appendChild(makeButton("Work it out", "secondary-button", function () {
         const startedAt = Date.now();
+        const analysis = analyseVenueForHelper(store, gameState);
         devHelperAnswer = {
-            analysis: analyseVenueForHelper(store, gameState),
+            analysis: analysis,
+            goals: chooseHelperGoals(store, gameState, analysis),
             milliseconds: Date.now() - startedAt
         };
         app.refresh();
@@ -474,6 +476,37 @@ function makeDevHelperPanel(app) {
         + " setups in " + devHelperAnswer.milliseconds + " ms. " + reachable.length + " of "
         + analysis.fish.length + " fish here can bite on something you own."));
 
+    panel.appendChild(makeElement("h3", "dev-subhead", "Goals it would offer"));
+    const goals = devHelperAnswer.goals;
+    if (goals.nothingWorks) {
+        panel.appendChild(makeElement("p", "warn-line",
+            "Nothing here bites on anything you own: no charge, and it suggests opening boxes."));
+    } else if (goals.littleGear) {
+        panel.appendChild(makeElement("p", "hint", "Little gear: money comes first, and it suggests opening boxes."));
+    }
+    for (const goal of goals.available) {
+        const isOffered = goals.offered.includes(goal);
+        const lines = [makeElement("div", "dev-row-text", (isOffered ? "OFFERED: " : "also: ") + goal.id
+            + (goal.catchable ? " - " + goal.catchable.name : "")
+            + " (priority " + goal.priority + ")")];
+        lines.push(makeElement("div", "hint", describeHelperSetup(goal.setup).map(part => part.name).join(" / ")
+            + (goal.setup.isCurrent ? " (what you have on now)" : "")));
+        lines.push(makeElement("div", "hint", (goal.chance !== null
+            ? describeHelperChance(store, goal.chance) + ", " : "")
+            + "about " + goal.valuePerCast.toFixed(2) + " a cast"));
+        if (goal.facts) {
+            const known = goal.facts.requirements.map(row => row.label + ": " + row.value)
+                .concat(goal.facts.hints);
+            lines.push(makeElement("div", "hint", "Journal shows: " + (known.length > 0 ? known.join("; ") : "nothing yet")));
+        }
+        if (goal.likely) {
+            lines.push(makeElement("div", "hint", "Likely catches: " + goal.likely.slice(0, 4)
+                .map(item => item.isNamed ? item.catchable.name : "something new").join(", ")));
+        }
+        panel.appendChild(makeBox("div", "dev-helper-row", lines));
+    }
+
+    panel.appendChild(makeElement("h3", "dev-subhead", "Best setup for each fish"));
     for (const row of reachable) {
         const best = row.best;
         const oneIn = best.chance > 0 ? Math.max(1, Math.round(1 / best.chance)) : 0;
@@ -482,7 +515,7 @@ function makeDevHelperPanel(app) {
             makeElement("div", "dev-row-text", row.catchable.name + " (" + row.catchable.rarity
                 + ", phase " + row.phase + ", caught " + row.caughtCount + ")"),
             makeElement("div", "hint", setupText),
-            makeElement("div", "hint", "About 1 cast in " + oneIn + " (" + describeHelperChance(best.chance)
+            makeElement("div", "hint", "About 1 cast in " + oneIn + " (" + describeHelperChance(store, best.chance)
                 + "), worth about " + best.valuePerCast.toFixed(2) + " a cast"
                 + (best.escapeChance > 0
                     ? ", " + Math.round(best.escapeChance * 100) + "% get away on outclassed gear" : ""))
