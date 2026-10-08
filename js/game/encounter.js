@@ -36,7 +36,7 @@ function computeHooksetMissEscapeChance(store, catchResult) {
  * Rolls whether a missed hook set loses the fish. True means it is gone.
  */
 function rollHooksetMissEscape(store, catchResult) {
-    return chanceSucceeds(computeHooksetMissEscapeChance(store, catchResult));
+    return chanceSucceedsFromBag("hookset_miss_escape", computeHooksetMissEscapeChance(store, catchResult));
 }
 
 /**
@@ -80,7 +80,7 @@ function computeSlowReactionEscapeChance(store, catchResult) {
  * Rolls whether a slow strike loses the fish. True means it is gone.
  */
 function rollSlowReactionEscape(store, catchResult) {
-    return chanceSucceeds(computeSlowReactionEscapeChance(store, catchResult));
+    return chanceSucceedsFromBag("slow_hook_escape", computeSlowReactionEscapeChance(store, catchResult));
 }
 
 /**
@@ -117,7 +117,7 @@ function computeCatchAfterHooksetChance(store, castSession) {
  * on and always has to be fought.
  */
 function decideCatchAfterHookset(store, castSession) {
-    return chanceSucceeds(computeCatchAfterHooksetChance(store, castSession));
+    return chanceSucceedsFromBag("catch_after_hookset", computeCatchAfterHooksetChance(store, castSession));
 }
 
 /**

@@ -18,6 +18,7 @@
 //   node tools/simulate-tiers.mjs --kits=60 --days=3
 //   node tools/simulate-tiers.mjs --locations=river_bend,lake_erie
 //   node tools/simulate-tiers.mjs --tier_river=1.2 --tier_lake=2.5
+//   node tools/simulate-tiers.mjs --bags=off   (plain luck, no marble bags)
 // ---------------------------------------------------------------------------
 
 import { loadGameForTools } from "./node-environment.mjs";
@@ -26,7 +27,7 @@ const { api, dataFileProblems } = await loadGameForTools();
 const {
     loadAllContentFiles, validateAllContent, buildContentStore,
     createNewGameState, refreshWorld, performCast, computeSellPrice, recordSale,
-    removeFromLivewell, baitShelfPrice
+    removeFromLivewell, baitShelfPrice, useMarbleBags
 } = api;
 
 const options = {};
@@ -96,6 +97,9 @@ function tackleBoxCost(tier) {
 
 function runKit(location, kit) {
     const state = createNewGameState(store);
+    // Luck evens out through the save's marble bags, as in the game
+    // (js/util/random.js). --bags=off rolls on plain luck to compare.
+    useMarbleBags(options.bags === "off" ? null : state.marbleBags, store.gameConfig.marble_bags);
     state.unlockedLocations = store.lists.locations.map(place => place.id);
     state.world.location = location.id;
     if (options.boat && location.boat_rental_cost) {

@@ -691,7 +691,7 @@ function findBiteRefusal(store, gear, conditions, catchable, sizeInPounds) {
     }
 
     const presentation = computePresentationBiteChance(store, gear, sizeInPounds);
-    if (presentation.direction !== null && !chanceSucceeds(presentation.chance)) {
+    if (presentation.direction !== null && !chanceSucceedsFromBag("bait_size_refusal", presentation.chance)) {
         return presentation.direction;
     }
 
@@ -784,7 +784,7 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
     // every venue, whatever the setup (Angel, 2026-10-04; see getSunkenChest
     // in catch-engine.js). It bites at the first arrival, like junk does.
     const sunkenChest = getSunkenChest(store);
-    if (sunkenChest && chanceSucceeds(sunkenChest.chance)) {
+    if (sunkenChest && chanceSucceedsFromBag("sunken_chest", sunkenChest.chance)) {
         return {
             conditions: pool.conditions,
             passers: [{ catchable: sunkenChest.catchable, sizeInPounds: null, refusal: null, hint: null, arriveAtMs: arrivals[0] }],
@@ -816,7 +816,7 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
     const junkPool = pool.weighted.filter(item => item.catchable.type === "junk");
     const fishPool = pool.weighted.filter(item => item.catchable.type !== "junk");
 
-    if (junkPool.length > 0 && chanceSucceeds(junkChance)) {
+    if (junkPool.length > 0 && chanceSucceedsFromBag("junk", junkChance)) {
         const junkTotal = sumWeights(junkPool);
         const junk = pickWeightedEntry(junkPool, junkTotal);
         let junkWeight = 0;
@@ -853,7 +853,8 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
     // Nothing but junk could be here, and the junk roll missed - or the
     // water is simply quiet this cast (bite.quiet_cast_chance): nothing
     // comes by at all.
-    if (fishPool.length === 0 || chanceSucceeds(getQuietCastChance(store, pool.conditions.location))) {
+    if (fishPool.length === 0
+        || chanceSucceedsFromBag("quiet_cast", getQuietCastChance(store, pool.conditions.location))) {
         return {
             conditions: pool.conditions,
             passers: [],
@@ -877,7 +878,7 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
     const passers = [];
 
     for (const arriveAtMs of arrivals) {
-        const catchable = pickWeightedEntry(pool.weighted, pool.totalWeight);
+        const catchable = pickWeightedEntry(pool.weighted, pool.totalWeight, "fish_pick");
         const rollModifiers = computeSizeRollModifiers(store, gameState, catchable);
         const sizeResult = rollSize(catchable, catchConfig, rollModifiers);
         const refusal = findBiteRefusal(store, gear, pool.conditions, catchable, sizeResult.sizeInPounds);

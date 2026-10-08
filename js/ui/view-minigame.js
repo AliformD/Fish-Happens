@@ -169,6 +169,12 @@ function sceneActionForRun(run) {
  */
 function startMinigame(app, whenFinished) {
 
+    // A practice catch (the tutorial, developer mode) plays on its own copy
+    // of the game, so its rolls come out of that copy's marble bags and the
+    // real ones are handed back when it ends. For a real cast this changes
+    // nothing - it is the same save's bags.
+    const marbleBagsBefore = useMarbleBags(app.gameState.marbleBags, app.store.gameConfig.marble_bags);
+
     // ---- Build the overlay once ------------------------------------------
     const overlay = makeElement("div", "minigame");
     const panel = makeElement("div", "minigame-panel");
@@ -321,6 +327,7 @@ function startMinigame(app, whenFinished) {
             overlay.parentNode.removeChild(overlay);
         }
 
+        useMarbleBags(marbleBagsBefore.bags, marbleBagsBefore.config);
         whenFinished(outcome);
 
         // The Fish tab's water carries on, if it is still on the page.

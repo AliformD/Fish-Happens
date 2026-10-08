@@ -141,7 +141,7 @@ function rollGearTier(store, tackleBox) {
         return tackleBox.tier;
     }
 
-    let roll = randomFraction() * total;
+    let roll = randomFractionFromBag("box_tier:" + tackleBox.tier) * total;
     for (let index = 0; index < names.length; index++) {
         roll -= weights[index];
         if (roll < 0) {
@@ -184,7 +184,9 @@ function rollRarity(store, tackleBox, minimumRarity) {
         return minimumRarity || null;
     }
 
-    let roll = randomFraction() * total;
+    // A guaranteed (pity) roll cuts the low rarities off the ruler, so it
+    // rolls on plain luck rather than taking a marble meant for the full one.
+    let roll = (minimumRarity ? randomFraction() : randomFractionFromBag("box_rarity:" + tackleBox.id)) * total;
     for (let index = 0; index < names.length; index++) {
         roll -= weights[index];
         if (roll < 0) {
@@ -280,7 +282,7 @@ function rollBonusItemCount(store) {
     }
 
     let extra = 0;
-    while (extra < maxExtra && chanceSucceeds(chance)) {
+    while (extra < maxExtra && chanceSucceedsFromBag("box_bonus", chance)) {
         extra += 1;
     }
     return extra;

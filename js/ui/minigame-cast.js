@@ -85,6 +85,12 @@ const MINIGAME_CAST_STAGE = {
             return;
         }
 
+        // Saved the moment the cast is rolled, marble bags and all
+        // (js/util/random.js), so closing the game mid-cast can't put the
+        // marbles it used back in the bag. (A practice catch's save does
+        // nothing.)
+        run.app.save();
+
         playSound(run.app, "cast_whoosh");
         run.enterStage(MINIGAME_WAIT_STAGE);
     },

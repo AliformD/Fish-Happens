@@ -227,7 +227,7 @@ function rollLureRigLossOnFailure(store, gameState, isLineSnap) {
 
         const rarity = effectiveGearRarity(contentEntry, instance);
         const chance = typeof lossTable[rarity] === "number" ? lossTable[rarity] : 0;
-        const lost = isLineSnap || chanceSucceeds(chance);
+        const lost = isLineSnap || chanceSucceedsFromBag("gear_loss", chance);
         if (!lost) {
             continue;
         }

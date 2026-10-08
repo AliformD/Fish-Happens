@@ -95,8 +95,9 @@ function findWeatherProfile(store, gameState) {
 /**
  * Picks one key out of an odds block like { "clear": 70, "cloudy": 30 }.
  * The numbers are relative weights, exactly like a fish's weight field.
+ * bagName (optional) rolls from that marble bag (js/util/random.js).
  */
-function pickFromOdds(oddsBlock, weightAdjustments) {
+function pickFromOdds(oddsBlock, weightAdjustments, bagName) {
     const names = Object.keys(oddsBlock || {});
     if (names.length === 0) {
         return null;
@@ -123,7 +124,7 @@ function pickFromOdds(oddsBlock, weightAdjustments) {
         return names[0];
     }
 
-    let roll = randomFraction() * total;
+    let roll = (bagName ? randomFractionFromBag(bagName) : randomFraction()) * total;
     for (let index = 0; index < names.length; index++) {
         roll -= weights[index];
         if (roll < 0) {
@@ -142,7 +143,10 @@ function rollDayType(profile) {
     if (!profile) {
         return null;
     }
-    return pickFromOdds(profile.day_type_odds);
+    // From a marble bag (one per weather profile), so a run of five storm
+    // days in a row can't happen by plain bad luck. The hour-by-hour sky
+    // stays pure luck, so it still feels alive.
+    return pickFromOdds(profile.day_type_odds, null, "weather_day:" + profile.id);
 }
 
 /**

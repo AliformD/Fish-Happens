@@ -12165,6 +12165,85 @@ defineContent("game_config.json", {
     ],
     "rental_ends_at_hour": 5
   },
+  "_comment_marble_bags": "Makes luck feel the way the numbers look, without changing any chance (Angel, 2026-10-07). Each kind of roll draws from its own bag of numbered marbles, each standing for one slice of the roll; a drawn marble stays out until the bag is empty and refilled, so streaks of bad (or good) luck even out sooner while the long-run odds stay exactly the same. A deck is one win's worth of marbles - deck_size: \"auto\" works it out from the roll's own chance (7% is about 1 in 14, so 14; 25% or more is 4), a number fixes it for rolls whose chance moves around. decks_per_bag works like decks in a casino shoe: more decks, more swing before luck evens out. A roll not listed in bags, or set to \"on\": false, stays pure luck; on: false at the top turns every bag off. max_deck_size caps an auto deck for very rare chances. Bags are kept in the save (marbleBags). See js/util/random.js.",
+  "marble_bags": {
+    "on": true,
+    "decks_per_bag": 4,
+    "max_deck_size": 1000,
+    "bags": {
+      "fish_pick": {
+        "deck_size": 100,
+        "_note": "Which fish swims by. 4 decks of the 1 in 100 mythic favourite. The fish are lined up biggest share first so the slices line up with rarity."
+      },
+      "quiet_cast": {
+        "deck_size": "auto"
+      },
+      "junk": {
+        "deck_size": "auto"
+      },
+      "sunken_chest": {
+        "deck_size": "auto"
+      },
+      "size_band": {
+        "deck_size": 164,
+        "_note": "Typical to giant. A giant is 1 in 164."
+      },
+      "world_record": {
+        "deck_size": "auto"
+      },
+      "bait_size_refusal": {
+        "deck_size": 4
+      },
+      "hookset_miss_escape": {
+        "deck_size": 4
+      },
+      "slow_hook_escape": {
+        "deck_size": 4
+      },
+      "catch_after_hookset": {
+        "deck_size": "auto"
+      },
+      "rod_pull_miss_escape": {
+        "deck_size": 4
+      },
+      "catch_after_rod_pull": {
+        "deck_size": "auto"
+      },
+      "outclassed_gear": {
+        "deck_size": "auto"
+      },
+      "heads_up_trigger": {
+        "deck_size": "auto"
+      },
+      "heads_up_escape": {
+        "deck_size": 10
+      },
+      "reel_in_hook_out": {
+        "deck_size": 4
+      },
+      "gear_loss": {
+        "deck_size": "auto"
+      },
+      "box_rarity": {
+        "deck_size": 50,
+        "_note": "One bag per box. 4 decks of a 2% epic. The pity counter still works on top."
+      },
+      "box_tier": {
+        "deck_size": 55,
+        "_note": "One bag per box tier. 4 decks of the 1.8% one-tier-up gear."
+      },
+      "box_bonus": {
+        "deck_size": "auto"
+      },
+      "junk_drive": {
+        "deck_size": "auto"
+      },
+      "weather_day": {
+        "deck_size": 10,
+        "_note": "The type of day, one bag per weather profile. Hour-by-hour weather stays pure luck."
+      }
+    }
+  },
   "_comment_familiarity": "How well the player knows one species, purely from the number of times they have caught it - entry.count in the journal, nothing new to track. Ranks are a ladder read top-down: the highest rank whose count you have reached is the one that applies. size_boost_at_max_rank and sell_bonus_at_max_rank both scale linearly with rank progress, reaching their full amount only at the last rank (Mastery) - a smooth curve, not a single unlock. See computeFamiliarityRank/computeSizeRollModifiers in journal.js and computeSpeciesBonus in economy.js. (Roadmap 2, phase 30.)",
   "familiarity": {
     "ranks": [

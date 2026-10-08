@@ -13,16 +13,25 @@
  * A common fish with weight 100 takes up a lot of ruler. A legendary with
  * weight 0.6 takes up a sliver. Both are possible on every single cast, which
  * is the "one more cast" pillar in design spec section 1.
+ *
+ * bagName (optional) throws the dart from that marble bag instead of pure
+ * luck (see js/util/random.js). The ruler is then laid out biggest share
+ * first, so the bag's slices line up with rarity: the commons share the
+ * start of the ruler and the rare ones its far end, and each gets its fair
+ * turn. The odds of every entry are exactly the same either way.
  */
-function pickWeightedEntry(weightedList, totalWeight) {
+function pickWeightedEntry(weightedList, totalWeight, bagName) {
     if (weightedList.length === 0) {
         return null;
     }
 
-    const dartPosition = randomFraction() * totalWeight;
+    const ruler = bagName
+        ? weightedList.slice().sort((first, second) => second.finalWeight - first.finalWeight)
+        : weightedList;
+    const dartPosition = (bagName ? randomFractionFromBag(bagName) : randomFraction()) * totalWeight;
 
     let runningTotal = 0;
-    for (const item of weightedList) {
+    for (const item of ruler) {
         runningTotal += item.finalWeight;
         if (dartPosition < runningTotal) {
             return item.catchable;
@@ -31,7 +40,7 @@ function pickWeightedEntry(weightedList, totalWeight) {
 
     // Floating point arithmetic can very occasionally leave the dart a hair
     // past the end of the ruler. Landing on the last entry is correct there.
-    return weightedList[weightedList.length - 1].catchable;
+    return ruler[ruler.length - 1].catchable;
 }
 
 /**
@@ -71,7 +80,7 @@ function pickSizeBand(sizeBands, boostFactor) {
         return sizeBands[0];
     }
 
-    const dartPosition = randomFraction() * totalWeight;
+    const dartPosition = randomFractionFromBag("size_band") * totalWeight;
     let runningTotal = 0;
     for (let index = 0; index < sizeBands.length; index++) {
         runningTotal += weights[index];
@@ -109,7 +118,7 @@ function rollEscalation(floorFraction, ceilingFraction, chance, maxLinks) {
 
     const linkLimit = typeof maxLinks === "number" ? maxLinks : 8;
 
-    while (linkCount < linkLimit && chanceSucceeds(chance)) {
+    while (linkCount < linkLimit && chanceSucceedsFromBag("world_record", chance)) {
         linkCount += 1;
         windowFloor = windowCeiling;
         windowCeiling = windowFloor + (windowWidth > 0 ? windowWidth : 0.01);
