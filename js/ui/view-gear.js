@@ -22,6 +22,10 @@
 // preference, not progress, so it never goes in the save.
 let gearSection = "all";
 
+// How the cards inside each compartment are ordered: "default", "rarity" or
+// "name" (js/ui/card-fold.js). Also screen-local, never saved.
+let gearSort = "default";
+
 /**
  * The one number that matters most about a piece of gear, short enough to sit
  * in a dropdown next to its name.
@@ -749,19 +753,68 @@ function renderGearScreen(app, container) {
         }
     ));
 
+    // Each compartment is built first, so the toolbar above them knows every
+    // card it can minimize.
+    const shownCompartments = [];
     for (const compartment of compartments) {
         if (gearSection !== "all" && gearSection !== compartment.name) {
             continue;
         }
-        container.appendChild(makeSectionHeader(compartment.label,
-            String(countInCompartment(app, compartment.name))));
-        container.appendChild(makeCompartment(app, compartment.name));
+        const contents = makeCompartment(app, compartment.name);
+        shownCompartments.push({ compartment: compartment, contents: contents, keys: listFoldKeys(contents) });
+    }
+
+    const everyFoldKey = [].concat(...shownCompartments.map(shown => shown.keys));
+    container.appendChild(makeBox("div", "venue-toolbar", [
+        makeSortPicker(gearSort, function (chosen) {
+            gearSort = chosen;
+            app.refresh();
+        }),
+        makeFoldAllButton(everyFoldKey, { fold: "Minimize all cards", unfold: "Expand all cards" })
+    ]));
+
+    for (const shown of shownCompartments) {
+        const header = makeSectionHeader(shown.compartment.label,
+            String(countInCompartment(app, shown.compartment.name)));
+        // Minimize or expand just this compartment's cards.
+        if (shown.keys.length > 0) {
+            header.insertBefore(makeFoldAllButton(shown.keys), header.querySelector(".section-header-count"));
+        }
+        container.appendChild(header);
+        container.appendChild(shown.contents);
     }
 
     container.appendChild(makePanel("Need more of it?", [
         makeElement("p", "hint",
             "Tackle boxes, bait and more storage are all on the Shop screen.")
     ]));
+}
+
+/**
+ * The fold key of every foldable card inside one built compartment.
+ */
+function listFoldKeys(element) {
+    return Array.from(element.querySelectorAll("[data-fold-key]"))
+        .map(card => card.getAttribute("data-fold-key"));
+}
+
+/**
+ * Re-orders a compartment's cards for the "rarity" or "name" sort; leaves
+ * them alone for "default". items is a list of { name, rarity, ... }.
+ */
+function sortForGear(app, items) {
+    if (gearSort === "default") {
+        return items;
+    }
+    const rarityLadder = app.store.vocabulary.rarities || [];
+    return items.slice().sort((first, second) => compareForSort(gearSort, rarityLadder, first, second));
+}
+
+/**
+ * Makes a finished gear card foldable (js/ui/card-fold.js).
+ */
+function foldableGearCard(card, key) {
+    return makeFoldableCard(card, key, card.querySelector(".gear-heading"));
 }
 
 /**
@@ -796,11 +849,16 @@ function makeCompartment(app, storeName) {
     const gameState = app.gameState;
 
     if (storeName === "baits") {
-        const baitCards = gameState.inventory.bait.map(function (stack) {
+        const baitStacks = sortForGear(app, gameState.inventory.bait
+            .filter(stack => store.byId[stack.contentId])
+            .map(function (stack) {
+                const entry = store.byId[stack.contentId];
+                return { name: entry.name, rarity: entry.rarity, stack: stack };
+            }));
+
+        const baitCards = baitStacks.map(function (item) {
+            const stack = item.stack;
             const entry = store.byId[stack.contentId];
-            if (!entry) {
-                return null;
-            }
             const card = makeGearCard(app, entry, 1, stack.usesRemaining === Infinity
                 ? "\u221E Never runs out"
                 : stack.usesRemaining + " casts left");
@@ -825,8 +883,8 @@ function makeCompartment(app, storeName) {
                         app.refresh();
                     }));
             }
-            return card;
-        }).filter(card => card !== null);
+            return foldableGearCard(card, "bait:" + stack.contentId);
+        });
 
         return baitCards.length > 0
             ? makeBox("div", "gear-list", baitCards)
@@ -879,9 +937,16 @@ function makeCompartment(app, storeName) {
         return left.name.localeCompare(right.name);
     });
 
-    const cards = sortedIds.map(function (contentId) {
-        return makeGearCard(app, store.byId[contentId], countsByContentId[contentId], null,
-            oneInstancePerContentId[contentId]);
+    const sortedItems = sortForGear(app, sortedIds.map(function (contentId) {
+        const entry = store.byId[contentId];
+        const instance = gameState.inventory.gear.find(item => item.instanceId === oneInstancePerContentId[contentId]);
+        return { name: entry.name, rarity: effectiveGearRarity(entry, instance), contentId: contentId };
+    }));
+
+    const cards = sortedItems.map(function (item) {
+        const card = makeGearCard(app, store.byId[item.contentId], countsByContentId[item.contentId], null,
+            oneInstancePerContentId[item.contentId]);
+        return foldableGearCard(card, "gear:" + storeName + ":" + item.contentId);
     });
 
     return cards.length > 0
@@ -937,8 +1002,14 @@ function makeWearableCompartment(app, storeName) {
         return leftEntry.name.localeCompare(rightEntry.name);
     });
 
-    const cards = instances.map(function (instance) {
-        return makeGearCard(app, store.byId[instance.contentId], 1, null, instance.instanceId);
+    const sortedItems = sortForGear(app, instances.map(function (instance) {
+        const entry = store.byId[instance.contentId];
+        return { name: entry.name, rarity: effectiveGearRarity(entry, instance), instance: instance };
+    }));
+
+    const cards = sortedItems.map(function (item) {
+        const card = makeGearCard(app, store.byId[item.instance.contentId], 1, null, item.instance.instanceId);
+        return foldableGearCard(card, "gear:" + item.instance.instanceId);
     });
 
     return cards.length > 0
