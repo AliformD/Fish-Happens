@@ -10029,6 +10029,141 @@ group("Developer mode testing tools (Angel, 2026-10-08)");
 }
 
 // ---------------------------------------------------------------------------
+group("Gear Helper brain - looks, never touches (Angel, 2026-10-08)");
+
+{
+    const {
+        listOwnedGearForHelper, listHelperSetups, estimateBitesPerCast,
+        describeHelperChance, describeHelperSetup, analyseVenueForHelper, useMarbleBags, findById
+    } = api;
+
+    // A starter player at the first venue, with a few extra pieces of gear
+    // so there is more than one setup to choose between.
+    function helperPlayer() {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        const here = state.world.location;
+        const tierHere = findById(store, here).tier;
+        for (const storeName of ["rods", "lines", "lures", "rigs"]) {
+            const extra = store.lists[storeName].filter(entry => entry.tier === tierHere).slice(0, 2);
+            for (const entry of extra) {
+                addGear(store, state, entry.id);
+            }
+        }
+        return state;
+    }
+
+    check("asking the helper leaves the whole save exactly as it was, marble bags included",
+        (function () {
+            const state = helperPlayer();
+            const before = useMarbleBags(state.marbleBags, store.gameConfig.marble_bags);
+            try {
+                // Fill some bags first, so there is something to disturb.
+                const gear = resolveSetupGear(store, state);
+                for (let cast = 0; cast < 30; cast++) {
+                    rollEncounterSpawn(store, gear, state.world, state);
+                }
+                const savedText = JSON.stringify(state);
+                analyseVenueForHelper(store, state);
+                return Object.keys(state.marbleBags).length > 0 && JSON.stringify(state) === savedText;
+            } finally {
+                useMarbleBags(before.bags, before.config);
+            }
+        })());
+
+    check("the helper never rolls a dice at all",
+        (function () {
+            const state = helperPlayer();
+            const realRandom = Math.random;
+            let rolls = 0;
+            Math.random = function () { rolls += 1; return realRandom(); };
+            try {
+                analyseVenueForHelper(store, state);
+            } finally {
+                Math.random = realRandom;
+            }
+            return rolls === 0;
+        })());
+
+    check("its worked-out bite odds match what thousands of real casts do",
+        (function () {
+            const state = helperPlayer();
+            const before = useMarbleBags(null, null);
+            try {
+                const setup = listHelperSetups(store, state)[0];
+                const world = Object.assign({}, state.world, { depth: setup.depth });
+                const estimate = estimateBitesPerCast(store, setup.gear, world, state);
+                const casts = 6000;
+                const landed = {};
+                for (let cast = 0; cast < casts; cast++) {
+                    const result = rollEncounterSpawn(store, setup.gear, world, state);
+                    if (result.hooked) {
+                        landed[result.hooked.catchable.id] = (landed[result.hooked.catchable.id] || 0) + 1;
+                    }
+                }
+                const ids = Object.keys(estimate.byId).filter(id => estimate.byId[id] >= 0.05);
+                return ids.length > 0 && ids.every(id =>
+                    Math.abs((landed[id] || 0) / casts - estimate.byId[id]) < 0.03);
+            } finally {
+                useMarbleBags(before.bags, before.config);
+            }
+        })());
+
+    check("every setup it suggests is built only from gear and bait the player owns",
+        (function () {
+            const state = helperPlayer();
+            const ownedIds = state.inventory.gear.map(instance => instance.contentId)
+                .concat(state.inventory.bait.map(stack => stack.contentId));
+            const analysis = analyseVenueForHelper(store, state);
+            const suggested = analysis.fish.filter(row => row.best !== null);
+            return suggested.length > 0 && suggested.every(row =>
+                ["rod", "reel", "line", "bait", "lure", "rig"].every(slot =>
+                    !row.best.setup.gear[slot] || ownedIds.includes(row.best.setup.gear[slot].id)));
+        })());
+
+    check("every suggested setup is complete: rod, reel, line, and bait or lure, at a depth",
+        (function () {
+            const state = helperPlayer();
+            return listHelperSetups(store, state).every(setup =>
+                setup.gear.rod && setup.gear.reel && setup.gear.line
+                && (setup.gear.bait || setup.gear.lure) && typeof setup.depth === "string")
+                && describeHelperSetup(listHelperSetups(store, state)[0])
+                    .some(part => part.slot === "depth");
+        })());
+
+    check("broken gear is never suggested",
+        (function () {
+            const state = helperPlayer();
+            const rods = state.inventory.gear.filter(instance => store.lists.rods.includes(findById(store, instance.contentId)));
+            const brokenId = rods[0].contentId;
+            // Every copy of it broken, so there is no good spare to fall back on.
+            for (const instance of rods.filter(rod => rod.contentId === brokenId)) {
+                instance.condition = 0;
+            }
+            return listOwnedGearForHelper(store, state).rod.length > 0
+                && listOwnedGearForHelper(store, state).rod.every(choice => choice.entry.id !== brokenId);
+        })());
+
+    check("of two copies of the same rod, the one in better condition is the one it uses",
+        (function () {
+            const state = helperPlayer();
+            const rodEntry = findById(store, state.inventory.gear.find(instance =>
+                store.lists.rods.includes(findById(store, instance.contentId))).contentId);
+            const spare = addGear(store, state, rodEntry.id);
+            const copies = state.inventory.gear.filter(instance => instance.contentId === rodEntry.id);
+            copies.forEach(instance => { instance.condition = 5; });
+            copies[copies.length - 1].condition = 200;
+            const chosen = listOwnedGearForHelper(store, state).rod.find(choice => choice.entry.id === rodEntry.id);
+            return spare !== null && copies.length >= 2 && chosen.instance === copies[copies.length - 1];
+        })());
+
+    check("odds are put into words, never numbers",
+        describeHelperChance(0.5) === "a good chance" && describeHelperChance(0.1) === "a fair chance"
+        && describeHelperChance(0.03) === "an outside chance" && describeHelperChance(0.001) === "a long shot"
+        && describeHelperChance(0) === "no chance");
+}
+
+// ---------------------------------------------------------------------------
 
 console.log("");
 console.log(paint("1", passedCount + " passed, " + failedCount + " failed"));

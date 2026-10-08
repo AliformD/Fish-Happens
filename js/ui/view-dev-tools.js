@@ -435,6 +435,69 @@ function makeDevJournalSteps(app, catchable) {
     return strip;
 }
 
+// ---------------------------------------------------------------------------
+// Gear Helper brain (Angel, 2026-10-08 - plan step 1)
+// ---------------------------------------------------------------------------
+
+// The last answer the brain gave, and where and when it was asked. It is
+// only worked out when the button is pressed - trying every setup the
+// player owns takes a moment, so it never runs on every redraw.
+let devHelperAnswer = null;
+
+function makeDevHelperPanel(app) {
+    const store = app.store;
+    const gameState = app.gameState;
+
+    const panel = makeDevPanel("helper", "Gear Helper brain",
+        "Tries every setup you could build from the gear you own, here and now, and shows"
+        + " the best one for each fish. It only looks: nothing is equipped, no money is"
+        + " taken and no luck is used up. Players never see these numbers.");
+
+    panel.appendChild(makeButton("Work it out", "secondary-button", function () {
+        const startedAt = Date.now();
+        devHelperAnswer = {
+            analysis: analyseVenueForHelper(store, gameState),
+            milliseconds: Date.now() - startedAt
+        };
+        app.refresh();
+    }));
+
+    if (!devHelperAnswer) {
+        return panel;
+    }
+
+    const analysis = devHelperAnswer.analysis;
+    const reachable = analysis.fish.filter(row => row.best !== null);
+    panel.appendChild(makeElement("p", "hint",
+        (analysis.location ? analysis.location.name : "?") + ", " + analysis.time + ", "
+        + analysis.weather + ", " + analysis.season + ". Tried " + analysis.setupCount
+        + " setups in " + devHelperAnswer.milliseconds + " ms. " + reachable.length + " of "
+        + analysis.fish.length + " fish here can bite on something you own."));
+
+    for (const row of reachable) {
+        const best = row.best;
+        const oneIn = best.chance > 0 ? Math.max(1, Math.round(1 / best.chance)) : 0;
+        const setupText = describeHelperSetup(best.setup).map(part => part.name).join(" / ");
+        const lines = [
+            makeElement("div", "dev-row-text", row.catchable.name + " (" + row.catchable.rarity
+                + ", phase " + row.phase + ", caught " + row.caughtCount + ")"),
+            makeElement("div", "hint", setupText),
+            makeElement("div", "hint", "About 1 cast in " + oneIn + " (" + describeHelperChance(best.chance)
+                + "), worth about " + best.valuePerCast.toFixed(2) + " a cast"
+                + (best.escapeChance > 0
+                    ? ", " + Math.round(best.escapeChance * 100) + "% get away on outclassed gear" : ""))
+        ];
+        panel.appendChild(makeBox("div", "dev-helper-row", lines));
+    }
+
+    const unreachable = analysis.fish.filter(row => row.best === null);
+    if (unreachable.length > 0) {
+        panel.appendChild(makeElement("p", "hint", "Nothing you own works for: "
+            + unreachable.map(row => row.catchable.name).join(", ") + "."));
+    }
+    return panel;
+}
+
 /**
  * Every testing panel, in the order they show on the More screen.
  */
@@ -444,4 +507,5 @@ function drawDevTestingTools(app, container) {
     container.appendChild(makeDevMoneyPanel(app));
     container.appendChild(makeDevGearPanel(app));
     container.appendChild(makeDevJournalPanel(app));
+    container.appendChild(makeDevHelperPanel(app));
 }
