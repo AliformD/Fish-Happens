@@ -860,11 +860,19 @@ function sortCaughtFirst(gameState, catchables) {
  */
 function makeJournalCard(app, catchable, locationId) {
     const phase = computeJournalPhase(app.store, app.gameState, catchable.id);
+    let card;
     if (phase >= 3) {
-        return makeKnownCard(app, catchable, phase, locationId);
+        card = makeKnownCard(app, catchable, phase, locationId);
+    } else if (phase === 2) {
+        card = makeGlimpsedCard(app, catchable, locationId);
+    } else {
+        card = makeUnknownCard(app, catchable);
     }
-    if (phase === 2) {
-        return makeGlimpsedCard(app, catchable, locationId);
+
+    // Developer mode: step this fish's card back or forward a phase, for
+    // testing (js/ui/view-dev-tools.js).
+    if (app.gameState.settings.devMode === true && catchable.type === "fish") {
+        card.appendChild(makeDevJournalSteps(app, catchable));
     }
-    return makeUnknownCard(app, catchable);
+    return card;
 }

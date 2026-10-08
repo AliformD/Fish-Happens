@@ -9770,6 +9770,264 @@ group("Marble bags (Angel, 2026-10-07)");
         })());
 }
 
+group("Developer mode testing tools (Angel, 2026-10-08)");
+{
+    const {
+        devMoveToLocation, devSetTimeOfDay, devSetWeatherNow, devListWantKinds, devListWantTargets,
+        devTypicalWantMultiplier, devAddWant, devRemoveWant, devRollNewMarketBoard, devSetMoney,
+        devChangeMoney, devAddGear, devRemoveGear, devRemoveBait, devSetJournalPhase,
+        devStepJournalPhase, devSetJournalPhaseForPlace, useMarbleBags, computeJournalPhase,
+        refreshBonuses, refreshWorld, isLocationUnlocked, recordGlimpse, findTimeBandForHour,
+        findBaitStack, getCapacity, getUsedSlots, computeCompletionByLocation, bonusAppliesTo
+    } = api;
+
+    function devState() {
+        const state = createNewGameState(store);
+        refreshWorld(store, state);
+        refreshBonuses(store, state);
+        return state;
+    }
+
+    // Runs a test with this save's marble bags in use, the way the game does.
+    function withRealBags(state, work) {
+        const before = useMarbleBags(state.marbleBags, store.gameConfig.marble_bags);
+        try {
+            return work();
+        } finally {
+            useMarbleBags(before.bags, before.config);
+        }
+    }
+
+    const lockedPlace = store.lists.locations.find(place => place.unlock_cost > 0);
+    const someFish = store.lists.catchables.find(c => c.type === "fish");
+
+    check("going anywhere is free, works on a locked place and does not unlock it",
+        (function () {
+            const state = devState();
+            const moneyBefore = state.money;
+            const result = devMoveToLocation(store, state, lockedPlace.id);
+            return result.ok && state.world.location === lockedPlace.id && state.money === moneyBefore
+                && !isLocationUnlocked(store, state, lockedPlace.id);
+        })());
+
+    check("going somewhere that does not exist changes nothing",
+        (function () {
+            const state = devState();
+            const before = state.world.location;
+            return !devMoveToLocation(store, state, "no_such_place").ok && state.world.location === before;
+        })());
+
+    check("setting the time of day moves the clock to that band's start, same day",
+        (function () {
+            const state = devState();
+            const day = state.world.day;
+            return store.vocabulary.time_bands.every(function (band) {
+                const ok = devSetTimeOfDay(store, state, band).ok;
+                return ok && state.world.time === band && state.world.day === day
+                    && findTimeBandForHour(store, Math.floor(state.world.clockMinutes / 60)) === band;
+            });
+        })());
+
+    check("jumping the clock ahead never leaves a run-out want on the board",
+        (function () {
+            const state = devState();
+            devSetTimeOfDay(store, state, store.vocabulary.time_bands[0]);
+            const now = () => (state.world.day - 1) * 1440 + state.world.clockMinutes;
+            for (const bonus of state.activeBonuses) {
+                bonus.endsAtMinute = now() + 1;
+            }
+            devSetTimeOfDay(store, state, "night");
+            return state.activeBonuses.length > 0
+                && state.activeBonuses.every(bonus => bonus.endsAtMinute > now());
+        })());
+
+    check("weather can be set to every weather state right now",
+        (function () {
+            const state = devState();
+            return store.vocabulary.weather_states.every(weather =>
+                devSetWeatherNow(store, state, weather).ok && state.world.weather === weather)
+                && !devSetWeatherNow(store, state, "lava").ok;
+        })());
+
+    check("moving, the clock, the sky and a new market board never touch the marble bags",
+        (function () {
+            const state = devState();
+            return withRealBags(state, function () {
+                for (const place of store.lists.locations) {
+                    devMoveToLocation(store, state, place.id);
+                }
+                devSetTimeOfDay(store, state, "night");
+                devSetWeatherNow(store, state, "storm");
+                for (let board = 0; board < 20; board++) {
+                    devRollNewMarketBoard(store, state);
+                }
+                return Object.keys(state.marbleBags).length === 0;
+            });
+        })());
+
+    check("every kind of want offers something to pick, and can be put on the board",
+        (function () {
+            return devListWantKinds(store).every(function (kind) {
+                const state = devState();
+                const targets = devListWantTargets(store, kind);
+                if (targets.length === 0) {
+                    return false;
+                }
+                const result = devAddWant(store, state, kind, String(targets[0].value),
+                    devTypicalWantMultiplier(store, kind));
+                const added = state.activeBonuses.find(bonus => bonus.kind === kind);
+                return result.ok && added !== undefined && added.label.length > 0
+                    && state.nextBonusRollMinute >= added.endsAtMinute;
+            });
+        })());
+
+    check("an added want stays through a market check and pays out on a matching fish",
+        (function () {
+            const state = devState();
+            devAddWant(store, state, "species", someFish.id, 3);
+            refreshBonuses(store, state);
+            const want = state.activeBonuses.find(bonus => bonus.kind === "species");
+            return want !== undefined && want.multiplier === 3
+                && bonusAppliesTo(store, want, someFish, { contentId: someFish.id }, state);
+        })());
+
+    check("a want with no target picked, or a silly multiplier, is turned down",
+        (function () {
+            const state = devState();
+            return !devAddWant(store, state, "species", "nope", 2).ok
+                && !devAddWant(store, state, "trophy", "null", 0).ok
+                && !devAddWant(store, state, "made_up_kind", "null", 2).ok;
+        })());
+
+    check("taking every want off the board leaves a fresh board, never an empty one",
+        (function () {
+            const state = devState();
+            for (let tries = 0; tries < 10; tries++) {
+                devRemoveWant(store, state, 0);
+                if (state.activeBonuses.length === 0) {
+                    return false;
+                }
+            }
+            return true;
+        })());
+
+    check("money can be set exactly, changed up and down, never goes below 0, and stays out of the money book",
+        (function () {
+            const state = devState();
+            const set = devSetMoney(state, 1234.6).ok && state.money === 1235;
+            devChangeMoney(state, 1000);
+            const up = state.money === 2235;
+            devChangeMoney(state, -99999);
+            const floor = state.money === 0;
+            const nonsense = !devSetMoney(state, "lots").ok && state.money === 0;
+            return set && up && floor && nonsense && state.ledger.days.length === 0;
+        })());
+
+    check("any rod can be added, with a chosen rarity, and the backpack size is still kept",
+        (function () {
+            // Earlier groups widen the bags for their own tests, so this one
+            // sets a small backpack of its own and puts the real size back.
+            const capsBefore = store.gameConfig.inventory_caps;
+            store.gameConfig.inventory_caps = Object.assign({}, capsBefore, { gear: 20 });
+            try {
+                const state = devState();
+                const rod = store.lists.rods[store.lists.rods.length - 1];
+                const result = devAddGear(store, state, rod.id, 1, "epic");
+                const added = state.inventory.gear[state.inventory.gear.length - 1];
+                const oneOk = result.ok && added.contentId === rod.id && added.rarity === "epic";
+                let tries = 0;
+                while (devAddGear(store, state, rod.id, 50).ok && tries < 100) {
+                    tries += 1;
+                }
+                return oneOk && getUsedSlots(state, "gear") === 20
+                    && !devAddGear(store, state, rod.id, 1).ok;
+            } finally {
+                store.gameConfig.inventory_caps = capsBefore;
+            }
+        })());
+
+    check("bait is added as stacks of casts, and an existing stack just grows",
+        (function () {
+            const state = devState();
+            const bait = store.lists.baits.find(entry => entry.id !== store.gameConfig.free_bait);
+            devAddGear(store, state, bait.id, 1);
+            const firstUses = findBaitStack(state, bait.id).usesRemaining;
+            devAddGear(store, state, bait.id, 2);
+            return findBaitStack(state, bait.id).usesRemaining === firstUses * 3;
+        })());
+
+    check("removing gear in use takes it off the rod too",
+        (function () {
+            const state = devState();
+            const rodInstance = state.equippedSetup.rod;
+            const result = devRemoveGear(store, state, rodInstance);
+            return result.ok && state.equippedSetup.rod === null
+                && !state.inventory.gear.some(instance => instance.instanceId === rodInstance);
+        })());
+
+    check("a bait stack can be removed, but the free bait always stays",
+        (function () {
+            const state = devState();
+            const bait = store.lists.baits.find(entry => entry.id !== store.gameConfig.free_bait);
+            devAddGear(store, state, bait.id, 1);
+            state.equippedSetup.bait = bait.id;
+            const removed = devRemoveBait(store, state, bait.id).ok && findBaitStack(state, bait.id) === null
+                && state.equippedSetup.bait === null;
+            const kept = !devRemoveBait(store, state, store.gameConfig.free_bait).ok
+                && findBaitStack(state, store.gameConfig.free_bait) !== null;
+            return removed && kept;
+        })());
+
+    check("a fish's card steps up through all four phases, with the catches to match",
+        (function () {
+            const state = devState();
+            const phases = [computeJournalPhase(store, state, someFish.id)];
+            for (let step = 0; step < 4; step++) {
+                devStepJournalPhase(store, state, someFish.id, 1);
+                phases.push(computeJournalPhase(store, state, someFish.id));
+            }
+            return phases.join(",") === "1,2,3,4,4" && state.journal[someFish.id].count === 5;
+        })());
+
+    check("and steps back down to unknown, forgetting the catches and the glimpse",
+        (function () {
+            const state = devState();
+            devSetJournalPhase(store, state, someFish.id, 4);
+            const phases = [];
+            for (let step = 0; step < 4; step++) {
+                devStepJournalPhase(store, state, someFish.id, -1);
+                phases.push(computeJournalPhase(store, state, someFish.id));
+            }
+            return phases.join(",") === "3,2,1,1" && state.journal[someFish.id] === undefined
+                && state.glimpsed[someFish.id] === undefined;
+        })());
+
+    check("stepping down clears paid-for info, which would otherwise hold the card up",
+        (function () {
+            const state = devState();
+            state.journalInfoBought = { [someFish.id]: 4 };
+            devSetJournalPhase(store, state, someFish.id, 2);
+            return computeJournalPhase(store, state, someFish.id) === 2;
+        })());
+
+    check("setting every fish at a place to full info masters that place",
+        (function () {
+            const state = devState();
+            const place = store.lists.locations[0];
+            devSetJournalPhaseForPlace(store, state, place.id, 4);
+            const row = computeCompletionByLocation(store, state).find(r => r.locationId === place.id);
+            devSetJournalPhaseForPlace(store, state, "all", 1);
+            return row.caught === row.total && Object.keys(state.journal).every(id => store.byId[id].type !== "fish");
+        })());
+
+    check("only fish have Journal phases",
+        (function () {
+            const state = devState();
+            const junk = store.lists.catchables.find(c => c.type === "junk");
+            return !devSetJournalPhase(store, state, junk.id, 4).ok;
+        })());
+}
+
 // ---------------------------------------------------------------------------
 
 console.log("");
