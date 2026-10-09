@@ -433,7 +433,8 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
     const displayRarity = effectiveGearRarity(entry, instanceForThisCard);
 
     const card = makeElement("div", "gear-card" + (isOnTheRod ? " gear-card-equipped" : "")
-        + (displayRarity ? " rarity-edge-" + displayRarity : ""));
+        + (displayRarity ? " rarity-edge-" + displayRarity : "")
+        + (isGearHelperPick(entry, sellableInstanceId) ? " gear-helper-pick" : ""));
 
     const heading = makeElement("div", "gear-heading");
 
@@ -706,6 +707,7 @@ function renderGearScreen(app, container) {
             + " A rig is optional. Swapping costs nothing.")
     ]));
 
+    container.appendChild(makeGearHelperPanel(app));
     container.appendChild(makeConditionPreview(app));
     container.appendChild(makeSavedSetupsPanel(app));
 

@@ -560,13 +560,27 @@ function saveCurrentSetup(gameState, name) {
         return { ok: false, message: "Give the setup a name first." };
     }
 
-    if (!Array.isArray(gameState.savedSetups)) {
-        gameState.savedSetups = [];
-    }
-
     const slots = {};
     for (const slotName of Object.keys(gameState.equippedSetup)) {
         slots[slotName] = contentIdForEquippedSlot(gameState, slotName);
+    }
+    return saveSetupSlots(gameState, cleanName, slots);
+}
+
+/**
+ * Saves a setup from content ids, slot by slot - what saveCurrentSetup does
+ * once it has read the rod, and what the Gear Helper's "Save as setup" does
+ * with a setup it suggested, without equipping anything.
+ */
+function saveSetupSlots(gameState, name, slots) {
+    const cleanName = String(name || "").trim();
+
+    if (cleanName.length === 0) {
+        return { ok: false, message: "Give the setup a name first." };
+    }
+
+    if (!Array.isArray(gameState.savedSetups)) {
+        gameState.savedSetups = [];
     }
 
     // Saving over a name that already exists replaces it, which is what

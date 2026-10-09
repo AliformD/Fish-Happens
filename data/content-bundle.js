@@ -12852,6 +12852,43 @@ defineContent("game_config.json", {
     "boat_rental_discount": 0.1,
     "boat_purchase_discount": 0.1
   },
+  "_comment_gear_helper": "The Gear Helper (Angel, 2026-10-08; plan: https://claude.ai/code/artifact/faabd5df-260d-480a-b22e-60eef9f93055). A dock character looks at your gear, Journal and the water right now and offers two goals to work on. It never names a fish or gear in code: everything is read from the content files, so fish and gear can be added, removed or rebalanced freely. See js/game/gear-helper.js. fee_by_tier: what one piece of advice costs, by the venue's tier; the first one is free. rare_from: the lowest rarity the 'chase something rare' goal counts. same_setup_margin: two setups this close (0.05 = 5%) count as equally good, and then the one kinder to your gear wins. little_gear_fish: when this many fish or fewer here bite on anything you own, money comes first so you can open boxes. goal_priority: which goal is offered first (discover_new = a setup likely to land a fish you have never caught, never named) when several have an answer (higher first). chance_words: how odds are put into words for players, from the highest step down - no numbers are ever shown.",
+  "gear_helper": {
+    "fee_by_tier": {
+      "creek": 10,
+      "river": 40,
+      "lake": 120,
+      "ocean": 400
+    },
+    "first_use_free": true,
+    "rare_from": "rare",
+    "same_setup_margin": 0.05,
+    "little_gear_fish": 3,
+    "goal_priority": {
+      "chase_rare": 30,
+      "discover_new": 25,
+      "use_your_setup": 20,
+      "make_money": 10
+    },
+    "chance_words": [
+      {
+        "at_least": 0.2,
+        "words": "a good chance"
+      },
+      {
+        "at_least": 0.07,
+        "words": "a fair chance"
+      },
+      {
+        "at_least": 0.02,
+        "words": "an outside chance"
+      },
+      {
+        "at_least": 0,
+        "words": "a long shot"
+      }
+    ]
+  },
   "_comment_gear_categories": "THE GEAR CATEGORY TABLES. A rod, reel or line can describe itself with one word - a rod's \"power\", \"action\" or \"length\", a reel's \"family\", a line's \"material\" - and the matching table below fills in the numbers that word stands for. Write a rod as { \"power\": \"medium_heavy\" } instead of typing max_fish_lb and min_fish_lb by hand, and every medium_heavy rod in the game moves together when you edit one row here. A number written on the item itself ALWAYS wins over the table, so one odd rod can still break the pattern. The words themselves have to be in the vocabulary at the bottom of this file, and every word there needs a row here. See CATEGORY_TABLES in js/data/manifest.js for how a table is wired to a field. (Roadmap 3, phases 35 and 37.)",
   "_comment_rod_power_table": "POWER is how much fish a rod can lift. It sets the weight range the rod can land: max_fish_lb is the ceiling, min_fish_lb the floor below which a fish is too small to register on it. Heavier is not better - a heavy rod cannot feel a bluegill, and the floor is what makes that true.",
   "rod_power_table": {
@@ -13849,7 +13886,12 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 30,
-    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it. Where everyone starts."
+    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it. Where everyone starts.",
+    "helper": {
+      "name": "Earl",
+      "role": "Runs the bait stand by the bridge",
+      "greeting": "Well now, let's see what you've got in that box."
+    }
   },
   {
     "id": "river_bend",
@@ -13868,7 +13910,12 @@ defineContent("locations.json", [
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
     "sell_price_multiplier": 0.9,
-    "description": "Slow brown water under old cypress. The current hides deeper channels."
+    "description": "Slow brown water under old cypress. The current hides deeper channels.",
+    "helper": {
+      "name": "June",
+      "role": "Paddles the bend every morning",
+      "greeting": "Current's slow today. Let me show you where it's hiding."
+    }
   },
   {
     "id": "nile_river_egypt",
@@ -13886,7 +13933,12 @@ defineContent("locations.json", [
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
     "sell_price_multiplier": 1.12,
-    "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface."
+    "description": "Wide, brown, and slow enough to feel like it isn't moving at all - until something big enough to matter breaks the surface.",
+    "helper": {
+      "name": "Karim",
+      "role": "Felucca boatman who's fished here all his life",
+      "greeting": "The river is patient. Your tackle should be too."
+    }
   },
   {
     "id": "amazon_river_brazil",
@@ -13904,7 +13956,12 @@ defineContent("locations.json", [
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
     "sell_price_multiplier": 0.6,
-    "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home."
+    "description": "Wide, warm, and never still - the water moves even when nothing on the surface does. Everything from a coin-sized hatchetfish to a fish the size of a person calls some part of this river home.",
+    "helper": {
+      "name": "Luana",
+      "role": "River guide with a dugout canoe",
+      "greeting": "Everything here bites. The trick is choosing what."
+    }
   },
   {
     "id": "caspian_sea",
@@ -13927,7 +13984,12 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 250,
     "sell_price_multiplier": 2.4,
-    "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat."
+    "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat.",
+    "helper": {
+      "name": "Arman",
+      "role": "Net mender on the shore",
+      "greeting": "Big water, little secrets. Show me your gear."
+    }
   },
   {
     "id": "lake_erie",
@@ -13950,7 +14012,12 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 250,
     "sell_price_multiplier": 1.72,
-    "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it."
+    "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it.",
+    "helper": {
+      "name": "Dot",
+      "role": "Owns the marina bait shop",
+      "greeting": "Walleye capital of the world, hon. Let's get you one."
+    }
   },
   {
     "id": "lake_malawi",
@@ -13972,7 +14039,12 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 250,
     "sell_price_multiplier": 1.2,
-    "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it."
+    "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it.",
+    "helper": {
+      "name": "Chikondi",
+      "role": "Keeps a cichlid tank at the jetty",
+      "greeting": "Hundreds of fish live here. Let's find yours."
+    }
   },
   {
     "id": "osaka_bay",
@@ -13995,7 +14067,12 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 800,
     "sell_price_multiplier": 0.75,
-    "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach."
+    "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach.",
+    "helper": {
+      "name": "Haru",
+      "role": "Harbor master who fishes on his breaks",
+      "greeting": "The breakwater teaches. I only translate."
+    }
   },
   {
     "id": "salt_jetty",
@@ -14017,7 +14094,12 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 800,
     "sell_price_multiplier": 2.54,
-    "description": "Black rock stacked into the inlet. The tide does half the work and all the damage."
+    "description": "Black rock stacked into the inlet. The tide does half the work and all the damage.",
+    "helper": {
+      "name": "Sal",
+      "role": "Has fished the same rock for thirty years",
+      "greeting": "Tide's turning. Here's how you make it count."
+    }
   },
   {
     "id": "offshore_wreck",
@@ -14037,7 +14119,12 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 800,
     "sell_price_multiplier": 0.55,
-    "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath."
+    "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath.",
+    "helper": {
+      "name": "Captain Rosa",
+      "role": "Runs the charter boat to the wreck",
+      "greeting": "Everything big lives on that wreck. Let's go get it."
+    }
   },
   {
     "id": "key_west_florida",
@@ -14060,7 +14147,12 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 800,
     "sell_price_multiplier": 1.51,
-    "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat."
+    "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat.",
+    "helper": {
+      "name": "Benny",
+      "role": "Flats guide with a sunburn and a smile",
+      "greeting": "Grass flats, open blue, and you in the middle."
+    }
   },
   {
     "id": "mozambique",
@@ -14083,7 +14175,12 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 800,
     "sell_price_multiplier": 0.77,
-    "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat."
+    "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat.",
+    "helper": {
+      "name": "Amina",
+      "role": "Dive-boat skipper who knows the reef wall",
+      "greeting": "The reef drops away fast. So should your doubts."
+    }
   },
   {
     "id": "new_zealand",
@@ -14106,7 +14203,12 @@ defineContent("locations.json", [
     ],
     "boat_rental_cost": 800,
     "sell_price_multiplier": 0.55,
-    "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat."
+    "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat.",
+    "helper": {
+      "name": "Mere",
+      "role": "Rock-fishing elder on the harbour ledges",
+      "greeting": "Kia ora. Let's see what the harbour wants today."
+    }
   }
 ]);
 

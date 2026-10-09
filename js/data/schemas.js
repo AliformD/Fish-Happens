@@ -307,9 +307,14 @@ const SCHEMAS = {
             travel_fee_up_tier:    { required: true,  kind: "number", minimum: 0 },
             boat_only_depths:      { required: false, kind: "wordList", vocabulary: "depths" },
             boat_rental_cost:      { required: false, kind: "number", minimum: 0 },
-            description:           { required: false, kind: "text" }
+            description:           { required: false, kind: "text" },
+
+            // The dock character who gives Gear Helper advice here: name,
+            // who they are, and a line or two they open with. See
+            // js/ui/view-gear-helper.js. (Angel, 2026-10-09.)
+            helper:                { required: false, kind: "object" }
         },
-        wholeEntryChecks: ["boatDepthsMustBeOffered"]
+        wholeEntryChecks: ["boatDepthsMustBeOffered", "helperNeedsNameAndLine"]
     },
 
     tacklebox: {

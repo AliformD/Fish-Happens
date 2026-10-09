@@ -146,7 +146,12 @@ const NAMES_THE_TOOLS_USE = [
     "perfectSetupFieldMatches", "perfectSetupMatchFraction", "listPerfectSetupFields", "finishCastNoBite", "SPAWN_REQUIREMENTS",
     "BITE_REQUIREMENTS",
     "listOwnedGearForHelper", "listHelperSetups", "estimateBitesPerCast", "estimateHelperFishValue",
-    "describeHelperChance", "describeHelperSetup", "analyseVenueForHelper"
+    "describeHelperChance", "describeHelperSetup", "analyseVenueForHelper",
+    "getGearHelperConfig", "chooseHelperGoals", "listKnownFacts", "computeGearHelperFee",
+    "beginVenueAnalysis", "findVenueHelper", "describeGearHelperMoment", "hasPaidForGearHelperNow",
+    "computeGearHelperPriceNow", "payForGearHelper", "writeHelperGoalCard", "writeHelperAdvice",
+    "writeHelperNothingWorks", "listHelperSetupSlots", "saveSetupSlots", "joinWithAnd", "nameFishForHelper",
+    "readableId"
 ];
 
 /**

@@ -33,7 +33,8 @@ const LEDGER_CATEGORIES = {
         { key: "boats",      label: "Buying boats" },
         { key: "upgrades",   label: "Upgrades" },
         { key: "bait",       label: "Buying bait" },
-        { key: "journal",    label: "Journal info" }
+        { key: "journal",    label: "Journal info" },
+        { key: "gearHelper", label: "Gear Helper" }
     ]
 };
 

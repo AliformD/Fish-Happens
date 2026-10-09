@@ -621,6 +621,20 @@ const WHOLE_ENTRY_CHECKS = {
         }
     },
 
+    helperNeedsNameAndLine: function (report, context, fileName, entryLabel, entry) {
+        if (entry.helper === undefined) {
+            return;
+        }
+        for (const fieldName of ["name", "role", "greeting"]) {
+            const value = entry.helper ? entry.helper[fieldName] : undefined;
+            if (typeof value !== "string" || value.trim().length === 0) {
+                report.error(fileName, entryLabel, "helper." + fieldName,
+                    "The Gear Helper character here needs a \"" + fieldName + "\" written as text.",
+                    "Give helper a name, a role (who they are) and a greeting (what they say first).");
+            }
+        }
+    },
+
     weatherStatesMustBeReal: function (report, context, fileName, entryLabel, entry) {
         const allowedStates = context.vocabulary.weather_states || [];
         const allowedDayTypes = Object.keys(entry.day_types || {});

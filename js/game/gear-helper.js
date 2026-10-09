@@ -331,26 +331,86 @@ function estimateBitesPerCast(store, gear, worldState, gameState) {
 }
 
 /**
- * Roughly what one of this fish sells for when caught here: its base price
- * times this venue's price. A plain guide for comparing fish, not a quote -
- * size, market wants and bonuses come later.
+ * The gear_helper block from game_config.json, with fallbacks, so a missing
+ * or half-written block never breaks the helper.
  */
-function estimateHelperFishValue(store, catchable, locationId) {
-    const base = typeof catchable.base_value === "number" ? catchable.base_value : 0;
-    return base * computeVenueMultiplier(store, catchable, { caughtAtLocation: locationId }).multiplier;
+function getGearHelperConfig(store) {
+    const config = (store.gameConfig || {}).gear_helper || {};
+    const priority = config.goal_priority || {};
+    function numberOr(value, fallback) {
+        return typeof value === "number" ? value : fallback;
+    }
+    return {
+        feeByTier: config.fee_by_tier || {},
+        firstUseFree: config.first_use_free !== false,
+        rareFrom: typeof config.rare_from === "string" ? config.rare_from : "rare",
+        sameSetupMargin: numberOr(config.same_setup_margin, 0.05),
+        littleGearFish: numberOr(config.little_gear_fish, 3),
+        goalPriority: {
+            chase_rare: numberOr(priority.chase_rare, 30),
+            use_your_setup: numberOr(priority.use_your_setup, 20),
+            make_money: numberOr(priority.make_money, 10),
+            discover_new: numberOr(priority.discover_new, 25)
+        },
+        chanceWords: Array.isArray(config.chance_words) ? config.chance_words : []
+    };
+}
+
+/**
+ * What one of this fish is likely to sell for, caught here, today - the
+ * game's own sell price (computeSellPrice in economy.js), averaged over the
+ * sizes it usually comes in. So the market want, mounted trophies, a worn
+ * title and how often it has been sold lately all count, exactly as they
+ * would at the counter.
+ */
+function estimateHelperFishValue(store, gameState, catchable, locationId) {
+    if (!catchable.size_lb || typeof catchable.size_lb.min !== "number") {
+        return computeSellPrice(store, gameState,
+            { contentId: catchable.id, sizeInPounds: null, caughtAtLocation: locationId }).finalPrice;
+    }
+    // The same spread of sizes estimateTakeChance (bite.js) uses: a few
+    // points inside each size band, each as likely as its band.
+    const sizeBands = (store.gameConfig.catch || {}).size_bands;
+    const bands = Array.isArray(sizeBands) && sizeBands.length > 0 ? sizeBands : [{ max_fraction: 1, odds_weight: 1 }];
+    const range = catchable.size_lb.max - catchable.size_lb.min;
+    const pointsPerBand = 3;
+    let total = 0;
+    let totalWeight = 0;
+    bands.forEach(function (band, index) {
+        const bandFloor = index === 0 ? 0 : bands[index - 1].max_fraction;
+        const bandWeight = typeof band.odds_weight === "number" ? band.odds_weight : 0;
+        for (let point = 0; point < pointsPerBand; point++) {
+            const fraction = bandFloor + (band.max_fraction - bandFloor) * (point + 0.5) / pointsPerBand;
+            const price = computeSellPrice(store, gameState, {
+                contentId: catchable.id,
+                sizeInPounds: catchable.size_lb.min + range * fraction,
+                caughtAtLocation: locationId
+            }).finalPrice;
+            total += price * bandWeight / pointsPerBand;
+            totalWeight += bandWeight / pointsPerBand;
+        }
+    });
+    return totalWeight > 0 ? total / totalWeight : 0;
 }
 
 /**
  * Puts a per-cast chance into words, so the helper can talk about odds
  * without numbers (Angel: players are told nothing about marble bags, and
- * exact odds would teach their rhythm).
+ * exact odds would teach their rhythm). The words and where they change
+ * live in game_config gear_helper.chance_words.
  */
-function describeHelperChance(chance) {
-    if (chance >= 0.2)  { return "a good chance"; }
-    if (chance >= 0.07) { return "a fair chance"; }
-    if (chance >= 0.02) { return "an outside chance"; }
-    if (chance > 0)     { return "a long shot"; }
-    return "no chance";
+function describeHelperChance(store, chance) {
+    if (!(chance > 0)) {
+        return "no chance";
+    }
+    const steps = getGearHelperConfig(store).chanceWords.slice()
+        .sort((first, second) => second.at_least - first.at_least);
+    for (const step of steps) {
+        if (chance >= step.at_least) {
+            return step.words;
+        }
+    }
+    return "a long shot";
 }
 
 /**
@@ -370,8 +430,8 @@ function describeHelperSetup(setup) {
 
 /**
  * A setup's tie-break score when two setups catch a fish about as well:
- * gear in better condition first, then gear that doesn't let fish escape
- * here (Angel, plan question 10). Higher is better.
+ * gear that doesn't let fish escape here first, then gear in better
+ * condition (Angel, plan question 10). Higher is better.
  */
 function scoreHelperSetupUpkeep(store, setup, location) {
     let condition = 0;
@@ -382,6 +442,21 @@ function scoreHelperSetupUpkeep(store, setup, location) {
         tiersBelow += tiersBelowVenue(store, choice.entry, location);
     }
     return [-tiersBelow, condition];
+}
+
+/**
+ * Should this setup take over from the one held so far? Clearly better
+ * (by more than the margin) wins outright; about the same (within the
+ * margin) wins only when it is kinder to the player's gear.
+ */
+function beatsHeldSetup(score, upkeep, held, margin) {
+    if (!held) {
+        return true;
+    }
+    if (score > held.score * (1 + margin)) {
+        return true;
+    }
+    return score >= held.score * (1 - margin) && compareScoreLists(upkeep, held.upkeep) > 0;
 }
 
 /**
@@ -400,87 +475,604 @@ function narrowStoreToVenue(store, locationId) {
 }
 
 /**
- * The whole picture for the venue the player is standing at, right now:
- * every fish that lives here, what the Journal knows about it, and the best
- * setup the player could build for it from what they own.
+ * How the setup the player has on right now does here, at the depth it
+ * suits best for each fish. Null when the setup isn't complete.
  *
- * This is everything the helper's goals (plan step 2) will choose from. It
- * changes nothing in gameState.
+ * Returns { byId: { contentId: { chance, depth } } }.
+ */
+function estimateEquippedSetup(store, gameState) {
+    const gear = resolveSetupGear(store, gameState);
+    // Bait is stored by its id, so a bait with no stack left can still be
+    // "on" the setup. The cast would refuse it, so the helper does too.
+    if (gear.bait) {
+        const stack = findBaitStack(gameState, gear.bait.id);
+        if (!stack || !(stack.usesRemaining > 0)) {
+            gear.bait = null;
+        }
+    }
+    if (findSetupProblems(gear).length > 0) {
+        return null;
+    }
+    const world = gameState.world;
+    const location = findById(store, world.location);
+    const depths = findReachableDepths(store, gear, listFishableDepths(world, location),
+        listBoatDepths(world, location));
+    const byId = {};
+    for (const depth of depths) {
+        const estimate = estimateBitesPerCast(store, gear, Object.assign({}, world, { depth: depth }), gameState);
+        for (const contentId of Object.keys(estimate.byId)) {
+            if (!byId[contentId] || estimate.byId[contentId] > byId[contentId].chance) {
+                byId[contentId] = { chance: estimate.byId[contentId], depth: depth };
+            }
+        }
+    }
+    return { gear: gear, byId: byId };
+}
+
+/**
+ * The whole picture for the venue the player is standing at, right now:
+ * every fish that lives here, what the Journal knows about it, the best
+ * setup the player could build for it from what they own, how the setup
+ * they have on now does, and which setup earns the most.
+ *
+ * Every goal (chooseHelperGoals below) is picked from this. It changes
+ * nothing in gameState.
  *
  * Returns {
  *   location, time, weather, season,
- *   setupCount     - how many setups were tried
+ *   setupCount       - how many setups were tried
  *   fish: [{
  *     catchable, phase, caughtCount, value,
- *     best: null, or { setup, chance, valuePerCast, escapeChance }
- *   }]             - most likely to bite first
+ *     best: null, or { setup, chance, valuePerCast, escapeChance },
+ *     onCurrentSetup: null, or { chance, depth }
+ *   }]               - most likely to bite first
+ *   moneySetup: null, or { setup, valuePerCast, escapeChance, likely: [{ catchable, chance }] }
+ *   discoverSetup: null, or { setup, chance, escapeChance, newFishCount } - the
+ *                    setup most likely to land a fish never caught or named
  * }
  */
 function analyseVenueForHelper(fullStore, gameState) {
+    const analysis = beginVenueAnalysis(fullStore, gameState);
+    while (!analysis.step(analysis.total)) {
+        // step does the work; it says true once every setup is tried.
+    }
+    return analysis.finish();
+}
+
+/**
+ * The same work as analyseVenueForHelper, but a little at a time, so the
+ * screen can keep moving while a big tackle bag is looked through (forty
+ * pieces of gear can mean over ten thousand setups). Call step(count) until
+ * it returns true, then finish() for the answer. Nothing is changed in
+ * gameState at any point.
+ *
+ * Returns { total, done, step(count), finish() }, where total is how many
+ * setups there are and done how many have been tried so far.
+ */
+function beginVenueAnalysis(fullStore, gameState) {
     const world = gameState.world;
     const store = narrowStoreToVenue(fullStore, world.location);
+    const config = getGearHelperConfig(store);
     const location = findById(store, world.location);
     const setups = listHelperSetups(store, gameState);
     const fishHere = listCatchablesAtLocation(store, world.location)
         .filter(catchable => catchable.type === "fish");
 
+    const valueById = {};
+    for (const catchable of fishHere) {
+        valueById[catchable.id] = estimateHelperFishValue(store, gameState, catchable, world.location);
+    }
+
+    // Fish the player has never landed and the Journal hasn't named - what
+    // "Discover a new species" goes after. Worked out once, from the save.
+    const newIds = fishHere
+        .filter(catchable => {
+            const entry = getJournalEntry(gameState, catchable.id);
+            return !(entry && entry.count > 0) && computeJournalPhase(store, gameState, catchable.id) < 3;
+        })
+        .map(catchable => catchable.id);
+
     const bestById = {};
-    for (const setup of setups) {
+    let moneyHeld = null;
+    let discoverHeld = null;
+    let nextIndex = 0;
+
+    function trySetup(setup) {
         const worldForSetup = Object.assign({}, world, { depth: setup.depth });
         const estimate = estimateBitesPerCast(store, setup.gear, worldForSetup, gameState);
         const escapeChance = computeOutclassedGear(store, setup.gear, world.location).chance;
+        const upkeep = scoreHelperSetupUpkeep(store, setup, location);
 
+        let valuePerCast = 0;
         for (const catchable of fishHere) {
             const chance = estimate.byId[catchable.id] || 0;
             if (chance <= 0) {
                 continue;
             }
-            const held = bestById[catchable.id];
-            const upkeep = scoreHelperSetupUpkeep(store, setup, location);
-            // Within 5% counts as "about as good", and then the gear that is
-            // kinder to keep using wins.
-            const clearlyBetter = !held || chance > held.chance * 1.05;
-            const aboutTheSame = held && chance >= held.chance * 0.95;
-            if (clearlyBetter || (aboutTheSame && compareScoreLists(upkeep, held.upkeep) > 0)) {
-                bestById[catchable.id] = { setup: setup, chance: chance, upkeep: upkeep,
+            valuePerCast += chance * (1 - escapeChance) * valueById[catchable.id];
+            if (beatsHeldSetup(chance, upkeep, bestById[catchable.id], config.sameSetupMargin)) {
+                bestById[catchable.id] = { setup: setup, score: chance, upkeep: upkeep,
                     escapeChance: escapeChance };
             }
         }
+
+        if (valuePerCast > 0 && beatsHeldSetup(valuePerCast, upkeep, moneyHeld, config.sameSetupMargin)) {
+            moneyHeld = { setup: setup, score: valuePerCast, upkeep: upkeep, escapeChance: escapeChance,
+                byId: estimate.byId };
+        }
+
+        // How likely this setup is to bring in something new, counting only
+        // fish that stay on the hook.
+        let newChance = 0;
+        for (const contentId of newIds) {
+            newChance += (estimate.byId[contentId] || 0) * (1 - escapeChance);
+        }
+        if (newChance > 0 && beatsHeldSetup(newChance, upkeep, discoverHeld, config.sameSetupMargin)) {
+            discoverHeld = { setup: setup, score: newChance, upkeep: upkeep, escapeChance: escapeChance };
+        }
     }
 
-    const fish = fishHere.map(function (catchable) {
-        const entry = getJournalEntry(gameState, catchable.id);
-        const value = estimateHelperFishValue(store, catchable, world.location);
-        const held = bestById[catchable.id];
+    function finish() {
+        const equipped = estimateEquippedSetup(store, gameState);
+
+        const fish = fishHere.map(function (catchable) {
+            const entry = getJournalEntry(gameState, catchable.id);
+            const value = valueById[catchable.id];
+            const held = bestById[catchable.id];
+            const onCurrent = equipped ? equipped.byId[catchable.id] : null;
+            return {
+                catchable: catchable,
+                phase: computeJournalPhase(store, gameState, catchable.id),
+                caughtCount: entry ? entry.count : 0,
+                value: value,
+                best: held ? {
+                    setup: held.setup,
+                    chance: held.score,
+                    escapeChance: held.escapeChance,
+                    valuePerCast: held.score * (1 - held.escapeChance) * value
+                } : null,
+                onCurrentSetup: onCurrent && onCurrent.chance > 0 ? onCurrent : null
+            };
+        });
+
+        fish.sort(function (first, second) {
+            const firstChance = first.best ? first.best.chance : 0;
+            const secondChance = second.best ? second.best.chance : 0;
+            if (firstChance !== secondChance) {
+                return secondChance - firstChance;
+            }
+            return first.catchable.name < second.catchable.name ? -1 : 1;
+        });
+
+        let moneySetup = null;
+        if (moneyHeld) {
+            moneySetup = {
+                setup: moneyHeld.setup,
+                valuePerCast: moneyHeld.score,
+                escapeChance: moneyHeld.escapeChance,
+                likely: fishHere
+                    .filter(catchable => (moneyHeld.byId[catchable.id] || 0) > 0)
+                    .map(catchable => ({ catchable: catchable, chance: moneyHeld.byId[catchable.id] }))
+                    .sort((first, second) => second.chance - first.chance)
+            };
+        }
+
         return {
-            catchable: catchable,
-            phase: computeJournalPhase(store, gameState, catchable.id),
-            caughtCount: entry ? entry.count : 0,
-            value: value,
-            best: held ? {
-                setup: held.setup,
-                chance: held.chance,
-                escapeChance: held.escapeChance,
-                valuePerCast: held.chance * (1 - held.escapeChance) * value
+            location: location,
+            time: world.time,
+            weather: world.weather,
+            season: world.season,
+            setupCount: setups.length,
+            fish: fish,
+            moneySetup: moneySetup,
+            discoverSetup: discoverHeld ? {
+                setup: discoverHeld.setup,
+                chance: discoverHeld.score,
+                escapeChance: discoverHeld.escapeChance,
+                newFishCount: newIds.length
             } : null
         };
-    });
+    }
 
-    fish.sort(function (first, second) {
-        const firstChance = first.best ? first.best.chance : 0;
-        const secondChance = second.best ? second.best.chance : 0;
-        if (firstChance !== secondChance) {
-            return secondChance - firstChance;
-        }
-        return first.catchable.name < second.catchable.name ? -1 : 1;
-    });
+    const analysis = {
+        total: setups.length,
+        done: 0,
+        step: function (count) {
+            const stopAt = Math.min(setups.length, nextIndex + Math.max(1, count));
+            while (nextIndex < stopAt) {
+                trySetup(setups[nextIndex]);
+                nextIndex++;
+            }
+            analysis.done = nextIndex;
+            return nextIndex >= setups.length;
+        },
+        finish: finish
+    };
+    return analysis;
+}
+
+// ---------------------------------------------------------------------------
+// The goals (plan step 2)
+//
+// One payment gets two goals to choose from, picked for this save right now
+// (Angel, 2026-10-08). This step builds three of them:
+//
+//   chase_rare     - a rare-or-better fish the Journal has already named,
+//                    and the best setup the player owns for it
+//   use_your_setup - a fish the player has at least glimpsed that the setup
+//                    they have on right now can already catch
+//   make_money     - the setup that earns the most per cast here
+//
+// The helper only ever names a fish the Journal has named (phase 3 or more),
+// except in use_your_setup, which is about a fish the player has glimpsed and
+// so already has a card for - it is talked about by its jumbled name there.
+// What it says about a fish is only what that card already shows.
+// ---------------------------------------------------------------------------
+
+/**
+ * What the player's Journal card for this fish already shows: the
+ * requirement rows it has earned so far, and the hints from fish that got
+ * away. The helper never says more than this about a fish.
+ */
+function listKnownFacts(store, gameState, catchable, locationId) {
+    const rows = listFishRequirements(store, catchable, locationId);
+    const shown = countRevealedRequirements(store, gameState, catchable, rows.length);
+    const glimpse = (gameState.glimpsed || {})[catchable.id];
+    return {
+        requirements: rows.slice(0, shown),
+        hints: glimpse && Array.isArray(glimpse.hints) ? glimpse.hints.slice() : []
+    };
+}
+
+/**
+ * Where a rarity sits in the game's rarity ladder (vocabulary.rarities), so
+ * "rare and up" follows the content rather than a list in code.
+ */
+function rarityRank(store, rarity) {
+    const ladder = store.vocabulary.rarities || [];
+    return ladder.indexOf(rarity);
+}
+
+/**
+ * Every goal that has a real answer right now, each with its fish (when it
+ * names one), the setup to use and what the Journal already says. Then the
+ * two to offer, by goal_priority - money comes first when the player owns
+ * so little that hardly anything here bites on it.
+ *
+ * Returns {
+ *   nothingWorks   - true when nothing here bites on anything they own; the
+ *                    helper then says so, takes no money and suggests boxes
+ *   littleGear     - true when only a few fish here bite on what they own
+ *   suggestBoxes   - true in either case
+ *   available: [goal], offered: [goal] (at most two)
+ * }
+ * where goal is { id, priority, catchable (or null), setup, chance,
+ * valuePerCast, facts (or null), likely (make_money only) }.
+ */
+function chooseHelperGoals(store, gameState, analysis) {
+    const config = getGearHelperConfig(store);
+    const locationId = analysis.location ? analysis.location.id : gameState.world.location;
+    const reachable = analysis.fish.filter(row => row.best !== null);
+    const nothingWorks = reachable.length === 0;
+    const littleGear = !nothingWorks && reachable.length <= config.littleGearFish;
+    const available = [];
+
+    // chase_rare: the rarest named fish the player can go after, then the
+    // one most likely to bite.
+    const rareFloor = rarityRank(store, config.rareFrom);
+    const rareChoices = reachable.filter(row => row.phase >= 3
+        && rareFloor >= 0 && rarityRank(store, row.catchable.rarity) >= rareFloor);
+    rareChoices.sort((first, second) =>
+        (rarityRank(store, second.catchable.rarity) - rarityRank(store, first.catchable.rarity))
+        || (second.best.chance - first.best.chance));
+    if (rareChoices.length > 0) {
+        const row = rareChoices[0];
+        available.push({
+            id: "chase_rare",
+            priority: config.goalPriority.chase_rare,
+            catchable: row.catchable,
+            setup: row.best.setup,
+            chance: row.best.chance,
+            valuePerCast: row.best.valuePerCast,
+            facts: listKnownFacts(store, gameState, row.catchable, locationId)
+        });
+    }
+
+    // use_your_setup: a fish with a Journal card that the setup on right now
+    // already suits - the rarest, then the likeliest.
+    const currentChoices = analysis.fish.filter(row => row.phase >= 2 && row.onCurrentSetup !== null);
+    currentChoices.sort((first, second) =>
+        (rarityRank(store, second.catchable.rarity) - rarityRank(store, first.catchable.rarity))
+        || (second.onCurrentSetup.chance - first.onCurrentSetup.chance));
+    if (currentChoices.length > 0) {
+        const row = currentChoices[0];
+        const current = estimateEquippedSetup(store, gameState).gear;
+        available.push({
+            id: "use_your_setup",
+            priority: config.goalPriority.use_your_setup,
+            catchable: row.catchable,
+            setup: { gear: current, depth: row.onCurrentSetup.depth, isCurrent: true },
+            chance: row.onCurrentSetup.chance,
+            valuePerCast: row.onCurrentSetup.chance * row.value,
+            facts: listKnownFacts(store, gameState, row.catchable, locationId)
+        });
+    }
+
+    // make_money: the setup that earns the most per cast. It names only the
+    // fish the Journal has named among what it is likely to bring in.
+    if (analysis.moneySetup) {
+        available.push({
+            id: "make_money",
+            priority: littleGear
+                ? Math.max(config.goalPriority.chase_rare, config.goalPriority.use_your_setup) + 1
+                : config.goalPriority.make_money,
+            catchable: null,
+            setup: analysis.moneySetup.setup,
+            chance: null,
+            valuePerCast: analysis.moneySetup.valuePerCast,
+            facts: null,
+            likely: analysis.moneySetup.likely.map(item => ({
+                catchable: item.catchable,
+                chance: item.chance,
+                isNamed: computeJournalPhase(store, gameState, item.catchable.id) >= 3
+            }))
+        });
+    }
+
+    // discover_new: the setup most likely to land a fish the player has
+    // never caught. It never says which fish, or how rare (plan honesty
+    // rule: the helper must not be a cheap way round the Journal).
+    if (analysis.discoverSetup) {
+        available.push({
+            id: "discover_new",
+            priority: config.goalPriority.discover_new,
+            catchable: null,
+            setup: analysis.discoverSetup.setup,
+            chance: analysis.discoverSetup.chance,
+            valuePerCast: 0,
+            facts: null
+        });
+    }
+
+    // Nothing here bites on anything they own: no goals at all, so nothing
+    // is offered or charged for - the helper just suggests boxes.
+    const offered = nothingWorks ? [] : available.slice().sort((first, second) => second.priority - first.priority).slice(0, 2);
 
     return {
-        location: location,
-        time: world.time,
-        weather: world.weather,
-        season: world.season,
-        setupCount: setups.length,
-        fish: fish
+        nothingWorks: nothingWorks,
+        littleGear: littleGear,
+        suggestBoxes: nothingWorks || littleGear,
+        available: available,
+        offered: offered
     };
+}
+
+/**
+ * What one piece of advice costs at this venue (game_config gear_helper
+ * fee_by_tier), or 0 for the very first one when first_use_free is on.
+ */
+function computeGearHelperFee(store, gameState) {
+    const config = getGearHelperConfig(store);
+    const helperUses = gameState.gearHelperUses || 0;
+    if (config.firstUseFree && helperUses === 0) {
+        return 0;
+    }
+    const location = findById(store, gameState.world.location);
+    const fee = location ? config.feeByTier[location.tier] : null;
+    return typeof fee === "number" ? fee : 0;
+}
+
+// ---------------------------------------------------------------------------
+// What the player sees and pays for (plan step 3)
+//
+// The words the dock character says, the fee, and turning a suggestion into
+// a saved setup. The character's name and opening line come from the
+// venue's "helper" block in locations.json, so they can be changed without
+// touching code. Everything here still only reads gameState, except
+// payForGearHelper, which takes the fee.
+// ---------------------------------------------------------------------------
+
+/**
+ * The dock character at this venue: { name, role, greeting }. A venue with
+ * no helper block in locations.json gets a plain stand-in, so a new venue
+ * never breaks the button.
+ */
+function findVenueHelper(store, locationId) {
+    const location = findById(store, locationId);
+    const helper = location && location.helper ? location.helper : {};
+    return {
+        name: typeof helper.name === "string" && helper.name ? helper.name : "The dock hand",
+        role: typeof helper.role === "string" ? helper.role : "",
+        greeting: typeof helper.greeting === "string" && helper.greeting
+            ? helper.greeting : "Let's have a look at what you've got."
+    };
+}
+
+/**
+ * The moment one payment covers: this venue, this day, this time of day and
+ * this weather. Asking again is free until any of them changes (Angel, plan
+ * question 2).
+ */
+function describeGearHelperMoment(gameState) {
+    const world = gameState.world;
+    return [world.location, world.day, world.time, world.weather].join("|");
+}
+
+/**
+ * Has the player already paid for advice at this exact moment?
+ */
+function hasPaidForGearHelperNow(gameState) {
+    return gameState.gearHelperPaidFor === describeGearHelperMoment(gameState);
+}
+
+/**
+ * What asking costs right now: 0 when already paid for this moment, or the
+ * venue's fee (free the very first time).
+ */
+function computeGearHelperPriceNow(store, gameState) {
+    return hasPaidForGearHelperNow(gameState) ? 0 : computeGearHelperFee(store, gameState);
+}
+
+/**
+ * Takes the fee for advice at this moment. The screen only calls this once
+ * the helper has found something worth saying, so a player is never charged
+ * for "nothing works" (Angel, plan question 11).
+ *
+ * Returns { ok, charged, message }.
+ */
+function payForGearHelper(store, gameState) {
+    if (hasPaidForGearHelperNow(gameState)) {
+        return { ok: true, charged: 0, message: "" };
+    }
+    const fee = computeGearHelperFee(store, gameState);
+    if (gameState.money < fee) {
+        return { ok: false, charged: 0,
+            message: "Advice here costs " + formatMoney(fee) + ", and you have " + formatMoney(gameState.money) + "." };
+    }
+    if (fee > 0) {
+        gameState.money -= fee;
+        recordMoney(gameState, "spent", "gearHelper", fee);
+    }
+    gameState.gearHelperUses = (gameState.gearHelperUses || 0) + 1;
+    gameState.gearHelperPaidFor = describeGearHelperMoment(gameState);
+    return { ok: true, charged: fee, message: "" };
+}
+
+/**
+ * The name the player knows a fish by: its real name once the Journal has
+ * named it (phase 3 or more), otherwise the jumbled name on its card.
+ */
+function nameFishForHelper(store, gameState, catchable) {
+    return computeJournalPhase(store, gameState, catchable.id) >= 3
+        ? catchable.name : makeNameAnagram(catchable);
+}
+
+/**
+ * The tackle boxes sold for this venue's tier, by name, from tackleboxes.json.
+ */
+function listBoxesForVenueTier(store, locationId) {
+    const location = findById(store, locationId);
+    return (store.lists.tackleboxes || [])
+        .filter(box => location && box.tier === location.tier)
+        .map(box => box.name);
+}
+
+/**
+ * The title and one line on a goal's choice card.
+ */
+function writeHelperGoalCard(store, gameState, goal) {
+    if (goal.id === "chase_rare") {
+        return { title: "Chase something rare",
+            line: "Go after the " + goal.catchable.name + " (" + readableId(goal.catchable.rarity) + ")." };
+    }
+    if (goal.id === "use_your_setup") {
+        return { title: "Use what you've got on",
+            line: "Your setup already suits a fish in your Journal." };
+    }
+    if (goal.id === "discover_new") {
+        return { title: "Discover a new species",
+            line: "Go after something you've never caught here." };
+    }
+    if (goal.id === "make_money") {
+        return { title: "Make some money",
+            line: "The setup from your bag that should earn the most here." };
+    }
+    return { title: readableId(goal.id), line: "" };
+}
+
+/**
+ * Everything the dock character says once a goal is picked.
+ *
+ * Returns {
+ *   says: [sentence]  - the advice itself
+ *   setup: [{ slot, name }] - what to put on, from describeHelperSetup
+ *   facts: [sentence] - what the fish's Journal card already shows
+ *   tips: [sentence]  - worn gear, lower-tier gear, few options
+ * }
+ * It never gives a number for the odds - only words like "a fair chance".
+ */
+function writeHelperAdvice(store, gameState, goal, choice) {
+    const says = [];
+    const facts = [];
+    const tips = [];
+
+    if (goal.id === "chase_rare") {
+        says.push("The " + goal.catchable.name + " is " + readableId(goal.catchable.rarity)
+            + ", and this is the best you can do for it with what you own.");
+        says.push("Each cast, you've " + describeHelperChance(store, goal.chance) + " at one.");
+    } else if (goal.id === "use_your_setup") {
+        const name = nameFishForHelper(store, gameState, goal.catchable);
+        says.push("What you've got on already suits the one in your Journal as \"" + name + "\".");
+        says.push("Fish it in " + goal.setup.depth + " water. Each cast, you've "
+            + describeHelperChance(store, goal.chance) + " at one.");
+    } else if (goal.id === "discover_new") {
+        says.push("There's something here you've never landed, and it'd take this right now.");
+        says.push("I won't spoil what it is. Each cast, you've " + describeHelperChance(store, goal.chance)
+            + " at something new.");
+    } else if (goal.id === "make_money") {
+        says.push("Out of everything in your bag, this should earn you the most here.");
+        const named = (goal.likely || []).filter(item => item.isNamed).slice(0, 3)
+            .map(item => item.catchable.name);
+        const unnamed = (goal.likely || []).some(item => !item.isNamed);
+        if (named.length > 0) {
+            says.push("You'll mostly bring in " + joinWithAnd(named)
+                + (unnamed ? ", and a few you haven't met yet." : "."));
+        } else if (unnamed) {
+            says.push("It'll bring in fish you haven't met yet, so keep an eye on your Journal.");
+        }
+    }
+
+    if (goal.facts) {
+        for (const row of goal.facts.requirements) {
+            facts.push(row.label + ": " + row.value);
+        }
+        for (const hint of goal.facts.hints) {
+            facts.push(String(hint));
+        }
+    }
+
+    if (goal.setup.choices) {
+        for (const slotName of ["rod", "reel", "line"]) {
+            const held = goal.setup.choices[slotName];
+            if (held && held.conditionFraction < 0.25) {
+                tips.push("Your " + held.entry.name + " is nearly worn out.");
+            }
+        }
+    }
+    const escape = computeOutclassedGear(store, goal.setup.gear, gameState.world.location).chance;
+    if (escape > 0) {
+        tips.push("Some of this gear is from an easier place than this, so more fish will slip off here.");
+    }
+    if (choice && choice.suggestBoxes) {
+        const boxes = listBoxesForVenueTier(store, gameState.world.location);
+        tips.push("You don't own much that works here yet."
+            + (boxes.length > 0 ? " " + capitaliseFirstLetter(addArticle(joinWithOr(boxes))) + " would give you more to work with." : ""));
+    }
+
+    return { says: says, setup: describeHelperSetup(goal.setup), facts: facts, tips: tips };
+}
+
+/**
+ * What the dock character says when nothing here would bite on anything the
+ * player owns. No money is taken for this.
+ */
+function writeHelperNothingWorks(store, gameState) {
+    const boxes = listBoxesForVenueTier(store, gameState.world.location);
+    const says = ["Nothing here would bite on anything in your bag right now."];
+    says.push("Every bait is on the Shop's Bait tab"
+        + (boxes.length > 0 ? ", and " + addArticle(joinWithOr(boxes)) + " could give you more to try." : "."));
+    says.push("No charge for that.");
+    return says;
+}
+
+/**
+ * The content ids a suggested setup uses, slot by slot, in the shape a saved
+ * setup keeps them (saveSetupSlots in shop.js).
+ */
+function listHelperSetupSlots(setup) {
+    const slots = {};
+    for (const slotName of ["rod", "reel", "line", "bait", "lure", "rig"]) {
+        slots[slotName] = setup.gear[slotName] ? setup.gear[slotName].id : null;
+    }
+    return slots;
 }
