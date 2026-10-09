@@ -467,6 +467,98 @@
     "description": "Salmon, pike, ocean predators. Heavy flash + distance."
   },
   {
+    "id": "trolling_crankbait_lure",
+    "name": "Trolling Crankbait",
+    "tier": "lake",
+    "size": "medium",
+    "tags": [
+      "crankbait",
+      "deep"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "walleye": 3.2,
+      "pike": 2.8,
+      "percid": 2.5,
+      "trout": 2.3
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.0,
+    "value": 85,
+    "description": "Walleye, pike, lake trout. A long-lipped crankbait built to dive deep behind a moving boat."
+  },
+  {
+    "id": "bucktail_spinner_lure",
+    "name": "Bucktail Spinner",
+    "tier": "lake",
+    "size": "large",
+    "tags": [
+      "spinner",
+      "flash"
+    ],
+    "family_weight_mods": {
+      "pike": 3.5,
+      "bass": 2.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 88,
+    "description": "Pike, muskie, big bass. A big blade over a hair skirt that thumps through open water."
+  },
+  {
+    "id": "trolling_spoon_lure",
+    "name": "Trolling Spoon",
+    "tier": "ocean",
+    "size": "medium",
+    "tags": [
+      "spoon",
+      "flash"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "mackerel": 3.0,
+      "tuna": 2.8,
+      "jack": 2.5,
+      "dolphinfish": 2.5,
+      "barracuda": 2.5,
+      "wahoo": 2.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 92,
+    "description": "Mackerel, tuna, jacks, mahi. A thin flashing spoon trolled fast behind the boat."
+  },
+  {
+    "id": "saltwater_spinner_lure",
+    "name": "Saltwater Spinner",
+    "tier": "ocean",
+    "size": "small",
+    "tags": [
+      "spinner",
+      "flash"
+    ],
+    "family_weight_mods": {
+      "jack": 2.5,
+      "seabass": 2.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 60,
+    "description": "Jacks, sea bass, inshore fish. A corrosion-proof inline spinner for the surf and jetties."
+  },
+  {
     "id": "soft_plastic_worm_lure",
     "name": "Soft Plastic Worm",
     "tier": "creek",

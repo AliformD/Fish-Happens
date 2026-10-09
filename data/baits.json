@@ -2,6 +2,7 @@
   {
     "id": "worm_bait",
     "name": "Worm",
+    "excluded_from_boxes": true,
     "tier": "creek",
     "size": "small",
     "rarity": "common",

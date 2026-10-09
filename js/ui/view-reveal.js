@@ -136,6 +136,13 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         card.appendChild(makeElement("div", "reveal-kind",
             describeStoreName(gearEntry._storeName)));
 
+        // A box bait's rarity is how much of it you got (box_bait in
+        // game_config), so say how many casts are in the stack.
+        if (gearEntry._storeName === "baits") {
+            card.appendChild(makeElement("div", "reveal-kind",
+                computeBoxBaitUses(store, gearEntry, rarity) + " casts"));
+        }
+
         if (result.isBonus) {
             card.appendChild(makeElement("div", "reveal-flag reveal-flag-bonus", "Bonus item!"));
         } else if (result.wasPity) {

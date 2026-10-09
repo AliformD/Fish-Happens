@@ -158,9 +158,12 @@ function previewPool(store, gear, worldState, collectReasons) {
     const filterResult = filterCatchables(
         store.lists.catchables.filter(catchable => !rollsOnItsOwn(store, catchable)),
         conditions, collectReasons === true);
-    const weighted = applyJunkShare(
-        applyWeightModifiers(filterResult.possible, modifierSources, perfectSetupContext),
-        getJunkChance(store, worldState));
+    const modified = applyWeightModifiers(filterResult.possible, modifierSources, perfectSetupContext);
+    for (const item of modified) {
+        item.finalWeight = item.finalWeight
+            * computeMatchingSlotsMultiplier(store, item.catchable, gear, conditions.location);
+    }
+    const weighted = applyJunkShare(modified, getJunkChance(store, worldState));
     const totalWeight = sumWeights(weighted);
 
     // Sort the pool from most to least likely so the preview reads well.
