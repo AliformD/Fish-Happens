@@ -352,9 +352,13 @@ function getGearHelperConfig(store) {
             make_money: numberOr(priority.make_money, 10),
             discover_new: numberOr(priority.discover_new, 25),
             fix_the_hint: numberOr(priority.fix_the_hint, 27),
-            fill_journal: numberOr(priority.fill_journal, 15)
+            fill_journal: numberOr(priority.fill_journal, 15),
+            come_back_later: numberOr(priority.come_back_later, 12)
         },
-        chanceWords: Array.isArray(config.chance_words) ? config.chance_words : []
+        chanceWords: Array.isArray(config.chance_words) ? config.chance_words : [],
+        laterFishChecked: numberOr(config.later_fish_checked, 3),
+        wornWarningBelow: numberOr(config.worn_warning_below, 0.25),
+        trophyAimBand: typeof config.trophy_aim_band === "string" ? config.trophy_aim_band : "big"
     };
 }
 
@@ -693,21 +697,126 @@ function beginVenueAnalysis(fullStore, gameState) {
         };
     }
 
+    // "Come back later" (plan goal 7, widened to time and weather by Angel):
+    // fish the player knows about that can't bite right now only because of
+    // the time of day, the weather or the season. For each, the helper looks
+    // for an owned setup that would work once that changes. A fish failing
+    // one of these can't be caught now whatever the gear, so this list is
+    // known before any setup is tried.
+    const laterCandidates = listComeBackLaterCandidates(store, gameState, fishHere)
+        .slice(0, config.laterFishChecked);
+    const laterFound = [];
+    let laterIndex = 0;
+    let laterHeld = null;
+
+    // Tries one owned setup for the current "come back later" fish, in the
+    // world as it would be once the time, weather or season has changed. Only
+    // that one fish is put in the water: the question is just whether it
+    // would take this setup then, not how often against everything else.
+    function tryLaterSetup(candidate, setup) {
+        const worldThen = Object.assign({}, candidate.worldThen, { depth: setup.depth });
+        const pool = buildSpawnPool(candidate.store, setup.gear, worldThen, gameState);
+        if (pool.weighted.length === 0 || !wouldTakeThisSetup(candidate.catchable, pool.conditions)) {
+            return;
+        }
+        const take = estimateTakeChance(store, setup.gear, pool.conditions, candidate.catchable);
+        if (take <= 0) {
+            return;
+        }
+        const upkeep = scoreHelperSetupUpkeep(store, setup, location, currentIds);
+        if (beatsHeldSetup(take, upkeep, laterHeld, config.sameSetupMargin)) {
+            laterHeld = { setup: setup, score: take, upkeep: upkeep };
+        }
+    }
+
+    const laterWork = setups.length * laterCandidates.length;
+    let laterDone = 0;
+
     const analysis = {
-        total: setups.length,
+        total: setups.length + laterWork,
         done: 0,
         step: function (count) {
-            const stopAt = Math.min(setups.length, nextIndex + Math.max(1, count));
-            while (nextIndex < stopAt) {
+            let budget = Math.max(1, count);
+            while (budget > 0 && nextIndex < setups.length) {
                 trySetup(setups[nextIndex]);
                 nextIndex++;
+                budget--;
             }
-            analysis.done = nextIndex;
-            return nextIndex >= setups.length;
+            while (budget > 0 && setups.length > 0 && laterIndex < laterCandidates.length) {
+                const candidate = laterCandidates[laterIndex];
+                tryLaterSetup(candidate, setups[laterDone % setups.length]);
+                laterDone++;
+                budget--;
+                if (laterDone % setups.length === 0) {
+                    if (laterHeld) {
+                        laterFound.push(Object.assign({}, candidate, { setup: laterHeld.setup }));
+                    }
+                    laterHeld = null;
+                    laterIndex++;
+                }
+            }
+            analysis.done = nextIndex + laterDone;
+            return nextIndex >= setups.length && (laterIndex >= laterCandidates.length || setups.length === 0);
         },
-        finish: finish
+        finish: function () {
+            const result = finish();
+            result.comeBackLater = laterFound.map(found => ({
+                catchable: found.catchable,
+                setup: found.setup,
+                waitingOn: found.waitingOn
+            }));
+            return result;
+        }
     };
     return analysis;
+}
+
+/**
+ * Fish here that the player knows about (Journal phase 2 or more) and that
+ * can't bite right now only because of the time of day, the weather or the
+ * season - the rarest first. Each comes with what it is waiting on and a
+ * copy of the world as it would be once that changes (the first time,
+ * weather or season the fish names), plus a store holding just that fish.
+ */
+function listComeBackLaterCandidates(store, gameState, fishHere) {
+    const world = gameState.world;
+    const nowConditions = { location: world.location, time: world.time, weather: world.weather,
+        season: world.season };
+    const worldField = { time: "time", weather: "weather", seasons: "season" };
+    const candidates = [];
+
+    for (const catchable of fishHere) {
+        if (computeJournalPhase(store, gameState, catchable.id) < 2) {
+            continue;
+        }
+        const requires = requirementsAt(catchable, world.location) || {};
+        const waitingOn = [];
+        const worldThen = Object.assign({}, world);
+        for (const field of Object.keys(worldField)) {
+            const wanted = requires[field];
+            if (!Array.isArray(wanted) || wanted.length === 0) {
+                continue;
+            }
+            if (!REQUIREMENT_CHECKS[field](wanted, nowConditions)) {
+                waitingOn.push({ field: field, values: wanted.slice() });
+                worldThen[worldField[field]] = wanted[0];
+            }
+        }
+        if (waitingOn.length === 0) {
+            continue;
+        }
+        candidates.push({
+            catchable: catchable,
+            waitingOn: waitingOn,
+            worldThen: worldThen,
+            store: Object.assign({}, store, { lists: Object.assign({}, store.lists, { catchables: [catchable] }) })
+        });
+    }
+
+    candidates.sort((first, second) =>
+        (rarityRank(store, second.catchable.rarity) - rarityRank(store, first.catchable.rarity))
+        || (first.catchable.name < second.catchable.name ? -1 : 1));
+    return candidates;
 }
 
 // ---------------------------------------------------------------------------
@@ -839,6 +948,29 @@ function chooseHelperGoals(store, gameState, analysis) {
             catchesToFull: Math.max(1, fullAt - row.caughtCount),
             caughtCount: row.caughtCount,
             facts: listKnownFacts(store, gameState, row.catchable, locationId)
+        });
+    }
+
+    // come_back_later: a fish the player knows that won't bite until the time,
+    // weather or season changes, and the owned setup to bring when it does.
+    // What it is waiting on is only named when its Journal card shows that
+    // row; otherwise the helper just says "another time of day" and so on.
+    if (analysis.comeBackLater && analysis.comeBackLater.length > 0) {
+        const found = analysis.comeBackLater[0];
+        const facts = listKnownFacts(store, gameState, found.catchable, locationId);
+        const shownKeys = facts.requirements.map(row => row.key);
+        available.push({
+            id: "come_back_later",
+            priority: config.goalPriority.come_back_later,
+            catchable: found.catchable,
+            setup: found.setup,
+            chance: null,
+            valuePerCast: 0,
+            facts: facts,
+            waitingOn: found.waitingOn.map(item => ({
+                field: item.field,
+                values: shownKeys.includes(item.field) ? item.values : null
+            }))
         });
     }
 
@@ -1037,6 +1169,10 @@ function writeHelperGoalCard(store, gameState, goal) {
         return { title: "Win over a fish that said no",
             line: "Something in your Journal turned you down. Here's what fixes it." };
     }
+    if (goal.id === "come_back_later") {
+        return { title: "Come back later",
+            line: "A fish you know won't bite yet. Here's when, and what to bring." };
+    }
     if (goal.id === "fill_journal") {
         return { title: "Fill in your Journal",
             line: "Catch more " + goal.catchable.name + " to finish its card." };
@@ -1064,6 +1200,7 @@ function writeHelperGoalCard(store, gameState, goal) {
  * It never gives a number for the odds - only words like "a fair chance".
  */
 function writeHelperAdvice(store, gameState, goal, choice) {
+    const config = getGearHelperConfig(store);
     const says = [];
     const facts = [];
     const tips = [];
@@ -1090,6 +1227,12 @@ function writeHelperAdvice(store, gameState, goal, choice) {
             + describeHelperTimes(goal.caughtCount) + ". Bring in "
             + describeHelperCount(goal.catchesToFull) + " more and its Journal card fills in.");
         says.push("Each cast, you've " + describeHelperChance(store, goal.chance) + " at one with this.");
+    } else if (goal.id === "come_back_later") {
+        const name = nameFishForHelper(store, gameState, goal.catchable);
+        says.push("The " + (name === goal.catchable.name ? name : "one in your Journal as \"" + name + "\"")
+            + " won't bite right now, whatever you put on.");
+        says.push("Come back " + joinWithAnd(goal.waitingOn.map(describeHelperWait))
+            + ", and bring what's below.");
     } else if (goal.id === "discover_new") {
         says.push("There's something here you've never landed, and it'd take this right now.");
         says.push("I won't spoil what it is. Each cast, you've " + describeHelperChance(store, goal.chance)
@@ -1119,11 +1262,13 @@ function writeHelperAdvice(store, gameState, goal, choice) {
     if (goal.setup.choices) {
         for (const slotName of ["rod", "reel", "line"]) {
             const held = goal.setup.choices[slotName];
-            if (held && held.conditionFraction < 0.25) {
+            if (held && held.conditionFraction < config.wornWarningBelow) {
                 tips.push("Your " + held.entry.name + " is nearly worn out.");
             }
         }
     }
+    tips.push(...writeHelperMarketAndTrophyTips(store, gameState, goal));
+
     const escape = computeOutclassedGear(store, goal.setup.gear, gameState.world.location).chance;
     if (escape > 0) {
         tips.push("Some of this gear is from an easier place than this, so more fish will slip off here.");
@@ -1208,4 +1353,107 @@ function describeHelperTimes(count) {
 function describeHelperCount(count) {
     const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
     return count >= 0 && count < words.length ? words[count] : "a few";
+}
+
+/**
+ * When a "come back later" fish will bite, in words: "at dawn or dusk",
+ * "when it's rain or storm", "in spring". values is null when the Journal
+ * card doesn't show that row yet, and then it stays vague.
+ */
+function describeHelperWait(item) {
+    const words = item.values ? joinWithOr(item.values.map(readableId)) : null;
+    if (item.field === "time") {
+        return words ? "at " + words : "at another time of day";
+    }
+    if (item.field === "weather") {
+        return words ? "when the weather is " + words : "in different weather";
+    }
+    if (item.field === "seasons") {
+        return words ? "in " + words : "in another season";
+    }
+    return "another time";
+}
+
+/**
+ * Tips about money a goal's fish could bring in beyond its price: a market
+ * want it matches, and the trophy wall (Angel, plan question 9) - an empty
+ * spot worth filling with a good-sized one, or a mount worth swapping
+ * because this setup brings in a fish whose trophy would earn more per cast
+ * than the one up there now. Only fish the Journal has named are talked
+ * about. Returns a list of sentences, often empty.
+ */
+function writeHelperMarketAndTrophyTips(store, gameState, goal) {
+    const tips = [];
+    const locationId = gameState.world.location;
+    const named = (goal.likely || (goal.catchable ? [{ catchable: goal.catchable, chance: goal.chance || 0 }] : []))
+        .filter(item => computeJournalPhase(store, gameState, item.catchable.id) >= 3);
+    if (named.length === 0) {
+        return tips;
+    }
+
+    // A market want this setup's fish would count towards.
+    const wants = (gameState.activeBonuses || []).filter(bonus => minutesLeftOnBonus(gameState, bonus) > 0);
+    const caughtHere = { caughtAtLocation: locationId, sizeInPounds: null };
+    if (wants.some(bonus => named.some(item => bonusAppliesTo(store, bonus, item.catchable, caughtHere, gameState)))) {
+        tips.push("The market's paying extra for some of what this brings in, so sell while the want lasts.");
+    }
+
+    // The trophy wall for this tier.
+    const location = findById(store, locationId);
+    if (!location) {
+        return tips;
+    }
+    const wallName = "display_" + location.tier;
+    const wall = gameState.inventory[wallName] || [];
+    const aimBonus = ((store.gameConfig.mounted_trophy || {}).sell_bonus_by_band || {})[getGearHelperConfig(store).trophyAimBand];
+    if (!(aimBonus > 0)) {
+        return tips;
+    }
+    const aimWords = readableId(getGearHelperConfig(store).trophyAimBand);
+
+    // What a good-sized mount of each named fish would add per cast, for
+    // fish that aren't on a wall yet.
+    let bestNew = null;
+    for (const item of named) {
+        if (!(item.chance > 0) || listMountedItemsForSpecies(store, gameState, item.catchable.id).length > 0) {
+            continue;
+        }
+        const perCast = item.chance * estimateHelperFishValue(store, gameState, item.catchable, locationId) * aimBonus;
+        if (!bestNew || perCast > bestNew.perCast) {
+            bestNew = { catchable: item.catchable, perCast: perCast };
+        }
+    }
+    if (!bestNew) {
+        return tips;
+    }
+
+    if (wall.length < getCapacity(store, gameState, wallName)) {
+        tips.push("There's an empty spot on your " + location.tier + " trophy wall. Land a "
+            + aimWords + " " + bestNew.catchable.name + " and mount it, and every one after sells for more.");
+        return tips;
+    }
+
+    // The wall is full: is anything up there earning less than this would?
+    // A mount's share of a fish's price is bonus / (1 + bonus), counted at
+    // how often this setup brings that fish in.
+    let weakest = null;
+    for (const mounted of wall) {
+        const catchable = findById(store, mounted.contentId);
+        if (!catchable) {
+            continue;
+        }
+        const bonus = computeMountedTrophyBonus(store, gameState, catchable).sellBonusFraction;
+        const likely = named.find(item => item.catchable.id === catchable.id);
+        const perCast = likely
+            ? likely.chance * estimateHelperFishValue(store, gameState, catchable, locationId) * bonus / (1 + bonus)
+            : 0;
+        if (!weakest || perCast < weakest.perCast) {
+            weakest = { catchable: catchable, perCast: perCast };
+        }
+    }
+    if (weakest && bestNew.perCast > weakest.perCast * (1 + getGearHelperConfig(store).sameSetupMargin)) {
+        tips.push("With this setup, a " + aimWords + " " + bestNew.catchable.name + " on your "
+            + location.tier + " wall would earn you more than your " + weakest.catchable.name + " does up there.");
+    }
+    return tips;
 }

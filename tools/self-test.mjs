@@ -10292,7 +10292,7 @@ group("Gear Helper screens - dock characters, fee and advice (Angel, 2026-10-09)
         computeGearHelperPriceNow, hasPaidForGearHelperNow, getGearHelperConfig, writeHelperAdvice,
         writeHelperGoalCard, writeHelperNothingWorks, listHelperSetupSlots, saveSetupSlots, loadSavedSetup,
         nameFishForHelper, listKnownFacts, recordGlimpse, findById, addGear, makeNameAnagram, resolveSetupGear,
-        readableId, describeHelperChanges
+        readableId, describeHelperChanges, getCapacity
     } = api;
 
     // A player with every creek rod, line, lure and rig, who has glimpsed
@@ -10510,6 +10510,105 @@ group("Gear Helper screens - dock characters, fee and advice (Angel, 2026-10-09)
             const fullAt = store.gameConfig.journal_cards.full_info_catches;
             return goal && goal.catchable.id === row.catchable.id && goal.catchesToFull === fullAt - 2
                 && writeHelperAdvice(store, state, goal, choice).says.join(" ").includes("twice");
+        })());
+
+    // A fish here that only feeds at certain times, with the clock set to a
+    // time it doesn't feed, for the "come back later" goal.
+    function playerWaitingOnTime() {
+        const state = wellStockedPlayer();
+        const timed = listCatchablesAtLocation(store, state.world.location).find(catchable =>
+            catchable.type === "fish" && Array.isArray(catchable.requires.time)
+            && store.vocabulary.time_bands.some(band => !catchable.requires.time.includes(band)));
+        state.world.time = store.vocabulary.time_bands.find(band => !timed.requires.time.includes(band));
+        return { state: state, timed: timed };
+    }
+
+    check("a known fish that only feeds at another time gets a Come back later goal, with owned gear that works then",
+        (function () {
+            const { state, timed } = playerWaitingOnTime();
+            state.journalInfoBought[timed.id] = 4;
+            // Only that fish is known, so it's the one the goal is about.
+            const others = listCatchablesAtLocation(store, state.world.location).filter(c => c !== timed);
+            const heldPhases = others.map(c => [c.id, state.journalInfoBought[c.id], state.glimpsed[c.id]]);
+            for (const other of others) {
+                delete state.journalInfoBought[other.id];
+                delete state.glimpsed[other.id];
+            }
+            try {
+                const choice = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+                const goal = choice.available.find(item => item.id === "come_back_later");
+                if (!goal || goal.catchable.id !== timed.id) {
+                    return false;
+                }
+                const says = writeHelperAdvice(store, state, goal, choice).says.join(" ");
+                // Then move the clock to when it feeds: the same gear should catch it.
+                state.world.time = timed.requires.time[0];
+                const then = analyseVenueForHelper(store, state).fish.find(row => row.catchable.id === timed.id);
+                return says.includes(readableId(timed.requires.time[0])) && then.best !== null;
+            } finally {
+                for (const [id, bought, glimpse] of heldPhases) {
+                    if (bought !== undefined) { state.journalInfoBought[id] = bought; }
+                    if (glimpse !== undefined) { state.glimpsed[id] = glimpse; }
+                }
+            }
+        })());
+
+    check("Come back later stays vague about when if the Journal card doesn't show it yet",
+        (function () {
+            const { state, timed } = playerWaitingOnTime();
+            delete state.journalInfoBought[timed.id];
+            const choice = { offered: [], available: [] };
+            const goal = {
+                id: "come_back_later", catchable: timed, setup: { gear: resolveSetupGear(store, state), depth: "mid" },
+                facts: listKnownFacts(store, state, timed, state.world.location),
+                waitingOn: [{ field: "time", values: null }]
+            };
+            const says = writeHelperAdvice(store, state, goal, choice).says.join(" ");
+            return says.includes("another time of day") && says.includes(makeNameAnagram(timed))
+                && !timed.requires.time.some(band => says.includes("at " + readableId(band)));
+        })());
+
+    // The make-money goal for a player who knows every fish here, and the
+    // trophy wall for this venue's tier.
+    function moneyGoalWithWall(mountedItems) {
+        const state = wellStockedPlayer();
+        for (const catchable of listCatchablesAtLocation(store, state.world.location)) {
+            state.journalInfoBought[catchable.id] = 4;
+        }
+        const wallName = "display_" + findById(store, state.world.location).tier;
+        state.inventory[wallName] = mountedItems(state);
+        const choice = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+        const goal = choice.available.find(item => item.id === "make_money");
+        return { state: state, goal: goal, tips: writeHelperAdvice(store, state, goal, choice).tips.join(" ") };
+    }
+
+    function mountOf(catchable, bandId, number) {
+        return { instanceId: "test-mount-" + number, contentId: catchable.id, sizeInPounds: catchable.size_lb.max,
+            sizeBandId: bandId, caughtAtLocation: "cypress_creek_texas", isWorldRecord: false };
+    }
+
+    check("an empty spot on the trophy wall gets a tip to mount a good one of a fish this setup brings in",
+        (function () {
+            const { goal, tips } = moneyGoalWithWall(() => []);
+            return tips.includes("empty spot") && goal.likely.some(item => tips.includes(item.catchable.name));
+        })());
+
+    check("a full wall with a mount that earns nothing gets a tip to swap it",
+        (function () {
+            const wallFish = listCatchablesAtLocation(store, "cypress_creek_texas").filter(c => c.type === "fish");
+            let mounted = null;
+            const { tips } = moneyGoalWithWall(function (state) {
+                // A typical-size mount pays no bonus, so a big one of anything
+                // this setup brings in beats it.
+                const cap = getCapacity(store, state, "display_" + findById(store, state.world.location).tier);
+                const items = [];
+                for (let index = 0; index < cap; index++) {
+                    items.push(mountOf(wallFish[wallFish.length - 1 - index], "typical", index));
+                }
+                mounted = items.map(item => findById(store, item.contentId));
+                return items;
+            });
+            return tips.includes("would earn you more than your") && mounted.some(c => tips.includes(c.name));
         })());
 
     check("Save as setup keeps the suggestion without equipping it, and Load puts it on",
