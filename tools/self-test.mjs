@@ -6322,6 +6322,15 @@ check("a rare fish fished its perfect way takes 1 in one_in_by_rarity.rare of th
 check("matching 2 of its 3 fields gives (2/3)^partial_power of that",
     Math.abs(targetShareAfter([rareTarget, commonFiller], Object.assign({}, fullMatch, { depth: "deep" }))
         - Math.pow(2 / 3, targetingConfig.partial_power) / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6);
+check("an uncommon fish matching 2 of 3 uses its own partial_power_by_rarity, so it fades faster than a rare",
+    (function () {
+        const uncommonTarget = Object.assign({}, rareTarget, { rarity: "uncommon" });
+        const twoOfThree = Object.assign({}, fullMatch, { depth: "deep" });
+        const power = targetingConfig.partial_power_by_rarity.uncommon;
+        const expected = Math.pow(2 / 3, power) / targetingConfig.one_in_by_rarity.uncommon;
+        return power > targetingConfig.partial_power
+            && Math.abs(computeTargetShare(store, uncommonTarget, interestWorld, twoOfThree) - expected) < 1e-9;
+    })());
 check("a fish that would refuse this setup is never targeted",
     computeTargetShare(store, rareTarget, Object.assign({}, interestWorld, { tags: ["minnow"] }), fullMatch) === 0);
 check("a rarity with no target, or no match at all, is left alone",
@@ -10262,6 +10271,37 @@ group("Bait, lure and rig boxes - every fish can be targeted (Angel, 2026-10-09)
 
     check("a slot that carries nothing the fish wants adds nothing",
         computeMatchingSlotsMultiplier(store, cichlid, { bait: crab, lure: findById(store, "inline_spinner_lure") }, creek) === 1);
+
+    check("every uncommon, rare and rarer fish has a favourite setup",
+        store.lists.fish.filter(fish => ["uncommon", "rare", "epic", "legendary", "mythic"].includes(fish.rarity))
+            .every(fish => !!fish.perfect_setup));
+
+    // Compared on each field's first choice, the way check-targeting builds a
+    // setup; a later alternative (a lure as well as a bait) may be shared.
+    check("no two fish at one place share the exact same favourite setup",
+        (function () {
+            const clashes = [];
+            for (const location of store.lists.locations) {
+                const seen = {};
+                for (const fish of listCatchablesAtLocation(store, location.id)) {
+                    const setup = fish.perfect_setup;
+                    if (!setup) { continue; }
+                    for (const hook of listOf(setup.hook).slice(0, 1)) {
+                        for (const rig of listOf(setup.rig).slice(0, 1).concat(setup.rig === undefined ? [""] : [])) {
+                            for (const depth of listOf(setup.depth).concat(setup.depth === undefined ? [""] : [])) {
+                                const key = hook + "|" + rig + "|" + depth;
+                                if (seen[key] && seen[key] !== fish.id) {
+                                    clashes.push(location.id + ": " + seen[key] + " and " + fish.id);
+                                }
+                                seen[key] = fish.id;
+                            }
+                        }
+                    }
+                }
+            }
+            if (clashes.length > 0) { console.log("      " + clashes.slice(0, 5).join("; ")); }
+            return clashes.length === 0;
+        })());
 
     check("the Journal's Bites on line names the Bait tab baits that fit",
         (function () {

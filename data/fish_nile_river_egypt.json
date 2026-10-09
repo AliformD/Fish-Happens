@@ -27,6 +27,11 @@
         "spinner"
       ],
       "min_line_lb": 45
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "football_jig_rig",
+      "depth": "deep"
     }
   },
   {
@@ -192,6 +197,11 @@
         "crustacean",
         "shrimp"
       ]
+    },
+    "perfect_setup": {
+      "hook": "shrimp_bait",
+      "rig": "texas_rig",
+      "depth": "mid"
     }
   },
   {
@@ -291,6 +301,11 @@
         "insect",
         "shrimp"
       ]
+    },
+    "perfect_setup": {
+      "hook": "maggots_bait",
+      "rig": "finesse_rig",
+      "depth": "mid"
     }
   },
   {
@@ -320,6 +335,11 @@
         "minnow"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "swimbait_hook_rig",
+      "depth": "mid"
     }
   },
   {
@@ -348,6 +368,11 @@
         "insect",
         "shrimp"
       ]
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "river_float_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -604,6 +629,11 @@
         "worm",
         "cutbait"
       ]
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "spinner_rig",
+      "depth": "mid"
     }
   },
   {
@@ -672,6 +702,11 @@
         "cutbait",
         "crustacean"
       ]
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "finesse_rig",
+      "depth": "mid"
     }
   },
   {

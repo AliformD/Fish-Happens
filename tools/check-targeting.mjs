@@ -48,6 +48,7 @@ const loadResult = loadAllContentFiles();
 const validation = validateAllContent(loadResult.rawFiles, dataFileProblems.concat(loadResult.loadProblems));
 const store = buildContentStore(validation.acceptedByFile, validation.vocabulary);
 const oneInByRarity = (store.gameConfig.targeting || {}).one_in_by_rarity || {};
+const noCeilingRarities = (store.gameConfig.targeting || {}).no_ceiling_rarities || [];
 
 function listOf(value) {
     return value === undefined ? [] : (Array.isArray(value) ? value : [value]);
@@ -154,7 +155,10 @@ function measure(fish, locationId, depthIndex) {
     const setupWords = [wanted.bait || wanted.lure, wanted.rig].filter(Boolean).map(item => item.name)
         .concat(wanted.depth ? [wanted.depth] : []).join(" + ");
     return {
-        problem: Math.abs(ratio - 1) > tolerance ? "OFF TARGET" : null,
+        // A rarity with no ceiling (targeting.no_ceiling_rarities) is only
+        // lifted to its target, so biting more often than that is fine.
+        problem: Math.abs(ratio - 1) > tolerance
+            && !(ratio > 1 && noCeilingRarities.includes(fish.rarity)) ? "OFF TARGET" : null,
         why: "1 in " + (bites > 0 ? Math.round(1 / rate) : "never") + " (target 1 in " + oneIn + ")",
         setup: setupWords + ", " + world.time + ", " + world.weather + ", " + world.season
             + ", " + gear.rod.id + (options.why ? "; instead: " + instead : "")

@@ -161,6 +161,11 @@
         "insect",
         "jig"
       ]
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "jigging_rig",
+      "depth": "deep"
     }
   },
   {

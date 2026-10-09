@@ -735,6 +735,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "baitfish"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "three_way_rig",
+      "depth": "deep"
     }
   },
   {
@@ -793,6 +798,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "spinner"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -822,6 +832,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "crustacean"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "sliding_sinker_rig",
+      "depth": "deep"
     }
   },
   {
@@ -928,6 +943,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "baitfish"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "swimbait_hook_rig",
+      "depth": "mid"
     }
   },
   {
@@ -986,6 +1006,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "worm",
         "insect"
       ]
+    },
+    "perfect_setup": {
+      "hook": "maggots_bait",
+      "rig": "river_float_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -1071,6 +1096,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "baitfish"
       ],
       "min_line_lb": 18
+    },
+    "perfect_setup": {
+      "hook": "leeches_bait",
+      "rig": "texas_rig",
+      "depth": "mid"
     }
   },
   {
@@ -1243,6 +1273,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "minnow",
         "insect"
       ]
+    },
+    "perfect_setup": {
+      "hook": "maggots_bait",
+      "rig": "drift_rig",
+      "depth": "mid"
     }
   },
   {
@@ -1274,6 +1309,11 @@ defineContent("fish_amazon_river_brazil.json", [
         "insect",
         "shrimp"
       ]
+    },
+    "perfect_setup": {
+      "hook": "grasshoppers_bait",
+      "rig": "three_way_rig",
+      "depth": "deep"
     }
   },
   {
@@ -1746,6 +1786,11 @@ defineContent("fish_caspian_sea.json", [
         "bread",
         "insect"
       ]
+    },
+    "perfect_setup": {
+      "hook": "dough_ball_bait",
+      "rig": "live_bait_rig",
+      "depth": "mid"
     }
   },
   {
@@ -1803,6 +1848,11 @@ defineContent("fish_caspian_sea.json", [
         "jig"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -2049,6 +2099,11 @@ defineContent("fish_caspian_sea.json", [
         "dough"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "steel_bottom_rig",
+      "depth": "deep"
     }
   }
 ]);
@@ -2295,6 +2350,11 @@ defineContent("fish_cypress_creek_texas.json", [
           "float"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "grasshoppers_bait",
+      "rig": "slip_bobber_rig",
+      "depth": "mid"
     }
   },
   {
@@ -2383,6 +2443,17 @@ defineContent("fish_cypress_creek_texas.json", [
           "weedless"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": [
+        "cut_bait",
+        "curly_tail_grub_lure"
+      ],
+      "rig": [
+        "texas_rig",
+        "slip_sinker_rig"
+      ],
+      "depth": "mid"
     }
   },
   {
@@ -2431,6 +2502,11 @@ defineContent("fish_cypress_creek_texas.json", [
           "drift"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "split_shot_rig",
+      "depth": "mid"
     }
   },
   {
@@ -2494,6 +2570,11 @@ defineContent("fish_cypress_creek_texas.json", [
         "minnow",
         "spinner"
       ]
+    },
+    "perfect_setup": {
+      "hook": "minnow_bait",
+      "rig": "slip_bobber_rig",
+      "depth": "mid"
     }
   },
   {
@@ -2519,6 +2600,11 @@ defineContent("fish_cypress_creek_texas.json", [
       "bait_tags": [
         "insect"
       ]
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "fixed_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -2549,6 +2635,11 @@ defineContent("fish_cypress_creek_texas.json", [
         "crustacean"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "slip_sinker_rig",
+      "depth": "deep"
     }
   },
   {
@@ -2576,6 +2667,11 @@ defineContent("fish_cypress_creek_texas.json", [
         "insect",
         "crustacean"
       ]
+    },
+    "perfect_setup": {
+      "hook": "maggots_bait",
+      "rig": "fixed_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -2892,6 +2988,11 @@ defineContent("fish_key_west_florida.json", [
         "shrimp"
       ],
       "min_line_lb": 6
+    },
+    "perfect_setup": {
+      "hook": "minnow_bait",
+      "rig": "fixed_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -2947,6 +3048,11 @@ defineContent("fish_key_west_florida.json", [
         "minnow"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "river_float_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -3011,6 +3117,11 @@ defineContent("fish_key_west_florida.json", [
         "cutbait"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "shrimp_bait",
+      "rig": "swimbait_hook_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3042,6 +3153,11 @@ defineContent("fish_key_west_florida.json", [
         "baitfish"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "live_bait_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3139,6 +3255,11 @@ defineContent("fish_key_west_florida.json", [
         "minnow"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "drift_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3206,6 +3327,11 @@ defineContent("fish_key_west_florida.json", [
         "baitfish"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "sweet_corn_bait",
+      "rig": "spinner_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3234,6 +3360,11 @@ defineContent("fish_key_west_florida.json", [
         "jig"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "finesse_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3335,6 +3466,11 @@ defineContent("fish_key_west_florida.json", [
         "minnow"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "minnow_bait",
+      "rig": "split_shot_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3364,6 +3500,11 @@ defineContent("fish_key_west_florida.json", [
         "minnow"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "split_shot_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3430,6 +3571,11 @@ defineContent("fish_key_west_florida.json", [
         "jig"
       ],
       "min_line_lb": 35
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "drift_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3491,6 +3637,11 @@ defineContent("fish_key_west_florida.json", [
         "jig"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3553,6 +3704,11 @@ defineContent("fish_key_west_florida.json", [
         "crustacean"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "swimbait_hook_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3684,6 +3840,11 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 40
+    },
+    "perfect_setup": {
+      "hook": "mackerel_strip_bait",
+      "rig": "texas_rig",
+      "depth": "mid"
     }
   },
   {
@@ -3853,6 +4014,11 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "large_baitfish_bait",
+      "rig": "live_bait_rig",
+      "depth": "mid"
     }
   },
   {
@@ -4131,6 +4297,11 @@ defineContent("fish_key_west_florida.json", [
         "saltwater"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "squid_strip_bait",
+      "rig": "high_low_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4303,6 +4474,11 @@ defineContent("fish_key_west_florida.json", [
         "deep"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "paternoster_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4332,6 +4508,11 @@ defineContent("fish_key_west_florida.json", [
         "deep"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "surf_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4360,6 +4541,11 @@ defineContent("fish_key_west_florida.json", [
         "deep"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "shrimp_bait",
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4565,6 +4751,11 @@ defineContent("fish_lake_erie.json", [
         "insect",
         "jig"
       ]
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -4877,6 +5068,11 @@ defineContent("fish_lake_malawi.json", [
         "bread",
         "insect"
       ]
+    },
+    "perfect_setup": {
+      "hook": "maggots_bait",
+      "rig": "steel_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -4905,6 +5101,11 @@ defineContent("fish_lake_malawi.json", [
         "bread",
         "insect"
       ]
+    },
+    "perfect_setup": {
+      "hook": "dough_ball_bait",
+      "rig": "steel_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -4989,6 +5190,11 @@ defineContent("fish_lake_malawi.json", [
         "minnow",
         "spinner"
       ]
+    },
+    "perfect_setup": {
+      "hook": "minnow_bait",
+      "rig": "steel_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5096,6 +5302,11 @@ defineContent("fish_lake_malawi.json", [
         "insect",
         "spinner"
       ]
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -5124,6 +5335,11 @@ defineContent("fish_lake_malawi.json", [
         "insect",
         "minnow"
       ]
+    },
+    "perfect_setup": {
+      "hook": "grasshoppers_bait",
+      "rig": "steel_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -5192,6 +5408,11 @@ defineContent("fish_mozambique.json", [
         "worm"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "slip_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -5252,6 +5473,11 @@ defineContent("fish_mozambique.json", [
         "worm"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "finesse_rig",
+      "depth": "mid"
     }
   },
   {
@@ -5282,6 +5508,11 @@ defineContent("fish_mozambique.json", [
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "sweet_corn_bait",
+      "rig": "sabiki_fish_finder_rig",
+      "depth": "mid"
     }
   },
   {
@@ -5381,6 +5612,11 @@ defineContent("fish_mozambique.json", [
         "baitfish"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "leeches_bait",
+      "rig": "fixed_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -5412,6 +5648,11 @@ defineContent("fish_mozambique.json", [
         "baitfish"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "stand_up_rig",
+      "depth": "mid"
     }
   },
   {
@@ -5443,6 +5684,11 @@ defineContent("fish_mozambique.json", [
         "flash"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "steel_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -5501,6 +5747,11 @@ defineContent("fish_mozambique.json", [
         "flash"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": "leeches_bait",
+      "rig": "steel_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -5628,6 +5879,11 @@ defineContent("fish_mozambique.json", [
         "worm"
       ],
       "min_line_lb": 6
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "fixed_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -5689,6 +5945,11 @@ defineContent("fish_mozambique.json", [
         "baitfish"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "spinner_rig",
+      "depth": "mid"
     }
   },
   {
@@ -5785,6 +6046,11 @@ defineContent("fish_mozambique.json", [
         "flash"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "river_float_rig",
+      "depth": "mid"
     }
   },
   {
@@ -5958,6 +6224,11 @@ defineContent("fish_mozambique.json", [
         "baitfish"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "sabiki_fish_finder_rig",
+      "depth": "mid"
     }
   },
   {
@@ -6027,6 +6298,11 @@ defineContent("fish_mozambique.json", [
         "cutbait"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "squid_strip_bait",
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6057,6 +6333,11 @@ defineContent("fish_mozambique.json", [
         "jig"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "heavy_surf_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6117,6 +6398,11 @@ defineContent("fish_mozambique.json", [
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "finesse_rig",
+      "depth": "mid"
     }
   },
   {
@@ -6292,6 +6578,11 @@ defineContent("fish_mozambique.json", [
         "jig"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6322,6 +6613,11 @@ defineContent("fish_mozambique.json", [
         "worm"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "slip_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -6450,6 +6746,11 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -6876,6 +7177,11 @@ defineContent("fish_new_zealand.json", [
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "sabiki_fish_finder_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -6965,6 +7271,11 @@ defineContent("fish_new_zealand.json", [
         "flash"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "squid_strip_bait",
+      "rig": "spinner_rig",
+      "depth": "mid"
     }
   },
   {
@@ -7146,6 +7457,11 @@ defineContent("fish_new_zealand.json", [
         "jig"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "leeches_bait",
+      "rig": "live_bait_rig",
+      "depth": "mid"
     }
   },
   {
@@ -7175,6 +7491,11 @@ defineContent("fish_new_zealand.json", [
         "crustacean"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -7244,6 +7565,11 @@ defineContent("fish_new_zealand.json", [
         "minnow"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "minnow_bait",
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7312,6 +7638,11 @@ defineContent("fish_new_zealand.json", [
         "crustacean"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "shrimp_bait",
+      "rig": "swimbait_hook_rig",
+      "depth": "mid"
     }
   },
   {
@@ -7343,6 +7674,11 @@ defineContent("fish_new_zealand.json", [
         "cutbait"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "heavy_surf_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7434,6 +7770,11 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7596,6 +7937,11 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -7914,6 +8260,11 @@ defineContent("fish_new_zealand.json", [
         "minnow"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "minnow_bait",
+      "rig": "paternoster_rig",
+      "depth": "deep"
     }
   }
 ]);
@@ -7947,6 +8298,11 @@ defineContent("fish_nile_river_egypt.json", [
         "spinner"
       ],
       "min_line_lb": 45
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "football_jig_rig",
+      "depth": "deep"
     }
   },
   {
@@ -8112,6 +8468,11 @@ defineContent("fish_nile_river_egypt.json", [
         "crustacean",
         "shrimp"
       ]
+    },
+    "perfect_setup": {
+      "hook": "shrimp_bait",
+      "rig": "texas_rig",
+      "depth": "mid"
     }
   },
   {
@@ -8211,6 +8572,11 @@ defineContent("fish_nile_river_egypt.json", [
         "insect",
         "shrimp"
       ]
+    },
+    "perfect_setup": {
+      "hook": "maggots_bait",
+      "rig": "finesse_rig",
+      "depth": "mid"
     }
   },
   {
@@ -8240,6 +8606,11 @@ defineContent("fish_nile_river_egypt.json", [
         "minnow"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "swimbait_hook_rig",
+      "depth": "mid"
     }
   },
   {
@@ -8268,6 +8639,11 @@ defineContent("fish_nile_river_egypt.json", [
         "insect",
         "shrimp"
       ]
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "river_float_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -8524,6 +8900,11 @@ defineContent("fish_nile_river_egypt.json", [
         "worm",
         "cutbait"
       ]
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "spinner_rig",
+      "depth": "mid"
     }
   },
   {
@@ -8592,6 +8973,11 @@ defineContent("fish_nile_river_egypt.json", [
         "cutbait",
         "crustacean"
       ]
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "finesse_rig",
+      "depth": "mid"
     }
   },
   {
@@ -8743,6 +9129,11 @@ defineContent("fish_offshore_wreck.json", [
         "deep"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -8843,6 +9234,11 @@ defineContent("fish_osaka_bay.json", [
         "flash"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -8909,6 +9305,11 @@ defineContent("fish_osaka_bay.json", [
         "jig"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "slip_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -9019,6 +9420,11 @@ defineContent("fish_osaka_bay.json", [
         "baitfish",
         "jig"
       ]
+    },
+    "perfect_setup": {
+      "hook": "leeches_bait",
+      "rig": "split_shot_rig",
+      "depth": "mid"
     }
   },
   {
@@ -9160,6 +9566,11 @@ defineContent("fish_osaka_bay.json", [
         "spoon"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "dead_baitfish_bait",
+      "rig": "river_float_rig",
+      "depth": "mid"
     }
   },
   {
@@ -9305,6 +9716,11 @@ defineContent("fish_osaka_bay.json", [
         "minnow"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9412,6 +9828,11 @@ defineContent("fish_osaka_bay.json", [
         "baitfish"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -9469,6 +9890,11 @@ defineContent("fish_osaka_bay.json", [
         "jig"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "shrimp_bait",
+      "rig": "spinner_rig",
+      "depth": "mid"
     }
   },
   {
@@ -9496,6 +9922,11 @@ defineContent("fish_osaka_bay.json", [
         "shrimp",
         "crustacean"
       ]
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "texas_rig",
+      "depth": "mid"
     }
   },
   {
@@ -9659,6 +10090,11 @@ defineContent("fish_osaka_bay.json", [
         "worm"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "paternoster_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9724,6 +10160,11 @@ defineContent("fish_osaka_bay.json", [
         "jig"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -9752,6 +10193,11 @@ defineContent("fish_osaka_bay.json", [
         "shrimp"
       ],
       "min_line_lb": 14
+    },
+    "perfect_setup": {
+      "hook": "shrimp_bait",
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -10041,6 +10487,11 @@ defineContent("fish_river_bend.json", [
           "topwater"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -10162,6 +10613,11 @@ defineContent("fish_river_bend.json", [
           "swimbait"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "lipless_crankbait_lure",
+      "rig": "sliding_sinker_rig",
+      "depth": "deep"
     }
   },
   {
@@ -10539,6 +10995,11 @@ defineContent("fish_river_bend.json", [
           "flash"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "squid_strip_bait",
+      "rig": "spinner_rig",
+      "depth": "mid"
     }
   },
   {
@@ -10573,6 +11034,11 @@ defineContent("fish_river_bend.json", [
         "bottom"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -10612,6 +11078,11 @@ defineContent("fish_river_bend.json", [
         "drift"
       ],
       "max_line_visibility": 2
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "live_bait_rig",
+      "depth": "mid"
     }
   },
   {
@@ -10656,6 +11127,11 @@ defineContent("fish_river_bend.json", [
           "float"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "dough_ball_bait",
+      "rig": "drift_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -10875,6 +11351,11 @@ defineContent("fish_salt_jetty.json", [
         "crustacean"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "heavy_surf_rig",
+      "depth": "deep"
     }
   },
   {
@@ -11037,6 +11518,11 @@ defineContent("fish_salt_jetty.json", [
         "shrimp"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "surf_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -11069,6 +11555,14 @@ defineContent("fish_salt_jetty.json", [
         "baitfish"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "spinner_rig",
+      "depth": [
+        "mid",
+        "deep"
+      ]
     }
   },
   {
@@ -11095,6 +11589,11 @@ defineContent("fish_salt_jetty.json", [
         "saltwater"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "squid_strip_bait",
+      "rig": "high_low_rig",
+      "depth": "deep"
     }
   },
   {
@@ -12021,17 +12520,24 @@ defineContent("game_config.json", {
   "matching_slots": {
     "bonus_per_extra_slot": 2
   },
-  "_comment_targeting": "How much your setup decides which fish swims over (Angel, 2026-10-04). dislike_hook: a fish that does not want what is on your hook, or how your rig fishes it, is this many times as likely to come by (0.15 = about 7 times less often). wrong_time: the same for a fish that is not feeding at this hour or in this weather. Both still come by sometimes, so their hints keep teaching. one_in_by_rarity: with a fish's whole perfect_setup matched, and its time and weather right, it takes about 1 in this many of the fish that come by - so about 1 in this many casts. A rarity left out here gets no targeting, only catch.perfect_setup_bonus_per_field. Matching only some of the setup gives (fields matched / fields named) to the power partial_power of that: 2 of 3 is about half. max_total_share caps how much of the water targeted fish can take between them, so a setup that suits several rare fish at once never crowds out everything else. min_take_chance: a fish that would turn this setup down more often than not anyway (bait far too small or too big for it, too small for the rod to feel) gets no lift at all below this chance of taking it. Run node tools/check-targeting.mjs to see the real numbers for every fish. See js/game/bite.js.",
+  "_comment_targeting": "How much your setup decides which fish swims over (Angel, 2026-10-04). dislike_hook: a fish that does not want what is on your hook, or how your rig fishes it, is this many times as likely to come by (0.15 = about 7 times less often). wrong_time: the same for a fish that is not feeding at this hour or in this weather. Both still come by sometimes, so their hints keep teaching. one_in_by_rarity: with a fish's whole perfect_setup matched (uncommon fish got favourite setups too on 2026-10-09, Angel: bait alone brings them now and then, the full combo about 1 in 4), and its time and weather right, it takes about 1 in this many of the fish that come by - so about 1 in this many casts. A rarity left out here gets no targeting, only catch.perfect_setup_bonus_per_field. Matching only some of the setup gives (fields matched / fields named) to the power partial_power of that: 2 of 3 is about half. partial_power_by_rarity: a power for one rarity instead (uncommon 3, Angel 2026-10-09: bait and depth right but not the rig is about 1 in 13, so the full combo is worth chasing). no_ceiling_rarities: rarities that are only lifted, never held down - one_in_by_rarity normally also caps how often a fish of that rarity can bite, which would slow down an uncommon fish that already bites more often than 1 in 4 in a narrow pool. max_total_share caps how much of the water targeted fish can take between them, so a setup that suits several rare fish at once never crowds out everything else. min_take_chance: a fish that would turn this setup down more often than not anyway (bait far too small or too big for it, too small for the rod to feel) gets no lift at all below this chance of taking it. Run node tools/check-targeting.mjs to see the real numbers for every fish. See js/game/bite.js.",
   "targeting": {
     "dislike_hook": 0.15,
     "wrong_time": 0.3,
     "one_in_by_rarity": {
+      "uncommon": 4,
       "rare": 3,
       "epic": 20,
       "legendary": 45,
       "mythic": 100
     },
     "partial_power": 2,
+    "partial_power_by_rarity": {
+      "uncommon": 3
+    },
+    "no_ceiling_rarities": [
+      "uncommon"
+    ],
     "max_total_share": 0.8,
     "min_take_chance": 0.25
   },

@@ -240,6 +240,11 @@
           "float"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "grasshoppers_bait",
+      "rig": "slip_bobber_rig",
+      "depth": "mid"
     }
   },
   {
@@ -328,6 +333,17 @@
           "weedless"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": [
+        "cut_bait",
+        "curly_tail_grub_lure"
+      ],
+      "rig": [
+        "texas_rig",
+        "slip_sinker_rig"
+      ],
+      "depth": "mid"
     }
   },
   {
@@ -376,6 +392,11 @@
           "drift"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "split_shot_rig",
+      "depth": "mid"
     }
   },
   {
@@ -439,6 +460,11 @@
         "minnow",
         "spinner"
       ]
+    },
+    "perfect_setup": {
+      "hook": "minnow_bait",
+      "rig": "slip_bobber_rig",
+      "depth": "mid"
     }
   },
   {
@@ -464,6 +490,11 @@
       "bait_tags": [
         "insect"
       ]
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "fixed_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -494,6 +525,11 @@
         "crustacean"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "slip_sinker_rig",
+      "depth": "deep"
     }
   },
   {
@@ -521,6 +557,11 @@
         "insect",
         "crustacean"
       ]
+    },
+    "perfect_setup": {
+      "hook": "maggots_bait",
+      "rig": "fixed_bobber_rig",
+      "depth": "shallow"
     }
   },
   {

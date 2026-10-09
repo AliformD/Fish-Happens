@@ -75,6 +75,11 @@
           "topwater"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -196,6 +201,11 @@
           "swimbait"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "lipless_crankbait_lure",
+      "rig": "sliding_sinker_rig",
+      "depth": "deep"
     }
   },
   {
@@ -345,7 +355,10 @@
     },
     "perfect_setup": {
       "hook": "paddle_tail_swimbait_lure",
-      "rig": ["swimbait_hook_rig", "steel_predator_rig"],
+      "rig": [
+        "swimbait_hook_rig",
+        "steel_predator_rig"
+      ],
       "depth": "deep"
     }
   },
@@ -388,7 +401,10 @@
     },
     "perfect_setup": {
       "hook": "chicken_liver_bait",
-      "rig": ["sliding_sinker_rig", "steel_bottom_rig"],
+      "rig": [
+        "sliding_sinker_rig",
+        "steel_bottom_rig"
+      ],
       "depth": "deep"
     }
   },
@@ -567,6 +583,11 @@
           "flash"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "squid_strip_bait",
+      "rig": "spinner_rig",
+      "depth": "mid"
     }
   },
   {
@@ -601,6 +622,11 @@
         "bottom"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -640,6 +666,11 @@
         "drift"
       ],
       "max_line_visibility": 2
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "live_bait_rig",
+      "depth": "mid"
     }
   },
   {
@@ -684,6 +715,11 @@
           "float"
         ]
       }
+    },
+    "perfect_setup": {
+      "hook": "dough_ball_bait",
+      "rig": "drift_rig",
+      "depth": "shallow"
     }
   },
   {
