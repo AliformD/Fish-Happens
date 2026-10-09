@@ -12852,7 +12852,7 @@ defineContent("game_config.json", {
     "boat_rental_discount": 0.1,
     "boat_purchase_discount": 0.1
   },
-  "_comment_gear_helper": "The Gear Helper (Angel, 2026-10-08; plan: https://claude.ai/code/artifact/faabd5df-260d-480a-b22e-60eef9f93055). A dock character looks at your gear, Journal and the water right now and offers two goals to work on. It never names a fish or gear in code: everything is read from the content files, so fish and gear can be added, removed or rebalanced freely. See js/game/gear-helper.js. fee_by_tier: what one piece of advice costs, by the venue's tier; the first one is free. rare_from: the lowest rarity the 'chase something rare' goal counts. same_setup_margin: two setups this close (0.05 = 5%) count as equally good, and then the one kinder to your gear wins. little_gear_fish: when this many fish or fewer here bite on anything you own, money comes first so you can open boxes. goal_priority: which goal is offered first when several have an answer (higher first). chance_words: how odds are put into words for players, from the highest step down - no numbers are ever shown.",
+  "_comment_gear_helper": "The Gear Helper (Angel, 2026-10-08; plan: https://claude.ai/code/artifact/faabd5df-260d-480a-b22e-60eef9f93055). A dock character looks at your gear, Journal and the water right now and offers two goals to work on. It never names a fish or gear in code: everything is read from the content files, so fish and gear can be added, removed or rebalanced freely. See js/game/gear-helper.js. fee_by_tier: what one piece of advice costs, by the venue's tier; the first one is free. rare_from: the lowest rarity the 'chase something rare' goal counts. same_setup_margin: two setups this close (0.05 = 5%) count as equally good, and then the one kinder to your gear wins. little_gear_fish: when this many fish or fewer here bite on anything you own, money comes first so you can open boxes. goal_priority: which goal is offered first (discover_new = a setup likely to land a fish you have never caught, never named) when several have an answer (higher first). chance_words: how odds are put into words for players, from the highest step down - no numbers are ever shown.",
   "gear_helper": {
     "fee_by_tier": {
       "creek": 10,
@@ -12866,6 +12866,7 @@ defineContent("game_config.json", {
     "little_gear_fish": 3,
     "goal_priority": {
       "chase_rare": 30,
+      "discover_new": 25,
       "use_your_setup": 20,
       "make_money": 10
     },

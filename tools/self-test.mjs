@@ -10291,7 +10291,8 @@ group("Gear Helper screens - dock characters, fee and advice (Angel, 2026-10-09)
         analyseVenueForHelper, beginVenueAnalysis, chooseHelperGoals, findVenueHelper, payForGearHelper,
         computeGearHelperPriceNow, hasPaidForGearHelperNow, getGearHelperConfig, writeHelperAdvice,
         writeHelperGoalCard, writeHelperNothingWorks, listHelperSetupSlots, saveSetupSlots, loadSavedSetup,
-        nameFishForHelper, listKnownFacts, recordGlimpse, findById, addGear, makeNameAnagram, resolveSetupGear
+        nameFishForHelper, listKnownFacts, recordGlimpse, findById, addGear, makeNameAnagram, resolveSetupGear,
+        readableId
     } = api;
 
     // A player with every creek rod, line, lure and rig, who has glimpsed
@@ -10423,6 +10424,44 @@ group("Gear Helper screens - dock characters, fee and advice (Angel, 2026-10-09)
             const words = writeHelperNothingWorks(store, state).join(" ");
             return choice.nothingWorks && choice.offered.length === 0
                 && words.includes("Bait tab") && words.includes("Box");
+        })());
+
+    check("a brand new save gets two goals, one of them discovering a new species",
+        (function () {
+            const state = createNewGameState(store);
+            refreshWorld(store, state);
+            const choice = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            return choice.offered.length === 2 && choice.offered.some(goal => goal.id === "discover_new");
+        })());
+
+    check("discovering a new species never names the fish or its rarity",
+        (function () {
+            const state = wellStockedPlayer();
+            const analysis = analyseVenueForHelper(store, state);
+            const choice = chooseHelperGoals(store, state, analysis);
+            const goal = choice.available.find(item => item.id === "discover_new");
+            if (!goal) {
+                return false;
+            }
+            const advice = writeHelperAdvice(store, state, goal, choice);
+            const card = writeHelperGoalCard(store, state, goal);
+            const words = advice.says.concat(advice.tips, advice.facts, [card.title, card.line]).join(" ").toLowerCase();
+            return advice.facts.length === 0
+                && !analysis.fish.some(row => words.includes(row.catchable.name.toLowerCase())
+                    || words.includes(makeNameAnagram(row.catchable).toLowerCase()))
+                && !store.vocabulary.rarities.some(rarity => words.includes(readableId(rarity).toLowerCase()));
+        })());
+
+    check("once every fish here has been caught, there is nothing new to discover",
+        (function () {
+            const state = wellStockedPlayer();
+            for (const catchable of listCatchablesAtLocation(store, state.world.location)) {
+                state.journal[catchable.id] = { count: 1, biggestLb: null, biggestCaughtDay: null,
+                    biggestCaughtLocation: null, firstCaughtDay: 1, conditionsSeen: [], revealedFields: [] };
+            }
+            const analysis = analyseVenueForHelper(store, state);
+            return analysis.discoverSetup === null
+                && !chooseHelperGoals(store, state, analysis).available.some(goal => goal.id === "discover_new");
         })());
 
     check("Save as setup keeps the suggestion without equipping it, and Load puts it on",

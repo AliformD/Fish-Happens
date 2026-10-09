@@ -349,7 +349,8 @@ function getGearHelperConfig(store) {
         goalPriority: {
             chase_rare: numberOr(priority.chase_rare, 30),
             use_your_setup: numberOr(priority.use_your_setup, 20),
-            make_money: numberOr(priority.make_money, 10)
+            make_money: numberOr(priority.make_money, 10),
+            discover_new: numberOr(priority.discover_new, 25)
         },
         chanceWords: Array.isArray(config.chance_words) ? config.chance_words : []
     };
@@ -526,6 +527,8 @@ function estimateEquippedSetup(store, gameState) {
  *     onCurrentSetup: null, or { chance, depth }
  *   }]               - most likely to bite first
  *   moneySetup: null, or { setup, valuePerCast, escapeChance, likely: [{ catchable, chance }] }
+ *   discoverSetup: null, or { setup, chance, escapeChance, newFishCount } - the
+ *                    setup most likely to land a fish never caught or named
  * }
  */
 function analyseVenueForHelper(fullStore, gameState) {
@@ -560,8 +563,18 @@ function beginVenueAnalysis(fullStore, gameState) {
         valueById[catchable.id] = estimateHelperFishValue(store, gameState, catchable, world.location);
     }
 
+    // Fish the player has never landed and the Journal hasn't named - what
+    // "Discover a new species" goes after. Worked out once, from the save.
+    const newIds = fishHere
+        .filter(catchable => {
+            const entry = getJournalEntry(gameState, catchable.id);
+            return !(entry && entry.count > 0) && computeJournalPhase(store, gameState, catchable.id) < 3;
+        })
+        .map(catchable => catchable.id);
+
     const bestById = {};
     let moneyHeld = null;
+    let discoverHeld = null;
     let nextIndex = 0;
 
     function trySetup(setup) {
@@ -586,6 +599,16 @@ function beginVenueAnalysis(fullStore, gameState) {
         if (valuePerCast > 0 && beatsHeldSetup(valuePerCast, upkeep, moneyHeld, config.sameSetupMargin)) {
             moneyHeld = { setup: setup, score: valuePerCast, upkeep: upkeep, escapeChance: escapeChance,
                 byId: estimate.byId };
+        }
+
+        // How likely this setup is to bring in something new, counting only
+        // fish that stay on the hook.
+        let newChance = 0;
+        for (const contentId of newIds) {
+            newChance += (estimate.byId[contentId] || 0) * (1 - escapeChance);
+        }
+        if (newChance > 0 && beatsHeldSetup(newChance, upkeep, discoverHeld, config.sameSetupMargin)) {
+            discoverHeld = { setup: setup, score: newChance, upkeep: upkeep, escapeChance: escapeChance };
         }
     }
 
@@ -641,7 +664,13 @@ function beginVenueAnalysis(fullStore, gameState) {
             season: world.season,
             setupCount: setups.length,
             fish: fish,
-            moneySetup: moneySetup
+            moneySetup: moneySetup,
+            discoverSetup: discoverHeld ? {
+                setup: discoverHeld.setup,
+                chance: discoverHeld.score,
+                escapeChance: discoverHeld.escapeChance,
+                newFishCount: newIds.length
+            } : null
         };
     }
 
@@ -790,6 +819,21 @@ function chooseHelperGoals(store, gameState, analysis) {
         });
     }
 
+    // discover_new: the setup most likely to land a fish the player has
+    // never caught. It never says which fish, or how rare (plan honesty
+    // rule: the helper must not be a cheap way round the Journal).
+    if (analysis.discoverSetup) {
+        available.push({
+            id: "discover_new",
+            priority: config.goalPriority.discover_new,
+            catchable: null,
+            setup: analysis.discoverSetup.setup,
+            chance: analysis.discoverSetup.chance,
+            valuePerCast: 0,
+            facts: null
+        });
+    }
+
     // Nothing here bites on anything they own: no goals at all, so nothing
     // is offered or charged for - the helper just suggests boxes.
     const offered = nothingWorks ? [] : available.slice().sort((first, second) => second.priority - first.priority).slice(0, 2);
@@ -925,6 +969,10 @@ function writeHelperGoalCard(store, gameState, goal) {
         return { title: "Use what you've got on",
             line: "Your setup already suits a fish in your Journal." };
     }
+    if (goal.id === "discover_new") {
+        return { title: "Discover a new species",
+            line: "Go after something you've never caught here." };
+    }
     if (goal.id === "make_money") {
         return { title: "Make some money",
             line: "The setup from your bag that should earn the most here." };
@@ -957,6 +1005,10 @@ function writeHelperAdvice(store, gameState, goal, choice) {
         says.push("What you've got on already suits the one in your Journal as \"" + name + "\".");
         says.push("Fish it in " + goal.setup.depth + " water. Each cast, you've "
             + describeHelperChance(store, goal.chance) + " at one.");
+    } else if (goal.id === "discover_new") {
+        says.push("There's something here you've never landed, and it'd take this right now.");
+        says.push("I won't spoil what it is. Each cast, you've " + describeHelperChance(store, goal.chance)
+            + " at something new.");
     } else if (goal.id === "make_money") {
         says.push("Out of everything in your bag, this should earn you the most here.");
         const named = (goal.likely || []).filter(item => item.isNamed).slice(0, 3)
