@@ -58,6 +58,16 @@ function joinWithOr(items) {
 }
 
 /**
+ * The same as joinWithOr, with "and": "worm, minnow and shrimp".
+ */
+function joinWithAnd(items) {
+    if (items.length <= 1) {
+        return items.length === 1 ? String(items[0]) : "nothing";
+    }
+    return items.slice(0, items.length - 1).join(", ") + " and " + items[items.length - 1];
+}
+
+/**
  * Puts "a" or "an" in front of a word, whichever sounds right.
  *
  * Rarity names get shown in sentences all over the game, and "a Uncommon"

@@ -147,7 +147,10 @@ const NAMES_THE_TOOLS_USE = [
     "BITE_REQUIREMENTS",
     "listOwnedGearForHelper", "listHelperSetups", "estimateBitesPerCast", "estimateHelperFishValue",
     "describeHelperChance", "describeHelperSetup", "analyseVenueForHelper",
-    "getGearHelperConfig", "chooseHelperGoals", "listKnownFacts", "computeGearHelperFee"
+    "getGearHelperConfig", "chooseHelperGoals", "listKnownFacts", "computeGearHelperFee",
+    "beginVenueAnalysis", "findVenueHelper", "describeGearHelperMoment", "hasPaidForGearHelperNow",
+    "computeGearHelperPriceNow", "payForGearHelper", "writeHelperGoalCard", "writeHelperAdvice",
+    "writeHelperNothingWorks", "listHelperSetupSlots", "saveSetupSlots", "joinWithAnd", "nameFishForHelper"
 ];
 
 /**

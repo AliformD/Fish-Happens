@@ -2369,6 +2369,89 @@ body.reduce-motion .cast-button::after {
     margin-top: 8px;
 }
 
+/* --- Gear Helper ----------------------------------------------------------
+   The dock character's panel on the Gear screen (js/ui/view-gear-helper.js). */
+
+.gear-helper-speech {
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: var(--corner-small);
+    border-left: 3px solid var(--colour-gold);
+    background-color: var(--colour-raised);
+}
+
+.gear-helper-speech p {
+    margin: 4px 0 0;
+}
+
+.gear-helper-speaker {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--colour-gold);
+}
+
+.gear-helper-thinking {
+    color: var(--colour-text-quiet);
+    font-style: italic;
+}
+
+.gear-helper-progress {
+    height: 6px;
+    border-radius: 3px;
+    background-color: var(--colour-line);
+    overflow: hidden;
+}
+
+.gear-helper-progress-fill {
+    height: 100%;
+    width: 0;
+    background-color: var(--colour-gold);
+    transition: width var(--motion-fast) linear;
+}
+
+/* One of the two goals to pick from. */
+.gear-helper-goal {
+    display: block;
+    width: 100%;
+    min-height: var(--tap-target);
+    margin-top: 8px;
+    padding: 10px 12px;
+    text-align: left;
+    border-radius: var(--corner-small);
+    border: 1px solid var(--colour-gold);
+    background-color: var(--colour-raised);
+    color: var(--colour-text);
+}
+
+.gear-helper-goal-title {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 700;
+}
+
+.gear-helper-goal-line {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--colour-text-quiet);
+}
+
+.gear-helper-heading {
+    margin: 12px 0 4px;
+    font-size: 0.95rem;
+}
+
+.gear-helper-fact {
+    margin: 2px 0;
+    font-size: 0.9rem;
+}
+
+/* Gear the helper suggested, lit up in the bag. It never equips it. */
+.gear-card.gear-helper-pick {
+    border-color: var(--colour-gold);
+    box-shadow: 0 0 0 2px var(--colour-gold);
+}
+
 /* --- Saved setups ----------------------------------------------------------*/
 
 .saved-setup {

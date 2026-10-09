@@ -154,6 +154,12 @@ function createNewGameState(store) {
         equippedSetup: equippedSetup,
         savedSetups: [],
 
+        // The Gear Helper (gear-helper.js): how many times advice has been
+        // bought (the first is free), and the moment the last payment covers
+        // - asking again is free until the place, day, time or weather moves.
+        gearHelperUses: 0,
+        gearHelperPaidFor: null,
+
         inventory: {
             gear: gearInventory,
             bait: baitInventory,
