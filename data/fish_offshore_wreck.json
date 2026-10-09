@@ -24,6 +24,11 @@
         "deep"
       ],
       "min_line_lb": 30
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "heavy_bait_rig",
+      "depth": "deep"
     }
   },
   {

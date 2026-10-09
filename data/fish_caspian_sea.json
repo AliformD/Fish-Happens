@@ -373,6 +373,11 @@
         "bread",
         "insect"
       ]
+    },
+    "perfect_setup": {
+      "hook": "dough_ball_bait",
+      "rig": "live_bait_rig",
+      "depth": "mid"
     }
   },
   {
@@ -430,6 +435,11 @@
         "jig"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -676,6 +686,11 @@
         "dough"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "steel_bottom_rig",
+      "depth": "deep"
     }
   }
 ]

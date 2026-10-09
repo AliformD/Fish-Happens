@@ -27,6 +27,11 @@
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "sabiki_fish_finder_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -116,6 +121,11 @@
         "flash"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "squid_strip_bait",
+      "rig": "spinner_rig",
+      "depth": "mid"
     }
   },
   {
@@ -297,6 +307,11 @@
         "jig"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "leeches_bait",
+      "rig": "live_bait_rig",
+      "depth": "mid"
     }
   },
   {
@@ -326,6 +341,11 @@
         "crustacean"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "crawler_harness_rig",
+      "depth": "mid"
     }
   },
   {
@@ -395,6 +415,11 @@
         "minnow"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "minnow_bait",
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -463,6 +488,11 @@
         "crustacean"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "shrimp_bait",
+      "rig": "swimbait_hook_rig",
+      "depth": "mid"
     }
   },
   {
@@ -494,6 +524,11 @@
         "cutbait"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "heavy_surf_rig",
+      "depth": "deep"
     }
   },
   {
@@ -585,6 +620,11 @@
         "deep"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "crickets_bait",
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -747,6 +787,11 @@
         "deep"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "cut_bait",
+      "rig": "heavy_bottom_rig",
+      "depth": "deep"
     }
   },
   {
@@ -1065,6 +1110,11 @@
         "minnow"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "minnow_bait",
+      "rig": "paternoster_rig",
+      "depth": "deep"
     }
   }
 ]

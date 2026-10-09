@@ -54,7 +54,8 @@ function findGearOfRarity(store, poolName, rarityName, tierName) {
         if (tierName && gearItem.tier !== undefined && gearItem.tier !== tierName) {
             continue;
         }
-        if (gearItem.rarity === rarityName || gearItem.rarity === undefined) {
+        if (gearItem.rarity === rarityName || gearItem.rarity === undefined
+            || boxBaitRollsRarity(store, gearItem)) {
             matching.push(gearItem);
         }
     }
@@ -259,12 +260,17 @@ function tierChoicesFor(rolledTier, tackleBox) {
  * A rarity-bearing gear entry needs nothing - its instance falls back to the
  * content's own rarity exactly as it always has. A rarity-less entry
  * (roadmap 3) needs its rolled rarity written onto the instance being
- * created, or it would read as indestructible. Shared by every place that
+ * created, or it would read as indestructible. A bait always passes its
+ * rolled rarity on, because that decides how big its stack is (box_bait in
+ * game_config, see computeBoxBaitUses in inventory.js). Shared by every place that
  * turns a pull result into an owned instance - openTackleBox below, and the
  * special-grant loop in cast.js's finishCastLanded.
  */
 function rarityToStampOnInstance(result) {
-    return result.gear.rarity === undefined ? result.rarityGiven : undefined;
+    if (result.gear.rarity === undefined || result.gear._storeName === "baits") {
+        return result.rarityGiven;
+    }
+    return undefined;
 }
 
 /**
@@ -664,7 +670,7 @@ function overflowSellPrice(store, result) {
     if (overflowStoreName(result) === "bait") {
         const fullStack = {
             contentId: result.gear.id,
-            usesRemaining: typeof result.gear.uses === "number" ? result.gear.uses : 1
+            usesRemaining: computeBoxBaitUses(store, result.gear, result.rarityGiven)
         };
         return baitSellPrice(store, result.gear, fullStack);
     }

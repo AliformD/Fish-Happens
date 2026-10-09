@@ -181,7 +181,8 @@ function buildSpawnPool(store, gear, worldState, gameState) {
         item.spawnBoost = computeSpawnBoost(store, gameState, item.catchable);
         item.finalWeight = item.finalWeight * (1 + item.spawnBoost)
             * computeInterestMultiplier(store, item.catchable, conditions)
-            * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather);
+            * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather)
+            * computeMatchingSlotsMultiplier(store, item.catchable, gear, conditions.location);
     }
     applyTargeting(store, weighted, conditions, perfectSetupContext, gear);
 
@@ -210,6 +211,41 @@ function buildSpawnPool(store, gear, worldState, gameState) {
 // ---------------------------------------------------------------------------
 
 /**
+ * Matching slots stack (Angel, 2026-10-09). Counts how many of the bait,
+ * lure and rig carry something this fish wants - a tag from its bait_tags,
+ * or for the rig a tag from its rig_tags too - and gives it
+ * matching_slots.bonus_per_extra_slot for every match after the first. Bait
+ * alone works; the right bait on the right rig, or with a lure that suits
+ * the fish too, pulls it in harder. A fish that wants nothing in particular,
+ * and anything that isn't a fish, gets 1.
+ */
+function computeMatchingSlotsMultiplier(store, catchable, gear, locationId) {
+    const config = (store.gameConfig || {}).matching_slots || {};
+    const bonus = typeof config.bonus_per_extra_slot === "number" ? config.bonus_per_extra_slot : 1;
+    if (bonus === 1 || !catchable || catchable.type !== "fish" || !gear) {
+        return 1;
+    }
+
+    const requires = requirementsAt(catchable, locationId) || {};
+    const baitTags = Array.isArray(requires.bait_tags) ? requires.bait_tags : [];
+    const rigTags = Array.isArray(requires.rig_tags) ? requires.rig_tags : [];
+    if (baitTags.length === 0 && rigTags.length === 0) {
+        return 1;
+    }
+
+    function carriesAny(item, wanted) {
+        return !!item && Array.isArray(item.tags) && item.tags.some(tag => wanted.includes(tag));
+    }
+
+    let matches = 0;
+    if (carriesAny(gear.bait, baitTags)) { matches += 1; }
+    if (carriesAny(gear.lure, baitTags)) { matches += 1; }
+    if (carriesAny(gear.rig, baitTags) || carriesAny(gear.rig, rigTags)) { matches += 1; }
+
+    return Math.pow(bonus, Math.max(0, matches - 1));
+}
+
+/**
  * Reads the targeting block out of game_config, with sane fallbacks. A
  * missing block switches targeting off: every multiplier is 1.
  */
@@ -224,7 +260,9 @@ function getTargetingConfig(store) {
         dislikeHook: Math.max(0, numberOr("dislike_hook", 1)),
         wrongTime: Math.max(0, numberOr("wrong_time", 1)),
         oneInByRarity: config.one_in_by_rarity || {},
+        noCeilingRarities: Array.isArray(config.no_ceiling_rarities) ? config.no_ceiling_rarities : [],
         partialPower: Math.max(0, numberOr("partial_power", 2)),
+        partialPowerByRarity: config.partial_power_by_rarity || {},
         maxTotalShare: Math.max(0, Math.min(0.95, numberOr("max_total_share", 0.8))),
         minTakeChance: Math.max(0, Math.min(1, numberOr("min_take_chance", 0.25)))
     };
@@ -359,7 +397,11 @@ function computeTargetShare(store, catchable, conditions, perfectSetupContext) {
     if (failed !== null && failed !== "max_line_visibility") {
         return 0;
     }
-    return Math.pow(matched, config.partialPower) / oneIn;
+    // A rarity can have its own power (targeting.partial_power_by_rarity),
+    // so a half-matched uncommon fades faster than a half-matched rare.
+    const ownPower = config.partialPowerByRarity[catchable.rarity];
+    const power = typeof ownPower === "number" ? Math.max(0, ownPower) : config.partialPower;
+    return Math.pow(matched, power) / oneIn;
 }
 
 /**
@@ -445,7 +487,10 @@ function applyTargeting(store, weighted, conditions, perfectSetupContext, gear) 
         }
         const lift = (1 + (item.spawnBoost || 0))
             * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather);
-        const ceiling = Math.min(1, lift / oneIn / castsLeftForFish);
+        // A rarity in no_ceiling_rarities is only ever lifted to its target,
+        // never held down to it (uncommon fish, Angel 2026-10-09).
+        const ceiling = config.noCeilingRarities.includes(item.catchable.rarity)
+            ? 1 : Math.min(1, lift / oneIn / castsLeftForFish);
         const natural = castRate(takingWeight, takerWeight);
         // A fish this setup mostly can't hook (the bait far too small for
         // it, say) isn't brought over to only turn it down: no lift for it.

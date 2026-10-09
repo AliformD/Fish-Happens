@@ -139,13 +139,40 @@ function findBaitStack(gameState, baitContentId) {
 }
 
 /**
+ * Whether a Bait Box rolls its own rarity for this bait (game_config's
+ * box_bait.rolls_rarity, Angel 2026-10-09). When it does, a bait is a
+ * candidate at every rarity in a box, the same as a rarity-less lure or rig,
+ * and the rarity it lands on decides the size of the stack.
+ */
+function boxBaitRollsRarity(store, gearItem) {
+    const config = (store.gameConfig || {}).box_bait || {};
+    return config.rolls_rarity === true && !!gearItem && gearItem._storeName === "baits";
+}
+
+/**
+ * How many casts a stack of this bait holds. With no rarity (the Bait tab,
+ * the dev tools) it is the bait's own uses. A box pull multiplies that by
+ * box_bait.uses_multiplier_by_rarity for the rarity it rolled, so a rare
+ * Crab is five normal stacks in one.
+ */
+function computeBoxBaitUses(store, baitEntry, rolledRarity) {
+    const usesPerStack = typeof baitEntry.uses === "number" ? baitEntry.uses : 1;
+    const config = (store.gameConfig || {}).box_bait || {};
+    const multipliers = config.uses_multiplier_by_rarity || {};
+    const multiplier = config.rolls_rarity === true && rolledRarity
+        && typeof multipliers[rolledRarity] === "number"
+        ? multipliers[rolledRarity] : 1;
+    return Math.max(1, Math.round(usesPerStack * multiplier));
+}
+
+/**
  * Stows a bait a tackle box or special-item grant handed over - the same
  * restock-or-create move buyBait makes, since a bait pull has no separate
  * per-copy identity to track the way a rod or lure instance does. Returns
  * the stack, or null when there was no room for a brand new one.
  */
-function stowGrantedBait(store, gameState, baitEntry) {
-    const usesPerStack = typeof baitEntry.uses === "number" ? baitEntry.uses : 1;
+function stowGrantedBait(store, gameState, baitEntry, rolledRarity) {
+    const usesPerStack = computeBoxBaitUses(store, baitEntry, rolledRarity);
     const existingStack = findBaitStack(gameState, baitEntry.id);
 
     if (existingStack) {
@@ -180,7 +207,7 @@ function stowGrantedBait(store, gameState, baitEntry) {
 function stowGrantedGear(store, gameState, contentId, rolledRarity) {
     const entry = store.byId[contentId];
     if (entry && entry._storeName === "baits") {
-        return stowGrantedBait(store, gameState, entry);
+        return stowGrantedBait(store, gameState, entry, rolledRarity);
     }
     return addGear(store, gameState, contentId, rolledRarity);
 }

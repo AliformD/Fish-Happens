@@ -26,6 +26,11 @@
         "worm"
       ],
       "min_line_lb": 10
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "slip_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -86,6 +91,11 @@
         "worm"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "finesse_rig",
+      "depth": "mid"
     }
   },
   {
@@ -116,6 +126,11 @@
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "sweet_corn_bait",
+      "rig": "sabiki_fish_finder_rig",
+      "depth": "mid"
     }
   },
   {
@@ -215,6 +230,11 @@
         "baitfish"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "leeches_bait",
+      "rig": "fixed_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -246,6 +266,11 @@
         "baitfish"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "stand_up_rig",
+      "depth": "mid"
     }
   },
   {
@@ -277,6 +302,11 @@
         "flash"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "steel_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -335,6 +365,11 @@
         "flash"
       ],
       "min_line_lb": 8
+    },
+    "perfect_setup": {
+      "hook": "leeches_bait",
+      "rig": "steel_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -462,6 +497,11 @@
         "worm"
       ],
       "min_line_lb": 6
+    },
+    "perfect_setup": {
+      "hook": "mussel_bait",
+      "rig": "fixed_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -523,6 +563,11 @@
         "baitfish"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "chicken_liver_bait",
+      "rig": "spinner_rig",
+      "depth": "mid"
     }
   },
   {
@@ -619,6 +664,11 @@
         "flash"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "river_float_rig",
+      "depth": "mid"
     }
   },
   {
@@ -792,6 +842,11 @@
         "baitfish"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "nightcrawler_bait",
+      "rig": "sabiki_fish_finder_rig",
+      "depth": "mid"
     }
   },
   {
@@ -861,6 +916,11 @@
         "cutbait"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "squid_strip_bait",
+      "rig": "deep_jigging_rig",
+      "depth": "deep"
     }
   },
   {
@@ -891,6 +951,11 @@
         "jig"
       ],
       "min_line_lb": 25
+    },
+    "perfect_setup": {
+      "hook": "sardine_bait",
+      "rig": "heavy_surf_rig",
+      "depth": "deep"
     }
   },
   {
@@ -951,6 +1016,11 @@
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "anchovy_bait",
+      "rig": "finesse_rig",
+      "depth": "mid"
     }
   },
   {
@@ -1126,6 +1196,11 @@
         "jig"
       ],
       "min_line_lb": 20
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "deep_drop_rig",
+      "depth": "deep"
     }
   },
   {
@@ -1156,6 +1231,11 @@
         "worm"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "slip_bobber_rig",
+      "depth": "shallow"
     }
   },
   {
@@ -1284,6 +1364,11 @@
         "deep"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "small_baitfish_bait",
+      "rig": "electric_deep_drop_rig",
+      "depth": "deep"
     }
   },
   {

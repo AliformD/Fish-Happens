@@ -53,6 +53,11 @@
         "crustacean"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "heavy_surf_rig",
+      "depth": "deep"
     }
   },
   {
@@ -215,6 +220,11 @@
         "shrimp"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "crab_bait",
+      "rig": "surf_bait_rig",
+      "depth": "deep"
     }
   },
   {
@@ -247,6 +257,14 @@
         "baitfish"
       ],
       "min_line_lb": 12
+    },
+    "perfect_setup": {
+      "hook": "shiner_bait",
+      "rig": "spinner_rig",
+      "depth": [
+        "mid",
+        "deep"
+      ]
     }
   },
   {
@@ -273,6 +291,11 @@
         "saltwater"
       ],
       "min_line_lb": 15
+    },
+    "perfect_setup": {
+      "hook": "squid_strip_bait",
+      "rig": "high_low_rig",
+      "depth": "deep"
     }
   },
   {
