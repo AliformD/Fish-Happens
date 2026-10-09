@@ -836,6 +836,17 @@ function buyJournalInfo(store, gameState, contentId) {
 }
 
 /**
+ * The names of every bait on the Shop's Bait tab carrying at least one of
+ * these tags, A to Z.
+ */
+function listBaitsWithAnyTag(store, tags) {
+    return (store.lists.baits || [])
+        .filter(bait => (bait.tags || []).some(tag => tags.includes(tag)))
+        .map(bait => bait.name)
+        .sort();
+}
+
+/**
  * Everything a fish needs, in the order a card reveals it - where it lives,
  * then how deep, what it bites on, how it's fished (the rig), when, and what
  * line it takes. Only the requirements this fish actually has are listed;
@@ -871,7 +882,12 @@ function listFishRequirements(store, catchable, locationId) {
         rows.push({ key: "depth", label: "Depth", value: joinWords(requires.depth) + " water" });
     }
     if (Array.isArray(requires.bait_tags) && requires.bait_tags.length > 0) {
-        rows.push({ key: "bait_tags", label: "Bites on", value: joinWords(requires.bait_tags) });
+        // Every bait is on the Shop's Bait tab at every venue, so name the
+        // ones that fit - the easy way to go after this fish (Angel,
+        // 2026-10-09, a crustacean fish at the creek looked untargetable).
+        const shopBaits = listBaitsWithAnyTag(store, requires.bait_tags);
+        rows.push({ key: "bait_tags", label: "Bites on", value: joinWords(requires.bait_tags)
+            + (shopBaits.length > 0 ? ". On the Bait tab: " + shopBaits.join(", ") : "") });
     }
     if (Array.isArray(requires.rig_tags) && requires.rig_tags.length > 0) {
         rows.push({ key: "rig_tags", label: "Rig", value: requires.rig_tags

@@ -345,7 +345,7 @@
     },
     "perfect_setup": {
       "hook": "paddle_tail_swimbait_lure",
-      "rig": "steel_predator_rig",
+      "rig": ["swimbait_hook_rig", "steel_predator_rig"],
       "depth": "deep"
     }
   },
@@ -388,7 +388,7 @@
     },
     "perfect_setup": {
       "hook": "chicken_liver_bait",
-      "rig": "steel_bottom_rig",
+      "rig": ["sliding_sinker_rig", "steel_bottom_rig"],
       "depth": "deep"
     }
   },

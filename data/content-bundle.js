@@ -15,6 +15,7 @@ defineContent("baits.json", [
   {
     "id": "worm_bait",
     "name": "Worm",
+    "excluded_from_boxes": true,
     "tier": "creek",
     "size": "small",
     "rarity": "common",
@@ -2612,9 +2613,9 @@ defineContent("fish_cypress_creek_texas.json", [
     "perfect_setup": {
       "hook": [
         "shiner_bait",
-        "paddle_tail_swimbait_lure"
+        "minnow_plastic_lure"
       ],
-      "rig": "river_float_rig",
+      "rig": "slip_bobber_rig",
       "depth": "mid"
     }
   },
@@ -2648,9 +2649,9 @@ defineContent("fish_cypress_creek_texas.json", [
     "perfect_setup": {
       "hook": [
         "dead_baitfish_bait",
-        "paddle_tail_shad_lure"
+        "minnow_plastic_lure"
       ],
-      "rig": "texas_rig",
+      "rig": "weighted_hook_rig",
       "depth": "mid"
     }
   }
@@ -10310,7 +10311,10 @@ defineContent("fish_river_bend.json", [
     },
     "perfect_setup": {
       "hook": "paddle_tail_swimbait_lure",
-      "rig": "steel_predator_rig",
+      "rig": [
+        "swimbait_hook_rig",
+        "steel_predator_rig"
+      ],
       "depth": "deep"
     }
   },
@@ -10353,7 +10357,10 @@ defineContent("fish_river_bend.json", [
     },
     "perfect_setup": {
       "hook": "chicken_liver_bait",
-      "rig": "steel_bottom_rig",
+      "rig": [
+        "sliding_sinker_rig",
+        "steel_bottom_rig"
+      ],
       "depth": "deep"
     }
   },
@@ -11507,6 +11514,18 @@ defineContent("game_config.json", {
     "chance": 0.07,
     "max_extra": 5
   },
+  "_comment_box_bait": "Bait that comes out of a Bait Box (Angel, 2026-10-09). The box rolls a rarity for the bait the same way it does for most lures and rigs, and the rarity decides how big the stack is: the bait's normal stack (its uses in baits.json, what the Bait tab sells) times uses_multiplier_by_rarity. So a common Crab is 12 casts and a legendary one is 240. The Bait tab always sells the plain 1x stack. Set rolls_rarity to false to go back to box bait being one normal stack at the bait's own rarity. Worms are excluded_from_boxes in baits.json because they are free and never run out.",
+  "box_bait": {
+    "rolls_rarity": true,
+    "uses_multiplier_by_rarity": {
+      "common": 1,
+      "uncommon": 2.5,
+      "rare": 5,
+      "epic": 10,
+      "legendary": 20,
+      "mythic": 40
+    }
+  },
   "_comment_journal_cards": "The Journal's four card phases (Angel, 2026-09-27). Phase 1 is '?????'. Phase 2 comes from a glimpse - a fish that swam off from your bait or got away on the line - and shows its name jumbled up plus the hints it left. Phase 3 is the first catch: the real name and your first-found details. Phase 4 comes at full_info_catches catches and shows everything the fish needs (place, depth, time, bait, line and so on); the catches in between reveal those one bit at a time. A fish never seen at all (phase 1) can be bought up to phase 2 for buy_spotted_info_multiplier times its value, but only while you are fishing at a venue it lives in (Angel, 2026-10-01) - that gets its jumbled name plus a rumour or two about where and when it feeds. From phase 2 on the player can pay to jump ahead to phase 3 or 4 - the price is the fish's value times buy_basic_info_multiplier or buy_full_info_multiplier, never below min_price. Paying only buys the information, not the catch. All four prices were cut to a quarter of what they were (Angel, 2026-10-04 - up to 500-800 for one fish was far more than intended; it should be grindable, not pocket change). The fish's value is its base_value times the tier price of the first place it lives.",
   "journal_cards": {
     "full_info_catches": 5,
@@ -11997,6 +12016,10 @@ defineContent("game_config.json", {
       "lake": 0.1667,
       "ocean": 0.1667
     }
+  },
+  "_comment_matching_slots": "Matching slots stack (Angel, 2026-10-09). Your bait, lure and rig each count as a match for a fish when they carry something it wants (one of its bait_tags, or for the rig one of its rig_tags too). Every match after the first multiplies that fish's chance to swim over by bonus_per_extra_slot, so the right bait on the right rig, or a bait and a lure together, pulls a fish in harder than bait alone: 2 means two matches are 2x and all three are 4x. 1 turns it off. Rare and rarer fish on their favourite setup are still held to targeting.one_in_by_rarity below, so this mostly changes common and uncommon fish. See computeMatchingSlotsMultiplier in js/game/bite.js.",
+  "matching_slots": {
+    "bonus_per_extra_slot": 2
   },
   "_comment_targeting": "How much your setup decides which fish swims over (Angel, 2026-10-04). dislike_hook: a fish that does not want what is on your hook, or how your rig fishes it, is this many times as likely to come by (0.15 = about 7 times less often). wrong_time: the same for a fish that is not feeding at this hour or in this weather. Both still come by sometimes, so their hints keep teaching. one_in_by_rarity: with a fish's whole perfect_setup matched, and its time and weather right, it takes about 1 in this many of the fish that come by - so about 1 in this many casts. A rarity left out here gets no targeting, only catch.perfect_setup_bonus_per_field. Matching only some of the setup gives (fields matched / fields named) to the power partial_power of that: 2 of 3 is about half. max_total_share caps how much of the water targeted fish can take between them, so a setup that suits several rare fish at once never crowds out everything else. min_take_chance: a fish that would turn this setup down more often than not anyway (bait far too small or too big for it, too small for the rod to feel) gets no lift at all below this chance of taking it. Run node tools/check-targeting.mjs to see the real numbers for every fish. See js/game/bite.js.",
   "targeting": {
@@ -14048,6 +14071,98 @@ defineContent("lures.json", [
     "bite_speed_mod": 1.25,
     "value": 90,
     "description": "Salmon, pike, ocean predators. Heavy flash + distance."
+  },
+  {
+    "id": "trolling_crankbait_lure",
+    "name": "Trolling Crankbait",
+    "tier": "lake",
+    "size": "medium",
+    "tags": [
+      "crankbait",
+      "deep"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "walleye": 3.2,
+      "pike": 2.8,
+      "percid": 2.5,
+      "trout": 2.3
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1,
+    "value": 85,
+    "description": "Walleye, pike, lake trout. A long-lipped crankbait built to dive deep behind a moving boat."
+  },
+  {
+    "id": "bucktail_spinner_lure",
+    "name": "Bucktail Spinner",
+    "tier": "lake",
+    "size": "large",
+    "tags": [
+      "spinner",
+      "flash"
+    ],
+    "family_weight_mods": {
+      "pike": 3.5,
+      "bass": 2.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 88,
+    "description": "Pike, muskie, big bass. A big blade over a hair skirt that thumps through open water."
+  },
+  {
+    "id": "trolling_spoon_lure",
+    "name": "Trolling Spoon",
+    "tier": "ocean",
+    "size": "medium",
+    "tags": [
+      "spoon",
+      "flash"
+    ],
+    "depth_bonus": [
+      "deep"
+    ],
+    "family_weight_mods": {
+      "mackerel": 3,
+      "tuna": 2.8,
+      "jack": 2.5,
+      "dolphinfish": 2.5,
+      "barracuda": 2.5,
+      "wahoo": 2.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 92,
+    "description": "Mackerel, tuna, jacks, mahi. A thin flashing spoon trolled fast behind the boat."
+  },
+  {
+    "id": "saltwater_spinner_lure",
+    "name": "Saltwater Spinner",
+    "tier": "ocean",
+    "size": "small",
+    "tags": [
+      "spinner",
+      "flash"
+    ],
+    "family_weight_mods": {
+      "jack": 2.5,
+      "seabass": 2.5
+    },
+    "type_weight_mods": {
+      "junk": 0.6
+    },
+    "bite_speed_mod": 1.25,
+    "value": 60,
+    "description": "Jacks, sea bass, inshore fish. A corrosion-proof inline spinner for the surf and jetties."
   },
   {
     "id": "soft_plastic_worm_lure",

@@ -558,9 +558,9 @@
     "perfect_setup": {
       "hook": [
         "shiner_bait",
-        "paddle_tail_swimbait_lure"
+        "minnow_plastic_lure"
       ],
-      "rig": "river_float_rig",
+      "rig": "slip_bobber_rig",
       "depth": "mid"
     }
   },
@@ -594,9 +594,9 @@
     "perfect_setup": {
       "hook": [
         "dead_baitfish_bait",
-        "paddle_tail_shad_lure"
+        "minnow_plastic_lure"
       ],
-      "rig": "texas_rig",
+      "rig": "weighted_hook_rig",
       "depth": "mid"
     }
   }

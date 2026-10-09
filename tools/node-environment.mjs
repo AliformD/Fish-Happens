@@ -113,6 +113,7 @@ const NAMES_THE_TOOLS_USE = [
     "claimEmergencyGear", "takeNextInstanceId",
     "saveCurrentSetup", "loadSavedSetup", "deleteSavedSetup",
     "getCapacity", "getUsedSlots", "addGear", "findBaitStack", "stowGrantedBait", "stowGrantedGear",
+    "boxBaitRollsRarity", "computeBoxBaitUses", "computeMatchingSlotsMultiplier",
     "computeMaxDurability", "startingConditionFor", "getGearCondition", "describeConditionFraction",
     "effectiveGearRarity",
     "tickWearForCast", "rollLureRigLossOnFailure", "GEAR_STORE_FOR_SLOT",

@@ -10164,6 +10164,113 @@ group("Gear Helper brain - looks, never touches (Angel, 2026-10-08)");
 }
 
 // ---------------------------------------------------------------------------
+group("Bait, lure and rig boxes - every fish can be targeted (Angel, 2026-10-09)");
+
+{
+    const {
+        computeBoxBaitUses, boxBaitRollsRarity, computeMatchingSlotsMultiplier, requirementsAt, findById
+    } = api;
+    const ladder = store.vocabulary.location_tiers;
+    const rankOf = tier => ladder.indexOf(tier);
+    const listOf = value => value === undefined ? [] : (Array.isArray(value) ? value : [value]);
+    const crab = findById(store, "crab_bait");
+
+    check("a box bait's stack grows with its rarity: common 1x, rare 5x, mythic 40x",
+        computeBoxBaitUses(store, crab, "common") === crab.uses
+        && computeBoxBaitUses(store, crab, "rare") === crab.uses * 5
+        && computeBoxBaitUses(store, crab, "mythic") === crab.uses * 40);
+
+    check("bait with no rolled rarity (the Bait tab) is one normal stack",
+        computeBoxBaitUses(store, crab, undefined) === crab.uses);
+
+    check("turning box_bait.rolls_rarity off puts every box bait back to one normal stack",
+        (function () {
+            const offStore = Object.assign({}, store, { gameConfig: Object.assign({}, store.gameConfig,
+                { box_bait: Object.assign({}, store.gameConfig.box_bait, { rolls_rarity: false }) }) });
+            return computeBoxBaitUses(offStore, crab, "legendary") === crab.uses
+                && !boxBaitRollsRarity(offStore, crab);
+        })());
+
+    check("a bait turns up in a Bait Box at every rarity, like a rarity-less lure",
+        ["common", "rare", "legendary"].every(rarity =>
+            findGearOfRarity(store, "baits_lures_rigs", rarity, "ocean").some(gear => gear.id === "crab_bait")));
+
+    check("worms never come out of a box (they are free and never run out)",
+        store.vocabulary.rarities.every(rarity =>
+            !findGearOfRarity(store, "baits_lures_rigs", rarity, "creek").some(gear => gear.id === "worm_bait")));
+
+    check("a legendary bait from a box is stowed as a 20x stack",
+        (function () {
+            const state = createNewGameState(store);
+            state.inventory.bait = state.inventory.bait.filter(stack => stack.contentId !== "crab_bait");
+            stowGrantedGear(store, state, "crab_bait", rarityToStampOnInstance({ gear: crab, rarityGiven: "legendary" }));
+            const stack = state.inventory.bait.find(item => item.contentId === "crab_bait");
+            return !!stack && stack.usesRemaining === crab.uses * 20;
+        })());
+
+    check("every tag a fish bites on can be bought on the Bait tab or pulled from its own tier's box",
+        (function () {
+            const missing = [];
+            for (const location of store.lists.locations) {
+                const boxGear = store.lists.lures.concat(store.lists.rigs)
+                    .filter(gear => !gear.excluded_from_boxes && gear.tier === location.tier);
+                for (const fish of listCatchablesAtLocation(store, location.id).filter(c => c.type === "fish")) {
+                    const requires = requirementsAt(fish, location.id) || {};
+                    for (const tag of listOf(requires.bait_tags)) {
+                        const found = store.lists.baits.some(bait => listOf(bait.tags).includes(tag))
+                            || boxGear.some(gear => listOf(gear.tags).includes(tag));
+                        if (!found) { missing.push(location.id + " " + fish.id + " " + tag); }
+                    }
+                    for (const tag of listOf(requires.rig_tags)) {
+                        const found = store.lists.rigs.some(rig => !rig.excluded_from_boxes
+                            && rankOf(rig.tier) <= rankOf(location.tier) && listOf(rig.tags).includes(tag));
+                        if (!found) { missing.push(location.id + " " + fish.id + " rig " + tag); }
+                    }
+                }
+            }
+            if (missing.length > 0) { console.log("      missing: " + missing.slice(0, 5).join("; ")); }
+            return missing.length === 0;
+        })());
+
+    check("every favourite setup can be built from gear at or below the venue's own tier",
+        (function () {
+            const wrong = [];
+            for (const location of store.lists.locations) {
+                for (const fish of listCatchablesAtLocation(store, location.id)) {
+                    const setup = fish.perfect_setup;
+                    if (!setup) { continue; }
+                    for (const field of ["hook", "rig"]) {
+                        const options = listOf(setup[field]).map(id => findById(store, id)).filter(Boolean);
+                        if (options.length > 0 && !options.some(gear => store.lists.baits.includes(gear)
+                            || rankOf(gear.tier) <= rankOf(location.tier))) {
+                            wrong.push(location.id + " " + fish.id + " " + field);
+                        }
+                    }
+                }
+            }
+            if (wrong.length > 0) { console.log("      higher-tier only: " + wrong.join("; ")); }
+            return wrong.length === 0;
+        })());
+
+    const cichlid = findById(store, "rio_grande_cichlid");
+    const creek = "cypress_creek_texas";
+    check("matching slots stack: bait alone 1x, bait plus a matching lure 2x, plus a matching rig 4x",
+        computeMatchingSlotsMultiplier(store, cichlid, { bait: crab }, creek) === 1
+        && computeMatchingSlotsMultiplier(store, cichlid, { bait: crab, lure: findById(store, "craw_lure") }, creek) === 2
+        && computeMatchingSlotsMultiplier(store, cichlid, { bait: crab, lure: findById(store, "craw_lure"),
+            rig: findById(store, "plain_hook_rig") }, creek) === 4);
+
+    check("a slot that carries nothing the fish wants adds nothing",
+        computeMatchingSlotsMultiplier(store, cichlid, { bait: crab, lure: findById(store, "inline_spinner_lure") }, creek) === 1);
+
+    check("the Journal's Bites on line names the Bait tab baits that fit",
+        (function () {
+            const row = listFishRequirements(store, cichlid, creek).find(item => item.key === "bait_tags");
+            return !!row && row.value.includes("Bait tab") && row.value.includes("Crab") && row.value.includes("Mussel");
+        })());
+}
+
+// ---------------------------------------------------------------------------
 
 console.log("");
 console.log(paint("1", passedCount + " passed, " + failedCount + " failed"));

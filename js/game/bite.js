@@ -181,7 +181,8 @@ function buildSpawnPool(store, gear, worldState, gameState) {
         item.spawnBoost = computeSpawnBoost(store, gameState, item.catchable);
         item.finalWeight = item.finalWeight * (1 + item.spawnBoost)
             * computeInterestMultiplier(store, item.catchable, conditions)
-            * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather);
+            * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather)
+            * computeMatchingSlotsMultiplier(store, item.catchable, gear, conditions.location);
     }
     applyTargeting(store, weighted, conditions, perfectSetupContext, gear);
 
@@ -208,6 +209,41 @@ function buildSpawnPool(store, gear, worldState, gameState) {
 //   - Targeting. A rare fish whose perfect_setup is matched takes a set share
 //     of everything that comes by - about 1 cast in targeting.one_in_by_rarity.
 // ---------------------------------------------------------------------------
+
+/**
+ * Matching slots stack (Angel, 2026-10-09). Counts how many of the bait,
+ * lure and rig carry something this fish wants - a tag from its bait_tags,
+ * or for the rig a tag from its rig_tags too - and gives it
+ * matching_slots.bonus_per_extra_slot for every match after the first. Bait
+ * alone works; the right bait on the right rig, or with a lure that suits
+ * the fish too, pulls it in harder. A fish that wants nothing in particular,
+ * and anything that isn't a fish, gets 1.
+ */
+function computeMatchingSlotsMultiplier(store, catchable, gear, locationId) {
+    const config = (store.gameConfig || {}).matching_slots || {};
+    const bonus = typeof config.bonus_per_extra_slot === "number" ? config.bonus_per_extra_slot : 1;
+    if (bonus === 1 || !catchable || catchable.type !== "fish" || !gear) {
+        return 1;
+    }
+
+    const requires = requirementsAt(catchable, locationId) || {};
+    const baitTags = Array.isArray(requires.bait_tags) ? requires.bait_tags : [];
+    const rigTags = Array.isArray(requires.rig_tags) ? requires.rig_tags : [];
+    if (baitTags.length === 0 && rigTags.length === 0) {
+        return 1;
+    }
+
+    function carriesAny(item, wanted) {
+        return !!item && Array.isArray(item.tags) && item.tags.some(tag => wanted.includes(tag));
+    }
+
+    let matches = 0;
+    if (carriesAny(gear.bait, baitTags)) { matches += 1; }
+    if (carriesAny(gear.lure, baitTags)) { matches += 1; }
+    if (carriesAny(gear.rig, baitTags) || carriesAny(gear.rig, rigTags)) { matches += 1; }
+
+    return Math.pow(bonus, Math.max(0, matches - 1));
+}
 
 /**
  * Reads the targeting block out of game_config, with sane fallbacks. A
