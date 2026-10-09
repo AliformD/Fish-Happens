@@ -350,7 +350,9 @@ function getGearHelperConfig(store) {
             chase_rare: numberOr(priority.chase_rare, 30),
             use_your_setup: numberOr(priority.use_your_setup, 20),
             make_money: numberOr(priority.make_money, 10),
-            discover_new: numberOr(priority.discover_new, 25)
+            discover_new: numberOr(priority.discover_new, 25),
+            fix_the_hint: numberOr(priority.fix_the_hint, 27),
+            fill_journal: numberOr(priority.fill_journal, 15)
         },
         chanceWords: Array.isArray(config.chance_words) ? config.chance_words : []
     };
@@ -430,10 +432,13 @@ function describeHelperSetup(setup) {
 
 /**
  * A setup's tie-break score when two setups catch a fish about as well:
- * gear that doesn't let fish escape here first, then gear in better
- * condition (Angel, plan question 10). Higher is better.
+ * gear that doesn't let fish escape here first, then the fewest changes
+ * from what is on the rod now (so the advice is "swap your bait", not a
+ * whole new setup), then gear in better condition (Angel, plan question
+ * 10). Higher is better. currentIds is the content id in each slot now
+ * (listHelperSetupSlots shape), or null to skip that step.
  */
-function scoreHelperSetupUpkeep(store, setup, location) {
+function scoreHelperSetupUpkeep(store, setup, location, currentIds) {
     let condition = 0;
     let tiersBelow = 0;
     for (const slotName of ["rod", "reel", "line"]) {
@@ -441,7 +446,16 @@ function scoreHelperSetupUpkeep(store, setup, location) {
         condition += choice.conditionFraction;
         tiersBelow += tiersBelowVenue(store, choice.entry, location);
     }
-    return [-tiersBelow, condition];
+    let changes = 0;
+    if (currentIds) {
+        const wanted = listHelperSetupSlots(setup);
+        for (const slotName of Object.keys(wanted)) {
+            if (wanted[slotName] !== (currentIds[slotName] || null)) {
+                changes++;
+            }
+        }
+    }
+    return [-tiersBelow, -changes, condition];
 }
 
 /**
@@ -572,6 +586,11 @@ function beginVenueAnalysis(fullStore, gameState) {
         })
         .map(catchable => catchable.id);
 
+    // What is on the rod now, by content id, so close-run setups favour the
+    // one with the fewest changes from it.
+    const currentGear = resolveSetupGear(store, gameState);
+    const currentIds = listHelperSetupSlots({ gear: currentGear });
+
     const bestById = {};
     let moneyHeld = null;
     let discoverHeld = null;
@@ -581,7 +600,7 @@ function beginVenueAnalysis(fullStore, gameState) {
         const worldForSetup = Object.assign({}, world, { depth: setup.depth });
         const estimate = estimateBitesPerCast(store, setup.gear, worldForSetup, gameState);
         const escapeChance = computeOutclassedGear(store, setup.gear, world.location).chance;
-        const upkeep = scoreHelperSetupUpkeep(store, setup, location);
+        const upkeep = scoreHelperSetupUpkeep(store, setup, location, currentIds);
 
         let valuePerCast = 0;
         for (const catchable of fishHere) {
@@ -778,6 +797,51 @@ function chooseHelperGoals(store, gameState, analysis) {
         });
     }
 
+    // fix_the_hint: a fish that turned the player down (Journal phase 2, with
+    // hints) and that gear they already own would catch. The helper says what
+    // to change from the setup on now (Angel, plan question 6: show owned
+    // gear that fixes the problem). The fish is called by its jumbled name.
+    const hintChoices = reachable.filter(function (row) {
+        const glimpse = (gameState.glimpsed || {})[row.catchable.id];
+        return row.phase === 2 && glimpse && Array.isArray(glimpse.hints) && glimpse.hints.length > 0;
+    });
+    hintChoices.sort((first, second) =>
+        (rarityRank(store, second.catchable.rarity) - rarityRank(store, first.catchable.rarity))
+        || (second.best.chance - first.best.chance));
+    if (hintChoices.length > 0) {
+        const row = hintChoices[0];
+        available.push({
+            id: "fix_the_hint",
+            priority: config.goalPriority.fix_the_hint,
+            catchable: row.catchable,
+            setup: row.best.setup,
+            chance: row.best.chance,
+            valuePerCast: row.best.valuePerCast,
+            facts: listKnownFacts(store, gameState, row.catchable, locationId)
+        });
+    }
+
+    // fill_journal: a fish caught a few times whose card isn't full yet -
+    // the fewest catches first, then the likeliest to bite.
+    const fullAt = getJournalCardConfig(store).fullInfoCatches;
+    const fillChoices = reachable.filter(row => row.caughtCount > 0 && row.phase < 4);
+    fillChoices.sort((first, second) => (first.caughtCount - second.caughtCount)
+        || (second.best.chance - first.best.chance));
+    if (fillChoices.length > 0) {
+        const row = fillChoices[0];
+        available.push({
+            id: "fill_journal",
+            priority: config.goalPriority.fill_journal,
+            catchable: row.catchable,
+            setup: row.best.setup,
+            chance: row.best.chance,
+            valuePerCast: row.best.valuePerCast,
+            catchesToFull: Math.max(1, fullAt - row.caughtCount),
+            caughtCount: row.caughtCount,
+            facts: listKnownFacts(store, gameState, row.catchable, locationId)
+        });
+    }
+
     // use_your_setup: a fish with a Journal card that the setup on right now
     // already suits - the rarest, then the likeliest.
     const currentChoices = analysis.fish.filter(row => row.phase >= 2 && row.onCurrentSetup !== null);
@@ -969,6 +1033,14 @@ function writeHelperGoalCard(store, gameState, goal) {
         return { title: "Use what you've got on",
             line: "Your setup already suits a fish in your Journal." };
     }
+    if (goal.id === "fix_the_hint") {
+        return { title: "Win over a fish that said no",
+            line: "Something in your Journal turned you down. Here's what fixes it." };
+    }
+    if (goal.id === "fill_journal") {
+        return { title: "Fill in your Journal",
+            line: "Catch more " + goal.catchable.name + " to finish its card." };
+    }
     if (goal.id === "discover_new") {
         return { title: "Discover a new species",
             line: "Go after something you've never caught here." };
@@ -1005,6 +1077,19 @@ function writeHelperAdvice(store, gameState, goal, choice) {
         says.push("What you've got on already suits the one in your Journal as \"" + name + "\".");
         says.push("Fish it in " + goal.setup.depth + " water. Each cast, you've "
             + describeHelperChance(store, goal.chance) + " at one.");
+    } else if (goal.id === "fix_the_hint") {
+        const name = nameFishForHelper(store, gameState, goal.catchable);
+        says.push("The one in your Journal as \"" + name + "\" turned you down. Your notes say why.");
+        const changes = describeHelperChanges(store, gameState, goal.setup);
+        says.push(changes.length > 0
+            ? "You already own the fix: " + joinWithAnd(changes) + "."
+            : "What you've got on is right, so keep at it.");
+        says.push("Each cast, you've " + describeHelperChance(store, goal.chance) + " at one.");
+    } else if (goal.id === "fill_journal") {
+        says.push("You've landed the " + goal.catchable.name + " "
+            + describeHelperTimes(goal.caughtCount) + ". Bring in "
+            + describeHelperCount(goal.catchesToFull) + " more and its Journal card fills in.");
+        says.push("Each cast, you've " + describeHelperChance(store, goal.chance) + " at one with this.");
     } else if (goal.id === "discover_new") {
         says.push("There's something here you've never landed, and it'd take this right now.");
         says.push("I won't spoil what it is. Each cast, you've " + describeHelperChance(store, goal.chance)
@@ -1075,4 +1160,52 @@ function listHelperSetupSlots(setup) {
         slots[slotName] = setup.gear[slotName] ? setup.gear[slotName].id : null;
     }
     return slots;
+}
+
+/**
+ * What to change from the setup on the rod now to get to a suggested one,
+ * in words: "swap your Worm for Cutbait", "add a Carolina Rig", "fish deep
+ * water". Only names gear the player owns - the suggestion is built from
+ * their own bag.
+ */
+function describeHelperChanges(store, gameState, setup) {
+    const current = resolveSetupGear(store, gameState);
+    const changes = [];
+    for (const slotName of ["rod", "reel", "line", "bait", "lure", "rig"]) {
+        const now = current[slotName] || null;
+        const wanted = setup.gear[slotName] || null;
+        if ((now ? now.id : null) === (wanted ? wanted.id : null)) {
+            continue;
+        }
+        if (now && wanted) {
+            changes.push("swap your " + now.name + " for the " + wanted.name);
+        } else if (wanted) {
+            changes.push("add your " + wanted.name);
+        } else {
+            changes.push("take the " + now.name + " off");
+        }
+    }
+    if (setup.depth && setup.depth !== gameState.world.depth) {
+        changes.push("fish " + setup.depth + " water");
+    }
+    return changes;
+}
+
+/**
+ * "once", "twice", "three times" - small counts in words, so the helper
+ * never shows a digit (its advice stays number-free).
+ */
+function describeHelperTimes(count) {
+    if (count === 1) {
+        return "once";
+    }
+    if (count === 2) {
+        return "twice";
+    }
+    return describeHelperCount(count) + " times";
+}
+
+function describeHelperCount(count) {
+    const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+    return count >= 0 && count < words.length ? words[count] : "a few";
 }

@@ -151,7 +151,7 @@ const NAMES_THE_TOOLS_USE = [
     "beginVenueAnalysis", "findVenueHelper", "describeGearHelperMoment", "hasPaidForGearHelperNow",
     "computeGearHelperPriceNow", "payForGearHelper", "writeHelperGoalCard", "writeHelperAdvice",
     "writeHelperNothingWorks", "listHelperSetupSlots", "saveSetupSlots", "joinWithAnd", "nameFishForHelper",
-    "readableId"
+    "readableId", "describeHelperChanges"
 ];
 
 /**

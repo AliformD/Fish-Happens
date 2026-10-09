@@ -10292,7 +10292,7 @@ group("Gear Helper screens - dock characters, fee and advice (Angel, 2026-10-09)
         computeGearHelperPriceNow, hasPaidForGearHelperNow, getGearHelperConfig, writeHelperAdvice,
         writeHelperGoalCard, writeHelperNothingWorks, listHelperSetupSlots, saveSetupSlots, loadSavedSetup,
         nameFishForHelper, listKnownFacts, recordGlimpse, findById, addGear, makeNameAnagram, resolveSetupGear,
-        readableId
+        readableId, describeHelperChanges
     } = api;
 
     // A player with every creek rod, line, lure and rig, who has glimpsed
@@ -10462,6 +10462,54 @@ group("Gear Helper screens - dock characters, fee and advice (Angel, 2026-10-09)
             const analysis = analyseVenueForHelper(store, state);
             return analysis.discoverSetup === null
                 && !chooseHelperGoals(store, state, analysis).available.some(goal => goal.id === "discover_new");
+        })());
+
+    check("a fish that turned you down gets a fix built only from gear you own, by its jumbled name",
+        (function () {
+            const state = wellStockedPlayer();
+            const choice = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            const goal = choice.available.find(item => item.id === "fix_the_hint");
+            if (!goal) {
+                return false;
+            }
+            const owned = state.inventory.gear.map(item => item.contentId)
+                .concat(state.inventory.bait.map(stack => stack.contentId));
+            const usesOwnedGear = Object.values(listHelperSetupSlots(goal.setup))
+                .every(contentId => contentId === null || owned.includes(contentId));
+            const words = writeHelperAdvice(store, state, goal, choice).says.join(" ");
+            return usesOwnedGear && words.includes(makeNameAnagram(goal.catchable))
+                && !words.includes(goal.catchable.name);
+        })());
+
+    check("when the setup on the rod already works, the helper says to keep it rather than swap gear",
+        (function () {
+            const state = wellStockedPlayer();
+            const first = chooseHelperGoals(store, state, analyseVenueForHelper(store, state))
+                .available.find(item => item.id === "fix_the_hint");
+            // Put its suggestion on the rod, then ask again.
+            saveSetupSlots(state, "Try", listHelperSetupSlots(first.setup));
+            loadSavedSetup(store, state, "Try");
+            state.world.depth = first.setup.depth;
+            const choice = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            const again = choice.available.find(item => item.id === "fix_the_hint"
+                && item.catchable.id === first.catchable.id);
+            return again && describeHelperChanges(store, state, again.setup).length === 0
+                && writeHelperAdvice(store, state, again, choice).says.join(" ").includes("keep at it");
+        })());
+
+    check("a fish caught a couple of times gets a Fill in your Journal goal that counts what's left",
+        (function () {
+            const state = wellStockedPlayer();
+            const analysis = analyseVenueForHelper(store, state);
+            const row = analysis.fish.find(item => item.best !== null);
+            state.journal[row.catchable.id] = { count: 2, biggestLb: null, biggestCaughtDay: null,
+                biggestCaughtLocation: null, firstCaughtDay: 1, conditionsSeen: [], revealedFields: [] };
+            delete state.journalInfoBought[row.catchable.id];
+            const choice = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            const goal = choice.available.find(item => item.id === "fill_journal");
+            const fullAt = store.gameConfig.journal_cards.full_info_catches;
+            return goal && goal.catchable.id === row.catchable.id && goal.catchesToFull === fullAt - 2
+                && writeHelperAdvice(store, state, goal, choice).says.join(" ").includes("twice");
         })());
 
     check("Save as setup keeps the suggestion without equipping it, and Load puts it on",
