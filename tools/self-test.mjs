@@ -10289,7 +10289,7 @@ group("Gear Helper screens - dock characters, fee and advice (Angel, 2026-10-09)
 {
     const {
         analyseVenueForHelper, beginVenueAnalysis, chooseHelperGoals, findVenueHelper, payForGearHelper,
-        computeGearHelperPriceNow, hasPaidForGearHelperNow, getGearHelperConfig, writeHelperAdvice,
+        computeGearHelperPriceNow, buyGearHelperOffer, pickGearHelperGoal, getGearHelperConfig, writeHelperAdvice,
         writeHelperGoalCard, writeHelperNothingWorks, listHelperSetupSlots, saveSetupSlots, loadSavedSetup,
         nameFishForHelper, listKnownFacts, recordGlimpse, findById, addGear, makeNameAnagram, resolveSetupGear,
         readableId, describeHelperChanges, getCapacity
@@ -10355,7 +10355,7 @@ group("Gear Helper screens - dock characters, fee and advice (Angel, 2026-10-09)
             return slices > 0 && bit.done === bit.total && summary(whole) === summary(inBits);
         })());
 
-    check("the first ask is free, then it costs the venue's fee, and asking again at the same moment is free",
+    check("the first ask is free, then every new piece of advice costs the venue's fee, even at the same moment",
         (function () {
             const state = wellStockedPlayer();
             const config = getGearHelperConfig(store);
@@ -10363,12 +10363,52 @@ group("Gear Helper screens - dock characters, fee and advice (Angel, 2026-10-09)
             state.money = 1000;
             const first = payForGearHelper(store, state);
             const again = computeGearHelperPriceNow(store, state);
-            state.world.time = state.world.time === "night" ? "dawn" : "night";
-            const afterTimeMoves = computeGearHelperPriceNow(store, state);
             const second = payForGearHelper(store, state);
-            return first.ok && first.charged === 0 && again === 0 && afterTimeMoves === fee
-                && second.charged === fee && state.money === 1000 - fee && state.gearHelperUses === 2
-                && hasPaidForGearHelperNow(state);
+            return first.ok && first.charged === 0 && again === fee
+                && second.charged === fee && state.money === 1000 - fee && state.gearHelperUses === 2;
+        })());
+
+    check("one payment gets one tip: picking a goal keeps that tip and drops the other (Angel, 2026-10-11)",
+        (function () {
+            const state = wellStockedPlayer();
+            state.money = 1000;
+            const choice = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            if (choice.offered.length < 2) {
+                return false;
+            }
+            const bought = buyGearHelperOffer(store, state, choice);
+            const offered = state.gearHelperOffer && state.gearHelperOffer.goals.length === 2;
+            const tip = pickGearHelperGoal(state, 1);
+            const secondPick = pickGearHelperGoal(state, 0);
+            return bought.ok && offered && tip !== null && secondPick === null
+                && state.gearHelperOffer === null && state.gearHelperLastTip === tip
+                && tip.goalTitle === writeHelperGoalCard(store, state, choice.offered[1]).title
+                && tip.says.length > 0 && Array.isArray(tip.setup) && typeof tip.slots.rod !== "undefined";
+        })());
+
+    check("the last tip survives a save and load, and paying for new advice clears it",
+        (function () {
+            const state = wellStockedPlayer();
+            state.money = 1000;
+            const choice = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            buyGearHelperOffer(store, state, choice);
+            pickGearHelperGoal(state, 0);
+            const reloaded = JSON.parse(JSON.stringify(state));
+            const kept = reloaded.gearHelperLastTip && reloaded.gearHelperLastTip.says.join(" ")
+                === state.gearHelperLastTip.says.join(" ");
+            const moneyBefore = state.money;
+            buyGearHelperOffer(store, state, choice);
+            return kept && state.gearHelperLastTip === null && state.gearHelperOffer !== null
+                && state.money < moneyBefore;
+        })());
+
+    check("a tip read again later never puts a number on the odds either",
+        (function () {
+            const state = wellStockedPlayer();
+            const choice = chooseHelperGoals(store, state, analyseVenueForHelper(store, state));
+            buyGearHelperOffer(store, state, choice);
+            return state.gearHelperOffer.goals.every(goal =>
+                !/%/.test(goal.tip.says.join(" ")) && goal.tip.place.length > 0 && goal.tip.when.length > 0);
         })());
 
     check("the fee shows up on the money screen and can't be paid without the money",

@@ -148,7 +148,7 @@ const NAMES_THE_TOOLS_USE = [
     "listOwnedGearForHelper", "listHelperSetups", "estimateBitesPerCast", "estimateHelperFishValue",
     "describeHelperChance", "describeHelperSetup", "analyseVenueForHelper",
     "getGearHelperConfig", "chooseHelperGoals", "listKnownFacts", "computeGearHelperFee",
-    "beginVenueAnalysis", "findVenueHelper", "describeGearHelperMoment", "hasPaidForGearHelperNow",
+    "beginVenueAnalysis", "findVenueHelper", "buyGearHelperOffer", "pickGearHelperGoal", "writeHelperTip",
     "computeGearHelperPriceNow", "payForGearHelper", "writeHelperGoalCard", "writeHelperAdvice",
     "writeHelperNothingWorks", "listHelperSetupSlots", "saveSetupSlots", "joinWithAnd", "nameFishForHelper",
     "readableId", "describeHelperChanges"

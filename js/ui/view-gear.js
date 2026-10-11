@@ -434,7 +434,7 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
 
     const card = makeElement("div", "gear-card" + (isOnTheRod ? " gear-card-equipped" : "")
         + (displayRarity ? " rarity-edge-" + displayRarity : "")
-        + (isGearHelperPick(entry, sellableInstanceId) ? " gear-helper-pick" : ""));
+        + (isGearHelperPick(entry, sellableInstanceId, app.gameState) ? " gear-helper-pick" : ""));
 
     const heading = makeElement("div", "gear-heading");
 
