@@ -408,7 +408,7 @@ function makeConditionBar(store, instance, contentEntry) {
     return wrapper;
 }
 
-function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
+function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId, sellChoices) {
     // For a rod, reel or line, sellableInstanceId names the exact physical
     // copy this card is for (one card per instance - see makeWearableCompartment),
     // so equip state has to be checked instance-precise rather than "do I own
@@ -494,7 +494,11 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
     // question 1.) That is what keeps a full inventory from becoming a dead
     // end. Set shop.gear_sells_for_fraction to 0 in game_config to turn this
     // off entirely.
-    if (sellableInstanceId && gearCanBeSold(app.store)) {
+    // A stack holding more than one rarity (lures and rigs roll one per copy)
+    // lets the player pick which copy goes instead of the game choosing.
+    if (sellChoices && sellChoices.length > 1 && gearCanBeSold(app.store)) {
+        card.appendChild(makeRaritySellPicker(app, entry, sellChoices));
+    } else if (sellableInstanceId && gearCanBeSold(app.store)) {
         const price = gearSellPrice(app.store, entry, displayRarity);
 
         card.appendChild(makeButton("Sell one for " + formatMoney(price),
@@ -536,6 +540,53 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId) {
     }
 
     return card;
+}
+
+/**
+ * The Sell button for a stack that holds more than one rarity. Tapping it
+ * opens one row per rarity - how many you have and what one sells for - and
+ * tapping a row sells one copy of that rarity. sellChoices comes from
+ * gearSellChoicesByRarity (js/game/shop.js).
+ */
+function makeRaritySellPicker(app, entry, sellChoices) {
+    const wrapper = makeElement("div", "rarity-sell");
+    const choiceList = makeElement("div", "rarity-sell-list");
+    choiceList.hidden = true;
+
+    const toggle = makeButton("Sell one\u2026", "secondary-button", function () {
+        choiceList.hidden = !choiceList.hidden;
+        toggle.textContent = choiceList.hidden ? "Sell one\u2026" : "Cancel";
+    });
+
+    choiceList.appendChild(makeElement("p", "hint", "Which one do you want to sell?"));
+
+    for (const choice of sellChoices) {
+        const rarityLabel = choice.rarity ? capitaliseFirstLetter(choice.rarity) : "Plain";
+        const row = makeButton("", "secondary-button rarity-sell-choice"
+            + (choice.rarity ? " rarity-edge-" + choice.rarity : ""), function () {
+                const question = "Sell one " + rarityLabel + " " + entry.name + " for "
+                    + formatMoney(choice.price) + "?"
+                    + (choice.isEquipped ? " It's the one on your rod, so it comes off." : "");
+                if (!window.confirm(question)) {
+                    return;
+                }
+                const result = sellGear(app.store, app.gameState, choice.instanceId);
+                if (!result.ok) {
+                    window.alert(result.message);
+                }
+                app.save();
+                app.refresh();
+            });
+        row.appendChild(makeElement("span",
+            choice.rarity ? "rarity-sell-name rarity-text-" + choice.rarity : "rarity-sell-name",
+            rarityLabel + " x" + choice.count));
+        row.appendChild(makeElement("span", "rarity-sell-price", formatMoney(choice.price)));
+        choiceList.appendChild(row);
+    }
+
+    wrapper.appendChild(toggle);
+    wrapper.appendChild(choiceList);
+    return wrapper;
 }
 
 /**
@@ -946,8 +997,15 @@ function makeCompartment(app, storeName) {
     }));
 
     const cards = sortedItems.map(function (item) {
-        const card = makeGearCard(app, store.byId[item.contentId], countsByContentId[item.contentId], null,
-            oneInstancePerContentId[item.contentId]);
+        // When copies of this gear rolled different rarities, say how many of
+        // each, and let the Sell button ask which one goes.
+        const sellChoices = gearSellChoicesByRarity(store, gameState, item.contentId);
+        const mixLabel = sellChoices.length > 1
+            ? sellChoices.map(choice => choice.count + " "
+                + (choice.rarity ? capitaliseFirstLetter(choice.rarity) : "Plain")).join(", ")
+            : null;
+        const card = makeGearCard(app, store.byId[item.contentId], countsByContentId[item.contentId], mixLabel,
+            oneInstancePerContentId[item.contentId], sellChoices);
         return foldableGearCard(card, "gear:" + storeName + ":" + item.contentId);
     });
 

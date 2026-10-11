@@ -469,6 +469,54 @@ function sellGear(store, gameState, instanceId) {
     return { ok: true, message: "Sold the " + gearEntry.name + ".", earned: price };
 }
 
+/**
+ * The choices a "Sell one" button offers for one kind of gear the player owns
+ * several of. Lures and rigs roll a rarity onto each copy, so a stack of three
+ * Spinners can be two Common and one Rare - and the player should pick which
+ * one goes, rather than the game picking for them (Angel 2026-10-11).
+ *
+ * Returns one row per rarity held, lowest rarity first:
+ *   { rarity, count, instanceId, price, isEquipped }
+ * instanceId is the copy that row sells - a spare before the one on the rod,
+ * the same rule the single Sell button already follows. isEquipped is true
+ * only when the copy picked IS the one on the rod (no spare of that rarity).
+ * Read off whatever rarities the content and save hold, nothing hardcoded.
+ */
+function gearSellChoicesByRarity(store, gameState, contentId) {
+    const gearEntry = findById(store, contentId);
+    if (!gearEntry) {
+        return [];
+    }
+
+    const equippedIds = Object.values(gameState.equippedSetup || {});
+    const rowsByRarity = {};
+    const order = [];
+
+    for (const instance of gameState.inventory.gear) {
+        if (instance.contentId !== contentId) {
+            continue;
+        }
+        const rarity = effectiveGearRarity(gearEntry, instance) || "";
+        const isEquipped = equippedIds.includes(instance.instanceId);
+        let row = rowsByRarity[rarity];
+        if (!row) {
+            row = { rarity: rarity || undefined, count: 0, instanceId: instance.instanceId,
+                price: gearSellPrice(store, gearEntry, rarity || undefined), isEquipped: isEquipped };
+            rowsByRarity[rarity] = row;
+            order.push(rarity);
+        } else if (row.isEquipped && !isEquipped) {
+            row.instanceId = instance.instanceId;
+            row.isEquipped = false;
+        }
+        row.count += 1;
+    }
+
+    const ladder = (store.vocabulary && store.vocabulary.rarities) || [];
+    return order
+        .map(rarity => rowsByRarity[rarity])
+        .sort((left, right) => ladder.indexOf(left.rarity) - ladder.indexOf(right.rarity));
+}
+
 // ---------------------------------------------------------------------------
 // Selling bait back
 // ---------------------------------------------------------------------------

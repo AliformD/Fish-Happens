@@ -929,6 +929,30 @@ body.reduce-motion .cast-button::after {
     font-weight: 700;
 }
 
+/* Sell picker for a stack holding more than one rarity (view-gear.js). */
+.rarity-sell-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.rarity-sell-list[hidden] {
+    display: none;
+}
+
+.rarity-sell-choice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.rarity-sell-name {
+    font-weight: 700;
+}
+
 .gear-flavour {
     color: var(--colour-text-quiet);
     font-style: italic;
