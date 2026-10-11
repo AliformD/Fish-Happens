@@ -65,6 +65,25 @@ function getBiteConfig(store) {
 }
 
 /**
+ * A little extra time before the bite, now and then (Angel, 2026-10-11:
+ * bites were coming too steadily, which made the wait feel formulaic). With
+ * bite.linger.chance a fish that is going to bite lingers by the bait for
+ * a random extra_min_ms to extra_max_ms first, so some bites come quick and
+ * some keep you waiting a while longer. Pure luck on purpose, not a marble
+ * bag - timings are never bagged. 0 when switched off or not set.
+ */
+function rollBiteLingerMs(store) {
+    const linger = (store.gameConfig.bite || {}).linger || {};
+    const chance = typeof linger.chance === "number" ? linger.chance : 0;
+    if (chance <= 0 || randomFraction() >= chance) {
+        return 0;
+    }
+    const minimum = typeof linger.extra_min_ms === "number" ? linger.extra_min_ms : 0;
+    const maximum = typeof linger.extra_max_ms === "number" ? linger.extra_max_ms : minimum;
+    return Math.max(0, randomBetween(minimum, Math.max(minimum, maximum)));
+}
+
+/**
  * The chance a cast at this place is simply quiet - nothing comes by at all
  * (bite.quiet_cast_chance_by_tier, by the place's tier). Keeps a day's
  * takings near what they were before setups could target fish, without
@@ -806,7 +825,9 @@ function buildRefusalHint(reason, sizeInPounds, gear) {
  *     hooked       - the catchResult for whatever bit (the same shape
  *                    resolveCatch returns, plus fractionOfRange and
  *                    aggression), or null when nothing did
- *     biteAtMs     - when it bit, or null
+ *     biteAtMs     - when it bit, or null. The biter arrives at its
+ *                    arriveAtMs and may linger a while before it bites
+ *                    (bite.linger, see rollBiteLingerMs)
  *     endsAtMs     - when the wait is over either way: the bite, or the
  *                    last fish swimming off
  *   }
@@ -824,6 +845,10 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
         arrivals.push(rollWaitMilliseconds(store, gear));
     }
     arrivals.sort((first, second) => first - second);
+
+    // Whatever bites may hang about a little first (bite.linger). The fish
+    // still arrives on time - it just takes longer to make up its mind.
+    const lingerMs = rollBiteLingerMs(store);
 
     // The Sunken Chest comes first: its own steady chance, every cast, at
     // every venue, whatever the setup (Angel, 2026-10-04; see getSunkenChest
@@ -847,8 +872,8 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
                 chanceOfThisCatch: sunkenChest.chance,
                 isPerfectSetupMatch: false
             },
-            biteAtMs: arrivals[0],
-            endsAtMs: arrivals[0]
+            biteAtMs: arrivals[0] + lingerMs,
+            endsAtMs: arrivals[0] + lingerMs
         };
     }
 
@@ -887,8 +912,8 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
                 chanceOfThisCatch: junkTotal > 0 ? junkChance * junkWeight / junkTotal : 0,
                 isPerfectSetupMatch: false
             },
-            biteAtMs: arrivals[0],
-            endsAtMs: arrivals[0]
+            biteAtMs: arrivals[0] + lingerMs,
+            endsAtMs: arrivals[0] + lingerMs
         };
     }
 
@@ -964,8 +989,8 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
                 chanceOfThisCatch: hookableWeight > 0 ? (1 - (junkPool.length > 0 ? junkChance : 0)) * weightOfThis / hookableWeight : 0,
                 isPerfectSetupMatch: perfectSetupFullyMatches(catchable, pool.perfectSetupContext)
             },
-            biteAtMs: arriveAtMs,
-            endsAtMs: arriveAtMs
+            biteAtMs: arriveAtMs + lingerMs,
+            endsAtMs: arriveAtMs + lingerMs
         };
     }
 

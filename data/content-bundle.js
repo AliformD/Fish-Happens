@@ -12514,6 +12514,12 @@ defineContent("game_config.json", {
       "river": 0.1667,
       "lake": 0.1667,
       "ocean": 0.1667
+    },
+    "_comment_linger": "A fish that is going to bite sometimes hangs about first (Angel, 2026-10-11: bites came too steadily, and the quiet wait is the cozy part). chance: how often a bite is held back (0.5 = half of them; 0 turns it off). extra_min_ms / extra_max_ms: how much longer that bite takes, rolled at random between the two (2000-5000 = 2 to 5 seconds). Other bites still come as quick as ever. Only real time changes: the in-game clock moves the same amount per cast, so money per in-game day is unchanged. Pure luck, never a marble bag. See rollBiteLingerMs, js/game/bite.js.",
+    "linger": {
+      "chance": 0.5,
+      "extra_min_ms": 2000,
+      "extra_max_ms": 5000
     }
   },
   "_comment_matching_slots": "Matching slots stack (Angel, 2026-10-09). Your bait, lure and rig each count as a match for a fish when they carry something it wants (one of its bait_tags, or for the rig one of its rig_tags too). Every match after the first multiplies that fish's chance to swim over by bonus_per_extra_slot, so the right bait on the right rig, or a bait and a lure together, pulls a fish in harder than bait alone: 2 means two matches are 2x and all three are 4x. 1 turns it off. Rare and rarer fish on their favourite setup are still held to targeting.one_in_by_rarity below, so this mostly changes common and uncommon fish. See computeMatchingSlotsMultiplier in js/game/bite.js.",

@@ -2415,7 +2415,11 @@ check("every fish arrives inside the wait window, in order, and the wait ends on
         }
         const last = spawn.passers[spawn.passers.length - 1];
         if (spawn.hooked) {
-            if (last.refusal !== null || spawn.biteAtMs !== last.arriveAtMs || spawn.endsAtMs !== spawn.biteAtMs
+            const linger = spawn.biteAtMs - last.arriveAtMs;
+            const lingerConfig = config.bite.linger || {};
+            const lingerOk = linger === 0
+                || (linger >= lingerConfig.extra_min_ms - 1e-6 && linger <= lingerConfig.extra_max_ms + 1e-6);
+            if (last.refusal !== null || !lingerOk || spawn.endsAtMs !== spawn.biteAtMs
                 || spawn.passers.slice(0, -1).some(passer => passer.refusal === null)) {
                 return false;
             }
@@ -2426,6 +2430,41 @@ check("every fish arrives inside the wait window, in order, and the wait ends on
         }
     }
     return true;
+})());
+
+check("some bites linger 2-5 seconds past the fish's arrival, about as often as bite.linger.chance says, and the rest come right away (Angel, 2026-10-11)", (function () {
+    const lingerConfig = store.gameConfig.bite.linger;
+    if (!lingerConfig || lingerConfig.extra_min_ms !== 2000 || lingerConfig.extra_max_ms !== 5000) {
+        return false;
+    }
+    let bites = 0;
+    let lingered = 0;
+    for (let index = 0; index < 4000; index++) {
+        const spawn = rollEncounterSpawn(store, biteTestGear, biteTestWorld, biteTestState);
+        if (!spawn.hooked) {
+            continue;
+        }
+        bites += 1;
+        const extra = spawn.biteAtMs - spawn.passers[spawn.passers.length - 1].arriveAtMs;
+        if (extra > 0) {
+            lingered += 1;
+        }
+    }
+    return bites > 500 && Math.abs(lingered / bites - lingerConfig.chance) < 0.05;
+})());
+
+check("a bite never lingers when bite.linger.chance is 0", (function () {
+    const savedChance = store.gameConfig.bite.linger.chance;
+    store.gameConfig.bite.linger.chance = 0;
+    let ok = true;
+    for (let index = 0; index < 300; index++) {
+        const spawn = rollEncounterSpawn(store, biteTestGear, biteTestWorld, biteTestState);
+        if (spawn.hooked && spawn.biteAtMs !== spawn.passers[spawn.passers.length - 1].arriveAtMs) {
+            ok = false;
+        }
+    }
+    store.gameConfig.bite.linger.chance = savedChance;
+    return ok;
 })());
 
 store.gameConfig.bite.quiet_cast_chance_by_tier = savedQuietCasts;
