@@ -155,10 +155,12 @@ function createNewGameState(store) {
         savedSetups: [],
 
         // The Gear Helper (gear-helper.js): how many times advice has been
-        // bought (the first is free), and the moment the last payment covers
-        // - asking again is free until the place, day, time or weather moves.
+        // bought (the first is free), the two goals just paid for while the
+        // player picks one, and the one tip they picked, kept so it can be
+        // read again until they pay for new advice. One payment, one tip.
         gearHelperUses: 0,
-        gearHelperPaidFor: null,
+        gearHelperOffer: null,
+        gearHelperLastTip: null,
 
         inventory: {
             gear: gearInventory,

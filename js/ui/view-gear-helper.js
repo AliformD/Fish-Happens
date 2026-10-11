@@ -9,15 +9,19 @@
 //
 // The thinking is js/game/gear-helper.js. This file only draws it and walks
 // through the steps:
-//   idle      - the "Ask ..." button and the fee
+//   idle      - the "Ask ..." button and the fee, plus "See my last tip"
+//               once they have one
 //   thinking  - "looking through your tackle", done a little at a time so
 //               the screen keeps moving with a big bag
-//   choosing  - the two goal cards
-//   advice    - what to put on, what the Journal says, tips, Save as setup
+//   choosing  - the two goal cards they paid for; picking one locks it in
+//   advice    - the last tip opened up: what to put on, what the Journal
+//               says, tips, Save as setup
 //   nothing   - nothing here bites on anything they own; no charge
-// None of this is saved except the fee and gameState.gearHelperUses /
-// gearHelperPaidFor, so reloading just shows the button again (asking again
-// is free until the time, weather or place changes).
+//
+// One payment gets one tip (Angel, 2026-10-11). The goals on offer and the
+// picked tip live in the save (gameState.gearHelperOffer and
+// gearHelperLastTip), so the tip can be read again any time until they pay
+// for new advice. Leaving the Gear tab folds the panel back up.
 // ---------------------------------------------------------------------------
 
 let gearHelperView = { stage: "idle" };
@@ -27,26 +31,25 @@ let gearHelperView = { stage: "idle" };
 const GEAR_HELPER_MIN_THINKING_MS = 700;
 
 /**
- * Starts over when the place, day, time or weather has moved on since the
- * advice was given - it was only ever for that moment.
+ * Folds the panel back up, the way it looks when you first open the Gear
+ * tab. Called when the player moves to another tab.
  */
-function keepGearHelperViewCurrent(gameState) {
-    if (gearHelperView.stage !== "idle" && gearHelperView.stage !== "thinking"
-        && gearHelperView.moment !== describeGearHelperMoment(gameState)) {
-        gearHelperView = { stage: "idle" };
-    }
+function collapseGearHelper() {
+    gearHelperView = { stage: "idle" };
 }
 
 /**
  * Should this gear card light up as part of the helper's suggestion?
- * Rods, reels and lines match the exact copy it picked (each copy wears
- * differently); lures, rigs and bait match by kind.
+ * Only while the last tip is open. Rods, reels and lines match the exact
+ * copy it picked (each copy wears differently); lures, rigs and bait match
+ * by kind.
  */
-function isGearHelperPick(entry, instanceId) {
-    if (gearHelperView.stage !== "advice" || !gearHelperView.highlight) {
+function isGearHelperPick(entry, instanceId, gameState) {
+    const tip = gameState && gameState.gearHelperLastTip;
+    if (gearHelperView.stage !== "advice" || !tip || !tip.highlight) {
         return false;
     }
-    const highlight = gearHelperView.highlight;
+    const highlight = tip.highlight;
     // Rods, reels and lines get a card per copy; lures, rigs and bait get
     // one card per kind.
     if (instanceId && WEARABLE_STORES.includes(entry._storeName)) {
@@ -55,31 +58,9 @@ function isGearHelperPick(entry, instanceId) {
     return highlight.contentIds.includes(entry.id);
 }
 
-/**
- * What to light up for a suggested setup.
- */
-function listGearHelperHighlight(setup) {
-    const highlight = { instanceIds: [], contentIds: [] };
-    if (!setup.choices) {
-        return highlight;
-    }
-    for (const slotName of Object.keys(setup.choices)) {
-        const choice = setup.choices[slotName];
-        if (!choice) {
-            continue;
-        }
-        if (choice.instance) {
-            highlight.instanceIds.push(choice.instance.instanceId);
-        }
-        highlight.contentIds.push(choice.entry.id);
-    }
-    return highlight;
-}
-
 function makeGearHelperPanel(app) {
     const store = app.store;
     const gameState = app.gameState;
-    keepGearHelperViewCurrent(gameState);
 
     const helper = findVenueHelper(store, gameState.world.location);
     const children = [];
@@ -88,7 +69,16 @@ function makeGearHelperPanel(app) {
         children.push(makeElement("p", "hint", helper.name + " - " + helper.role + "."));
     }
 
-    const stage = gearHelperView.stage;
+    // Paid for but not picked yet (they left the tab or closed the game):
+    // the two goals are still waiting for them.
+    let stage = gearHelperView.stage;
+    if (gameState.gearHelperOffer && stage !== "thinking") {
+        stage = "choosing";
+    }
+    if (stage === "advice" && !gameState.gearHelperLastTip) {
+        stage = "idle";
+    }
+
     if (stage === "thinking") {
         children.push(makeHelperSpeech(helper, [helper.greeting]));
         children.push(makeElement("p", "gear-helper-thinking", "Looking through your tackle..."));
@@ -104,28 +94,9 @@ function makeGearHelperPanel(app) {
             app.refresh();
         }));
     } else if (stage === "choosing") {
-        children.push(makeHelperSpeech(helper, [helper.greeting, gearHelperView.choice.offered.length > 1
-            ? "What would you like help with?" : "Here's where I'd start."]));
-        for (const goal of gearHelperView.choice.offered) {
-            const card = writeHelperGoalCard(store, gameState, goal);
-            const button = makeElement("button", "gear-helper-goal");
-            button.type = "button";
-            button.appendChild(makeElement("span", "gear-helper-goal-title", card.title));
-            button.appendChild(makeElement("span", "gear-helper-goal-line", card.line));
-            button.addEventListener("click", function () {
-                gearHelperView.stage = "advice";
-                gearHelperView.goal = goal;
-                gearHelperView.highlight = listGearHelperHighlight(goal.setup);
-                app.refresh();
-            });
-            children.push(button);
-        }
-        children.push(makeButton("Not now", "secondary-button", function () {
-            gearHelperView = { stage: "idle" };
-            app.refresh();
-        }));
+        children.push(...makeGearHelperChoices(app, helper));
     } else if (stage === "advice") {
-        children.push(...makeGearHelperAdvice(app, helper));
+        children.push(...makeGearHelperAdvice(app, gameState.gearHelperLastTip));
     } else {
         children.push(...makeGearHelperAskButton(app, helper));
     }
@@ -133,6 +104,35 @@ function makeGearHelperPanel(app) {
     return makePanel("Ask " + helper.name, children);
 }
 
+/**
+ * The two goals they paid for. Picking one is final: the other goes away.
+ */
+function makeGearHelperChoices(app, helper) {
+    const gameState = app.gameState;
+    const goals = gameState.gearHelperOffer.goals;
+    const parts = [];
+    parts.push(makeHelperSpeech(helper, [helper.greeting, goals.length > 1
+        ? "What would you like help with? Pick one." : "Here's where I'd start."]));
+    goals.forEach(function (goal, index) {
+        const button = makeElement("button", "gear-helper-goal");
+        button.type = "button";
+        button.appendChild(makeElement("span", "gear-helper-goal-title", goal.title));
+        button.appendChild(makeElement("span", "gear-helper-goal-line", goal.line));
+        button.addEventListener("click", function () {
+            if (!pickGearHelperGoal(gameState, index)) {
+                return;
+            }
+            app.save();
+            gearHelperView = { stage: "advice" };
+            app.refresh();
+        });
+        parts.push(button);
+    });
+    if (goals.length > 1) {
+        parts.push(makeElement("p", "hint", "You've paid for one tip, so choose the one you want."));
+    }
+    return parts;
+}
 /**
  * The character's words, as a speech bubble.
  */
@@ -149,29 +149,38 @@ function makeGearHelperAskButton(app, helper) {
     const store = app.store;
     const gameState = app.gameState;
     const price = computeGearHelperPriceNow(store, gameState);
-    const paidAlready = hasPaidForGearHelperNow(gameState);
+    const lastTip = gameState.gearHelperLastTip;
     const parts = [];
 
-    let label = "Ask " + helper.name + " for " + formatMoney(price);
-    if (paidAlready) {
-        label = "Ask " + helper.name + " again (already paid)";
-    } else if (price === 0) {
+    if (lastTip) {
+        parts.push(makeButton("See my last tip", "primary-button", function () {
+            gearHelperView = { stage: "advice" };
+            app.refresh();
+        }));
+    }
+
+    let label = (lastTip ? "Pay for more advice" : "Ask " + helper.name) + " (" + formatMoney(price) + ")";
+    if (price === 0) {
         label = "Ask " + helper.name + " (free the first time)";
     }
 
-    const button = makeButton(label, price > 0 ? "primary-button money-button" : "primary-button", function () {
-        startGearHelperThinking(app);
-    });
+    const button = makeButton(label, lastTip ? "secondary-button" : (price > 0 ? "primary-button money-button" : "primary-button"),
+        function () {
+            startGearHelperThinking(app);
+        });
     if (gameState.money < price) {
         button.disabled = true;
     }
     parts.push(button);
 
-    parts.push(makeElement("p", "hint", gameState.money < price
-        ? "You need " + formatMoney(price) + " to ask here."
-        : helper.name + " looks at your gear and your Journal and suggests something to try."
-            + " You only pay if there's something worth saying, and asking again is free until the time,"
-            + " the weather or the place changes."));
+    let hint = helper.name + " looks at your gear and your Journal and offers two things to try."
+        + " One payment gets you one tip, and you only pay if there's something worth saying.";
+    if (gameState.money < price) {
+        hint = "You need " + formatMoney(price) + " to ask here.";
+    } else if (lastTip) {
+        hint = "New advice replaces your last tip.";
+    }
+    parts.push(makeElement("p", "hint", hint));
     return parts;
 }
 
@@ -190,6 +199,7 @@ function startGearHelperThinking(app) {
     app.refresh();
 
     function workOnIt() {
+        // Moved to another tab (or started over): stop, nothing was paid.
         if (gearHelperView.token !== token) {
             return;
         }
@@ -216,15 +226,14 @@ function finishGearHelperThinking(app, analysis) {
     const store = app.store;
     const gameState = app.gameState;
     const choice = chooseHelperGoals(store, gameState, analysis);
-    const moment = describeGearHelperMoment(gameState);
 
     if (choice.nothingWorks || choice.offered.length === 0) {
-        gearHelperView = { stage: "nothing", moment: moment };
+        gearHelperView = { stage: "nothing" };
         app.refresh();
         return;
     }
 
-    const payment = payForGearHelper(store, gameState);
+    const payment = buyGearHelperOffer(store, gameState, choice);
     if (!payment.ok) {
         gearHelperView = { stage: "idle" };
         window.alert(payment.message);
@@ -233,56 +242,52 @@ function finishGearHelperThinking(app, analysis) {
     }
     app.save();
 
-    gearHelperView = { stage: "choosing", moment: moment, choice: choice };
+    gearHelperView = { stage: "choosing" };
     app.refresh();
 }
 
-function makeGearHelperAdvice(app, helper) {
-    const store = app.store;
+/**
+ * The last tip, opened up, just as it looked right after picking it.
+ */
+function makeGearHelperAdvice(app, tip) {
     const gameState = app.gameState;
-    const goal = gearHelperView.goal;
-    const advice = writeHelperAdvice(store, gameState, goal, gearHelperView.choice);
     const parts = [];
 
-    parts.push(makeHelperSpeech(helper, advice.says));
+    parts.push(makeHelperSpeech({ name: tip.helperName }, tip.says));
 
-    parts.push(makeElement("h3", "gear-helper-heading",
-        goal.setup.isCurrent ? "Keep this on" : "Put this on"));
-    parts.push(makeBox("div", "stat-list", advice.setup.map(part =>
+    parts.push(makeElement("h3", "gear-helper-heading", tip.isCurrent ? "Keep this on" : "Put this on"));
+    parts.push(makeBox("div", "stat-list", tip.setup.map(part =>
         makeStatRow(capitaliseFirstLetter(part.slot), part.name))));
-    if (!goal.setup.isCurrent) {
+    if (!tip.isCurrent) {
         parts.push(makeElement("p", "hint", "It's lit up in your bag below. Nothing has been changed on your rod."));
     }
 
-    if (advice.facts.length > 0) {
+    if (tip.facts.length > 0) {
         parts.push(makeElement("h3", "gear-helper-heading", "Your Journal says"));
-        for (const fact of advice.facts) {
+        for (const fact of tip.facts) {
             parts.push(makeElement("p", "gear-helper-fact", fact));
         }
     }
 
-    for (const tip of advice.tips) {
-        parts.push(makeElement("p", "warn-line", tip));
+    for (const line of tip.tips) {
+        parts.push(makeElement("p", "warn-line", line));
     }
 
-    parts.push(makeElement("p", "hint",
-        "This is for right now. Asking again is free until the time, the weather or the place changes."));
+    parts.push(makeElement("p", "hint", tip.helperName + " said this at " + tip.place + " on " + tip.when + "."));
 
     // Save as setup, so putting it on is one tap on Load - the helper still
     // never equips it.
-    if (!goal.setup.isCurrent) {
+    if (!tip.isCurrent) {
         const nameField = makeElement("input", "field-input");
         nameField.type = "text";
         nameField.maxLength = 40;
-        nameField.value = (helper.name + "'s pick: " + (goal.catchable
-            ? nameFishForHelper(store, gameState, goal.catchable)
-            : writeHelperGoalCard(store, gameState, goal).title)).slice(0, 40);
+        nameField.value = tip.setupName;
         const nameWrapper = makeElement("label", "field");
         nameWrapper.appendChild(makeElement("span", "field-label", "Save as a setup"));
         nameWrapper.appendChild(nameField);
         parts.push(nameWrapper);
         parts.push(makeButton("Save as setup", "secondary-button", function () {
-            const result = saveSetupSlots(gameState, nameField.value, listHelperSetupSlots(goal.setup));
+            const result = saveSetupSlots(gameState, nameField.value, Object.assign({}, tip.slots));
             if (!result.ok) {
                 window.alert(result.message);
                 return;
@@ -292,15 +297,7 @@ function makeGearHelperAdvice(app, helper) {
         }));
     }
 
-    if (gearHelperView.choice.offered.length > 1) {
-        parts.push(makeButton("Back to the two choices", "secondary-button", function () {
-            gearHelperView.stage = "choosing";
-            gearHelperView.goal = null;
-            gearHelperView.highlight = null;
-            app.refresh();
-        }));
-    }
-    parts.push(makeButton("Done", "secondary-button", function () {
+    parts.push(makeButton("Close", "secondary-button", function () {
         gearHelperView = { stage: "idle" };
         app.refresh();
     }));

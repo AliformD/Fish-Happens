@@ -1085,41 +1085,24 @@ function findVenueHelper(store, locationId) {
 }
 
 /**
- * The moment one payment covers: this venue, this day, this time of day and
- * this weather. Asking again is free until any of them changes (Angel, plan
- * question 2).
- */
-function describeGearHelperMoment(gameState) {
-    const world = gameState.world;
-    return [world.location, world.day, world.time, world.weather].join("|");
-}
-
-/**
- * Has the player already paid for advice at this exact moment?
- */
-function hasPaidForGearHelperNow(gameState) {
-    return gameState.gearHelperPaidFor === describeGearHelperMoment(gameState);
-}
-
-/**
- * What asking costs right now: 0 when already paid for this moment, or the
- * venue's fee (free the very first time).
+ * What asking costs right now: the venue's fee, or nothing the very first
+ * time. Every new piece of advice is paid for - one payment, one tip
+ * (Angel, 2026-10-11).
  */
 function computeGearHelperPriceNow(store, gameState) {
-    return hasPaidForGearHelperNow(gameState) ? 0 : computeGearHelperFee(store, gameState);
+    return computeGearHelperFee(store, gameState);
 }
 
 /**
- * Takes the fee for advice at this moment. The screen only calls this once
- * the helper has found something worth saying, so a player is never charged
- * for "nothing works" (Angel, plan question 11).
+ * Takes the fee for new advice. The screen only calls this once the helper
+ * has found something worth saying, so a player is never charged for
+ * "nothing works" (Angel, plan question 11).
+ *
+ * Paying clears the last tip: the player is about to pick a new one.
  *
  * Returns { ok, charged, message }.
  */
 function payForGearHelper(store, gameState) {
-    if (hasPaidForGearHelperNow(gameState)) {
-        return { ok: true, charged: 0, message: "" };
-    }
     const fee = computeGearHelperFee(store, gameState);
     if (gameState.money < fee) {
         return { ok: false, charged: 0,
@@ -1130,8 +1113,98 @@ function payForGearHelper(store, gameState) {
         recordMoney(gameState, "spent", "gearHelper", fee);
     }
     gameState.gearHelperUses = (gameState.gearHelperUses || 0) + 1;
-    gameState.gearHelperPaidFor = describeGearHelperMoment(gameState);
+    gameState.gearHelperLastTip = null;
     return { ok: true, charged: fee, message: "" };
+}
+
+/**
+ * Pays for advice and keeps the two goals on offer in the save, written out
+ * in full, so leaving the tab or closing the game before picking doesn't
+ * waste the money. Only plain words and ids are kept, nothing that has to
+ * be worked out again.
+ *
+ * Returns { ok, charged, message }.
+ */
+function buyGearHelperOffer(store, gameState, choice) {
+    const payment = payForGearHelper(store, gameState);
+    if (!payment.ok) {
+        return payment;
+    }
+    gameState.gearHelperOffer = {
+        goals: choice.offered.map(function (goal) {
+            const card = writeHelperGoalCard(store, gameState, goal);
+            return { title: card.title, line: card.line, tip: writeHelperTip(store, gameState, goal, choice) };
+        })
+    };
+    return payment;
+}
+
+/**
+ * Picks one of the goals paid for. That one becomes the last tip, and the
+ * other is gone - one payment gets one tip (Angel, 2026-10-11).
+ */
+function pickGearHelperGoal(gameState, index) {
+    const offer = gameState.gearHelperOffer;
+    if (!offer || !Array.isArray(offer.goals) || !offer.goals[index]) {
+        return null;
+    }
+    gameState.gearHelperLastTip = offer.goals[index].tip;
+    gameState.gearHelperOffer = null;
+    return gameState.gearHelperLastTip;
+}
+
+/**
+ * One piece of advice, written out so it can be read again later, even
+ * after closing the game: who said it, where and when, the words, the
+ * setup and what to light up in the bag.
+ */
+function writeHelperTip(store, gameState, goal, choice) {
+    const helper = findVenueHelper(store, gameState.world.location);
+    const location = findById(store, gameState.world.location);
+    const advice = writeHelperAdvice(store, gameState, goal, choice);
+    const card = writeHelperGoalCard(store, gameState, goal);
+    const highlight = { instanceIds: [], contentIds: [] };
+    for (const slotName of Object.keys(goal.setup.choices || {})) {
+        const picked = goal.setup.choices[slotName];
+        if (!picked) {
+            continue;
+        }
+        if (picked.instance) {
+            highlight.instanceIds.push(picked.instance.instanceId);
+        }
+        highlight.contentIds.push(picked.entry.id);
+    }
+    const aim = goal.catchable ? nameFishForHelper(store, gameState, goal.catchable) : card.title;
+    return {
+        helperName: helper.name,
+        place: location ? location.name : "",
+        when: describeHelperWhen(gameState),
+        goalTitle: card.title,
+        says: advice.says,
+        isCurrent: goal.setup.isCurrent === true,
+        setup: advice.setup,
+        facts: advice.facts,
+        tips: advice.tips,
+        slots: listHelperSetupSlots(goal.setup),
+        setupName: (helper.name + "'s pick: " + aim).slice(0, 40),
+        highlight: highlight
+    };
+}
+
+/**
+ * "day 3, at dawn, in rain weather" - when a tip was given, so reading it again
+ * later makes clear it was for that moment.
+ */
+function describeHelperWhen(gameState) {
+    const world = gameState.world;
+    const parts = ["day " + world.day];
+    if (world.time) {
+        parts.push(world.time === "day" ? "during the day" : "at " + readableId(world.time));
+    }
+    if (world.weather) {
+        parts.push("in " + readableId(world.weather) + " weather");
+    }
+    return parts.join(", ");
 }
 
 /**

@@ -49,6 +49,11 @@ function createApp(store, gameState, problems, loadWarnings, activeSlotId) {
         },
 
         showScreen: function (screenName) {
+            // Leaving the Gear tab folds the Gear Helper back up; its
+            // "See my last tip" button opens it again (Angel, 2026-10-11).
+            if (app.currentScreen === "gear" && screenName !== "gear") {
+                collapseGearHelper();
+            }
             app.currentScreen = screenName;
             drawEverything(app);
         }
