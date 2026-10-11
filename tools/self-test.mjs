@@ -53,7 +53,7 @@ const {
     findGearOfRarity, pickGearOfRarity, rollRarity, rarityToStampOnInstance, rollGearTier, GEAR_POOL_GROUPS,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBoat, playerOwnsBoat, boatIsAvailable, describeBoatChain, hasReachedOceanTier,
-    buyBait, baitShelfPrice, baitSellPrice, baitCanBeSold, sellBaitStack, sellGear, gearSellPrice,
+    buyBait, baitShelfPrice, baitSellPrice, baitCanBeSold, sellBaitStack, sellGear, gearSellPrice, gearSellChoicesByRarity,
     claimEmergencyGear, takeNextInstanceId,
     saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack, addGear,
     stowGrantedBait, stowGrantedGear,
@@ -3618,6 +3618,59 @@ check("selling a spare leaves the equipped instance alone",
             && contentIdForEquippedSlot(state, "rod") === equippedContentId;
     })(),
     "instance-precise selling should never disturb what is actually equipped");
+
+check("a stack of one lure holding two rarities offers one sell choice per rarity, lowest first, and each choice sells that rarity (Angel 2026-10-11: pick which one to sell)",
+    (function () {
+        const state = richPlayer();
+        const lure = store.lists.lures.find(entry => !entry.rarity);
+        if (!lure) {
+            return false;
+        }
+        state.inventory.gear = state.inventory.gear.filter(item => item.contentId !== lure.id);
+        const rareCopy = addGear(store, state, lure.id, "rare");
+        addGear(store, state, lure.id, "common");
+        addGear(store, state, lure.id, "common");
+        if (!rareCopy) {
+            return false;
+        }
+
+        const choices = gearSellChoicesByRarity(store, state, lure.id);
+        const shapeOk = choices.length === 2
+            && choices[0].rarity === "common" && choices[0].count === 2
+            && choices[1].rarity === "rare" && choices[1].count === 1
+            && choices[1].instanceId === rareCopy.instanceId
+            && choices[0].price === gearSellPrice(store, lure, "common")
+            && choices[1].price === gearSellPrice(store, lure, "rare");
+
+        // Selling the common choice must leave the rare copy behind.
+        const moneyBefore = state.money;
+        sellGear(store, state, choices[0].instanceId);
+        const left = state.inventory.gear.filter(item => item.contentId === lure.id);
+        return shapeOk
+            && state.money === moneyBefore + choices[0].price
+            && left.length === 2
+            && left.some(item => item.instanceId === rareCopy.instanceId)
+            && gearSellChoicesByRarity(store, state, lure.id).length === 2;
+    })(),
+    "the player picks which copy goes, rather than the game selling the rarer one");
+
+check("a sell choice reaches for a spare before the copy on the rod, and only flags the rod copy when it is the last of its rarity",
+    (function () {
+        const state = richPlayer();
+        const lure = store.lists.lures.find(entry => !entry.rarity);
+        state.inventory.gear = state.inventory.gear.filter(item => item.contentId !== lure.id);
+        const onRod = addGear(store, state, lure.id, "uncommon");
+        const spare = addGear(store, state, lure.id, "uncommon");
+        addGear(store, state, lure.id, "common");
+        state.equippedSetup.lure = onRod.instanceId;
+
+        const uncommon = gearSellChoicesByRarity(store, state, lure.id).find(choice => choice.rarity === "uncommon");
+        const spareFirst = uncommon.instanceId === spare.instanceId && uncommon.isEquipped === false;
+
+        sellGear(store, state, spare.instanceId);
+        const after = gearSellChoicesByRarity(store, state, lure.id).find(choice => choice.rarity === "uncommon");
+        return spareFirst && after.instanceId === onRod.instanceId && after.isEquipped === true;
+    })());
 
 check("bait can be bought, which is what stops running out being a dead end",
     (function () {
