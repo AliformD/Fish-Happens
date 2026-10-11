@@ -914,7 +914,7 @@ check("harder fish ask for longer rhythms - 3 beats for the smallest common up t
         && buildRodPullPattern(store, pullFish("common", 1)).offsets.length
             > buildRodPullPattern(store, pullFish("common", 0)).offsets.length;
 })());
-check("a rhythm starts at zero and every gap is one of that fish's own note lengths, 0.3 to 1.2 seconds", (function () {
+check("a rhythm starts at zero and every gap is one of that fish's own note lengths, 0.3 to 0.9 seconds", (function () {
     for (const rarity of store.vocabulary.rarities) {
         const lengths = computeRodPullRhythm(store, pullFish(rarity, 0.5)).choices.map(choice => choice.ms);
         for (let index = 0; index < 100; index++) {
@@ -922,18 +922,18 @@ check("a rhythm starts at zero and every gap is one of that fish's own note leng
             if (offsets[0] !== 0) { return false; }
             for (let beat = 1; beat < offsets.length; beat++) {
                 const gap = offsets[beat] - offsets[beat - 1];
-                if (!lengths.includes(gap) || gap < 300 || gap > 1200) { return false; }
+                if (!lengths.includes(gap) || gap < 300 || gap > 900) { return false; }
             }
         }
     }
     return true;
 })());
-check("Rod pull tempo: the smallest common's quarter note is 1.2s and a full-size mythic's 0.6s - so a small common plays 0.6/0.9/1.2s gaps (Angel, 2026-10-01)", (function () {
+check("Rod pull tempo: the smallest common's quarter note is 0.9s and a full-size mythic's 0.6s - so a small common plays 0.45/0.675/0.9s gaps and a mythic 0.3 to 0.9s (Angel, 2026-10-11: shorter, steadier gaps)", (function () {
     const common = computeRodPullRhythm(store, pullFish("common", 0));
     const mythic = computeRodPullRhythm(store, pullFish("mythic", 1));
-    return common.quarterNoteMs === 1200 && mythic.quarterNoteMs === 600
-        && common.choices.map(choice => choice.ms).join(",") === "600,900,1200"
-        && Math.min(...mythic.choices.map(choice => choice.ms)) === 300;
+    return common.quarterNoteMs === 900 && mythic.quarterNoteMs === 600
+        && common.choices.map(choice => choice.ms).join(",") === "450,675,900"
+        && mythic.choices.map(choice => choice.ms).join(",") === "300,450,600,900";
 })());
 check("rarer fish of the same size play faster - every step up the rarity ladder shortens the average gap", (function () {
     const averages = store.vocabulary.rarities.map(rarity => {
@@ -957,7 +957,7 @@ check("a rhythm is never all one gap, and never has the same gap three times run
     return true;
 })());
 check("junk and special items play at the easy, common tempo",
-    computeRodPullRhythm(store, pullFish("rare", 1, "junk")).quarterNoteMs === 1200);
+    computeRodPullRhythm(store, pullFish("rare", 1, "junk")).quarterNoteMs === 900);
 check("and a big fish plays faster than a small one of the same kind (Angel, 2026-10-11)",
     computeRodPullRhythm(store, pullFish("rare", 1)).quarterNoteMs < computeRodPullRhythm(store, pullFish("rare", 0)).quarterNoteMs);
 check("and it is a real rhythm, not the same pattern every time", (function () {
@@ -978,6 +978,24 @@ check("a little off the beat is a miss on that beat - further off than that is i
     const wild = judgeRodPullPress(store, beatTimes, [false, false, false], 1000 - rodPullConfig.off_beat_ms - 1);
     return late.result === "miss" && late.beatIndex === 0 && wild === null;
 })());
+check("a hit within perfect_ms of the beat is perfect, a hit further out is just good, and a miss is never perfect (Angel, 2026-10-11)", (function () {
+    const perfectMs = rodPullConfig.perfect_ms;
+    const open = [false, false, false];
+    const dead = judgeRodPullPress(store, beatTimes, open, 1000);
+    const edge = judgeRodPullPress(store, beatTimes, open, 1000 - perfectMs);
+    const good = judgeRodPullPress(store, beatTimes, open, 1000 + perfectMs + 1);
+    const miss = judgeRodPullPress(store, beatTimes, open, 1000 + rodPullConfig.grace_ms + 1);
+    return perfectMs > 0 && perfectMs < rodPullConfig.grace_ms
+        && dead.perfect === true && edge.perfect === true
+        && good.result === "hit" && good.perfect === false
+        && miss.result === "miss" && miss.perfect === false;
+})());
+check("sounds.json has a perfect and a missed Rod pull sound, each with a file",
+    ["rod_pull_perfect", "rod_pull_miss"].every(function (id) {
+        const sound = store.byId[id];
+        return sound && sound._storeName === "sounds" && sound.kind === "file"
+            && sound.file === "assets/sounds/" + id + ".wav";
+    }));
 check("a press counts against the nearest beat still to play, never one already done", (function () {
     const second = judgeRodPullPress(store, beatTimes, [true, false, false], 1010);
     const nearest = judgeRodPullPress(store, beatTimes, [false, false, false], 1790);

@@ -12385,13 +12385,13 @@ defineContent("game_config.json", {
     "quick_hook_value_bonus": 1.05,
     "slow_reaction_escape_share": 0.5
   },
-  "_comment_rod_pull": "Stage 5 of a cast - Rod pull. A row of circles flashes once in a rhythm, then a ring closes in on each one in the same rhythm and the player presses as it lands. How many beats is rod_pull_beats (difficulty_tiers.json - 3 at the easiest up to 7 for the hardest, blended by the fish's fight difficulty, see fight_difficulty); the gaps between beats are built like a bar of music, from mixed note lengths at a tempo set by the fish's fight difficulty (see _comment_rhythm below). A press within grace_ms of a beat is a hit; a little further out, up to off_beat_ms, it is a miss on that beat; further than that it is ignored. A beat that passes without a press is a miss. breath_ms is the pause between the pattern flashing and the first ring closing. approach_ms is how long a ring takes to close. The first miss in an encounter loses the fish first_miss_escape of the time, and every miss after that adds escape_per_extra_miss. Once the rhythm is done, junk and special items are caught non_fish_catch_after of the time; a fish is caught there only when it plays a single minigame (see fight_difficulty). See js/game/rod-pull.js. (Roadmap 4, phase 57.)",
+  "_comment_rod_pull": "Stage 5 of a cast - Rod pull. A row of circles flashes once in a rhythm, then a ring closes in on each one in the same rhythm and the player presses as it lands. How many beats is rod_pull_beats (difficulty_tiers.json - 3 at the easiest up to 7 for the hardest, blended by the fish's fight difficulty, see fight_difficulty); the gaps between beats are built like a bar of music, from mixed note lengths at a tempo set by the fish's fight difficulty (see _comment_rhythm below). A press within grace_ms of a beat is a hit, and within perfect_ms it is a PERFECT hit; a little further out, up to off_beat_ms, it is a miss on that beat; further than that it is ignored. A beat that passes without a press is a miss. breath_ms is the pause between the pattern flashing and the first ring closing. approach_ms is how long a ring takes to close. The first miss in an encounter loses the fish first_miss_escape of the time, and every miss after that adds escape_per_extra_miss. Once the rhythm is done, junk and special items are caught non_fish_catch_after of the time; a fish is caught there only when it plays a single minigame (see fight_difficulty). See js/game/rod-pull.js. (Roadmap 4, phase 57.)",
   "rod_pull": {
-    "_comment_rhythm": "How the gaps between notes are picked (Angel, 2026-10-01: varied rhythms you have to read, like eighth-eighth-quarter, never 2.5-second waits). Every fish gets a TEMPO - how long one quarter note lasts - sliding from quarter_note_ms_easiest at fight difficulty 0 to quarter_note_ms_hardest at fight difficulty 1 (see fight_difficulty; before 2026-10-11 it went by rarity alone). Each gap is then one of note_values, picked at random by weight: beats is its length in quarter notes (0.5 is an eighth, 0.75 a dotted eighth, 1.5 a dotted quarter), and its weight slides from weight_easiest to weight_hardest the same way, so easy fish play plain, roomy rhythms and the hardest get quick, syncopated ones. Any note that would come out shorter than gap_ms_min or longer than gap_ms_max at that tempo is left out. So the easiest fish's gaps are 600, 900 or 1200ms, and the hardest's 300, 450, 600, 900 or 1200ms (mostly the short ones). Two rules keep it from feeling like a metronome: the same gap never comes three times in a row, and every rhythm has at least two different gaps in it.",
-    "quarter_note_ms_easiest": 1200,
+    "_comment_rhythm": "How the gaps between notes are picked (Angel, 2026-10-01: varied rhythms you have to read, like eighth-eighth-quarter, never 2.5-second waits). Every fish gets a TEMPO - how long one quarter note lasts - sliding from quarter_note_ms_easiest at fight difficulty 0 to quarter_note_ms_hardest at fight difficulty 1 (see fight_difficulty; before 2026-10-11 it went by rarity alone). Each gap is then one of note_values, picked at random by weight: beats is its length in quarter notes (0.5 is an eighth, 0.75 a dotted eighth, 1.5 a dotted quarter), and its weight slides from weight_easiest to weight_hardest the same way, so easy fish play plain, roomy rhythms and the hardest get quick, syncopated ones. Any note that would come out shorter than gap_ms_min or longer than gap_ms_max at that tempo is left out. So the easiest fish's gaps are 450, 675 or 900ms, and the hardest's 300, 450, 600 or 900ms (mostly the short ones). Angel, 2026-10-11: the gaps felt slightly too long and too varied, so the tempo went from 1200-600 to 900-600, the longest gap from 1200 to 900ms and the half note came out - the gaps are about a quarter shorter on average and closer together, but still mixed so you have to read them. Two rules keep it from feeling like a metronome: the same gap never comes three times in a row, and every rhythm has at least two different gaps in it.",
+    "quarter_note_ms_easiest": 900,
     "quarter_note_ms_hardest": 600,
     "gap_ms_min": 300,
-    "gap_ms_max": 1200,
+    "gap_ms_max": 900,
     "note_values": [
       {
         "name": "eighth",
@@ -12415,12 +12415,6 @@ defineContent("game_config.json", {
         "name": "dotted quarter",
         "beats": 1.5,
         "weight_easiest": 0,
-        "weight_hardest": 1
-      },
-      {
-        "name": "half",
-        "beats": 2,
-        "weight_easiest": 0,
         "weight_hardest": 0.5
       }
     ],
@@ -12428,6 +12422,8 @@ defineContent("game_config.json", {
     "breath_ms": 800,
     "default_beats": 3,
     "grace_ms": 160,
+    "_comment_perfect": "Angel, 2026-10-11: every press shows how it went - the ring and circle turn red for a miss, green for a good press, and gold with a sparkle for a perfect one (a hit within perfect_ms of the beat, either side), each with its own sound, and the rod in the water kicks back as you drive the hook in. Perfect is ONLY a look and a sound: it counts exactly like a good press, so it never changes whether you catch the fish. 0 turns perfect off.",
+    "perfect_ms": 60,
     "off_beat_ms": 250,
     "approach_ms": 700,
     "first_miss_escape": 0.25,
@@ -17577,6 +17573,24 @@ defineContent("sounds.json", [
     "file": "assets/sounds/rod_pull_hit.wav",
     "base_volume": 0.6,
     "description": "A Rod pull press right on the beat - a deeper wooden knock, the rod loading against the fish."
+  },
+  {
+    "id": "rod_pull_perfect",
+    "name": "Rod pull - perfect pull",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/rod_pull_perfect.wav",
+    "base_volume": 0.6,
+    "description": "A Rod pull press dead on the beat - the good-pull knock with a bright little bell over it. Climbs the same scale as good pulls."
+  },
+  {
+    "id": "rod_pull_miss",
+    "name": "Rod pull - missed pull",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/rod_pull_miss.wav",
+    "base_volume": 0.5,
+    "description": "A Rod pull beat missed or mistimed - the line going slack, a soft flub and a low sagging note. Says \"not that\" without stinging."
   },
   {
     "id": "fish_run",

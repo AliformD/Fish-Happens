@@ -94,6 +94,24 @@
     "description": "A Rod pull press right on the beat - a deeper wooden knock, the rod loading against the fish."
   },
   {
+    "id": "rod_pull_perfect",
+    "name": "Rod pull - perfect pull",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/rod_pull_perfect.wav",
+    "base_volume": 0.6,
+    "description": "A Rod pull press dead on the beat - the good-pull knock with a bright little bell over it. Climbs the same scale as good pulls."
+  },
+  {
+    "id": "rod_pull_miss",
+    "name": "Rod pull - missed pull",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/rod_pull_miss.wav",
+    "base_volume": 0.5,
+    "description": "A Rod pull beat missed or mistimed - the line going slack, a soft flub and a low sagging note. Says \"not that\" without stinging."
+  },
+  {
     "id": "fish_run",
     "name": "Fish runs",
     "category": "effects",

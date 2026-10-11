@@ -40,6 +40,7 @@ function getRodPullConfig(store) {
         ],
         defaultBeats: numberOr("default_beats", 3),
         graceMs: numberOr("grace_ms", 120),
+        perfectMs: numberOr("perfect_ms", 0),
         offBeatMs: numberOr("off_beat_ms", 250),
         approachMs: numberOr("approach_ms", 700),
         breathMs: numberOr("breath_ms", 800),
@@ -180,8 +181,12 @@ function buildRodPullPattern(store, catchResult) {
  * miss on that beat; further out than that it is ignored altogether, so a
  * stray tap between beats never costs anything.
  *
- * Returns { beatIndex, result } - result "hit" or "miss" - or null when the
- * press is ignored.
+ * A hit within perfect_ms of the beat is also marked perfect (Angel,
+ * 2026-10-11). Perfect is only how it looks and sounds - it counts exactly
+ * like any other hit.
+ *
+ * Returns { beatIndex, result, perfect } - result "hit" or "miss" - or null
+ * when the press is ignored.
  */
 function judgeRodPullPress(store, beatTimes, judged, pressedAt) {
     const config = getRodPullConfig(store);
@@ -202,7 +207,12 @@ function judgeRodPullPress(store, beatTimes, judged, pressedAt) {
     if (nearestIndex === -1 || nearestDistance > config.offBeatMs) {
         return null;
     }
-    return { beatIndex: nearestIndex, result: nearestDistance <= config.graceMs ? "hit" : "miss" };
+    const hit = nearestDistance <= config.graceMs;
+    return {
+        beatIndex: nearestIndex,
+        result: hit ? "hit" : "miss",
+        perfect: hit && nearestDistance <= config.perfectMs
+    };
 }
 
 /**

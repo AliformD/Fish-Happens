@@ -1602,14 +1602,84 @@ body.reduce-motion .cast-button::after {
     transform: scale(1.18);
 }
 
+/* How each press went (Angel, 2026-10-11): green for good, gold with a glow
+   for perfect, red for a miss. The ring stops where it was when you pressed
+   (--ring-scale, set by minigame-rod-pull.js), takes the same colour and
+   bursts outward; a word pops up over the circle so the colour is never the
+   only clue. Reduce motion skips the burst and the pop - the colours and
+   words stay. */
 .rod-pull-circle.rod-pull-hit {
     background-color: var(--colour-good);
     border-color: var(--colour-good);
+    animation: rod-pull-pop 220ms var(--ease-spring);
+}
+
+.rod-pull-circle.rod-pull-perfect {
+    background-color: var(--colour-gold);
+    border-color: #fff3d0;
+    box-shadow: 0 0 0 3px rgba(215, 165, 68, 0.35), 0 0 16px 4px rgba(240, 195, 92, 0.65);
+    animation: rod-pull-pop 260ms var(--ease-spring);
 }
 
 .rod-pull-circle.rod-pull-miss {
     background-color: var(--colour-bad);
     border-color: var(--colour-bad);
+    animation: rod-pull-shake 260ms ease-out;
+}
+
+.rod-pull-hit .rod-pull-ring,
+.rod-pull-perfect .rod-pull-ring,
+.rod-pull-miss .rod-pull-ring {
+    animation: rod-pull-ring-burst 360ms ease-out;
+}
+
+.rod-pull-hit .rod-pull-ring     { border-color: var(--colour-good); }
+.rod-pull-perfect .rod-pull-ring { border-color: #f0c35c; }
+.rod-pull-miss .rod-pull-ring    { border-color: var(--colour-bad); }
+
+@keyframes rod-pull-ring-burst {
+    from { opacity: 1; transform: scale(var(--ring-scale, 1)); }
+    to   { opacity: 0; transform: scale(calc(var(--ring-scale, 1) + 0.7)); }
+}
+
+@keyframes rod-pull-pop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+@keyframes rod-pull-shake {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-4px); }
+    75%      { transform: translateX(4px); }
+}
+
+.rod-pull-word {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 4px);
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.rod-pull-hit .rod-pull-word,
+.rod-pull-perfect .rod-pull-word,
+.rod-pull-miss .rod-pull-word {
+    opacity: 1;
+    animation: rod-pull-word-rise 300ms var(--ease-out);
+}
+
+.rod-pull-hit .rod-pull-word     { color: var(--colour-good); }
+.rod-pull-perfect .rod-pull-word { color: #f0c35c; }
+.rod-pull-miss .rod-pull-word    { color: var(--colour-bad); }
+
+@keyframes rod-pull-word-rise {
+    from { opacity: 0; transform: translate(-50%, 6px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
 }
 
 /* --- The tension meter -----------------------------------------------------*/

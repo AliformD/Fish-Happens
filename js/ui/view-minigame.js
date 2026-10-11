@@ -151,7 +151,22 @@ function sceneActionForRun(run) {
             }
             return { mode: "reel", depth: depth, progress: progress };
         }
-        case "rodpull":
+        case "rodpull": {
+            // The rod fights back (Angel, 2026-10-11): as each ring closes
+            // the fish pulls the rod down harder (strain, 0 to 1), and every
+            // press kicks it back up - harder for a perfect one, while a miss
+            // lets the fish yank it toward the water.
+            const state = run.state || {};
+            let strain = 0;
+            if (Array.isArray(state.beatTimes) && Array.isArray(state.judged)) {
+                const nextIndex = state.judged.indexOf(false);
+                if (nextIndex !== -1 && !run.paused) {
+                    const untilBeat = state.beatTimes[nextIndex] - performance.now();
+                    strain = Math.max(0, Math.min(1, 1 - untilBeat / (state.approachMs || 700)));
+                }
+            }
+            return { mode: "fight", depth: depth, strain: strain, lastPull: state.lastPull || null };
+        }
         case "fight":
         case "headsup":
             return { mode: panelClasses.contains("fish-running") ? "dive" : "fight", depth: depth };

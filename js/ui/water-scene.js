@@ -30,7 +30,10 @@
 //   bite    the bobber vanishes in a splash, under a gold "!" whose ring
 //           runs down with the time left to strike (reactionLeft, 1 to 0);
 //           steady keeps it up, full and still, after a quick strike
-//   fight   the rod bends and the line cuts about as the fish runs
+//   fight   the rod bends and the line cuts about as the fish runs;
+//           during Rod pull, strain (0 to 1) bends it further as each ring
+//           closes, and lastPull ({ at, kind }) kicks it back on a good or
+//           perfect press, or lets the fish yank it down on a miss
 //   reel    the fish's shadow comes closer (progress 0 = far, 1 = at your feet)
 //   jump    the fish leaps clear of the water
 //   dive    the line drops steep and bubbles come up
@@ -643,6 +646,49 @@ function createWaterScene(canvas, options) {
         context.restore();
     }
 
+    // How Rod pull moves the rod (Angel, 2026-10-11: feel like you are
+    // fighting a fish that pulls away while you drive the hook in). The fish
+    // bends the rod further as each ring closes (action.strain). A good press
+    // snaps the tip up and back, a perfect one harder with a splash where the
+    // line meets the water, and a miss lets the fish drag the tip down. Each
+    // kick is quick in and eases out, so the next beat starts from rest.
+    // Returns null outside Rod pull. Never called for a still scene.
+    function rodPullMotion(now) {
+        if (typeof action.strain !== "number") {
+            return null;
+        }
+        const motion = { bend: action.strain * 0.6, kickX: 0, kickY: 0, splash: null, kind: null };
+        const last = action.lastPull;
+        if (!last || typeof last.at !== "number") {
+            return motion;
+        }
+        const since = (now - last.at) / 1000;
+        const length = last.kind === "miss" ? 0.5 : 0.38;
+        if (since < 0 || since > length) {
+            return motion;
+        }
+        // Up fast (the first 15%), then settle back.
+        const rise = 0.15;
+        const shape = since < length * rise
+            ? since / (length * rise)
+            : 1 - (since - length * rise) / (length * (1 - rise));
+        const ease = shape * shape * (3 - 2 * shape);
+        motion.kind = last.kind;
+        if (last.kind === "miss") {
+            motion.bend += 0.9 * ease;
+        } else {
+            const strength = last.kind === "perfect" ? 1.4 : 1;
+            // Driving the hook in: the strain lets go and the tip lifts back.
+            motion.bend *= 1 - ease;
+            motion.kickX = frameWidth() * 0.035 * strength * ease;
+            motion.kickY = -stageHeight * 0.07 * strength * ease;
+        }
+        if (last.kind !== "good" && since < 0.5) {
+            motion.splash = since;
+        }
+        return motion;
+    }
+
     function paintAction(horizonY, seconds, now) {
         const mode = action.mode;
         if (mode === "idle") {
@@ -706,9 +752,18 @@ function createWaterScene(canvas, options) {
             const target = mode === "dive"
                 ? { x: fishPoint.x, y: fishPoint.y + waterHeight * 0.12 }
                 : fishPoint;
-            const tip = rodTip(target, mode === "dive" ? 1.4 : 1 + Math.sin(seconds * 4) * 0.2);
+            const pull = still ? null : rodPullMotion(now);
+            const tip = rodTip(target, (mode === "dive" ? 1.4 : 1 + Math.sin(seconds * 4) * 0.2)
+                + (pull ? pull.bend : 0));
+            if (pull) {
+                tip.x += pull.kickX;
+                tip.y += pull.kickY;
+            }
             paintRod(tip);
             paintLine(tip, target, -4);
+            if (pull && pull.splash !== null) {
+                paintSplash(target.x, target.y, pull.splash, pull.kind === "perfect" ? 0.8 : 0.55);
+            }
             // The wake where the line cuts the water.
             context.strokeStyle = "rgba(234, 244, 242, 0.35)";
             context.beginPath();
