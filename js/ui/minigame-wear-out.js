@@ -21,8 +21,9 @@ const REEL_CLICK_INTERVAL_MS = 180;
 
 /**
  * What comes after the Rod pull: a fish is worn out and then reeled in; junk
- * and special items skip straight to Reel it in; with Simplified Fights on,
- * the catch simply comes in. note, when given, leads the next stage's
+ * and special items, and a fish that only plays two minigames
+ * (computeFightSteps, js/game/fight.js), skip straight to Reel it in; with
+ * Simplified Fights on, the catch simply comes in. note, when given, leads the next stage's
  * instructions - "Still on - barely!" after a missed hook set the fish
  * survived.
  */
@@ -47,7 +48,9 @@ function beginFightOrFinish(run, hooksetQuality, staminaRelief, note) {
         return;
     }
 
-    if (plan.style === "reel") {
+    const skipsWearOut = plan.style === "reel"
+        || (castSession.catchResult.catchable.type === "fish" && computeFightSteps(store, castSession) === 2);
+    if (skipsWearOut) {
         if (castSession.gearFailure) {
             playSound(run.app, "catch_lost");
             run.finish(finishCastLost(store, gameState, castSession, castSession.gearFailure));

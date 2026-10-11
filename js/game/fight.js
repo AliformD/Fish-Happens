@@ -138,13 +138,156 @@ function computeSizeScore(catchResult) {
 }
 
 /**
+ * How hard this one catch fights, 0 (easiest) to 1 (hardest) - mostly how
+ * big it is for its own species, with its rarity setting where that starts
+ * and ends (Angel, 2026-10-11). Read from game_config.json fight_difficulty:
+ * the rarity picks a [from, to] range from range_by_rarity, and the size
+ * (computeSizeScore, bent by size_curve) picks where in it the fish lands.
+ * Junk and special items count as 0.
+ */
+function computeFightDifficulty(store, catchResult) {
+    const catchable = catchResult ? catchResult.catchable : null;
+    if (!catchable || catchable.type !== "fish") {
+        return 0;
+    }
+    const config = store.gameConfig.fight_difficulty || {};
+    const range = (config.range_by_rarity || {})[catchable.rarity];
+
+    // No range for this rarity (a badly edited config): fall back to where
+    // the rarity sits on the ladder, as before.
+    if (!Array.isArray(range) || range.length !== 2) {
+        return computeRarityScore(store, catchable);
+    }
+
+    const curve = typeof config.size_curve === "number" && config.size_curve > 0 ? config.size_curve : 1;
+    const share = Math.pow(computeSizeScore(catchResult), curve);
+    return Math.max(0, Math.min(1, range[0] + (range[1] - range[0]) * share));
+}
+
+/**
+ * Reads a by-rarity table at a fight difficulty, blending the two rarity rows
+ * either side. The rarities sit evenly along 0 to 1 (common 0, uncommon 0.2
+ * ... mythic 1), so a difficulty of 0.3 is half uncommon, half rare. A row can
+ * be a number, a list of numbers, or a block of numbers; a missing row counts
+ * as missingRow (leave it out to fall back to the nearest row that is there).
+ */
+function readAlongRarityLadder(store, table, difficulty, missingRow) {
+    const rarities = store.vocabulary.rarities || [];
+    if (!table || rarities.length === 0) {
+        return missingRow;
+    }
+    const position = Math.max(0, Math.min(1, difficulty)) * Math.max(0, rarities.length - 1);
+    const lowerIndex = Math.floor(position);
+    const upperIndex = Math.min(rarities.length - 1, lowerIndex + 1);
+    const share = position - lowerIndex;
+
+    let lower = table[rarities[lowerIndex]];
+    let upper = table[rarities[upperIndex]];
+    if (lower === undefined) { lower = missingRow !== undefined ? missingRow : upper; }
+    if (upper === undefined) { upper = missingRow !== undefined ? missingRow : lower; }
+    return blendRows(lower, upper, share);
+}
+
+function blendRows(lower, upper, share) {
+    if (typeof lower === "number" && typeof upper === "number") {
+        return lower + (upper - lower) * share;
+    }
+    if (Array.isArray(lower) && Array.isArray(upper) && lower.length === upper.length) {
+        return lower.map((value, index) => blendRows(value, upper[index], share));
+    }
+    if (lower && upper && typeof lower === "object" && typeof upper === "object") {
+        const blended = Object.assign({}, share < 0.5 ? lower : upper);
+        for (const key of Object.keys(blended)) {
+            if (typeof lower[key] === "number" && typeof upper[key] === "number") {
+                blended[key] = blendRows(lower[key], upper[key], share);
+            }
+        }
+        return blended;
+    }
+    // Rows that cannot be mixed: whichever is nearer.
+    return share < 0.5 ? lower : upper;
+}
+
+/**
+ * The fight settings one catch actually plays with. Starts from its rarity's
+ * own row (getFightSettings, js/data/content.js); the fields listed in
+ * fight_difficulty.blended_fields are then blended between the
+ * difficulty_tiers.json rows by the catch's fight difficulty
+ * (computeFightDifficulty), with rod_pull_beats rounded to a whole beat. A
+ * fish's own fight_override still wins over all of it. (Angel, 2026-10-11.)
+ */
+function getCatchFightSettings(store, catchResult) {
+    const catchable = catchResult.catchable;
+    const settings = getFightSettings(store, catchable);
+    if (!catchable || catchable.type !== "fish") {
+        return settings;
+    }
+
+    const config = store.gameConfig.fight_difficulty || {};
+    const fields = Array.isArray(config.blended_fields) ? config.blended_fields : [];
+    const difficulty = computeFightDifficulty(store, catchResult);
+    const override = catchable.fight_override || {};
+
+    for (const fieldName of fields) {
+        if (override[fieldName] !== undefined) {
+            continue;
+        }
+        const column = {};
+        for (const rarity of Object.keys(store.difficultyTiers)) {
+            if (typeof store.difficultyTiers[rarity][fieldName] === "number") {
+                column[rarity] = store.difficultyTiers[rarity][fieldName];
+            }
+        }
+        const value = readAlongRarityLadder(store, column, difficulty);
+        if (typeof value === "number") {
+            settings[fieldName] = fieldName === "rod_pull_beats" ? Math.round(value) : value;
+        }
+    }
+    return settings;
+}
+
+/**
+ * How many minigames this catch plays after a clean hook set: 0 (caught
+ * right there), 1 (Rod pull), 2 (Rod pull, then Reel it in) or 3 (Rod pull,
+ * Wear it out, Reel it in). Every number in fight_difficulty.
+ * steps_at_difficulty that the fish's fight difficulty reaches adds one, and
+ * its rarity's min_fight_steps is the fewest it ever plays (Angel,
+ * 2026-10-11: rarity sets the minimum, size makes the fight). Always the
+ * whole fight when the gear is about to fail - that has to happen in front
+ * of the player - or the fish outweighs the line.
+ *
+ * Only for fish. Junk and special items keep their own catch chances
+ * (decideCatchAfterHookset, js/game/encounter.js).
+ */
+function computeFightSteps(store, castSession) {
+    const catchResult = castSession.catchResult;
+    if (castSession.gearFailure) {
+        return 3;
+    }
+    if (typeof catchResult.sizeInPounds === "number"
+        && catchResult.sizeInPounds > computeEffectiveLineStrength(castSession.gear)) {
+        return 3;
+    }
+
+    const config = store.gameConfig.fight_difficulty || {};
+    const thresholds = Array.isArray(config.steps_at_difficulty) ? config.steps_at_difficulty : [];
+    const difficulty = computeFightDifficulty(store, catchResult);
+    const bySize = thresholds.filter(threshold => typeof threshold === "number" && difficulty >= threshold).length;
+
+    const minimum = getFightSettings(store, catchResult.catchable).min_fight_steps;
+    const steps = Math.max(bySize, typeof minimum === "number" ? minimum : 0);
+    return Math.max(0, Math.min(3, Math.round(steps)));
+}
+
+/**
  * The range the pause before each step of a fight is rolled from, once a fish
  * has bitten (Angel, 2026-10-01). The harder the fish, the shorter and
  * tighter the range. Read from fight.encounter_pause in game_config.json,
  * which explains every number.
  *
- *   difficulty  - 0 to 1, from the venue's tier, the fish's rarity and how
- *                 big it is for its species
+ *   difficulty  - 0 to 1, from the venue's tier and the fish's own fight
+ *                 difficulty (computeFightDifficulty - mostly how big it is
+ *                 for its species, then its rarity)
  *   gearDifficulty - how much a poor setup adds on top (0 for a good one)
  *
  * Returns { minMs, maxMs, difficulty, gearDifficulty }.
@@ -160,13 +303,10 @@ function computeEncounterPause(store, gear, catchResult, locationId) {
 
     // --- How hard the fish itself is -----------------------------------
     const isFish = Boolean(catchResult.catchable) && catchResult.catchable.type === "fish";
-    const rarityScore = computeRarityScore(store, catchResult.catchable);
-    const sizeScore = computeSizeScore(catchResult);
     const tierDifficulty = numberOr((config.tier_difficulty || {})[venueTier], 0);
 
     const difficulty = clamp01(tierDifficulty
-        + numberOr(config.rarity_weight, 0.45) * rarityScore
-        + numberOr(config.size_weight, 0.25) * sizeScore);
+        + numberOr(config.fish_weight, 0.7) * computeFightDifficulty(store, catchResult));
 
     // --- How much a poor setup adds ------------------------------------
     const gearConfig = config.gear || {};
@@ -695,29 +835,36 @@ function computeDragEffects(store, dragLb, fishLb, lineLb, aggression) {
  * Rolls how one fight's green band will move, from a block of game_config
  * (fight or reel_in) that holds band_drift_by_rarity,
  * band_drift_periods_seconds, band_drift_ramp_seconds and
- * band_narrowing_by_rarity - see fight._comment_band_motion.
+ * band_narrowing_by_rarity - see fight._comment_band_motion. Both tables are
+ * read at the catch's fight difficulty (computeFightDifficulty), blending the
+ * rarity rows either side; a missing row counts as no drift and no narrowing.
  *
  * Returns { driftAmplitude, periods, phases, rampSeconds, narrowing }:
  * driftAmplitude is the furthest the band's centre can wander (a share of
  * the bar), and narrowing is how much narrower it is by the end (0 when this
  * fight does not narrow at all). Junk and special items never move.
  */
-function computeBandMotion(configBlock, catchable) {
+function computeBandMotion(store, configBlock, catchResult) {
     const config = configBlock || {};
+    const catchable = catchResult ? catchResult.catchable : null;
     const isFish = Boolean(catchable) && catchable.type === "fish";
-    const rarity = isFish ? catchable.rarity : null;
+    const difficulty = isFish ? computeFightDifficulty(store, catchResult) : 0;
 
-    const driftTable = config.band_drift_by_rarity || {};
-    const driftAmplitude = isFish && typeof driftTable[rarity] === "number" ? Math.max(0, driftTable[rarity]) : 0;
+    const drift = isFish ? readAlongRarityLadder(store, config.band_drift_by_rarity || {}, difficulty, 0) : 0;
+    const driftAmplitude = typeof drift === "number" ? Math.max(0, drift) : 0;
 
     const periods = Array.isArray(config.band_drift_periods_seconds)
         && config.band_drift_periods_seconds.length === 2
         && config.band_drift_periods_seconds.every(period => typeof period === "number" && period > 0)
         ? config.band_drift_periods_seconds : [4.5, 2.7];
 
-    const narrowRow = isFish ? (config.band_narrowing_by_rarity || {})[rarity] : null;
+    const narrowRow = isFish
+        ? readAlongRarityLadder(store, config.band_narrowing_by_rarity || {}, difficulty,
+            { chance: 0, narrowing_at_end: 0 })
+        : null;
     let narrowing = 0;
     if (narrowRow && typeof narrowRow.narrowing_at_end === "number"
+        && narrowRow.narrowing_at_end > 0
         && chanceSucceeds(typeof narrowRow.chance === "number" ? narrowRow.chance : 1)) {
         narrowing = Math.max(0, Math.min(0.9, narrowRow.narrowing_at_end));
     }
@@ -787,7 +934,7 @@ function placeMovingBand(motion, homeCentre, homeWidth, progress, seconds, minim
  */
 function createFightSession(store, catchResult, gear, plan, hooksetQuality, extraStaminaRelief, gearFailure, dragLb) {
     const fightConfig = getFightConfig(store);
-    const tier = getFightSettings(store, catchResult.catchable);
+    const tier = getCatchFightSettings(store, catchResult);
 
     const settingLb = typeof dragLb === "number" && dragLb > 0
         ? dragLb
@@ -859,7 +1006,7 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
         // right now. (Angel, 2026-10-02.)
         homeBandFloor: bandFloor,
         homeBandWidth: bandTop - bandFloor,
-        bandMotion: computeBandMotion(store.gameConfig.fight, catchResult.catchable),
+        bandMotion: computeBandMotion(store, store.gameConfig.fight, catchResult),
         narrowProgress: 0,
         tensionSpeedFactor: tensionSpeedFactor,
 

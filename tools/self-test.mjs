@@ -32,7 +32,7 @@ const {
     judgeBiteReaction, applyQuickHook, computeSlowReactionEscapeChance, rollSlowReactionEscape,
     decideCatchAfterHookset, finishCastEscaped,
     buildRodPullPattern, computeRodPullRhythm, judgeRodPullPress, findMissedRodPullBeats,
-    computeRodPullMissEscapeChance, computeCatchAfterRodPullChance, computeRodPullHitPitchStep,
+    computeRodPullMissEscapeChance, computeCatchAfterRodPullChance, decideCatchAfterRodPull, computeRodPullHitPitchStep,
     computeMaxDragLb, getDragFraction, setDragFraction, computeDragSettingLb, computeDragEffects,
     createFightSession, advanceFight, describeFightLoss,
     computeRetrieveSpeed, getReelInConfig, createReelInSession, computeReelInBaseSeconds, advanceReelIn, reelInTap,
@@ -71,7 +71,7 @@ const {
     listMountedItemsForSpecies, computeMountedTrophyBonus, listSpeciesBonusesApplying,
     isVenueMastered, listCatchablesAtLocation, computeCatchHistoryAtLocation,
     hasVisitedLocation, orderVenueSectionsForJournal,
-    rollStagePauseMs, computeEncounterPause, computeBandMotion, computeBandDriftOffset, placeMovingBand, getCastBarSettings, computeCastBarPosition,
+    rollStagePauseMs, computeEncounterPause, computeFightDifficulty, readAlongRarityLadder, getCatchFightSettings, computeFightSteps, computeBandMotion, computeBandDriftOffset, placeMovingBand, getCastBarSettings, computeCastBarPosition,
     computeCastReachBonus, listCastDepthZones, equippedGearRarity,
     isSpawnable, computeSpawnBoost, buildSpawnPool, rollAggression,
     getPresentationSize, computePresentationBiteChance, findBiteRefusal,
@@ -815,21 +815,35 @@ function hooksetSession(type, rarity, sizeInPounds, extras) {
         gearFailure: null
     }, extras || {});
 }
-check("after a clean hook set, common and uncommon fish and junk are usually caught right there - rarer fish never are",
-    computeCatchAfterHooksetChance(store, hooksetSession("fish", "common", 2)) === 0.85
-        && computeCatchAfterHooksetChance(store, hooksetSession("fish", "uncommon", 2)) === 0.85
+function sizedSession(rarity, fractionOfRange, extras) {
+    const session = hooksetSession("fish", rarity, 2, extras);
+    session.catchResult.fractionOfRange = fractionOfRange;
+    return session;
+}
+check("after a clean hook set, a small common or uncommon fish is caught right there, and junk usually is - a big one, or anything rare and up, never is (Angel, 2026-10-11)",
+    computeCatchAfterHooksetChance(store, sizedSession("common", 0.2)) === 1
+        && computeCatchAfterHooksetChance(store, sizedSession("uncommon", 0)) === 1
+        && computeCatchAfterHooksetChance(store, sizedSession("common", 1)) === 0
+        && computeCatchAfterHooksetChance(store, sizedSession("uncommon", 0.8)) === 0
         && computeCatchAfterHooksetChance(store, hooksetSession("junk", "common", null)) === hooksetConfig.non_fish_catch_after_hookset
         && ["rare", "epic", "legendary", "mythic"].every(rarity =>
-            computeCatchAfterHooksetChance(store, hooksetSession("fish", rarity, 2)) === 0));
+            computeCatchAfterHooksetChance(store, sizedSession(rarity, 0)) === 0));
 check("but never when the gear is about to fail, or the fish outweighs the line - those always have to be fought",
-    computeCatchAfterHooksetChance(store, hooksetSession("fish", "common", 2, { gearFailure: { headline: "x" } })) === 0
+    computeCatchAfterHooksetChance(store, sizedSession("common", 0, { gearFailure: { headline: "x" } })) === 0
         && computeCatchAfterHooksetChance(store, hooksetSession("fish", "common", fightTestGear.line.strength_lb + 1)) === 0);
-check("the instant catch comes up about 85% of the time", (function () {
+check("for a fish it is settled by size and rarity, not a roll - the same fish always gets the same answer", (function () {
+    for (let index = 0; index < 200; index++) {
+        if (!decideCatchAfterHookset(store, sizedSession("common", 0.1))) { return false; }
+        if (decideCatchAfterHookset(store, sizedSession("common", 1))) { return false; }
+    }
+    return true;
+})());
+check("junk still rolls its own chance, about 85% of the time", (function () {
     let caught = 0;
     for (let index = 0; index < 4000; index++) {
-        if (decideCatchAfterHookset(store, hooksetSession("fish", "common", 2))) { caught += 1; }
+        if (decideCatchAfterHookset(store, hooksetSession("junk", "common", null))) { caught += 1; }
     }
-    return Math.abs(caught / 4000 - 0.85) < 0.025;
+    return Math.abs(caught / 4000 - hooksetConfig.non_fish_catch_after_hookset) < 0.025;
 })());
 
 check("a fish that gets away is an escaped outcome, and nothing goes in the journal", (function () {
@@ -852,11 +866,13 @@ check("a cast that bites carries its hook-set bar, rolled when the cast landed",
     return false;
 })());
 
-check("every difficulty tier sets its own hook-set bar, miss escape and instant-catch chance, and the old tap-to-set numbers are gone",
+check("every difficulty tier sets its own hook-set bar, miss escape and fewest minigames, and the old tap-to-set and instant-catch numbers are gone",
     store.vocabulary.rarities.every(rarity => {
         const tier = store.difficultyTiers[rarity];
         return typeof tier.hookset_bar_ms === "number" && typeof tier.hookset_miss_escape === "number"
-            && typeof tier.catch_after_hookset === "number" && tier.hookset_window_ms === undefined;
+            && typeof tier.min_fight_steps === "number" && tier.min_fight_steps >= 0 && tier.min_fight_steps <= 3
+            && tier.catch_after_hookset === undefined && tier.catch_after_rod_pull === undefined
+            && tier.hookset_window_ms === undefined;
     }) && store.gameConfig.fight.set_the_hook_taps === undefined);
 
 // ---------------------------------------------------------------------------
@@ -864,16 +880,23 @@ group("Rod pull (roadmap 4, phase 57)");
 
 const rodPullConfig = store.gameConfig.rod_pull;
 
-check("rarer fish ask for longer rhythms - 3 beats for common up to 7 for legendary and mythic", (function () {
-    const counts = store.vocabulary.rarities.map(rarity =>
-        buildRodPullPattern(store, { rarity: rarity, type: "fish" }).offsets.length);
-    return counts.join(",") === "3,4,5,6,7,7";
+const pullFish = (rarity, fractionOfRange, type) =>
+    ({ catchable: { rarity: rarity, type: type || "fish" }, fractionOfRange: fractionOfRange });
+check("harder fish ask for longer rhythms - 3 beats for the smallest common up to 7 for a mythic at full size, and a bigger fish never fewer than a smaller one of its kind", (function () {
+    const smallest = buildRodPullPattern(store, pullFish("common", 0)).offsets.length;
+    const hardest = buildRodPullPattern(store, pullFish("mythic", 1)).offsets.length;
+    const growsWithSize = store.vocabulary.rarities.every(rarity =>
+        buildRodPullPattern(store, pullFish(rarity, 1)).offsets.length
+            >= buildRodPullPattern(store, pullFish(rarity, 0)).offsets.length);
+    return smallest === 3 && hardest === 7 && growsWithSize
+        && buildRodPullPattern(store, pullFish("common", 1)).offsets.length
+            > buildRodPullPattern(store, pullFish("common", 0)).offsets.length;
 })());
 check("a rhythm starts at zero and every gap is one of that fish's own note lengths, 0.3 to 1.2 seconds", (function () {
     for (const rarity of store.vocabulary.rarities) {
-        const lengths = computeRodPullRhythm(store, { rarity: rarity, type: "fish" }).choices.map(choice => choice.ms);
+        const lengths = computeRodPullRhythm(store, pullFish(rarity, 0.5)).choices.map(choice => choice.ms);
         for (let index = 0; index < 100; index++) {
-            const offsets = buildRodPullPattern(store, { rarity: rarity, type: "fish" }).offsets;
+            const offsets = buildRodPullPattern(store, pullFish(rarity, 0.5)).offsets;
             if (offsets[0] !== 0) { return false; }
             for (let beat = 1; beat < offsets.length; beat++) {
                 const gap = offsets[beat] - offsets[beat - 1];
@@ -883,16 +906,16 @@ check("a rhythm starts at zero and every gap is one of that fish's own note leng
     }
     return true;
 })());
-check("Rod pull tempo: a common fish's quarter note is 1.2s and a mythic's 0.6s - so a common plays 0.6/0.9/1.2s gaps (Angel, 2026-10-01)", (function () {
-    const common = computeRodPullRhythm(store, { rarity: "common", type: "fish" });
-    const mythic = computeRodPullRhythm(store, { rarity: "mythic", type: "fish" });
+check("Rod pull tempo: the smallest common's quarter note is 1.2s and a full-size mythic's 0.6s - so a small common plays 0.6/0.9/1.2s gaps (Angel, 2026-10-01)", (function () {
+    const common = computeRodPullRhythm(store, pullFish("common", 0));
+    const mythic = computeRodPullRhythm(store, pullFish("mythic", 1));
     return common.quarterNoteMs === 1200 && mythic.quarterNoteMs === 600
         && common.choices.map(choice => choice.ms).join(",") === "600,900,1200"
         && Math.min(...mythic.choices.map(choice => choice.ms)) === 300;
 })());
-check("rarer fish play faster - every step up the rarity ladder shortens the average gap", (function () {
+check("rarer fish of the same size play faster - every step up the rarity ladder shortens the average gap", (function () {
     const averages = store.vocabulary.rarities.map(rarity => {
-        const choices = computeRodPullRhythm(store, { rarity: rarity, type: "fish" }).choices;
+        const choices = computeRodPullRhythm(store, pullFish(rarity, 0.5)).choices;
         const total = choices.reduce((sum, choice) => sum + choice.weight, 0);
         return choices.reduce((sum, choice) => sum + choice.ms * choice.weight, 0) / total;
     });
@@ -901,7 +924,7 @@ check("rarer fish play faster - every step up the rarity ladder shortens the ave
 check("a rhythm is never all one gap, and never has the same gap three times running", (function () {
     for (const rarity of store.vocabulary.rarities) {
         for (let index = 0; index < 300; index++) {
-            const offsets = buildRodPullPattern(store, { rarity: rarity, type: "fish" }).offsets;
+            const offsets = buildRodPullPattern(store, pullFish(rarity, 0.5)).offsets;
             const gaps = offsets.slice(1).map((offset, beat) => offset - offsets[beat]);
             if (gaps.length >= 2 && gaps.every(gap => gap === gaps[0])) { return false; }
             for (let beat = 2; beat < gaps.length; beat++) {
@@ -912,11 +935,13 @@ check("a rhythm is never all one gap, and never has the same gap three times run
     return true;
 })());
 check("junk and special items play at the easy, common tempo",
-    computeRodPullRhythm(store, { rarity: "rare", type: "junk" }).quarterNoteMs === 1200);
+    computeRodPullRhythm(store, pullFish("rare", 1, "junk")).quarterNoteMs === 1200);
+check("and a big fish plays faster than a small one of the same kind (Angel, 2026-10-11)",
+    computeRodPullRhythm(store, pullFish("rare", 1)).quarterNoteMs < computeRodPullRhythm(store, pullFish("rare", 0)).quarterNoteMs);
 check("and it is a real rhythm, not the same pattern every time", (function () {
     const seen = new Set();
     for (let index = 0; index < 50; index++) {
-        seen.add(buildRodPullPattern(store, { rarity: "rare", type: "fish" }).offsets.join(","));
+        seen.add(buildRodPullPattern(store, pullFish("rare", 0.5)).offsets.join(","));
     }
     return seen.size > 5;
 })());
@@ -955,15 +980,101 @@ check("each miss in an encounter is likelier to lose the fish: 25%, 53%, 81%, th
         && Math.abs(chances[2] - 0.81) < 1e-9 && chances[3] === 1 && chances[4] === 1;
 })());
 
-check("once the rhythm is played: common and uncommon 95%, rare 14%, epic 7%, legendary and mythic never", (function () {
-    const chanceFor = rarity => computeCatchAfterRodPullChance(store, hooksetSession("fish", rarity, 2));
-    return chanceFor("common") === 0.95 && chanceFor("uncommon") === 0.95 && chanceFor("rare") === 0.14
-        && chanceFor("epic") === 0.07 && chanceFor("legendary") === 0 && chanceFor("mythic") === 0
-        && computeCatchAfterRodPullChance(store, hooksetSession("junk", "common", null)) === rodPullConfig.non_fish_catch_after;
+check("once the rhythm is played, a fish with only that one minigame is caught - one with more to play never is; junk keeps its own chance", (function () {
+    const chanceFor = (rarity, size) => computeCatchAfterRodPullChance(store, sizedSession(rarity, size));
+    return chanceFor("common", 0) === 1 && chanceFor("common", 0.9) === 1 && chanceFor("rare", 0) === 1
+        && chanceFor("uncommon", 1) === 0 && chanceFor("rare", 1) === 0
+        && chanceFor("epic", 0) === 0 && chanceFor("legendary", 0) === 0 && chanceFor("mythic", 0) === 0
+        && computeCatchAfterRodPullChance(store, hooksetSession("junk", "common", null)) === rodPullConfig.non_fish_catch_after
+        && decideCatchAfterRodPull(store, sizedSession("rare", 0)) === true
+        && decideCatchAfterRodPull(store, sizedSession("rare", 1)) === false;
 })());
 check("never when the gear is about to fail, or the fish outweighs the line",
-    computeCatchAfterRodPullChance(store, hooksetSession("fish", "common", 2, { gearFailure: { headline: "x" } })) === 0
+    computeCatchAfterRodPullChance(store, sizedSession("common", 0, { gearFailure: { headline: "x" } })) === 0
         && computeCatchAfterRodPullChance(store, hooksetSession("fish", "common", fightTestGear.line.strength_lb + 1)) === 0);
+
+// ---------------------------------------------------------------------------
+group("Fight difficulty comes mostly from size (Angel, 2026-10-11)");
+
+const difficultyConfig = store.gameConfig.fight_difficulty;
+const fishOfSize = (rarity, fractionOfRange, override) => ({
+    catchable: { type: "fish", rarity: rarity, fight_override: override || null },
+    fractionOfRange: fractionOfRange, sizeInPounds: 2 });
+
+check("every rarity has a difficulty range, and the minigame steps and blended fields are set",
+    store.vocabulary.rarities.every(rarity => {
+        const range = difficultyConfig.range_by_rarity[rarity];
+        return Array.isArray(range) && range[0] >= 0 && range[1] <= 1 && range[0] < range[1];
+    }) && difficultyConfig.steps_at_difficulty.length === 3
+        && difficultyConfig.blended_fields.includes("stamina"));
+check("the smallest of its kind gets the start of its rarity's range and one at its species' maximum the end",
+    store.vocabulary.rarities.every(rarity => {
+        const range = difficultyConfig.range_by_rarity[rarity];
+        return Math.abs(computeFightDifficulty(store, fishOfSize(rarity, 0)) - range[0]) < 1e-9
+            && Math.abs(computeFightDifficulty(store, fishOfSize(rarity, 1)) - range[1]) < 1e-9;
+    }));
+check("a world record counts as the maximum, and junk and special items count as 0",
+    computeFightDifficulty(store, fishOfSize("mythic", 1.4)) === computeFightDifficulty(store, fishOfSize("mythic", 1))
+        && computeFightDifficulty(store, { catchable: { type: "junk", rarity: "mythic" }, fractionOfRange: 1 }) === 0);
+check("ordinary-sized fish stay near the bottom of their range - only the big ones climb steeply", (function () {
+    const range = difficultyConfig.range_by_rarity.rare;
+    const halfway = (computeFightDifficulty(store, fishOfSize("rare", 0.5)) - range[0]) / (range[1] - range[0]);
+    return halfway < 0.5 && halfway > 0;
+})());
+check("size matters more than rarity: a giant uncommon fights harder than a small epic",
+    computeFightDifficulty(store, fishOfSize("uncommon", 1)) > computeFightDifficulty(store, fishOfSize("epic", 0)));
+
+check("reading along the rarity ladder blends the two rows either side, lists included, and a missing row can count as nothing",
+    Math.abs(readAlongRarityLadder(store, { common: 10, uncommon: 20 }, 0.1) - 15) < 1e-9
+        && readAlongRarityLadder(store, { common: [80, 120], uncommon: [100, 150] }, 0.1).join(",") === "90,135"
+        && Math.abs(readAlongRarityLadder(store, { rare: 0.3 }, 0.3, 0) - 0.15) < 1e-9
+        && readAlongRarityLadder(store, { mythic: 4 }, 1) === 4);
+
+check("a fish's fight settings blend between the tiers by its difficulty - the smallest common plays the common row, a full-size mythic the mythic row", (function () {
+    const tiers = store.difficultyTiers;
+    const smallest = getCatchFightSettings(store, fishOfSize("common", 0));
+    const hardest = getCatchFightSettings(store, fishOfSize("mythic", 1));
+    const middling = getCatchFightSettings(store, fishOfSize("rare", 0.6));
+    return smallest.stamina === tiers.common.stamina && smallest.tension_band_width === tiers.common.tension_band_width
+        && hardest.stamina === tiers.mythic.stamina && hardest.tension_band_width === tiers.mythic.tension_band_width
+        && Number.isInteger(middling.rod_pull_beats)
+        && middling.stamina > tiers.uncommon.stamina && middling.stamina < tiers.legendary.stamina;
+})());
+check("a bigger fish of the same kind fights harder: more stamina and a narrower band",
+    getCatchFightSettings(store, fishOfSize("uncommon", 1)).stamina > getCatchFightSettings(store, fishOfSize("uncommon", 0)).stamina
+        && getCatchFightSettings(store, fishOfSize("uncommon", 1)).tension_band_width
+            < getCatchFightSettings(store, fishOfSize("uncommon", 0)).tension_band_width);
+check("a fish's own fight_override still wins, and the fields that are not blended stay its rarity's own", (function () {
+    const settings = getCatchFightSettings(store, fishOfSize("common", 1, { stamina: 42 }));
+    return settings.stamina === 42 && settings.aggression === store.difficultyTiers.common.aggression
+        && settings.min_fight_steps === store.difficultyTiers.common.min_fight_steps;
+})());
+
+const stepsFor = (rarity, fractionOfRange, extras) => computeFightSteps(store, Object.assign({
+    catchResult: fishOfSize(rarity, fractionOfRange), gear: fightTestGear, gearFailure: null }, extras || {}));
+check("rarity sets the fewest minigames: legendary and mythic always play the whole fight, epic at least two, rare at least one",
+    stepsFor("legendary", 0) === 3 && stepsFor("mythic", 0) === 3
+        && stepsFor("epic", 0) >= 2 && stepsFor("rare", 0) >= 1);
+check("size adds the rest: a small common plays none, a big one a Rod pull, a big rare the whole fight",
+    stepsFor("common", 0.1) === 0 && stepsFor("common", 0.9) === 1 && stepsFor("rare", 1) === 3
+        && stepsFor("uncommon", 0) === 0 && stepsFor("uncommon", 1) >= 2);
+check("a bigger fish never plays fewer minigames than a smaller one of the same kind",
+    store.vocabulary.rarities.every(rarity => {
+        let last = -1;
+        for (let size = 0; size <= 1.0001; size += 0.05) {
+            const steps = stepsFor(rarity, size);
+            if (steps < last) { return false; }
+            last = steps;
+        }
+        return true;
+    }));
+check("gear about to fail, or a fish heavier than the line, always plays the whole fight",
+    stepsFor("common", 0, { gearFailure: { headline: "x" } }) === 3
+        && computeFightSteps(store, { catchResult: Object.assign(fishOfSize("common", 0),
+            { sizeInPounds: fightTestGear.line.strength_lb + 1 }), gear: fightTestGear, gearFailure: null }) === 3);
+check("a fish's own fight_override can raise its minimum - the practice catch's Always fight uses this",
+    computeFightSteps(store, { catchResult: fishOfSize("common", 0, { min_fight_steps: 3 }),
+        gear: fightTestGear, gearFailure: null }) === 3);
 
 // ---------------------------------------------------------------------------
 group("The fight (design spec 6.5)");
@@ -1619,11 +1730,16 @@ check("otherwise it interrupts about 15% of the stages it can", (function () {
     }
     return Math.abs(hits / 6000 - headsUpConfig.trigger_chance) < 0.02;
 })());
-check("the hidden target comes from the fish's rarity", store.vocabulary.rarities.every(function (rarity) {
-    const target = computeHeadsUpTarget(store, rarity, 0);
-    return target[0] === headsUpConfig.target_apm_by_rarity[rarity][0]
-        && target[1] === headsUpConfig.target_apm_by_rarity[rarity][1];
-}) && computeHeadsUpTarget(store, "common", 0)[0] === 80 && computeHeadsUpTarget(store, "mythic", 0)[1] === 250);
+check("the hidden target comes from the fish's fight difficulty: the smallest common 80-120, a full-size mythic 210-250, and a bigger fish of the same kind aims higher (Angel, 2026-10-11)", (function () {
+    const sized = (rarity, fraction) => Object.assign(fakeCatch("fish", rarity, 5), { fractionOfRange: fraction });
+    const easiest = computeHeadsUpTarget(store, sized("common", 0), 0);
+    const hardest = computeHeadsUpTarget(store, sized("mythic", 1), 0);
+    const smallRare = computeHeadsUpTarget(store, sized("rare", 0), 0);
+    const bigRare = computeHeadsUpTarget(store, sized("rare", 1), 0);
+    return easiest.join(",") === "80,120" && hardest.join(",") === "210,250"
+        && bigRare[0] > smallRare[0] && bigRare[1] > smallRare[1]
+        && computeHeadsUpTarget(store, fakeCatch("junk", "mythic", null), 0).join(",") === "80,120";
+})());
 check("each repeat in the same encounter raises both ends by 55", (function () {
     const cast = headsUpCast("rare");
     const first = createHeadsUpSession(store, cast);
@@ -1880,45 +1996,53 @@ check("the pause before each stage is always somewhere from 350 to 550ms, and re
 // ---------------------------------------------------------------------------
 group("Moving green bands and a longer Wear it out (Angel, 2026-10-02)");
 
-const motionFish = rarity => ({ id: "x", name: "X", type: "fish", rarity: rarity, family: "test" });
-const fightMotion = rarity => computeBandMotion(store.gameConfig.fight, motionFish(rarity));
-const reelMotion = rarity => computeBandMotion(store.gameConfig.reel_in, motionFish(rarity));
+// Since 2026-10-11 the tables are read by fight difficulty (Angel), so the
+// fish's size counts: fraction 0 is the smallest of its kind, 1 the biggest.
+const motionFish = (rarity, fraction) => ({
+    catchable: { id: "x", name: "X", type: "fish", rarity: rarity, family: "test" },
+    fractionOfRange: typeof fraction === "number" ? fraction : 0 });
+const fightMotion = (rarity, fraction) => computeBandMotion(store, store.gameConfig.fight, motionFish(rarity, fraction));
+const reelMotion = (rarity, fraction) => computeBandMotion(store, store.gameConfig.reel_in, motionFish(rarity, fraction));
 
-check("Wear it out: every fish's band drifts a little, rarer fish a little further",
+check("Wear it out: every fish's band drifts a little, harder fish a little further",
     fightMotion("common").driftAmplitude > 0
-        && fightMotion("mythic").driftAmplitude > fightMotion("common").driftAmplitude
-        && fightMotion("mythic").driftAmplitude <= 0.1);
-check("common and uncommon fish never get a narrowing band, a mythic always does", (function () {
+        && fightMotion("mythic", 1).driftAmplitude > fightMotion("common").driftAmplitude
+        && fightMotion("rare", 1).driftAmplitude > fightMotion("rare", 0).driftAmplitude
+        && fightMotion("mythic", 1).driftAmplitude <= 0.1);
+check("small common and uncommon fish never get a narrowing band, a full-size mythic always does", (function () {
     for (let index = 0; index < 200; index++) {
-        if (fightMotion("common").narrowing !== 0 || fightMotion("uncommon").narrowing !== 0) { return false; }
-        if (reelMotion("uncommon").narrowing !== 0) { return false; }
-        if (fightMotion("mythic").narrowing <= 0) { return false; }
+        if (fightMotion("common", 0).narrowing !== 0 || fightMotion("uncommon", 0).narrowing !== 0) { return false; }
+        if (reelMotion("uncommon", 0).narrowing !== 0) { return false; }
+        if (fightMotion("mythic", 1).narrowing <= 0) { return false; }
     }
     return true;
 })());
-check("a rare fish's band narrows some of the time, by 30% at the end", (function () {
+check("a fish between two rows narrows by the blend of them, about as often as the blended chance says", (function () {
+    const catchResult = motionFish("rare", 1);
+    const expected = readAlongRarityLadder(store, store.gameConfig.fight.band_narrowing_by_rarity,
+        computeFightDifficulty(store, catchResult), { chance: 0, narrowing_at_end: 0 });
     let narrowed = 0;
     for (let index = 0; index < 1000; index++) {
-        const motion = fightMotion("rare");
+        const motion = computeBandMotion(store, store.gameConfig.fight, catchResult);
         if (motion.narrowing > 0) {
             narrowed++;
-            if (Math.abs(motion.narrowing - 0.3) > 1e-9) { return false; }
+            if (Math.abs(motion.narrowing - expected.narrowing_at_end) > 1e-9) { return false; }
         }
     }
-    return narrowed > 400 && narrowed < 600;
+    return expected.narrowing_at_end > 0.3 && Math.abs(narrowed / 1000 - expected.chance) < 0.06;
 })());
 check("rarer fish narrow further by the end - rare, epic, legendary, mythic",
     ["rare", "epic", "legendary", "mythic"].map(rarity =>
         store.gameConfig.fight.band_narrowing_by_rarity[rarity].narrowing_at_end)
         .every((narrowing, index, all) => index === 0 || narrowing > all[index - 1]));
-check("Reel it in: only the top rarities drift, and junk never moves at all",
-    reelMotion("common").driftAmplitude === 0 && reelMotion("rare").driftAmplitude === 0
-        && reelMotion("mythic").driftAmplitude > reelMotion("epic").driftAmplitude
-        && reelMotion("epic").driftAmplitude > 0
-        && computeBandMotion(store.gameConfig.reel_in, { type: "junk", rarity: "mythic" }).driftAmplitude === 0
-        && computeBandMotion(store.gameConfig.fight, { type: "junk", rarity: "mythic" }).narrowing === 0);
+check("Reel it in: only the hardest fish drift, and junk never moves at all",
+    reelMotion("common", 1).driftAmplitude === 0 && reelMotion("rare", 0).driftAmplitude === 0
+        && reelMotion("mythic", 1).driftAmplitude > reelMotion("epic", 0).driftAmplitude
+        && reelMotion("epic", 1).driftAmplitude > 0
+        && computeBandMotion(store, store.gameConfig.reel_in, { catchable: { type: "junk", rarity: "mythic" }, fractionOfRange: 1 }).driftAmplitude === 0
+        && computeBandMotion(store, store.gameConfig.fight, { catchable: { type: "junk", rarity: "mythic" }, fractionOfRange: 1 }).narrowing === 0);
 check("the drift starts at zero, really moves, and never goes past its amplitude", (function () {
-    const motion = fightMotion("mythic");
+    const motion = fightMotion("mythic", 1);
     if (computeBandDriftOffset(motion, 0) !== 0) { return false; }
     let lowest = Infinity, highest = -Infinity;
     for (let seconds = 0; seconds < 60; seconds += 0.05) {
@@ -1975,8 +2099,9 @@ check("and it drifts: a few seconds in, the band has moved from where it started
     }
     return false;
 })());
-check("Reel it in on a mythic: the range narrows as the fish comes in and its centre moves", (function () {
+check("Reel it in on a full-size mythic: the range narrows as the fish comes in and its centre moves", (function () {
     const catchResult = fakeCatch("fish", "mythic", 5);
+    catchResult.fractionOfRange = 1;
     catchResult.aggression = 0.5;
     const session = createReelInSession(store, catchResult, fightTestGear, "normal");
     session.hasEvents = false;

@@ -37,8 +37,6 @@ function getReelInConfig(store) {
         centreShare: numberOr("centre_share", 0.33),
         durationSecondsEasiest: numberOr("duration_seconds_easiest", 6),
         durationSecondsHardest: numberOr("duration_seconds_hardest", 18),
-        durationRarityWeight: numberOr("duration_rarity_weight", 0.6),
-        durationSizeWeight: numberOr("duration_size_weight", 0.4),
         durationWobble: numberOr("duration_wobble", 0.1),
         edgeRate: numberOr("edge_rate", 0.4),
         eventGapMinSeconds: numberOr("event_gap_min_seconds", 1.5),
@@ -140,16 +138,14 @@ function computeReelInDragDrift(store, dragFraction) {
 /**
  * How long this catch takes to reel in with the marker held dead centre on a
  * normal reel, before the random wobble: reel_in.duration_seconds_easiest
- * for a common fish at its smallest, up to duration_seconds_hardest for a
- * mythic at its species' maximum size, weighted by duration_rarity_weight
- * and duration_size_weight. Junk and special items take the easiest time.
- * (Angel, 2026-10-01.)
+ * at fight difficulty 0, up to duration_seconds_hardest at 1
+ * (computeFightDifficulty, js/game/fight.js - mostly how big the fish is for
+ * its kind, then its rarity; Angel, 2026-10-11). Junk and special items take
+ * the easiest time. (Angel, 2026-10-01.)
  */
 function computeReelInBaseSeconds(store, catchResult) {
     const config = getReelInConfig(store);
-    const difficulty = Math.max(0, Math.min(1,
-        config.durationRarityWeight * computeRarityScore(store, catchResult.catchable)
-        + config.durationSizeWeight * computeSizeScore(catchResult)));
+    const difficulty = computeFightDifficulty(store, catchResult);
     return config.durationSecondsEasiest
         + (config.durationSecondsHardest - config.durationSecondsEasiest) * difficulty;
 }
@@ -201,7 +197,7 @@ function createReelInSession(store, catchResult, gear, hooksetQuality, dragLb) {
         homeBandCenter: config.bandCenter,
         homeBandWidth: Math.min(1, config.bandCenter + config.bandHalfWidth)
             - Math.max(0, config.bandCenter - config.bandHalfWidth),
-        bandMotion: computeBandMotion(store.gameConfig.reel_in, catchResult.catchable),
+        bandMotion: computeBandMotion(store, store.gameConfig.reel_in, catchResult),
         narrowProgress: 0,
         elapsedSeconds: 0,
 
