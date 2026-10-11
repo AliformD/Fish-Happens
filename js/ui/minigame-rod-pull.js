@@ -4,7 +4,10 @@
 //
 // A row of circles. They flash once, left to right, in the rhythm to copy.
 // Then a white ring closes in on each circle in that same rhythm, and the
-// player presses the action button the moment each ring lands.
+// player presses the action button the moment each ring lands. Every beat
+// shows how it went - red for a miss, green for good, gold for perfect - with
+// its own sound, and the rod in the water kicks back on every pull (Angel,
+// 2026-10-11).
 //
 // The rules - the rhythm, judging a press, what a miss costs - live in
 // js/game/rod-pull.js. This file only times and draws it.
@@ -17,6 +20,15 @@
 // rod_pull.breath_ms in game_config.json.
 const ROD_PULL_LEAD_IN_MS = 250;
 const ROD_PULL_FLASH_MS = 180;
+
+// What each kind of press looks like and says: the class on its circle, the
+// word that pops up over it, and its sound. Good presses keep climbing the
+// scale (computeRodPullHitPitchStep); a perfect one climbs with them.
+const ROD_PULL_FEEDBACK = {
+    perfect: { className: "rod-pull-perfect", word: "Perfect!", sound: "rod_pull_perfect" },
+    good:    { className: "rod-pull-hit",     word: "Good",     sound: "rod_pull_hit" },
+    miss:    { className: "rod-pull-miss",    word: "Miss",     sound: "rod_pull_miss" }
+};
 
 const MINIGAME_ROD_PULL_STAGE = {
 
@@ -45,6 +57,9 @@ const MINIGAME_ROD_PULL_STAGE = {
         run.state.judged = pattern.offsets.map(() => false);
         // Good presses in a row - each one plays the hit a little higher.
         run.state.hitsInARow = 0;
+        // The last press, for the rod in the water to react to - see
+        // sceneActionForRun in view-minigame.js.
+        run.state.lastPull = null;
 
         // A doomed rod or line gives way partway through the rhythm - the fish
         // is felt first, the same lesson the old fight taught.
@@ -66,11 +81,15 @@ const MINIGAME_ROD_PULL_STAGE = {
             const ring = makeElement("div", "rod-pull-ring");
             circle.appendChild(ring);
 
+            // "Perfect!", "Good" or "Miss", shown once this beat is played.
+            const word = makeElement("span", "rod-pull-word");
+            circle.appendChild(word);
+
             // When this beat lands, on the page's own clock - read by the
             // browser checks in tools, never by the game itself.
             circle.dataset.beatAt = String(run.state.beatTimes[index]);
             row.appendChild(circle);
-            return { circle: circle, ring: ring, target: target };
+            return { circle: circle, ring: ring, target: target, word: word };
         });
         run.graphics.appendChild(row);
 
@@ -98,8 +117,8 @@ const MINIGAME_ROD_PULL_STAGE = {
         for (let index = 0; index < state.beatTimes.length; index++) {
             const ring = state.circles[index].ring;
             if (state.judged[index]) {
-                ring.style.opacity = "0";
-                state.circles[index].target.style.opacity = "0";
+                // A played ring is left to its colour and its burst (the
+                // stylesheet's rod-pull-* classes) - it is no longer closing.
                 continue;
             }
             const untilBeat = state.beatTimes[index] - now;
@@ -137,29 +156,41 @@ const MINIGAME_ROD_PULL_STAGE = {
 
         const verdict = judgeRodPullPress(run.store, state.beatTimes, state.judged, pressedAt);
         if (verdict !== null) {
-            MINIGAME_ROD_PULL_STAGE.judge(run, verdict.beatIndex, verdict.result);
+            MINIGAME_ROD_PULL_STAGE.judge(run, verdict.beatIndex, verdict.result, verdict.perfect);
         }
     },
 
     /**
-     * One beat is decided, hit or miss. A miss may lose the fish; a doomed
-     * rod or line may give way; the last beat moves the encounter on.
+     * One beat is decided, hit or miss (and a hit may be perfect - only for
+     * the look and the sound). A miss may lose the fish; a doomed rod or line
+     * may give way; the last beat moves the encounter on.
      */
-    judge: function (run, index, result) {
+    judge: function (run, index, result, perfect) {
         const store = run.store;
         const castSession = run.castSession;
         const state = run.state;
+        const kind = result !== "hit" ? "miss" : (perfect ? "perfect" : "good");
+        const feedback = ROD_PULL_FEEDBACK[kind];
+        const parts = state.circles[index];
 
         state.judged[index] = true;
-        state.circles[index].circle.classList.add(result === "hit" ? "rod-pull-hit" : "rod-pull-miss");
+        state.lastPull = { at: performance.now(), kind: kind };
+        parts.target.style.opacity = "0";
+        // The ring stops where it was and takes the colour, so you can see
+        // how early or late the press was, then bursts outward.
+        parts.ring.style.opacity = "";
+        parts.ring.style.setProperty("--ring-scale", parts.ring.style.transform.replace(/[^0-9.]/g, "") || "1");
+        parts.ring.style.transform = "";
+        parts.circle.classList.add(feedback.className);
+        parts.word.textContent = feedback.word;
 
         if (result === "hit") {
             state.hitsInARow += 1;
-            playSound(run.app, "rod_pull_hit",
+            playSound(run.app, feedback.sound,
                 { pitchSteps: computeRodPullHitPitchStep(store, state.hitsInARow) });
         } else {
             state.hitsInARow = 0;
-            playSound(run.app, "hookset_miss");
+            playSound(run.app, feedback.sound);
             castSession.rodPullMisses += 1;
             if (chanceSucceedsFromBag("rod_pull_miss_escape",
                 computeRodPullMissEscapeChance(store, castSession.rodPullMisses))) {

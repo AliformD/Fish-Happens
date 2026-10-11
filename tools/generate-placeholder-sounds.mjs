@@ -547,6 +547,29 @@ const SOUNDS = {
         }
     },
 
+    // A perfect pull (Angel, 2026-10-11): the same wooden knock as a good
+    // one, with a bright little bell ringing over it - a reward you can hear.
+    rod_pull_perfect: {
+        duration: 0.6, peak: 0.85, room: { wet: 0.25, size: 0.5 },
+        build: function (desk) {
+            desk.tone(0.003, 190, 0.12, "triangle", 0.45, 0.7);
+            desk.noise(0.003, 0.05, "bandpass", 1200, 900, 0.25, 3);
+            desk.tone(0.003, 95, 0.15, "sine", 0.25, 0.7);
+            desk.bell(0.01, C6, 0.22, 0.45);
+            desk.shimmer(0.01, 0.12, 0.05);
+        }
+    },
+
+    // A missed pull: the line goes slack - a soft, flat flub and a low
+    // sagging note. Clearly "not that", without stinging.
+    rod_pull_miss: {
+        duration: 0.35, peak: 0.65,
+        build: function (desk) {
+            desk.noise(0.003, 0.12, "lowpass", 900, 300, 0.3, 0.8);
+            desk.tone(0.01, 150, 0.22, "triangle", 0.35, 0.6);
+        }
+    },
+
     // --- Wear it out --------------------------------------------------------
 
     // One turn's worth of the reel's ratchet: three clicks. The game plays it
