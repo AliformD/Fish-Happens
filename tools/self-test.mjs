@@ -27,7 +27,7 @@ const {
     slotStorageKey, listSlots, createNewSlot, copySlot, deleteSlot, renameSlot,
     loadSlot, peekSlotSummary, nameMatchesSearch, importSlotFromText, decideStartupSlot,
     requestSlotPickerOnNextLoad,
-    planFightStages, buildHooksetBar, judgeHooksetBar, computeHooksetGrace,
+    planFightStages, buildHooksetBar, judgeHooksetBar, computeHooksetGrace, computeHooksetPerfectShare,
     computeHooksetMissEscapeChance, rollHooksetMissEscape, computeCatchAfterHooksetChance,
     judgeBiteReaction, applyQuickHook, computeSlowReactionEscapeChance, rollSlowReactionEscape,
     decideCatchAfterHookset, finishCastEscaped,
@@ -710,22 +710,44 @@ check("the hook-set bar takes the fish tier's own time to fill, and a sensitive 
         && dull.fillMs === hooksetConfig.minimum_fill_ms;
 })());
 
-check("the target's size comes from the tackle: the rarer of bait and lure, plus the rig on top", (function () {
+check("the target's size starts from the fish, and the tackle adds a little: the rarer of bait and lure, plus the rig on top", (function () {
     const state = createNewGameState(store);
+    const base = hooksetConfig.width_by_rarity.common;
     const baitOnly = computeHooksetGrace(store, state);
     state.equippedSetup.lure = addGear(store, state, "spoon_lure", "epic").instanceId;
     const withLure = computeHooksetGrace(store, state);
     state.equippedSetup.rig = addGear(store, state, "split_shot_rig", "legendary").instanceId;
     const withRig = computeHooksetGrace(store, state);
     const baitRarity = store.byId[state.equippedSetup.bait].rarity;
-    return Math.abs(baitOnly - hooksetConfig.grace_by_rarity[baitRarity]) < 1e-9
-        && Math.abs(withLure - hooksetConfig.grace_by_rarity.epic) < 1e-9
-        && Math.abs(withRig - (hooksetConfig.grace_by_rarity.epic + hooksetConfig.rig_grace_by_rarity.legendary)) < 1e-9;
+    return Math.abs(baitOnly - (base + hooksetConfig.grace_by_rarity[baitRarity])) < 1e-9
+        && Math.abs(withLure - (base + hooksetConfig.grace_by_rarity.epic)) < 1e-9
+        && Math.abs(withRig - (base + hooksetConfig.grace_by_rarity.epic + hooksetConfig.rig_grace_by_rarity.legendary)) < 1e-9;
 })());
 
-check("the target always lands somewhere from 40% to 100% of the bar, with the perfect strip as its middle third", (function () {
+check("a heavy rare fish gets a narrower target and perfect strip than a small common one (Angel, 2026-10-11)", (function () {
     const state = createNewGameState(store);
-    const width = computeHooksetGrace(store, state);
+    const smallCommon = { catchable: { type: "fish", rarity: "common" }, fractionOfRange: 0 };
+    const bigCommon = { catchable: { type: "fish", rarity: "common" }, fractionOfRange: 1 };
+    const giantMythic = { catchable: { type: "fish", rarity: "mythic" }, fractionOfRange: 1 };
+    const junk = { catchable: { type: "junk", rarity: "mythic" }, fractionOfRange: 1 };
+    return computeHooksetGrace(store, state, bigCommon) < computeHooksetGrace(store, state, smallCommon)
+        && Math.abs(computeHooksetGrace(store, state, giantMythic)
+            - (hooksetConfig.width_by_rarity.mythic + hooksetConfig.grace_by_rarity[store.byId[state.equippedSetup.bait].rarity])) < 1e-9
+        && computeHooksetGrace(store, state, junk) === computeHooksetGrace(store, state, smallCommon)
+        && computeHooksetPerfectShare(store, giantMythic) === hooksetConfig.perfect_share_by_rarity.mythic
+        && computeHooksetPerfectShare(store, smallCommon) === hooksetConfig.perfect_share_by_rarity.common;
+})());
+
+check("a starter setup on a common fish gets a target at least a fifth of the bar (it was a tenth)", (function () {
+    const state = createNewGameState(store);
+    return computeHooksetGrace(store, state, { catchable: { type: "fish", rarity: "common" }, fractionOfRange: 0.5 }) >= 0.2;
+})());
+
+check("the target always lands somewhere from 40% to 100% of the bar, with the perfect strip in its middle", (function () {
+    const state = createNewGameState(store);
+    const rareBite = { catchable: { rarity: "rare", type: "fish" } };
+    const width = computeHooksetGrace(store, state, rareBite);
+    const perfectShare = computeHooksetPerfectShare(store, rareBite);
     let lowest = 1;
     let highest = 0;
     for (let index = 0; index < 1000; index++) {
@@ -737,7 +759,7 @@ check("the target always lands somewhere from 40% to 100% of the bar, with the p
         const perfectMiddle = (bar.perfectFrom + bar.perfectTo) / 2;
         const targetMiddle = (bar.targetFrom + bar.targetTo) / 2;
         if (Math.abs(perfectMiddle - targetMiddle) > 1e-9
-            || Math.abs((bar.perfectTo - bar.perfectFrom) - width * hooksetConfig.perfect_share) > 1e-9) {
+            || Math.abs((bar.perfectTo - bar.perfectFrom) - width * perfectShare) > 1e-9) {
             return false;
         }
         lowest = Math.min(lowest, bar.targetFrom);
@@ -1164,6 +1186,20 @@ const stiffBand = createFightSession(store, fakeCatch("fish", "rare", 5), stiffL
 const softBand = createFightSession(store, fakeCatch("fish", "rare", 5), softLineGear, plan, "normal", 0, null);
 check("a more forgiving line widens the safe band (spec 6.5)",
     (softBand.bandTop - softBand.bandFloor) > (stiffBand.bandTop - stiffBand.bandFloor));
+
+// Gear only nudges the band (Angel, 2026-10-11): poor gear takes off
+// gear_band_penalty_share of what it used to, good gear adds
+// gear_band_bonus_share. Compared with a neutral line, drag set to the fish.
+check("poor gear narrows the band far less than it used to, and good gear still widens it", (function () {
+    const fightConfig = store.gameConfig.fight;
+    const neutral = createFightSession(store, fakeCatch("fish", "rare", 5), fightTestGear, plan, "normal", 0, null, 5);
+    const stiff = createFightSession(store, fakeCatch("fish", "rare", 5), stiffLineGear, plan, "normal", 0, null, 5);
+    const soft = createFightSession(store, fakeCatch("fish", "rare", 5), softLineGear, plan, "normal", 0, null, 5);
+    const width = session => session.bandTop - session.bandFloor;
+    const close = (a, b) => Math.abs(a - b) < 1e-9;
+    return close(width(stiff), width(neutral) * (1 - 0.3 * fightConfig.gear_band_penalty_share))
+        && close(width(soft), width(neutral) * (1 + 0.3 * fightConfig.gear_band_bonus_share));
+})());
 
 // The narrow bands must still be physically controllable.
 const mythicSession = newFight("mythic");

@@ -275,7 +275,7 @@ function beginCast(store, gameState, castPowerFraction) {
 
     // Only something that bit has a hookset, a fight or gear to break.
     if (catchResult !== null) {
-        castSession.hooksetBar = buildHooksetBar(store, gameState, gear, catchResult.catchable);
+        castSession.hooksetBar = buildHooksetBar(store, gameState, gear, catchResult.catchable, catchResult);
         castSession.plan = planFightStages(store, gameState, catchResult, gear);
         castSession.gearFailure = findGearFailure(store, gear, catchResult,
             gameState.settings && gameState.settings.simplifiedFights === true);

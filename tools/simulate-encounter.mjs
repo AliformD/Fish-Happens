@@ -211,7 +211,7 @@ function playEncounter(rarity, player, tally) {
     tally.steps[computeFightSteps(store, castSession)] += 1;
 
     // Fish Happens: stop the bar on the perfect strip, give or take.
-    const bar = buildHooksetBar(store, gameState, gear, catchable);
+    const bar = buildHooksetBar(store, gameState, gear, catchable, castSession.catchResult);
     const aimAt = (bar.perfectFrom + bar.perfectTo) / 2;
     const quality = judgeHooksetBar(bar, aimAt + gaussian() * player.hooksetErrorMs / bar.fillMs);
     tally.seconds += 1.5;

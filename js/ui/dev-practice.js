@@ -42,7 +42,9 @@ function makePracticeDialsForRarity(store, gameState, rarity) {
         sizePercent: 50,
         aggression: tierNumber("aggression", 0.3),
         hooksetBarMs: tierNumber("hookset_bar_ms", 1200),
-        hooksetTargetPercent: Math.round(computeHooksetGrace(store, gameState) * 100),
+        // The target a real fish of this rarity would get at half its size.
+        hooksetTargetPercent: Math.round(computeHooksetGrace(store, gameState,
+            { catchable: { type: "fish", rarity: rarity }, fractionOfRange: 0.5 }) * 100),
         rodPullBeats: tierNumber("rod_pull_beats", 4),
         stamina: tierNumber("stamina", 5),
         tensionBandWidth: tierNumber("tension_band_width", 0.3),
@@ -160,11 +162,11 @@ function beginPracticeCast(store, gameState, castPowerFraction, dials) {
     // The hook-set bar is rolled the normal way, then its target is widened
     // or narrowed to the dial, keeping the perfect strip in its middle.
     const hooksetConfig = getHooksetConfig(store);
-    const hooksetBar = buildHooksetBar(store, gameState, gear, catchable);
+    const hooksetBar = buildHooksetBar(store, gameState, gear, catchable, catchResult);
     const width = Math.max(0.02, Math.min(dials.hooksetTargetPercent / 100,
         hooksetConfig.targetMaxPosition - hooksetConfig.targetMinPosition));
     const targetFrom = randomBetween(hooksetConfig.targetMinPosition, hooksetConfig.targetMaxPosition - width);
-    const perfectWidth = width * hooksetConfig.perfectShare;
+    const perfectWidth = width * computeHooksetPerfectShare(store, catchResult);
     hooksetBar.targetFrom = targetFrom;
     hooksetBar.targetTo = targetFrom + width;
     hooksetBar.perfectFrom = targetFrom + (width - perfectWidth) / 2;
