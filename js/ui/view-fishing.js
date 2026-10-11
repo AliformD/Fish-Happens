@@ -96,7 +96,7 @@ function makeOutcomeCard(app, outcome) {
         card.appendChild(makeElement("h3", "outcome-headline", outcome.failure.headline));
         card.appendChild(makeElement("p", "outcome-line", outcome.failure.explanation));
         card.appendChild(makeElement("p", "outcome-hint",
-            "You never got a look at it, so it does not go in the journal."));
+            "You never got a good look at the fish."));
 
         // Losing a fight is a different thing from the gear giving way, and
         // there is a setting for people who would rather not play that part.
