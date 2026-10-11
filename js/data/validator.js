@@ -1121,14 +1121,14 @@ function validateGameConfig(report, context, fileData, rawFiles) {
         }
     }
 
-    validateWildlifeBlock(report, fileData.wildlife);
+    validateWildlifeBlock(report, fileData.wildlife, knownLocationIds);
 }
 
 /**
  * The background animals in game_config.json (js/game/wildlife.js). Only
  * for looks, so a mistake is a warning: the animal is just never shown.
  */
-function validateWildlifeBlock(report, wildlife) {
+function validateWildlifeBlock(report, wildlife, knownLocationIds) {
     const fileName = "game_config.json";
     if (wildlife === undefined || typeof WILDLIFE_ANIMALS === "undefined") {
         return;
@@ -1158,6 +1158,42 @@ function validateWildlifeBlock(report, wildlife) {
             list.forEach(function (animal, index) {
                 checkAnimal("animals." + tier + "[" + index + "]", animal);
             });
+        }
+    }
+    if (isPlainObject(wildlife.places)) {
+        for (const placeId of Object.keys(wildlife.places)) {
+            if (!knownLocationIds.includes(placeId)) {
+                const suggestion = suggestClosestWord(placeId, knownLocationIds);
+                report.warning(fileName, "wildlife", "places." + placeId,
+                    "There is no location with the id \"" + placeId + "\", so this list is never used.",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "");
+            }
+            const list = wildlife.places[placeId];
+            if (!Array.isArray(list)) {
+                report.warning(fileName, "wildlife", "places." + placeId,
+                    "This needs to be a list of animals in square brackets.");
+                continue;
+            }
+            list.forEach(function (animal, index) {
+                checkAnimal("places." + placeId + "[" + index + "]", animal);
+            });
+        }
+    }
+    if (isPlainObject(wildlife.calls)) {
+        for (const animal of Object.keys(wildlife.calls)) {
+            if (!WILDLIFE_ANIMALS_WITH_CALLS.includes(animal)) {
+                report.warning(fileName, "wildlife", "calls." + animal,
+                    "\"" + animal + "\" has no call the game can play, so it is never heard."
+                    + " Animals with a call: " + WILDLIFE_ANIMALS_WITH_CALLS.join(", ") + ".");
+            }
+            const call = wildlife.calls[animal];
+            if (!isPlainObject(call) || typeof call.seconds_between_chances !== "number"
+                    || call.seconds_between_chances <= 0
+                    || typeof call.chance !== "number" || call.chance < 0 || call.chance > 1) {
+                report.warning(fileName, "wildlife", "calls." + animal,
+                    "This needs seconds_between_chances (a number above 0) and chance (0 to 1),"
+                    + " or the call is never heard.");
+            }
         }
     }
     if (isPlainObject(wildlife.rare_animals)) {

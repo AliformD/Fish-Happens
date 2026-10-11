@@ -61,7 +61,7 @@ const NAMES_THE_TOOLS_USE = [
     "recordGlimpse", "hasBeenGlimpsed", "computeJournalPhase", "makeNameAnagram",
     "computeJournalInfoPrice", "buyJournalInfo", "listFishRequirements",
     "canBuyJournalInfo", "listJournalRumours", "livesAtCurrentLocation",
-    "WILDLIFE_ANIMALS", "getWildlifeConfig", "rollWildlifeWaitMs", "pickWildlifeAnimal", "rollWildlife",
+    "WILDLIFE_ANIMALS", "WILDLIFE_ANIMALS_WITH_CALLS", "getWildlifeConfig", "wildlifeAnimalsAt", "wildlifeCallAt", "rollWildlifeWaitMs", "pickWildlifeAnimal", "rollWildlife",
     "getTitleConfig", "describeTitleName", "listTitles", "hasEarnedTitle", "getEquippedTitleLocation",
     "isTitleActiveHere", "equipTitle", "computeTitleSellBonus", "computeBoatRentalCost", "computeBoatPurchaseCost",
     "countRevealedRequirements", "estimateFishValue", "listDiscoveredMarketTargets",

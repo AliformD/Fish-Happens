@@ -13,7 +13,7 @@
 //   the water    its colour and movement set by the kind of water - rivers
 //                flow, the ocean swells
 //   wildlife     now and then a background animal: a bird, a jumping fish,
-//                a duck, dolphins... (js/game/wildlife.js picks which)
+//                a loon, dolphins... (js/game/wildlife.js picks which)
 //   the action   your rod, the line, the bobber, splashes and the fish,
 //                depending on what is happening right now
 //
@@ -77,6 +77,7 @@ function sceneLookFromGame(app) {
     const location = findById(app.store, world.location);
     return {
         tier: (location && location.tier) || "creek",
+        location: location ? location.id : null,
         time: world.time || "day",
         weather: world.weather || "clear",
         clockMinutes: typeof world.clockMinutes === "number" ? world.clockMinutes : 12 * 60
@@ -795,7 +796,7 @@ function createWaterScene(canvas, options) {
         if (kind === "seagulls") {
             return (width + 160) / (70 * size);
         }
-        return { jumping_fish: 2.4, duck: 12, lake_monster: 10, dolphins: 4.6, orca: 6 }[kind] || 4;
+        return { jumping_fish: 2.4, loon: 12, lake_monster: 10, dolphins: 4.6, orca: 6 }[kind] || 4;
     }
 
     function startWildlife(kind, now) {
@@ -825,7 +826,7 @@ function createWaterScene(canvas, options) {
         if (now >= sceneWildlifeClock.nextCheckAt) {
             sceneWildlifeClock.nextCheckAt = now + rollWildlifeWaitMs(wildlifeSettings);
             if (!wildlife) {
-                const kind = rollWildlife(wildlifeSettings, look.tier);
+                const kind = rollWildlife(wildlifeSettings, look.tier, look.location);
                 if (kind) {
                     startWildlife(kind, now);
                 }
@@ -932,8 +933,8 @@ function createWaterScene(canvas, options) {
         return Math.max(0, Math.min(1, age / fadeTime, (duration - age) / fadeTime));
     }
 
-    // Lake: a duck paddling along near the far shore, leaving a little wake.
-    function paintDuck(horizonY, age, size) {
+    // Lake Erie: a loon paddling along near the far shore, leaving a little wake.
+    function paintLoon(horizonY, age, size) {
         const waterY = horizonY + (stageHeight - horizonY) * (0.04 + wildlife.lane * 0.08);
         const x = width * wildlife.across + wildlife.direction * (age - wildlife.duration / 2) * 14 * size;
         const y = waterY + Math.sin(age * 2.2) * 0.6;
@@ -1139,7 +1140,7 @@ function createWaterScene(canvas, options) {
         bird: paintFlyingBird,
         seagulls: paintSeagulls,
         jumping_fish: paintFarJumpingFish,
-        duck: paintDuck,
+        loon: paintLoon,
         lake_monster: paintLakeMonster,
         dolphins: paintDolphins,
         orca: paintOrca

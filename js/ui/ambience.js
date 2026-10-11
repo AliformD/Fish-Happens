@@ -10,13 +10,22 @@
 // THE FIVE BEDS
 //   creek - a soft murmur with lots of little bubbles, and songbirds
 //   river - a deeper, steadier flow, bigger bubbles, the odd distant bird
-//   lake  - near-still water lapping at the bank, and now and then a loon
+//   lake  - near-still water lapping at the bank (and at Lake Erie, now
+//           and then a loon - see "A PLACE'S OWN CALL" below)
 //   ocean - slow waves rolling in and drawing back, and far-off gulls
 //   night - quiet water, the odd lap, and crickets. Takes over at night
 //           whatever the water.
 // Which bed plays comes from the current location's "tier" in
 // data/locations.json (creek, river, lake or ocean) and the in-game time
 // band in gameState.world.time (see js/game/world.js).
+//
+// A PLACE'S OWN CALL. An animal that lives at a place and has a call in the
+// "calls" list of the wildlife block in data/game_config.json is heard
+// there, in place of the bed's usual call, as often as that entry says.
+// That is how the loon is heard at Lake Erie only, and less often than it
+// used to be (Angel, 2026-10-11: it called too often, and a loon makes no
+// sense at the other lakes around the world). js/game/wildlife.js says
+// which animals live where.
 //
 // HOW IT IS USED
 // updateAmbience(app) is called every time the screen redraws (drawEverything
@@ -64,9 +73,9 @@ const AMBIENCE_TOP_LEVEL = 0.55;
 //     quiet stretches between, so it never turns into a steady fan-like
 //     rush. (Angel, 2026-09-30: the river and lake felt "like sitting in
 //     front of a fan".)
-//   - Animals call rarely, quietly, and from a random side - except the
-//     lake's loon, which is the lake's signature and calls out clearly,
-//     with an echo across the water (Angel asked for more loon).
+//   - Animals call rarely, quietly, and from a random side - except
+//     Lake Erie's loon, which calls out clearly, with an echo across the
+//     water (Angel asked for more loon, then for it less often).
 //
 //   flowNoise/flowHz/flowLevel - the murmur: "pink" (a little brighter) or
 //                   "brown" (deep), the cut-off, and how loud
@@ -77,7 +86,9 @@ const AMBIENCE_TOP_LEVEL = 0.55;
 //   breezeEvery/breezeLevel - roughly how many seconds between gusts of
 //                   breeze, and how loud a gust gets
 //   call/callEvery/callChance - which animal, seconds between chances to
-//                   call, and how likely it is to take each one
+//                   call, and how likely it is to take each one. The lake
+//                   has none of its own: only its laps and breeze, unless
+//                   the place has an animal with a call (see above).
 const AMBIENCE_BEDS = {
     creek: { flowNoise: "pink", flowHz: 650, flowLevel: 0.4, flowDrift: 0.35,
         bubbles: { perSecond: 7, lowHz: 520, highHz: 1300, level: 0.06 },
@@ -87,7 +98,7 @@ const AMBIENCE_BEDS = {
         breezeEvery: 30, breezeLevel: 0.012, call: "songbird", callEvery: 7, callChance: 0.3 },
     lake:  { flowNoise: "brown", flowHz: 260, flowLevel: 0.14, flowDrift: 0.5,
         laps: { every: 3, level: 0.8 },
-        breezeEvery: 35, breezeLevel: 0.01, call: "loon", callEvery: 9, callChance: 0.6 },
+        breezeEvery: 35, breezeLevel: 0.01 },
     ocean: { flowNoise: "brown", flowHz: 320, flowLevel: 0.45, flowDrift: 0.2,
         waves: { every: 8, level: 1.6 },
         breezeEvery: 18, breezeLevel: 0.025, call: "gull", callEvery: 9, callChance: 0.35 },
@@ -130,7 +141,32 @@ function pickAmbienceBed(app) {
     }
     // A tier this file does not know (a new one added later) gets the calm
     // lake bed rather than silence.
-    return AMBIENCE_BEDS[location.tier] ? location.tier : "lake";
+    const bedName = AMBIENCE_BEDS[location.tier] ? location.tier : "lake";
+    // A place with its own animal call gets "lake+loon", so moving between
+    // a lake with a loon and one without crossfades like any other change.
+    const placeCall = wildlifeCallAt(getWildlifeConfig(app.store), location.tier, location.id);
+    return placeCall && AMBIENCE_CALLS[placeCall.animal] ? bedName + "+" + placeCall.animal : bedName;
+}
+
+/**
+ * The settings for a bed name from pickAmbienceBed: the bed itself, with a
+ * place's own call (the part after "+") swapped in, timed from game_config.
+ */
+function ambienceBedSettings(bedName) {
+    const parts = bedName.split("+");
+    const settings = Object.assign({}, AMBIENCE_BEDS[parts[0]]);
+    const app = ambienceState.app;
+    if (parts[1] && app && app.store) {
+        const location = findById(app.store, app.gameState.world.location);
+        const placeCall = location
+            ? wildlifeCallAt(getWildlifeConfig(app.store), location.tier, location.id) : null;
+        if (placeCall && placeCall.animal === parts[1]) {
+            settings.call = placeCall.animal;
+            settings.callEvery = placeCall.every;
+            settings.callChance = placeCall.chance;
+        }
+    }
+    return settings;
 }
 
 /**
@@ -269,7 +305,7 @@ const AMBIENCE_CALLS = {
         }
     },
 
-    // A loon - the lake's signature. Usually its long, rising wail, and now
+    // A loon - Lake Erie's signature. Usually its long, rising wail, and now
     // and then its quick, wavering "laugh" (the tremolo). Either way it
     // carries across the water: a softer copy comes back off the far shore.
     loon: function (context, destination, at) {
@@ -413,7 +449,7 @@ function makeAmbienceNoiseLayer(context, destination, kind, filterType, filterHz
  * Starts one bed playing, fading in from silence.
  */
 function startAmbienceBed(context, bedName) {
-    const settings = AMBIENCE_BEDS[bedName];
+    const settings = ambienceBedSettings(bedName);
     const now = context.currentTime;
 
     // This bed's own fader, so it can fade out while the next one fades in.
@@ -449,7 +485,7 @@ function startAmbienceBed(context, bedName) {
         wave: now + ambienceBetween(0.5, 2),
         lap: now + ambienceBetween(0.5, 1.5),
         breeze: now + ambienceBetween(3, settings.breezeEvery || 10),
-        call: now + ambienceBetween(1, settings.callEvery)
+        call: now + ambienceBetween(1, settings.callEvery || 10)
     };
 
     // Books everything due in the next moment. Each kind of sound is timed
@@ -522,11 +558,13 @@ function startAmbienceBed(context, bedName) {
             }
         }
 
-        while (next.call < until) {
-            if (Math.random() < settings.callChance) {
-                AMBIENCE_CALLS[settings.call](context, out, next.call);
+        if (settings.call && AMBIENCE_CALLS[settings.call]) {
+            while (next.call < until) {
+                if (Math.random() < settings.callChance) {
+                    AMBIENCE_CALLS[settings.call](context, out, next.call);
+                }
+                next.call += settings.callEvery * ambienceBetween(0.6, 1.5);
             }
-            next.call += settings.callEvery * ambienceBetween(0.6, 1.5);
         }
     }
 
