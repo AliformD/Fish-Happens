@@ -368,6 +368,9 @@
     "drag_band_power": 0.35,
     "drag_band_min": 0.7,
     "drag_band_max": 1.4,
+    "_comment_gear_band": "How much the GEAR changes the Wear it out band (Angel, 2026-10-11: early players were punished too hard by starter gear). The line's tension_forgiveness, the reel's tension_forgiveness_mod and the drag (above) together make the band wider or narrower than the fish's own tension_band_width. Only gear_band_penalty_share of a narrowing is kept (0.4 = 40%, so gear that would have made the band 30% narrower makes it 12% narrower), and gear_band_bonus_share of a widening. 1 and 1 would be the full old effect. The hardest band still comes from the fish: heavy for its kind and rare. See createFightSession, js/game/fight.js.",
+    "gear_band_penalty_share": 0.4,
+    "gear_band_bonus_share": 0.75,
     "run_base_per_second": 0.12,
     "run_ratio_power": 0.6,
     "run_ratio_min": 0.5,
@@ -416,23 +419,39 @@
     "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, rig, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
     "perfect_setup_bonus_per_field": 1.15
   },
-  "_comment_hookset": "Stage 4 of a cast - Fish Happens, setting the hook. The hook-set bar fills once, 0 to 1, over the fish's own tier's hookset_bar_ms (difficulty_tiers.json), plus the rod action's hookset_window_mod in milliseconds. The target zone lands at a random spot between target_min_position and target_max_position; its width is its GRACE, from the tackle: grace_by_rarity for the rarer of the bait and lure, plus rig_grace_by_rarity for the rig (all as shares of the bar). The perfect strip is the middle perfect_share of the target. A miss loses the fish at its tier's hookset_miss_escape chance, plus up to miss_size_escape_bonus more for a fish near its species' maximum size, never above escape_chance_cap. A clean set on junk or a special item lands it right there non_fish_catch_after_hookset of the time; a fish is caught there only when it plays no minigames at all (see fight_difficulty). See js/game/fight.js (buildHooksetBar) and js/game/encounter.js. (Roadmap 4, phase 56.)",
+  "_comment_hookset": "Stage 4 of a cast - Fish Happens, setting the hook. The hook-set bar fills once, 0 to 1, over the fish's own tier's hookset_bar_ms (difficulty_tiers.json), plus the rod action's hookset_window_mod in milliseconds. The target zone (green) lands at a random spot between target_min_position and target_max_position. HOW WIDE IT IS (Angel, 2026-10-11: it was too narrow for everyone, and starter tackle made it narrowest of all): mostly the FISH - width_by_rarity is read at the fish's fight difficulty (see fight_difficulty: how big it is for its kind, with its rarity setting the range), blending the two rows either side, so a small common fish gets the common number and a giant mythic the mythic one. The TACKLE then adds a little on top: grace_by_rarity for the rarer of the bait and lure, plus rig_grace_by_rarity for the rig (all as shares of the bar, 0.01 = 1% of the bar). The perfect strip (gold) is the middle share of the target from perfect_share_by_rarity, read the same way, so it closes in a little on harder fish too (perfect_share is only used if that table is missing; default_grace only if width_by_rarity is missing). A miss loses the fish at its tier's hookset_miss_escape chance, plus up to miss_size_escape_bonus more for a fish near its species' maximum size, never above escape_chance_cap. A clean set on junk or a special item lands it right there non_fish_catch_after_hookset of the time; a fish is caught there only when it plays no minigames at all (see fight_difficulty). See computeHooksetGrace and buildHooksetBar, js/game/fight.js, and js/game/encounter.js. (Roadmap 4, phase 56.)",
   "hookset": {
+    "width_by_rarity": {
+      "common": 0.22,
+      "uncommon": 0.2,
+      "rare": 0.17,
+      "epic": 0.145,
+      "legendary": 0.125,
+      "mythic": 0.11
+    },
     "grace_by_rarity": {
-      "common": 0.1,
-      "uncommon": 0.12,
-      "rare": 0.14,
-      "epic": 0.16,
-      "legendary": 0.18,
-      "mythic": 0.2
+      "common": 0,
+      "uncommon": 0.01,
+      "rare": 0.02,
+      "epic": 0.03,
+      "legendary": 0.04,
+      "mythic": 0.05
     },
     "rig_grace_by_rarity": {
-      "common": 0.01,
-      "uncommon": 0.02,
-      "rare": 0.03,
-      "epic": 0.04,
-      "legendary": 0.05,
-      "mythic": 0.06
+      "common": 0.005,
+      "uncommon": 0.01,
+      "rare": 0.015,
+      "epic": 0.02,
+      "legendary": 0.025,
+      "mythic": 0.03
+    },
+    "perfect_share_by_rarity": {
+      "common": 0.38,
+      "uncommon": 0.36,
+      "rare": 0.34,
+      "epic": 0.31,
+      "legendary": 0.28,
+      "mythic": 0.25
     },
     "default_grace": 0.1,
     "target_min_position": 0.4,

@@ -80,7 +80,7 @@ const NAMES_THE_TOOLS_USE = [
     "renameSlot", "loadSlot", "peekSlotSummary", "looksLikeASave", "importSlotFromText",
     "decideStartupSlot", "requestSlotPickerOnNextLoad", "consumeForcedSlotPickerRequest",
     "suggestClosestWord", "countEditsBetween", "nameMatchesSearch",
-    "planFightStages", "buildHooksetBar", "judgeHooksetBar", "computeHooksetGrace",
+    "planFightStages", "buildHooksetBar", "judgeHooksetBar", "computeHooksetGrace", "computeHooksetPerfectShare",
     "computeHooksetMissEscapeChance", "rollHooksetMissEscape", "computeCatchAfterHooksetChance",
     "judgeBiteReaction", "applyQuickHook", "computeSlowReactionEscapeChance", "rollSlowReactionEscape",
     "decideCatchAfterHookset", "finishCastEscaped",

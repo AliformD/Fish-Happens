@@ -72,6 +72,12 @@ function getFightConfig(store) {
         dragBandPower: numberOr("drag_band_power", 0.35),
         dragBandMin: numberOr("drag_band_min", 0.7),
         dragBandMax: numberOr("drag_band_max", 1.4),
+
+        // How much of the gear's effect on the Wear it out band counts:
+        // narrowing (gear_band_penalty_share) and widening
+        // (gear_band_bonus_share). 1 is the full effect. (Angel, 2026-10-11.)
+        gearBandPenaltyShare: numberOr("gear_band_penalty_share", 1),
+        gearBandBonusShare: numberOr("gear_band_bonus_share", 1),
         runBasePerSecond: numberOr("run_base_per_second", 0.12),
         runRatioPower: numberOr("run_ratio_power", 0.6),
         runRatioMin: numberOr("run_ratio_min", 0.5),
@@ -563,9 +569,11 @@ function getHooksetConfig(store) {
     }
 
     return {
+        widthByRarity: config.width_by_rarity || {},
         graceByRarity: config.grace_by_rarity || {},
         rigGraceByRarity: config.rig_grace_by_rarity || {},
         defaultGrace: numberOr("default_grace", 0.1),
+        perfectShareByRarity: config.perfect_share_by_rarity || null,
         targetMinPosition: numberOr("target_min_position", 0.4),
         targetMaxPosition: numberOr("target_max_position", 1),
         perfectShare: numberOr("perfect_share", 1 / 3),
@@ -588,16 +596,32 @@ function getHooksetConfig(store) {
 /**
  * How wide the hook-set target is, as a share of the bar - its "grace".
  *
- * It comes from the tackle, not the fish: the rarer of the bait and the lure
- * sets the base (hookset.grace_by_rarity), and a rig adds its own on top
- * (hookset.rig_grace_by_rarity). Rarity is the rolled rarity of the exact
- * copies equipped, the same way the cast bar reads the rod's
- * (equippedGearRarity, js/game/durability.js). No bait or lure rarity at all
- * falls back to hookset.default_grace. (Roadmap 4, phase 56.)
+ * Mostly it comes from the fish (Angel, 2026-10-11: the bar was too narrow
+ * for everyone, and starter tackle made it worst of all): the fish's fight
+ * difficulty (computeFightDifficulty - how big it is for its kind, with its
+ * rarity setting the range) reads hookset.width_by_rarity along the rarity
+ * ladder, so a small common fish gets a wide target and a heavy rare one a
+ * narrow one. The tackle then adds a little on top: the rarer of the bait and
+ * the lure adds hookset.grace_by_rarity, and a rig adds rig_grace_by_rarity.
+ * Rarity is the rolled rarity of the exact copies equipped, the same way the
+ * cast bar reads the rod's (equippedGearRarity, js/game/durability.js).
+ *
+ * catchResult is the bite this bar is for; left out, the target is the one
+ * for the easiest fish. A config with no width_by_rarity falls back to the
+ * old tackle-only width: hookset.default_grace plus the same tackle bonuses.
  */
-function computeHooksetGrace(store, gameState) {
+function computeHooksetGrace(store, gameState, catchResult) {
     const hooksetConfig = getHooksetConfig(store);
     const rarityOrder = store.vocabulary.rarities || [];
+
+    let grace = hooksetConfig.defaultGrace;
+    if (Object.keys(hooksetConfig.widthByRarity).length > 0) {
+        const fromFish = readAlongRarityLadder(store, hooksetConfig.widthByRarity,
+            computeFightDifficulty(store, catchResult || null), undefined);
+        if (typeof fromFish === "number") {
+            grace = fromFish;
+        }
+    }
 
     let bestRarity = null;
     for (const slotName of ["bait", "lure"]) {
@@ -606,10 +630,9 @@ function computeHooksetGrace(store, gameState) {
             bestRarity = rarity;
         }
     }
-
-    let grace = (bestRarity && typeof hooksetConfig.graceByRarity[bestRarity] === "number")
-        ? hooksetConfig.graceByRarity[bestRarity]
-        : hooksetConfig.defaultGrace;
+    if (bestRarity && typeof hooksetConfig.graceByRarity[bestRarity] === "number") {
+        grace += hooksetConfig.graceByRarity[bestRarity];
+    }
 
     const rigRarity = equippedGearRarity(store, gameState, "rig");
     if (rigRarity && typeof hooksetConfig.rigGraceByRarity[rigRarity] === "number") {
@@ -620,6 +643,24 @@ function computeHooksetGrace(store, gameState) {
 }
 
 /**
+ * How much of the hook-set target is the gold perfect strip: read along the
+ * rarity ladder at the fish's fight difficulty from
+ * hookset.perfect_share_by_rarity, so it closes in a little on harder fish
+ * too, or hookset.perfect_share for every fish when that table is missing.
+ */
+function computeHooksetPerfectShare(store, catchResult) {
+    const hooksetConfig = getHooksetConfig(store);
+    if (hooksetConfig.perfectShareByRarity) {
+        const share = readAlongRarityLadder(store, hooksetConfig.perfectShareByRarity,
+            computeFightDifficulty(store, catchResult || null), undefined);
+        if (typeof share === "number" && share > 0) {
+            return Math.min(1, share);
+        }
+    }
+    return hooksetConfig.perfectShare;
+}
+
+/**
  * The hook-set bar for one bite: how long it takes to fill, and where its
  * target zone and perfect strip sit.
  *
@@ -627,15 +668,19 @@ function computeHooksetGrace(store, gameState) {
  * hookset_bar_ms, slowed down by a sensitive rod (its action's
  * hookset_window_mod, in milliseconds - a fast tip telegraphs the bite and
  * gives you longer) or sped up by a slow one. The target is a zone of the
- * grace's width, dropped at a random spot between hookset.target_min_position
- * and target_max_position (40% to 100% of the bar), with the perfect strip as
- * its middle share. Rolled once per bite, in beginCast. (Roadmap 4, phase 56.)
+ * grace's width (computeHooksetGrace), dropped at a random spot between
+ * hookset.target_min_position and target_max_position (40% to 100% of the
+ * bar), with the perfect strip as its middle share
+ * (computeHooksetPerfectShare). Rolled once per bite, in beginCast, from the
+ * bite's catchResult when given (its size counts), otherwise from catchable
+ * alone at the smallest size. (Roadmap 4, phase 56.)
  *
  * Returns { fillMs, targetFrom, targetTo, perfectFrom, perfectTo } with
  * positions as 0-1 fractions of the bar.
  */
-function buildHooksetBar(store, gameState, gear, catchable) {
+function buildHooksetBar(store, gameState, gear, catchable, catchResult) {
     const hooksetConfig = getHooksetConfig(store);
+    const bite = catchResult || (catchable ? { catchable: catchable } : null);
     const tier = getFightSettings(store, catchable);
 
     const rodModifier = (gear.rod && typeof gear.rod.hookset_window_mod === "number")
@@ -643,9 +688,9 @@ function buildHooksetBar(store, gameState, gear, catchable) {
     const baseFillMs = typeof tier.hookset_bar_ms === "number" ? tier.hookset_bar_ms : hooksetConfig.defaultFillMs;
     const fillMs = Math.max(hooksetConfig.minimumFillMs, baseFillMs + rodModifier);
 
-    const width = computeHooksetGrace(store, gameState);
+    const width = computeHooksetGrace(store, gameState, bite);
     const targetFrom = randomBetween(hooksetConfig.targetMinPosition, hooksetConfig.targetMaxPosition - width);
-    const perfectWidth = width * hooksetConfig.perfectShare;
+    const perfectWidth = width * computeHooksetPerfectShare(store, bite);
     const perfectFrom = targetFrom + (width - perfectWidth) / 2;
 
     return {
@@ -943,9 +988,9 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
     const drag = computeDragEffects(store, settingLb, catchResult.sizeInPounds, lineLb,
         catchResult.aggression);
 
-    // The safe band. The tier decides how narrow it is; better line and reel
+    // The safe band. The fish decides how narrow it is; better line and reel
     // widen it back out (design spec 6.5); the drag widens or narrows it from
-    // there; a perfect hook set gives a little back.
+    // there, all softened below; a perfect hook set gives a little back.
     const forgiveness = (gear.line && typeof gear.line.tension_forgiveness === "number")
         ? gear.line.tension_forgiveness
         : 1;
@@ -956,7 +1001,16 @@ function createFightSession(store, catchResult, gear, plan, hooksetQuality, extr
     const tierBandWidth = typeof tier.tension_band_width === "number" ? tier.tension_band_width : 0.3;
     const bandFloor = typeof tier.min_tension_floor === "number" ? tier.min_tension_floor : 0.15;
 
-    let bandWidth = ((tierBandWidth * forgiveness) + reelBonus) * drag.bandMultiplier;
+    // Gear only nudges the band (Angel, 2026-10-11: starter gear made it
+    // far too narrow): the line, reel and drag together give a gear factor,
+    // and only gear_band_penalty_share of a narrowing, or
+    // gear_band_bonus_share of a widening, is kept. The fish's own band
+    // (from its fight difficulty) does the rest.
+    const gearFactor = tierBandWidth > 0
+        ? (((tierBandWidth * forgiveness) + reelBonus) * drag.bandMultiplier) / tierBandWidth
+        : 1;
+    const gearShare = gearFactor < 1 ? fightConfig.gearBandPenaltyShare : fightConfig.gearBandBonusShare;
+    let bandWidth = tierBandWidth * (1 + (gearFactor - 1) * gearShare);
     if (hooksetQuality === "perfect") {
         bandWidth = bandWidth * (1 + fightConfig.perfectHooksetBandBonus);
     }
