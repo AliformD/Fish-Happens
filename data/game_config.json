@@ -612,7 +612,7 @@
     "_comment_rare_catch_mention": "A catch this unlikely or rarer gets an \"About 1 cast in N with this setup\" line. Deliberately low: saying \"1 cast in 12\" about a bluegill would make the line meaningless by the time something genuinely rare turned up. 0.02 is one cast in fifty.",
     "rare_catch_mention_below": 0.02
   },
-  "_comment_wildlife": "Background animals in the living water on the Fish tab (Angel, 2026-10-03). Purely for looks - they never change a catch. Every so often (a random wait between the two numbers of seconds) the game rolls chance_per_check; on a success one animal from that tier's list plays somewhere in the background. A tier's rare animal, if it has one, replaces the normal pick 1 time in one_in. They can appear at any time on the Fish tab and during every stage of a catch, fight included (Angel, 2026-10-04), but never with Reduce motion on. Animal names the game knows: bird, jumping_fish, duck, lake_monster, dolphins, orca, seagulls.",
+  "_comment_wildlife": "Background animals in the living water on the Fish tab (Angel, 2026-10-03). Purely for looks - they never change a catch. Every so often (a random wait between the two numbers of seconds) the game rolls chance_per_check; on a success one animal from that tier's list plays somewhere in the background. A tier's rare animal, if it has one, replaces the normal pick 1 time in one_in. They can appear at any time on the Fish tab and during every stage of a catch, fight included (Angel, 2026-10-04), but never with Reduce motion on. Animal names the game knows: bird, jumping_fish, loon, lake_monster, dolphins, orca, seagulls.",
   "wildlife": {
     "seconds_between_checks_min": 20,
     "seconds_between_checks_max": 45,
@@ -620,8 +620,16 @@
     "animals": {
       "creek": ["bird"],
       "river": ["jumping_fish"],
-      "lake": ["duck", "jumping_fish"],
+      "lake": ["jumping_fish"],
       "ocean": ["dolphins", "orca", "seagulls"]
+    },
+    "_comment_places": "A place listed here uses its own list of animals instead of its tier's. The loon belongs to Lake Erie only (Angel, 2026-10-11) - add a place's id here to give it the loon too, or take Lake Erie out to remove it.",
+    "places": {
+      "lake_erie": ["loon", "jumping_fish"]
+    },
+    "_comment_calls": "Animals you also hear. Any place with one of these animals on its list plays its call in the background sounds: a chance to call every seconds_between_chances (give or take), taking it chance of the time. The loon used to get a chance every 9 seconds at 60% at every lake; now it is about once every minute, and only where it lives (Angel, 2026-10-11: it called too often). Animal calls the game knows: loon.",
+    "calls": {
+      "loon": { "seconds_between_chances": 24, "chance": 0.4 }
     },
     "_comment_rare_animals": "1 in 1000 of the lake's animals is the monster. With the numbers above an animal plays about every 2 minutes, so most players will only ever see it once or twice, if at all.",
     "rare_animals": {

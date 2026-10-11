@@ -87,7 +87,7 @@ const {
     canBuyJournalInfo, listJournalRumours, livesAtCurrentLocation,
     getTitleConfig, describeTitleName, listTitles, hasEarnedTitle, getEquippedTitleLocation,
     isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost,
-    WILDLIFE_ANIMALS, getWildlifeConfig, rollWildlifeWaitMs, pickWildlifeAnimal, rollWildlife,
+    WILDLIFE_ANIMALS, WILDLIFE_ANIMALS_WITH_CALLS, getWildlifeConfig, wildlifeAnimalsAt, wildlifeCallAt, rollWildlifeWaitMs, pickWildlifeAnimal, rollWildlife,
     LEDGER_CATEGORIES, recordMoney, findLedgerDay, summariseLedgerDay, summariseToday,
     listPastLedgerDays, describeDayRecap
 } = api;
@@ -9011,11 +9011,11 @@ check("every animal named in game_config is one the scene can draw",
     Object.values(wildlifeConfig.animals).every(list => list.every(animal => WILDLIFE_ANIMALS.includes(animal)))
     && Object.values(wildlifeConfig.rareAnimals).every(rare => WILDLIFE_ANIMALS.includes(rare.animal)));
 
-check("each tier gets only its own animals (creek bird, river fish, lake duck/fish/monster, ocean dolphins/orca/gulls)",
+check("each tier gets only its own animals (creek bird, river fish, lake fish/monster, ocean dolphins/orca/gulls)",
     (function () {
         const allowed = {
             creek: ["bird"], river: ["jumping_fish"],
-            lake: ["duck", "jumping_fish", "lake_monster"], ocean: ["dolphins", "orca", "seagulls"]
+            lake: ["jumping_fish", "lake_monster"], ocean: ["dolphins", "orca", "seagulls"]
         };
         for (const tier of Object.keys(allowed)) {
             for (let roll = 0; roll < 300; roll++) {
@@ -9051,6 +9051,50 @@ check("the lake monster is about 1 lake animal in 1000",
             }
         }
         return monsters > 120 && monsters < 290;
+    })());
+
+check("the loon paddles across Lake Erie only, not the other lakes (Angel, 2026-10-11)",
+    (function () {
+        const lakes = store.lists.locations.filter(place => place.tier === "lake");
+        let erieLoons = 0;
+        for (const lake of lakes) {
+            for (let roll = 0; roll < 400; roll++) {
+                if (pickWildlifeAnimal(wildlifeConfig, lake.tier, lake.id) === "loon") {
+                    if (lake.id !== "lake_erie") {
+                        return false;
+                    }
+                    erieLoons += 1;
+                }
+            }
+        }
+        return lakes.length > 1 && erieLoons > 100;
+    })());
+
+check("other lakes still get their jumping fish",
+    wildlifeAnimalsAt(wildlifeConfig, "lake", "lake_malawi").includes("jumping_fish")
+    && wildlifeAnimalsAt(wildlifeConfig, "lake", "caspian_sea").includes("jumping_fish"));
+
+check("the loon call is heard at Lake Erie only, and no more than about once a minute",
+    (function () {
+        const erie = wildlifeCallAt(wildlifeConfig, "lake", "lake_erie");
+        const others = store.lists.locations.filter(place => place.id !== "lake_erie")
+            .every(place => wildlifeCallAt(wildlifeConfig, place.tier, place.id) === null);
+        return erie !== null && erie.animal === "loon" && others
+            && erie.every / erie.chance >= 45;
+    })());
+
+check("every animal with a call in game_config is one the game can play",
+    Object.keys(wildlifeConfig.calls).every(animal => WILDLIFE_ANIMALS_WITH_CALLS.includes(animal)));
+
+check("a game_config with no wildlife block still keeps the loon at Lake Erie",
+    wildlifeCallAt(getWildlifeConfig({ gameConfig: {} }), "lake", "lake_erie").animal === "loon"
+    && wildlifeCallAt(getWildlifeConfig({ gameConfig: {} }), "lake", "lake_malawi") === null);
+
+check("a misspelled place in the wildlife places list is reported by the content check",
+    (function () {
+        const brokenConfig = JSON.parse(JSON.stringify(loadResult.rawFiles["game_config.json"]));
+        brokenConfig.wildlife.places = { lake_eire: ["loon"] };
+        return hasProblemMentioning(validateFakeContent({ "game_config.json": brokenConfig }), "warning", "lake_eire");
     })());
 
 check("a game_config with no wildlife block still gets the default animals",
