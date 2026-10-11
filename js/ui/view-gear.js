@@ -742,6 +742,26 @@ function makeSavedSetupsPanel(app) {
 /**
  * Draws the whole Gear screen.
  */
+/**
+ * A small still picture of your rod, reel and line as they look on the
+ * water (js/ui/rod-art.js), so a new rod shows the moment you equip it.
+ * Drawn once, after it is on the page and has a size - never every frame.
+ */
+function makeGearPreview(app) {
+    const canvas = makeElement("canvas", "gear-preview");
+    canvas.setAttribute("role", "img");
+    const look = buildGearLook(app.store, app.gameState);
+    canvas.setAttribute("aria-label", look.rod.name
+        ? "Your " + look.rod.name + (look.reel.name ? " with the " + look.reel.name : "")
+        : "No rod on");
+    window.requestAnimationFrame(function () {
+        if (canvas.isConnected) {
+            paintGearPreview(canvas, look);
+        }
+    });
+    return canvas;
+}
+
 function renderGearScreen(app, container) {
     clearChildren(container);
 
@@ -752,6 +772,7 @@ function renderGearScreen(app, container) {
     const slotFields = SETUP_SLOTS.map(slotDefinition => makeSlotDropdown(app, slotDefinition));
 
     container.appendChild(makePanel("On the rod", [
+        makeGearPreview(app),
         makeBox("div", "field-grid", slotFields),
         makeElement("p", "hint",
             "A setup needs a rod, a reel, a line, and either a bait or a lure."
