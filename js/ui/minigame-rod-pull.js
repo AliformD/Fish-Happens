@@ -27,7 +27,7 @@ const MINIGAME_ROD_PULL_STAGE = {
         run.setStage("rodpull", "Rod pull", "Rod pull",
             (note || "") + "Watch the rhythm. Then press as each ring closes on its circle.");
 
-        const pattern = buildRodPullPattern(store, castSession.catchResult.catchable);
+        const pattern = buildRodPullPattern(store, castSession.catchResult);
         const rodPullConfig = getRodPullConfig(store);
         const approachMs = rodPullConfig.approachMs;
         const lastOffset = pattern.offsets[pattern.offsets.length - 1];
@@ -182,14 +182,14 @@ const MINIGAME_ROD_PULL_STAGE = {
     },
 
     /**
-     * The whole rhythm is played. Most common fish are simply caught now;
-     * everything else goes on to be worn out.
+     * The whole rhythm is played. A fish that only had this one minigame to
+     * play is caught now (decideCatchAfterRodPull); everything else goes on.
      */
     done: function (run) {
         const store = run.store;
         const castSession = run.castSession;
 
-        if (chanceSucceedsFromBag("catch_after_rod_pull", computeCatchAfterRodPullChance(store, castSession))) {
+        if (decideCatchAfterRodPull(store, castSession)) {
             const bonus = run.state.quality === "perfect"
                 ? ((store.gameConfig.fight || {}).perfect_hookset_value_bonus || 1)
                 : 1;

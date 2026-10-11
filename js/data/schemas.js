@@ -390,16 +390,17 @@ const SCHEMAS = {
         isSingleObject: true,
         fields: {
             // Setting the hook (roadmap 4, phase 56): how long the hook-set bar
-            // takes to fill, the chance a missed set loses the fish, and the
-            // chance a clean set simply lands it with no fight at all.
+            // takes to fill, and the chance a missed set loses the fish.
             hookset_bar_ms:        { required: true, kind: "number", minimum: 0 },
             hookset_miss_escape:   { required: true, kind: "number", minimum: 0, maximum: 1 },
-            catch_after_hookset:   { required: true, kind: "number", minimum: 0, maximum: 1 },
 
-            // Rod pull (roadmap 4, phase 57): how many beats the rhythm has,
-            // and the chance the fish is simply caught once it is played.
+            // The fewest minigames after the hook set a fish of this rarity
+            // makes you play, whatever its size: 0 none, 1 Rod pull, 2 Rod
+            // pull and Reel it in, 3 the whole fight. (Angel, 2026-10-11.)
+            min_fight_steps:       { required: true, kind: "number", minimum: 0, maximum: 3 },
+
+            // Rod pull (roadmap 4, phase 57): how many beats the rhythm has.
             rod_pull_beats:        { required: true, kind: "number", minimum: 1 },
-            catch_after_rod_pull:  { required: true, kind: "number", minimum: 0, maximum: 1 },
             stamina:               { required: true, kind: "number", minimum: 0 },
             tension_band_width:    { required: true, kind: "number", minimum: 0, maximum: 1 },
             min_tension_floor:     { required: true, kind: "number", minimum: 0, maximum: 1 },

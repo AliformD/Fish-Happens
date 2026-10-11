@@ -84,19 +84,29 @@ function buildPracticeCatchable(store, dials) {
         fish = choices[Math.floor(randomFraction() * choices.length)];
     }
 
-    const override = Object.assign({}, fish.fight_override || {}, {
-        aggression: dials.aggression,
-        hookset_bar_ms: dials.hooksetBarMs,
-        rod_pull_beats: dials.rodPullBeats,
-        stamina: dials.stamina,
-        tension_band_width: dials.tensionBandWidth
-    });
+    // Only the dials moved away from the rarity's own numbers go on as an
+    // override - the rest are left to the size dial, which blends them the
+    // way a real fish of that size would fight (getCatchFightSettings,
+    // js/game/fight.js).
+    const tier = store.difficultyTiers[dials.rarity] || {};
+    const override = Object.assign({}, fish.fight_override || {});
+    const dialFields = {
+        aggression: "aggression",
+        hookset_bar_ms: "hooksetBarMs",
+        rod_pull_beats: "rodPullBeats",
+        stamina: "stamina",
+        tension_band_width: "tensionBandWidth"
+    };
+    for (const fieldName of Object.keys(dialFields)) {
+        const dialValue = dials[dialFields[fieldName]];
+        if (dialValue !== tier[fieldName]) {
+            override[fieldName] = dialValue;
+        }
+    }
 
-    // "Always fight" turns off the chance of the fish being caught early, so
-    // every stage gets played.
+    // "Always fight" plays every minigame, whatever the fish's size.
     if (dials.alwaysFight) {
-        override.catch_after_hookset = 0;
-        override.catch_after_rod_pull = 0;
+        override.min_fight_steps = 3;
     }
 
     return Object.assign({}, fish, { fight_override: override });

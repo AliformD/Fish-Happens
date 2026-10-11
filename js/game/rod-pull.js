@@ -70,19 +70,20 @@ function computeRodPullHitPitchStep(store, hitsInARow) {
 
 /**
  * The rhythm a fish plays its Rod pull in: its tempo, and the note lengths
- * its gaps can be, each with the weight it is picked by. A common fish plays
- * at rod_pull.quarter_note_ms_easiest and a mythic at quarter_note_ms_hardest,
- * with the rarities in between sliding evenly (computeRarityScore,
- * js/game/fight.js); each note's weight slides the same way. Notes that come
+ * its gaps can be, each with the weight it is picked by. A fish at fight
+ * difficulty 0 plays at rod_pull.quarter_note_ms_easiest and one at 1 at
+ * quarter_note_ms_hardest, sliding evenly in between (computeFightDifficulty,
+ * js/game/fight.js - mostly how big it is for its kind, then its rarity;
+ * Angel, 2026-10-11); each note's weight slides the same way. Notes that come
  * out shorter than gap_ms_min or longer than gap_ms_max at this tempo, or
  * that have no weight for this fish, are left out. Junk and special items
- * count as common. (Angel, 2026-10-01.)
+ * count as difficulty 0. (Angel, 2026-10-01.)
  *
  * Returns { quarterNoteMs, choices: [{ name, ms, weight }] }.
  */
-function computeRodPullRhythm(store, catchable) {
+function computeRodPullRhythm(store, catchResult) {
     const config = getRodPullConfig(store);
-    const share = computeRarityScore(store, catchable);
+    const share = computeFightDifficulty(store, catchResult);
     const slide = (from, to) => from + (to - from) * share;
     const quarterNoteMs = slide(config.quarterNoteMsEasiest, config.quarterNoteMsHardest);
 
@@ -129,8 +130,9 @@ function pickRodPullGap(choices, notAllowed) {
 
 /**
  * The rhythm for one fish: when each beat falls, in milliseconds after the
- * first one (which is always at 0). How many beats comes from the fish's own
- * tier (rod_pull_beats - 3 for common up to 7 for legendary and mythic). The
+ * first one (which is always at 0). How many beats is rod_pull_beats, blended
+ * by the fish's fight difficulty (getCatchFightSettings, js/game/fight.js -
+ * 3 at the easiest up to 7 for the hardest). The
  * gaps are note lengths from computeRodPullRhythm - eighth, eighth, quarter
  * and so on - so the player has to read each pattern rather than tap along
  * to a steady beat. The same gap never comes three times running, and every
@@ -138,12 +140,12 @@ function pickRodPullGap(choices, notAllowed) {
  *
  * Returns { offsets } - one number per beat, in order.
  */
-function buildRodPullPattern(store, catchable) {
+function buildRodPullPattern(store, catchResult) {
     const config = getRodPullConfig(store);
-    const tier = getFightSettings(store, catchable);
+    const tier = getCatchFightSettings(store, catchResult);
     const beatCount = Math.max(1, Math.round(typeof tier.rod_pull_beats === "number"
         ? tier.rod_pull_beats : config.defaultBeats));
-    const choices = computeRodPullRhythm(store, catchable).choices;
+    const choices = computeRodPullRhythm(store, catchResult).choices;
 
     const gaps = [];
     for (let index = 1; index < beatCount; index++) {
@@ -233,10 +235,11 @@ function computeRodPullMissEscapeChance(store, missNumber) {
 
 /**
  * The chance the fish is simply caught once the whole rhythm is played:
- * junk and special items use rod_pull.non_fish_catch_after, a fish its own
- * tier's catch_after_rod_pull (95% common and uncommon, 14% rare, 7% epic,
- * never legendary or mythic). Like the hook set, never when the gear is about
- * to fail or the fish outweighs the line.
+ * junk and special items use rod_pull.non_fish_catch_after. A fish is caught
+ * here only when it plays a single minigame (computeFightSteps,
+ * js/game/fight.js - Angel, 2026-10-11), so for a fish this is 1 or 0. Like
+ * the hook set, never when the gear is about to fail or the fish outweighs
+ * the line.
  */
 function computeCatchAfterRodPullChance(store, castSession) {
     const catchResult = castSession.catchResult;
@@ -250,6 +253,17 @@ function computeCatchAfterRodPullChance(store, castSession) {
     if (catchResult.catchable.type !== "fish") {
         return getRodPullConfig(store).nonFishCatchAfter;
     }
-    const tier = getFightSettings(store, catchResult.catchable);
-    return typeof tier.catch_after_rod_pull === "number" ? tier.catch_after_rod_pull : 0;
+    return computeFightSteps(store, castSession) <= 1 ? 1 : 0;
+}
+
+/**
+ * Decides whether the fish is caught once the whole rhythm is played. Junk
+ * and special items roll their chance from a marble bag; a fish's answer is
+ * already settled by its size and rarity.
+ */
+function decideCatchAfterRodPull(store, castSession) {
+    if (castSession.catchResult.catchable.type === "fish") {
+        return computeCatchAfterRodPullChance(store, castSession) >= 1;
+    }
+    return chanceSucceedsFromBag("catch_after_rod_pull", computeCatchAfterRodPullChance(store, castSession));
 }

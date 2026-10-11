@@ -530,13 +530,13 @@ defineContent("boats.json", [
 ]);
 
 defineContent("difficulty_tiers.json", {
+  "_comment": "One row per rarity. Since 2026-10-11 (Angel) a fish does NOT simply play its own row: how hard it fights comes mostly from how big it is for its species, with rarity setting where that starts and ends - see fight_difficulty in game_config.json. Each fish gets a fight difficulty from 0 to 1, and the fields listed in fight_difficulty.blended_fields are blended between these rows by it: 0 plays exactly like the common row, 0.2 like uncommon, 0.4 rare, 0.6 epic, 0.8 legendary and 1 mythic, and anything in between is mixed from the two rows either side (rod_pull_beats is rounded to a whole beat). Everything else here is read from the fish's own rarity row as before. min_fight_steps is the fewest minigames a fish of this rarity makes you play after the hook set, whatever its size: 0 means it can come in straight after the hook set, 1 adds Rod pull, 2 adds Reel it in after that, 3 is the whole fight (Rod pull, Wear it out, Reel it in). A fish that is big for its kind can make you play more than this - see fight_difficulty.steps_at_difficulty. A fish entry can still set any of these in its own fight_override, which always wins.",
   "common": {
     "aggression": 0.15,
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.2,
-    "catch_after_hookset": 0.85,
+    "min_fight_steps": 0,
     "rod_pull_beats": 3,
-    "catch_after_rod_pull": 0.95,
     "stamina": 3,
     "tension_band_width": 0.45,
     "min_tension_floor": 0.1,
@@ -546,9 +546,8 @@ defineContent("difficulty_tiers.json", {
     "aggression": 0.25,
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.3,
-    "catch_after_hookset": 0.85,
+    "min_fight_steps": 0,
     "rod_pull_beats": 4,
-    "catch_after_rod_pull": 0.95,
     "stamina": 5,
     "tension_band_width": 0.34,
     "min_tension_floor": 0.2,
@@ -558,9 +557,8 @@ defineContent("difficulty_tiers.json", {
     "aggression": 0.4,
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.45,
-    "catch_after_hookset": 0,
+    "min_fight_steps": 1,
     "rod_pull_beats": 5,
-    "catch_after_rod_pull": 0.14,
     "stamina": 7,
     "tension_band_width": 0.24,
     "min_tension_floor": 0.3,
@@ -570,9 +568,8 @@ defineContent("difficulty_tiers.json", {
     "aggression": 0.55,
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.55,
-    "catch_after_hookset": 0,
+    "min_fight_steps": 2,
     "rod_pull_beats": 6,
-    "catch_after_rod_pull": 0.07,
     "stamina": 10,
     "tension_band_width": 0.18,
     "min_tension_floor": 0.39,
@@ -582,9 +579,8 @@ defineContent("difficulty_tiers.json", {
     "aggression": 0.7,
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.65,
-    "catch_after_hookset": 0,
+    "min_fight_steps": 3,
     "rod_pull_beats": 7,
-    "catch_after_rod_pull": 0,
     "stamina": 14,
     "tension_band_width": 0.12,
     "min_tension_floor": 0.48,
@@ -594,9 +590,8 @@ defineContent("difficulty_tiers.json", {
     "aggression": 0.8,
     "hookset_bar_ms": 1200,
     "hookset_miss_escape": 0.75,
-    "catch_after_hookset": 0,
+    "min_fight_steps": 3,
     "rod_pull_beats": 7,
-    "catch_after_rod_pull": 0,
     "stamina": 20,
     "tension_band_width": 0.08,
     "min_tension_floor": 0.55,
@@ -12123,6 +12118,48 @@ defineContent("game_config.json", {
       ]
     }
   },
+  "_comment_fight_difficulty": "How hard each fish fights (Angel, 2026-10-11: difficulty should mostly come from how big a fish is compared with its species' maximum, so a hard fight feels earned, with rarity setting the fewest minigames you play). Every fish gets a FIGHT DIFFICULTY from 0 (easiest) to 1 (hardest) the moment it bites. Its rarity picks a range from range_by_rarity, and its size picks where in that range it lands: the smallest of its kind gets the first number, one at its species' maximum gets the second (a world record counts as the maximum). size_curve bends that: above 1, ordinary-sized fish stay near the bottom of the range and only the big ones climb steeply (1.5 means a fish halfway up its size range gets about 35% of the way up the range). The ranges overlap on purpose, so a giant uncommon can fight harder than a small epic. WHAT IT DRIVES: the fields in blended_fields are blended between the rarity rows of difficulty_tiers.json (0 is the common row, 0.2 uncommon, 0.4 rare, 0.6 epic, 0.8 legendary, 1 mythic); the Rod pull tempo; how far Wear it out's and Reel it in's green bands drift and how often they narrow (their *_by_rarity tables are read the same blended way); how long Reel it in takes; the Heads up! target; and the pause before each fight step (fight.encounter_pause). HOW MANY MINIGAMES: after the hook set a fish plays 0 to 3 of them - 1 is Rod pull, 2 is Rod pull then Reel it in, 3 is the whole fight (Rod pull, Wear it out, Reel it in). Each number in steps_at_difficulty the fish's difficulty reaches adds one, and its rarity's min_fight_steps (difficulty_tiers.json) is the fewest it ever plays. So with 0.2 / 0.35 / 0.45: about 85% of common fish come in right after the hook set and the rest after a Rod pull; about half of uncommon fish need a Rod pull and the biggest a Reel it in too; every rare fish plays at least a Rod pull and the big ones the whole fight; epic fish at least two steps; legendary and mythic always the whole fight. A fish whose gear is about to fail, or that outweighs the line, always plays the whole fight. Junk and special items count as difficulty 0 and keep their own catch chances (hookset.non_fish_catch_after_hookset, rod_pull.non_fish_catch_after). See computeFightDifficulty and computeFightSteps, js/game/fight.js.",
+  "fight_difficulty": {
+    "range_by_rarity": {
+      "common": [
+        0,
+        0.35
+      ],
+      "uncommon": [
+        0.12,
+        0.5
+      ],
+      "rare": [
+        0.27,
+        0.65
+      ],
+      "epic": [
+        0.42,
+        0.8
+      ],
+      "legendary": [
+        0.57,
+        0.92
+      ],
+      "mythic": [
+        0.7,
+        1
+      ]
+    },
+    "size_curve": 1.5,
+    "steps_at_difficulty": [
+      0.2,
+      0.35,
+      0.45
+    ],
+    "blended_fields": [
+      "rod_pull_beats",
+      "stamina",
+      "tension_band_width",
+      "min_tension_floor",
+      "stamina_recovery_rate"
+    ]
+  },
   "_comment_fight": "Every number that controls how the fishing minigame FEELS. Tension and stamina are measured 0 to 1 and in stamina points per second. If fights feel too twitchy or too slow, this is the block to edit.",
   "fight": {
     "_comment_cast_bar": "How the cast bar moves, by the RARITY of the rod copy in your hands. sweep_ms is how long one pass from empty to full takes (higher is slower and easier to aim). wobble is how unsteady it is, 0 to 0.9: 0.35 means its speed swings anywhere from 65% to 135% of normal, so a common rod is quick AND hard to stop where you meant to, while a rare one moves at a steady, controlled pace. cast_bar_sweep_ms is only the fallback for a rod with no rarity at all. (Roadmap 4, phase 54.)",
@@ -12163,7 +12200,7 @@ defineContent("game_config.json", {
     "_comment_stage_pause": "A settling beat before every new stage of a cast goes live, rolled fresh each time somewhere between these two numbers - long enough to see what the stage is asking for before it starts timing you, short enough that it never feels like waiting. Presses during it are ignored. (Roadmap 4, phase 54.) Since 2026-10-01 this only covers the cast, the wait and the Fish Happens bar right after the strike - for every step after that, encounter_pause below takes over.",
     "stage_pause_min_ms": 350,
     "stage_pause_max_ms": 550,
-    "_comment_encounter_pause": "Once a fish has bitten, the beat before each step of the fight (Rod pull, Wear it out, Reel it in, Heads up!) is NOT the short stage_pause above - it is rolled from a range that shrinks as the fish gets harder (Angel, 2026-10-01: playtesters found it too quick; later the same day Angel cut every number here by 40% as the first version felt too long, and took the Fish Happens bar off it - right after the strike it keeps the short stage_pause). DIFFICULTY is a number from 0 (easy) to 1 (hardest): the venue's tier_difficulty, plus rarity_weight times the fish's rarity (common 0, uncommon 0.2 ... mythic 1), plus size_weight times how close it is to its species' maximum size (0 smallest, 1 the biggest). At difficulty 0 the pause is rolled anywhere in calm_ms. At difficulty 1 it is rolled from the venue's fastest_ms_by_tier to that plus hardest_spread_ms. In between, both ends slide smoothly. So the creek can never get faster than 0.6 seconds, the ocean can get down to 0.27 seconds. GEAR: a poor setup adds to the difficulty - mismatched_reel when the reel family does not suit the rod, per_outclassed_tier for every rod, reel or line piece per tier it is below the venue, fish_outweighs_line when the fish is heavier than the line - never more than max in total. Gear alone can never push a pause below gear_fastest_ms; only a big rare fish can go faster than that. Junk and special items count as common at their smallest. See computeEncounterPause, js/game/fight.js.",
+    "_comment_encounter_pause": "Once a fish has bitten, the beat before each step of the fight (Rod pull, Wear it out, Reel it in, Heads up!) is NOT the short stage_pause above - it is rolled from a range that shrinks as the fish gets harder (Angel, 2026-10-01: playtesters found it too quick; later the same day Angel cut every number here by 40% as the first version felt too long, and took the Fish Happens bar off it - right after the strike it keeps the short stage_pause). DIFFICULTY is a number from 0 (easy) to 1 (hardest): the venue's tier_difficulty, plus fish_weight times the fish's own fight difficulty (see fight_difficulty - mostly how big it is for its species, then its rarity). Before 2026-10-11 this was 0.45 x rarity plus 0.25 x size; fish_weight 0.7 keeps the same total. At difficulty 0 the pause is rolled anywhere in calm_ms. At difficulty 1 it is rolled from the venue's fastest_ms_by_tier to that plus hardest_spread_ms. In between, both ends slide smoothly. So the creek can never get faster than 0.6 seconds, the ocean can get down to 0.27 seconds. GEAR: a poor setup adds to the difficulty - mismatched_reel when the reel family does not suit the rod, per_outclassed_tier for every rod, reel or line piece per tier it is below the venue, fish_outweighs_line when the fish is heavier than the line - never more than max in total. Gear alone can never push a pause below gear_fastest_ms; only a hard fish can go faster than that. Junk and special items count as difficulty 0. See computeEncounterPause, js/game/fight.js.",
     "encounter_pause": {
       "calm_ms": [
         900,
@@ -12182,8 +12219,7 @@ defineContent("game_config.json", {
         "lake": 0.2,
         "ocean": 0.3
       },
-      "rarity_weight": 0.45,
-      "size_weight": 0.25,
+      "fish_weight": 0.7,
       "gear": {
         "mismatched_reel": 0.15,
         "per_outclassed_tier": 0.1,
@@ -12205,7 +12241,7 @@ defineContent("game_config.json", {
     "stamina_drain_per_second": 3.8,
     "_comment_wear_out_length": "Stretches the whole of Wear it out in time (Angel, 2026-10-02: it ended slightly too quickly). The fish tires, and gets its strength back, this many times more slowly - every stamina rate above, the tier's stamina_recovery_rate and run_stamina_recovery alike - so the fight plays the same, just this much longer. 1 is how it was; 1.25 is a quarter longer.",
     "wear_out_length_multiplier": 1.25,
-    "_comment_band_motion": "The green band in Wear it out moves (Angel, 2026-10-02: holding it in one spot was too simple). DRIFT: the band's centre wanders gently side to side, never more than band_drift_by_rarity of the meter away from where it started (0.05 = 5% of the bar), so rarer fish drift a little further. It wanders on two slow waves, band_drift_periods_seconds long, so it never settles into an exact back-and-forth, and it eases in over band_drift_ramp_seconds so the fight always starts dead centre. NARROWING: rare fish and up have a chance of the band slowly closing in as the fish tires - by the time the fish is spent it is narrowing_at_end narrower (0.3 = 30%). chance is how often that happens, rolled fresh for every fight. The drag still sets how wide the band starts. Never narrower than 0.04 of the bar. See computeBandMotion, js/game/fight.js.",
+    "_comment_band_motion": "The green band in Wear it out moves (Angel, 2026-10-02: holding it in one spot was too simple). DRIFT: the band's centre wanders gently side to side, never more than band_drift_by_rarity of the meter away from where it started (0.05 = 5% of the bar), so harder fish drift a little further. Since 2026-10-11 this table and band_narrowing_by_rarity are read by the fish's fight difficulty (see fight_difficulty), blending the two rows either side, not just its rarity - a missing row counts as no drift / no narrowing. It wanders on two slow waves, band_drift_periods_seconds long, so it never settles into an exact back-and-forth, and it eases in over band_drift_ramp_seconds so the fight always starts dead centre. NARROWING: fish as hard as a rare one and up have a chance of the band slowly closing in as the fish tires - by the time the fish is spent it is narrowing_at_end narrower (0.3 = 30%). chance is how often that happens, rolled fresh for every fight. The drag still sets how wide the band starts. Never narrower than 0.04 of the bar. See computeBandMotion, js/game/fight.js.",
     "band_drift_by_rarity": {
       "common": 0.03,
       "uncommon": 0.04,
@@ -12298,7 +12334,7 @@ defineContent("game_config.json", {
     "_comment_perfect_setup": "How much one matching perfect_setup field (see a fish's own entry - rod, line, bait, lure, rig, depth) multiplies that fish's odds of being hooked. Applied once per matching field, so a fish naming all six and matching every one gets this number to the sixth power. A field that is absent is not a preference; one that is present but does not match never subtracts anything - it just does not add.",
     "perfect_setup_bonus_per_field": 1.15
   },
-  "_comment_hookset": "Stage 4 of a cast - Fish Happens, setting the hook. The hook-set bar fills once, 0 to 1, over the fish's own tier's hookset_bar_ms (difficulty_tiers.json), plus the rod action's hookset_window_mod in milliseconds. The target zone lands at a random spot between target_min_position and target_max_position; its width is its GRACE, from the tackle: grace_by_rarity for the rarer of the bait and lure, plus rig_grace_by_rarity for the rig (all as shares of the bar). The perfect strip is the middle perfect_share of the target. A miss loses the fish at its tier's hookset_miss_escape chance, plus up to miss_size_escape_bonus more for a fish near its species' maximum size, never above escape_chance_cap. A clean set on junk or a special item lands it right there non_fish_catch_after_hookset of the time; fish use their tier's catch_after_hookset. See js/game/fight.js (buildHooksetBar) and js/game/encounter.js. (Roadmap 4, phase 56.)",
+  "_comment_hookset": "Stage 4 of a cast - Fish Happens, setting the hook. The hook-set bar fills once, 0 to 1, over the fish's own tier's hookset_bar_ms (difficulty_tiers.json), plus the rod action's hookset_window_mod in milliseconds. The target zone lands at a random spot between target_min_position and target_max_position; its width is its GRACE, from the tackle: grace_by_rarity for the rarer of the bait and lure, plus rig_grace_by_rarity for the rig (all as shares of the bar). The perfect strip is the middle perfect_share of the target. A miss loses the fish at its tier's hookset_miss_escape chance, plus up to miss_size_escape_bonus more for a fish near its species' maximum size, never above escape_chance_cap. A clean set on junk or a special item lands it right there non_fish_catch_after_hookset of the time; a fish is caught there only when it plays no minigames at all (see fight_difficulty). See js/game/fight.js (buildHooksetBar) and js/game/encounter.js. (Roadmap 4, phase 56.)",
   "hookset": {
     "grace_by_rarity": {
       "common": 0.1,
@@ -12330,9 +12366,9 @@ defineContent("game_config.json", {
     "quick_hook_value_bonus": 1.05,
     "slow_reaction_escape_share": 0.5
   },
-  "_comment_rod_pull": "Stage 5 of a cast - Rod pull. A row of circles flashes once in a rhythm, then a ring closes in on each one in the same rhythm and the player presses as it lands. How many beats is the fish tier's rod_pull_beats (difficulty_tiers.json - 3 for common up to 7 for the rarest); the gaps between beats are built like a bar of music, from mixed note lengths at a tempo set by the fish's rarity (see _comment_rhythm below). A press within grace_ms of a beat is a hit; a little further out, up to off_beat_ms, it is a miss on that beat; further than that it is ignored. A beat that passes without a press is a miss. breath_ms is the pause between the pattern flashing and the first ring closing. approach_ms is how long a ring takes to close. The first miss in an encounter loses the fish first_miss_escape of the time, and every miss after that adds escape_per_extra_miss. Once the rhythm is done, junk and special items are caught non_fish_catch_after of the time; fish use their tier's catch_after_rod_pull. See js/game/rod-pull.js. (Roadmap 4, phase 57.)",
+  "_comment_rod_pull": "Stage 5 of a cast - Rod pull. A row of circles flashes once in a rhythm, then a ring closes in on each one in the same rhythm and the player presses as it lands. How many beats is rod_pull_beats (difficulty_tiers.json - 3 at the easiest up to 7 for the hardest, blended by the fish's fight difficulty, see fight_difficulty); the gaps between beats are built like a bar of music, from mixed note lengths at a tempo set by the fish's fight difficulty (see _comment_rhythm below). A press within grace_ms of a beat is a hit; a little further out, up to off_beat_ms, it is a miss on that beat; further than that it is ignored. A beat that passes without a press is a miss. breath_ms is the pause between the pattern flashing and the first ring closing. approach_ms is how long a ring takes to close. The first miss in an encounter loses the fish first_miss_escape of the time, and every miss after that adds escape_per_extra_miss. Once the rhythm is done, junk and special items are caught non_fish_catch_after of the time; a fish is caught there only when it plays a single minigame (see fight_difficulty). See js/game/rod-pull.js. (Roadmap 4, phase 57.)",
   "rod_pull": {
-    "_comment_rhythm": "How the gaps between notes are picked (Angel, 2026-10-01: varied rhythms you have to read, like eighth-eighth-quarter, never 2.5-second waits). Every fish gets a TEMPO - how long one quarter note lasts - sliding from quarter_note_ms_easiest for a common fish to quarter_note_ms_hardest for a mythic. Each gap is then one of note_values, picked at random by weight: beats is its length in quarter notes (0.5 is an eighth, 0.75 a dotted eighth, 1.5 a dotted quarter), and its weight slides from weight_easiest to weight_hardest with the fish's rarity, so easy fish play plain, roomy rhythms and the rarest get quick, syncopated ones. Any note that would come out shorter than gap_ms_min or longer than gap_ms_max at that tempo is left out. So a common fish's gaps are 600, 900 or 1200ms, and a mythic's 300, 450, 600, 900 or 1200ms (mostly the short ones). Two rules keep it from feeling like a metronome: the same gap never comes three times in a row, and every rhythm has at least two different gaps in it.",
+    "_comment_rhythm": "How the gaps between notes are picked (Angel, 2026-10-01: varied rhythms you have to read, like eighth-eighth-quarter, never 2.5-second waits). Every fish gets a TEMPO - how long one quarter note lasts - sliding from quarter_note_ms_easiest at fight difficulty 0 to quarter_note_ms_hardest at fight difficulty 1 (see fight_difficulty; before 2026-10-11 it went by rarity alone). Each gap is then one of note_values, picked at random by weight: beats is its length in quarter notes (0.5 is an eighth, 0.75 a dotted eighth, 1.5 a dotted quarter), and its weight slides from weight_easiest to weight_hardest the same way, so easy fish play plain, roomy rhythms and the hardest get quick, syncopated ones. Any note that would come out shorter than gap_ms_min or longer than gap_ms_max at that tempo is left out. So the easiest fish's gaps are 600, 900 or 1200ms, and the hardest's 300, 450, 600, 900 or 1200ms (mostly the short ones). Two rules keep it from feeling like a metronome: the same gap never comes three times in a row, and every rhythm has at least two different gaps in it.",
     "quarter_note_ms_easiest": 1200,
     "quarter_note_ms_hardest": 600,
     "gap_ms_min": 300,
@@ -12400,11 +12436,9 @@ defineContent("game_config.json", {
     "band_center": 0.62,
     "band_half_width": 0.16,
     "centre_share": 0.33,
-    "_comment_duration": "How long Reel it in takes with the marker held in the bright centre (Angel, 2026-10-01: it ended too quickly, and should not feel the same every time). Each fish gets its own time: duration_seconds_easiest for a common fish at the smallest it comes, up to duration_seconds_hardest for a mythic at its species' maximum size. duration_rarity_weight and duration_size_weight say how much each counts (they add up to 1). On top of that, every fish's time is nudged at random by up to duration_wobble either way (0.1 = 10%). Those times are for a normal reel (retrieve_speed 1): a faster reel divides the time by its retrieve_speed, a slower one stretches it, and a reel that does not suit its rod is slowed by the mismatch penalty. Keeping the marker off-centre makes it take longer.",
+    "_comment_duration": "How long Reel it in takes with the marker held in the bright centre (Angel, 2026-10-01: it ended too quickly, and should not feel the same every time). Each fish gets its own time: duration_seconds_easiest at fight difficulty 0, up to duration_seconds_hardest at fight difficulty 1, sliding evenly in between (see fight_difficulty - mostly how big the fish is for its species, then its rarity; before 2026-10-11 this mixed 60% rarity and 40% size here). On top of that, every fish's time is nudged at random by up to duration_wobble either way (0.1 = 10%). Those times are for a normal reel (retrieve_speed 1): a faster reel divides the time by its retrieve_speed, a slower one stretches it, and a reel that does not suit its rod is slowed by the mismatch penalty. Keeping the marker off-centre makes it take longer.",
     "duration_seconds_easiest": 6,
     "duration_seconds_hardest": 18,
-    "duration_rarity_weight": 0.6,
-    "duration_size_weight": 0.4,
     "duration_wobble": 0.1,
     "edge_rate": 0.4,
     "_comment_event_gap": "Jumps and dives come anywhere from 1.5 to 8 seconds apart (Angel, 2026-10-01). Was 3-7, then 2.5-5.5.",
@@ -12425,7 +12459,7 @@ defineContent("game_config.json", {
     "drag_drift_at_loosest": 1.5,
     "drag_drift_at_default": 1,
     "drag_drift_at_tightest": 0.6,
-    "_comment_band_motion": "The green range moves too (Angel, 2026-10-02), the same way as Wear it out's band (see fight._comment_band_motion): it DRIFTS side to side by up to band_drift_by_rarity - only for the top rarities, so ordinary fish stay a steady rhythm - and for rare fish and up it has a chance of NARROWING as the fish comes in, narrowing_at_end narrower once it is all the way in. Never narrower than 0.03 either side of the centre. Junk and special items never move.",
+    "_comment_band_motion": "The green range moves too (Angel, 2026-10-02), the same way as Wear it out's band (see fight._comment_band_motion): it DRIFTS side to side by up to band_drift_by_rarity - only for the hardest fish, so ordinary fish stay a steady rhythm - and for fish as hard as a rare one and up it has a chance of NARROWING as the fish comes in, narrowing_at_end narrower once it is all the way in. Never narrower than 0.03 either side of the centre. Like Wear it out, both tables are read by the fish's fight difficulty, blending the rows either side (a missing row counts as none). Junk and special items never move.",
     "band_drift_by_rarity": {
       "epic": 0.04,
       "legendary": 0.07,
@@ -12455,7 +12489,7 @@ defineContent("game_config.json", {
       }
     }
   },
-  "_comment_heads_up": "Stage 8 of a cast - Heads up!, a surprise. As Rod pull, Wear it out or Reel it in starts, trigger_chance of the time (never with Simplified Fights on) the player must tap at the right speed for one of durations_seconds. A dial shows their taps per minute - the taps in the last rate_window_seconds (never counted over less than rate_minimum_window_seconds, so two quick first taps cannot spike it) - with the hidden target from target_apm_by_rarity marked green, no numbers. Every earlier Heads up! in the same encounter raises both ends by repeat_step_apm. While the needle is in the green a bar fills; it needs required_share of the time. Win: the fish sells for win_bonus_min..max more. Lose: a fresh random lose_escape_min..max chance it gets away. See js/game/heads-up.js. (Roadmap 4, phase 60.)",
+  "_comment_heads_up": "Stage 8 of a cast - Heads up!, a surprise. As Rod pull, Wear it out or Reel it in starts, trigger_chance of the time (never with Simplified Fights on) the player must tap at the right speed for one of durations_seconds. A dial shows their taps per minute - the taps in the last rate_window_seconds (never counted over less than rate_minimum_window_seconds, so two quick first taps cannot spike it) - with the hidden target from target_apm_by_rarity marked green, no numbers (since 2026-10-11 read by the fish's fight difficulty, blending the rows either side - see fight_difficulty). Every earlier Heads up! in the same encounter raises both ends by repeat_step_apm. While the needle is in the green a bar fills; it needs required_share of the time. Win: the fish sells for win_bonus_min..max more. Lose: a fresh random lose_escape_min..max chance it gets away. See js/game/heads-up.js. (Roadmap 4, phase 60.)",
   "heads_up": {
     "trigger_chance": 0.15,
     "durations_seconds": [

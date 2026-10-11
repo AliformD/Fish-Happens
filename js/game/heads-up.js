@@ -58,13 +58,17 @@ function shouldTriggerHeadsUp(store, gameState) {
 }
 
 /**
- * The hidden target, in taps per minute, as [from, to]: the fish's rarity
- * sets it (heads_up.target_apm_by_rarity), and every earlier Heads up! in
+ * The hidden target, in taps per minute, as [from, to]: the fish's fight
+ * difficulty sets it, reading heads_up.target_apm_by_rarity between the two
+ * rarity rows either side (computeFightDifficulty, js/game/fight.js - Angel,
+ * 2026-10-11; junk and special items count as 0), and every earlier Heads up! in
  * the same encounter pushes both ends up by repeat_step_apm (55).
  */
-function computeHeadsUpTarget(store, rarity, timesSoFar) {
+function computeHeadsUpTarget(store, catchResult, timesSoFar) {
     const config = getHeadsUpConfig(store);
-    const base = Array.isArray(config.targetByRarity[rarity]) ? config.targetByRarity[rarity] : config.defaultTarget;
+    const blended = readAlongRarityLadder(store, config.targetByRarity,
+        computeFightDifficulty(store, catchResult));
+    const base = Array.isArray(blended) && blended.length === 2 ? blended : config.defaultTarget;
     const step = Math.max(0, timesSoFar || 0) * config.repeatStepApm;
     return [base[0] + step, base[1] + step];
 }
@@ -78,7 +82,7 @@ function createHeadsUpSession(store, castSession) {
     const timesSoFar = castSession.headsUpCount || 0;
     castSession.headsUpCount = timesSoFar + 1;
 
-    const target = computeHeadsUpTarget(store, castSession.catchResult.catchable.rarity, timesSoFar);
+    const target = computeHeadsUpTarget(store, castSession.catchResult, timesSoFar);
     const durationSeconds = pickOneFrom(config.durationsSeconds);
 
     return {

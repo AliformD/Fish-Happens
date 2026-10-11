@@ -87,11 +87,13 @@ function rollSlowReactionEscape(store, catchResult) {
  * The chance a cleanly hooked catch is simply caught, straight after the
  * hook set, with no fight at all.
  *
- * Junk and special items use hookset.non_fish_catch_after_hookset; a fish uses
- * its own tier's catch_after_hookset (0.85 for common and uncommon, nothing
- * for rarer fish, which always have to be fought). Zero whenever the gear is
- * about to fail - that has to happen in front of the player - or the fish
- * outweighs the line, which always has to be fought.
+ * Junk and special items use hookset.non_fish_catch_after_hookset. A fish is
+ * no longer a roll of the dice (Angel, 2026-10-11): it is caught here only
+ * when it plays no minigames at all (computeFightSteps, js/game/fight.js -
+ * mostly how big it is for its kind, never fewer than its rarity's
+ * min_fight_steps), so this is 1 or 0. Always 0 when the gear is about to
+ * fail - that has to happen in front of the player - or the fish outweighs
+ * the line, which always has to be fought.
  */
 function computeCatchAfterHooksetChance(store, castSession) {
     const catchResult = castSession.catchResult;
@@ -107,16 +109,20 @@ function computeCatchAfterHooksetChance(store, castSession) {
         return getHooksetConfig(store).nonFishCatchAfterHookset;
     }
 
-    const tier = getFightSettings(store, catchResult.catchable);
-    return typeof tier.catch_after_hookset === "number" ? tier.catch_after_hookset : 0;
+    return computeFightSteps(store, castSession) === 0 ? 1 : 0;
 }
 
 /**
- * Rolls whether a cleanly hooked catch is caught right there. Only ever asked
- * after a hook set that landed - a fish that survives a missed one is barely
- * on and always has to be fought.
+ * Decides whether a cleanly hooked catch is caught right there. Only ever
+ * asked after a hook set that landed - a fish that survives a missed one is
+ * barely on and always has to be fought. Junk and special items roll their
+ * chance from a marble bag; a fish's answer is already settled by its size
+ * and rarity, so there is nothing to roll.
  */
 function decideCatchAfterHookset(store, castSession) {
+    if (castSession.catchResult.catchable.type === "fish") {
+        return computeCatchAfterHooksetChance(store, castSession) >= 1;
+    }
     return chanceSucceedsFromBag("catch_after_hookset", computeCatchAfterHooksetChance(store, castSession));
 }
 

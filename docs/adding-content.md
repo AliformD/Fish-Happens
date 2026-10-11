@@ -279,20 +279,28 @@ Leave it out entirely (or write `null`) for the normal case.
 |---|---|
 | `hookset_bar_ms` | How long the hook-set bar takes to fill once the fish bites |
 | `hookset_miss_escape` | The chance a missed hook set loses the fish (0 to 1) |
-| `catch_after_hookset` | The chance a clean hook set simply lands it, no fight (0 to 1) |
+| `min_fight_steps` | The fewest minigames a fish of this rarity plays after the hook set, whatever its size: 0 none, 1 Rod pull, 2 Rod pull and Reel it in, 3 the whole fight |
 | `rod_pull_beats` | How many circles the Rod pull rhythm has |
-| `catch_after_rod_pull` | The chance the fish is caught once the Rod pull is played (0 to 1) |
 | `stamina` | How long the fight lasts |
 | `tension_band_width` | How wide the safe band is. Narrower is harder |
 | `min_tension_floor` | Where the bottom of the band sits. Higher means you must keep real pressure on |
 | `stamina_recovery_rate` | How fast the fish recovers when the line goes slack |
 | `aggression` | How fierce the fish is, 0 to 1 - how often it runs, jumps and dives. Each fish rolls its own around this |
 
-`catch_after_hookset` and `catch_after_rod_pull` are the dials that decide how
-much of the game is a reflex test: they decide how many fish are simply caught
-early instead of being worn out. Set them to 1 and every fish of that rarity
-comes straight in; set them to 0 and every one has to be fought to the end.
-Neither needs a code change.
+Since 2026-10-11 a fish does not simply play its own rarity's row. How hard it
+fights comes mostly from **how big it is for its species**, with rarity setting
+where that starts and ends - see `fight_difficulty` in `game_config.json`, which
+explains every number. In short:
+
+- Each fish gets a fight difficulty from 0 to 1. `range_by_rarity` gives each
+  rarity a range; the smallest of its kind gets the start of it, one at its
+  species' maximum the end.
+- The fields in `blended_fields` (stamina, band width and so on) are blended
+  between these rows by that number: 0 is the common row, 1 the mythic row.
+- `steps_at_difficulty` decides how many minigames a fish plays: each number its
+  difficulty reaches adds one. `min_fight_steps` above is the fewest it ever
+  plays. Together they decide how much of the game is a reflex test. None of it
+  needs a code change.
 
 ### If fights feel wrong
 

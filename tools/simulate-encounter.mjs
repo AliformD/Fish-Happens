@@ -8,6 +8,8 @@
 //   node tools/simulate-encounter.mjs --encounters=4000
 //   node tools/simulate-encounter.mjs --lb=12
 //   node tools/simulate-encounter.mjs --drag=0.9   (drag set to 90% of the reel)
+//   node tools/simulate-encounter.mjs --size=0.9   (every fish 90% of the way up
+//                                                   its species' size range)
 //
 // Each encounter starts at the bite and runs the REAL rules of every stage
 // after it: Fish Happens (the hook set), Rod pull, Wear it out, Reel it in,
@@ -25,6 +27,9 @@
 // or to --drag of the reel's 20lb if given - the same drag runs Wear it out
 // and Reel it in),
 // so gear failure never decides anything here - that has its own lessons.
+// How big it is FOR ITS KIND is rolled the game's own way (catch.size_bands),
+// unless --size fixes it - that, with its rarity, sets its fight difficulty
+// and how many minigames it plays (fight_difficulty in game_config.json).
 // Its aggression is its tier's own, plus what size and luck add in the game.
 //
 // What comes out is what the numbers in data/difficulty_tiers.json and
@@ -37,7 +42,8 @@ const { api } = await loadGameForTools();
 const {
     loadAllContentFiles, validateAllContent, buildContentStore, createNewGameState,
     getFightSettings, buildHooksetBar, judgeHooksetBar, rollHooksetMissEscape, decideCatchAfterHookset,
-    buildRodPullPattern, computeRodPullMissEscapeChance, computeCatchAfterRodPullChance, getRodPullConfig,
+    buildRodPullPattern, computeRodPullMissEscapeChance, decideCatchAfterRodPull, getRodPullConfig,
+    rollSize, computeFightSteps,
     createFightSession, advanceFight,
     createReelInSession, advanceReelIn, reelInTap,
     shouldTriggerHeadsUp, createHeadsUpSession, headsUpTap, advanceHeadsUp, rollHeadsUpLoseEscape
@@ -58,6 +64,7 @@ const settings = readArguments();
 const ENCOUNTERS = Number(settings.encounters) || 2000;
 const FISH_LB = Number(settings.lb) || 5;
 const FRAME = 1 / 60;
+const FIXED_SIZE = settings.size !== undefined ? Math.max(0, Math.min(1, Number(settings.size))) : null;
 const DRAG_LB = settings.drag ? Math.max(0.1, Math.min(1, Number(settings.drag))) * 20 : Math.min(20, FISH_LB * 0.6);
 
 const loadResult = loadAllContentFiles();
@@ -130,7 +137,7 @@ function maybeHeadsUp(castSession, player, tally) {
 }
 
 function playRodPull(castSession, player, tally) {
-    const pattern = buildRodPullPattern(store, castSession.catchResult.catchable);
+    const pattern = buildRodPullPattern(store, castSession.catchResult);
     const graceMs = getRodPullConfig(store).graceMs;
     tally.seconds += (pattern.offsets[pattern.offsets.length - 1] * 2 + 1500) / 1000;
     let misses = 0;
@@ -143,7 +150,7 @@ function playRodPull(castSession, player, tally) {
             }
         }
     }
-    return Math.random() < computeCatchAfterRodPullChance(store, castSession) ? "caught" : "on";
+    return decideCatchAfterRodPull(store, castSession) ? "caught" : "on";
 }
 
 function playWearItOut(castSession, quality, player, tally) {
@@ -192,12 +199,16 @@ function playEncounter(rarity, player, tally) {
     const tier = getFightSettings(store, catchable);
     const aggression = Math.max(0, Math.min(1, (tier.aggression || 0.3) + Math.random() * 0.2
         + (Math.random() - 0.5) * 0.2));
+    const fractionOfRange = FIXED_SIZE !== null ? FIXED_SIZE
+        : rollSize({ size_lb: { min: 0, max: 1 } }, store.gameConfig.catch).fractionOfRange;
     const castSession = {
-        catchResult: { catchable: catchable, sizeInPounds: FISH_LB, aggression: aggression },
+        catchResult: { catchable: catchable, sizeInPounds: FISH_LB, aggression: aggression,
+            fractionOfRange: Math.min(1, fractionOfRange) },
         gear: gear,
         gearFailure: null,
         plan: { style: "tension", wearOut: true }
     };
+    tally.steps[computeFightSteps(store, castSession)] += 1;
 
     // Fish Happens: stop the bar on the perfect strip, give or take.
     const bar = buildHooksetBar(store, gameState, gear, catchable);
@@ -222,8 +233,10 @@ function playEncounter(rarity, player, tally) {
     const rodPull = playRodPull(castSession, player, tally);
     if (rodPull !== "on") { return rodPull; }
 
-    if (maybeHeadsUp(castSession, player, tally)) { return "escaped"; }
-    if (playWearItOut(castSession, hookQuality, player, tally) === "lost") { return "lost"; }
+    if (computeFightSteps(store, castSession) >= 3) {
+        if (maybeHeadsUp(castSession, player, tally)) { return "escaped"; }
+        if (playWearItOut(castSession, hookQuality, player, tally) === "lost") { return "lost"; }
+    }
 
     if (maybeHeadsUp(castSession, player, tally)) { return "escaped"; }
     if (playReelIn(castSession, hookQuality, player, tally) === "won") {
@@ -241,20 +254,22 @@ const padLeft = (text, width) => String(text).padStart(width);
 
 console.log("");
 console.log("Fish Happens - encounter simulator");
-console.log(ENCOUNTERS + " encounters per rarity per player, a " + FISH_LB + "lb fish on a sound setup.");
+console.log(ENCOUNTERS + " encounters per rarity per player, a " + FISH_LB + "lb fish on a sound setup, "
+    + (FIXED_SIZE !== null ? Math.round(FIXED_SIZE * 100) + "% of the way up its size range." : "its size for its kind rolled as in the game."));
 console.log("Caught / escaped (off the hook) / lost (the fight went wrong); how often the hook set was");
 console.log("perfect; Heads up! wins out of those that came up; average seconds of play per encounter.");
+console.log("minigames: how many fish were set to play 0 / 1 / 2 / 3 minigames after the hook set.");
 
 for (const playerName of Object.keys(PLAYERS)) {
     const player = PLAYERS[playerName];
     console.log("");
     console.log(playerName.toUpperCase() + " player");
     console.log(pad("rarity", 11) + padLeft("caught", 8) + padLeft("escaped", 9) + padLeft("lost", 7)
-        + padLeft("perfect", 9) + padLeft("heads up", 12) + padLeft("seconds", 9));
+        + padLeft("perfect", 9) + padLeft("heads up", 12) + padLeft("seconds", 9) + padLeft("minigames 0/1/2/3", 18));
     for (const rarity of store.vocabulary.rarities) {
         const outcomes = { caught: 0, escaped: 0, lost: 0 };
         const tally = { seconds: 0, perfects: 0, hooksetMisses: 0, headsUps: 0, headsUpWins: 0,
-            escapedAt: { hook: 0, rodPull: 0, headsUp: 0, reelIn: 0 } };
+            escapedAt: { hook: 0, rodPull: 0, headsUp: 0, reelIn: 0 }, steps: [0, 0, 0, 0] };
         for (let index = 0; index < ENCOUNTERS; index++) {
             outcomes[playEncounter(rarity, player, tally)] += 1;
         }
@@ -265,6 +280,7 @@ for (const playerName of Object.keys(PLAYERS)) {
             + padLeft(percent(tally.perfects, ENCOUNTERS), 9)
             + padLeft(tally.headsUpWins + "/" + tally.headsUps, 12)
             + padLeft((tally.seconds / ENCOUNTERS).toFixed(1), 9)
+            + padLeft(tally.steps.map(count => percent(count, ENCOUNTERS)).join("/"), 18)
             + "   escaped at: hook set " + percent(tally.escapedAt.hook, ENCOUNTERS)
             + ", rod pull " + percent(tally.escapedAt.rodPull, ENCOUNTERS)
             + ", heads up " + percent(tally.escapedAt.headsUp, ENCOUNTERS)
