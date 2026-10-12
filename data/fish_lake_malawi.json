@@ -24,6 +24,20 @@
         "dough",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a8090",
+        "side": "#ccd8dc",
+        "belly": "#f0f2f0",
+        "fins": "#b8c4c8"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#a8bcc4"
+        }
+      ]
     }
   },
   {
@@ -59,6 +73,22 @@
       "hook": "crickets_bait",
       "rig": "trolling_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5a52",
+        "side": "#9aa494",
+        "belly": "#dcdcc8",
+        "fins": "#5e6658"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a4840",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#c4503a"
+        }
+      ]
     }
   },
   {
@@ -95,6 +125,20 @@
       "hook": "crickets_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5e6a5e",
+        "side": "#acb4a4",
+        "belly": "#e2e2d2",
+        "fins": "#727a6c"
+      },
+      "marks": [
+        {
+          "type": "ear_spot",
+          "colour": "#2a2e28"
+        }
+      ]
     }
   },
   {
@@ -122,6 +166,22 @@
         "insect",
         "dough",
         "worm"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#2e5a9a",
+        "side": "#6a9ac8",
+        "belly": "#c8d8e4",
+        "fins": "#3e6aa0"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#1e2e50",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#e8a03a"
+        }
       ]
     }
   },
@@ -156,6 +216,16 @@
       "hook": "maggots_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a2a24",
+        "side": "#e0c030",
+        "belly": "#e8d070",
+        "fins": "#2a2a24"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#1c1c18"
     }
   },
   {
@@ -189,6 +259,22 @@
       "hook": "dough_ball_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a5ab8",
+        "side": "#6a8ad8",
+        "belly": "#a8bce8",
+        "fins": "#2a3c8a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#1e2c6e",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#141a3a"
+        }
+      ]
     }
   },
   {
@@ -217,6 +303,22 @@
         "bread",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#e8c02a",
+        "side": "#f2d860",
+        "belly": "#f6e8a8",
+        "fins": "#e0b830"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#1e1e1a",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#f4f0d8"
+        }
+      ]
     }
   },
   {
@@ -244,6 +346,20 @@
         "dough",
         "bread",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#d8602a",
+        "side": "#ee8040",
+        "belly": "#f4b070",
+        "fins": "#e06a30"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#e8c040"
+        }
       ]
     }
   },
@@ -278,6 +394,21 @@
       "hook": "minnow_bait",
       "rig": "steel_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "barracuda",
+      "colours": {
+        "back": "#5a6a72",
+        "side": "#ccd4d8",
+        "belly": "#f0f2f0",
+        "fins": "#b0b8bc"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#7a8a92"
+        }
+      ]
     }
   },
   {
@@ -315,6 +446,16 @@
       "hook": "chicken_liver_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4e4a38",
+        "side": "#7a7458",
+        "belly": "#d4ccb0",
+        "fins": "#5a5640"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2e2c20"
     }
   },
   {
@@ -356,6 +497,15 @@
       ],
       "rig": "steel_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "pike",
+      "colours": {
+        "back": "#3e3832",
+        "side": "#6a6056",
+        "belly": "#a89a8a",
+        "fins": "#4a423a"
+      }
     }
   },
   {
@@ -390,6 +540,17 @@
       "hook": "crickets_bait",
       "rig": "jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "trout",
+      "colours": {
+        "back": "#4a5e5a",
+        "side": "#b0b8b0",
+        "belly": "#ece8e0",
+        "fins": "#8a7a6a"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#3a4440"
     }
   },
   {
@@ -423,6 +584,17 @@
       "hook": "grasshoppers_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "shape": "trout",
+      "colours": {
+        "back": "#4e5e58",
+        "side": "#a8b0a8",
+        "belly": "#e8e6dc",
+        "fins": "#9a6a4a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a4440"
     }
   },
   {
@@ -459,6 +631,20 @@
         "finesse_worm_lure"
       ],
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e4040",
+        "side": "#6a6c68",
+        "belly": "#b8b8b0",
+        "fins": "#4a4c48"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#8a8c86"
+        }
+      ]
     }
   }
 ]

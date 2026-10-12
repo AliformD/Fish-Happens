@@ -89,7 +89,9 @@ const {
     isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost,
     WILDLIFE_ANIMALS, WILDLIFE_ANIMALS_WITH_CALLS, getWildlifeConfig, wildlifeAnimalsAt, wildlifeCallAt, rollWildlifeWaitMs, pickWildlifeAnimal, rollWildlife,
     LEDGER_CATEGORIES, recordMoney, findLedgerDay, summariseLedgerDay, summariseToday,
-    listPastLedgerDays, describeDayRecap
+    listPastLedgerDays, describeDayRecap,
+    getTankLookState, unlockMasteredTankLooks, listTankLooks, chooseTankLook, getChosenTankLook,
+    computeTankFishLength, FISH_LOOK_WORDS
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -11255,6 +11257,92 @@ group("Rod, reel and line looks (Angel, 2026-10-11)");
             const config = store.gameConfig.gear_look;
             return !!config && lookConfig.tierColours.ocean === config.tier_colours.ocean
                 && lookConfig.lineColours.braid === config.line_colours.braid;
+        })());
+}
+
+// ---------------------------------------------------------------------------
+group("Fish looks and the livewell tank (Angel, 2026-10-12)");
+
+{
+    const fishArtText = await readFile(path.join(projectFolder, "js/ui/fishart.js"), "utf8");
+    const tankText = await readFile(path.join(projectFolder, "js/ui/view-livewell-tank.js"), "utf8");
+    const drawnShapes = (fishArtText.match(/^    ([a-z_]+): \{$/gm) || []).map(line => line.trim().replace(": {", ""));
+    const allFish = store.lists.catchables.filter(entry => entry.type === "fish");
+
+    check("the fish art draws every shape a look may name",
+        FISH_LOOK_WORDS.shapes.every(shape => drawnShapes.includes(shape)));
+
+    check("every fish has a look, and every look uses words the art knows",
+        allFish.every(fish => fish.look
+            && (fish.look.shape === undefined || FISH_LOOK_WORDS.shapes.includes(fish.look.shape))
+            && (fish.look.pattern === undefined || FISH_LOOK_WORDS.patterns.includes(fish.look.pattern))
+            && (fish.look.marks || []).every(mark => FISH_LOOK_WORDS.marks.includes(mark.type))));
+
+    check("the content check raises no warning about any look or tank look",
+        !validationResult.problems.some(problem => /^(look|tank_look)/.test(problem.fieldPath || "")));
+
+    const badLook = validateFakeContent({
+        "fish_cypress_creek_texas.json": [{ id: "odd_fish", name: "Odd Fish", type: "fish", rarity: "common",
+            weight: 10, base_value: 1, size_lb: { min: 1, max: 2 },
+            look: { shape: "sharkk", colours: { back: "blue" }, marks: [{ type: "ear_spott" }] } }]
+    });
+    check("a misspelled look shape gets a warning that suggests the right word",
+        hasProblemMentioning(badLook, "warning", 'did you mean "shark"'));
+    check("a look colour that isn't a #colour gets a warning",
+        hasProblemMentioning(badLook, "warning", "is not a colour the fish art can read"));
+    check("a misspelled mark gets a warning",
+        hasProblemMentioning(badLook, "warning", 'did you mean "ear_spot"'));
+
+    check("every water has a tank look, and the tank draws every piece they use",
+        store.lists.locations.every(place => place.tank_look
+            && (place.tank_look.pieces || []).every(piece => tankText.includes("    " + piece.type + ": function"))));
+
+    check("a new player has no tank looks and can't pick a locked one",
+        (function () {
+            const state = createNewGameState(store);
+            return listTankLooks(store, state).every(row => !row.unlocked)
+                && chooseTankLook(store, state, "cypress_creek_texas") === false
+                && getChosenTankLook(store, state) === null;
+        })());
+
+    check("mastering a water unlocks its tank look, and it can be picked",
+        (function () {
+            const state = stateWithEveryFishCaughtAt("cypress_creek_texas");
+            const unlocked = unlockMasteredTankLooks(store, state);
+            return unlocked.includes("cypress_creek_texas")
+                && chooseTankLook(store, state, "cypress_creek_texas") === true
+                && getChosenTankLook(store, state).locationId === "cypress_creek_texas"
+                && unlockMasteredTankLooks(store, state).length === 0;
+        })());
+
+    check("an unlocked tank look stays unlocked even if the water gets a new fish",
+        (function () {
+            const state = stateWithEveryFishCaughtAt("cypress_creek_texas");
+            unlockMasteredTankLooks(store, state);
+            chooseTankLook(store, state, "cypress_creek_texas");
+            // Pretend one creek fish was never caught, like a newly added fish.
+            const creekFish = allFish.find(fish => (fish.requires.locations || []).includes("cypress_creek_texas"));
+            delete state.journal[creekFish.id];
+            const row = listTankLooks(store, state).find(r => r.locationId === "cypress_creek_texas");
+            return row.unlocked && row.caught < row.total
+                && getChosenTankLook(store, state).locationId === "cypress_creek_texas";
+        })());
+
+    check("a save from before the tank loads with the plain tank",
+        (function () {
+            const state = createNewGameState(store);
+            delete state.tankLooks;
+            const saved = getTankLookState(state);
+            return Array.isArray(saved.unlocked) && saved.unlocked.length === 0 && saved.chosen === null
+                && saved.hidden === false && getChosenTankLook(store, state) === null;
+        })());
+
+    check("bigger fish swim bigger in the tank, but even a huge one fits",
+        (function () {
+            const minnow = computeTankFishLength(store.byId.stray_minnow, 0.1);
+            const bass = computeTankFishLength(store.byId.largemouth_bass, 5);
+            const gar = computeTankFishLength(store.byId.alligator_gar, 300);
+            return minnow >= 24 && minnow < bass && bass < gar && gar <= 150;
         })());
 }
 

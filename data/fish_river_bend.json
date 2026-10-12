@@ -34,6 +34,17 @@
           "finesse"
         ]
       }
+    },
+    "look": {
+      "shape": "perch",
+      "colours": {
+        "back": "#4e5a26",
+        "side": "#d8b83a",
+        "belly": "#f2ecc8",
+        "fins": "#e07a2a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a4220"
     }
   },
   {
@@ -80,6 +91,16 @@
       "hook": "anchovy_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#2f4a28",
+        "side": "#79943f",
+        "belly": "#ebe8c8",
+        "fins": "#4f6a2e"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#203619"
     }
   },
   {
@@ -118,6 +139,17 @@
           "bottom"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a26",
+        "side": "#b0904a",
+        "belly": "#ecd8a4",
+        "fins": "#8a5a32",
+        "tail": "#a8502e"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#6a5226"
     }
   },
   {
@@ -155,6 +187,16 @@
           "bottom"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#3e3020",
+        "side": "#7a6040",
+        "belly": "#e2d4a8",
+        "fins": "#3e3020"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2a2014"
     }
   },
   {
@@ -206,6 +248,16 @@
       "hook": "lipless_crankbait_lure",
       "rig": "sliding_sinker_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2e4426",
+        "side": "#6a8440",
+        "belly": "#efecd0",
+        "fins": "#8a5a2e"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#d8dca4"
     }
   },
   {
@@ -260,6 +312,26 @@
       ],
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4d4a26",
+        "side": "#b89c45",
+        "belly": "#efe3b6",
+        "fins": "#6d6230"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a3620",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#dfe8d6"
+        },
+        {
+          "type": "tail_tip",
+          "colour": "#ffffff"
+        }
+      ]
     }
   },
   {
@@ -308,6 +380,16 @@
       ],
       "rig": "river_float_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5030",
+        "side": "#9a9a6a",
+        "belly": "#ecebd4",
+        "fins": "#5a5a36"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#2a2c1c"
     }
   },
   {
@@ -360,6 +442,16 @@
         "steel_predator_rig"
       ],
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5236",
+        "side": "#a8a670",
+        "belly": "#efecd6",
+        "fins": "#8a6a3a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3e4428"
     }
   },
   {
@@ -406,6 +498,21 @@
         "steel_bottom_rig"
       ],
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#e8d8c8",
+        "side": "#f4e8dc",
+        "belly": "#fffaf2",
+        "fins": "#e8c8b8"
+      },
+      "pattern": "none",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#e06a7a"
+        }
+      ]
     }
   },
   {
@@ -463,6 +570,22 @@
       ],
       "rig": "river_float_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a3654",
+        "side": "#7e92b8",
+        "belly": "#e4ecf8",
+        "fins": "#3a4a6e"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#e8f0ff",
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#c8d8f8"
+        }
+      ]
     }
   },
   {
@@ -503,6 +626,21 @@
           "float"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#4a6070",
+        "side": "#c4ccd0",
+        "belly": "#f2f4f2",
+        "fins": "#8a9aa2"
+      },
+      "pattern": "none",
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#2a3a46"
+        }
+      ]
     }
   },
   {
@@ -542,6 +680,16 @@
           "jig"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5a6a",
+        "side": "#c8ced2",
+        "belly": "#f4f4f0",
+        "fins": "#8a949a"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#4a5460"
     }
   },
   {
@@ -588,6 +736,17 @@
       "hook": "squid_strip_bait",
       "rig": "spinner_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "perch",
+      "colours": {
+        "back": "#3e4e5e",
+        "side": "#c4cace",
+        "belly": "#f4f4f0",
+        "fins": "#7a848a"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#262e36"
     }
   },
   {
@@ -627,6 +786,16 @@
       "hook": "small_baitfish_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4428",
+        "side": "#9c7c4a",
+        "belly": "#ece0bc",
+        "fins": "#5a4428"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3c2a18"
     }
   },
   {
@@ -671,6 +840,26 @@
       "hook": "nightcrawler_bait",
       "rig": "live_bait_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#2e4030",
+        "side": "#5a6e4a",
+        "belly": "#e8703a",
+        "fins": "#d8602e"
+      },
+      "pattern": "squiggles",
+      "pattern_colour": "#a8b46a",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#f4f4f0"
+        },
+        {
+          "type": "belly_blush",
+          "colour": "#e8602e"
+        }
+      ]
     }
   },
   {
@@ -720,6 +909,22 @@
       "hook": "dough_ball_bait",
       "rig": "drift_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#4d5e3a",
+        "side": "#b9bba8",
+        "belly": "#efeee6",
+        "fins": "#7a7d62"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#1f241a",
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#e0788a"
+        }
+      ]
     }
   },
   {
@@ -757,6 +962,16 @@
           "topwater"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#3a4a2a",
+        "side": "#7a8a4a",
+        "belly": "#e8e4c4",
+        "fins": "#c0502e"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#2a3420"
     }
   },
   {
@@ -792,6 +1007,15 @@
       "hook": "chicken_liver_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a4c62",
+        "side": "#7890aa",
+        "belly": "#eef2f4",
+        "fins": "#3a4c62"
+      },
+      "pattern": "none"
     }
   },
   {
@@ -833,6 +1057,15 @@
       "hook": "dead_baitfish_bait",
       "rig": "three_way_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4e4a40",
+        "side": "#8a8678",
+        "belly": "#e8e4d8",
+        "fins": "#5a564a"
+      },
+      "pattern": "none"
     }
   },
   {
@@ -880,6 +1113,15 @@
       ],
       "rig": "sliding_sinker_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a3a1e",
+        "side": "#7a7a3a",
+        "belly": "#e2dca8",
+        "fins": "#4a4a26"
+      },
+      "pattern": "none"
     }
   }
 ]

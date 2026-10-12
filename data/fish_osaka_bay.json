@@ -31,6 +31,24 @@
       "hook": "small_baitfish_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5c5a3e",
+        "side": "#b9b49a",
+        "belly": "#eeeae0",
+        "fins": "#b39a3c"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#c9a640"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#d8b54a"
+        }
+      ]
     }
   },
   {
@@ -68,6 +86,21 @@
       "hook": "squid_strip_bait",
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "billfish",
+      "colours": {
+        "back": "#2e2a33",
+        "side": "#6c6670",
+        "belly": "#d9d6d4",
+        "fins": "#3a3540"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#1a1f2a"
+        }
+      ]
     }
   },
   {
@@ -102,6 +135,20 @@
       "hook": "sardine_bait",
       "rig": "slip_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#4b5560",
+        "side": "#b4bcc2",
+        "belly": "#eef0f0",
+        "fins": "#7b8590"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#5e6870"
+        }
+      ]
     }
   },
   {
@@ -130,6 +177,22 @@
         "dough",
         "corn"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#2c3036",
+        "side": "#55606a",
+        "belly": "#a8adb0",
+        "fins": "#2a2e33"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3b4148",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#1b1d20"
+        }
+      ]
     }
   },
   {
@@ -157,6 +220,22 @@
         "shrimp",
         "minnow"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3d3a30",
+        "side": "#7b7058",
+        "belly": "#c9bfa6",
+        "fins": "#5a5040"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2f2b22",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c9b260"
+        }
+      ]
     }
   },
   {
@@ -183,6 +262,22 @@
         "worm",
         "crustacean",
         "jig"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4630",
+        "side": "#9a7a4e",
+        "belly": "#d8c8a0",
+        "fins": "#7a5c3a"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3e2e1e",
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#c8b890"
+        }
       ]
     }
   },
@@ -217,6 +312,16 @@
       "hook": "leeches_bait",
       "rig": "split_shot_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5e5440",
+        "side": "#7e7058",
+        "belly": "#f2efe6",
+        "fins": "#6a5e48"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#3c3428"
     }
   },
   {
@@ -243,6 +348,20 @@
         "worm",
         "shrimp"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#c8bf96",
+        "side": "#e2dccb",
+        "belly": "#f6f3ec",
+        "fins": "#e0d6b0"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#b9ae86"
+        }
+      ]
     }
   },
   {
@@ -268,6 +387,24 @@
       "bait_tags": [
         "worm",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3d6a6a",
+        "side": "#c8d6d6",
+        "belly": "#f4f6f6",
+        "fins": "#9fb2b2"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#a7bcc0"
+        },
+        {
+          "type": "tail_tip",
+          "colour": "#d0453a"
+        }
       ]
     }
   },
@@ -298,6 +435,16 @@
         "flash",
         "minnow"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#1f5a5a",
+        "side": "#a9c0c4",
+        "belly": "#f0f2f2",
+        "fins": "#6e8a8c"
+      },
+      "pattern": "squiggles",
+      "pattern_colour": "#123a3e"
     }
   },
   {
@@ -326,6 +473,24 @@
         "spinner",
         "minnow",
         "flash"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a7270",
+        "side": "#bfc8c4",
+        "belly": "#f2f2ea",
+        "fins": "#c9c08a"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#d6cc96"
+        },
+        {
+          "type": "shoulder_spot",
+          "colour": "#2a2e30"
+        }
       ]
     }
   },
@@ -363,6 +528,20 @@
       "hook": "dead_baitfish_bait",
       "rig": "river_float_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#31506c",
+        "side": "#b8c2c8",
+        "belly": "#f0f2f2",
+        "fins": "#c4b25c"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#d8c050"
+        }
+      ]
     }
   },
   {
@@ -399,6 +578,25 @@
       "hook": "heavy_casting_jig_lure",
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#13234a",
+        "side": "#9aa6b6",
+        "belly": "#e8ecee",
+        "fins": "#3a4560",
+        "tail": "#2a3550"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#d4c050"
+        },
+        {
+          "type": "belly_blush",
+          "colour": "#c8d0d8"
+        }
+      ]
     }
   },
   {
@@ -440,6 +638,24 @@
       ],
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#1a2d58",
+        "side": "#a8b2c0",
+        "belly": "#eef0f2",
+        "fins": "#e8c22a"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#e0c040"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#f0d030"
+        }
+      ]
     }
   },
   {
@@ -476,6 +692,24 @@
       "hook": "saltwater_clouser_lure",
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#22305a",
+        "side": "#9fa8b8",
+        "belly": "#eceef2",
+        "fins": "#4a5470"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#f0f0f0"
+        },
+        {
+          "type": "tail_tip",
+          "colour": "#f4f4f4"
+        }
+      ]
     }
   },
   {
@@ -513,6 +747,16 @@
       "hook": "chicken_liver_bait",
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a2f5a",
+        "side": "#b0b6c4",
+        "belly": "#eef0f2",
+        "fins": "#4a5068"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#3c4258"
     }
   },
   {
@@ -548,6 +792,16 @@
       "hook": "saltwater_clouser_lure",
       "rig": "sabiki_fish_finder_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a5878",
+        "side": "#bcc6cc",
+        "belly": "#eef0f2",
+        "fins": "#6a7a88"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#4a6070"
     }
   },
   {
@@ -589,6 +843,16 @@
       ],
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#14286a",
+        "side": "#7c8ec0",
+        "belly": "#eef0f4",
+        "fins": "#203070"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#5c84c8"
     }
   },
   {
@@ -625,6 +889,16 @@
       "hook": "small_baitfish_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#1f8a6a",
+        "side": "#d8c63a",
+        "belly": "#f2e48a",
+        "fins": "#3a9ad0"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#2a6aa0"
     }
   },
   {
@@ -652,6 +926,16 @@
         "insect",
         "shrimp"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#2a5a7a",
+        "side": "#c4ccd2",
+        "belly": "#f2f4f4",
+        "fins": "#9aa6ae"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#1e2a34"
     }
   },
   {
@@ -687,6 +971,22 @@
       "hook": "shrimp_bait",
       "rig": "spinner_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#c8504e",
+        "side": "#e88a84",
+        "belly": "#f6dcd6",
+        "fins": "#e47a70"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#5ab4d8",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2a3a48"
+        }
+      ]
     }
   },
   {
@@ -719,6 +1019,24 @@
       "hook": "mussel_bait",
       "rig": "texas_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#d47048",
+        "side": "#ec9c78",
+        "belly": "#f6e2d0",
+        "fins": "#e8b860"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c0c0b0"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#e8d070"
+        }
+      ]
     }
   },
   {
@@ -749,6 +1067,22 @@
         "baitfish"
       ],
       "min_line_lb": 15
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6046",
+        "side": "#a49a78",
+        "belly": "#ece6d4",
+        "fins": "#7c7258"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#4e4632",
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#e8e0c8"
+        }
+      ]
     }
   },
   {
@@ -777,6 +1111,22 @@
         "jig",
         "minnow",
         "worm"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4e5a40",
+        "side": "#a8ac90",
+        "belly": "#eceae0",
+        "fins": "#6a7058"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#5e6448",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#bfc4b0"
+        }
       ]
     }
   },
@@ -813,6 +1163,20 @@
         "flash"
       ],
       "min_line_lb": 15
+    },
+    "look": {
+      "colours": {
+        "back": "#a8b2be",
+        "side": "#dfe4ea",
+        "belly": "#f6f8fa",
+        "fins": "#c0c8d0"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#d8dce0"
+        }
+      ]
     }
   },
   {
@@ -853,6 +1217,20 @@
       ],
       "rig": "deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#c82a2a",
+        "side": "#e05040",
+        "belly": "#f0a090",
+        "fins": "#d83a30"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#d8b030"
+        }
+      ]
     }
   },
   {
@@ -887,6 +1265,20 @@
       "hook": "cut_bait",
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#1c1e22",
+        "side": "#3a3e44",
+        "belly": "#8a8e92",
+        "fins": "#26282c"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#5a5e64"
+        }
+      ]
     }
   },
   {
@@ -922,6 +1314,24 @@
       "hook": "shrimp_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#c04a54",
+        "side": "#e07c80",
+        "belly": "#f4d0d0",
+        "fins": "#d06a70"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#2a2a30"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#e8a0a0"
+        }
+      ]
     }
   },
   {
@@ -957,6 +1367,20 @@
       "hook": "anchovy_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#b8c0c8",
+        "side": "#e6eaee",
+        "belly": "#f8fafc",
+        "fins": "#a0a8b0"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#d0d6da"
+        }
+      ]
     }
   },
   {
@@ -990,6 +1414,14 @@
       "hook": "shrimp_bait",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4e5e",
+        "side": "#8c90a0",
+        "belly": "#d0d0d8",
+        "fins": "#555a6a"
+      }
     }
   },
   {
@@ -1028,6 +1460,17 @@
       ],
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "dory",
+      "colours": {
+        "back": "#5a5850",
+        "side": "#8a8678",
+        "belly": "#d8d2c0",
+        "fins": "#4a463e"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3a3830"
     }
   },
   {
@@ -1057,6 +1500,20 @@
         "worm",
         "minnow"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#7a7a5e",
+        "side": "#c0bea8",
+        "belly": "#ece8de",
+        "fins": "#a8a690"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#4ad08a"
+        }
+      ]
     }
   },
   {
@@ -1084,6 +1541,20 @@
         "dough",
         "insect",
         "shrimp"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6e74",
+        "side": "#c8ccd0",
+        "belly": "#f0f2f2",
+        "fins": "#a0a4a8"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#d0d6da"
+        }
       ]
     }
   },
@@ -1122,6 +1593,22 @@
       ],
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#b03a30",
+        "side": "#d8604c",
+        "belly": "#f0c0a8",
+        "fins": "#c04a3a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#6a2220",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#e8c050"
+        }
+      ]
     }
   },
   {
@@ -1160,6 +1647,24 @@
       ],
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#b8342c",
+        "side": "#d85a46",
+        "belly": "#f0b8a0",
+        "fins": "#c84432"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#3a2222"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#8a2a24"
+        }
+      ]
     }
   },
   {
@@ -1198,6 +1703,22 @@
       ],
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a38",
+        "side": "#7c6a52",
+        "belly": "#e2d6c0",
+        "fins": "#4e4030"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3a2e22",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2e261c"
+        }
+      ]
     }
   }
 ]

@@ -559,6 +559,66 @@ function checkFieldsAgainstRules(report, context, fileName, entryLabel, entry, f
 
 const WHOLE_ENTRY_CHECKS = {
 
+    fishLookUsesKnownWords: function (report, context, fileName, entryLabel, entry) {
+        const look = entry.look;
+        if (look === undefined) {
+            return;
+        }
+        if (!isPlainObject(look)) {
+            report.warning(fileName, entryLabel, "look", "This needs to be a block in curly brackets { }.",
+                "For example \"look\": { \"shape\": \"bass\" }.");
+            return;
+        }
+        const colourPattern = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+        function checkWord(fieldPath, value, allowed) {
+            if (value !== undefined && !allowed.includes(value)) {
+                const suggestion = typeof value === "string" ? suggestClosestWord(value, allowed) : null;
+                report.warning(fileName, entryLabel, fieldPath,
+                    "\"" + value + "\" is not a word the fish art knows, so it is ignored. Allowed: " + allowed.join(", ") + ".",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "Pick one of the allowed words.");
+            }
+        }
+        function checkColour(fieldPath, value) {
+            if (value !== undefined && (typeof value !== "string" || !colourPattern.test(value))) {
+                report.warning(fileName, entryLabel, fieldPath,
+                    "\"" + value + "\" is not a colour the fish art can read.",
+                    "Write colours like \"#4b5a2c\" (a # and six letters or numbers).");
+            }
+        }
+        checkWord("look.shape", look.shape, FISH_LOOK_WORDS.shapes);
+        checkWord("look.pattern", look.pattern, FISH_LOOK_WORDS.patterns);
+        checkColour("look.pattern_colour", look.pattern_colour);
+        if (look.colours !== undefined) {
+            if (!isPlainObject(look.colours)) {
+                report.warning(fileName, entryLabel, "look.colours", "This needs to be a block in curly brackets { }.",
+                    "For example \"colours\": { \"back\": \"#4b5a2c\" }.");
+            } else {
+                for (const key of Object.keys(look.colours)) {
+                    checkWord("look.colours." + key, key, FISH_LOOK_WORDS.colours);
+                    checkColour("look.colours." + key, look.colours[key]);
+                }
+            }
+        }
+        if (look.marks !== undefined) {
+            if (!Array.isArray(look.marks)) {
+                report.warning(fileName, entryLabel, "look.marks", "This needs to be a list in square brackets [ ].",
+                    "For example \"marks\": [ { \"type\": \"ear_spot\", \"colour\": \"#1d2018\" } ].");
+            } else {
+                look.marks.forEach(function (mark, index) {
+                    const where = "look.marks[" + index + "]";
+                    if (!isPlainObject(mark)) {
+                        report.warning(fileName, entryLabel, where, "Each mark needs to be a block in curly brackets { }.",
+                            "For example { \"type\": \"ear_spot\", \"colour\": \"#1d2018\" }.");
+                        return;
+                    }
+                    checkWord(where + ".type", mark.type, FISH_LOOK_WORDS.marks);
+                    checkColour(where + ".colour", mark.colour);
+                    checkColour(where + ".edge", mark.edge);
+                });
+            }
+        }
+    },
+
     fishNeedsSizeRange: function (report, context, fileName, entryLabel, entry) {
         if (entry.type === "fish" && entry.size_lb === undefined) {
             report.warning(fileName, entryLabel, "size_lb",
@@ -619,6 +679,65 @@ const WHOLE_ENTRY_CHECKS = {
                     "Add it to available_depths, or remove it from boat_only_depths.");
             }
         }
+    },
+
+    tankLookUsesKnownPieces: function (report, context, fileName, entryLabel, entry) {
+        const look = entry.tank_look;
+        if (look === undefined) {
+            return;
+        }
+        const colourPattern = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+        function warnColour(fieldPath, value) {
+            if (value !== undefined && (typeof value !== "string" || !colourPattern.test(value))) {
+                report.warning(fileName, entryLabel, fieldPath,
+                    "\"" + value + "\" is not a colour the tank can read.",
+                    "Write colours like \"#3f8f80\" (a # and six letters or numbers).");
+            }
+        }
+        if (!isPlainObject(look)) {
+            report.warning(fileName, entryLabel, "tank_look", "This needs to be a block in curly brackets { }.",
+                "See cypress_creek_texas in locations.json for an example.");
+            return;
+        }
+        if (look.water !== undefined) {
+            if (!Array.isArray(look.water) || look.water.length !== 3) {
+                report.warning(fileName, entryLabel, "tank_look.water",
+                    "This needs three colours: the top of the water, the middle and the bottom.",
+                    "For example \"water\": [\"#7cc4b0\", \"#3f8f80\", \"#225a50\"].");
+            } else {
+                look.water.forEach(function (colour, index) { warnColour("tank_look.water[" + index + "]", colour); });
+            }
+        }
+        warnColour("tank_look.floor", look.floor);
+        if (Array.isArray(look.floor_dots)) {
+            look.floor_dots.forEach(function (colour, index) { warnColour("tank_look.floor_dots[" + index + "]", colour); });
+        }
+        if (look.pieces !== undefined && !Array.isArray(look.pieces)) {
+            report.warning(fileName, entryLabel, "tank_look.pieces", "This needs to be a list in square brackets [ ].",
+                "For example \"pieces\": [ { \"type\": \"rocks\", \"x\": 0.7 } ].");
+            return;
+        }
+        (look.pieces || []).forEach(function (piece, index) {
+            const where = "tank_look.pieces[" + index + "]";
+            if (!isPlainObject(piece)) {
+                report.warning(fileName, entryLabel, where, "Each piece needs to be a block in curly brackets { }.",
+                    "For example { \"type\": \"rocks\", \"x\": 0.7 }.");
+                return;
+            }
+            if (!TANK_LOOK_PIECES.includes(piece.type)) {
+                const suggestion = typeof piece.type === "string" ? suggestClosestWord(piece.type, TANK_LOOK_PIECES) : null;
+                report.warning(fileName, entryLabel, where + ".type",
+                    "\"" + piece.type + "\" is not a piece the tank knows how to draw, so it is left out."
+                    + " Allowed: " + TANK_LOOK_PIECES.join(", ") + ".",
+                    suggestion ? "Did you mean \"" + suggestion + "\"?" : "Pick one of the allowed words.");
+            }
+            if (piece.x !== undefined && (typeof piece.x !== "number" || piece.x < 0 || piece.x > 1)) {
+                report.warning(fileName, entryLabel, where + ".x",
+                    "x is how far across the tank the piece sits, from 0 (left) to 1 (right).",
+                    "Use a number like 0.25.");
+            }
+            warnColour(where + ".colour", piece.colour);
+        });
     },
 
     helperNeedsNameAndLine: function (report, context, fileName, entryLabel, entry) {

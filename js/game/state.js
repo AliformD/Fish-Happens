@@ -201,6 +201,11 @@ function createNewGameState(store) {
         // are earned by catching every fish at a venue. See titles.js.
         equippedTitle: null,
 
+        // The livewell tank: which venues' tank looks are unlocked (by
+        // mastering that water), which one is showing (null = the plain
+        // tank), and whether the tank is folded away. See livewell-tank.js.
+        tankLooks: { unlocked: [], chosen: null, hidden: false },
+
         // How many casts have been made at each location. Read by
         // hasReachedOceanTier (shop.js) to gate the Boats tab; a later
         // phase's familiarity and venue-mastery systems will draw on this
