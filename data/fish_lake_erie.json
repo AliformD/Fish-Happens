@@ -24,6 +24,27 @@
         "worm",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6a3a",
+        "side": "#9aa25a",
+        "belly": "#e89a3a",
+        "fins": "#6a7040"
+      },
+      "pattern": "squiggles",
+      "pattern_colour": "#3a8a9a",
+      "marks": [
+        {
+          "type": "ear_spot",
+          "colour": "#1e2018",
+          "edge": "#d8402a"
+        },
+        {
+          "type": "belly_blush",
+          "colour": "#e88a30"
+        }
+      ]
     }
   },
   {
@@ -64,6 +85,14 @@
       "hook": "sweet_corn_bait",
       "rig": "slip_sinker_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#d8901e",
+        "side": "#eeb040",
+        "belly": "#f6dc98",
+        "fins": "#e8a432"
+      }
     }
   },
   {
@@ -100,6 +129,23 @@
       ],
       "rig": "downrigger_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "sturgeon",
+      "colours": {
+        "back": "#7c8890",
+        "side": "#b8c4c8",
+        "belly": "#e4eaec",
+        "fins": "#9aa6ac"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#5a666e",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#cfe8e0"
+        }
+      ]
     }
   },
   {
@@ -133,6 +179,22 @@
       "hook": "spoon_lure",
       "rig": "downrigger_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e4a3e",
+        "side": "#7a8a7a",
+        "belly": "#e8e6dc",
+        "fins": "#6a7466"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#d8dcd0",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#f0f0ea"
+        }
+      ]
     }
   },
   {
@@ -166,6 +228,14 @@
       "hook": "cut_bait",
       "rig": "jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#7e8a8c",
+        "side": "#cfd5d4",
+        "belly": "#f2f2ee",
+        "fins": "#a8b0ae"
+      }
     }
   },
   {
@@ -206,6 +276,16 @@
       ],
       "rig": "jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a5236",
+        "side": "#8a7e52",
+        "belly": "#d6caa0",
+        "fins": "#5e5638"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2e2a1c"
     }
   },
   {
@@ -234,6 +314,26 @@
         "insect",
         "minnow"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4e4a32",
+        "side": "#8e8456",
+        "belly": "#d8cc9e",
+        "fins": "#5e5838"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#2a281c",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c8281e"
+        },
+        {
+          "type": "ear_spot",
+          "colour": "#1e1e16"
+        }
+      ]
     }
   },
   {
@@ -261,6 +361,20 @@
         "minnow",
         "worm",
         "spinner"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a7272",
+        "side": "#c6cccc",
+        "belly": "#eeeeea",
+        "fins": "#9aa0a0"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#8e9696"
+        }
       ]
     }
   },
@@ -293,6 +407,20 @@
         "worm",
         "dough"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a8a78",
+        "side": "#d0dad4",
+        "belly": "#f0f2ee",
+        "fins": "#b8c4be"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#b4a6c8"
+        }
+      ]
     }
   },
   {
@@ -320,6 +448,20 @@
         "insect",
         "dough",
         "worm"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4e8a6a",
+        "side": "#c8d8cc",
+        "belly": "#eef2ee",
+        "fins": "#c4d0c8"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#6aa888"
+        }
       ]
     }
   }

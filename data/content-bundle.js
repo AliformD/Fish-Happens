@@ -635,6 +635,22 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "dead_baitfish_bait",
       "rig": "texas_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "pike",
+      "colours": {
+        "back": "#3e4a40",
+        "side": "#7e8c80",
+        "belly": "#d6d8cc",
+        "fins": "#5a6458",
+        "tail": "#a8322a"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#b03a2c"
+        }
+      ]
     }
   },
   {
@@ -672,6 +688,14 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "dead_baitfish_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4e52",
+        "side": "#8e9496",
+        "belly": "#e2e2dc",
+        "fins": "#5c6064"
+      }
     }
   },
   {
@@ -701,6 +725,23 @@ defineContent("fish_amazon_river_brazil.json", [
         "worm"
       ],
       "min_line_lb": 8
+    },
+    "look": {
+      "shape": "panfish",
+      "colours": {
+        "back": "#5c6268",
+        "side": "#a6acae",
+        "belly": "#c8402c",
+        "fins": "#6a6e72"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#8a9094",
+      "marks": [
+        {
+          "type": "belly_blush",
+          "colour": "#d04a30"
+        }
+      ]
     }
   },
   {
@@ -735,6 +776,25 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "sardine_bait",
       "rig": "three_way_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "panfish",
+      "colours": {
+        "back": "#2e3034",
+        "side": "#4e5256",
+        "belly": "#6a6e70",
+        "fins": "#3a3c3e"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c8281e"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#141516"
+        }
+      ]
     }
   },
   {
@@ -764,6 +824,15 @@ defineContent("fish_amazon_river_brazil.json", [
         "bread"
       ],
       "min_line_lb": 25
+    },
+    "look": {
+      "shape": "panfish",
+      "colours": {
+        "back": "#4a4e3c",
+        "side": "#8c8a6c",
+        "belly": "#2e2e28",
+        "fins": "#3a3a30"
+      }
     }
   },
   {
@@ -798,6 +867,24 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "chicken_liver_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "bass",
+      "colours": {
+        "back": "#4e6a36",
+        "side": "#c8b84a",
+        "belly": "#e8d8a0",
+        "fins": "#c0602e"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#2e3424",
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#1e2018",
+          "edge": "#e0a030"
+        }
+      ]
     }
   },
   {
@@ -832,6 +919,16 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "crab_bait",
       "rig": "sliding_sinker_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a5a46",
+        "side": "#8a7a62",
+        "belly": "#e8e2d6",
+        "fins": "#5a4c3a"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#d8a848"
     }
   },
   {
@@ -872,6 +969,21 @@ defineContent("fish_amazon_river_brazil.json", [
       ],
       "rig": "football_jig_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "eel",
+      "colours": {
+        "back": "#3a3a32",
+        "side": "#5a564a",
+        "belly": "#c8803a",
+        "fins": "#4a463c"
+      },
+      "marks": [
+        {
+          "type": "belly_blush",
+          "colour": "#d0883e"
+        }
+      ]
     }
   },
   {
@@ -909,6 +1021,17 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "chicken_liver_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e4038",
+        "side": "#6e706a",
+        "belly": "#e8e0c8",
+        "fins": "#4a4a42",
+        "tail": "#c83a26"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#24261f"
     }
   },
   {
@@ -943,6 +1066,16 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "dead_baitfish_bait",
       "rig": "swimbait_hook_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6a5a",
+        "side": "#c8c4b0",
+        "belly": "#f0eee4",
+        "fins": "#9a9682"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#2a2a24"
     }
   },
   {
@@ -971,6 +1104,16 @@ defineContent("fish_amazon_river_brazil.json", [
         "insect",
         "shrimp"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#9aa0a4",
+        "side": "#d8dcde",
+        "belly": "#f2f2f0",
+        "fins": "#c0c4c6"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#1e2022"
     }
   },
   {
@@ -1006,6 +1149,16 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "maggots_bait",
       "rig": "river_float_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4630",
+        "side": "#7e6646",
+        "belly": "#a89070",
+        "fins": "#5e4a34"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3a2c1e"
     }
   },
   {
@@ -1034,6 +1187,16 @@ defineContent("fish_amazon_river_brazil.json", [
         "insect",
         "dough"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#7a6e58",
+        "side": "#b4a888",
+        "belly": "#e0d8c2",
+        "fins": "#a09478"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#3a342a"
     }
   },
   {
@@ -1061,6 +1224,21 @@ defineContent("fish_amazon_river_brazil.json", [
         "stinkbait",
         "cutbait",
         "worm"
+      ]
+    },
+    "look": {
+      "shape": "eel",
+      "colours": {
+        "back": "#4a4a3e",
+        "side": "#76705a",
+        "belly": "#c8c0a8",
+        "fins": "#56523e"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#9a9278"
+        }
       ]
     }
   },
@@ -1096,6 +1274,17 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "leeches_bait",
       "rig": "texas_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "ribbon",
+      "colours": {
+        "back": "#7a8478",
+        "side": "#cfd4c8",
+        "belly": "#ecefe8",
+        "fins": "#8e9488"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#a8b0a4"
     }
   },
   {
@@ -1130,6 +1319,21 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "small_baitfish_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "barracuda",
+      "colours": {
+        "back": "#6a7076",
+        "side": "#c4c8cc",
+        "belly": "#eef0f0",
+        "fins": "#8e9294"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#2a2c2e"
+        }
+      ]
     }
   },
   {
@@ -1159,6 +1363,17 @@ defineContent("fish_amazon_river_brazil.json", [
         "baitfish"
       ],
       "min_line_lb": 10
+    },
+    "look": {
+      "shape": "pike",
+      "colours": {
+        "back": "#3e3c30",
+        "side": "#6a6650",
+        "belly": "#a8a088",
+        "fins": "#4c4a3a"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2a2820"
     }
   },
   {
@@ -1187,6 +1402,23 @@ defineContent("fish_amazon_river_brazil.json", [
         "insect",
         "crustacean"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3a3a30",
+        "side": "#5e5a48",
+        "belly": "#7a705a",
+        "fins": "#3e3c32"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#c8582a",
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#1e1e18",
+          "edge": "#d86a2a"
+        }
+      ]
     }
   },
   {
@@ -1212,6 +1444,21 @@ defineContent("fish_amazon_river_brazil.json", [
       "bait_tags": [
         "insect",
         "dough"
+      ]
+    },
+    "look": {
+      "shape": "panfish",
+      "colours": {
+        "back": "#8a8e7e",
+        "side": "#d4d8cc",
+        "belly": "#eef0e8",
+        "fins": "#bcc0b2"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#3a3e38"
+        }
       ]
     }
   },
@@ -1240,6 +1487,21 @@ defineContent("fish_amazon_river_brazil.json", [
         "dough",
         "corn",
         "insect"
+      ]
+    },
+    "look": {
+      "shape": "panfish",
+      "colours": {
+        "back": "#8e9498",
+        "side": "#d2d6d8",
+        "belly": "#eceeee",
+        "fins": "#c0a090"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#b8402e"
+        }
       ]
     }
   },
@@ -1273,6 +1535,22 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "maggots_bait",
       "rig": "drift_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#7a5e36",
+        "side": "#a8844e",
+        "belly": "#c8a876",
+        "fins": "#8a6c42"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#5a4226",
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#4a361e"
+        }
+      ]
     }
   },
   {
@@ -1309,6 +1587,17 @@ defineContent("fish_amazon_river_brazil.json", [
       "hook": "grasshoppers_bait",
       "rig": "three_way_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#141414",
+        "side": "#1e1e1e",
+        "belly": "#2a2a2a",
+        "fins": "#1a1a1a",
+        "tail": "#e8e8e2"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#d8d8d0"
     }
   },
   {
@@ -1337,6 +1626,16 @@ defineContent("fish_amazon_river_brazil.json", [
         "insect",
         "shrimp"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a5e48",
+        "side": "#a8987a",
+        "belly": "#d4c8ae",
+        "fins": "#8a7c62"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a3224"
     }
   },
   {
@@ -1374,6 +1673,26 @@ defineContent("fish_amazon_river_brazil.json", [
       ],
       "rig": "three_way_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "pike",
+      "colours": {
+        "back": "#5a6450",
+        "side": "#a4a888",
+        "belly": "#dcd8c0",
+        "fins": "#8a7e60"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#2e3028"
+        },
+        {
+          "type": "tail_spot",
+          "colour": "#1e201a",
+          "edge": "#e0b04a"
+        }
+      ]
     }
   },
   {
@@ -1402,6 +1721,16 @@ defineContent("fish_amazon_river_brazil.json", [
         "corn",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3e3a30",
+        "side": "#5e5848",
+        "belly": "#8a8270",
+        "fins": "#4a4638"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#a89878"
     }
   }
 ]);
@@ -1443,6 +1772,14 @@ defineContent("fish_caspian_sea.json", [
       "hook": "dead_baitfish_bait",
       "rig": "steel_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5e6668",
+        "side": "#a8b0b0",
+        "belly": "#ecece6",
+        "fins": "#6e7676"
+      }
     }
   },
   {
@@ -1480,6 +1817,14 @@ defineContent("fish_caspian_sea.json", [
       "hook": "nightcrawler_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4c3a",
+        "side": "#8e7c62",
+        "belly": "#e2dac8",
+        "fins": "#6a5c46"
+      }
     }
   },
   {
@@ -1513,6 +1858,14 @@ defineContent("fish_caspian_sea.json", [
       "hook": "nightcrawler_bait",
       "rig": "sliding_sinker_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5c6870",
+        "side": "#8e9ca4",
+        "belly": "#e6e8e4",
+        "fins": "#6c7880"
+      }
     }
   },
   {
@@ -1547,6 +1900,16 @@ defineContent("fish_caspian_sea.json", [
       "hook": "nightcrawler_bait",
       "rig": "three_way_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4e4a3e",
+        "side": "#7e7866",
+        "belly": "#e8e4d8",
+        "fins": "#5e5a4c"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#e4e0d0"
     }
   },
   {
@@ -1581,6 +1944,20 @@ defineContent("fish_caspian_sea.json", [
       "hook": "nightcrawler_bait",
       "rig": "trolling_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5e5040",
+        "side": "#9a8a72",
+        "belly": "#e8d8b0",
+        "fins": "#7a6a54"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#d8c8a0"
+        }
+      ]
     }
   },
   {
@@ -1614,6 +1991,14 @@ defineContent("fish_caspian_sea.json", [
       "hook": "dead_baitfish_bait",
       "rig": "three_way_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e4448",
+        "side": "#6e7478",
+        "belly": "#d8dcd8",
+        "fins": "#4e5458"
+      }
     }
   },
   {
@@ -1642,6 +2027,14 @@ defineContent("fish_caspian_sea.json", [
         "dough",
         "corn"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5054",
+        "side": "#b8bcbc",
+        "belly": "#eaeae4",
+        "fins": "#7a7e80"
+      }
     }
   },
   {
@@ -1669,6 +2062,20 @@ defineContent("fish_caspian_sea.json", [
         "worm",
         "dough",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6a6a",
+        "side": "#c8ced0",
+        "belly": "#eceeec",
+        "fins": "#c45a3a"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c8382a"
+        }
       ]
     }
   },
@@ -1700,6 +2107,15 @@ defineContent("fish_caspian_sea.json", [
         "crustacean"
       ],
       "min_line_lb": 8
+    },
+    "look": {
+      "shape": "snapper",
+      "colours": {
+        "back": "#4a4c3e",
+        "side": "#a8a48a",
+        "belly": "#ddd8c2",
+        "fins": "#5a5a4a"
+      }
     }
   },
   {
@@ -1727,6 +2143,20 @@ defineContent("fish_caspian_sea.json", [
         "bread",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3e6a7a",
+        "side": "#c8d4d6",
+        "belly": "#f0f2f0",
+        "fins": "#a8b4b6"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#2a3a40"
+        }
+      ]
     }
   },
   {
@@ -1753,6 +2183,20 @@ defineContent("fish_caspian_sea.json", [
         "dough",
         "bread",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a8a8e",
+        "side": "#ccd8d8",
+        "belly": "#eef2f0",
+        "fins": "#b4c0c0"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#d8e2e2"
+        }
       ]
     }
   },
@@ -1786,6 +2230,20 @@ defineContent("fish_caspian_sea.json", [
       "hook": "dough_ball_bait",
       "rig": "live_bait_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a6670",
+        "side": "#c4ced0",
+        "belly": "#eef0ee",
+        "fins": "#a8b0b2"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#e8d070"
+        }
+      ]
     }
   },
   {
@@ -1813,6 +2271,14 @@ defineContent("fish_caspian_sea.json", [
         "bread",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3e5a6a",
+        "side": "#bcc8cc",
+        "belly": "#ecf0ee",
+        "fins": "#9aa6aa"
+      }
     }
   },
   {
@@ -1848,6 +2314,22 @@ defineContent("fish_caspian_sea.json", [
       "hook": "shiner_bait",
       "rig": "jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6450",
+        "side": "#a8ac90",
+        "belly": "#e8e6d8",
+        "fins": "#7a7e68"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3e4636",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#d8dcd0"
+        }
+      ]
     }
   },
   {
@@ -1876,6 +2358,23 @@ defineContent("fish_caspian_sea.json", [
         "insect",
         "minnow"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5a2a",
+        "side": "#a8a84a",
+        "belly": "#ece4c4",
+        "fins": "#7a7a3a",
+        "tail": "#c8582e"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#262c18",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#d0602e"
+        }
+      ]
     }
   },
   {
@@ -1903,6 +2402,16 @@ defineContent("fish_caspian_sea.json", [
         "insect",
         "shrimp"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a5e48",
+        "side": "#9e9070",
+        "belly": "#d8d0b8",
+        "fins": "#7a6e56"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3e3628"
     }
   },
   {
@@ -1931,6 +2440,22 @@ defineContent("fish_caspian_sea.json", [
         "insect",
         "shrimp"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a5a46",
+        "side": "#8e8a6c",
+        "belly": "#c8c2a6",
+        "fins": "#6a6852"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#2e2e24",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#1e1e18"
+        }
+      ]
     }
   },
   {
@@ -1957,6 +2482,16 @@ defineContent("fish_caspian_sea.json", [
         "worm",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#7a6a4c",
+        "side": "#a8966e",
+        "belly": "#dcd0b4",
+        "fins": "#8a7a5a"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#4a3e2c"
     }
   },
   {
@@ -1983,6 +2518,16 @@ defineContent("fish_caspian_sea.json", [
         "worm",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#a89a7a",
+        "side": "#c8bc9e",
+        "belly": "#ece6d6",
+        "fins": "#b4a888"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#6a5e48"
     }
   },
   {
@@ -2010,6 +2555,14 @@ defineContent("fish_caspian_sea.json", [
         "bread",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3a5a6e",
+        "side": "#b8c6cc",
+        "belly": "#eef0ee",
+        "fins": "#9eaab0"
+      }
     }
   },
   {
@@ -2035,6 +2588,20 @@ defineContent("fish_caspian_sea.json", [
       "bait_tags": [
         "dough",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#b8c4be",
+        "side": "#dce4e0",
+        "belly": "#f2f4f2",
+        "fins": "#ccd4d0"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#9eb0b8"
+        }
       ]
     }
   },
@@ -2065,6 +2632,15 @@ defineContent("fish_caspian_sea.json", [
         "insect",
         "dough"
       ]
+    },
+    "look": {
+      "shape": "minnow",
+      "colours": {
+        "back": "#4e6464",
+        "side": "#ccd2d2",
+        "belly": "#f0f0ec",
+        "fins": "#b0b8b6"
+      }
     }
   },
   {
@@ -2099,6 +2675,16 @@ defineContent("fish_caspian_sea.json", [
       "hook": "nightcrawler_bait",
       "rig": "steel_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a5a3e",
+        "side": "#a89a76",
+        "belly": "#e2d8bc",
+        "fins": "#8e6a4a"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#4a3e2a"
     }
   }
 ]);
@@ -2120,6 +2706,21 @@ defineContent("fish_cypress_creek_texas.json", [
     "requires": {
       "locations": [
         "cypress_creek_texas"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5d6b5e",
+        "side": "#b8c2b4",
+        "belly": "#eef0e8",
+        "fins": "#8a958a"
+      },
+      "pattern": "none",
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#3d463e"
+        }
       ]
     }
   },
@@ -2155,6 +2756,26 @@ defineContent("fish_cypress_creek_texas.json", [
     "perfect_setup": {
       "bait": "worm_bait",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#33415a",
+        "side": "#6f7f6a",
+        "belly": "#e8a64a",
+        "fins": "#3f4a4a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#2a3348",
+      "marks": [
+        {
+          "type": "ear_spot",
+          "colour": "#14161c"
+        },
+        {
+          "type": "belly_blush",
+          "colour": "#e8873a"
+        }
+      ]
     }
   },
   {
@@ -2183,6 +2804,27 @@ defineContent("fish_cypress_creek_texas.json", [
       "bait_tags": [
         "insect",
         "minnow"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4a3a2a",
+        "side": "#8a6a48",
+        "belly": "#e6cf96",
+        "fins": "#5a4430"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3a2a1e",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#b8322a"
+        },
+        {
+          "type": "ear_spot",
+          "colour": "#2a1e16",
+          "edge": "#c88a3a"
+        }
       ]
     }
   },
@@ -2213,6 +2855,23 @@ defineContent("fish_cypress_creek_texas.json", [
         "crustacean",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4b5a2c",
+        "side": "#93a04e",
+        "belly": "#ecd06a",
+        "fins": "#5c6a36"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3f4a24",
+      "marks": [
+        {
+          "type": "ear_spot",
+          "colour": "#1d2018",
+          "edge": "#d8452b"
+        }
+      ]
     }
   },
   {
@@ -2239,6 +2898,21 @@ defineContent("fish_cypress_creek_texas.json", [
       "bait_tags": [
         "insect",
         "dough"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6a2e",
+        "side": "#d4b44a",
+        "belly": "#f2e3a6",
+        "fins": "#c08a3a"
+      },
+      "pattern": "none",
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#8a7a2a"
+        }
       ]
     }
   },
@@ -2301,6 +2975,21 @@ defineContent("fish_cypress_creek_texas.json", [
       "rod": "finesse_bass_rod",
       "lure": "inline_spinner_lure",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a4a26",
+        "side": "#7f9248",
+        "belly": "#ecebd2",
+        "fins": "#4a5a30"
+      },
+      "pattern": "none",
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#2a3418"
+        }
+      ]
     }
   },
   {
@@ -2350,6 +3039,16 @@ defineContent("fish_cypress_creek_texas.json", [
       "hook": "grasshoppers_bait",
       "rig": "slip_bobber_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#2e3a30",
+        "side": "#a8b09a",
+        "belly": "#e8eadc",
+        "fins": "#3a4234"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#1e2620"
     }
   },
   {
@@ -2396,6 +3095,16 @@ defineContent("fish_cypress_creek_texas.json", [
     "perfect_setup": {
       "bait": "chicken_liver_bait",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4e5a62",
+        "side": "#8a969c",
+        "belly": "#eef0ee",
+        "fins": "#4e5a62"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#2a3238"
     }
   },
   {
@@ -2449,6 +3158,24 @@ defineContent("fish_cypress_creek_texas.json", [
         "slip_sinker_rig"
       ],
       "depth": "mid"
+    },
+    "look": {
+      "shape": "barracuda",
+      "colours": {
+        "back": "#3e4a2a",
+        "side": "#6d7a44",
+        "belly": "#d8d2a0",
+        "fins": "#4a6a3a"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2e3820",
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#14161a",
+          "edge": "#e0b03a"
+        }
+      ]
     }
   },
   {
@@ -2502,6 +3229,22 @@ defineContent("fish_cypress_creek_texas.json", [
       "hook": "mussel_bait",
       "rig": "split_shot_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a2a",
+        "side": "#9a7a42",
+        "belly": "#e8dcb4",
+        "fins": "#6a5430"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#4a3a20",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c0392b"
+        }
+      ]
     }
   },
   {
@@ -2539,6 +3282,21 @@ defineContent("fish_cypress_creek_texas.json", [
           "bottom"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6e72",
+        "side": "#b4b8b8",
+        "belly": "#f0eee6",
+        "fins": "#7a7e80"
+      },
+      "pattern": "none",
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#5a5e60"
+        }
+      ]
     }
   },
   {
@@ -2570,6 +3328,16 @@ defineContent("fish_cypress_creek_texas.json", [
       "hook": "minnow_bait",
       "rig": "slip_bobber_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5e6a56",
+        "side": "#cfd4c4",
+        "belly": "#f4f4ec",
+        "fins": "#8a9480"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#5a6450"
     }
   },
   {
@@ -2600,6 +3368,27 @@ defineContent("fish_cypress_creek_texas.json", [
       "hook": "crickets_bait",
       "rig": "fixed_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#2f5650",
+        "side": "#c66a2a",
+        "belly": "#f2a43a",
+        "fins": "#a85a28"
+      },
+      "pattern": "squiggles",
+      "pattern_colour": "#5fc4c8",
+      "marks": [
+        {
+          "type": "long_ear",
+          "colour": "#16201e",
+          "edge": "#9fe0ee"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#e07a2a"
+        }
+      ]
     }
   },
   {
@@ -2635,6 +3424,22 @@ defineContent("fish_cypress_creek_texas.json", [
       "hook": "shiner_bait",
       "rig": "slip_sinker_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e4a2a",
+        "side": "#8e9a5a",
+        "belly": "#efeedc",
+        "fins": "#4e5a34"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#2a3218",
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#2e3a1e"
+        }
+      ]
     }
   },
   {
@@ -2667,6 +3472,22 @@ defineContent("fish_cypress_creek_texas.json", [
       "hook": "maggots_bait",
       "rig": "fixed_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a4a42",
+        "side": "#5e6e60",
+        "belly": "#a8b49a",
+        "fins": "#4a5a50"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#8fd8e8",
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#1a1e1c"
+        }
+      ]
     }
   },
   {
@@ -2708,6 +3529,16 @@ defineContent("fish_cypress_creek_texas.json", [
       ],
       "rig": "slip_bobber_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4a2e",
+        "side": "#8a8456",
+        "belly": "#e6e0c0",
+        "fins": "#5a5434"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#2e2c1c"
     }
   },
   {
@@ -2744,6 +3575,16 @@ defineContent("fish_cypress_creek_texas.json", [
       ],
       "rig": "weighted_hook_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "paddlefish",
+      "colours": {
+        "back": "#4a5660",
+        "side": "#8a969e",
+        "belly": "#e8ecec",
+        "fins": "#56626a"
+      },
+      "pattern": "none"
     }
   }
 ]);
@@ -2783,6 +3624,22 @@ defineContent("fish_key_west_florida.json", [
         "soft_shrimp_lure"
       ],
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#7a8a8e",
+        "side": "#d0d8da",
+        "belly": "#f4f6f6",
+        "fins": "#a8b4b8"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#b4bec2",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#e8e0b0"
+        }
+      ]
     }
   },
   {
@@ -2815,6 +3672,20 @@ defineContent("fish_key_west_florida.json", [
     "perfect_setup": {
       "hook": "jerk_shad_lure",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#7a7458",
+        "side": "#c8c4a0",
+        "belly": "#eeead8",
+        "fins": "#d8c054"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#1e1e1e"
+        }
+      ]
     }
   },
   {
@@ -2843,6 +3714,23 @@ defineContent("fish_key_west_florida.json", [
         "crustacean"
       ],
       "min_line_lb": 10
+    },
+    "look": {
+      "shape": "trout",
+      "colours": {
+        "back": "#5a6870",
+        "side": "#b0bcbe",
+        "belly": "#ecece6",
+        "fins": "#9aa0a0"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#2a2e30",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#d8b040"
+        }
+      ]
     }
   },
   {
@@ -2871,6 +3759,22 @@ defineContent("fish_key_west_florida.json", [
         "cutbait"
       ],
       "min_line_lb": 8
+    },
+    "look": {
+      "colours": {
+        "back": "#d07a80",
+        "side": "#f0a8a8",
+        "belly": "#f6e0d8",
+        "fins": "#e8c050"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#e8c040",
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#2a2224"
+        }
+      ]
     }
   },
   {
@@ -2899,6 +3803,24 @@ defineContent("fish_key_west_florida.json", [
         "jig"
       ],
       "min_line_lb": 15
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5a5a",
+        "side": "#c4c0a0",
+        "belly": "#e8d878",
+        "fins": "#d8b840"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#1e2224"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#e0c040"
+        }
+      ]
     }
   },
   {
@@ -2927,6 +3849,20 @@ defineContent("fish_key_west_florida.json", [
         "jig"
       ],
       "min_line_lb": 8
+    },
+    "look": {
+      "colours": {
+        "back": "#4a6878",
+        "side": "#b8c4c4",
+        "belly": "#ecece4",
+        "fins": "#8a9a9e"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#2a3238"
+        }
+      ]
     }
   },
   {
@@ -2956,6 +3892,20 @@ defineContent("fish_key_west_florida.json", [
         "spoon"
       ],
       "min_line_lb": 10
+    },
+    "look": {
+      "colours": {
+        "back": "#6a8090",
+        "side": "#d8e0e4",
+        "belly": "#f6f8f8",
+        "fins": "#c8d0b0"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#b0bcc4"
+        }
+      ]
     }
   },
   {
@@ -2988,6 +3938,21 @@ defineContent("fish_key_west_florida.json", [
       "hook": "minnow_bait",
       "rig": "fixed_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "shape": "dory",
+      "colours": {
+        "back": "#9aa6ae",
+        "side": "#dce2e6",
+        "belly": "#f4f6f6",
+        "fins": "#c4ccd0"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#9aa6ae"
+        }
+      ]
     }
   },
   {
@@ -3015,6 +3980,20 @@ defineContent("fish_key_west_florida.json", [
         "baitfish"
       ],
       "min_line_lb": 6
+    },
+    "look": {
+      "colours": {
+        "back": "#3a6a70",
+        "side": "#c4d4d6",
+        "belly": "#f4f6f6",
+        "fins": "#8aa8ac"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#4a7a8a"
+        }
+      ]
     }
   },
   {
@@ -3048,6 +4027,21 @@ defineContent("fish_key_west_florida.json", [
       "hook": "mussel_bait",
       "rig": "river_float_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "shape": "snapper",
+      "colours": {
+        "back": "#6a7a86",
+        "side": "#d2d8dc",
+        "belly": "#f2e48a",
+        "fins": "#e0c040"
+      },
+      "marks": [
+        {
+          "type": "belly_blush",
+          "colour": "#f0d050"
+        }
+      ]
     }
   },
   {
@@ -3083,6 +4077,16 @@ defineContent("fish_key_west_florida.json", [
         "soft_crab_lure"
       ],
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a32",
+        "side": "#8a7450",
+        "belly": "#c8b48c",
+        "fins": "#4a3c28"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3a2e1e"
     }
   },
   {
@@ -3117,6 +4121,23 @@ defineContent("fish_key_west_florida.json", [
       "hook": "shrimp_bait",
       "rig": "swimbait_hook_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a6a8a",
+        "side": "#c0c8d0",
+        "belly": "#f0eae0",
+        "fins": "#e8c840",
+        "tail": "#f0d030"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#e0c030",
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#e8c428"
+        }
+      ]
     }
   },
   {
@@ -3153,6 +4174,22 @@ defineContent("fish_key_west_florida.json", [
       "hook": "sardine_bait",
       "rig": "live_bait_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e4e56",
+        "side": "#c0c8cc",
+        "belly": "#eef0f0",
+        "fins": "#5a6870"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#1e2428",
+      "marks": [
+        {
+          "type": "tail_tip",
+          "colour": "#f0f0f0"
+        }
+      ]
     }
   },
   {
@@ -3188,6 +4225,22 @@ defineContent("fish_key_west_florida.json", [
       "hook": "dead_baitfish_bait",
       "rig": "stand_up_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#1a2a5a",
+        "side": "#7c8eb4",
+        "belly": "#eef0f4",
+        "fins": "#2a4a8a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#8ab0e0",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2a3a7a"
+        }
+      ]
     }
   },
   {
@@ -3222,6 +4275,16 @@ defineContent("fish_key_west_florida.json", [
       "hook": "heavy_casting_jig_lure",
       "rig": "stand_up_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#24406e",
+        "side": "#9aacc8",
+        "belly": "#f0f2f4",
+        "fins": "#3a5080"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#b0c4dc"
     }
   },
   {
@@ -3255,6 +4318,24 @@ defineContent("fish_key_west_florida.json", [
       "hook": "sardine_bait",
       "rig": "drift_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#141c2e",
+        "side": "#9ca4b0",
+        "belly": "#e8eaee",
+        "fins": "#2a2e3a"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#b8a050"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#2a2e3a"
+        }
+      ]
     }
   },
   {
@@ -3293,6 +4374,16 @@ defineContent("fish_key_west_florida.json", [
         "spoon_heavy_lure"
       ],
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#1e3a6a",
+        "side": "#9ab0c8",
+        "belly": "#eef2f4",
+        "fins": "#2e4870"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#2a4a82"
     }
   },
   {
@@ -3327,6 +4418,22 @@ defineContent("fish_key_west_florida.json", [
       "hook": "sweet_corn_bait",
       "rig": "spinner_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a4a6a",
+        "side": "#c0c8d0",
+        "belly": "#f0f2f2",
+        "fins": "#6a7880"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#d4b040",
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#d0b048"
+        }
+      ]
     }
   },
   {
@@ -3360,6 +4467,25 @@ defineContent("fish_key_west_florida.json", [
       "hook": "small_baitfish_bait",
       "rig": "finesse_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4e6070",
+        "side": "#bcc6cc",
+        "belly": "#eef0f0",
+        "fins": "#d8c050",
+        "tail": "#e0c040"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#1e1e1e"
+        },
+        {
+          "type": "shoulder_spot",
+          "colour": "#2a3036"
+        }
+      ]
     }
   },
   {
@@ -3398,6 +4524,17 @@ defineContent("fish_key_west_florida.json", [
       ],
       "rig": "deep_jigging_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "dory",
+      "colours": {
+        "back": "#7a8c98",
+        "side": "#d4dce0",
+        "belly": "#f2f4f4",
+        "fins": "#a8b4bc"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#b8c4ca"
     }
   },
   {
@@ -3432,6 +4569,20 @@ defineContent("fish_key_west_florida.json", [
       "hook": "cut_bait",
       "rig": "high_low_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a3a34",
+        "side": "#8a5a50",
+        "belly": "#d4b0a4",
+        "fins": "#6a443c"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#a03028"
+        }
+      ]
     }
   },
   {
@@ -3466,6 +4617,24 @@ defineContent("fish_key_west_florida.json", [
       "hook": "minnow_bait",
       "rig": "split_shot_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a7a50",
+        "side": "#d08a7a",
+        "belly": "#f0d6c8",
+        "fins": "#d86a50"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#1e1e1e"
+        },
+        {
+          "type": "side_stripe",
+          "colour": "#3a7ab0"
+        }
+      ]
     }
   },
   {
@@ -3500,6 +4669,22 @@ defineContent("fish_key_west_florida.json", [
       "hook": "shiner_bait",
       "rig": "split_shot_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#7a5a4a",
+        "side": "#c08a74",
+        "belly": "#ecd8c8",
+        "fins": "#d09a6a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#e8e0d4",
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#ece4d4"
+        }
+      ]
     }
   },
   {
@@ -3537,6 +4722,22 @@ defineContent("fish_key_west_florida.json", [
       ],
       "rig": "heavy_bottom_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a3a34",
+        "side": "#6a6658",
+        "belly": "#b8b2a0",
+        "fins": "#2e2e2a"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#a88a48",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2a3a5a"
+        }
+      ]
     }
   },
   {
@@ -3571,6 +4772,22 @@ defineContent("fish_key_west_florida.json", [
       "hook": "cut_bait",
       "rig": "drift_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a645a",
+        "side": "#9a9282",
+        "belly": "#d8d2c4",
+        "fins": "#5a5448"
+      },
+      "pattern": "squiggles",
+      "pattern_colour": "#4a443a",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#e8e8e8"
+        }
+      ]
     }
   },
   {
@@ -3604,6 +4821,22 @@ defineContent("fish_key_west_florida.json", [
       "hook": "anchovy_bait",
       "rig": "heavy_bottom_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#7a6a58",
+        "side": "#c0b098",
+        "belly": "#ece4d4",
+        "fins": "#8a7a66"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#4a3a2c",
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#1a1a1a"
+        }
+      ]
     }
   },
   {
@@ -3637,6 +4870,22 @@ defineContent("fish_key_west_florida.json", [
       "hook": "cut_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#7a6a5a",
+        "side": "#a8988a",
+        "belly": "#e0d8cc",
+        "fins": "#8a7060"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#6a4a3a",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2a2e4a"
+        }
+      ]
     }
   },
   {
@@ -3672,6 +4921,26 @@ defineContent("fish_key_west_florida.json", [
         "soft_crab_lure"
       ],
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#c88a6a",
+        "side": "#ead0b8",
+        "belly": "#f6ece0",
+        "fins": "#d8a080"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#c07a64",
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#1e1e1e"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#c84a3a"
+        }
+      ]
     }
   },
   {
@@ -3704,6 +4973,22 @@ defineContent("fish_key_west_florida.json", [
       "hook": "mussel_bait",
       "rig": "swimbait_hook_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a7a6a",
+        "side": "#8aa8b0",
+        "belly": "#e8d080",
+        "fins": "#3a7ac0"
+      },
+      "pattern": "squiggles",
+      "pattern_colour": "#3a8ad0",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#40a0e0"
+        }
+      ]
     }
   },
   {
@@ -3731,6 +5016,16 @@ defineContent("fish_key_west_florida.json", [
         "crustacean"
       ],
       "min_line_lb": 10
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6a62",
+        "side": "#9a9a8e",
+        "belly": "#c8c6b8",
+        "fins": "#7a7a70"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#4a6a8a"
     }
   },
   {
@@ -3770,6 +5065,24 @@ defineContent("fish_key_west_florida.json", [
       ],
       "rig": "heavy_surf_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6458",
+        "side": "#8a8478",
+        "belly": "#e8e6e0",
+        "fins": "#7a746a"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#f2f2f2"
+        },
+        {
+          "type": "tail_tip",
+          "colour": "#f2f2f2"
+        }
+      ]
     }
   },
   {
@@ -3806,6 +5119,14 @@ defineContent("fish_key_west_florida.json", [
       "hook": "mackerel_strip_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a5e66",
+        "side": "#8a8e96",
+        "belly": "#e6e6e4",
+        "fins": "#5a5e66"
+      }
     }
   },
   {
@@ -3840,6 +5161,24 @@ defineContent("fish_key_west_florida.json", [
       "hook": "mackerel_strip_bait",
       "rig": "texas_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#7a7c80",
+        "side": "#a8aaa8",
+        "belly": "#f0f0ec",
+        "fins": "#7a7c80"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#141414"
+        },
+        {
+          "type": "tail_tip",
+          "colour": "#141414"
+        }
+      ]
     }
   },
   {
@@ -3875,6 +5214,14 @@ defineContent("fish_key_west_florida.json", [
       "hook": "dead_baitfish_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5c5a54",
+        "side": "#7e7c74",
+        "belly": "#e4e2dc",
+        "fins": "#5a5852"
+      }
     }
   },
   {
@@ -3910,6 +5257,14 @@ defineContent("fish_key_west_florida.json", [
       "hook": "soft_eel_lure",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6e72",
+        "side": "#9a9ea0",
+        "belly": "#ecece8",
+        "fins": "#6a6e72"
+      }
     }
   },
   {
@@ -3946,6 +5301,16 @@ defineContent("fish_key_west_florida.json", [
       "hook": "large_baitfish_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a5e58",
+        "side": "#8e8e80",
+        "belly": "#e6e4dc",
+        "fins": "#5c5e56"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a3c34"
     }
   },
   {
@@ -3981,6 +5346,14 @@ defineContent("fish_key_west_florida.json", [
       "hook": "mackerel_strip_bait",
       "rig": "heavy_surf_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#a69a6a",
+        "side": "#c4b888",
+        "belly": "#ece6cc",
+        "fins": "#a89c6c"
+      }
     }
   },
   {
@@ -4014,6 +5387,20 @@ defineContent("fish_key_west_florida.json", [
       "hook": "large_baitfish_bait",
       "rig": "live_bait_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5e605a",
+        "side": "#888a80",
+        "belly": "#e6e4dc",
+        "fins": "#5a5c56"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2a2c2a"
+        }
+      ]
     }
   },
   {
@@ -4049,6 +5436,24 @@ defineContent("fish_key_west_florida.json", [
       "hook": "cut_bait",
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#141e4a",
+        "side": "#9ea6b4",
+        "belly": "#eceef2",
+        "fins": "#d8c050"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#1a1a20"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#e8c840"
+        }
+      ]
     }
   },
   {
@@ -4088,6 +5493,14 @@ defineContent("fish_key_west_florida.json", [
       ],
       "rig": "heavy_surf_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#1e40a0",
+        "side": "#5a80c8",
+        "belly": "#f0f2f4",
+        "fins": "#2a4ab0"
+      }
     }
   },
   {
@@ -4124,6 +5537,20 @@ defineContent("fish_key_west_florida.json", [
       "hook": "dead_baitfish_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4844",
+        "side": "#686660",
+        "belly": "#a8a49a",
+        "fins": "#4a4844"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#5aa070"
+        }
+      ]
     }
   },
   {
@@ -4159,6 +5586,20 @@ defineContent("fish_key_west_florida.json", [
       "hook": "mackerel_strip_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a3e5a",
+        "side": "#7a6e86",
+        "belly": "#e8e4e8",
+        "fins": "#4a3e5a"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#1a1a2a"
+        }
+      ]
     }
   },
   {
@@ -4194,6 +5635,20 @@ defineContent("fish_key_west_florida.json", [
       "hook": "sardine_bait",
       "rig": "deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6458",
+        "side": "#8c8678",
+        "belly": "#c8c2b4",
+        "fins": "#5a5448"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#5ab090"
+        }
+      ]
     }
   },
   {
@@ -4228,6 +5683,20 @@ defineContent("fish_key_west_florida.json", [
       "hook": "cut_bait",
       "rig": "deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e2e26",
+        "side": "#56423a",
+        "belly": "#7a685c",
+        "fins": "#3a2a22"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#5a9a80"
+        }
+      ]
     }
   },
   {
@@ -4263,6 +5732,20 @@ defineContent("fish_key_west_florida.json", [
       "hook": "cut_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2e2a2e",
+        "side": "#48424a",
+        "belly": "#5a5260",
+        "fins": "#2a262a"
+      },
+      "marks": [
+        {
+          "type": "belly_blush",
+          "colour": "#3a8aa0"
+        }
+      ]
     }
   },
   {
@@ -4297,6 +5780,20 @@ defineContent("fish_key_west_florida.json", [
       "hook": "squid_strip_bait",
       "rig": "high_low_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#141416",
+        "side": "#2a2a2e",
+        "belly": "#4a4648",
+        "fins": "#1a1a1c"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c8c060"
+        }
+      ]
     }
   },
   {
@@ -4334,6 +5831,16 @@ defineContent("fish_key_west_florida.json", [
       ],
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a3026",
+        "side": "#5a4a3a",
+        "belly": "#8a7a66",
+        "fins": "#30281e"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#2a2018"
     }
   },
   {
@@ -4372,6 +5879,20 @@ defineContent("fish_key_west_florida.json", [
       ],
       "rig": "jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a2a30",
+        "side": "#4a4a50",
+        "belly": "#8a8a8e",
+        "fins": "#26262c"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#6a6a70"
+        }
+      ]
     }
   },
   {
@@ -4406,6 +5927,22 @@ defineContent("fish_key_west_florida.json", [
       "hook": "anchovy_bait",
       "rig": "football_jig_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6a78",
+        "side": "#b8c4cc",
+        "belly": "#e6ecee",
+        "fins": "#2a3a5a"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#7a8a98",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#e0e8ea"
+        }
+      ]
     }
   },
   {
@@ -4440,6 +5977,16 @@ defineContent("fish_key_west_florida.json", [
       "hook": "heavy_casting_jig_lure",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a2e26",
+        "side": "#5a4a3e",
+        "belly": "#9a8a7a",
+        "fins": "#2e241e"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#d8d0c4"
     }
   },
   {
@@ -4474,6 +6021,22 @@ defineContent("fish_key_west_florida.json", [
       "hook": "dead_baitfish_bait",
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a3e",
+        "side": "#7c6a5a",
+        "belly": "#c8b8a6",
+        "fins": "#4a3a2e"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#f0eee8",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2a221c"
+        }
+      ]
     }
   },
   {
@@ -4508,6 +6071,24 @@ defineContent("fish_key_west_florida.json", [
       "hook": "dead_baitfish_bait",
       "rig": "surf_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#c84444",
+        "side": "#e4746a",
+        "belly": "#f4d0c8",
+        "fins": "#e08070"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#1a1414"
+        },
+        {
+          "type": "tail_tip",
+          "colour": "#2a1a1a"
+        }
+      ]
     }
   },
   {
@@ -4541,6 +6122,24 @@ defineContent("fish_key_west_florida.json", [
       "hook": "shrimp_bait",
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#d05a5a",
+        "side": "#ec8c88",
+        "belly": "#f6dad4",
+        "fins": "#e8c050"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#d03020"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#3a2a28"
+        }
+      ]
     }
   },
   {
@@ -4579,6 +6178,14 @@ defineContent("fish_key_west_florida.json", [
       ],
       "rig": "deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a3a",
+        "side": "#7a6a58",
+        "belly": "#ece6dc",
+        "fins": "#5a4a3a"
+      }
     }
   }
 ]);
@@ -4608,6 +6215,27 @@ defineContent("fish_lake_erie.json", [
       "bait_tags": [
         "worm",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6a3a",
+        "side": "#9aa25a",
+        "belly": "#e89a3a",
+        "fins": "#6a7040"
+      },
+      "pattern": "squiggles",
+      "pattern_colour": "#3a8a9a",
+      "marks": [
+        {
+          "type": "ear_spot",
+          "colour": "#1e2018",
+          "edge": "#d8402a"
+        },
+        {
+          "type": "belly_blush",
+          "colour": "#e88a30"
+        }
       ]
     }
   },
@@ -4649,6 +6277,14 @@ defineContent("fish_lake_erie.json", [
       "hook": "sweet_corn_bait",
       "rig": "slip_sinker_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#d8901e",
+        "side": "#eeb040",
+        "belly": "#f6dc98",
+        "fins": "#e8a432"
+      }
     }
   },
   {
@@ -4685,6 +6321,23 @@ defineContent("fish_lake_erie.json", [
       ],
       "rig": "downrigger_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "sturgeon",
+      "colours": {
+        "back": "#7c8890",
+        "side": "#b8c4c8",
+        "belly": "#e4eaec",
+        "fins": "#9aa6ac"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#5a666e",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#cfe8e0"
+        }
+      ]
     }
   },
   {
@@ -4718,6 +6371,22 @@ defineContent("fish_lake_erie.json", [
       "hook": "spoon_lure",
       "rig": "downrigger_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e4a3e",
+        "side": "#7a8a7a",
+        "belly": "#e8e6dc",
+        "fins": "#6a7466"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#d8dcd0",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#f0f0ea"
+        }
+      ]
     }
   },
   {
@@ -4751,6 +6420,14 @@ defineContent("fish_lake_erie.json", [
       "hook": "cut_bait",
       "rig": "jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#7e8a8c",
+        "side": "#cfd5d4",
+        "belly": "#f2f2ee",
+        "fins": "#a8b0ae"
+      }
     }
   },
   {
@@ -4791,6 +6468,16 @@ defineContent("fish_lake_erie.json", [
       ],
       "rig": "jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a5236",
+        "side": "#8a7e52",
+        "belly": "#d6caa0",
+        "fins": "#5e5638"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2e2a1c"
     }
   },
   {
@@ -4819,6 +6506,26 @@ defineContent("fish_lake_erie.json", [
         "insect",
         "minnow"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4e4a32",
+        "side": "#8e8456",
+        "belly": "#d8cc9e",
+        "fins": "#5e5838"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#2a281c",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c8281e"
+        },
+        {
+          "type": "ear_spot",
+          "colour": "#1e1e16"
+        }
+      ]
     }
   },
   {
@@ -4846,6 +6553,20 @@ defineContent("fish_lake_erie.json", [
         "minnow",
         "worm",
         "spinner"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a7272",
+        "side": "#c6cccc",
+        "belly": "#eeeeea",
+        "fins": "#9aa0a0"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#8e9696"
+        }
       ]
     }
   },
@@ -4878,6 +6599,20 @@ defineContent("fish_lake_erie.json", [
         "worm",
         "dough"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a8a78",
+        "side": "#d0dad4",
+        "belly": "#f0f2ee",
+        "fins": "#b8c4be"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#b4a6c8"
+        }
+      ]
     }
   },
   {
@@ -4905,6 +6640,20 @@ defineContent("fish_lake_erie.json", [
         "insect",
         "dough",
         "worm"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4e8a6a",
+        "side": "#c8d8cc",
+        "belly": "#eef2ee",
+        "fins": "#c4d0c8"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#6aa888"
+        }
       ]
     }
   }
@@ -4935,6 +6684,20 @@ defineContent("fish_lake_malawi.json", [
       "bait_tags": [
         "dough",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a8090",
+        "side": "#ccd8dc",
+        "belly": "#f0f2f0",
+        "fins": "#b8c4c8"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#a8bcc4"
+        }
       ]
     }
   },
@@ -4971,6 +6734,22 @@ defineContent("fish_lake_malawi.json", [
       "hook": "crickets_bait",
       "rig": "trolling_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5a52",
+        "side": "#9aa494",
+        "belly": "#dcdcc8",
+        "fins": "#5e6658"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a4840",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#c4503a"
+        }
+      ]
     }
   },
   {
@@ -5007,6 +6786,20 @@ defineContent("fish_lake_malawi.json", [
       "hook": "crickets_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5e6a5e",
+        "side": "#acb4a4",
+        "belly": "#e2e2d2",
+        "fins": "#727a6c"
+      },
+      "marks": [
+        {
+          "type": "ear_spot",
+          "colour": "#2a2e28"
+        }
+      ]
     }
   },
   {
@@ -5034,6 +6827,22 @@ defineContent("fish_lake_malawi.json", [
         "insect",
         "dough",
         "worm"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#2e5a9a",
+        "side": "#6a9ac8",
+        "belly": "#c8d8e4",
+        "fins": "#3e6aa0"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#1e2e50",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#e8a03a"
+        }
       ]
     }
   },
@@ -5068,6 +6877,16 @@ defineContent("fish_lake_malawi.json", [
       "hook": "maggots_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a2a24",
+        "side": "#e0c030",
+        "belly": "#e8d070",
+        "fins": "#2a2a24"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#1c1c18"
     }
   },
   {
@@ -5101,6 +6920,22 @@ defineContent("fish_lake_malawi.json", [
       "hook": "dough_ball_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a5ab8",
+        "side": "#6a8ad8",
+        "belly": "#a8bce8",
+        "fins": "#2a3c8a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#1e2c6e",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#141a3a"
+        }
+      ]
     }
   },
   {
@@ -5129,6 +6964,22 @@ defineContent("fish_lake_malawi.json", [
         "bread",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#e8c02a",
+        "side": "#f2d860",
+        "belly": "#f6e8a8",
+        "fins": "#e0b830"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#1e1e1a",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#f4f0d8"
+        }
+      ]
     }
   },
   {
@@ -5156,6 +7007,20 @@ defineContent("fish_lake_malawi.json", [
         "dough",
         "bread",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#d8602a",
+        "side": "#ee8040",
+        "belly": "#f4b070",
+        "fins": "#e06a30"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#e8c040"
+        }
       ]
     }
   },
@@ -5190,6 +7055,21 @@ defineContent("fish_lake_malawi.json", [
       "hook": "minnow_bait",
       "rig": "steel_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "barracuda",
+      "colours": {
+        "back": "#5a6a72",
+        "side": "#ccd4d8",
+        "belly": "#f0f2f0",
+        "fins": "#b0b8bc"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#7a8a92"
+        }
+      ]
     }
   },
   {
@@ -5227,6 +7107,16 @@ defineContent("fish_lake_malawi.json", [
       "hook": "chicken_liver_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4e4a38",
+        "side": "#7a7458",
+        "belly": "#d4ccb0",
+        "fins": "#5a5640"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2e2c20"
     }
   },
   {
@@ -5268,6 +7158,15 @@ defineContent("fish_lake_malawi.json", [
       ],
       "rig": "steel_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "pike",
+      "colours": {
+        "back": "#3e3832",
+        "side": "#6a6056",
+        "belly": "#a89a8a",
+        "fins": "#4a423a"
+      }
     }
   },
   {
@@ -5302,6 +7201,17 @@ defineContent("fish_lake_malawi.json", [
       "hook": "crickets_bait",
       "rig": "jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "trout",
+      "colours": {
+        "back": "#4a5e5a",
+        "side": "#b0b8b0",
+        "belly": "#ece8e0",
+        "fins": "#8a7a6a"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#3a4440"
     }
   },
   {
@@ -5335,6 +7245,17 @@ defineContent("fish_lake_malawi.json", [
       "hook": "grasshoppers_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "shape": "trout",
+      "colours": {
+        "back": "#4e5e58",
+        "side": "#a8b0a8",
+        "belly": "#e8e6dc",
+        "fins": "#9a6a4a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a4440"
     }
   },
   {
@@ -5371,6 +7292,20 @@ defineContent("fish_lake_malawi.json", [
         "finesse_worm_lure"
       ],
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e4040",
+        "side": "#6a6c68",
+        "belly": "#b8b8b0",
+        "fins": "#4a4c48"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#8a8c86"
+        }
+      ]
     }
   }
 ]);
@@ -5408,6 +7343,17 @@ defineContent("fish_mozambique.json", [
       "hook": "nightcrawler_bait",
       "rig": "slip_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "shape": "perch",
+      "colours": {
+        "back": "#6f7a80",
+        "side": "#c4ccd0",
+        "belly": "#eef0ee",
+        "fins": "#8a8f7a"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#3e3a34"
     }
   },
   {
@@ -5438,6 +7384,22 @@ defineContent("fish_mozambique.json", [
         "worm"
       ],
       "min_line_lb": 6
+    },
+    "look": {
+      "colours": {
+        "back": "#5d6670",
+        "side": "#b9c0c4",
+        "belly": "#e8ebeb",
+        "fins": "#6d7276"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#8a9298",
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#141414"
+        }
+      ]
     }
   },
   {
@@ -5473,6 +7435,16 @@ defineContent("fish_mozambique.json", [
       "hook": "crab_bait",
       "rig": "finesse_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#6c7480",
+        "side": "#c7ccc9",
+        "belly": "#e8d98a",
+        "fins": "#d9b23c"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#b9a35a"
     }
   },
   {
@@ -5508,6 +7480,20 @@ defineContent("fish_mozambique.json", [
       "hook": "sweet_corn_bait",
       "rig": "sabiki_fish_finder_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#6b3a2a",
+        "side": "#b05a3c",
+        "belly": "#d9a07c",
+        "fins": "#8a3e2a"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c0392b"
+        }
+      ]
     }
   },
   {
@@ -5537,6 +7523,15 @@ defineContent("fish_mozambique.json", [
         "insect"
       ],
       "min_line_lb": 12
+    },
+    "look": {
+      "colours": {
+        "back": "#4f6f80",
+        "side": "#c9d3d8",
+        "belly": "#f0f2f2",
+        "fins": "#7f8f98",
+        "tail": "#5a7484"
+      }
     }
   },
   {
@@ -5576,6 +7571,16 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "deep_jigging_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#3c4650",
+        "side": "#9aa2a8",
+        "belly": "#d8dcdc",
+        "fins": "#2e3236"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#2a3036"
     }
   },
   {
@@ -5612,6 +7617,16 @@ defineContent("fish_mozambique.json", [
       "hook": "leeches_bait",
       "rig": "fixed_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#2f5f7a",
+        "side": "#8fb0c4",
+        "belly": "#dde4e8",
+        "fins": "#2f7fc0"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#1f3550"
     }
   },
   {
@@ -5648,6 +7663,16 @@ defineContent("fish_mozambique.json", [
       "hook": "small_baitfish_bait",
       "rig": "stand_up_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#8a7a3a",
+        "side": "#d8c060",
+        "belly": "#f2e2a0",
+        "fins": "#e0b830"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#6a5a2a"
     }
   },
   {
@@ -5684,6 +7709,16 @@ defineContent("fish_mozambique.json", [
       "hook": "sardine_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e5a70",
+        "side": "#c8d0d6",
+        "belly": "#eef0f0",
+        "fins": "#9aa4a8"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#2a3a48"
     }
   },
   {
@@ -5713,6 +7748,14 @@ defineContent("fish_mozambique.json", [
         "spoon"
       ],
       "min_line_lb": 10
+    },
+    "look": {
+      "colours": {
+        "back": "#4a6878",
+        "side": "#c4d0d8",
+        "belly": "#eef2f2",
+        "fins": "#9aa8b0"
+      }
     }
   },
   {
@@ -5747,6 +7790,20 @@ defineContent("fish_mozambique.json", [
       "hook": "leeches_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#2e5a5a",
+        "side": "#8fb4b0",
+        "belly": "#e0ece8",
+        "fins": "#4a7070"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#3a5f78"
+        }
+      ]
     }
   },
   {
@@ -5777,6 +7834,16 @@ defineContent("fish_mozambique.json", [
         "worm"
       ],
       "min_line_lb": 6
+    },
+    "look": {
+      "colours": {
+        "back": "#4e5a62",
+        "side": "#a8b2b6",
+        "belly": "#e4e6e4",
+        "fins": "#6d767a"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#5e686e"
     }
   },
   {
@@ -5806,6 +7873,15 @@ defineContent("fish_mozambique.json", [
         "worm"
       ],
       "min_line_lb": 4
+    },
+    "look": {
+      "shape": "panfish",
+      "colours": {
+        "back": "#7a8088",
+        "side": "#d0d4d4",
+        "belly": "#eceeec",
+        "fins": "#e2c040"
+      }
     }
   },
   {
@@ -5845,6 +7921,20 @@ defineContent("fish_mozambique.json", [
       "hook": "cut_bait",
       "rig": "surf_bait_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a5a52",
+        "side": "#a8a69a",
+        "belly": "#e4e2d8",
+        "fins": "#6e6a5c"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#c8c6b8"
+        }
+      ]
     }
   },
   {
@@ -5879,6 +7969,14 @@ defineContent("fish_mozambique.json", [
       "hook": "mussel_bait",
       "rig": "fixed_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#8a7a40",
+        "side": "#b6b6a2",
+        "belly": "#dcdcd0",
+        "fins": "#4a4a42"
+      }
     }
   },
   {
@@ -5909,6 +8007,22 @@ defineContent("fish_mozambique.json", [
         "baitfish"
       ],
       "min_line_lb": 4
+    },
+    "look": {
+      "colours": {
+        "back": "#a07a4a",
+        "side": "#d8c08a",
+        "belly": "#f0e6c8",
+        "fins": "#e0b040"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#d8a830",
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#1a1a1a"
+        }
+      ]
     }
   },
   {
@@ -5945,6 +8059,17 @@ defineContent("fish_mozambique.json", [
       "hook": "chicken_liver_bait",
       "rig": "spinner_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5a50",
+        "side": "#b8c2bc",
+        "belly": "#e8ecea",
+        "fins": "#8a9488",
+        "tail": "#c8b040"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a4a40"
     }
   },
   {
@@ -5975,6 +8100,14 @@ defineContent("fish_mozambique.json", [
         "shrimp"
       ],
       "min_line_lb": 6
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4a30",
+        "side": "#7c7a52",
+        "belly": "#b8b090",
+        "fins": "#4e4c36"
+      }
     }
   },
   {
@@ -6011,6 +8144,20 @@ defineContent("fish_mozambique.json", [
       "hook": "sardine_bait",
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a3a5a",
+        "side": "#a0a8b0",
+        "belly": "#e0e4e6",
+        "fins": "#6a7078"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#3a3a3a"
+        }
+      ]
     }
   },
   {
@@ -6046,6 +8193,20 @@ defineContent("fish_mozambique.json", [
       "hook": "shiner_bait",
       "rig": "river_float_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#1f3058",
+        "side": "#8a98a8",
+        "belly": "#dfe4e8",
+        "fins": "#5a6070"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#c8b040"
+        }
+      ]
     }
   },
   {
@@ -6080,6 +8241,16 @@ defineContent("fish_mozambique.json", [
       "hook": "anchovy_bait",
       "rig": "sabiki_fish_finder_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#2e4a68",
+        "side": "#b0bcc4",
+        "belly": "#e8ecee",
+        "fins": "#6a7480"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a4a5a"
     }
   },
   {
@@ -6116,6 +8287,14 @@ defineContent("fish_mozambique.json", [
       "hook": "large_baitfish_bait",
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#1e2a3e",
+        "side": "#8a9aac",
+        "belly": "#dfe4e8",
+        "fins": "#2a3448"
+      }
     }
   },
   {
@@ -6154,6 +8333,16 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#1e3a6a",
+        "side": "#8aa8c8",
+        "belly": "#e4e8ec",
+        "fins": "#2a4a80"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#9ac4ec"
     }
   },
   {
@@ -6189,6 +8378,14 @@ defineContent("fish_mozambique.json", [
       "hook": "metal_jig_lure",
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#1c2e50",
+        "side": "#9aa8b8",
+        "belly": "#e2e6ea",
+        "fins": "#2a3a5a"
+      }
     }
   },
   {
@@ -6224,6 +8421,21 @@ defineContent("fish_mozambique.json", [
       "hook": "nightcrawler_bait",
       "rig": "sabiki_fish_finder_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#1e5a8a",
+        "side": "#8cc0b0",
+        "belly": "#f0e8c8",
+        "fins": "#c8b050",
+        "tail": "#d8c060"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#2a8ac8"
+        }
+      ]
     }
   },
   {
@@ -6263,6 +8475,21 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a4a6a",
+        "side": "#c4ccd0",
+        "belly": "#eef0f0",
+        "fins": "#c8a830",
+        "tail": "#e0c030"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#d8b838"
+        }
+      ]
     }
   },
   {
@@ -6298,6 +8525,14 @@ defineContent("fish_mozambique.json", [
       "hook": "squid_strip_bait",
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a6a58",
+        "side": "#8aa894",
+        "belly": "#d0dcd0",
+        "fins": "#5a7a60"
+      }
     }
   },
   {
@@ -6333,6 +8568,16 @@ defineContent("fish_mozambique.json", [
       "hook": "sardine_bait",
       "rig": "heavy_surf_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#b0283a",
+        "side": "#e0707a",
+        "belly": "#f4d0d0",
+        "fins": "#c0303a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#8a1a28"
     }
   },
   {
@@ -6363,6 +8608,22 @@ defineContent("fish_mozambique.json", [
         "jig"
       ],
       "min_line_lb": 12
+    },
+    "look": {
+      "colours": {
+        "back": "#a04a4a",
+        "side": "#d88a80",
+        "belly": "#f0d8d0",
+        "fins": "#c86a5a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#8a3a38",
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#5a2a28"
+        }
+      ]
     }
   },
   {
@@ -6398,6 +8659,16 @@ defineContent("fish_mozambique.json", [
       "hook": "anchovy_bait",
       "rig": "finesse_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#a0282a",
+        "side": "#d84a3a",
+        "belly": "#e8907a",
+        "fins": "#c0383a"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#3a8ad8"
     }
   },
   {
@@ -6436,6 +8707,16 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a5a40",
+        "side": "#c8bc9a",
+        "belly": "#ece4cc",
+        "fins": "#4a3e2c"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#3a2e20"
     }
   },
   {
@@ -6471,6 +8752,22 @@ defineContent("fish_mozambique.json", [
       "hook": "sardine_bait",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4a3a",
+        "side": "#7a7a60",
+        "belly": "#b0aa90",
+        "fins": "#3a3a2e"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2e2e24",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#8a7a40"
+        }
+      ]
     }
   },
   {
@@ -6509,6 +8806,16 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a6a6a",
+        "side": "#3a8a8a",
+        "belly": "#70b0a8",
+        "fins": "#2a5a6a"
+      },
+      "pattern": "squiggles",
+      "pattern_colour": "#1a3e4a"
     }
   },
   {
@@ -6543,6 +8850,20 @@ defineContent("fish_mozambique.json", [
       "hook": "sardine_bait",
       "rig": "high_low_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#9a3a3a",
+        "side": "#c86a6a",
+        "belly": "#e8c0b8",
+        "fins": "#b04a4a"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#e0c060"
+        }
+      ]
     }
   },
   {
@@ -6578,6 +8899,14 @@ defineContent("fish_mozambique.json", [
       "hook": "shiner_bait",
       "rig": "deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a4a8a",
+        "side": "#3a64a8",
+        "belly": "#6a8ac0",
+        "fins": "#e8c020"
+      }
     }
   },
   {
@@ -6613,6 +8942,20 @@ defineContent("fish_mozambique.json", [
       "hook": "crab_bait",
       "rig": "slip_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6a5a",
+        "side": "#c0c0b0",
+        "belly": "#ece8dc",
+        "fins": "#c87070"
+      },
+      "marks": [
+        {
+          "type": "belly_blush",
+          "colour": "#d0403a"
+        }
+      ]
     }
   },
   {
@@ -6652,6 +8995,20 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a5068",
+        "side": "#b0bcc8",
+        "belly": "#e8ecee",
+        "fins": "#8a96a0"
+      },
+      "marks": [
+        {
+          "type": "tail_tip",
+          "colour": "#f0f0f0"
+        }
+      ]
     }
   },
   {
@@ -6681,6 +9038,14 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 10
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5260",
+        "side": "#a8b0b8",
+        "belly": "#e0e4e6",
+        "fins": "#3a4048"
+      }
     }
   },
   {
@@ -6711,6 +9076,14 @@ defineContent("fish_mozambique.json", [
         "deep"
       ],
       "min_line_lb": 10
+    },
+    "look": {
+      "colours": {
+        "back": "#7a828a",
+        "side": "#c0c6ca",
+        "belly": "#eef0f0",
+        "fins": "#9aa0a6"
+      }
     }
   },
   {
@@ -6746,6 +9119,16 @@ defineContent("fish_mozambique.json", [
       "hook": "small_baitfish_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#c8603a",
+        "side": "#e09070",
+        "belly": "#f0d0b8",
+        "fins": "#b85a3a"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#a04a2a"
     }
   },
   {
@@ -6781,6 +9164,14 @@ defineContent("fish_mozambique.json", [
       "hook": "heavy_casting_jig_lure",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a3e44",
+        "side": "#6a7078",
+        "belly": "#a8aeb4",
+        "fins": "#2e3236"
+      }
     }
   },
   {
@@ -6816,6 +9207,14 @@ defineContent("fish_mozambique.json", [
       "hook": "dead_baitfish_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6670",
+        "side": "#8a949c",
+        "belly": "#f2f2f0",
+        "fins": "#4a545c"
+      }
     }
   },
   {
@@ -6851,6 +9250,14 @@ defineContent("fish_mozambique.json", [
       "hook": "anchovy_bait",
       "rig": "high_low_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#c8501e",
+        "side": "#e07030",
+        "belly": "#f0a060",
+        "fins": "#d0602a"
+      }
     }
   },
   {
@@ -6888,6 +9295,14 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#c02030",
+        "side": "#e85060",
+        "belly": "#f4c0c0",
+        "fins": "#d03040"
+      }
     }
   },
   {
@@ -6926,6 +9341,15 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "perch",
+      "colours": {
+        "back": "#6a3a40",
+        "side": "#a8606a",
+        "belly": "#d8a8a8",
+        "fins": "#8a4a50"
+      }
     }
   },
   {
@@ -6964,6 +9388,14 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4440",
+        "side": "#8a827a",
+        "belly": "#b8b0a8",
+        "fins": "#3a3430"
+      }
     }
   },
   {
@@ -7002,6 +9434,14 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a3e48",
+        "side": "#9aa0a8",
+        "belly": "#d0d4d8",
+        "fins": "#2a2e36"
+      }
     }
   },
   {
@@ -7037,6 +9477,16 @@ defineContent("fish_mozambique.json", [
       "hook": "metal_jig_lure",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a5a48",
+        "side": "#8a7a62",
+        "belly": "#e4dccc",
+        "fins": "#4a3e30"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3e3428"
     }
   },
   {
@@ -7072,6 +9522,16 @@ defineContent("fish_mozambique.json", [
       "hook": "cut_bait",
       "rig": "paternoster_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#8a7a60",
+        "side": "#b0a080",
+        "belly": "#ece4d0",
+        "fins": "#7a6a50"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#3a3024"
     }
   },
   {
@@ -7109,6 +9569,14 @@ defineContent("fish_mozambique.json", [
       ],
       "rig": "high_low_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4038",
+        "side": "#6a5e52",
+        "belly": "#e8e4dc",
+        "fins": "#3a322c"
+      }
     }
   },
   {
@@ -7139,6 +9607,20 @@ defineContent("fish_mozambique.json", [
         "worm"
       ],
       "min_line_lb": 15
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4a48",
+        "side": "#6e6c66",
+        "belly": "#c8c4b8",
+        "fins": "#2e2e2c"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#1a1a1a"
+        }
+      ]
     }
   }
 ]);
@@ -7177,6 +9659,16 @@ defineContent("fish_new_zealand.json", [
       "hook": "chicken_liver_bait",
       "rig": "sabiki_fish_finder_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#c06a5a",
+        "side": "#e0a090",
+        "belly": "#f4e0d8",
+        "fins": "#d08070"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#3aa0d8"
     }
   },
   {
@@ -7207,6 +9699,16 @@ defineContent("fish_new_zealand.json", [
         "minnow"
       ],
       "min_line_lb": 10
+    },
+    "look": {
+      "colours": {
+        "back": "#2e5a6a",
+        "side": "#b0c4c8",
+        "belly": "#eef0f0",
+        "fins": "#8a9a98"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#1e3a40"
     }
   },
   {
@@ -7234,6 +9736,20 @@ defineContent("fish_new_zealand.json", [
         "bread",
         "dough",
         "worm"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6a58",
+        "side": "#c0c8c0",
+        "belly": "#ecefe8",
+        "fins": "#8a9480"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#e8c830"
+        }
       ]
     }
   },
@@ -7271,6 +9787,24 @@ defineContent("fish_new_zealand.json", [
       "hook": "squid_strip_bait",
       "rig": "spinner_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a5a5a",
+        "side": "#b8c8c4",
+        "belly": "#ecefe8",
+        "fins": "#c8b048"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#d8c050"
+        },
+        {
+          "type": "shoulder_spot",
+          "colour": "#1e1e1e"
+        }
+      ]
     }
   },
   {
@@ -7297,6 +9831,20 @@ defineContent("fish_new_zealand.json", [
       "bait_tags": [
         "worm",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3a6a5a",
+        "side": "#c8d4d0",
+        "belly": "#f0f2f0",
+        "fins": "#8aa49a"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#a8b8c0"
+        }
       ]
     }
   },
@@ -7327,6 +9875,20 @@ defineContent("fish_new_zealand.json", [
         "shrimp"
       ],
       "min_line_lb": 6
+    },
+    "look": {
+      "colours": {
+        "back": "#a03a2a",
+        "side": "#d06a50",
+        "belly": "#f0d0c0",
+        "fins": "#c84a3a"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#3a8ad8"
+        }
+      ]
     }
   },
   {
@@ -7361,6 +9923,16 @@ defineContent("fish_new_zealand.json", [
       "hook": "sardine_bait",
       "rig": "surf_bait_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6e6a",
+        "side": "#9a9e98",
+        "belly": "#f0f0ec",
+        "fins": "#5e625e"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#f0f0ea"
     }
   },
   {
@@ -7395,6 +9967,14 @@ defineContent("fish_new_zealand.json", [
       "hook": "cut_bait",
       "rig": "surf_bait_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6068",
+        "side": "#8a9098",
+        "belly": "#eceeee",
+        "fins": "#4a5058"
+      }
     }
   },
   {
@@ -7423,6 +10003,16 @@ defineContent("fish_new_zealand.json", [
         "shrimp",
         "cutbait"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#7a6e56",
+        "side": "#9a8c6e",
+        "belly": "#f0ece0",
+        "fins": "#6a5e48"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#5a4e3a"
     }
   },
   {
@@ -7457,6 +10047,17 @@ defineContent("fish_new_zealand.json", [
       "hook": "leeches_bait",
       "rig": "live_bait_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "perch",
+      "colours": {
+        "back": "#2a4a6a",
+        "side": "#4a7088",
+        "belly": "#d8e0e0",
+        "fins": "#3a5a70"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#1e3448"
     }
   },
   {
@@ -7491,6 +10092,20 @@ defineContent("fish_new_zealand.json", [
       "hook": "mussel_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a7680",
+        "side": "#c8cdd0",
+        "belly": "#eceeee",
+        "fins": "#8a9298"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#1e1e1e"
+        }
+      ]
     }
   },
   {
@@ -7530,6 +10145,20 @@ defineContent("fish_new_zealand.json", [
       ],
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4e56",
+        "side": "#7e848c",
+        "belly": "#c4c8cc",
+        "fins": "#3a3e44"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#c0c4c8"
+        }
+      ]
     }
   },
   {
@@ -7565,6 +10194,21 @@ defineContent("fish_new_zealand.json", [
       "hook": "minnow_bait",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6a50",
+        "side": "#b8b098",
+        "belly": "#e4dccc",
+        "fins": "#8a7a5a"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#1a1a1a",
+          "edge": "#e8d8a0"
+        }
+      ]
     }
   },
   {
@@ -7604,6 +10248,15 @@ defineContent("fish_new_zealand.json", [
       ],
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "bass",
+      "colours": {
+        "back": "#2e4a68",
+        "side": "#6a8098",
+        "belly": "#c8d0d8",
+        "fins": "#2a3a50"
+      }
     }
   },
   {
@@ -7638,6 +10291,20 @@ defineContent("fish_new_zealand.json", [
       "hook": "shrimp_bait",
       "rig": "swimbait_hook_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a4a68",
+        "side": "#7a8aa8",
+        "belly": "#d0d8e0",
+        "fins": "#3a4a60"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#1a2030"
+        }
+      ]
     }
   },
   {
@@ -7674,6 +10341,16 @@ defineContent("fish_new_zealand.json", [
       "hook": "nightcrawler_bait",
       "rig": "heavy_surf_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6448",
+        "side": "#c0c4a0",
+        "belly": "#ecead8",
+        "fins": "#b8a868"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#6a6a40"
     }
   },
   {
@@ -7704,6 +10381,20 @@ defineContent("fish_new_zealand.json", [
         "worm"
       ],
       "min_line_lb": 8
+    },
+    "look": {
+      "colours": {
+        "back": "#a05a4a",
+        "side": "#c88a78",
+        "belly": "#ece0d8",
+        "fins": "#8a4a3e"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#2a1a18"
+        }
+      ]
     }
   },
   {
@@ -7734,6 +10425,20 @@ defineContent("fish_new_zealand.json", [
         "baitfish"
       ],
       "min_line_lb": 12
+    },
+    "look": {
+      "colours": {
+        "back": "#2e4a68",
+        "side": "#8aa0b4",
+        "belly": "#dce4ea",
+        "fins": "#3a4a60"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#1e2a3e"
+        }
+      ]
     }
   },
   {
@@ -7770,6 +10475,14 @@ defineContent("fish_new_zealand.json", [
       "hook": "crickets_bait",
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a4a5a",
+        "side": "#b8c0c8",
+        "belly": "#e8ecee",
+        "fins": "#4a5260"
+      }
     }
   },
   {
@@ -7800,6 +10513,20 @@ defineContent("fish_new_zealand.json", [
         "flash"
       ],
       "min_line_lb": 15
+    },
+    "look": {
+      "colours": {
+        "back": "#3a4a58",
+        "side": "#a8b2ba",
+        "belly": "#e4e8ea",
+        "fins": "#2e3640"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#1a1e22"
+        }
+      ]
     }
   },
   {
@@ -7836,6 +10563,20 @@ defineContent("fish_new_zealand.json", [
       "hook": "heavy_casting_jig_lure",
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#1a2850",
+        "side": "#8a98a8",
+        "belly": "#e8ecee",
+        "fins": "#3a4458"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#e0c030"
+        }
+      ]
     }
   },
   {
@@ -7871,6 +10612,14 @@ defineContent("fish_new_zealand.json", [
       "hook": "mackerel_strip_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a4a8a",
+        "side": "#5a7aa8",
+        "belly": "#f2f2f0",
+        "fins": "#2a4070"
+      }
     }
   },
   {
@@ -7902,6 +10651,14 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 10
+    },
+    "look": {
+      "colours": {
+        "back": "#4a6070",
+        "side": "#b0c0c8",
+        "belly": "#e8ecee",
+        "fins": "#6a7a88"
+      }
     }
   },
   {
@@ -7937,6 +10694,16 @@ defineContent("fish_new_zealand.json", [
       "hook": "cut_bait",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#c08a6a",
+        "side": "#e0b898",
+        "belly": "#f0e4d8",
+        "fins": "#a87050"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#8a5a3a"
     }
   },
   {
@@ -7968,6 +10735,14 @@ defineContent("fish_new_zealand.json", [
         "deep"
       ],
       "min_line_lb": 15
+    },
+    "look": {
+      "colours": {
+        "back": "#4a525a",
+        "side": "#9aa4ac",
+        "belly": "#dde2e6",
+        "fins": "#3a4048"
+      }
     }
   },
   {
@@ -8005,6 +10780,14 @@ defineContent("fish_new_zealand.json", [
       ],
       "rig": "deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6a70",
+        "side": "#a8a8ae",
+        "belly": "#d0d0d4",
+        "fins": "#4a4a52"
+      }
     }
   },
   {
@@ -8043,6 +10826,14 @@ defineContent("fish_new_zealand.json", [
       ],
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a2a30",
+        "side": "#4a4a52",
+        "belly": "#8a8a90",
+        "fins": "#1e1e24"
+      }
     }
   },
   {
@@ -8081,6 +10872,16 @@ defineContent("fish_new_zealand.json", [
       ],
       "rig": "deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a44",
+        "side": "#8a7a70",
+        "belly": "#c8bcb4",
+        "fins": "#3a3230"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#3a2e2a"
     }
   },
   {
@@ -8116,6 +10917,14 @@ defineContent("fish_new_zealand.json", [
       "hook": "cut_bait",
       "rig": "high_low_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#6a645e",
+        "side": "#9a9288",
+        "belly": "#c8c2b8",
+        "fins": "#4a4440"
+      }
     }
   },
   {
@@ -8154,6 +10963,15 @@ defineContent("fish_new_zealand.json", [
       ],
       "rig": "high_low_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "perch",
+      "colours": {
+        "back": "#2a2030",
+        "side": "#4a3a52",
+        "belly": "#6a5a70",
+        "fins": "#2a2030"
+      }
     }
   },
   {
@@ -8188,6 +11006,20 @@ defineContent("fish_new_zealand.json", [
       "hook": "cut_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a3a",
+        "side": "#7a6a58",
+        "belly": "#a89a88",
+        "fins": "#4a3c30"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#3aa86a"
+        }
+      ]
     }
   },
   {
@@ -8225,6 +11057,16 @@ defineContent("fish_new_zealand.json", [
       ],
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#8a7a68",
+        "side": "#a89a88",
+        "belly": "#d8d0c4",
+        "fins": "#6a5e50"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#6a5a48"
     }
   },
   {
@@ -8260,6 +11102,14 @@ defineContent("fish_new_zealand.json", [
       "hook": "minnow_bait",
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#8a8aa0",
+        "side": "#c8c8d4",
+        "belly": "#ecebef",
+        "fins": "#9a9aaa"
+      }
     }
   }
 ]);
@@ -8298,6 +11148,20 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "dead_baitfish_bait",
       "rig": "football_jig_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6a6e",
+        "side": "#b8c2c0",
+        "belly": "#e8ecea",
+        "fins": "#6e7a78"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#e0b030"
+        }
+      ]
     }
   },
   {
@@ -8327,6 +11191,22 @@ defineContent("fish_nile_river_egypt.json", [
         "bread",
         "corn",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5b6650",
+        "side": "#9aa38c",
+        "belly": "#d9dccb",
+        "fins": "#7a6e5e"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#4e5847",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#b84a3a"
+        }
       ]
     }
   },
@@ -8359,6 +11239,16 @@ defineContent("fish_nile_river_egypt.json", [
         "crustacean"
       ],
       "min_line_lb": 30
+    },
+    "look": {
+      "colours": {
+        "back": "#3e3f36",
+        "side": "#6b6a58",
+        "belly": "#d6d2c2",
+        "fins": "#4a4a40"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2c2d26"
     }
   },
   {
@@ -8394,6 +11284,18 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "small_baitfish_bait",
       "rig": "football_jig_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "trout",
+      "colours": {
+        "back": "#5e6a72",
+        "side": "#c9d0d2",
+        "belly": "#eef1f1",
+        "fins": "#c8462e",
+        "tail": "#c03a26"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#2a2e30"
     }
   },
   {
@@ -8431,6 +11333,22 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "worm_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#8a7a62",
+        "side": "#b7a68a",
+        "belly": "#e6dccb",
+        "fins": "#7a6a52"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#2e2a24",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#3a3428"
+        }
+      ]
     }
   },
   {
@@ -8468,6 +11386,14 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "shrimp_bait",
       "rig": "texas_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a332e",
+        "side": "#6a5c52",
+        "belly": "#a8988a",
+        "fins": "#4a403a"
+      }
     }
   },
   {
@@ -8507,6 +11433,14 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "sweet_corn_bait",
       "rig": "slip_sinker_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5c6248",
+        "side": "#b4b08a",
+        "belly": "#e6e2cc",
+        "fins": "#8c7a5a"
+      }
     }
   },
   {
@@ -8535,6 +11469,20 @@ defineContent("fish_nile_river_egypt.json", [
         "insect",
         "dough",
         "corn"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#7a7e64",
+        "side": "#c8c6b0",
+        "belly": "#ecebe0",
+        "fins": "#b0a07a"
+      },
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#2a2a26"
+        }
       ]
     }
   },
@@ -8572,6 +11520,16 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "maggots_bait",
       "rig": "finesse_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#3e3a30",
+        "side": "#7a6e5a",
+        "belly": "#b8ac94",
+        "fins": "#5a5040"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2c2820"
     }
   },
   {
@@ -8606,6 +11564,16 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "cut_bait",
       "rig": "swimbait_hook_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a5e60",
+        "side": "#9ea4a4",
+        "belly": "#e4e6e2",
+        "fins": "#6e7270"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#33373a"
     }
   },
   {
@@ -8639,6 +11607,16 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "crickets_bait",
       "rig": "river_float_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#6e5e48",
+        "side": "#b5a483",
+        "belly": "#e8dfcc",
+        "fins": "#8a7a5e"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#3a3024"
     }
   },
   {
@@ -8666,6 +11644,16 @@ defineContent("fish_nile_river_egypt.json", [
         "worm",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#8a7a5e",
+        "side": "#a8987a",
+        "belly": "#3a3226",
+        "fins": "#7a6a50"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#3c3226"
     }
   },
   {
@@ -8695,6 +11683,16 @@ defineContent("fish_nile_river_egypt.json", [
         "worm"
       ],
       "min_line_lb": 15
+    },
+    "look": {
+      "colours": {
+        "back": "#4e4c3e",
+        "side": "#7c785e",
+        "belly": "#dcd6c4",
+        "fins": "#565442"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#363429"
     }
   },
   {
@@ -8732,6 +11730,16 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "chicken_liver_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#464a4c",
+        "side": "#7a7e7c",
+        "belly": "#d8d8d0",
+        "fins": "#4e5250"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#2a2c2c"
     }
   },
   {
@@ -8760,6 +11768,20 @@ defineContent("fish_nile_river_egypt.json", [
         "insect",
         "minnow"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#8a8c84",
+        "side": "#d4d6ce",
+        "belly": "#f0f0ea",
+        "fins": "#b0b2aa"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#2e302e"
+        }
+      ]
     }
   },
   {
@@ -8786,6 +11808,22 @@ defineContent("fish_nile_river_egypt.json", [
       "bait_tags": [
         "worm",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#b8c0b8",
+        "side": "#dfe5df",
+        "belly": "#f1f4f0",
+        "fins": "#cfd6cf"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#5a6260",
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#3e4644"
+        }
       ]
     }
   },
@@ -8825,6 +11863,17 @@ defineContent("fish_nile_river_egypt.json", [
       ],
       "rig": "river_float_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "pike",
+      "colours": {
+        "back": "#5a5c3e",
+        "side": "#a8a07a",
+        "belly": "#e2dcc4",
+        "fins": "#a0503a"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#3a3a2a"
     }
   },
   {
@@ -8865,6 +11914,16 @@ defineContent("fish_nile_river_egypt.json", [
       ],
       "rig": "texas_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4c34",
+        "side": "#7e7c56",
+        "belly": "#d8cfa8",
+        "fins": "#5e5c40"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2e2e20"
     }
   },
   {
@@ -8900,6 +11959,14 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "nightcrawler_bait",
       "rig": "spinner_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#7a7a6a",
+        "side": "#a9a894",
+        "belly": "#e2ddc6",
+        "fins": "#8e8c78"
+      }
     }
   },
   {
@@ -8940,6 +12007,17 @@ defineContent("fish_nile_river_egypt.json", [
       ],
       "rig": "swimbait_hook_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "eel",
+      "colours": {
+        "back": "#5a5a46",
+        "side": "#8a8668",
+        "belly": "#d4cbb2",
+        "fins": "#6a6650"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2e2e22"
     }
   },
   {
@@ -8973,6 +12051,17 @@ defineContent("fish_nile_river_egypt.json", [
       "hook": "crab_bait",
       "rig": "finesse_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "eel",
+      "colours": {
+        "back": "#6a5e4a",
+        "side": "#9a8c70",
+        "belly": "#d8ccb2",
+        "fins": "#7a6c56"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#3c3428"
     }
   },
   {
@@ -9000,6 +12089,26 @@ defineContent("fish_nile_river_egypt.json", [
         "bread",
         "corn",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4e5a46",
+        "side": "#8a9478",
+        "belly": "#c44a32",
+        "fins": "#5a6450"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3e4838",
+      "marks": [
+        {
+          "type": "belly_blush",
+          "colour": "#c8442c"
+        },
+        {
+          "type": "tail_spot",
+          "colour": "#2e2e28"
+        }
       ]
     }
   },
@@ -9030,6 +12139,20 @@ defineContent("fish_nile_river_egypt.json", [
         "corn",
         "worm"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a7056",
+        "side": "#b0b494",
+        "belly": "#e4e2cc",
+        "fins": "#8a8a6a"
+      },
+      "marks": [
+        {
+          "type": "ear_spot",
+          "colour": "#2e2e28"
+        }
+      ]
     }
   },
   {
@@ -9057,6 +12180,16 @@ defineContent("fish_nile_river_egypt.json", [
         "worm",
         "insect"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a5048",
+        "side": "#8e8274",
+        "belly": "#c6baaa",
+        "fins": "#6e6458"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3e3630"
     }
   },
   {
@@ -9094,6 +12227,16 @@ defineContent("fish_nile_river_egypt.json", [
       ],
       "rig": "texas_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#5e5a3c",
+        "side": "#9a9470",
+        "belly": "#d8d2b8",
+        "fins": "#6e6a4c"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#4a4630"
     }
   }
 ]);
@@ -9129,6 +12272,22 @@ defineContent("fish_offshore_wreck.json", [
       "hook": "shiner_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#7a3e32",
+        "side": "#a85a48",
+        "belly": "#e2c0b0",
+        "fins": "#8a4a3c"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#e8d8d0",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2a3a5a"
+        }
+      ]
     }
   },
   {
@@ -9162,6 +12321,24 @@ defineContent("fish_offshore_wreck.json", [
       "hook": "heavy_casting_jig_lure",
       "rig": "high_low_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4e48",
+        "side": "#9a8c80",
+        "belly": "#dcd2c8",
+        "fins": "#6a5850"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#c0a060"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#e8e0d8"
+        }
+      ]
     }
   },
   {
@@ -9197,6 +12374,16 @@ defineContent("fish_offshore_wreck.json", [
       "hook": "sardine_bait",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a5236",
+        "side": "#8a7e58",
+        "belly": "#c8bc98",
+        "fins": "#4e4630"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2e2a1e"
     }
   }
 ]);
@@ -9234,6 +12421,24 @@ defineContent("fish_osaka_bay.json", [
       "hook": "small_baitfish_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5c5a3e",
+        "side": "#b9b49a",
+        "belly": "#eeeae0",
+        "fins": "#b39a3c"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#c9a640"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#d8b54a"
+        }
+      ]
     }
   },
   {
@@ -9271,6 +12476,21 @@ defineContent("fish_osaka_bay.json", [
       "hook": "squid_strip_bait",
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "billfish",
+      "colours": {
+        "back": "#2e2a33",
+        "side": "#6c6670",
+        "belly": "#d9d6d4",
+        "fins": "#3a3540"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#1a1f2a"
+        }
+      ]
     }
   },
   {
@@ -9305,6 +12525,20 @@ defineContent("fish_osaka_bay.json", [
       "hook": "sardine_bait",
       "rig": "slip_bobber_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#4b5560",
+        "side": "#b4bcc2",
+        "belly": "#eef0f0",
+        "fins": "#7b8590"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#5e6870"
+        }
+      ]
     }
   },
   {
@@ -9333,6 +12567,22 @@ defineContent("fish_osaka_bay.json", [
         "dough",
         "corn"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#2c3036",
+        "side": "#55606a",
+        "belly": "#a8adb0",
+        "fins": "#2a2e33"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3b4148",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#1b1d20"
+        }
+      ]
     }
   },
   {
@@ -9360,6 +12610,22 @@ defineContent("fish_osaka_bay.json", [
         "shrimp",
         "minnow"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3d3a30",
+        "side": "#7b7058",
+        "belly": "#c9bfa6",
+        "fins": "#5a5040"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2f2b22",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c9b260"
+        }
+      ]
     }
   },
   {
@@ -9386,6 +12652,22 @@ defineContent("fish_osaka_bay.json", [
         "worm",
         "crustacean",
         "jig"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4630",
+        "side": "#9a7a4e",
+        "belly": "#d8c8a0",
+        "fins": "#7a5c3a"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3e2e1e",
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#c8b890"
+        }
       ]
     }
   },
@@ -9420,6 +12702,16 @@ defineContent("fish_osaka_bay.json", [
       "hook": "leeches_bait",
       "rig": "split_shot_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#5e5440",
+        "side": "#7e7058",
+        "belly": "#f2efe6",
+        "fins": "#6a5e48"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#3c3428"
     }
   },
   {
@@ -9446,6 +12738,20 @@ defineContent("fish_osaka_bay.json", [
         "worm",
         "shrimp"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#c8bf96",
+        "side": "#e2dccb",
+        "belly": "#f6f3ec",
+        "fins": "#e0d6b0"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#b9ae86"
+        }
+      ]
     }
   },
   {
@@ -9471,6 +12777,24 @@ defineContent("fish_osaka_bay.json", [
       "bait_tags": [
         "worm",
         "insect"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3d6a6a",
+        "side": "#c8d6d6",
+        "belly": "#f4f6f6",
+        "fins": "#9fb2b2"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#a7bcc0"
+        },
+        {
+          "type": "tail_tip",
+          "colour": "#d0453a"
+        }
       ]
     }
   },
@@ -9501,6 +12825,16 @@ defineContent("fish_osaka_bay.json", [
         "flash",
         "minnow"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#1f5a5a",
+        "side": "#a9c0c4",
+        "belly": "#f0f2f2",
+        "fins": "#6e8a8c"
+      },
+      "pattern": "squiggles",
+      "pattern_colour": "#123a3e"
     }
   },
   {
@@ -9529,6 +12863,24 @@ defineContent("fish_osaka_bay.json", [
         "spinner",
         "minnow",
         "flash"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a7270",
+        "side": "#bfc8c4",
+        "belly": "#f2f2ea",
+        "fins": "#c9c08a"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#d6cc96"
+        },
+        {
+          "type": "shoulder_spot",
+          "colour": "#2a2e30"
+        }
       ]
     }
   },
@@ -9566,6 +12918,20 @@ defineContent("fish_osaka_bay.json", [
       "hook": "dead_baitfish_bait",
       "rig": "river_float_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#31506c",
+        "side": "#b8c2c8",
+        "belly": "#f0f2f2",
+        "fins": "#c4b25c"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#d8c050"
+        }
+      ]
     }
   },
   {
@@ -9602,6 +12968,25 @@ defineContent("fish_osaka_bay.json", [
       "hook": "heavy_casting_jig_lure",
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#13234a",
+        "side": "#9aa6b6",
+        "belly": "#e8ecee",
+        "fins": "#3a4560",
+        "tail": "#2a3550"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#d4c050"
+        },
+        {
+          "type": "belly_blush",
+          "colour": "#c8d0d8"
+        }
+      ]
     }
   },
   {
@@ -9643,6 +13028,24 @@ defineContent("fish_osaka_bay.json", [
       ],
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#1a2d58",
+        "side": "#a8b2c0",
+        "belly": "#eef0f2",
+        "fins": "#e8c22a"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#e0c040"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#f0d030"
+        }
+      ]
     }
   },
   {
@@ -9679,6 +13082,24 @@ defineContent("fish_osaka_bay.json", [
       "hook": "saltwater_clouser_lure",
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#22305a",
+        "side": "#9fa8b8",
+        "belly": "#eceef2",
+        "fins": "#4a5470"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#f0f0f0"
+        },
+        {
+          "type": "tail_tip",
+          "colour": "#f4f4f4"
+        }
+      ]
     }
   },
   {
@@ -9716,6 +13137,16 @@ defineContent("fish_osaka_bay.json", [
       "hook": "chicken_liver_bait",
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a2f5a",
+        "side": "#b0b6c4",
+        "belly": "#eef0f2",
+        "fins": "#4a5068"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#3c4258"
     }
   },
   {
@@ -9751,6 +13182,16 @@ defineContent("fish_osaka_bay.json", [
       "hook": "saltwater_clouser_lure",
       "rig": "sabiki_fish_finder_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a5878",
+        "side": "#bcc6cc",
+        "belly": "#eef0f2",
+        "fins": "#6a7a88"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#4a6070"
     }
   },
   {
@@ -9792,6 +13233,16 @@ defineContent("fish_osaka_bay.json", [
       ],
       "rig": "stand_up_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#14286a",
+        "side": "#7c8ec0",
+        "belly": "#eef0f4",
+        "fins": "#203070"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#5c84c8"
     }
   },
   {
@@ -9828,6 +13279,16 @@ defineContent("fish_osaka_bay.json", [
       "hook": "small_baitfish_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#1f8a6a",
+        "side": "#d8c63a",
+        "belly": "#f2e48a",
+        "fins": "#3a9ad0"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#2a6aa0"
     }
   },
   {
@@ -9855,6 +13316,16 @@ defineContent("fish_osaka_bay.json", [
         "insect",
         "shrimp"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#2a5a7a",
+        "side": "#c4ccd2",
+        "belly": "#f2f4f4",
+        "fins": "#9aa6ae"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#1e2a34"
     }
   },
   {
@@ -9890,6 +13361,22 @@ defineContent("fish_osaka_bay.json", [
       "hook": "shrimp_bait",
       "rig": "spinner_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#c8504e",
+        "side": "#e88a84",
+        "belly": "#f6dcd6",
+        "fins": "#e47a70"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#5ab4d8",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2a3a48"
+        }
+      ]
     }
   },
   {
@@ -9922,6 +13409,24 @@ defineContent("fish_osaka_bay.json", [
       "hook": "mussel_bait",
       "rig": "texas_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#d47048",
+        "side": "#ec9c78",
+        "belly": "#f6e2d0",
+        "fins": "#e8b860"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c0c0b0"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#e8d070"
+        }
+      ]
     }
   },
   {
@@ -9952,6 +13457,22 @@ defineContent("fish_osaka_bay.json", [
         "baitfish"
       ],
       "min_line_lb": 15
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6046",
+        "side": "#a49a78",
+        "belly": "#ece6d4",
+        "fins": "#7c7258"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#4e4632",
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#e8e0c8"
+        }
+      ]
     }
   },
   {
@@ -9980,6 +13501,22 @@ defineContent("fish_osaka_bay.json", [
         "jig",
         "minnow",
         "worm"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#4e5a40",
+        "side": "#a8ac90",
+        "belly": "#eceae0",
+        "fins": "#6a7058"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#5e6448",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#bfc4b0"
+        }
       ]
     }
   },
@@ -10016,6 +13553,20 @@ defineContent("fish_osaka_bay.json", [
         "flash"
       ],
       "min_line_lb": 15
+    },
+    "look": {
+      "colours": {
+        "back": "#a8b2be",
+        "side": "#dfe4ea",
+        "belly": "#f6f8fa",
+        "fins": "#c0c8d0"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#d8dce0"
+        }
+      ]
     }
   },
   {
@@ -10056,6 +13607,20 @@ defineContent("fish_osaka_bay.json", [
       ],
       "rig": "deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#c82a2a",
+        "side": "#e05040",
+        "belly": "#f0a090",
+        "fins": "#d83a30"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#d8b030"
+        }
+      ]
     }
   },
   {
@@ -10090,6 +13655,20 @@ defineContent("fish_osaka_bay.json", [
       "hook": "cut_bait",
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#1c1e22",
+        "side": "#3a3e44",
+        "belly": "#8a8e92",
+        "fins": "#26282c"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#5a5e64"
+        }
+      ]
     }
   },
   {
@@ -10125,6 +13704,24 @@ defineContent("fish_osaka_bay.json", [
       "hook": "shrimp_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#c04a54",
+        "side": "#e07c80",
+        "belly": "#f4d0d0",
+        "fins": "#d06a70"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#2a2a30"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#e8a0a0"
+        }
+      ]
     }
   },
   {
@@ -10160,6 +13757,20 @@ defineContent("fish_osaka_bay.json", [
       "hook": "anchovy_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#b8c0c8",
+        "side": "#e6eaee",
+        "belly": "#f8fafc",
+        "fins": "#a0a8b0"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#d0d6da"
+        }
+      ]
     }
   },
   {
@@ -10193,6 +13804,14 @@ defineContent("fish_osaka_bay.json", [
       "hook": "shrimp_bait",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a4e5e",
+        "side": "#8c90a0",
+        "belly": "#d0d0d8",
+        "fins": "#555a6a"
+      }
     }
   },
   {
@@ -10231,6 +13850,17 @@ defineContent("fish_osaka_bay.json", [
       ],
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "shape": "dory",
+      "colours": {
+        "back": "#5a5850",
+        "side": "#8a8678",
+        "belly": "#d8d2c0",
+        "fins": "#4a463e"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3a3830"
     }
   },
   {
@@ -10260,6 +13890,20 @@ defineContent("fish_osaka_bay.json", [
         "worm",
         "minnow"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#7a7a5e",
+        "side": "#c0bea8",
+        "belly": "#ece8de",
+        "fins": "#a8a690"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#4ad08a"
+        }
+      ]
     }
   },
   {
@@ -10287,6 +13931,20 @@ defineContent("fish_osaka_bay.json", [
         "dough",
         "insect",
         "shrimp"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a6e74",
+        "side": "#c8ccd0",
+        "belly": "#f0f2f2",
+        "fins": "#a0a4a8"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#d0d6da"
+        }
       ]
     }
   },
@@ -10325,6 +13983,22 @@ defineContent("fish_osaka_bay.json", [
       ],
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#b03a30",
+        "side": "#d8604c",
+        "belly": "#f0c0a8",
+        "fins": "#c04a3a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#6a2220",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#e8c050"
+        }
+      ]
     }
   },
   {
@@ -10363,6 +14037,24 @@ defineContent("fish_osaka_bay.json", [
       ],
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#b8342c",
+        "side": "#d85a46",
+        "belly": "#f0b8a0",
+        "fins": "#c84432"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#3a2222"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#8a2a24"
+        }
+      ]
     }
   },
   {
@@ -10401,6 +14093,22 @@ defineContent("fish_osaka_bay.json", [
       ],
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a38",
+        "side": "#7c6a52",
+        "belly": "#e2d6c0",
+        "fins": "#4e4030"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3a2e22",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2e261c"
+        }
+      ]
     }
   }
 ]);
@@ -10441,6 +14149,17 @@ defineContent("fish_river_bend.json", [
           "finesse"
         ]
       }
+    },
+    "look": {
+      "shape": "perch",
+      "colours": {
+        "back": "#4e5a26",
+        "side": "#d8b83a",
+        "belly": "#f2ecc8",
+        "fins": "#e07a2a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a4220"
     }
   },
   {
@@ -10487,6 +14206,16 @@ defineContent("fish_river_bend.json", [
       "hook": "anchovy_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#2f4a28",
+        "side": "#79943f",
+        "belly": "#ebe8c8",
+        "fins": "#4f6a2e"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#203619"
     }
   },
   {
@@ -10525,6 +14254,17 @@ defineContent("fish_river_bend.json", [
           "bottom"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a26",
+        "side": "#b0904a",
+        "belly": "#ecd8a4",
+        "fins": "#8a5a32",
+        "tail": "#a8502e"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#6a5226"
     }
   },
   {
@@ -10562,6 +14302,16 @@ defineContent("fish_river_bend.json", [
           "bottom"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#3e3020",
+        "side": "#7a6040",
+        "belly": "#e2d4a8",
+        "fins": "#3e3020"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2a2014"
     }
   },
   {
@@ -10613,6 +14363,16 @@ defineContent("fish_river_bend.json", [
       "hook": "lipless_crankbait_lure",
       "rig": "sliding_sinker_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#2e4426",
+        "side": "#6a8440",
+        "belly": "#efecd0",
+        "fins": "#8a5a2e"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#d8dca4"
     }
   },
   {
@@ -10667,6 +14427,26 @@ defineContent("fish_river_bend.json", [
       ],
       "rig": "crawler_harness_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4d4a26",
+        "side": "#b89c45",
+        "belly": "#efe3b6",
+        "fins": "#6d6230"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3a3620",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#dfe8d6"
+        },
+        {
+          "type": "tail_tip",
+          "colour": "#ffffff"
+        }
+      ]
     }
   },
   {
@@ -10715,6 +14495,16 @@ defineContent("fish_river_bend.json", [
       ],
       "rig": "river_float_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5030",
+        "side": "#9a9a6a",
+        "belly": "#ecebd4",
+        "fins": "#5a5a36"
+      },
+      "pattern": "back_spots",
+      "pattern_colour": "#2a2c1c"
     }
   },
   {
@@ -10767,6 +14557,16 @@ defineContent("fish_river_bend.json", [
         "steel_predator_rig"
       ],
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5236",
+        "side": "#a8a670",
+        "belly": "#efecd6",
+        "fins": "#8a6a3a"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#3e4428"
     }
   },
   {
@@ -10813,6 +14613,21 @@ defineContent("fish_river_bend.json", [
         "steel_bottom_rig"
       ],
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#e8d8c8",
+        "side": "#f4e8dc",
+        "belly": "#fffaf2",
+        "fins": "#e8c8b8"
+      },
+      "pattern": "none",
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#e06a7a"
+        }
+      ]
     }
   },
   {
@@ -10870,6 +14685,22 @@ defineContent("fish_river_bend.json", [
       ],
       "rig": "river_float_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#2a3654",
+        "side": "#7e92b8",
+        "belly": "#e4ecf8",
+        "fins": "#3a4a6e"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#e8f0ff",
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#c8d8f8"
+        }
+      ]
     }
   },
   {
@@ -10910,6 +14741,21 @@ defineContent("fish_river_bend.json", [
           "float"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#4a6070",
+        "side": "#c4ccd0",
+        "belly": "#f2f4f2",
+        "fins": "#8a9aa2"
+      },
+      "pattern": "none",
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#2a3a46"
+        }
+      ]
     }
   },
   {
@@ -10949,6 +14795,16 @@ defineContent("fish_river_bend.json", [
           "jig"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5a6a",
+        "side": "#c8ced2",
+        "belly": "#f4f4f0",
+        "fins": "#8a949a"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#4a5460"
     }
   },
   {
@@ -10995,6 +14851,17 @@ defineContent("fish_river_bend.json", [
       "hook": "squid_strip_bait",
       "rig": "spinner_rig",
       "depth": "mid"
+    },
+    "look": {
+      "shape": "perch",
+      "colours": {
+        "back": "#3e4e5e",
+        "side": "#c4cace",
+        "belly": "#f4f4f0",
+        "fins": "#7a848a"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#262e36"
     }
   },
   {
@@ -11034,6 +14901,16 @@ defineContent("fish_river_bend.json", [
       "hook": "small_baitfish_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4428",
+        "side": "#9c7c4a",
+        "belly": "#ece0bc",
+        "fins": "#5a4428"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#3c2a18"
     }
   },
   {
@@ -11078,6 +14955,26 @@ defineContent("fish_river_bend.json", [
       "hook": "nightcrawler_bait",
       "rig": "live_bait_rig",
       "depth": "mid"
+    },
+    "look": {
+      "colours": {
+        "back": "#2e4030",
+        "side": "#5a6e4a",
+        "belly": "#e8703a",
+        "fins": "#d8602e"
+      },
+      "pattern": "squiggles",
+      "pattern_colour": "#a8b46a",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#f4f4f0"
+        },
+        {
+          "type": "belly_blush",
+          "colour": "#e8602e"
+        }
+      ]
     }
   },
   {
@@ -11127,6 +15024,22 @@ defineContent("fish_river_bend.json", [
       "hook": "dough_ball_bait",
       "rig": "drift_rig",
       "depth": "shallow"
+    },
+    "look": {
+      "colours": {
+        "back": "#4d5e3a",
+        "side": "#b9bba8",
+        "belly": "#efeee6",
+        "fins": "#7a7d62"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#1f241a",
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#e0788a"
+        }
+      ]
     }
   },
   {
@@ -11164,6 +15077,16 @@ defineContent("fish_river_bend.json", [
           "topwater"
         ]
       }
+    },
+    "look": {
+      "colours": {
+        "back": "#3a4a2a",
+        "side": "#7a8a4a",
+        "belly": "#e8e4c4",
+        "fins": "#c0502e"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#2a3420"
     }
   },
   {
@@ -11199,6 +15122,15 @@ defineContent("fish_river_bend.json", [
       "hook": "chicken_liver_bait",
       "rig": "bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a4c62",
+        "side": "#7890aa",
+        "belly": "#eef2f4",
+        "fins": "#3a4c62"
+      },
+      "pattern": "none"
     }
   },
   {
@@ -11240,6 +15172,15 @@ defineContent("fish_river_bend.json", [
       "hook": "dead_baitfish_bait",
       "rig": "three_way_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4e4a40",
+        "side": "#8a8678",
+        "belly": "#e8e4d8",
+        "fins": "#5a564a"
+      },
+      "pattern": "none"
     }
   },
   {
@@ -11287,6 +15228,15 @@ defineContent("fish_river_bend.json", [
       ],
       "rig": "sliding_sinker_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a3a1e",
+        "side": "#7a7a3a",
+        "belly": "#e2dca8",
+        "fins": "#4a4a26"
+      },
+      "pattern": "none"
     }
   }
 ]);
@@ -11316,6 +15266,16 @@ defineContent("fish_salt_jetty.json", [
         "cutbait"
       ],
       "min_line_lb": 15
+    },
+    "look": {
+      "colours": {
+        "back": "#3a3a3e",
+        "side": "#7a7a7c",
+        "belly": "#c8c6c0",
+        "fins": "#2e2e30"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#2a2a2c"
     }
   },
   {
@@ -11351,6 +15311,24 @@ defineContent("fish_salt_jetty.json", [
       "hook": "crab_bait",
       "rig": "heavy_surf_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#c43a3a",
+        "side": "#e6706a",
+        "belly": "#f6cfc8",
+        "fins": "#d8504a"
+      },
+      "marks": [
+        {
+          "type": "eye",
+          "colour": "#c82020"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#6a1a1a"
+        }
+      ]
     }
   },
   {
@@ -11374,6 +15352,22 @@ defineContent("fish_salt_jetty.json", [
         "shrimp",
         "crustacean",
         "worm"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6e7a",
+        "side": "#b4c0c0",
+        "belly": "#e8ecea",
+        "fins": "#d8c060"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#d8b84a",
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#2a2a2a"
+        }
       ]
     }
   },
@@ -11399,6 +15393,16 @@ defineContent("fish_salt_jetty.json", [
         "worm",
         "cutbait"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#8a7e5a",
+        "side": "#c8bc94",
+        "belly": "#ece4cc",
+        "fins": "#c8b070"
+      },
+      "pattern": "small_spots",
+      "pattern_colour": "#6a5a3a"
     }
   },
   {
@@ -11430,6 +15434,24 @@ defineContent("fish_salt_jetty.json", [
         "crustacean"
       ],
       "min_line_lb": 12
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4a40",
+        "side": "#8a7468",
+        "belly": "#d0c0b4",
+        "fins": "#7a5a50"
+      },
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#3a2420"
+        },
+        {
+          "type": "eye",
+          "colour": "#a04030"
+        }
+      ]
     }
   },
   {
@@ -11458,6 +15480,22 @@ defineContent("fish_salt_jetty.json", [
         "cutbait",
         "jig",
         "crustacean"
+      ]
+    },
+    "look": {
+      "colours": {
+        "back": "#1e2228",
+        "side": "#3a404a",
+        "belly": "#7a7e86",
+        "fins": "#2a2e36"
+      },
+      "pattern": "chain",
+      "pattern_colour": "#6c7a8a",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#e8e8e8"
+        }
       ]
     }
   },
@@ -11488,6 +15526,16 @@ defineContent("fish_salt_jetty.json", [
         "shrimp",
         "jig"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#6a5a42",
+        "side": "#8c7a5c",
+        "belly": "#f2eee4",
+        "fins": "#6e5e46"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#4a3e2c"
     }
   },
   {
@@ -11518,6 +15566,16 @@ defineContent("fish_salt_jetty.json", [
       "hook": "crab_bait",
       "rig": "surf_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#6c6e66",
+        "side": "#c4c4b8",
+        "belly": "#eceae2",
+        "fins": "#4a4c48"
+      },
+      "pattern": "bars",
+      "pattern_colour": "#1e2020"
     }
   },
   {
@@ -11558,6 +15616,16 @@ defineContent("fish_salt_jetty.json", [
         "mid",
         "deep"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#2a5070",
+        "side": "#c2cad0",
+        "belly": "#f0f2f2",
+        "fins": "#6a7880"
+      },
+      "pattern": "spots",
+      "pattern_colour": "#d8b440"
     }
   },
   {
@@ -11589,6 +15657,20 @@ defineContent("fish_salt_jetty.json", [
       "hook": "squid_strip_bait",
       "rig": "high_low_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a6a6a",
+        "side": "#a8c0bc",
+        "belly": "#eef0ee",
+        "fins": "#6c8a86"
+      },
+      "marks": [
+        {
+          "type": "shoulder_spot",
+          "colour": "#1e2a2a"
+        }
+      ]
     }
   },
   {
@@ -11637,6 +15719,21 @@ defineContent("fish_salt_jetty.json", [
         "shallow",
         "mid"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#8a5a34",
+        "side": "#c8884a",
+        "belly": "#efe0cc",
+        "fins": "#b07a48"
+      },
+      "marks": [
+        {
+          "type": "tail_spot",
+          "colour": "#141414",
+          "edge": "#e8d8c0"
+        }
+      ]
     }
   },
   {
@@ -11673,6 +15770,20 @@ defineContent("fish_salt_jetty.json", [
       "hook": "anchovy_bait",
       "rig": "sabiki_fish_finder_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#3a4a5a",
+        "side": "#b6bcc2",
+        "belly": "#eef0f2",
+        "fins": "#5a6670"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#4a5664"
+        }
+      ]
     }
   },
   {
@@ -11717,6 +15828,22 @@ defineContent("fish_salt_jetty.json", [
         "mid",
         "deep"
       ]
+    },
+    "look": {
+      "colours": {
+        "back": "#3a2e26",
+        "side": "#6a5a4a",
+        "belly": "#d8d0c0",
+        "fins": "#2e2620"
+      },
+      "pattern": "stripes",
+      "pattern_colour": "#e8e2d4",
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#1e1814"
+        }
+      ]
     }
   },
   {
@@ -11759,6 +15886,20 @@ defineContent("fish_salt_jetty.json", [
       ],
       "rig": "deep_jigging_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a6c7a",
+        "side": "#c8ced2",
+        "belly": "#eceae0",
+        "fins": "#3a3e44"
+      },
+      "marks": [
+        {
+          "type": "belly_blush",
+          "colour": "#e0b860"
+        }
+      ]
     }
   },
   {
@@ -11808,6 +15949,20 @@ defineContent("fish_salt_jetty.json", [
       "hook": "soft_eel_lure",
       "rig": "paternoster_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#4a5e6a",
+        "side": "#d6dde2",
+        "belly": "#f6f8f8",
+        "fins": "#7c8a92"
+      },
+      "marks": [
+        {
+          "type": "lateral_line",
+          "colour": "#a8b4ba"
+        }
+      ]
     }
   }
 ]);
@@ -13965,6 +18120,45 @@ defineContent("locations.json", [
       "name": "Earl",
       "role": "Runs the bait stand by the bridge",
       "greeting": "Well now, let's see what you've got in that box."
+    },
+    "tank_look": {
+      "water": [
+        "#86cdb8",
+        "#3f8f80",
+        "#22564c"
+      ],
+      "floor": "#c9bd98",
+      "floor_dots": [
+        "#b3a77f",
+        "#ddd2b0",
+        "#9a8f6c"
+      ],
+      "pieces": [
+        {
+          "type": "ledge",
+          "x": 0.72,
+          "size": 1,
+          "colour": "#d6ccae"
+        },
+        {
+          "type": "rocks",
+          "x": 0.14,
+          "size": 0.7,
+          "colour": "#b9b39c"
+        },
+        {
+          "type": "plants",
+          "x": 0.9,
+          "size": 0.9,
+          "colour": "#3f8a52"
+        },
+        {
+          "type": "leaves",
+          "x": 0.42,
+          "size": 0.8,
+          "colour": "#8a6a3a"
+        }
+      ]
     }
   },
   {
@@ -13989,6 +18183,45 @@ defineContent("locations.json", [
       "name": "June",
       "role": "Paddles the bend every morning",
       "greeting": "Current's slow today. Let me show you where it's hiding."
+    },
+    "tank_look": {
+      "water": [
+        "#93a874",
+        "#506a44",
+        "#2c3c26"
+      ],
+      "floor": "#6e5a3c",
+      "floor_dots": [
+        "#86704c",
+        "#55452e",
+        "#9c8a64"
+      ],
+      "pieces": [
+        {
+          "type": "rocks",
+          "x": 0.18,
+          "size": 0.9,
+          "colour": "#8a8a7a"
+        },
+        {
+          "type": "log",
+          "x": 0.52,
+          "size": 1,
+          "colour": "#4e3b26"
+        },
+        {
+          "type": "rocks",
+          "x": 0.8,
+          "size": 0.7,
+          "colour": "#7a7a6a"
+        },
+        {
+          "type": "plants",
+          "x": 0.93,
+          "size": 0.8,
+          "colour": "#4a7a3e"
+        }
+      ]
     }
   },
   {
@@ -14012,6 +18245,38 @@ defineContent("locations.json", [
       "name": "Karim",
       "role": "Felucca boatman who's fished here all his life",
       "greeting": "The river is patient. Your tackle should be too."
+    },
+    "tank_look": {
+      "water": [
+        "#b0a274",
+        "#706646",
+        "#3c3624"
+      ],
+      "floor": "#8a7650",
+      "floor_dots": [
+        "#9e8a62",
+        "#6e5e3e"
+      ],
+      "pieces": [
+        {
+          "type": "reeds",
+          "x": 0.07,
+          "size": 1,
+          "colour": "#7a8a3a"
+        },
+        {
+          "type": "rocks",
+          "x": 0.5,
+          "size": 0.6,
+          "colour": "#9a8a6a"
+        },
+        {
+          "type": "reeds",
+          "x": 0.9,
+          "size": 1.1,
+          "colour": "#6a7a32"
+        }
+      ]
     }
   },
   {
@@ -14035,6 +18300,38 @@ defineContent("locations.json", [
       "name": "Luana",
       "role": "River guide with a dugout canoe",
       "greeting": "Everything here bites. The trick is choosing what."
+    },
+    "tank_look": {
+      "water": [
+        "#8f6e3c",
+        "#4e3a1e",
+        "#28190c"
+      ],
+      "floor": "#3e2c18",
+      "floor_dots": [
+        "#54402a",
+        "#2a1e10"
+      ],
+      "pieces": [
+        {
+          "type": "roots",
+          "x": 0.2,
+          "size": 1.1,
+          "colour": "#3a2814"
+        },
+        {
+          "type": "leaves",
+          "x": 0.5,
+          "size": 1,
+          "colour": "#8a5a2a"
+        },
+        {
+          "type": "roots",
+          "x": 0.82,
+          "size": 1,
+          "colour": "#33230f"
+        }
+      ]
     }
   },
   {
@@ -14063,6 +18360,38 @@ defineContent("locations.json", [
       "name": "Arman",
       "role": "Net mender on the shore",
       "greeting": "Big water, little secrets. Show me your gear."
+    },
+    "tank_look": {
+      "water": [
+        "#8fa8a2",
+        "#4e6a66",
+        "#2a3e3c"
+      ],
+      "floor": "#8a8676",
+      "floor_dots": [
+        "#a4a090",
+        "#6e6a5c"
+      ],
+      "pieces": [
+        {
+          "type": "shells",
+          "x": 0.28,
+          "size": 1,
+          "colour": "#d8d0bc"
+        },
+        {
+          "type": "rocks",
+          "x": 0.58,
+          "size": 0.8,
+          "colour": "#7a7c74"
+        },
+        {
+          "type": "shells",
+          "x": 0.82,
+          "size": 0.8,
+          "colour": "#c8bfa8"
+        }
+      ]
     }
   },
   {
@@ -14091,6 +18420,44 @@ defineContent("locations.json", [
       "name": "Dot",
       "role": "Owns the marina bait shop",
       "greeting": "Walleye capital of the world, hon. Let's get you one."
+    },
+    "tank_look": {
+      "water": [
+        "#7fae70",
+        "#3e6a40",
+        "#203a22"
+      ],
+      "floor": "#5a5440",
+      "floor_dots": [
+        "#6e6850",
+        "#46402e"
+      ],
+      "pieces": [
+        {
+          "type": "plants",
+          "x": 0.08,
+          "size": 0.9,
+          "colour": "#3e7a3a"
+        },
+        {
+          "type": "log",
+          "x": 0.35,
+          "size": 0.9,
+          "colour": "#4a3a26"
+        },
+        {
+          "type": "rocks",
+          "x": 0.76,
+          "size": 0.9,
+          "colour": "#7a7a6e"
+        },
+        {
+          "type": "shells",
+          "x": 0.78,
+          "size": 0.7,
+          "colour": "#2e2a22"
+        }
+      ]
     }
   },
   {
@@ -14118,6 +18485,39 @@ defineContent("locations.json", [
       "name": "Chikondi",
       "role": "Keeps a cichlid tank at the jetty",
       "greeting": "Hundreds of fish live here. Let's find yours."
+    },
+    "tank_look": {
+      "water": [
+        "#6cc0e6",
+        "#2d84b8",
+        "#185a86"
+      ],
+      "floor": "#d9c79a",
+      "floor_dots": [
+        "#c9b585",
+        "#e8dab4",
+        "#b8a273"
+      ],
+      "pieces": [
+        {
+          "type": "rocks",
+          "x": 0.15,
+          "size": 0.8,
+          "colour": "#7d8a8f"
+        },
+        {
+          "type": "rocks",
+          "x": 0.72,
+          "size": 1.5,
+          "colour": "#6a777c"
+        },
+        {
+          "type": "rocks",
+          "x": 0.86,
+          "size": 1.2,
+          "colour": "#8d989b"
+        }
+      ]
     }
   },
   {
@@ -14146,6 +18546,38 @@ defineContent("locations.json", [
       "name": "Haru",
       "role": "Harbor master who fishes on his breaks",
       "greeting": "The breakwater teaches. I only translate."
+    },
+    "tank_look": {
+      "water": [
+        "#6f9ea6",
+        "#356670",
+        "#1a3a42"
+      ],
+      "floor": "#5a5a52",
+      "floor_dots": [
+        "#6e6e64",
+        "#46463e"
+      ],
+      "pieces": [
+        {
+          "type": "pilings",
+          "x": 0.18,
+          "size": 1,
+          "colour": "#4a3e30"
+        },
+        {
+          "type": "shells",
+          "x": 0.5,
+          "size": 0.8,
+          "colour": "#b8b0a0"
+        },
+        {
+          "type": "pilings",
+          "x": 0.8,
+          "size": 1,
+          "colour": "#42362a"
+        }
+      ]
     }
   },
   {
@@ -14173,6 +18605,44 @@ defineContent("locations.json", [
       "name": "Sal",
       "role": "Has fished the same rock for thirty years",
       "greeting": "Tide's turning. Here's how you make it count."
+    },
+    "tank_look": {
+      "water": [
+        "#7eaca6",
+        "#3c6e6c",
+        "#1e3e3e"
+      ],
+      "floor": "#b0a684",
+      "floor_dots": [
+        "#c4ba98",
+        "#948a6a"
+      ],
+      "pieces": [
+        {
+          "type": "rocks",
+          "x": 0.1,
+          "size": 1.3,
+          "colour": "#6e706a"
+        },
+        {
+          "type": "rocks",
+          "x": 0.3,
+          "size": 1,
+          "colour": "#7e807a"
+        },
+        {
+          "type": "seagrass",
+          "x": 0.58,
+          "size": 0.9,
+          "colour": "#5a8a3a"
+        },
+        {
+          "type": "rocks",
+          "x": 0.86,
+          "size": 1.4,
+          "colour": "#64665e"
+        }
+      ]
     }
   },
   {
@@ -14198,6 +18668,26 @@ defineContent("locations.json", [
       "name": "Captain Rosa",
       "role": "Runs the charter boat to the wreck",
       "greeting": "Everything big lives on that wreck. Let's go get it."
+    },
+    "tank_look": {
+      "water": [
+        "#24506a",
+        "#122f42",
+        "#08161f"
+      ],
+      "floor": "#3a3a34",
+      "floor_dots": [
+        "#4a4a42",
+        "#2a2a26"
+      ],
+      "pieces": [
+        {
+          "type": "wreck",
+          "x": 0.72,
+          "size": 1,
+          "colour": "#1c2a2e"
+        }
+      ]
     }
   },
   {
@@ -14226,6 +18716,45 @@ defineContent("locations.json", [
       "name": "Benny",
       "role": "Flats guide with a sunburn and a smile",
       "greeting": "Grass flats, open blue, and you in the middle."
+    },
+    "tank_look": {
+      "water": [
+        "#7fe0de",
+        "#2fb1c0",
+        "#167c96"
+      ],
+      "floor": "#f0e6c8",
+      "floor_dots": [
+        "#e2d6b2",
+        "#fff6dc",
+        "#d6c79c"
+      ],
+      "pieces": [
+        {
+          "type": "coral",
+          "x": 0.14,
+          "size": 1,
+          "colour": "#e46f6a"
+        },
+        {
+          "type": "sea_fan",
+          "x": 0.34,
+          "size": 1,
+          "colour": "#9b5bb5"
+        },
+        {
+          "type": "brain_coral",
+          "x": 0.64,
+          "size": 1,
+          "colour": "#c9a56b"
+        },
+        {
+          "type": "coral",
+          "x": 0.86,
+          "size": 0.8,
+          "colour": "#f2a24b"
+        }
+      ]
     }
   },
   {
@@ -14254,6 +18783,44 @@ defineContent("locations.json", [
       "name": "Amina",
       "role": "Dive-boat skipper who knows the reef wall",
       "greeting": "The reef drops away fast. So should your doubts."
+    },
+    "tank_look": {
+      "water": [
+        "#6ad0d0",
+        "#2a9aa8",
+        "#14607a"
+      ],
+      "floor": "#e8dcb8",
+      "floor_dots": [
+        "#d8caa0",
+        "#f4ecd4"
+      ],
+      "pieces": [
+        {
+          "type": "seagrass",
+          "x": 0.12,
+          "size": 1,
+          "colour": "#4e9a4a"
+        },
+        {
+          "type": "seagrass",
+          "x": 0.4,
+          "size": 0.8,
+          "colour": "#5aa852"
+        },
+        {
+          "type": "brain_coral",
+          "x": 0.72,
+          "size": 0.9,
+          "colour": "#b89a6a"
+        },
+        {
+          "type": "coral",
+          "x": 0.9,
+          "size": 0.9,
+          "colour": "#d86a8a"
+        }
+      ]
     }
   },
   {
@@ -14282,6 +18849,48 @@ defineContent("locations.json", [
       "name": "Mere",
       "role": "Rock-fishing elder on the harbour ledges",
       "greeting": "Kia ora. Let's see what the harbour wants today."
+    },
+    "tank_look": {
+      "water": [
+        "#4d8f85",
+        "#24564f",
+        "#0f2b27"
+      ],
+      "floor": "#4b4a3c",
+      "floor_dots": [
+        "#5d5c4a",
+        "#3a392e"
+      ],
+      "pieces": [
+        {
+          "type": "rocks",
+          "x": 0.2,
+          "size": 1,
+          "colour": "#55574c"
+        },
+        {
+          "type": "kelp",
+          "x": 0.08
+        },
+        {
+          "type": "kelp",
+          "x": 0.3
+        },
+        {
+          "type": "kelp",
+          "x": 0.62
+        },
+        {
+          "type": "rocks",
+          "x": 0.7,
+          "size": 1.1,
+          "colour": "#4d4f45"
+        },
+        {
+          "type": "kelp",
+          "x": 0.9
+        }
+      ]
     }
   }
 ]);

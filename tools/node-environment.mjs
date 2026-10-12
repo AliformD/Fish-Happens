@@ -63,6 +63,8 @@ const NAMES_THE_TOOLS_USE = [
     "canBuyJournalInfo", "listJournalRumours", "livesAtCurrentLocation",
     "WILDLIFE_ANIMALS", "WILDLIFE_ANIMALS_WITH_CALLS", "getWildlifeConfig", "wildlifeAnimalsAt", "wildlifeCallAt", "rollWildlifeWaitMs", "pickWildlifeAnimal", "rollWildlife",
     "getTitleConfig", "describeTitleName", "listTitles", "hasEarnedTitle", "getEquippedTitleLocation",
+    "getTankLookState", "unlockMasteredTankLooks", "listTankLooks", "chooseTankLook", "getChosenTankLook",
+    "computeTankFishLength", "FISH_LOOK_WORDS",
     "isTitleActiveHere", "equipTitle", "computeTitleSellBonus", "computeBoatRentalCost", "computeBoatPurchaseCost",
     "countRevealedRequirements", "estimateFishValue", "listDiscoveredMarketTargets",
     "describeBonusLabel", "describeBonusDetails", "computeSellAllBonus", "computeLargestLivewellCapacity",

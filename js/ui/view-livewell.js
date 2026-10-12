@@ -75,6 +75,8 @@ function makeLivewellCard(app, storedItem) {
     const catchable = store.byId[storedItem.contentId];
 
     const card = makeElement("div", "catch-card");
+    // Lets the tank find this card when you tap its fish.
+    card.dataset.instanceId = storedItem.instanceId;
 
     // The save refers to content that has been removed or renamed.
     if (!catchable) {
@@ -341,6 +343,9 @@ function renderLivewellSection(app, container) {
 
     const used = getUsedSlots(gameState, "livewell");
     const capacity = getCapacity(app.store, gameState, "livewell");
+
+    // The tank, with your fish swimming in it (view-livewell-tank.js).
+    container.appendChild(makeLivewellTank(app));
 
     if (livewell.length === 0) {
         container.appendChild(makePanel("Livewell (0 of " + capacity + ")", [

@@ -29,6 +29,22 @@
       "hook": "shiner_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#7a3e32",
+        "side": "#a85a48",
+        "belly": "#e2c0b0",
+        "fins": "#8a4a3c"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#e8d8d0",
+      "marks": [
+        {
+          "type": "fin_edge",
+          "colour": "#2a3a5a"
+        }
+      ]
     }
   },
   {
@@ -62,6 +78,24 @@
       "hook": "heavy_casting_jig_lure",
       "rig": "high_low_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a4e48",
+        "side": "#9a8c80",
+        "belly": "#dcd2c8",
+        "fins": "#6a5850"
+      },
+      "marks": [
+        {
+          "type": "side_stripe",
+          "colour": "#c0a060"
+        },
+        {
+          "type": "fin_edge",
+          "colour": "#e8e0d8"
+        }
+      ]
     }
   },
   {
@@ -97,6 +131,16 @@
       "hook": "sardine_bait",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
+    },
+    "look": {
+      "colours": {
+        "back": "#5a5236",
+        "side": "#8a7e58",
+        "belly": "#c8bc98",
+        "fins": "#4e4630"
+      },
+      "pattern": "mottle",
+      "pattern_colour": "#2e2a1e"
     }
   }
 ]
