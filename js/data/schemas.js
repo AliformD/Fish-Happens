@@ -312,9 +312,15 @@ const SCHEMAS = {
             // The dock character who gives Gear Helper advice here: name,
             // who they are, and a line or two they open with. See
             // js/ui/view-gear-helper.js. (Angel, 2026-10-09.)
-            helper:                { required: false, kind: "object" }
+            helper:                { required: false, kind: "object" },
+
+            // What this place looks like on the Fish tab: the far shore,
+            // things close to you, the water's colour and one small thing
+            // that moves. See js/game/venue-scene.js. Left out, the place
+            // keeps the plain look of its tier. (Angel, 2026-10-12.)
+            scene:                 { required: false, kind: "object" }
         },
-        wholeEntryChecks: ["boatDepthsMustBeOffered", "helperNeedsNameAndLine"]
+        wholeEntryChecks: ["boatDepthsMustBeOffered", "helperNeedsNameAndLine", "sceneMustBeDrawable"]
     },
 
     tacklebox: {

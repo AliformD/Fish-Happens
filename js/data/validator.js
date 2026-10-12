@@ -635,6 +635,15 @@ const WHOLE_ENTRY_CHECKS = {
         }
     },
 
+    sceneMustBeDrawable: function (report, context, fileName, entryLabel, entry) {
+        if (entry.scene === undefined || typeof findVenueSceneProblems !== "function") {
+            return;
+        }
+        for (const found of findVenueSceneProblems(entry.scene)) {
+            report.warning(fileName, entryLabel, "scene" + (found.path ? "." + found.path : ""), found.problem);
+        }
+    },
+
     weatherStatesMustBeReal: function (report, context, fileName, entryLabel, entry) {
         const allowedStates = context.vocabulary.weather_states || [];
         const allowedDayTypes = Object.keys(entry.day_types || {});

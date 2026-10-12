@@ -1,0 +1,1027 @@
+// ---------------------------------------------------------------------------
+// venue-scenery.js
+// What makes each place look like itself (Angel, 2026-10-12): the far shore,
+// its landmarks, the colour of the water, something close to you at the edge
+// of the picture, small things that move all the time, and the animals that
+// live there. Concepts and sketches: https://claude.ai/artifact/HgVN2unM7sCLufiUHtbi5o
+//
+// What a place looks like is DATA, not code: the "scene" entry of each
+// location in data/locations.json lists building blocks by name, with a few
+// numbers and colours each. This file knows how to draw every block, so a
+// new place can be put together without new code. A place with no scene
+// keeps the plain look of its tier. js/game/venue-scene.js lists the block
+// names (the content check uses it), and VENUE_SCENE_BLOCKS there must match
+// the blocks drawn here.
+//
+// How it stays fast on phones (js/ui/water-scene.js does the copying):
+//   - far blocks are painted once, into the same hidden background picture
+//     the sky lives in, so after that they cost nothing per frame;
+//   - near blocks are painted once into a second hidden picture, and only
+//     the corners that have something in them are copied each frame;
+//   - ambient bits (a sailboat, fireflies, floating sticks) and the animals
+//     are a few small shapes, painted every frame, one animal at a time.
+//
+// Every painter works in page pixels. Sizes come from the bound geometry:
+// W is the width, H the height the action is laid out in (the part not
+// covered by the catch panel), horizonY where water meets sky.
+// ---------------------------------------------------------------------------
+
+const VenueScenery = (function () {
+    "use strict";
+
+    // The picture being painted right now. Set by bind() before every call,
+    // so the painters below can be written plainly.
+    let ctx = null;
+    let W = 0;
+    let H = 0;
+    let horizonY = 0;
+    let venue = null;
+    let skyAtHorizon = "#9fc9c2";
+
+    function bind(context, geometry, scene) {
+        ctx = context;
+        W = geometry.width;
+        H = geometry.height;
+        horizonY = geometry.horizonY;
+        venue = scene;
+        skyAtHorizon = geometry.skyAtHorizon || skyAtHorizon;
+    }
+
+    // The width near things are sized by (the same rule as frameWidth in
+    // water-scene.js), and where a share of the water sits: 0 at the
+    // horizon, 1 at the bottom of the stage.
+    function fw() {
+        return Math.min(W, H * 1.1);
+    }
+    function waterY(share) {
+        return horizonY + (H - horizonY) * share;
+    }
+
+    // Far things fade toward the colour of the sky at the horizon (haze).
+    function hazed(colour, amount) {
+        return mix(colour, skyAtHorizon, amount);
+    }
+
+    function rnd(i) {
+        const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+        return s - Math.floor(s);
+    }
+
+    function mix(hexA, hexB, t) {
+        const a = parseInt(hexA.slice(1), 16), b = parseInt(hexB.slice(1), 16);
+        const r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+        const g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+        const bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+        return "#" + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);
+    }
+
+    // ---------------------------------------------------------------------------
+    // The venues. This is the shape the plan proposes for a "scene" entry in
+    // data/locations.json: building blocks picked by name, so a new venue can be
+    // put together from existing pieces without new code.
+    // ---------------------------------------------------------------------------
+    // ---- Far-side building blocks (painted once, into the background) ----
+    function tree(c, style, x, base, h, colour, i) {
+        c.fillStyle = colour;
+        if (style === "cypress") {
+            // Bald cypress: a straight trunk flaring at the foot, a flat,
+            // ragged crown.
+            c.beginPath();
+            c.moveTo(x - h * 0.09, base); c.lineTo(x - h * 0.025, base - h * 0.25); c.lineTo(x - h * 0.02, base - h * 0.8);
+            c.lineTo(x + h * 0.02, base - h * 0.8); c.lineTo(x + h * 0.025, base - h * 0.25); c.lineTo(x + h * 0.09, base);
+            c.fill();
+            for (let k = 0; k < 5; k++) {
+                c.beginPath();
+                c.ellipse(x + (rnd(i * 7 + k) - 0.5) * h * 0.5, base - h * (0.62 + rnd(i * 3 + k) * 0.4), h * (0.14 + rnd(i + k) * 0.12), h * 0.07, 0, 0, 7);
+                c.fill();
+            }
+        } else if (style === "round") {
+            c.beginPath(); c.arc(x, base - h * 0.55, h * 0.45, 0, 7); c.arc(x + h * 0.3, base - h * 0.4, h * 0.35, 0, 7); c.fill();
+            c.fillRect(x - 1, base - h * 0.3, 2, h * 0.3);
+        } else if (style === "jungle") {
+            c.beginPath(); c.arc(x, base - h * 0.5, h * 0.5, 0, 7); c.arc(x + h * 0.4, base - h * 0.35, h * 0.42, 0, 7); c.fill();
+            if (rnd(i + 40) > 0.82) {
+                // An emergent giant sticking up out of the canopy.
+                c.fillRect(x - 1.5, base - h * 1.6, 3, h * 1.2);
+                c.beginPath(); c.ellipse(x, base - h * 1.65, h * 0.6, h * 0.22, 0, 0, 7); c.fill();
+            }
+        } else if (style === "liveoak") {
+            // Live oak: short, thick trunk and a wide, low, lumpy crown,
+            // wider than it is tall.
+            c.beginPath(); c.moveTo(x - h * 0.09, base); c.lineTo(x - h * 0.04, base - h * 0.3); c.lineTo(x - h * 0.22, base - h * 0.45);
+            c.lineTo(x, base - h * 0.36); c.lineTo(x + h * 0.24, base - h * 0.47); c.lineTo(x + h * 0.05, base - h * 0.3); c.lineTo(x + h * 0.09, base); c.fill();
+            c.beginPath();
+            for (let k = 0; k < 6; k++) {
+                c.ellipse(x + (k - 2.5) * h * 0.22, base - h * (0.48 + rnd(i * 4 + k) * 0.22), h * (0.26 + rnd(i + k * 7) * 0.12), h * 0.2, 0, 0, 7);
+            }
+            c.fill();
+        } else if (style === "juniper") {
+            // Ashe juniper ("cedar"): a dark, bushy, rounded cone.
+            c.beginPath(); c.moveTo(x - h * 0.28, base); c.quadraticCurveTo(x - h * 0.3, base - h * 0.6, x, base - h);
+            c.quadraticCurveTo(x + h * 0.3, base - h * 0.6, x + h * 0.28, base); c.fill();
+        } else if (style === "palms") {
+            palm(c, x, base, h, colour, i);
+        } else if (style === "mangrove") {
+            c.beginPath(); c.ellipse(x, base - h * 0.55, h * 0.9, h * 0.45, 0, 0, 7); c.fill();
+            c.strokeStyle = colour; c.lineWidth = 1;
+            c.beginPath();
+            for (let k = -2; k <= 2; k++) { c.moveTo(x + k * h * 0.25, base - h * 0.3); c.lineTo(x + k * h * 0.35, base); }
+            c.stroke();
+        } else if (style === "dunes") {
+            c.beginPath(); c.ellipse(x, base, h * 2.2, h * 0.7, 0, Math.PI, 0); c.fill();
+        }
+    }
+
+    function palm(c, x, base, h, colour, i) {
+        const lean = (rnd(i + 3) - 0.5) * h * 0.5;
+        c.strokeStyle = colour; c.lineWidth = Math.max(1.5, h * 0.05); c.lineCap = "round";
+        c.beginPath(); c.moveTo(x, base); c.quadraticCurveTo(x + lean * 0.2, base - h * 0.6, x + lean, base - h); c.stroke();
+        c.lineWidth = Math.max(1.2, h * 0.04);
+        const tx = x + lean, ty = base - h;
+        for (let k = 0; k < 6; k++) {
+            const a = -Math.PI + k * (Math.PI / 5) + (rnd(i + k) - 0.5) * 0.3;
+            const len = h * (0.35 + rnd(i * 2 + k) * 0.15);
+            c.beginPath(); c.moveTo(tx, ty);
+            c.quadraticCurveTo(tx + Math.cos(a) * len * 0.6, ty + Math.sin(a) * len * 0.6 - len * 0.2, tx + Math.cos(a) * len, ty + Math.sin(a) * len * 0.5 + len * 0.25);
+            c.stroke();
+        }
+    }
+
+    const FAR = {
+        treeline(c, o) {
+            const h = H * o.height, base = horizonY - H * (o.lift || 0);
+            const from = (o.from || 0) * W, to = (o.to === undefined ? 1 : o.to) * W;
+            const colour = hazed(o.colour, 0.08);
+            // A solid band under the trees so there are never gaps of sky.
+            if (o.style !== "palms" && o.style !== "dunes") {
+                c.fillStyle = colour;
+                c.fillRect(from, base - h * 0.12, to - from, h * 0.12 + 1);
+            }
+            const step = o.style === "liveoak" ? h * 0.9 : o.style === "juniper" ? h * 0.5 : o.style === "palms" ? h * (0.55 + (o.gap || 0)) : o.style === "cypress" ? h * 0.22 : o.style === "dunes" ? h * 2.5 : h * 0.5;
+            let i = 0;
+            for (let x = from - step * 0.5; x < to + step; x += step * (0.7 + rnd(i) * 0.6), i++) {
+                const th = h * (0.7 + rnd(i + 99) * 0.45);
+                tree(c, o.style, x, base, th, colour, i);
+                if (o.moss && o.style === "cypress") {
+                    c.strokeStyle = "rgba(150,165,140,0.35)"; c.lineWidth = 1;
+                    c.beginPath();
+                    for (let k = 0; k < 4; k++) {
+                        const mx = x + (rnd(i * 5 + k) - 0.5) * th * 0.5, my = base - th * (0.6 + rnd(i + k * 3) * 0.3);
+                        c.moveTo(mx, my); c.lineTo(mx + 1, my + th * (0.12 + rnd(k + i) * 0.15));
+                    }
+                    c.stroke();
+                }
+            }
+            if (o.style === "cypress") {
+                // Reflections of the near bank darken the water under it.
+                const g = c.createLinearGradient(0, base, 0, base + h * 0.5);
+                g.addColorStop(0, "rgba(10,20,12,0.55)"); g.addColorStop(1, "rgba(10,20,12,0)");
+                c.fillStyle = g; c.fillRect(from, base, to - from, h * 0.5);
+            }
+        },
+        bank(c, o) {
+            const from = (o.from || 0) * W, to = (o.to === undefined ? 1 : o.to) * W;
+            c.fillStyle = o.colour;
+            const top = horizonY - H * (o.lift || 0) - 1;
+            c.beginPath(); c.moveTo(from, top);
+            for (let x = from; x <= to; x += 8) c.lineTo(x, top + H * o.depth * (0.6 + 0.4 * Math.sin(x * 0.05)));
+            c.lineTo(to, top); c.closePath(); c.fill();
+        },
+        hills(c, o) {
+            const from = (o.from || 0) * W, to = (o.to === undefined ? 1 : o.to) * W;
+            c.fillStyle = hazed(o.colour, 0.25); c.beginPath(); c.moveTo(from, horizonY);
+            for (let x = from; x <= to + 5; x += 5) c.lineTo(x, horizonY - H * o.height * (0.6 + 0.4 * Math.sin(x * o.freq + 1)) - Math.sin(x * o.freq * 3.7) * H * o.height * 0.15);
+            c.lineTo(to, horizonY); c.closePath(); c.fill();
+        },
+        mountains(c, o) {
+            c.fillStyle = hazed(o.colour, o.haze || 0); c.beginPath(); c.moveTo(0, horizonY);
+            const s = o.seed || 1;
+            for (let x = 0; x <= W + 10; x += 10) {
+                const n = Math.sin(x * 0.007 + s) * 0.5 + Math.sin(x * 0.019 + s * 2) * 0.3 + (rnd(Math.floor(x / 10) + s * 100) - 0.5) * 0.12;
+                c.lineTo(x, horizonY - H * o.height * (0.55 + n * 0.6));
+            }
+            c.lineTo(W, horizonY); c.closePath(); c.fill();
+        },
+        reach(c, o) {
+            // One bank of the river, from the screen edge curving away to
+            // where the river bends out of sight at the horizon. Both banks
+            // together show the water going somewhere, which is what makes
+            // it read as a RIVER rather than a lake.
+            const right = o.side === "right";
+            const endX = W * o.end, edgeY = waterY(o.reach);
+            const edgeX = right ? W : 0;
+            const cx = edgeX + (endX - edgeX) * 0.3, cy = horizonY + (edgeY - horizonY) * (o.bulge || 0.3);
+            const treeTop = H * 0.14;
+            function at(t) {
+                const u = 1 - t;
+                return { x: u * u * edgeX + 2 * u * t * cx + t * t * endX, y: u * u * edgeY + 2 * u * t * cy + t * t * horizonY };
+            }
+            c.fillStyle = o.ground;
+            c.beginPath(); c.moveTo(edgeX, edgeY + 6); c.quadraticCurveTo(cx, cy, endX, horizonY);
+            c.lineTo(edgeX, horizonY); c.closePath(); c.fill();
+            // An uneven pale edge of mud and roots where bank meets water.
+            c.fillStyle = "rgba(150,140,100,0.55)";
+            for (let i = 0; i < 40; i++) {
+                const t = i / 39, p = at(t), size = (1 - t) * 5 + 1;
+                c.beginPath(); c.ellipse(p.x, p.y + 1, size * (1 + rnd(i + 7)), size * 0.5, 0, 0, 7); c.fill();
+            }
+            for (let i = 0; i < 22; i++) {
+                const share = i / 21;
+                const t = share * share * 0.25 + share * 0.75;
+                const p = at(t);
+                const h = treeTop * (1 - t * 0.8) * (0.75 + rnd(i + (right ? 300 : 0)) * 0.5);
+                const x = p.x + (right ? 1 : -1) * h * 0.25;
+                const style = o.cypress && rnd(i + 11) > 0.6 ? "cypress" : o.style;
+                tree(c, style, x, p.y - 1, h, hazed(o.colour, t * 0.35), i + 50 + (right ? 300 : 0));
+            }
+        },
+        bluff(c, o) {
+            // Pale limestone ledges along the far bank, in steps, like the
+            // banks of Hill Country rivers. Seeing the rock layers this
+            // clearly is what tells you the other side is close.
+            const top = horizonY - H * o.height;
+            c.fillStyle = o.colour; c.beginPath(); c.moveTo(0, horizonY);
+            for (let x = 0; x <= W + 8; x += 8) c.lineTo(x, top + Math.sin(x * 0.02) * H * 0.008 + rnd(Math.floor(x / 8)) * H * 0.006);
+            c.lineTo(W, horizonY); c.closePath(); c.fill();
+            c.strokeStyle = "rgba(90,80,60,0.45)"; c.lineWidth = 1.2; c.beginPath();
+            for (let layer = 1; layer < 4; layer++) {
+                const y = top + (horizonY - top) * layer / 4 + 1;
+                for (let x = 0; x < W; x += 30) { const len = 10 + rnd(x + layer * 50) * 24; c.moveTo(x, y + rnd(x + layer) * 2); c.lineTo(x + len, y + rnd(x + layer + 9) * 2); }
+            }
+            c.stroke();
+            // Shadowed undercut right at the waterline.
+            c.fillStyle = "rgba(60,54,40,0.55)"; c.fillRect(0, horizonY - 3, W, 3);
+            // Its pale reflection.
+            const g = c.createLinearGradient(0, horizonY, 0, horizonY + H * o.height * 0.9);
+            g.addColorStop(0, "rgba(210,198,162,0.35)"); g.addColorStop(1, "rgba(210,198,162,0)");
+            c.fillStyle = g; c.fillRect(0, horizonY, W, H * o.height * 0.9);
+        },
+        sandbar(c, o) {
+            const x = W * o.x, y = waterY(0.035), w = W * o.w;
+            c.fillStyle = hazed(o.colour, 0.1); c.beginPath(); c.ellipse(x, y, w / 2, H * 0.008, 0, Math.PI, 0); c.fill();
+            c.fillStyle = "rgba(20,30,20,0.5)";
+            c.fillRect(x - w * 0.2, y - H * 0.006, w * 0.25, 1.5);
+        },
+        knees(c, o) {
+            c.fillStyle = o.colour;
+            for (let i = 0; i < 18; i++) {
+                const x = W * (o.from + (o.to - o.from) * rnd(i + 7));
+                const y = waterY(0.015 + rnd(i + 20) * o.band);
+                const h = 4 + rnd(i + 30) * 7 * (1 + (y - horizonY) / (H - horizonY));
+                c.beginPath(); c.moveTo(x - h * 0.35, y); c.quadraticCurveTo(x, y - h * 1.3, x + h * 0.35, y); c.fill();
+            }
+        },
+        log(c, o) {
+            // A fallen log in the water near the far bank. The turtles on it
+            // are painted every frame (paintTurtles) so they can slide off.
+            const x = W * o.x, y = waterY(0.08), len = fw() * 0.36;
+            c.save(); c.translate(x, y); c.rotate(-0.05);
+            c.fillStyle = "#5a4630"; c.beginPath(); c.ellipse(0, 0, len / 2, 5, 0, 0, 7); c.fill();
+            c.fillStyle = "#7a6446"; c.beginPath(); c.ellipse(len / 2 - 2, -0.5, 3, 4.5, 0, 0, 7); c.fill();
+            c.strokeStyle = "#5a4630"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-len * 0.25, -3); c.lineTo(-len * 0.32, -14); c.stroke();
+            c.restore();
+        },
+        pyramids(c, o) {
+            const x = W * o.x, s = H * o.size, y = horizonY - H * 0.012;
+            c.fillStyle = hazed(o.colour, 0.45);
+            c.beginPath(); c.moveTo(x - s, y); c.lineTo(x, y - s * 0.9); c.lineTo(x + s, y); c.fill();
+            c.beginPath(); c.moveTo(x + s * 0.6, y); c.lineTo(x + s * 1.25, y - s * 0.62); c.lineTo(x + s * 1.9, y); c.fill();
+            c.fillStyle = hazed("#8a6a40", 0.5);
+            c.beginPath(); c.moveTo(x, y - s * 0.9); c.lineTo(x + s, y); c.lineTo(x + s * 0.35, y); c.fill();
+        },
+        stilthouse(c, o) {
+            const x = W * o.x, y = horizonY + 2, s = H * 0.022;
+            c.fillStyle = "#3a2a1c";
+            for (let k = 0; k < 4; k++) c.fillRect(x - s + k * s * 0.66, y - s * 0.6, 1.5, s * 0.8);
+            c.fillRect(x - s * 1.1, y - s * 1.3, s * 2.2, s * 0.75);
+            c.fillStyle = "#6a4a2a"; c.beginPath(); c.moveTo(x - s * 1.4, y - s * 1.3); c.lineTo(x, y - s * 2.1); c.lineTo(x + s * 1.4, y - s * 1.3); c.fill();
+        },
+        mist(c, o) {
+            const g = c.createLinearGradient(0, horizonY - H * 0.07, 0, horizonY + H * 0.02);
+            g.addColorStop(0, "rgba(207,224,214,0)"); g.addColorStop(0.6, "rgba(207,224,214," + o.alpha + ")"); g.addColorStop(1, "rgba(207,224,214,0)");
+            c.fillStyle = g; c.fillRect(0, horizonY - H * 0.07, W, H * 0.09);
+        },
+        lighthouse(c, o) {
+            const x = W * o.x, base = horizonY - H * 0.006, h = H * 0.07;
+            c.fillStyle = hazed(o.body, 0.15);
+            c.beginPath(); c.moveTo(x - h * 0.1, base); c.lineTo(x - h * 0.065, base - h); c.lineTo(x + h * 0.065, base - h); c.lineTo(x + h * 0.1, base); c.fill();
+            c.fillStyle = o.top; c.fillRect(x - h * 0.08, base - h * 1.18, h * 0.16, h * 0.18);
+            c.beginPath(); c.moveTo(x - h * 0.1, base - h * 1.18); c.lineTo(x, base - h * 1.3); c.lineTo(x + h * 0.1, base - h * 1.18); c.fill();
+            c.fillStyle = "#e6b454"; c.fillRect(x - h * 0.04, base - h * 1.14, h * 0.08, h * 0.1);
+        },
+        oilrigs(c, o) {
+            c.strokeStyle = hazed("#2a3438", 0.35); c.fillStyle = c.strokeStyle; c.lineWidth = 1;
+            o.xs.forEach(function (sx, i) {
+                const x = W * sx, s = H * (0.018 + (i % 2) * 0.008), y = horizonY;
+                c.beginPath();
+                c.moveTo(x - s, y); c.lineTo(x - s * 0.8, y - s); c.moveTo(x + s, y); c.lineTo(x + s * 0.8, y - s);
+                c.moveTo(x - s, y - s * 0.5); c.lineTo(x + s, y - s * 0.5); c.stroke();
+                c.fillRect(x - s * 1.1, y - s * 1.3, s * 2.2, s * 0.35);
+                c.fillRect(x + s * 0.5, y - s * 2.6, 1.5, s * 1.3);
+                c.fillRect(x - s * 0.6, y - s * 1.8, s * 0.6, s * 0.5);
+            });
+        },
+        boulders(c) {
+            for (let i = 0; i < 14; i++) {
+                const x = W * rnd(i + 3), y = waterY(0.005 + rnd(i + 8) * 0.03), s = 3 + rnd(i) * 8;
+                c.fillStyle = i % 3 ? "#4e504a" : "#646258";
+                c.beginPath(); c.ellipse(x, y, s * 1.3, s * 0.8, 0, Math.PI, 0); c.fill();
+            }
+        },
+        baobab(c, o) {
+            const x = W * o.x, base = horizonY - 2, h = H * 0.07;
+            c.fillStyle = "#2a2a22";
+            c.beginPath(); c.moveTo(x - h * 0.22, base); c.lineTo(x - h * 0.15, base - h * 0.75); c.lineTo(x + h * 0.15, base - h * 0.75); c.lineTo(x + h * 0.22, base); c.fill();
+            c.strokeStyle = "#2a2a22"; c.lineWidth = 2; c.beginPath();
+            for (let k = 0; k < 6; k++) { const a = -Math.PI * (0.15 + k * 0.14); c.moveTo(x, base - h * 0.72); c.lineTo(x + Math.cos(a) * h * 0.45, base - h * 0.72 + Math.sin(a) * h * 0.35); }
+            c.stroke();
+        },
+        skyline(c, o) {
+            const from = o.from * W, to = o.to * W;
+            c.fillStyle = hazed(o.colour, 0.3);
+            let i = 0;
+            for (let x = from; x < to; i++) {
+                const w = 6 + rnd(i) * 14, h = H * (0.012 + rnd(i + 30) * 0.045);
+                c.fillRect(x, horizonY - h, w, h);
+                if (rnd(i + 70) > 0.9) c.fillRect(x + w / 2 - 1, horizonY - h - H * 0.03, 2, H * 0.03);
+                x += w + rnd(i + 5) * 3;
+            }
+        },
+        bridge(c, o) {
+            const x0 = W * o.x0, x1 = W * o.x1, y = horizonY - H * 0.012, tower = H * 0.05;
+            c.strokeStyle = hazed(o.colour, 0.35); c.lineWidth = 1.5;
+            c.beginPath();
+            c.moveTo(x0, y); c.lineTo(x1, y);
+            const t1 = x0 + (x1 - x0) * 0.25, t2 = x0 + (x1 - x0) * 0.75;
+            c.moveTo(t1, y + 4); c.lineTo(t1, y - tower); c.moveTo(t2, y + 4); c.lineTo(t2, y - tower);
+            c.moveTo(x0, y - tower * 0.2); c.quadraticCurveTo((t1 + x0) / 2, y - tower * 0.3, t1, y - tower);
+            c.quadraticCurveTo((t1 + t2) / 2, y + tower * 0.6, t2, y - tower);
+            c.quadraticCurveTo((t2 + x1) / 2, y - tower * 0.3, x1, y - tower * 0.2);
+            c.stroke();
+        },
+        cranes(c, o) {
+            c.strokeStyle = hazed(o.colour, 0.3); c.lineWidth = 1.5;
+            o.xs.forEach(function (sx) {
+                const x = W * sx, y = horizonY - 2, h = H * 0.06;
+                c.beginPath(); c.moveTo(x - h * 0.15, y); c.lineTo(x - h * 0.1, y - h); c.lineTo(x + h * 0.1, y - h); c.lineTo(x + h * 0.15, y);
+                c.moveTo(x - h * 0.5, y - h); c.lineTo(x + h * 0.25, y - h); c.lineTo(x + h * 0.6, y - h * 0.75); c.stroke();
+            });
+        },
+        breakwater(c, o) {
+            const y = waterY(o.y), from = W * o.from, to = W * o.to;
+            c.fillStyle = "#1a262a"; c.fillRect(from, y - 4, to - from, 5);
+            c.fillStyle = "#2a3a3e";
+            for (let x = from; x < to; x += 5) c.fillRect(x, y - 5 - rnd(x) * 2, 3, 2);
+            // Red harbour light at the end.
+            const lx = to - 3, h = H * 0.035;
+            c.fillStyle = o.light; c.fillRect(lx - 3, y - 4 - h, 6, h);
+            c.fillStyle = "#eaf4f2"; c.fillRect(lx - 3, y - 4 - h * 0.6, 6, h * 0.15);
+        },
+        jetty(c, o) {
+            // A line of black rock running out into the water, nearer at
+            // the right, smaller as it goes out.
+            const x0 = W * o.from, x1 = W * o.to, y0 = waterY(0.3), y1 = waterY(0.02);
+            for (let i = 0; i < 60; i++) {
+                const t = i / 59, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * Math.pow(t, 0.6);
+                const s = (18 - t * 14) * (0.7 + rnd(i) * 0.5) * (H / 800);
+                c.fillStyle = i % 2 ? "#141a1c" : "#202a2c";
+                c.beginPath(); c.ellipse(x, y, s * 1.5, s, rnd(i + 3) - 0.5, Math.PI, 0); c.fill();
+            }
+        },
+        marker(c, o) {
+            const x = W * o.x, y = waterY(0.05);
+            c.fillStyle = o.colour; c.fillRect(x - 3, y - 12, 6, 12);
+            c.fillStyle = "#e6e6e0"; c.fillRect(x - 3, y - 8, 6, 2);
+        },
+        volcano(c, o) {
+            // A wide, gentle, perfectly even volcano cone (like Rangitoto in
+            // Auckland's harbour).
+            const x = W * o.x, w = W * o.w, h = H * o.h, y = horizonY;
+            c.fillStyle = hazed(o.colour, 0.3);
+            c.beginPath(); c.moveTo(x - w / 2, y);
+            c.quadraticCurveTo(x - w * 0.18, y - h * 0.4, x - w * 0.06, y - h);
+            c.lineTo(x + w * 0.06, y - h);
+            c.quadraticCurveTo(x + w * 0.18, y - h * 0.4, x + w / 2, y); c.fill();
+        }
+    };
+
+    // ---- Near-side building blocks (painted once into the foreground) ---
+    const NEAR = {
+        branch(c) {
+            // An overhanging branch from the top left, dripping with
+            // Spanish moss: you are standing under the trees.
+            c.strokeStyle = "#0e1a10"; c.lineCap = "round";
+            c.lineWidth = 9; c.beginPath(); c.moveTo(-10, H * 0.05); c.quadraticCurveTo(W * 0.25, H * 0.02, W * 0.48, H * 0.1); c.stroke();
+            c.lineWidth = 4; c.beginPath(); c.moveTo(W * 0.2, H * 0.04); c.quadraticCurveTo(W * 0.3, H * 0.1, W * 0.36, H * 0.16); c.stroke();
+            c.fillStyle = "#0f2014";
+            for (let i = 0; i < 26; i++) {
+                const x = W * 0.48 * rnd(i + 1), y = H * (0.02 + 0.08 * rnd(i + 2));
+                c.beginPath(); c.ellipse(x, y, 10 + rnd(i) * 14, 5 + rnd(i + 9) * 4, 0, 0, 7); c.fill();
+            }
+            c.strokeStyle = "rgba(140,155,130,0.55)"; c.lineWidth = 1.2; c.beginPath();
+            for (let i = 0; i < 40; i++) {
+                const x = W * 0.46 * rnd(i + 11), y = H * (0.04 + 0.06 * rnd(i + 12)), len = H * (0.04 + rnd(i + 13) * 0.08);
+                c.moveTo(x, y); c.quadraticCurveTo(x + 3, y + len * 0.5, x + 1, y + len);
+            }
+            c.stroke();
+        },
+        oakbranch(c) {
+            // A live oak limb reaching in from the top left: you are in the
+            // shade at the water's edge.
+            c.strokeStyle = "#1a2416"; c.lineCap = "round";
+            c.lineWidth = 8; c.beginPath(); c.moveTo(-10, H * 0.06); c.quadraticCurveTo(W * 0.22, H * 0.0, W * 0.42, H * 0.07); c.stroke();
+            c.lineWidth = 3; c.beginPath(); c.moveTo(W * 0.18, H * 0.03); c.quadraticCurveTo(W * 0.26, H * 0.08, W * 0.3, H * 0.12); c.stroke();
+            for (let i = 0; i < 30; i++) {
+                const x = W * 0.44 * rnd(i + 1), y = H * (0.01 + 0.09 * rnd(i + 2));
+                c.fillStyle = i % 3 ? "#22381e" : "#2e4a26";
+                c.beginPath(); c.ellipse(x, y, 8 + rnd(i) * 10, 4 + rnd(i + 9) * 3, 0, 0, 7); c.fill();
+            }
+        },
+        ledge(c) {
+            // A shelf of pale limestone right at your feet, across the whole
+            // bottom of the picture, with grass on top. The water is just a
+            // narrow strip between two banks: a SMALL creek.
+            const y0 = H * 0.9, y1 = H * 0.935;
+            c.fillStyle = "#c9bc98"; c.beginPath(); c.moveTo(0, y0);
+            for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, y0 + (y1 - y0) * (x / W) + Math.sin(x * 0.05) * 3 + rnd(x) * 3);
+            c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
+            c.fillStyle = "#a89a78"; c.fillRect(0, H * 0.975, W, H * 0.025);
+            c.strokeStyle = "rgba(90,80,60,0.5)"; c.lineWidth = 1.2; c.beginPath();
+            for (let x = 0; x < W; x += 26) { c.moveTo(x, H * (0.955 + rnd(x) * 0.015)); c.lineTo(x + 14, H * (0.957 + rnd(x + 3) * 0.015)); }
+            c.stroke();
+            c.strokeStyle = "rgba(234,244,242,0.45)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, y0 - 1);
+            for (let x = 0; x <= W; x += 10) c.lineTo(x, y0 + (y1 - y0) * (x / W) - 1 + Math.sin(x * 0.05) * 3);
+            c.stroke();
+            c.strokeStyle = "#4a6a32"; c.lineWidth = 1.4; c.beginPath();
+            for (let i = 0; i < 30; i++) { const x = W * 0.3 * rnd(i + 4), b = H * (0.94 + rnd(i + 5) * 0.06); c.moveTo(x, b); c.lineTo(x + (rnd(i) - 0.5) * 8, b - H * (0.02 + rnd(i + 6) * 0.03)); }
+            c.stroke();
+        },
+        pricklypear(c, o) {
+            // Prickly pear cactus: flat round pads stacked on each other,
+            // with a few red-purple fruit on top. Very Central Texas.
+            const x = W * o.x, b = H * 0.95, s = W * 0.045;
+            const pads = [[0, 0, 1], [-0.9, -1.2, 0.85], [0.8, -1.3, 0.9], [-0.2, -2.4, 0.8], [1.5, -2.5, 0.7]];
+            pads.forEach(function (p, i) {
+                c.fillStyle = i % 2 ? "#4f7a3a" : "#5e8a42";
+                c.beginPath(); c.ellipse(x + p[0] * s, b + p[1] * s, s * 0.62 * p[2], s * 0.85 * p[2], (p[0]) * 0.25, 0, 7); c.fill();
+            });
+            c.fillStyle = "rgba(240,236,200,0.8)";
+            for (let i = 0; i < 18; i++) c.fillRect(x + (rnd(i) - 0.5) * s * 3, b - rnd(i + 3) * s * 3, 1.2, 1.2);
+            c.fillStyle = "#a8325a";
+            [[-0.3, -3.25], [0.1, -3.2], [1.6, -3.1]].forEach(function (f) { c.beginPath(); c.ellipse(x + f[0] * s, b + f[1] * s, s * 0.13, s * 0.18, 0, 0, 7); c.fill(); });
+        },
+        reeds(c, o) {
+            c.strokeStyle = o.colour; c.lineWidth = 2; c.lineCap = "round"; c.beginPath();
+            for (let i = 0; i < 34; i++) {
+                const x = W * 0.2 * rnd(i + 3) - 5, base = H + 4, h = H * (0.12 + rnd(i + 4) * 0.14);
+                c.moveTo(x, base); c.quadraticCurveTo(x + 4, base - h * 0.6, x + (rnd(i) - 0.3) * 18, base - h);
+            }
+            c.stroke();
+            c.fillStyle = "#3a2a18";
+            for (let i = 0; i < 4; i++) { const x = W * 0.15 * rnd(i + 70), y = H * (0.8 + rnd(i + 71) * 0.06); c.beginPath(); c.ellipse(x, y, 2.5, 7, 0, 0, 7); c.fill(); }
+        },
+        grass(c, o) {
+            c.fillStyle = "#1a2a16";
+            c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.12, H * 0.92, W * 0.22, H); c.lineTo(0, H); c.fill();
+            c.strokeStyle = o.colour; c.lineWidth = 1.5; c.beginPath();
+            for (let i = 0; i < 40; i++) { const x = W * 0.2 * rnd(i), base = H * 0.92 + rnd(i + 1) * H * 0.08; c.moveTo(x, base); c.lineTo(x + (rnd(i + 2) - 0.5) * 10, base - H * (0.03 + rnd(i + 3) * 0.05)); }
+            c.stroke();
+        },
+        papyrus(c, o) {
+            c.strokeStyle = o.colour; c.lineWidth = 1.6; c.beginPath();
+            const heads = [];
+            for (let i = 0; i < 16; i++) {
+                const x = W * 0.18 * rnd(i + 3), base = H + 2, h = H * (0.18 + rnd(i + 4) * 0.12), tip = x + (rnd(i) - 0.4) * 30;
+                c.moveTo(x, base); c.quadraticCurveTo(x + 2, base - h * 0.5, tip, base - h); heads.push([tip, base - h]);
+            }
+            c.stroke();
+            // The mop-head tufts that make papyrus papyrus.
+            c.lineWidth = 1; c.beginPath();
+            heads.forEach(function (p) {
+                for (let k = 0; k < 9; k++) { const a = -Math.PI * (0.05 + k * 0.1); c.moveTo(p[0], p[1]); c.lineTo(p[0] + Math.cos(a) * 14, p[1] + Math.sin(a) * 9); }
+            });
+            c.stroke();
+        },
+        lilypads(c) {
+            for (let i = 0; i < 5; i++) {
+                const x = W * (0.02 + rnd(i + 1) * 0.22), y = H * (0.8 + rnd(i + 2) * 0.16), r = W * (0.05 + rnd(i + 3) * 0.05);
+                c.fillStyle = "#2a5a2a"; c.beginPath(); c.ellipse(x, y, r, r * 0.32, 0, 0, 7); c.fill();
+                // The giant Amazon lily's turned-up rim.
+                c.strokeStyle = "#4a7a3a"; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y - 1, r, r * 0.32, 0, Math.PI * 0.95, Math.PI * 2.05); c.stroke();
+            }
+            c.fillStyle = "#e8d8e0"; c.beginPath(); c.arc(W * 0.12, H * 0.86, 5, 0, 7); c.fill();
+        },
+        rocks(c, o) {
+            for (let i = 0; i < 6; i++) {
+                const x = W * 0.25 * rnd(i + 1), y = H * (0.9 + rnd(i + 2) * 0.1), s = W * (0.05 + rnd(i) * 0.06);
+                c.fillStyle = i % 2 ? o.colour : "#243434"; c.beginPath(); c.ellipse(x, y, s, s * 0.6, 0, Math.PI, 0); c.fill();
+            }
+        },
+        sand(c, o) {
+            c.fillStyle = o.colour;
+            c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.14, H * 0.92, W * 0.26, H); c.lineTo(0, H); c.fill();
+            c.strokeStyle = "rgba(234,244,242,0.4)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.14, H * 0.92, W * 0.26, H); c.stroke();
+        },
+        boulder(c, o) {
+            c.fillStyle = o.colour; c.beginPath(); c.ellipse(W * 0.05, H * 0.98, W * 0.2, H * 0.1, 0, Math.PI, 0); c.fill();
+            c.fillStyle = "#5c5c54"; c.beginPath(); c.ellipse(W * 0.2, H, W * 0.1, H * 0.05, 0, Math.PI, 0); c.fill();
+        },
+        tetrapods(c) {
+            // The four-legged concrete blocks piled on Japanese breakwaters.
+            c.lineCap = "round";
+            for (let i = 0; i < 6; i++) {
+                const x = W * 0.28 * rnd(i + 1), y = H * (0.9 + rnd(i + 2) * 0.1), s = W * 0.055;
+                c.strokeStyle = i % 2 ? "#7a7a74" : "#5e5e5a"; c.lineWidth = s * 0.45;
+                c.save(); c.translate(x, y); c.rotate(rnd(i) * 3); c.beginPath();
+                for (let k = 0; k < 3; k++) { const a = k * Math.PI * 2 / 3; c.moveTo(0, 0); c.lineTo(Math.cos(a) * s, Math.sin(a) * s); }
+                c.moveTo(0, 0); c.lineTo(s * 0.2, -s * 0.5);
+                c.stroke(); c.restore();
+            }
+        },
+        blackrocks(c) {
+            for (let i = 0; i < 9; i++) {
+                const x = W * 0.32 * rnd(i + 1), y = H * (0.86 + rnd(i + 2) * 0.14), s = W * (0.05 + rnd(i) * 0.05);
+                c.fillStyle = i % 2 ? "#0e1416" : "#1a2224"; c.beginPath(); c.moveTo(x - s, y + s * 0.4); c.lineTo(x - s * 0.5, y - s * 0.6); c.lineTo(x + s * 0.4, y - s * 0.7); c.lineTo(x + s, y + s * 0.4); c.fill();
+            }
+        },
+        boatrail(c) {
+            // You are standing in a boat: its gunwale across the bottom.
+            c.fillStyle = "#e6e2d8"; c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.5, H * 0.95, W, H * 0.97); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+            c.fillStyle = "#2a5a7a"; c.fillRect(0, H * 0.985, W, H * 0.015);
+            c.strokeStyle = "#a0a8aa"; c.lineWidth = 3; c.beginPath(); c.moveTo(0, H * 0.87); c.quadraticCurveTo(W * 0.5, H * 0.92, W, H * 0.945); c.stroke();
+            c.lineWidth = 2; c.beginPath(); c.moveTo(W * 0.12, H * 0.875); c.lineTo(W * 0.12, H * 0.91); c.moveTo(W * 0.45, H * 0.905); c.lineTo(W * 0.45, H * 0.94); c.stroke();
+        },
+        frond(c) {
+            c.strokeStyle = "#163222"; c.lineWidth = 3; c.lineCap = "round";
+            for (let f = 0; f < 3; f++) {
+                const sx = -10, sy = H * (0.02 + f * 0.05), ex = W * (0.42 - f * 0.08), ey = H * (0.12 + f * 0.06);
+                c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(ex * 0.5, sy - 10, ex, ey); c.stroke();
+                c.lineWidth = 2; c.beginPath();
+                for (let k = 1; k < 14; k++) {
+                    const t = k / 14, x = sx + (ex - sx) * t, y = sy + (ey - sy) * t * t - 6 * Math.sin(Math.PI * t);
+                    c.moveTo(x, y); c.lineTo(x + 6, y + 18 * (1 - t * 0.5));
+                }
+                c.stroke(); c.lineWidth = 3;
+            }
+        },
+        wharf(c) {
+            c.fillStyle = "#3a2e22";
+            for (let i = 0; i < 4; i++) c.fillRect(W * (0.02 + i * 0.07), H * (0.78 + i * 0.015), W * 0.03, H);
+            c.fillStyle = "#4a3a2a"; c.beginPath(); c.moveTo(-5, H * 0.76); c.lineTo(W * 0.3, H * 0.83); c.lineTo(W * 0.3, H * 0.85); c.lineTo(-5, H * 0.79); c.fill();
+        },
+        pohutukawa(c) {
+            c.strokeStyle = "#1a1a12"; c.lineWidth = 6; c.lineCap = "round";
+            c.beginPath(); c.moveTo(-10, H * 0.12); c.quadraticCurveTo(W * 0.2, H * 0.06, W * 0.4, H * 0.12); c.stroke();
+            for (let i = 0; i < 24; i++) {
+                const x = W * 0.42 * rnd(i + 1), y = H * (0.05 + 0.1 * rnd(i + 2));
+                c.fillStyle = "#1c3a24"; c.beginPath(); c.ellipse(x, y, 12 + rnd(i) * 10, 6 + rnd(i + 3) * 4, 0, 0, 7); c.fill();
+                // Bright red summer flowers: the "New Zealand Christmas tree".
+                if (rnd(i + 40) > 0.4) { c.fillStyle = "#c8343a"; c.beginPath(); c.arc(x + 4, y - 2, 3, 0, 7); c.fill(); }
+            }
+        }
+    };
+
+    // ---- Turtles on the log ---------------------------------------------
+    // Red-eared sliders basking in a row. Big enough to read as turtles: a
+    // domed, patterned shell, legs, and the head stretched up with its
+    // yellow stripes. When the "turtles" animal plays they slide off one by
+    // one with a plop, and are back next time.
+    function paintTurtles(sz, slideT) {
+        if (!venue.turtles) return;
+        const lh = venue.far.find(function (p) { return p[0] === "log"; });
+        if (!lh) return;
+        const lx = W * lh[1].x, ly = waterY(0.08), len = fw() * 0.36;
+        const n = venue.turtles.count || 3;
+        for (let k = 0; k < n; k++) {
+            let x = lx - len * 0.3 + k * len * 0.26, y = ly - 5 + k * len * 0.26 * 0.05;
+            let tilt = 0, gone = false;
+            if (slideT !== null) {
+                const start = 0.12 + k * 0.22, p = (slideT - start) / 0.12;
+                if (p >= 1) gone = true;
+                else if (p > 0) { tilt = p * 0.9; x += p * 10 * sz; y += p * p * 12 * sz; }
+                const after = (slideT - start - 0.12) * 4;
+                if (after > 0) rings(x + 10 * sz, ly + 2, after, sz, 0.5);
+            }
+            if (gone) continue;
+            turtle(x, y, sz * 1.5, tilt);
+        }
+    }
+    function turtle(x, y, s, tilt) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(s, s);
+        ctx.fillStyle = "#26301a";
+        ctx.fillRect(-6, -1.5, 2.5, 3); ctx.fillRect(3, -1.5, 2.5, 3);
+        ctx.beginPath(); ctx.moveTo(-8, -1); ctx.lineTo(-11, 0.5); ctx.lineTo(-8, 0.5); ctx.fill();
+        // Neck and head stretched up and forward.
+        ctx.fillStyle = "#3a4426"; ctx.beginPath(); ctx.moveTo(6, -2); ctx.quadraticCurveTo(9, -5, 11, -6); ctx.lineTo(12, -4); ctx.quadraticCurveTo(9, -2.5, 7, 0); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(12, -5.6, 2.6, 1.7, -0.3, 0, 7); ctx.fill();
+        ctx.fillStyle = "#d8c048"; ctx.fillRect(8, -4.6, 3, 0.7); ctx.fillStyle = "#c83a2a"; ctx.fillRect(10.6, -5.2, 1.2, 0.8);
+        // The domed shell with its plate pattern and a pale rim.
+        ctx.fillStyle = "#3e4a2a"; ctx.beginPath(); ctx.ellipse(0, -1, 8, 6, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#7a8450"; ctx.lineWidth = 0.8; ctx.beginPath();
+        ctx.moveTo(-3, -1); ctx.lineTo(-2.5, -6.3); ctx.moveTo(3, -1); ctx.lineTo(2.5, -6.3); ctx.moveTo(-7, -3.5); ctx.lineTo(7, -3.5); ctx.stroke();
+        ctx.strokeStyle = "#b8a860"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(-8, -1); ctx.lineTo(8, -1); ctx.stroke();
+        ctx.restore();
+    }
+
+    // ---- Small things that move all the time (cheap) ----------------------
+    const AMBIENT = {
+        fireflies(s) {
+            for (let i = 0; i < 14; i++) {
+                const on = Math.sin(s * (1.3 + rnd(i) * 1.5) + i * 4);
+                if (on < 0.3) continue;
+                const x = W * rnd(i + 4) + Math.sin(s * 0.4 + i) * 12, y = horizonY - H * 0.12 + rnd(i + 5) * H * 0.2 + Math.cos(s * 0.5 + i) * 8;
+                ctx.fillStyle = "rgba(220,240,120," + ((on - 0.3) * 1.2).toFixed(2) + ")";
+                ctx.fillRect(x, y, 2.2, 2.2);
+            }
+        },
+        dragonflies(s) {
+            const x = W * 0.3 + Math.sin(s * 0.7) * W * 0.2 + Math.sin(s * 3.1) * 8, y = waterY(0.1) + Math.sin(s * 1.9) * 12;
+            ctx.strokeStyle = "rgba(40,80,90,0.9)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.stroke();
+            ctx.strokeStyle = "rgba(220,240,240,0.5)"; ctx.beginPath(); const f = Math.sin(s * 60) * 3; ctx.moveTo(x, y); ctx.lineTo(x - 2, y - 5 - f); ctx.moveTo(x, y); ctx.lineTo(x + 2, y - 5 + f); ctx.stroke();
+        },
+        debris(s) {
+            ctx.fillStyle = "rgba(60,46,26,0.9)";
+            for (let i = 0; i < 3; i++) {
+                const x = ((s * (14 + i * 5) + i * W * 0.37) % (W + 60)) - 30, y = waterY(0.12 + i * 0.12) + Math.sin(s * 2 + i) * 1.5;
+                ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(s * 0.5 + i) * 0.2);
+                if (i === 1) { ctx.fillRect(-12, -1.5, 24, 3); ctx.fillRect(4, -5, 1.5, 4); } else { ctx.beginPath(); ctx.ellipse(0, 0, 4, 2, 0, 0, 7); ctx.fill(); }
+                ctx.restore();
+            }
+        },
+        mistdrift(s) {
+            ctx.fillStyle = "rgba(207,224,214,0.12)";
+            for (let i = 0; i < 3; i++) { const x = ((s * 6 + i * W * 0.4) % (W + 200)) - 100; ctx.beginPath(); ctx.ellipse(x, waterY(0.04 + i * 0.03), W * 0.25, 8, 0, 0, 7); ctx.fill(); }
+        },
+        felucca(s) { sailboat(s, "felucca"); },
+        dhow(s) { sailboat(s, "dhow"); },
+        canoe(s) {
+            const x = ((s * 5) % (W + 80)) - 40, y = waterY(0.08) + Math.sin(s * 1.5);
+            ctx.fillStyle = "#2a1e14"; ctx.beginPath(); ctx.ellipse(x, y, 14, 2.4, 0, 0, Math.PI); ctx.fill();
+            ctx.fillRect(x - 2, y - 7, 3, 7); ctx.beginPath(); ctx.arc(x - 0.5, y - 8.5, 2, 0, 7); ctx.fill();
+            ctx.strokeStyle = "#2a1e14"; ctx.beginPath(); ctx.moveTo(x + 1, y - 5); ctx.lineTo(x + 8 + Math.sin(s * 2) * 2, y + 3); ctx.stroke();
+        },
+        freighter(s) {
+            const x = W * 0.05 + ((s * 2.5) % (W * 0.9)), y = horizonY - 1;
+            ctx.fillStyle = hazed("#2a3436", 0.35);
+            ctx.fillRect(x, y - 4, 46, 4); ctx.fillRect(x + 38, y - 10, 7, 6); ctx.fillRect(x + 2, y - 7, 6, 3);
+        },
+        ferry(s) {
+            const x = W - ((s * 4) % (W + 80)), y = waterY(0.06);
+            ctx.fillStyle = "#e8e6de"; ctx.fillRect(x, y - 6, 34, 6); ctx.fillRect(x + 6, y - 10, 20, 4);
+            ctx.fillStyle = "#2a5a8a"; ctx.fillRect(x, y - 1.5, 34, 1.5);
+        },
+        beam(s) {
+            const lh = (venue.far || []).find(function (p) { return p[0] === "lighthouse"; });
+            if (!lh) return;
+            const x = W * lh[1].x, y = horizonY - H * 0.006 - H * 0.07 * 1.09, a = Math.sin(s * 0.8);
+            ctx.fillStyle = "rgba(230,200,120," + (0.1 + Math.abs(a) * 0.12).toFixed(2) + ")";
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + a * W * 0.5, y - 8); ctx.lineTo(x + a * W * 0.5, y + 8); ctx.fill();
+        },
+        citylights(s) {
+            for (let i = 0; i < 30; i++) {
+                if (Math.sin(s * 0.3 + i * 7) < -0.6) continue;
+                ctx.fillStyle = i % 5 ? "rgba(240,210,140,0.8)" : "rgba(200,60,60,0.9)";
+                ctx.fillRect(W * (0.3 + rnd(i) * 0.7), horizonY - H * 0.04 * rnd(i + 3) - 2, 1.5, 1.5);
+            }
+        },
+        spray(s) {
+            const cycle = s % 5;
+            if (cycle > 1.6) return;
+            const t = cycle / 1.6, x = W * 0.62, y = waterY(0.15);
+            ctx.fillStyle = "rgba(234,244,242," + (0.7 * (1 - t)).toFixed(2) + ")";
+            ctx.beginPath();
+            for (let k = 0; k < 7; k++) { const px = x + (k - 3) * 6 * (0.5 + t), py = y - Math.sin(Math.PI * Math.min(1, t * 1.4)) * (20 + rnd(k) * 16); ctx.moveTo(px + 4, py); ctx.arc(px, py, 2 + t * 4, 0, 7); }
+            ctx.fill();
+        },
+        buoy(s) {
+            const x = W * 0.3, y = waterY(0.1) + Math.sin(s * 1.6) * 2.5, tilt = Math.sin(s * 1.2) * 0.15;
+            ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+            ctx.fillStyle = "#d8862a"; ctx.beginPath(); ctx.ellipse(0, 0, 6, 3, 0, 0, Math.PI); ctx.fill(); ctx.fillRect(-4, -8, 8, 8);
+            ctx.fillStyle = "#1a1a1a"; ctx.fillRect(-0.6, -20, 1.2, 12);
+            // The red-and-white "diver down" flag that marks the wreck.
+            ctx.fillStyle = "#c8343a"; ctx.fillRect(0.6, -20, 8, 6); ctx.strokeStyle = "#eaf4f2"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0.6, -20); ctx.lineTo(8.6, -14); ctx.stroke();
+            ctx.restore();
+        }
+    };
+
+    function sailboat(s, kind) {
+        const x = ((s * 6) % (W + 120)) - 60, y = waterY(0.05) + Math.sin(s * 1.2) * 0.8;
+        ctx.fillStyle = "#3a2a1c"; ctx.beginPath(); ctx.moveTo(x - 14, y - 4); ctx.lineTo(x + 14, y - 4); ctx.lineTo(x + 10, y); ctx.lineTo(x - 11, y); ctx.fill();
+        // The slanted triangle (lateen) sail of a felucca or a dhow.
+        ctx.fillStyle = kind === "dhow" ? "#e6dcc4" : "#f0ece2";
+        ctx.beginPath();
+        if (kind === "felucca") { ctx.moveTo(x - 16, y - 6); ctx.lineTo(x + 10, y - 40); ctx.lineTo(x + 6, y - 6); }
+        else { ctx.moveTo(x - 10, y - 8); ctx.lineTo(x + 14, y - 30); ctx.quadraticCurveTo(x + 8, y - 16, x + 8, y - 6); }
+        ctx.fill();
+    }
+
+    // ---- Animals (one at a time, like now) -------------------------------
+    function bird(x, y, size, flap, colour, span) {
+        const lift = flap * 5 * size, sp = (span || 9) * size;
+        ctx.strokeStyle = colour; ctx.lineWidth = 1.6 * size; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(x - sp, y - lift); ctx.quadraticCurveTo(x - sp * 0.45, y - 4 * size - lift * 0.3, x, y);
+        ctx.quadraticCurveTo(x + sp * 0.45, y - 4 * size - lift * 0.3, x + sp, y - lift); ctx.stroke(); ctx.lineWidth = 1;
+    }
+    function rings(x, y, age, size, strength) {
+        const fade = Math.max(0, (strength || 0.35) - age * 0.22);
+        if (fade <= 0) return;
+        ctx.strokeStyle = "rgba(234,244,242," + fade + ")"; ctx.beginPath();
+        for (let r = 0; r < 2; r++) { const gr = age * 10 + r * 4; ctx.moveTo(x + (3 + gr) * size, y); ctx.ellipse(x, y, (3 + gr) * size, (1 + gr * 0.22) * size, 0, 0, 7); }
+        ctx.stroke();
+    }
+    const DUR = { heron: 9, turtles: 6, gator: 10, crocodile: 10, egret: 8, boto: 5, macaws: 6, loon: 12, caspian_seal: 7, flamingos: 9, fish_eagle: 5, otter: 8,
+        black_kite: 10, cormorant: 6, pelican: 4, shark_fin: 9, whale_spout: 6, frigatebird: 10, sea_turtle: 7, humpback: 5, gannets: 4, fur_seal: 7,
+        bird: 7, seagulls: 9, dolphins: 5, orca: 6, jumping_fish: 3 };
+    const ANIMALS = {
+        heron(t, a, sz) {
+            // A great blue heron flapping slowly low over the water, neck
+            // tucked, legs trailing.
+            const x = -40 + t * (W + 80), y = waterY(0.0) - H * 0.12 + Math.sin(t * 9) * 4;
+            const flap = Math.sin(t * 24);
+            ctx.save(); ctx.translate(x, y); ctx.scale(sz, sz);
+            ctx.fillStyle = ctx.strokeStyle = "rgba(70,86,100,0.95)";
+            ctx.beginPath(); ctx.ellipse(0, 0, 12, 4, 0, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.arc(11, -3, 3.4, 0, 7); ctx.fill();
+            ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(13, -3); ctx.lineTo(22, -2); ctx.stroke();
+            ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-10, 1); ctx.lineTo(-26, 3); ctx.stroke();
+            ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(-4, -16 * flap - 4, 4, -26 * flap); ctx.stroke();
+            ctx.restore();
+        },
+        turtles() {
+            // Drawn by paintTurtles; nothing extra here.
+        },
+        gator(t, a, sz) { reptile(t, sz, 7); },
+        crocodile(t, a, sz) { reptile(t, sz, 9); },
+        egret(t, a, sz) {
+            // A white egret standing in the shallows, then lifting off.
+            const x = W * 0.68, y0 = waterY(0.1);
+            const fly = Math.max(0, (t - 0.55) / 0.45);
+            const x2 = x + fly * W * 0.5, y = y0 - fly * H * 0.15;
+            ctx.save(); ctx.translate(x2, y); ctx.scale(sz, sz);
+            ctx.fillStyle = ctx.strokeStyle = "#f2f0ea";
+            if (fly === 0) {
+                ctx.lineWidth = 1; ctx.strokeStyle = "#2a2a22"; ctx.beginPath(); ctx.moveTo(-1, 0); ctx.lineTo(-1, -9); ctx.moveTo(2, 0); ctx.lineTo(1, -9); ctx.stroke();
+                ctx.fillStyle = "#f2f0ea"; ctx.beginPath(); ctx.ellipse(0, -12, 6, 3.4, -0.3, 0, 7); ctx.fill();
+                ctx.strokeStyle = "#f2f0ea"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(4, -14); ctx.quadraticCurveTo(9, -18, 5, -24); ctx.stroke();
+                ctx.fillStyle = "#e0b040"; ctx.fillRect(5, -25, 6, 1.4);
+                ctx.restore(); rings(x, y0, (t * DUR.egret) % 3, sz, 0.25); return;
+            }
+            ctx.restore(); bird(x2, y, sz * 1.3, Math.sin(t * 60), "#f2f0ea", 12);
+        },
+        boto(t, a, sz) {
+            // The Amazon's PINK river dolphin rolling its back up, slow.
+            const x = W * 0.3 + t * W * 0.1, y = waterY(0.14);
+            const up = Math.sin(Math.PI * Math.min(1, t * 1.25));
+            ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, y); ctx.clip();
+            ctx.translate(x, y + (1 - up) * 14 * sz); ctx.scale(sz, sz);
+            ctx.fillStyle = "#d89aa0"; ctx.beginPath(); ctx.ellipse(0, 4, 20, 8, 0, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-2, -3); ctx.lineTo(4, -6); ctx.lineTo(6, -3); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(21, 2, 8, 2, 0.25, 0, 7); ctx.fill();
+            ctx.restore(); rings(x, y, (t * DUR.boto) % 2.5, sz, 0.35);
+        },
+        macaws(t, a, sz) {
+            for (let k = 0; k < 2; k++) {
+                const x = W + 30 - t * (W + 80) + k * 26 * sz, y = horizonY * (0.45 + k * 0.06) + Math.sin(t * 10 + k) * 4;
+                const flap = Math.sin(t * 50 + k * 2);
+                bird(x, y, sz * 1.1, flap, "#d0343a", 10);
+                ctx.strokeStyle = "#d0343a"; ctx.lineWidth = 1.6 * sz; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 16 * sz, y + 3 * sz); ctx.stroke();
+                ctx.fillStyle = "#e6c040"; ctx.fillRect(x - 3, y - 1, 3, 2); ctx.fillStyle = "#2a6ac0"; ctx.fillRect(x + 6 * sz, y, 4 * sz, 1.5 * sz);
+            }
+        },
+        caspian_seal(t, a, sz) {
+            // The Caspian seal lives nowhere else on Earth: a round head pops
+            // up, looks around and slips under.
+            const x = W * 0.58, y = waterY(0.12), up = Math.max(0, Math.min(1, t * 5, (1 - t) * 5));
+            ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, y + 1); ctx.clip();
+            ctx.translate(x, y + (1 - up) * 12 * sz); ctx.scale(sz, sz);
+            ctx.fillStyle = "#6a6a64"; ctx.beginPath(); ctx.ellipse(0, -2, 5.5, 6, 0, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(4, -2, 3.4, 2.4, 0, 0, 7); ctx.fill();
+            ctx.fillStyle = "#101010"; ctx.fillRect(1.5, -5, 1.6, 1.6);
+            ctx.restore(); rings(x, y, (t * 7) % 2.5, sz, 0.35);
+        },
+        flamingos(t, a, sz) {
+            for (let k = 0; k < 5; k++) {
+                const x = -60 + t * (W + 140) - k * 22 * sz, y = horizonY * (0.4 + k * 0.035) + Math.sin(t * 6 + k) * 2;
+                bird(x, y, sz, Math.sin(t * 40 + k), "#e88a9a", 9);
+                ctx.strokeStyle = "#e88a9a"; ctx.lineWidth = 1.2 * sz; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 13 * sz, y + 1); ctx.moveTo(x, y); ctx.lineTo(x - 13 * sz, y + 1.5); ctx.stroke();
+            }
+        },
+        fish_eagle(t, a, sz) {
+            // An African fish eagle: white head, dark wings, swoops down and
+            // snatches a fish.
+            const dive = t < 0.5 ? t / 0.5 : 1 - (t - 0.5) / 0.5;
+            const x = W * (0.15 + t * 0.7), y = horizonY * 0.35 + dive * (waterY(0.08) - horizonY * 0.35);
+            const span = 18 * sz, flap = t > 0.45 && t < 0.6 ? 1 : Math.sin(t * 30) * 0.4;
+            ctx.save(); ctx.translate(x, y);
+            ctx.fillStyle = "#3a2418";
+            ctx.beginPath(); ctx.moveTo(-span, -flap * 6 * sz); ctx.quadraticCurveTo(-span * 0.4, -5 * sz, 0, 0); ctx.quadraticCurveTo(span * 0.4, -5 * sz, span, -flap * 6 * sz); ctx.lineTo(span * 0.6, 2 * sz); ctx.lineTo(0, 4 * sz); ctx.lineTo(-span * 0.6, 2 * sz); ctx.fill();
+            ctx.fillStyle = "#f0ece2"; ctx.beginPath(); ctx.arc(4 * sz, -1 * sz, 3.4 * sz, 0, 7); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-3 * sz, 2 * sz); ctx.lineTo(-9 * sz, 4 * sz); ctx.lineTo(-3 * sz, 4.5 * sz); ctx.fill();
+            if (t > 0.5) { ctx.fillStyle = "#b8c0b8"; ctx.beginPath(); ctx.ellipse(0, 7 * sz, 5 * sz, 1.8 * sz, 0, 0, 7); ctx.fill(); }
+            ctx.restore();
+            if (t > 0.45 && t < 0.8) rings(W * (0.15 + 0.5 * 0.7), waterY(0.08), (t - 0.45) * 5, sz, 0.5);
+        },
+        otter(t, a, sz) {
+            const x = W * 0.2 + t * W * 0.4, y = waterY(0.1);
+            ctx.fillStyle = "#3a2a1e"; ctx.save(); ctx.translate(x, y); ctx.scale(sz, sz);
+            ctx.beginPath(); ctx.ellipse(0, 0, 7, 3, 0, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.arc(7, -2, 3, 0, 7); ctx.fill();
+            ctx.strokeStyle = "rgba(234,244,242,0.3)"; ctx.beginPath(); ctx.moveTo(-7, 0.5); ctx.lineTo(-24, -2); ctx.moveTo(-7, 1.5); ctx.lineTo(-24, 4); ctx.stroke();
+            ctx.restore();
+        },
+        black_kite(t, a, sz) {
+            // A black kite circling high over the harbour (they are
+            // everywhere in Japanese harbours).
+            const ang = t * Math.PI * 2.4, x = W * 0.55 + Math.cos(ang) * W * 0.18, y = horizonY * 0.35 + Math.sin(ang) * horizonY * 0.08;
+            bird(x, y, sz * 1.2, 0.3 + Math.sin(t * 8) * 0.1, "rgba(30,24,20,0.9)", 15);
+            ctx.fillStyle = "rgba(30,24,20,0.9)"; ctx.beginPath(); ctx.moveTo(x - 2, y); ctx.lineTo(x + 2, y); ctx.lineTo(x + 4, y + 9 * sz); ctx.lineTo(x, y + 7 * sz); ctx.lineTo(x - 4, y + 9 * sz); ctx.fill();
+        },
+        cormorant(t, a, sz) {
+            const x = W * 0.6, y = waterY(0.1);
+            if (t < 0.6) { ctx.save(); ctx.translate(x, y); ctx.scale(sz, sz); ctx.fillStyle = "#121414"; ctx.beginPath(); ctx.ellipse(0, 1, 9, 4, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(5, -9, 2.4, 8); ctx.beginPath(); ctx.ellipse(7, -9.5, 3, 2, 0, 0, 7); ctx.fill(); ctx.restore(); }
+            else rings(x, y, (t - 0.6) * 6, sz, 0.45);
+        },
+        pelican(t, a, sz) {
+            // A brown pelican's plunge dive: glide, fold, SPLASH.
+            const x = W * (0.2 + t * 0.45), dive = Math.max(0, (t - 0.45) / 0.25);
+            const y = horizonY * 0.4 + Math.min(1, dive) * (waterY(0.12) - horizonY * 0.4);
+            if (dive < 1) {
+                ctx.save(); ctx.translate(x, y); ctx.scale(sz, sz); ctx.rotate(dive * 1.3);
+                ctx.fillStyle = "#6a5a4a"; ctx.beginPath(); ctx.ellipse(0, 0, 11, 4, 0, 0, 7); ctx.fill();
+                ctx.fillStyle = "#e8dcc0"; ctx.beginPath(); ctx.arc(10, -2, 3, 0, 7); ctx.fill();
+                ctx.fillStyle = "#c89a4a"; ctx.beginPath(); ctx.moveTo(12, -2); ctx.lineTo(26, 1); ctx.lineTo(12, 1.5); ctx.fill();
+                ctx.restore();
+                if (dive === 0) bird(x, y - 1, sz * 1.4, Math.sin(t * 20) * 0.5, "#6a5a4a", 20);
+            } else {
+                const age = (t - 0.7) * DUR.pelican, sx = W * (0.2 + 0.7 * 0.45), sy = waterY(0.12);
+                ctx.fillStyle = "rgba(234,244,242," + Math.max(0, 0.8 - age * 0.6).toFixed(2) + ")"; ctx.beginPath();
+                for (let k = 0; k < 6; k++) { const px = sx + (k - 2.5) * 4, py = sy - Math.sin(Math.min(1, age * 1.5) * Math.PI) * (10 + rnd(k) * 10); ctx.moveTo(px + 2, py); ctx.arc(px, py, 2.2, 0, 7); }
+                ctx.fill(); rings(sx, sy, age, sz, 0.5);
+            }
+        },
+        shark_fin(t, a, sz) {
+            const x = W * 0.15 + t * W * 0.6, y = waterY(0.14) + Math.sin(t * 20) * 0.6;
+            ctx.save(); ctx.translate(x, y); ctx.scale(sz, sz);
+            ctx.fillStyle = "#3a4a52"; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(-1, -6, 2, -14); ctx.quadraticCurveTo(3, -6, 7, 0); ctx.fill();
+            ctx.strokeStyle = "rgba(234,244,242,0.35)"; ctx.beginPath(); ctx.moveTo(-6, 0.5); ctx.lineTo(-30, -1); ctx.moveTo(-6, 1.5); ctx.lineTo(-30, 4); ctx.stroke();
+            ctx.restore();
+        },
+        whale_spout(t, a, sz) {
+            const x = W * 0.7, y = horizonY + 3, age = t * DUR.whale_spout;
+            if (age < 2.5) {
+                ctx.fillStyle = "rgba(234,244,242," + Math.max(0, 0.6 - age * 0.24).toFixed(2) + ")"; ctx.beginPath();
+                for (let k = 0; k < 5; k++) { const px = x + (k - 2) * 2.5 * (1 + age), py = y - 4 - age * 8 - (k % 2) * 3; ctx.moveTo(px + 2, py); ctx.arc(px, py, 1.5 + age, 0, 7); }
+                ctx.fill();
+            }
+            ctx.fillStyle = "#1a2a32"; ctx.beginPath(); ctx.ellipse(x, y, 14 * sz * Math.sin(Math.PI * t), 2.2, 0, Math.PI, 0); ctx.fill();
+        },
+        frigatebird(t, a, sz) {
+            const x = -40 + t * (W + 80), y = horizonY * 0.3 + Math.sin(t * 4) * 6;
+            ctx.strokeStyle = "#141414"; ctx.lineWidth = 1.8 * sz; ctx.beginPath();
+            ctx.moveTo(x - 20 * sz, y + 2); ctx.lineTo(x - 8 * sz, y - 4 * sz); ctx.lineTo(x, y); ctx.lineTo(x + 8 * sz, y - 4 * sz); ctx.lineTo(x + 20 * sz, y + 2);
+            ctx.moveTo(x, y); ctx.lineTo(x - 7 * sz, y + 6 * sz); ctx.moveTo(x, y); ctx.lineTo(x - 3 * sz, y + 7 * sz); ctx.stroke();
+        },
+        sea_turtle(t, a, sz) {
+            const x = W * 0.5 + t * W * 0.05, y = waterY(0.16), up = Math.max(0, Math.min(1, t * 4, (1 - t) * 4));
+            ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, y + 1); ctx.clip();
+            ctx.translate(x, y + (1 - up) * 10 * sz); ctx.scale(sz, sz);
+            ctx.fillStyle = "#4a5a3a"; ctx.beginPath(); ctx.ellipse(-6, 1, 9, 3, 0, Math.PI, 0); ctx.fill();
+            ctx.fillStyle = "#6a7a52"; ctx.beginPath(); ctx.ellipse(6, -3, 3.4, 3, 0, 0, 7); ctx.fill();
+            ctx.restore(); rings(x, y, (t * 7) % 2, sz, 0.3);
+            // Shallow flats: you can see its shell under the water.
+            ctx.fillStyle = "rgba(40,60,40,0.35)"; ctx.beginPath(); ctx.ellipse(x - 4 * sz, y + 6 * sz, 12 * sz, 5 * sz, 0, 0, 7); ctx.fill();
+        },
+        humpback(t, a, sz) {
+            // A humpback whale BREACHING: rises nearly clear of the water,
+            // twists and crashes down. (Southern Mozambique is famous for them
+            // from June to November.)
+            const x = W * 0.66, y = waterY(0.05), up = Math.sin(Math.PI * Math.min(1, t / 0.7));
+            const s = sz * 1.3;
+            if (t < 0.7) {
+                ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, y + 1); ctx.clip();
+                ctx.translate(x, y + (1 - up) * 40 * s); ctx.rotate(-1.2 + t * 1.6); ctx.scale(s, s);
+                ctx.fillStyle = "#1e2a32"; ctx.beginPath(); ctx.ellipse(0, 0, 9, 30, 0, 0, 7); ctx.fill();
+                ctx.fillStyle = "#c8d0d0"; ctx.beginPath(); ctx.ellipse(-8, 4, 3, 16, 0.4, 0, 7); ctx.fill();
+                ctx.fillStyle = "#3a4a52"; ctx.beginPath(); ctx.ellipse(3, -6, 4, 18, 0, 0, 7); ctx.fill();
+                ctx.restore();
+            }
+            const age = Math.max(0, t - 0.6) * DUR.humpback;
+            if (t > 0.6) {
+                ctx.fillStyle = "rgba(234,244,242," + Math.max(0, 0.85 - age * 0.35).toFixed(2) + ")"; ctx.beginPath();
+                for (let k = 0; k < 12; k++) { const px = x + (k - 6) * 5 * s, py = y - Math.sin(Math.min(1, age) * Math.PI) * (16 + rnd(k) * 24) * s; ctx.moveTo(px + 3, py); ctx.arc(px, py, 3 * s, 0, 7); }
+                ctx.fill();
+            }
+            rings(x, y, (t * 5) % 2.5, s, 0.4);
+        },
+        gannets(t, a, sz) {
+            // Australasian gannets folding their wings and diving like darts.
+            for (let k = 0; k < 3; k++) {
+                const lt = t * 1.4 - k * 0.2;
+                if (lt < 0 || lt > 1) continue;
+                const x = W * (0.3 + k * 0.17), y = horizonY * 0.25 + lt * (waterY(0.1 + k * 0.03) - horizonY * 0.25);
+                if (lt < 0.85) {
+                    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 2 - 0.15); ctx.scale(sz, sz);
+                    ctx.fillStyle = "#f2f0ea"; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-8, -3); ctx.lineTo(-12, 0); ctx.lineTo(-8, 3); ctx.fill();
+                    ctx.fillStyle = "#e6c87a"; ctx.beginPath(); ctx.arc(6, 0, 2, 0, 7); ctx.fill();
+                    ctx.fillStyle = "#1a1a1a"; ctx.fillRect(-12, -1, 3, 2);
+                    ctx.restore();
+                } else rings(x, waterY(0.1 + k * 0.03), (lt - 0.85) * 8, sz, 0.55);
+            }
+        },
+        fur_seal(t, a, sz) { ANIMALS.caspian_seal(t, a, sz); }
+    };
+    // A side-on fish about 30 across, nose to the right.
+    function fishShape() {
+        ctx.fillStyle = "#7d9a86";
+        // Fan tail: two lobes with a notch.
+        ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-17, -7); ctx.quadraticCurveTo(-14, 0, -17, 7); ctx.closePath(); ctx.fill();
+        // Back fin and belly fin.
+        ctx.beginPath(); ctx.moveTo(-3, -4.5); ctx.quadraticCurveTo(0, -10, 4, -4.5); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-2, 4); ctx.lineTo(1, 7.5); ctx.lineTo(3, 4); ctx.fill();
+        // Body: deeper at the front, narrowing to the tail.
+        ctx.beginPath(); ctx.moveTo(13, 0);
+        ctx.quadraticCurveTo(8, -6.5, -2, -5); ctx.quadraticCurveTo(-8, -3.5, -10, 0);
+        ctx.quadraticCurveTo(-8, 3.5, -2, 5); ctx.quadraticCurveTo(8, 6, 13, 0); ctx.fill();
+        ctx.fillStyle = "#c8d6c8"; ctx.beginPath(); ctx.moveTo(11, 1); ctx.quadraticCurveTo(4, 5.2, -6, 2.4); ctx.quadraticCurveTo(2, 2.6, 11, 1); ctx.fill();
+        ctx.strokeStyle = "rgba(20,40,30,0.5)"; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(6, -4); ctx.quadraticCurveTo(4, 0, 6, 4); ctx.stroke();
+        ctx.fillStyle = "#0a1a1e"; ctx.beginPath(); ctx.arc(9.5, -1.4, 1.2, 0, 7); ctx.fill();
+    }
+    function reptile(t, sz, snout) {
+        // Just the eyes, nostrils and a bumpy back showing, gliding along
+        // with a V of ripples behind: how gators and crocs really look.
+        const x = W * 0.2 + t * W * 0.5, y = waterY(0.13);
+        ctx.save(); ctx.translate(x, y); ctx.scale(sz, sz);
+        ctx.strokeStyle = "rgba(234,244,242,0.3)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-4, 0.5); ctx.lineTo(-40, -3); ctx.moveTo(-4, 1.5); ctx.lineTo(-40, 7); ctx.stroke();
+        ctx.fillStyle = "#1c2214";
+        ctx.beginPath(); ctx.ellipse(0, 0, 3, 2.2, 0, Math.PI, 0); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(snout, 0.4, 2, 1.2, 0, Math.PI, 0); ctx.fill();
+        for (let k = 1; k < 6; k++) { ctx.beginPath(); ctx.ellipse(-5 - k * 4.5, 0.5, 1.6, 1, 0, Math.PI, 0); ctx.fill(); }
+        ctx.fillStyle = "#c8b040"; ctx.fillRect(-1.2, -1.6, 1.2, 1); ctx.fillRect(1.4, -1.6, 1.2, 1);
+        ctx.restore();
+    }
+
+    function listOf(blocks) {
+        return Array.isArray(blocks) ? blocks : [];
+    }
+
+    function paintBlocks(table, context, blocks) {
+        listOf(blocks).forEach(function (block) {
+            const painter = Array.isArray(block) ? table[block[0]] : null;
+            if (painter) {
+                painter(context, block[1] || {});
+            }
+        });
+    }
+
+    return {
+        // The far side: painted once into the hidden background picture.
+        paintFar: function (context, geometry, scene, look) {
+            bind(context, geometry, scene);
+            paintBlocks(FAR, context, scene.far);
+        },
+        // Things close to you: painted once into the hidden near picture.
+        paintNear: function (context, geometry, scene, look) {
+            bind(context, geometry, scene);
+            paintBlocks(NEAR, context, scene.near);
+        },
+        hasNear: function (scene) {
+            return listOf(scene && scene.near).length > 0;
+        },
+        // The one small thing that moves all the time here, for this time
+        // of day (scene.ambient), if any.
+        paintAmbient: function (context, geometry, scene, look, seconds) {
+            const kind = scene.ambient && scene.ambient[look.time];
+            if (kind && AMBIENT[kind]) {
+                bind(context, geometry, scene);
+                AMBIENT[kind](seconds);
+            }
+        },
+        // Turtles basking on the log, if this place has them. slideShare is
+        // how far through the "turtles" animal we are (0 to 1), or null.
+        paintTurtles: function (context, geometry, scene, look, size, slideShare) {
+            if (scene.turtles) {
+                bind(context, geometry, scene);
+                paintTurtles(size, slideShare);
+            }
+        },
+        // One of the animals drawn here. share runs 0 to 1 over its time.
+        // False for an animal this file doesn't draw.
+        paintAnimal: function (context, geometry, scene, look, kind, share, size) {
+            if (!ANIMALS[kind]) {
+                return false;
+            }
+            bind(context, geometry, scene || {});
+            ANIMALS[kind](share, null, size);
+            context.lineWidth = 1;
+            return true;
+        },
+        animalSeconds: function (kind) {
+            return DUR[kind] || null;
+        },
+        // A side-on fish about 30 across, nose to the right, at 0,0 of
+        // context's current transform. The far jumping fish uses it.
+        paintFishShape: function (context) {
+            ctx = context;
+            fishShape();
+        }
+    };
+})();

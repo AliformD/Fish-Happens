@@ -20,7 +20,11 @@
 
 // Every animal the water scene knows how to draw. A name in game_config that
 // is not on this list is skipped (and reported by the content check).
-const WILDLIFE_ANIMALS = ["bird", "jumping_fish", "loon", "lake_monster", "dolphins", "orca", "seagulls"];
+const WILDLIFE_ANIMALS = ["bird", "jumping_fish", "loon", "lake_monster", "dolphins", "orca", "seagulls",
+    // Each place's own animals (Angel, 2026-10-12), drawn by js/ui/venue-scenery.js.
+    "heron", "turtles", "gator", "crocodile", "egret", "boto", "macaws", "caspian_seal", "flamingos",
+    "fish_eagle", "otter", "black_kite", "cormorant", "pelican", "shark_fin", "whale_spout", "frigatebird",
+    "sea_turtle", "humpback", "gannets", "fur_seal"];
 
 // The animals js/ui/ambience.js has a call for (AMBIENCE_CALLS there). An
 // animal in the "calls" block that is not on this list is never heard (and
