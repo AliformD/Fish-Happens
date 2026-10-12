@@ -845,6 +845,29 @@
       { "at_least": 0,    "words": "a long shot" }
     ]
   },
+  "_comment_gear_look": "How your rod, reel and line look while you fish (Angel, 2026-10-11). Nothing is drawn by hand: js/game/gear-look.js builds the look from the gear's own facts (a rod's length, power, action, type and tier, a reel's family and drag, a line's material and strength) and js/ui/rod-art.js draws it. tier_colours is the rod's colour for each tier; rod_colour is used for a tier not listed. line_colours is the line's colour for each material (rgba, the last number is how see-through it is); line_colour is used for a material not listed. rarity_touches says from which rarity of YOUR copy each special touch starts: thread wraps in the rarity colour at each ring, a rarity-coloured trim on the reel, a shine that runs up the rod now and then (more often from fast_shine_from), gold rings and reel, sparkles off the tip during a fight, and a short trail behind the cast. heavy_handle_from_power: rods this powerful or more (and every conventional or electric rod) get a black foam handle instead of cork. Purely for looks - none of this changes a catch.",
+  "gear_look": {
+    "tier_colours": { "creek": "#8a6440", "river": "#4d6b3c", "lake": "#2c4f82", "ocean": "#d6dcdc" },
+    "rod_colour": "#2a3436",
+    "line_colours": {
+      "monofilament": "rgba(234, 244, 242, 0.6)",
+      "braid": "rgba(236, 226, 80, 0.95)",
+      "fluorocarbon": "rgba(200, 230, 240, 0.28)",
+      "copolymer": "rgba(150, 220, 205, 0.7)",
+      "wire": "rgba(170, 180, 186, 0.9)"
+    },
+    "line_colour": "rgba(234, 244, 242, 0.55)",
+    "rarity_touches": {
+      "wraps_from": "uncommon",
+      "reel_trim_from": "rare",
+      "shine_from": "epic",
+      "fast_shine_from": "legendary",
+      "gold_from": "legendary",
+      "sparkle_from": "legendary",
+      "cast_trail_from": "mythic"
+    },
+    "heavy_handle_from_power": "heavy"
+  },
   "_comment_gear_categories": "THE GEAR CATEGORY TABLES. A rod, reel or line can describe itself with one word - a rod's \"power\", \"action\" or \"length\", a reel's \"family\", a line's \"material\" - and the matching table below fills in the numbers that word stands for. Write a rod as { \"power\": \"medium_heavy\" } instead of typing max_fish_lb and min_fish_lb by hand, and every medium_heavy rod in the game moves together when you edit one row here. A number written on the item itself ALWAYS wins over the table, so one odd rod can still break the pattern. The words themselves have to be in the vocabulary at the bottom of this file, and every word there needs a row here. See CATEGORY_TABLES in js/data/manifest.js for how a table is wired to a field. (Roadmap 3, phases 35 and 37.)",
   "_comment_rod_power_table": "POWER is how much fish a rod can lift. It sets the weight range the rod can land: max_fish_lb is the ceiling, min_fish_lb the floor below which a fish is too small to register on it. Heavier is not better - a heavy rod cannot feel a bluegill, and the floor is what makes that true.",
   "rod_power_table": {
