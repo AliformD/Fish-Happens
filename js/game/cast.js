@@ -380,6 +380,8 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
     const isPersonalBest = catchRecord.isPersonalBest;
 
     const justMasteredVenue = !wasVenueMasteredBefore && isVenueMastered(store, gameState, catchLocationId);
+    // Mastering a water also unlocks its livewell tank look (livewell-tank.js).
+    const newTankLooks = justMasteredVenue ? unlockMasteredTankLooks(store, gameState) : [];
 
     // A special item with a grants block hands over gear rather than money.
     // (Design spec section 14, question 5 - opening something beats being
@@ -460,7 +462,10 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
     // makeOutcomeCard (view-fishing.js) also gives it a visible flag on the
     // card itself, unlike phase 30's perfect catch which had no outcome-card
     // space to work with. (Roadmap 2, phase 32.)
-    const venueMasteredText = justMasteredVenue ? " You've mastered this water!" : "";
+    const venueMasteredText = justMasteredVenue
+        ? " You've mastered this water!" + (newTankLooks.includes(catchLocationId)
+            ? " Its tank look is now in your Livewell." : "")
+        : "";
 
     recordEvent(store, gameState,
         "Landed a " + catchResult.catchable.name + sizeText + "." + perfectSetupText + venueMasteredText,

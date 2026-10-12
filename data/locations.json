@@ -41,6 +41,45 @@
       ],
       "turtles": {"count": 3},
       "ambient": {"night": "fireflies", "day": "dragonflies"}
+    },
+    "tank_look": {
+      "water": [
+        "#86cdb8",
+        "#3f8f80",
+        "#22564c"
+      ],
+      "floor": "#c9bd98",
+      "floor_dots": [
+        "#b3a77f",
+        "#ddd2b0",
+        "#9a8f6c"
+      ],
+      "pieces": [
+        {
+          "type": "ledge",
+          "x": 0.72,
+          "size": 1.0,
+          "colour": "#d6ccae"
+        },
+        {
+          "type": "rocks",
+          "x": 0.14,
+          "size": 0.7,
+          "colour": "#b9b39c"
+        },
+        {
+          "type": "plants",
+          "x": 0.9,
+          "size": 0.9,
+          "colour": "#3f8a52"
+        },
+        {
+          "type": "leaves",
+          "x": 0.42,
+          "size": 0.8,
+          "colour": "#8a6a3a"
+        }
+      ]
     }
   },
   {
@@ -78,6 +117,45 @@
         ["grass", {"side": "left", "colour": "#2a4a2a"}]
       ],
       "ambient": {"day": "debris", "night": "fireflies"}
+    },
+    "tank_look": {
+      "water": [
+        "#93a874",
+        "#506a44",
+        "#2c3c26"
+      ],
+      "floor": "#6e5a3c",
+      "floor_dots": [
+        "#86704c",
+        "#55452e",
+        "#9c8a64"
+      ],
+      "pieces": [
+        {
+          "type": "rocks",
+          "x": 0.18,
+          "size": 0.9,
+          "colour": "#8a8a7a"
+        },
+        {
+          "type": "log",
+          "x": 0.52,
+          "size": 1.0,
+          "colour": "#4e3b26"
+        },
+        {
+          "type": "rocks",
+          "x": 0.8,
+          "size": 0.7,
+          "colour": "#7a7a6a"
+        },
+        {
+          "type": "plants",
+          "x": 0.93,
+          "size": 0.8,
+          "colour": "#4a7a3e"
+        }
+      ]
     }
   },
   {
@@ -116,6 +194,38 @@
         ["papyrus", {"side": "left", "colour": "#2c4a26"}]
       ],
       "ambient": {"day": "felucca", "dusk": "felucca", "dawn": "felucca", "night": "debris"}
+    },
+    "tank_look": {
+      "water": [
+        "#b0a274",
+        "#706646",
+        "#3c3624"
+      ],
+      "floor": "#8a7650",
+      "floor_dots": [
+        "#9e8a62",
+        "#6e5e3e"
+      ],
+      "pieces": [
+        {
+          "type": "reeds",
+          "x": 0.07,
+          "size": 1.0,
+          "colour": "#7a8a3a"
+        },
+        {
+          "type": "rocks",
+          "x": 0.5,
+          "size": 0.6,
+          "colour": "#9a8a6a"
+        },
+        {
+          "type": "reeds",
+          "x": 0.9,
+          "size": 1.1,
+          "colour": "#6a7a32"
+        }
+      ]
     }
   },
   {
@@ -152,6 +262,38 @@
         ["lilypads", {"side": "left"}]
       ],
       "ambient": {"day": "debris", "dawn": "mistdrift", "night": "fireflies"}
+    },
+    "tank_look": {
+      "water": [
+        "#8f6e3c",
+        "#4e3a1e",
+        "#28190c"
+      ],
+      "floor": "#3e2c18",
+      "floor_dots": [
+        "#54402a",
+        "#2a1e10"
+      ],
+      "pieces": [
+        {
+          "type": "roots",
+          "x": 0.2,
+          "size": 1.1,
+          "colour": "#3a2814"
+        },
+        {
+          "type": "leaves",
+          "x": 0.5,
+          "size": 1.0,
+          "colour": "#8a5a2a"
+        },
+        {
+          "type": "roots",
+          "x": 0.82,
+          "size": 1.0,
+          "colour": "#33230f"
+        }
+      ]
     }
   },
   {
@@ -191,6 +333,38 @@
       ],
       "near": [
         ["sand", {"side": "left", "colour": "#7a6a4a"}]
+      ]
+    },
+    "tank_look": {
+      "water": [
+        "#8fa8a2",
+        "#4e6a66",
+        "#2a3e3c"
+      ],
+      "floor": "#8a8676",
+      "floor_dots": [
+        "#a4a090",
+        "#6e6a5c"
+      ],
+      "pieces": [
+        {
+          "type": "shells",
+          "x": 0.28,
+          "size": 1.0,
+          "colour": "#d8d0bc"
+        },
+        {
+          "type": "rocks",
+          "x": 0.58,
+          "size": 0.8,
+          "colour": "#7a7c74"
+        },
+        {
+          "type": "shells",
+          "x": 0.82,
+          "size": 0.8,
+          "colour": "#c8bfa8"
+        }
       ]
     }
   },
@@ -232,6 +406,44 @@
         ["rocks", {"side": "left", "colour": "#1a2a2a"}]
       ],
       "ambient": {"day": "freighter", "dusk": "freighter", "dawn": "freighter", "night": "beam"}
+    },
+    "tank_look": {
+      "water": [
+        "#7fae70",
+        "#3e6a40",
+        "#203a22"
+      ],
+      "floor": "#5a5440",
+      "floor_dots": [
+        "#6e6850",
+        "#46402e"
+      ],
+      "pieces": [
+        {
+          "type": "plants",
+          "x": 0.08,
+          "size": 0.9,
+          "colour": "#3e7a3a"
+        },
+        {
+          "type": "log",
+          "x": 0.35,
+          "size": 0.9,
+          "colour": "#4a3a26"
+        },
+        {
+          "type": "rocks",
+          "x": 0.76,
+          "size": 0.9,
+          "colour": "#7a7a6e"
+        },
+        {
+          "type": "shells",
+          "x": 0.78,
+          "size": 0.7,
+          "colour": "#2e2a22"
+        }
+      ]
     }
   },
   {
@@ -273,6 +485,39 @@
         ["boulder", {"side": "left", "colour": "#4a4a44"}]
       ],
       "ambient": {"day": "canoe", "dawn": "canoe", "dusk": "canoe"}
+    },
+    "tank_look": {
+      "water": [
+        "#6cc0e6",
+        "#2d84b8",
+        "#185a86"
+      ],
+      "floor": "#d9c79a",
+      "floor_dots": [
+        "#c9b585",
+        "#e8dab4",
+        "#b8a273"
+      ],
+      "pieces": [
+        {
+          "type": "rocks",
+          "x": 0.15,
+          "size": 0.8,
+          "colour": "#7d8a8f"
+        },
+        {
+          "type": "rocks",
+          "x": 0.72,
+          "size": 1.5,
+          "colour": "#6a777c"
+        },
+        {
+          "type": "rocks",
+          "x": 0.86,
+          "size": 1.2,
+          "colour": "#8d989b"
+        }
+      ]
     }
   },
   {
@@ -315,6 +560,38 @@
         ["tetrapods", {"side": "left"}]
       ],
       "ambient": {"night": "citylights", "day": "ferry"}
+    },
+    "tank_look": {
+      "water": [
+        "#6f9ea6",
+        "#356670",
+        "#1a3a42"
+      ],
+      "floor": "#5a5a52",
+      "floor_dots": [
+        "#6e6e64",
+        "#46463e"
+      ],
+      "pieces": [
+        {
+          "type": "pilings",
+          "x": 0.18,
+          "size": 1.0,
+          "colour": "#4a3e30"
+        },
+        {
+          "type": "shells",
+          "x": 0.5,
+          "size": 0.8,
+          "colour": "#b8b0a0"
+        },
+        {
+          "type": "pilings",
+          "x": 0.8,
+          "size": 1.0,
+          "colour": "#42362a"
+        }
+      ]
     }
   },
   {
@@ -355,6 +632,44 @@
         ["blackrocks", {"side": "left"}]
       ],
       "ambient": {"day": "spray", "dusk": "spray", "dawn": "spray", "night": "spray"}
+    },
+    "tank_look": {
+      "water": [
+        "#7eaca6",
+        "#3c6e6c",
+        "#1e3e3e"
+      ],
+      "floor": "#b0a684",
+      "floor_dots": [
+        "#c4ba98",
+        "#948a6a"
+      ],
+      "pieces": [
+        {
+          "type": "rocks",
+          "x": 0.1,
+          "size": 1.3,
+          "colour": "#6e706a"
+        },
+        {
+          "type": "rocks",
+          "x": 0.3,
+          "size": 1.0,
+          "colour": "#7e807a"
+        },
+        {
+          "type": "seagrass",
+          "x": 0.58,
+          "size": 0.9,
+          "colour": "#5a8a3a"
+        },
+        {
+          "type": "rocks",
+          "x": 0.86,
+          "size": 1.4,
+          "colour": "#64665e"
+        }
+      ]
     }
   },
   {
@@ -389,6 +704,26 @@
         ["boatrail", {}]
       ],
       "ambient": {"day": "buoy", "dawn": "buoy", "dusk": "buoy", "night": "buoy"}
+    },
+    "tank_look": {
+      "water": [
+        "#24506a",
+        "#122f42",
+        "#08161f"
+      ],
+      "floor": "#3a3a34",
+      "floor_dots": [
+        "#4a4a42",
+        "#2a2a26"
+      ],
+      "pieces": [
+        {
+          "type": "wreck",
+          "x": 0.72,
+          "size": 1.0,
+          "colour": "#1c2a2e"
+        }
+      ]
     }
   },
   {
@@ -428,6 +763,45 @@
       ],
       "near": [
         ["frond", {"side": "left"}]
+      ]
+    },
+    "tank_look": {
+      "water": [
+        "#7fe0de",
+        "#2fb1c0",
+        "#167c96"
+      ],
+      "floor": "#f0e6c8",
+      "floor_dots": [
+        "#e2d6b2",
+        "#fff6dc",
+        "#d6c79c"
+      ],
+      "pieces": [
+        {
+          "type": "coral",
+          "x": 0.14,
+          "size": 1.0,
+          "colour": "#e46f6a"
+        },
+        {
+          "type": "sea_fan",
+          "x": 0.34,
+          "size": 1.0,
+          "colour": "#9b5bb5"
+        },
+        {
+          "type": "brain_coral",
+          "x": 0.64,
+          "size": 1.0,
+          "colour": "#c9a56b"
+        },
+        {
+          "type": "coral",
+          "x": 0.86,
+          "size": 0.8,
+          "colour": "#f2a24b"
+        }
       ]
     }
   },
@@ -469,6 +843,44 @@
         ["sand", {"side": "left", "colour": "#d8c8a0"}]
       ],
       "ambient": {"day": "dhow", "dawn": "dhow", "dusk": "dhow"}
+    },
+    "tank_look": {
+      "water": [
+        "#6ad0d0",
+        "#2a9aa8",
+        "#14607a"
+      ],
+      "floor": "#e8dcb8",
+      "floor_dots": [
+        "#d8caa0",
+        "#f4ecd4"
+      ],
+      "pieces": [
+        {
+          "type": "seagrass",
+          "x": 0.12,
+          "size": 1.0,
+          "colour": "#4e9a4a"
+        },
+        {
+          "type": "seagrass",
+          "x": 0.4,
+          "size": 0.8,
+          "colour": "#5aa852"
+        },
+        {
+          "type": "brain_coral",
+          "x": 0.72,
+          "size": 0.9,
+          "colour": "#b89a6a"
+        },
+        {
+          "type": "coral",
+          "x": 0.9,
+          "size": 0.9,
+          "colour": "#d86a8a"
+        }
+      ]
     }
   },
   {
@@ -508,6 +920,48 @@
       "near": [
         ["wharf", {"side": "left"}],
         ["pohutukawa", {"side": "left"}]
+      ]
+    },
+    "tank_look": {
+      "water": [
+        "#4d8f85",
+        "#24564f",
+        "#0f2b27"
+      ],
+      "floor": "#4b4a3c",
+      "floor_dots": [
+        "#5d5c4a",
+        "#3a392e"
+      ],
+      "pieces": [
+        {
+          "type": "rocks",
+          "x": 0.2,
+          "size": 1.0,
+          "colour": "#55574c"
+        },
+        {
+          "type": "kelp",
+          "x": 0.08
+        },
+        {
+          "type": "kelp",
+          "x": 0.3
+        },
+        {
+          "type": "kelp",
+          "x": 0.62
+        },
+        {
+          "type": "rocks",
+          "x": 0.7,
+          "size": 1.1,
+          "colour": "#4d4f45"
+        },
+        {
+          "type": "kelp",
+          "x": 0.9
+        }
       ]
     }
   }

@@ -4230,3 +4230,42 @@ input.field-input::placeholder {
     background: #0c2328;
     margin-bottom: 12px;
 }
+
+/* ---- Livewell tank (view-livewell-tank.js, Angel 2026-10-12) ------------ */
+.livewell-tank-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.livewell-tank-header .panel-title {
+    margin: 0;
+}
+.livewell-tank {
+    border-radius: 12px;
+    overflow: hidden;
+    margin-block: 10px;
+    background: #22606b;
+}
+.livewell-tank-canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 360 / 210;
+    max-height: 320px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.tank-look-field {
+    margin-top: 4px;
+}
+@keyframes catch-card-flash {
+    0%   { box-shadow: 0 0 0 3px var(--rarity-legendary); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+.catch-card-flash {
+    animation: catch-card-flash 1.4s ease-out;
+}
+body.reduce-motion .catch-card-flash {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--rarity-legendary);
+}

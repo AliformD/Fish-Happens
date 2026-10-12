@@ -18,6 +18,28 @@
 // ---------------------------------------------------------------------------
 
 /**
+ * The words a fish's "look" may use. js/ui/fishart.js draws each one; the
+ * self-test checks the two lists agree, so a shape can't be added in one
+ * place and forgotten in the other.
+ */
+const FISH_LOOK_WORDS = {
+    shapes: ["panfish", "bass", "carp", "catfish", "gar", "pike", "eel", "flatfish", "shark", "ray",
+        "snapper", "grouper", "trout", "perch", "tuna", "billfish", "cichlid", "sturgeon", "paddlefish",
+        "drum", "barracuda", "minnow", "cod", "angler", "ribbon", "dory", "trigger"],
+    patterns: ["none", "bars", "stripes", "spots", "small_spots", "mottle", "chain", "squiggles", "back_spots"],
+    marks: ["ear_spot", "long_ear", "side_stripe", "lateral_line", "tail_spot", "shoulder_spot",
+        "fin_edge", "eye", "belly_blush", "tail_tip"],
+    colours: ["back", "side", "belly", "fins", "tail"]
+};
+
+/**
+ * The pieces a livewell tank look can put on the bottom. Each one is drawn
+ * by js/ui/view-livewell-tank.js; the self-test checks the lists agree.
+ */
+const TANK_LOOK_PIECES = ["rocks", "ledge", "plants", "reeds", "roots", "log", "kelp", "coral",
+    "brain_coral", "sea_fan", "seagrass", "pilings", "wreck", "lily_pads", "shells", "leaves"];
+
+/**
  * The optional "requires" block that appears on every catchable.
  * EVERY field in here is optional. A missing field means "no restriction".
  * That rule is what keeps a typical fish entry down to four or five lines.
@@ -112,10 +134,17 @@ const CATCHABLE_SCHEMA = {
         // this image instead of drawing the family's procedural shape - see
         // js/ui/fishart.js. A path from index.html, the same way a sound's
         // "file" field works.
-        artwork:        { required: false, kind: "text" }
+        artwork:        { required: false, kind: "text" },
+
+        // How the fish is drawn: its body shape, colours, pattern and marks,
+        // so it looks like the real fish. Every part is optional - anything
+        // left out is picked from the fish's id. The words allowed are in
+        // FISH_LOOK_WORDS below; see js/ui/fishart.js. (Angel, 2026-10-12.)
+        look:           { required: false, kind: "object" }
     },
     // Rules that need to look at more than one field at once.
-    wholeEntryChecks: ["fishNeedsSizeRange", "perfectSetupDepthMustBeReachable", "requiresAtMustBeItsOwnPlaces"]
+    wholeEntryChecks: ["fishNeedsSizeRange", "perfectSetupDepthMustBeReachable", "requiresAtMustBeItsOwnPlaces",
+        "fishLookUsesKnownWords"]
 };
 
 /**
@@ -318,9 +347,16 @@ const SCHEMAS = {
             // things close to you, the water's colour and one small thing
             // that moves. See js/game/venue-scene.js. Left out, the place
             // keeps the plain look of its tier. (Angel, 2026-10-12.)
-            scene:                 { required: false, kind: "object" }
+            scene:                 { required: false, kind: "object" },
+
+            // How the livewell tank looks once this water is mastered: the
+            // water's colours from top to bottom, the bottom, and the pieces
+            // on it (rocks, kelp, coral...). The piece words are in
+            // TANK_LOOK_PIECES below; see js/ui/view-livewell-tank.js.
+            // (Angel, 2026-10-12.)
+            tank_look:             { required: false, kind: "object" }
         },
-        wholeEntryChecks: ["boatDepthsMustBeOffered", "helperNeedsNameAndLine", "sceneMustBeDrawable"]
+        wholeEntryChecks: ["boatDepthsMustBeOffered", "helperNeedsNameAndLine", "sceneMustBeDrawable", "tankLookUsesKnownPieces"]
     },
 
     tacklebox: {
