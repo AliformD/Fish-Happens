@@ -75,6 +75,25 @@ const SCENE_WATERS = {
     ocean: { horizon: 0.42, shore: null, top: "#1b6a7a", low: "#041014", swell: true }
 };
 
+/**
+ * The water for a look: its tier's, with whatever its place's scene changes
+ * (where the horizon sits, the colours, how it moves) laid on top.
+ */
+function sceneWaterFor(look) {
+    const tierWater = SCENE_WATERS[look.tier] || SCENE_WATERS.creek;
+    const scene = look.scene;
+    if (!scene) {
+        return tierWater;
+    }
+    const water = Object.assign({}, tierWater, scene.water || {});
+    if (typeof scene.horizon === "number") {
+        water.horizon = scene.horizon;
+    }
+    // A scene draws its own far side.
+    water.shore = null;
+    return water;
+}
+
 // How far out the bobber lands for each depth, as a share of the water
 // between the horizon (0) and the bottom of the picture (1). Deeper water is
 // further away, so it sits higher up the picture.
@@ -89,6 +108,9 @@ function sceneLookFromGame(app) {
     return {
         tier: (location && location.tier) || "creek",
         location: location ? location.id : null,
+        // What this place looks like (data/locations.json "scene"), or null
+        // for the plain look of its tier. See js/ui/venue-scenery.js.
+        scene: (location && location.scene) || null,
         time: world.time || "day",
         weather: world.weather || "clear",
         clockMinutes: typeof world.clockMinutes === "number" ? world.clockMinutes : 12 * 60,
@@ -242,8 +264,18 @@ function createWaterScene(canvas, options) {
 
     // ---- Painting, back to front ----------------------------------------
 
+    function skyColours() {
+        const own = look.scene && look.scene.sky && look.scene.sky[look.time];
+        return Array.isArray(own) && own.length === 3 ? own : (SCENE_SKIES[look.time] || SCENE_SKIES.day);
+    }
+
+    // What js/ui/venue-scenery.js needs to know about the picture.
+    function sceneryGeometry(horizonY) {
+        return { width: width, height: stageHeight, horizonY: horizonY, skyAtHorizon: skyColours()[2] };
+    }
+
     function paintSky(context, horizonY) {
-        const sky = SCENE_SKIES[look.time] || SCENE_SKIES.day;
+        const sky = skyColours();
         const gradient = context.createLinearGradient(0, 0, 0, horizonY);
         gradient.addColorStop(0, sky[0]);
         gradient.addColorStop(0.6, sky[1]);
@@ -346,6 +378,12 @@ function createWaterScene(canvas, options) {
         const gradient = context.createLinearGradient(0, horizonY, 0, height);
         gradient.addColorStop(0, water.top);
         gradient.addColorStop(1, water.low);
+        if (water.flats) {
+            // Shallow flats (Key West): deep blue far out, turning bright
+            // turquoise over the sand close in.
+            gradient.addColorStop(0.3, "#1f7a9a");
+            gradient.addColorStop(0.55, "#2a9aa0");
+        }
         context.fillStyle = gradient;
         context.fillRect(0, horizonY, width, height - horizonY);
     }
@@ -353,19 +391,122 @@ function createWaterScene(canvas, options) {
     // Everything that stays put, painted into the hidden background canvas
     // when it is out of date, then copied onto the real one.
     function paintBackground(horizonY, water) {
-        const key = [canvas.width, canvas.height, horizonY, stageHeight, look.tier, look.time,
-            look.weather, look.clockMinutes].join("|");
+        // Turtles basking on a log never move, so they live in the
+        // background too - except while they are sliding off.
+        const turtlesSliding = wildlife !== null && wildlife.kind === "turtles";
+        const key = [canvas.width, canvas.height, horizonY, stageHeight, look.tier, look.location, look.time,
+            look.weather, look.clockMinutes, turtlesSliding].join("|");
         if (key !== backgroundKey) {
             backgroundKey = key;
             background.width = canvas.width;
             background.height = canvas.height;
             backgroundContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
             paintSky(backgroundContext, horizonY);
-            paintFarSide(backgroundContext, horizonY, water);
-            paintWaterColour(backgroundContext, horizonY, water);
+            if (look.scene) {
+                // The place's own far side goes on after the water's colour,
+                // because some of it (reflections, a log, the near bank of
+                // a river) sits on the water.
+                paintWaterColour(backgroundContext, horizonY, water);
+                VenueScenery.paintFar(backgroundContext, sceneryGeometry(horizonY), look.scene, look);
+                if (!turtlesSliding) {
+                    VenueScenery.paintTurtles(backgroundContext, sceneryGeometry(horizonY), look.scene, look,
+                        wildlifeSize() * 0.75, null);
+                }
+            } else {
+                paintFarSide(backgroundContext, horizonY, water);
+                paintWaterColour(backgroundContext, horizonY, water);
+            }
+            paintNearLayer(horizonY);
         }
         context.setTransform(1, 0, 0, 1, 0, 0);
         context.drawImage(background, 0, 0);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    }
+
+    // Things close to you at the edge of the picture (reeds, rocks, a boat
+    // rail), painted once into their own hidden canvas. Each frame copies
+    // only the corners that have something in them - the top half and the
+    // bottom half get a tight box each - not the whole screen.
+    const nearLayer = document.createElement("canvas");
+    const nearContext = nearLayer.getContext("2d");
+    let nearBoxes = [];
+
+    function paintNearLayer(horizonY) {
+        nearBoxes = [];
+        if (!look.scene || !VenueScenery.hasNear(look.scene)) {
+            return;
+        }
+        nearLayer.width = canvas.width;
+        nearLayer.height = canvas.height;
+        nearContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        VenueScenery.paintNear(nearContext, sceneryGeometry(horizonY), look.scene, look);
+        // Find the painted corners on a small copy, an eighth of the size,
+        // painted just for this. Reading pixels back from a canvas can make
+        // the browser keep that canvas off the graphics chip for good, which
+        // would make copying the near layer slow every frame - so the near
+        // layer itself is never read.
+        const SHRINK = 8;
+        const finder = document.createElement("canvas");
+        finder.width = Math.max(1, Math.ceil(nearLayer.width / SHRINK));
+        finder.height = Math.max(1, Math.ceil(nearLayer.height / SHRINK));
+        const finderContext = finder.getContext("2d", { willReadFrequently: true });
+        finderContext.setTransform(pixelRatio / SHRINK, 0, 0, pixelRatio / SHRINK, 0, 0);
+        VenueScenery.paintNear(finderContext, sceneryGeometry(horizonY), look.scene, look);
+        let pixels;
+        try {
+            pixels = finderContext.getImageData(0, 0, finder.width, finder.height).data;
+        } catch (readError) {
+            nearBoxes = [[0, 0, nearLayer.width, nearLayer.height]];
+            return;
+        }
+        // Split the picture into a grid of cells and copy only the cells
+        // with something in them, joined into strips along each row. A
+        // tight fit matters: copying pixels is most of what a frame costs.
+        const CELL = 6;
+        const columns = Math.ceil(finder.width / CELL);
+        const rowsOfCells = Math.ceil(finder.height / CELL);
+        for (let row = 0; row < rowsOfCells; row++) {
+            let runStart = -1;
+            for (let column = 0; column <= columns; column++) {
+                let filled = false;
+                if (column < columns) {
+                    for (let y = row * CELL; y < Math.min(finder.height, (row + 1) * CELL) && !filled; y++) {
+                        for (let x = column * CELL; x < Math.min(finder.width, (column + 1) * CELL); x++) {
+                            if (pixels[(y * finder.width + x) * 4 + 3] > 0) {
+                                filled = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (filled && runStart === -1) {
+                    runStart = column;
+                } else if (!filled && runStart !== -1) {
+                    const left = runStart * CELL * SHRINK;
+                    const top = row * CELL * SHRINK;
+                    const right = Math.min(nearLayer.width, column * CELL * SHRINK);
+                    const bottom = Math.min(nearLayer.height, (row + 1) * CELL * SHRINK);
+                    // A strip just like the one above it is joined to it.
+                    const above = nearBoxes[nearBoxes.length - 1];
+                    if (above && above[0] === left && above[2] === right - left && above[1] + above[3] === top) {
+                        above[3] += bottom - top;
+                    } else {
+                        nearBoxes.push([left, top, right - left, bottom - top]);
+                    }
+                    runStart = -1;
+                }
+            }
+        }
+    }
+
+    function paintNearThings() {
+        if (nearBoxes.length === 0) {
+            return;
+        }
+        context.setTransform(1, 0, 0, 1, 0, 0);
+        for (const box of nearBoxes) {
+            context.drawImage(nearLayer, box[0], box[1], box[2], box[3], box[0], box[1], box[2], box[3]);
+        }
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     }
 
@@ -394,7 +535,8 @@ function createWaterScene(canvas, options) {
                     break;
                 }
                 drewAny = true;
-                const amplitude = water.swell ? 1.5 + row * 0.9 : 0.8 + row * 0.35;
+                const swell = water.swell === true ? 1 : (water.swell || 0);
+                const amplitude = swell ? (1.5 + row * 0.9) * swell : 0.8 + row * 0.35;
                 const phase = seconds * speed * (1 + row * 0.1) + row;
                 context.moveTo(0, y + Math.sin(phase) * amplitude);
                 for (let x = 10; x < width + 10; x += 10) {
@@ -408,8 +550,28 @@ function createWaterScene(canvas, options) {
             context.stroke();
         }
 
-        // A river's current: short streaks sliding downstream.
-        if (water.flow) {
+        // Looking up a river to where it bends (a scene with "away"): the
+        // current comes toward you, streaks growing as they come closer.
+        if (water.flow && water.away) {
+            const vanishX = width * (water.away.vanish || 0.5);
+            context.strokeStyle = "rgba(234, 244, 242, 0.2)";
+            context.beginPath();
+            for (let index = 0; index < 16; index++) {
+                const scatter = (index * 0.618 + 0.13) % 1;
+                const near = (seconds * 0.06 * (water.flow === true ? 1 : water.flow) + scatter) % 1;
+                const y = horizonY + (stageHeight - horizonY) * near * near;
+                const spread = (y - horizonY) / Math.max(1, stageHeight - horizonY);
+                const x = vanishX + (((index * 0.377) % 1) - 0.5) * width * 1.1 * spread;
+                const length = 3 + 16 * spread;
+                const towardX = vanishX - x;
+                const towardY = horizonY - y;
+                const distance = Math.hypot(towardX, towardY) || 1;
+                context.moveTo(x, y);
+                context.lineTo(x + towardX / distance * length, y + towardY / distance * length);
+            }
+            context.stroke();
+        } else if (water.flow) {
+            // A river's current: short streaks sliding downstream.
             context.strokeStyle = "rgba(234, 244, 242, 0.16)";
             context.beginPath();
             const streaks = countForWidth(14, 1000);
@@ -998,7 +1160,8 @@ function createWaterScene(canvas, options) {
         if (kind === "seagulls") {
             return (width + 160) / (70 * size);
         }
-        return { jumping_fish: 2.4, loon: 12, lake_monster: 10, dolphins: 4.6, orca: 6 }[kind] || 4;
+        return { jumping_fish: 2.4, loon: 12, lake_monster: 10, dolphins: 4.6, orca: 6 }[kind]
+            || VenueScenery.animalSeconds(kind) || 4;
     }
 
     function startWildlife(kind, now) {
@@ -1120,8 +1283,11 @@ function createWaterScene(canvas, options) {
             context.save();
             context.globalAlpha = 0.9;
             context.translate(fishX, fishY);
-            context.scale(0.62 * size * wildlife.direction, 0.62 * size);
-            paintLeapingFish(0, 0, leap);
+            context.scale(size * wildlife.direction, size);
+            context.rotate(-0.6 + leap * 1.4);
+            // A real fish shape - fan tail, back fin, pale belly - rather
+            // than an oval (Angel, 2026-10-12).
+            VenueScenery.paintFishShape(context);
             context.restore();
         }
         if (leap >= 0.95) {
@@ -1353,8 +1519,14 @@ function createWaterScene(canvas, options) {
             return;
         }
         const painter = WILDLIFE_PAINTERS[wildlife.kind];
+        const age = (now - wildlife.startedAt) / 1000;
         if (painter) {
-            painter(horizonY, (now - wildlife.startedAt) / 1000, wildlifeSize());
+            painter(horizonY, age, wildlifeSize());
+        } else {
+            // Each place's own animals (js/ui/venue-scenery.js), drawn a
+            // little smaller, as they were sketched.
+            VenueScenery.paintAnimal(context, sceneryGeometry(horizonY), look.scene, look, wildlife.kind,
+                Math.min(1, age / wildlife.duration), wildlifeSize() * 0.75);
         }
         context.globalAlpha = 1;
     }
@@ -1368,17 +1540,28 @@ function createWaterScene(canvas, options) {
         }
         fitToSize();
         stageHeight = Math.max(height * 0.45, height - coveredAtBottom);
-        const water = SCENE_WATERS[look.tier] || SCENE_WATERS.creek;
+        const water = sceneWaterFor(look);
         const horizonY = Math.round(stageHeight * water.horizon);
         const seconds = still ? seed : now / 1000 + seed;
 
         paintBackground(horizonY, water);
         paintClouds(horizonY, seconds);
         paintWater(horizonY, water, seconds);
+        if (look.scene) {
+            const geometry = sceneryGeometry(horizonY);
+            VenueScenery.paintAmbient(context, geometry, look.scene, look, seconds);
+            // Turtles on a log slide off while the "turtles" animal plays
+            // (the rest of the time they are part of the background).
+            if (wildlife && wildlife.kind === "turtles") {
+                VenueScenery.paintTurtles(context, geometry, look.scene, look, wildlifeSize() * 0.75,
+                    Math.min(1, (now - wildlife.startedAt) / 1000 / wildlife.duration));
+            }
+        }
         if (wildlifeSettings) {
             updateWildlife(now);
             paintWildlife(horizonY, now);
         }
+        paintNearThings();
         paintAction(horizonY, seconds, still ? actionStartedAt + 5000 : now);
         paintWeatherOverWater(horizonY, seconds);
     }

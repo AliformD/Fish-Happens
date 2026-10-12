@@ -16837,7 +16837,7 @@ defineContent("game_config.json", {
     "_comment_rare_catch_mention": "A catch this unlikely or rarer gets an \"About 1 cast in N with this setup\" line. Deliberately low: saying \"1 cast in 12\" about a bluegill would make the line meaningless by the time something genuinely rare turned up. 0.02 is one cast in fifty.",
     "rare_catch_mention_below": 0.02
   },
-  "_comment_wildlife": "Background animals in the living water on the Fish tab (Angel, 2026-10-03). Purely for looks - they never change a catch. Every so often (a random wait between the two numbers of seconds) the game rolls chance_per_check; on a success one animal from that tier's list plays somewhere in the background. A tier's rare animal, if it has one, replaces the normal pick 1 time in one_in. They can appear at any time on the Fish tab and during every stage of a catch, fight included (Angel, 2026-10-04), but never with Reduce motion on. Animal names the game knows: bird, jumping_fish, loon, lake_monster, dolphins, orca, seagulls.",
+  "_comment_wildlife": "Background animals in the living water on the Fish tab (Angel, 2026-10-03). Purely for looks - they never change a catch. Every so often (a random wait between the two numbers of seconds) the game rolls chance_per_check; on a success one animal from that tier's list plays somewhere in the background. A tier's rare animal, if it has one, replaces the normal pick 1 time in one_in. They can appear at any time on the Fish tab and during every stage of a catch, fight included (Angel, 2026-10-04), but never with Reduce motion on. Every place has its own list under places below; the tier lists here are the fallback.",
   "wildlife": {
     "seconds_between_checks_min": 20,
     "seconds_between_checks_max": 45,
@@ -16858,11 +16858,75 @@ defineContent("game_config.json", {
         "seagulls"
       ]
     },
-    "_comment_places": "A place listed here uses its own list of animals instead of its tier's. The loon belongs to Lake Erie only (Angel, 2026-10-11) - add a place's id here to give it the loon too, or take Lake Erie out to remove it.",
+    "_comment_places": "A place listed here uses its own list of animals instead of its tier's. Since 2026-10-12 (Angel) every place has its own animals that really live there; the tier lists above are only for a new place nobody has given a list yet. The loon belongs to Lake Erie only (Angel, 2026-10-11). Turtles only show at a place whose scene in locations.json has turtles on a log. Animal names the game knows: bird, jumping_fish, loon, lake_monster, dolphins, orca, seagulls, heron, turtles, gator, crocodile, egret, boto (pink river dolphin), macaws, caspian_seal, flamingos, fish_eagle, otter, black_kite, cormorant, pelican, shark_fin, whale_spout, frigatebird, sea_turtle, humpback, gannets, fur_seal.",
     "places": {
+      "cypress_creek_texas": [
+        "heron",
+        "turtles",
+        "bird",
+        "jumping_fish"
+      ],
+      "river_bend": [
+        "gator",
+        "heron",
+        "jumping_fish"
+      ],
+      "nile_river_egypt": [
+        "egret",
+        "crocodile",
+        "jumping_fish"
+      ],
+      "amazon_river_brazil": [
+        "boto",
+        "macaws",
+        "jumping_fish"
+      ],
       "lake_erie": [
         "loon",
+        "jumping_fish",
+        "seagulls"
+      ],
+      "caspian_sea": [
+        "caspian_seal",
+        "flamingos",
         "jumping_fish"
+      ],
+      "lake_malawi": [
+        "fish_eagle",
+        "otter",
+        "jumping_fish"
+      ],
+      "osaka_bay": [
+        "black_kite",
+        "cormorant",
+        "dolphins"
+      ],
+      "salt_jetty": [
+        "pelican",
+        "seagulls",
+        "dolphins"
+      ],
+      "offshore_wreck": [
+        "shark_fin",
+        "whale_spout",
+        "frigatebird",
+        "orca"
+      ],
+      "key_west_florida": [
+        "pelican",
+        "sea_turtle",
+        "frigatebird",
+        "dolphins"
+      ],
+      "mozambique": [
+        "humpback",
+        "dolphins",
+        "seagulls"
+      ],
+      "new_zealand": [
+        "gannets",
+        "orca",
+        "fur_seal"
       ]
     },
     "_comment_calls": "Animals you also hear. Any place with one of these animals on its list plays its call in the background sounds: a chance to call every seconds_between_chances (give or take), taking it chance of the time. The loon used to get a chance every 9 seconds at 60% at every lake; now it is about once every minute, and only where it lives (Angel, 2026-10-11: it called too often). Animal calls the game knows: loon.",
@@ -18143,11 +18207,77 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 30,
-    "description": "Real East Texas water. Cypress knees in the shallows, catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it. Where everyone starts.",
+    "description": "Clear Hill Country water running over limestone. Catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it. Where everyone starts.",
     "helper": {
       "name": "Earl",
       "role": "Runs the bait stand by the bridge",
       "greeting": "Well now, let's see what you've got in that box."
+    },
+    "scene": {
+      "horizon": 0.5,
+      "water": {
+        "top": "#4f8c7a",
+        "low": "#1a4038",
+        "flow": 0.5
+      },
+      "far": [
+        [
+          "treeline",
+          {
+            "style": "liveoak",
+            "colour": "#2e4c2c",
+            "height": 0.15,
+            "lift": 0.045
+          }
+        ],
+        [
+          "treeline",
+          {
+            "style": "juniper",
+            "colour": "#1f3a26",
+            "height": 0.11,
+            "lift": 0.045,
+            "from": 0.5,
+            "to": 1
+          }
+        ],
+        [
+          "bluff",
+          {
+            "height": 0.05,
+            "colour": "#d2c6a2"
+          }
+        ],
+        [
+          "log",
+          {
+            "x": 0.6
+          }
+        ]
+      ],
+      "near": [
+        [
+          "oakbranch",
+          {}
+        ],
+        [
+          "ledge",
+          {}
+        ],
+        [
+          "pricklypear",
+          {
+            "x": 0.1
+          }
+        ]
+      ],
+      "turtles": {
+        "count": 3
+      },
+      "ambient": {
+        "night": "fireflies",
+        "day": "dragonflies"
+      }
     },
     "tank_look": {
       "water": [
@@ -18212,6 +18342,67 @@ defineContent("locations.json", [
       "role": "Paddles the bend every morning",
       "greeting": "Current's slow today. Let me show you where it's hiding."
     },
+    "scene": {
+      "horizon": 0.44,
+      "water": {
+        "top": "#62806a",
+        "low": "#1f3428",
+        "flow": 1,
+        "away": {
+          "vanish": 0.52
+        }
+      },
+      "far": [
+        [
+          "treeline",
+          {
+            "style": "round",
+            "colour": "#2a4a32",
+            "height": 0.075,
+            "lift": 0
+          }
+        ],
+        [
+          "reach",
+          {
+            "side": "left",
+            "style": "round",
+            "colour": "#1e3a26",
+            "ground": "#4e5a3a",
+            "end": 0.36,
+            "reach": 0.9,
+            "bulge": 0.12,
+            "cypress": true
+          }
+        ],
+        [
+          "reach",
+          {
+            "side": "right",
+            "style": "round",
+            "colour": "#22402a",
+            "ground": "#52583a",
+            "end": 0.64,
+            "reach": 0.42,
+            "bulge": 0.18,
+            "cypress": true
+          }
+        ]
+      ],
+      "near": [
+        [
+          "grass",
+          {
+            "side": "left",
+            "colour": "#2a4a2a"
+          }
+        ]
+      ],
+      "ambient": {
+        "day": "debris",
+        "night": "fireflies"
+      }
+    },
     "tank_look": {
       "water": [
         "#93a874",
@@ -18274,6 +18465,74 @@ defineContent("locations.json", [
       "role": "Felucca boatman who's fished here all his life",
       "greeting": "The river is patient. Your tackle should be too."
     },
+    "scene": {
+      "horizon": 0.44,
+      "sky": {
+        "day": [
+          "#2a6a86",
+          "#7ab0c0",
+          "#e2d2a8"
+        ]
+      },
+      "water": {
+        "top": "#5d6a52",
+        "low": "#191d12",
+        "flow": 0.6
+      },
+      "far": [
+        [
+          "hills",
+          {
+            "colour": "#b89a6a",
+            "height": 0.07,
+            "freq": 0.006
+          }
+        ],
+        [
+          "pyramids",
+          {
+            "x": 0.74,
+            "size": 0.05,
+            "colour": "#c4a46c"
+          }
+        ],
+        [
+          "bank",
+          {
+            "colour": "#8a7448",
+            "depth": 0.012,
+            "lift": 0.012
+          }
+        ],
+        [
+          "treeline",
+          {
+            "style": "palms",
+            "colour": "#26402a",
+            "height": 0.08,
+            "lift": 0.006,
+            "from": 0,
+            "to": 0.6,
+            "gap": 0.5
+          }
+        ]
+      ],
+      "near": [
+        [
+          "papyrus",
+          {
+            "side": "left",
+            "colour": "#2c4a26"
+          }
+        ]
+      ],
+      "ambient": {
+        "day": "felucca",
+        "dusk": "felucca",
+        "dawn": "felucca",
+        "night": "debris"
+      }
+    },
     "tank_look": {
       "water": [
         "#b0a274",
@@ -18328,6 +18587,51 @@ defineContent("locations.json", [
       "name": "Luana",
       "role": "River guide with a dugout canoe",
       "greeting": "Everything here bites. The trick is choosing what."
+    },
+    "scene": {
+      "horizon": 0.42,
+      "water": {
+        "top": "#7a5d3c",
+        "low": "#22170c",
+        "flow": 1.2
+      },
+      "far": [
+        [
+          "treeline",
+          {
+            "style": "jungle",
+            "colour": "#163a22",
+            "height": 0.13,
+            "lift": 0
+          }
+        ],
+        [
+          "stilthouse",
+          {
+            "x": 0.22
+          }
+        ],
+        [
+          "mist",
+          {
+            "colour": "#cfe0d6",
+            "alpha": 0.28
+          }
+        ]
+      ],
+      "near": [
+        [
+          "lilypads",
+          {
+            "side": "left"
+          }
+        ]
+      ],
+      "ambient": {
+        "day": "debris",
+        "dawn": "mistdrift",
+        "night": "fireflies"
+      }
     },
     "tank_look": {
       "water": [
@@ -18389,6 +18693,50 @@ defineContent("locations.json", [
       "role": "Net mender on the shore",
       "greeting": "Big water, little secrets. Show me your gear."
     },
+    "scene": {
+      "horizon": 0.45,
+      "sky": {
+        "day": [
+          "#2a6a80",
+          "#80b0b8",
+          "#d8d0b0"
+        ]
+      },
+      "water": {
+        "top": "#2f6a70",
+        "low": "#0a1a1e",
+        "flow": 0
+      },
+      "far": [
+        [
+          "hills",
+          {
+            "colour": "#9a8a6a",
+            "height": 0.012,
+            "freq": 0.004
+          }
+        ],
+        [
+          "oilrigs",
+          {
+            "xs": [
+              0.18,
+              0.31,
+              0.83
+            ]
+          }
+        ]
+      ],
+      "near": [
+        [
+          "sand",
+          {
+            "side": "left",
+            "colour": "#7a6a4a"
+          }
+        ]
+      ]
+    },
     "tank_look": {
       "water": [
         "#8fa8a2",
@@ -18448,6 +18796,50 @@ defineContent("locations.json", [
       "name": "Dot",
       "role": "Owns the marina bait shop",
       "greeting": "Walleye capital of the world, hon. Let's get you one."
+    },
+    "scene": {
+      "horizon": 0.46,
+      "water": {
+        "top": "#1c5a5c",
+        "low": "#071316",
+        "flow": 0
+      },
+      "far": [
+        [
+          "treeline",
+          {
+            "style": "round",
+            "colour": "#14322f",
+            "height": 0.035,
+            "lift": 0,
+            "from": 0,
+            "to": 0.62
+          }
+        ],
+        [
+          "lighthouse",
+          {
+            "x": 0.6,
+            "body": "#e8e4da",
+            "top": "#b8423a"
+          }
+        ]
+      ],
+      "near": [
+        [
+          "rocks",
+          {
+            "side": "left",
+            "colour": "#1a2a2a"
+          }
+        ]
+      ],
+      "ambient": {
+        "day": "freighter",
+        "dusk": "freighter",
+        "dawn": "freighter",
+        "night": "beam"
+      }
     },
     "tank_look": {
       "water": [
@@ -18514,6 +18906,60 @@ defineContent("locations.json", [
       "role": "Keeps a cichlid tank at the jetty",
       "greeting": "Hundreds of fish live here. Let's find yours."
     },
+    "scene": {
+      "horizon": 0.47,
+      "water": {
+        "top": "#1f8080",
+        "low": "#06262c",
+        "flow": 0,
+        "clear": true
+      },
+      "far": [
+        [
+          "mountains",
+          {
+            "colour": "#3a5a6a",
+            "height": 0.16,
+            "haze": 0.45
+          }
+        ],
+        [
+          "mountains",
+          {
+            "colour": "#24403e",
+            "height": 0.07,
+            "haze": 0.1,
+            "seed": 7
+          }
+        ],
+        [
+          "boulders",
+          {
+            "colour": "#5a5a52"
+          }
+        ],
+        [
+          "baobab",
+          {
+            "x": 0.82
+          }
+        ]
+      ],
+      "near": [
+        [
+          "boulder",
+          {
+            "side": "left",
+            "colour": "#4a4a44"
+          }
+        ]
+      ],
+      "ambient": {
+        "day": "canoe",
+        "dawn": "canoe",
+        "dusk": "canoe"
+      }
+    },
     "tank_look": {
       "water": [
         "#6cc0e6",
@@ -18575,6 +19021,64 @@ defineContent("locations.json", [
       "role": "Harbor master who fishes on his breaks",
       "greeting": "The breakwater teaches. I only translate."
     },
+    "scene": {
+      "horizon": 0.42,
+      "water": {
+        "top": "#1d5a6c",
+        "low": "#041218",
+        "flow": 0,
+        "swell": true
+      },
+      "far": [
+        [
+          "skyline",
+          {
+            "colour": "#2a4450",
+            "from": 0.3,
+            "to": 1
+          }
+        ],
+        [
+          "bridge",
+          {
+            "x0": -0.05,
+            "x1": 0.32,
+            "colour": "#3a5462"
+          }
+        ],
+        [
+          "cranes",
+          {
+            "xs": [
+              0.78,
+              0.86
+            ],
+            "colour": "#b24a3a"
+          }
+        ],
+        [
+          "breakwater",
+          {
+            "y": 0.1,
+            "from": 0.08,
+            "to": 0.7,
+            "light": "#d0463c"
+          }
+        ]
+      ],
+      "near": [
+        [
+          "tetrapods",
+          {
+            "side": "left"
+          }
+        ]
+      ],
+      "ambient": {
+        "night": "citylights",
+        "day": "ferry"
+      }
+    },
     "tank_look": {
       "water": [
         "#6f9ea6",
@@ -18633,6 +19137,56 @@ defineContent("locations.json", [
       "name": "Sal",
       "role": "Has fished the same rock for thirty years",
       "greeting": "Tide's turning. Here's how you make it count."
+    },
+    "scene": {
+      "horizon": 0.42,
+      "water": {
+        "top": "#1e6474",
+        "low": "#041014",
+        "flow": 0,
+        "swell": true
+      },
+      "far": [
+        [
+          "treeline",
+          {
+            "style": "dunes",
+            "colour": "#5a6a5a",
+            "height": 0.02,
+            "from": 0.55,
+            "to": 1
+          }
+        ],
+        [
+          "jetty",
+          {
+            "from": 1.05,
+            "to": 0.32,
+            "colour": "#141a1c"
+          }
+        ],
+        [
+          "marker",
+          {
+            "x": 0.2,
+            "colour": "#2a8a4a"
+          }
+        ]
+      ],
+      "near": [
+        [
+          "blackrocks",
+          {
+            "side": "left"
+          }
+        ]
+      ],
+      "ambient": {
+        "day": "spray",
+        "dusk": "spray",
+        "dawn": "spray",
+        "night": "spray"
+      }
     },
     "tank_look": {
       "water": [
@@ -18697,6 +19251,28 @@ defineContent("locations.json", [
       "role": "Runs the charter boat to the wreck",
       "greeting": "Everything big lives on that wreck. Let's go get it."
     },
+    "scene": {
+      "horizon": 0.4,
+      "water": {
+        "top": "#165a78",
+        "low": "#020c14",
+        "flow": 0,
+        "swell": 1.6
+      },
+      "far": [],
+      "near": [
+        [
+          "boatrail",
+          {}
+        ]
+      ],
+      "ambient": {
+        "day": "buoy",
+        "dawn": "buoy",
+        "dusk": "buoy",
+        "night": "buoy"
+      }
+    },
     "tank_look": {
       "water": [
         "#24506a",
@@ -18744,6 +19320,55 @@ defineContent("locations.json", [
       "name": "Benny",
       "role": "Flats guide with a sunburn and a smile",
       "greeting": "Grass flats, open blue, and you in the middle."
+    },
+    "scene": {
+      "horizon": 0.43,
+      "water": {
+        "top": "#1e5a86",
+        "low": "#2aa8a0",
+        "flow": 0,
+        "swell": 0.6,
+        "flats": true
+      },
+      "far": [
+        [
+          "treeline",
+          {
+            "style": "mangrove",
+            "colour": "#1e3e2a",
+            "height": 0.03,
+            "from": 0.05,
+            "to": 0.4
+          }
+        ],
+        [
+          "treeline",
+          {
+            "style": "palms",
+            "colour": "#204030",
+            "height": 0.07,
+            "from": 0.62,
+            "to": 0.98,
+            "gap": 0.3
+          }
+        ],
+        [
+          "lighthouse",
+          {
+            "x": 0.74,
+            "body": "#eae6dc",
+            "top": "#1a1a1a"
+          }
+        ]
+      ],
+      "near": [
+        [
+          "frond",
+          {
+            "side": "left"
+          }
+        ]
+      ]
     },
     "tank_look": {
       "water": [
@@ -18812,6 +19437,53 @@ defineContent("locations.json", [
       "role": "Dive-boat skipper who knows the reef wall",
       "greeting": "The reef drops away fast. So should your doubts."
     },
+    "scene": {
+      "horizon": 0.42,
+      "water": {
+        "top": "#16608a",
+        "low": "#03101c",
+        "flow": 0,
+        "swell": true
+      },
+      "far": [
+        [
+          "bank",
+          {
+            "colour": "#e2d4b0",
+            "depth": 0.012,
+            "lift": 0.006,
+            "from": 0.48,
+            "to": 1
+          }
+        ],
+        [
+          "treeline",
+          {
+            "style": "palms",
+            "colour": "#1f3a26",
+            "height": 0.09,
+            "lift": 0.01,
+            "from": 0.5,
+            "to": 1,
+            "gap": 0.35
+          }
+        ]
+      ],
+      "near": [
+        [
+          "sand",
+          {
+            "side": "left",
+            "colour": "#d8c8a0"
+          }
+        ]
+      ],
+      "ambient": {
+        "day": "dhow",
+        "dawn": "dhow",
+        "dusk": "dhow"
+      }
+    },
     "tank_look": {
       "water": [
         "#6ad0d0",
@@ -18877,6 +19549,50 @@ defineContent("locations.json", [
       "name": "Mere",
       "role": "Rock-fishing elder on the harbour ledges",
       "greeting": "Kia ora. Let's see what the harbour wants today."
+    },
+    "scene": {
+      "horizon": 0.43,
+      "water": {
+        "top": "#1a5a6a",
+        "low": "#031216",
+        "flow": 0,
+        "swell": true
+      },
+      "far": [
+        [
+          "volcano",
+          {
+            "x": 0.3,
+            "w": 0.62,
+            "h": 0.075,
+            "colour": "#2e4a40"
+          }
+        ],
+        [
+          "hills",
+          {
+            "colour": "#244a34",
+            "height": 0.04,
+            "freq": 0.012,
+            "from": 0.62,
+            "to": 1
+          }
+        ]
+      ],
+      "near": [
+        [
+          "wharf",
+          {
+            "side": "left"
+          }
+        ],
+        [
+          "pohutukawa",
+          {
+            "side": "left"
+          }
+        ]
+      ]
     },
     "tank_look": {
       "water": [

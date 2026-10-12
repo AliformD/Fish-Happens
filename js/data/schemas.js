@@ -343,6 +343,12 @@ const SCHEMAS = {
             // js/ui/view-gear-helper.js. (Angel, 2026-10-09.)
             helper:                { required: false, kind: "object" },
 
+            // What this place looks like on the Fish tab: the far shore,
+            // things close to you, the water's colour and one small thing
+            // that moves. See js/game/venue-scene.js. Left out, the place
+            // keeps the plain look of its tier. (Angel, 2026-10-12.)
+            scene:                 { required: false, kind: "object" },
+
             // How the livewell tank looks once this water is mastered: the
             // water's colours from top to bottom, the bottom, and the pieces
             // on it (rocks, kelp, coral...). The piece words are in
@@ -350,7 +356,7 @@ const SCHEMAS = {
             // (Angel, 2026-10-12.)
             tank_look:             { required: false, kind: "object" }
         },
-        wholeEntryChecks: ["boatDepthsMustBeOffered", "helperNeedsNameAndLine", "tankLookUsesKnownPieces"]
+        wholeEntryChecks: ["boatDepthsMustBeOffered", "helperNeedsNameAndLine", "sceneMustBeDrawable", "tankLookUsesKnownPieces"]
     },
 
     tacklebox: {

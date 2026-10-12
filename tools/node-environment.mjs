@@ -62,7 +62,7 @@ const NAMES_THE_TOOLS_USE = [
     "recordGlimpse", "hasBeenGlimpsed", "computeJournalPhase", "makeNameAnagram",
     "computeJournalInfoPrice", "buyJournalInfo", "listFishRequirements",
     "canBuyJournalInfo", "listJournalRumours", "livesAtCurrentLocation",
-    "WILDLIFE_ANIMALS", "WILDLIFE_ANIMALS_WITH_CALLS", "getWildlifeConfig", "wildlifeAnimalsAt", "wildlifeCallAt", "rollWildlifeWaitMs", "pickWildlifeAnimal", "rollWildlife",
+    "WILDLIFE_ANIMALS", "WILDLIFE_ANIMALS_WITH_CALLS", "VENUE_SCENE_BLOCKS", "VENUE_TREE_STYLES", "findVenueSceneProblems", "getWildlifeConfig", "wildlifeAnimalsAt", "wildlifeCallAt", "rollWildlifeWaitMs", "pickWildlifeAnimal", "rollWildlife",
     "getTitleConfig", "describeTitleName", "listTitles", "hasEarnedTitle", "getEquippedTitleLocation",
     "getTankLookState", "unlockMasteredTankLooks", "listTankLooks", "chooseTankLook", "getChosenTankLook",
     "computeTankFishLength", "FISH_LOOK_WORDS",

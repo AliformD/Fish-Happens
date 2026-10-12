@@ -88,6 +88,7 @@ const {
     getTitleConfig, describeTitleName, listTitles, hasEarnedTitle, getEquippedTitleLocation,
     isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost,
     WILDLIFE_ANIMALS, WILDLIFE_ANIMALS_WITH_CALLS, getWildlifeConfig, wildlifeAnimalsAt, wildlifeCallAt, rollWildlifeWaitMs, pickWildlifeAnimal, rollWildlife,
+    VENUE_SCENE_BLOCKS, findVenueSceneProblems,
     LEDGER_CATEGORIES, recordMoney, findLedgerDay, summariseLedgerDay, summariseToday,
     listPastLedgerDays, describeDayRecap,
     getTankLookState, unlockMasteredTankLooks, listTankLooks, chooseTankLook, getChosenTankLook,
@@ -9379,6 +9380,42 @@ check("a misspelled animal in game_config is reported by the content check",
         brokenConfig.wildlife.animals.creek = ["brid"];
         return hasProblemMentioning(validateFakeContent({ "game_config.json": brokenConfig }), "warning", "brid");
     })());
+
+// ---------------------------------------------------------------------------
+group("Every place looks like its real self, with its own animals (Angel, 2026-10-12)");
+
+check("every location has a scene, and everything in it is something the game can draw",
+    store.lists.locations.every(place => place.scene && findVenueSceneProblems(place.scene).length === 0));
+
+check("every location has its own list of at least 2 animals the game can draw",
+    store.lists.locations.every(function (place) {
+        const own = wildlifeConfig.places[place.id];
+        return Array.isArray(own) && own.length >= 2 && own.every(animal => WILDLIFE_ANIMALS.includes(animal));
+    }));
+
+check("turtles only live where a scene has turtles on a log to slide off",
+    store.lists.locations.every(function (place) {
+        const hasTurtles = wildlifeAnimalsAt(wildlifeConfig, place.tier, place.id).includes("turtles");
+        const hasLog = !!(place.scene && place.scene.turtles && (place.scene.far || []).some(block => block[0] === "log"));
+        return !hasTurtles || hasLog;
+    }));
+
+check("Cypress Creek is Central Texas now: no East Texas swamp in its description (Angel, 2026-10-12)",
+    !/East Texas|cypress knees/i.test(store.lists.locations.find(place => place.id === "cypress_creek_texas").description));
+
+check("a misspelled scene block is reported by the content check",
+    (function () {
+        const brokenPlaces = JSON.parse(JSON.stringify(loadResult.rawFiles["locations.json"]));
+        brokenPlaces[0].scene.far.push(["treelin", { "style": "liveoak" }]);
+        brokenPlaces[0].scene.near.push(["ledge", {}]);
+        brokenPlaces[0].scene.ambient.day = "fireflys";
+        const report = validateFakeContent({ "locations.json": brokenPlaces });
+        return hasProblemMentioning(report, "warning", "treelin") && hasProblemMentioning(report, "warning", "fireflys");
+    })());
+
+check("a scene block list names every block only once, and far and near never share a name",
+    ["far", "near", "ambient"].every(layer => new Set(VENUE_SCENE_BLOCKS[layer]).size === VENUE_SCENE_BLOCKS[layer].length)
+    && VENUE_SCENE_BLOCKS.far.every(name => !VENUE_SCENE_BLOCKS.near.includes(name)));
 
 // ---------------------------------------------------------------------------
 group("Rigs that matter, and fish fished differently in one place (Angel, 2026-10-03)");
