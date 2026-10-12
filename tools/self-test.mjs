@@ -11121,6 +11121,145 @@ group("Bait, lure and rig boxes - every fish can be targeted (Angel, 2026-10-09)
         })());
 }
 
+group("Rod, reel and line looks (Angel, 2026-10-11)");
+{
+    const { buildGearLook, getGearLookConfig, findById } = api;
+    const lookConfig = getGearLookConfig(store);
+
+    // Puts one copy of a piece of gear in a slot, at a rarity, and hands back
+    // the look. The copy is taken out again afterwards so the bag never fills.
+    function lookWith(state, slotName, contentId, rarity) {
+        const instance = { instanceId: "look-test-" + slotName, contentId: contentId };
+        if (rarity) {
+            instance.rarity = rarity;
+        }
+        const before = state.equippedSetup[slotName];
+        state.inventory.gear.push(instance);
+        state.equippedSetup[slotName] = instance.instanceId;
+        const look = buildGearLook(store, state);
+        state.inventory.gear.pop();
+        state.equippedSetup[slotName] = before;
+        return look;
+    }
+    const isFraction = value => typeof value === "number" && value >= 0 && value <= 1;
+
+    const starter = createNewGameState(store);
+    const starterLook = buildGearLook(store, starter);
+    const starterRod = findById(store, store.gameConfig.starter_setup.rod);
+    check("a new game's look is built from the starter rod, in its tier's colour, with the bobber on the end",
+        starterLook.rod.name === starterRod.name
+            && starterLook.rod.colour === lookConfig.tierColours[starterRod.tier]
+            && starterLook.end === "bobber",
+        JSON.stringify(starterLook.rod));
+
+    check("plain gear gets no rarity touches",
+        (function () {
+            const look = lookWith(starter, "rod", store.lists.rods[0].id, "common");
+            return !look.rod.wraps && !look.rod.shine && !look.rod.sparkle && !look.rod.castTrail && !look.rod.goldRings;
+        })());
+
+    check("every rod, reel and line in the files gets a full look, with sizes between 0 and 1",
+        (function () {
+            const problems = [];
+            for (const rod of store.lists.rods) {
+                const look = lookWith(starter, "rod", rod.id);
+                if (!isFraction(look.rod.length) || !isFraction(look.rod.power) || !isFraction(look.rod.action)
+                    || typeof look.rod.colour !== "string" || look.rod.name !== rod.name) {
+                    problems.push(rod.id);
+                }
+            }
+            for (const reel of store.lists.reels) {
+                const look = lookWith(starter, "reel", reel.id);
+                if (typeof look.reel.family !== "string" || !isFraction(look.reel.size)) {
+                    problems.push(reel.id);
+                }
+            }
+            for (const line of store.lists.lines) {
+                const look = lookWith(starter, "line", line.id);
+                if (typeof look.line.colour !== "string" || !isFraction(look.line.thickness)) {
+                    problems.push(line.id);
+                }
+            }
+            if (problems.length > 0) { console.log("      " + problems.slice(0, 8).join(", ")); }
+            return problems.length === 0;
+        })());
+
+    check("your copy's rarity adds the touches: wraps from uncommon, the shine from epic, gold and sparkles from legendary, the cast trail only at mythic",
+        (function () {
+            const rodId = store.lists.rods[0].id;
+            const uncommon = lookWith(starter, "rod", rodId, "uncommon").rod;
+            const epic = lookWith(starter, "rod", rodId, "epic").rod;
+            const legendary = lookWith(starter, "rod", rodId, "legendary").rod;
+            const mythic = lookWith(starter, "rod", rodId, "mythic").rod;
+            return uncommon.wraps && !uncommon.shine
+                && epic.shine && !epic.sparkle && !epic.fastShine
+                && legendary.goldRings && legendary.sparkle && legendary.fastShine && !legendary.castTrail
+                && mythic.castTrail;
+        })());
+
+    check("a rarer reel copy gets its trim and then gold",
+        (function () {
+            const reelId = store.lists.reels[0].id;
+            const common = lookWith(starter, "reel", reelId, "common").reel;
+            const rare = lookWith(starter, "reel", reelId, "rare").reel;
+            const legendary = lookWith(starter, "reel", reelId, "legendary").reel;
+            return !common.trim && rare.trim && !rare.gold && legendary.gold;
+        })());
+
+    check("a longer, stronger rod is drawn longer and thicker than a short ultralight one",
+        (function () {
+            const byLength = store.vocabulary.rod_lengths;
+            const byPower = store.vocabulary.rod_powers;
+            const rods = store.lists.rods.slice().sort((a, b) =>
+                (byLength.indexOf(a.length) + byPower.indexOf(a.power)) - (byLength.indexOf(b.length) + byPower.indexOf(b.power)));
+            const small = lookWith(starter, "rod", rods[0].id).rod;
+            const big = lookWith(starter, "rod", rods[rods.length - 1].id).rod;
+            return big.length > small.length && big.power > small.power;
+        })());
+
+    check("what is on the end: a lure shows itself, a topwater lure sits on top, and a float rig keeps the bobber",
+        (function () {
+            const sunk = store.lists.lures.find(lure => !(lure.tags || []).includes("topwater"));
+            const topwater = store.lists.lures.find(lure => (lure.tags || []).includes("topwater"));
+            const float = store.lists.rigs.find(rig => (rig.tags || []).includes("float"));
+            const state = createNewGameState(store);
+            const lureLook = lookWith(state, "lure", sunk.id);
+            const topLook = lookWith(state, "lure", topwater.id);
+            state.inventory.gear.push({ instanceId: "look-test-float", contentId: float.id });
+            state.equippedSetup.rig = "look-test-float";
+            const floatLook = lookWith(state, "lure", sunk.id);
+            return lureLook.end === "lure" && topLook.end === "topwater" && floatLook.end === "bobber";
+        })());
+
+    check("gear with words the game has never seen still gets a plain look instead of breaking",
+        (function () {
+            const state = createNewGameState(store);
+            const oddRod = { id: "look_test_odd_rod", name: "Odd Rod", tier: "swamp", power: "noodle", length: "endless", type: "harpoon" };
+            store.byId[oddRod.id] = oddRod;
+            const look = lookWith(state, "rod", oddRod.id, "sparkly");
+            delete store.byId[oddRod.id];
+            return look.rod.colour === lookConfig.rodColour && look.rod.length === 0.5 && look.rod.power === 0.5
+                && look.rod.rank === 0 && !look.rod.wraps;
+        })());
+
+    check("an empty setup still gets a whole look",
+        (function () {
+            const state = createNewGameState(store);
+            for (const slotName of Object.keys(state.equippedSetup)) {
+                state.equippedSetup[slotName] = null;
+            }
+            const look = buildGearLook(store, state);
+            return look.rod && look.reel && look.line && look.end === "bobber" && look.rod.name === null;
+        })());
+
+    check("the gear_look block in game_config.json sets the colours",
+        (function () {
+            const config = store.gameConfig.gear_look;
+            return !!config && lookConfig.tierColours.ocean === config.tier_colours.ocean
+                && lookConfig.lineColours.braid === config.line_colours.braid;
+        })());
+}
+
 // ---------------------------------------------------------------------------
 group("Fish looks and the livewell tank (Angel, 2026-10-12)");
 

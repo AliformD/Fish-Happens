@@ -4218,6 +4218,19 @@ input.field-input::placeholder {
     padding-bottom: 4px;
 }
 
+/* ---------------------------------------------------------------------------
+   The picture of your setup at the top of the Gear screen: your own rod,
+   reel and line, drawn once by js/ui/rod-art.js (Angel, 2026-10-11). The
+   water behind it stays the game's dusk water in every theme. */
+.gear-preview {
+    display: block;
+    width: 100%;
+    height: 104px;
+    border-radius: 10px;
+    background: #0c2328;
+    margin-bottom: 12px;
+}
+
 /* ---- Livewell tank (view-livewell-tank.js, Angel 2026-10-12) ------------ */
 .livewell-tank-header {
     display: flex;
