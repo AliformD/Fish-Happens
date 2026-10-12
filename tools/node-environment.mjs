@@ -58,6 +58,7 @@ const NAMES_THE_TOOLS_USE = [
     "devTypicalWantMultiplier", "devAddWant", "devRemoveWant", "devRollNewMarketBoard", "devSetMoney",
     "devChangeMoney", "devAddGear", "devRemoveGear", "devRemoveBait", "devSetJournalPhase",
     "devStepJournalPhase", "devSetJournalPhaseForPlace",
+    "buildGearLook", "getGearLookConfig",
     "recordGlimpse", "hasBeenGlimpsed", "computeJournalPhase", "makeNameAnagram",
     "computeJournalInfoPrice", "buyJournalInfo", "listFishRequirements",
     "canBuyJournalInfo", "listJournalRumours", "livesAtCurrentLocation",

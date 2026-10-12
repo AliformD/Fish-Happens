@@ -15,7 +15,8 @@
 //   wildlife     now and then a background animal: a bird, a jumping fish,
 //                a loon, dolphins... (js/game/wildlife.js picks which)
 //   the action   your rod, the line, the bobber, splashes and the fish,
-//                depending on what is happening right now
+//                depending on what is happening right now. The rod, reel
+//                and line are your own gear (see js/ui/rod-art.js)
 //
 // HOW TO USE IT. Make one with createWaterScene(canvas). Then tell it where
 // you are with setLook(sceneLookFromGame(app)) and what is happening with
@@ -24,19 +25,26 @@
 //
 // The modes, in the order a catch goes through them:
 //   idle    nothing in the water - just the place
-//   cast    the rod held ready
-//   wait    the bobber flies out, lands and floats (depth moves it further out)
-//   nibble  the bobber twitches - something is close
+//   cast    the rod held ready, leaning back as the power bar fills
+//           (power, 0 to 1)
+//   wait    the rod swings back and flicks, the bobber (or lure) flies
+//           out, lands and floats (depth moves it further out)
+//   nibble  the bobber twitches and the rod tip taps - something is close
 //   bite    the bobber vanishes in a splash, under a gold "!" whose ring
 //           runs down with the time left to strike (reactionLeft, 1 to 0);
-//           steady keeps it up, full and still, after a quick strike
+//           steady keeps it up, full and still, after a quick strike;
+//           struckAt (a performance.now() time) sweeps the rod up as the
+//           hook is set
 //   fight   the rod bends and the line cuts about as the fish runs;
 //           during Rod pull, strain (0 to 1) bends it further as each ring
 //           closes, and lastPull ({ at, kind }) kicks it back on a good or
-//           perfect press, or lets the fish yank it down on a miss
+//           perfect press, or lets the fish yank it down on a miss;
+//           pulling turns the reel handle, and danger (0 to 1) turns the
+//           line red as it nears snapping
 //   reel    the fish's shadow comes closer (progress 0 = far, 1 = at your feet)
 //   jump    the fish leaps clear of the water
-//   dive    the line drops steep and bubbles come up
+//   dive    the line drops steep, bubbles come up and the spool spins
+//           as the fish takes line
 //   landed  a last splash at your feet
 //   snap    the line whips back loose
 //
@@ -105,7 +113,9 @@ function sceneLookFromGame(app) {
         scene: (location && location.scene) || null,
         time: world.time || "day",
         weather: world.weather || "clear",
-        clockMinutes: typeof world.clockMinutes === "number" ? world.clockMinutes : 12 * 60
+        clockMinutes: typeof world.clockMinutes === "number" ? world.clockMinutes : 12 * 60,
+        // Your rod, reel and line, so the scene draws your own gear.
+        gear: buildGearLook(app.store, app.gameState)
     };
 }
 
@@ -155,6 +165,12 @@ function createWaterScene(canvas, options) {
     let look = { tier: "creek", time: "day", weather: "clear", clockMinutes: 12 * 60 };
     let action = { mode: "idle" };
     let actionStartedAt = performance.now();
+    // How your own rod, reel and line are drawn (js/ui/rod-art.js), made
+    // again only when the gear in setLook changes.
+    let rodArt = makeRodArt(null);
+    let rodArtGear = null;
+    // The clock of the frame being painted, for the rod's shine and sway.
+    let paintSeconds = 0;
     let width = 0;
     let height = 0;
 
@@ -645,53 +661,90 @@ function createWaterScene(canvas, options) {
 
     // ---- The action -----------------------------------------------------
 
-    // Where the rod's tip is, bending toward a point when a fish is on.
-    function rodTip(pullToward, bendAmount) {
-        const restX = width - frameWidth() * 0.2;
-        const restY = stageHeight * 0.58;
-        if (!pullToward) {
-            return { x: restX, y: restY };
-        }
+    // ---- Your rod, reel and line ----------------------------------------
+    //
+    // Drawn from your own gear (js/game/gear-look.js works out the look,
+    // js/ui/rod-art.js draws it): a longer rod reaches further out, a fast
+    // one bends near the tip, and rarer copies get wraps, a shine and
+    // sparkles. paintAction below decides where the tip is.
+
+    // How big one pixel of the rod sketch is on this screen: 1 on a phone,
+    // a little more on a big window, sized by height like everything near.
+    function rodUnit() {
+        return Math.max(0.8, Math.min(1.8, frameWidth() / 390));
+    }
+
+    function rodButt() {
+        return { x: width - frameWidth() * 0.03, y: stageHeight * 1.0 };
+    }
+
+    function rodRest() {
+        const length = rodArt.length;
         return {
-            x: restX + (pullToward.x - restX) * 0.12 * bendAmount,
-            y: restY + (pullToward.y - restY) * 0.22 * bendAmount
+            x: width - frameWidth() * (0.17 + 0.09 * length),
+            y: stageHeight * (0.6 - 0.05 * length)
         };
     }
 
-    function paintRod(tip) {
-        const buttX = width + frameWidth() * 0.02;
-        const buttY = stageHeight * 1.02;
-        context.lineCap = "round";
-        context.strokeStyle = "#0a1a1e";
-        context.lineWidth = 5;
-        context.beginPath();
-        context.moveTo(buttX, buttY);
-        context.quadraticCurveTo(width - frameWidth() * 0.1, stageHeight * 0.72, tip.x, tip.y);
-        context.stroke();
-        context.strokeStyle = "rgba(143, 173, 176, 0.5)";
-        context.lineWidth = 1.2;
-        context.stroke();
+    // Where the rod's tip is, bending toward a point when a fish is on.
+    function rodTip(pullToward, bendAmount) {
+        const rest = rodRest();
+        if (!pullToward) {
+            return { x: rest.x, y: rest.y };
+        }
+        return {
+            x: rest.x + (pullToward.x - rest.x) * 0.12 * bendAmount,
+            y: rest.y + (pullToward.y - rest.y) * 0.22 * bendAmount
+        };
+    }
+
+    // extras: { reelTurn, spoolSpin, sparkle } - all optional.
+    function paintRod(tip, extras) {
+        const butt = rodButt();
+        const rest = rodRest();
+        // The rod bends from a point on its resting line: near the tip for
+        // a fast rod (the butt stays stiff), lower down for a slow one.
+        const along = 0.42 + 0.33 * rodArt.action;
+        const bendPoint = {
+            x: butt.x + (rest.x - butt.x) * along - frameWidth() * 0.01,
+            y: butt.y + (rest.y - butt.y) * along - stageHeight * 0.07
+        };
+        const more = extras || {};
+        paintRodArt(context, rodArt, butt, bendPoint, tip, rodUnit(), {
+            seconds: paintSeconds,
+            shineAt: still ? null : rodShineAt(rodArt, paintSeconds),
+            sparkle: more.sparkle === true && !still,
+            reelTurn: typeof more.reelTurn === "number" ? more.reelTurn : 0.6,
+            spoolSpin: still ? null : more.spoolSpin
+        });
         context.lineWidth = 1;
     }
 
-    function paintLine(from, to, slack) {
-        context.strokeStyle = "rgba(234, 244, 242, 0.55)";
-        context.lineWidth = 1;
+    // danger (0 to 1, optional) turns the line red as it nears snapping.
+    function paintLine(from, to, slack, danger) {
+        const unit = rodUnit();
+        const controlX = (from.x + to.x) / 2;
+        const controlY = Math.max(from.y, to.y) - 10 + slack;
+        context.strokeStyle = lineColourFor(rodArt, danger);
+        context.lineWidth = rodArt.lineWidth * Math.min(unit, 1.3);
         context.beginPath();
         context.moveTo(from.x, from.y);
-        context.quadraticCurveTo((from.x + to.x) / 2, Math.max(from.y, to.y) - 10 + slack, to.x, to.y);
+        context.quadraticCurveTo(controlX, controlY, to.x, to.y);
         context.stroke();
+        if (rodArt.lineGlint) {
+            const along = still ? 0.35 : 0.3 + 0.2 * Math.sin(paintSeconds * 1.4);
+            const a = (1 - along) * (1 - along);
+            const b = 2 * (1 - along) * along;
+            const c = along * along;
+            paintLineGlint(context, rodArt,
+                a * from.x + b * controlX + c * to.x,
+                a * from.y + b * controlY + c * to.y, unit);
+        }
+        context.lineWidth = 1;
     }
 
-    function paintBobber(x, y) {
-        context.fillStyle = "#e0604c";
-        context.beginPath();
-        context.arc(x, y - 2, 5, Math.PI, 0);
-        context.fill();
-        context.fillStyle = "#eaf4f2";
-        context.beginPath();
-        context.arc(x, y - 2, 5, 0, Math.PI);
-        context.fill();
+    function paintBobber(x, y, twitch) {
+        paintEndPiece(context, rodArt, x, y, paintSeconds, twitch === true, rodUnit());
     }
 
     // The gold "!" over the bobber when a fish bites. The ring round it
@@ -851,16 +904,39 @@ function createWaterScene(canvas, options) {
         return motion;
     }
 
+    // A smooth 0-to-1 ease, for the rod's swings.
+    function easeInOut(fraction) {
+        const x = Math.max(0, Math.min(1, fraction));
+        return x * x * (3 - 2 * x);
+    }
+
+    // The cast, start to finish, as the first moments of a wait: the rod
+    // swings back, flicks forward, then the bobber or lure flies out.
+    const CAST_BACK = 0.18;
+    const CAST_FORWARD = 0.12;
+    const CAST_FLIGHT = 0.65;
+
+    // The rod pulled back over your shoulder, power 0 to 1.
+    function rodDrawnBack(power) {
+        const rest = rodRest();
+        return {
+            x: rest.x + frameWidth() * 0.09 * power,
+            y: rest.y - stageHeight * 0.26 * power
+        };
+    }
+
     function paintAction(horizonY, seconds, now) {
         const mode = action.mode;
         if (mode === "idle") {
             return;
         }
+        paintSeconds = seconds;
 
         const waterHeight = stageHeight - horizonY;
         const age = (now - actionStartedAt) / 1000;
         const distance = SCENE_DEPTH_DISTANCE[action.depth] || SCENE_DEPTH_DISTANCE.mid;
         const bobberHome = { x: width * 0.42, y: horizonY + waterHeight * distance };
+        const unit = rodUnit();
 
         // Where the fish is during a fight: darting about around the bobber.
         const fishPoint = {
@@ -869,37 +945,91 @@ function createWaterScene(canvas, options) {
         };
 
         if (mode === "cast") {
-            paintRod(rodTip(null, 0));
+            // The rod leans back as the power bar fills, ready to throw.
+            const power = (!still && typeof action.power === "number") ? Math.max(0, Math.min(1, action.power)) : 0;
+            paintRod(rodDrawnBack(power * 0.6));
             return;
         }
 
         if (mode === "wait" || mode === "nibble") {
-            // The first moment of a wait is the bobber flying out.
-            const flight = Math.min(1, age / 0.7);
-            const tip = rodTip(null, 0);
-            paintRod(tip);
-            if (flight < 1) {
-                const x = tip.x + (bobberHome.x - tip.x) * flight;
-                const y = tip.y + (bobberHome.y - tip.y) * flight - Math.sin(Math.PI * flight) * stageHeight * 0.28;
-                paintLine(tip, { x: x, y: y }, -20);
-                paintBobber(x, y);
+            const rest = rodTip(null, 0);
+            const flight = still ? 1 : Math.max(0, Math.min(1, (age - CAST_BACK) / CAST_FLIGHT));
+            if (!still && flight < 1) {
+                // Back, then a quick flick forward past rest, then settle.
+                let tip;
+                if (age < CAST_BACK) {
+                    const back = easeInOut(age / CAST_BACK);
+                    tip = rodDrawnBack(0.6 + 0.4 * back);
+                } else if (age < CAST_BACK + CAST_FORWARD) {
+                    const forward = easeInOut((age - CAST_BACK) / CAST_FORWARD);
+                    const from = rodDrawnBack(1);
+                    tip = { x: from.x + (rest.x - from.x) * forward, y: from.y + (rest.y + stageHeight * 0.03 - from.y) * forward };
+                } else {
+                    const settle = easeInOut((age - CAST_BACK - CAST_FORWARD) / 0.25);
+                    tip = { x: rest.x, y: rest.y + stageHeight * 0.03 * (1 - settle) };
+                }
+                paintRod(tip);
+                if (flight > 0) {
+                    const arc = stageHeight * (0.22 + rodArt.length * 0.1);
+                    const at = function (part) {
+                        return {
+                            x: tip.x + (bobberHome.x - tip.x) * part,
+                            y: tip.y + (bobberHome.y - tip.y) * part - Math.sin(Math.PI * part) * arc
+                        };
+                    };
+                    // Mythic rods leave a short fading trail behind the throw.
+                    if (rodArt.castTrail) {
+                        context.fillStyle = rodArt.trailColour;
+                        for (let dot = 1; dot <= 5; dot++) {
+                            const behind = at(Math.max(0, flight - dot * 0.05));
+                            context.globalAlpha = 0.6 - dot * 0.1;
+                            context.fillRect(behind.x - 1.5 * unit, behind.y - 1.5 * unit, 3 * unit, 3 * unit);
+                        }
+                        context.globalAlpha = 1;
+                    }
+                    const flying = at(flight);
+                    paintLine(tip, flying, -20);
+                    paintBobber(flying.x, flying.y);
+                }
                 return;
             }
+
+            // Floating, waiting. The tip sways a little in the breeze, and
+            // on a nibble it taps at the same moment the bobber twitches.
+            const nibbling = mode === "nibble" && Math.sin(seconds * 9) > 0.55;
+            const tip = {
+                x: rest.x + (still ? 0 : Math.sin(seconds * 0.9) * 1.5 * unit),
+                y: rest.y + (still ? 0 : Math.sin(seconds * 1.4) * 2 * unit) + (nibbling ? 3 * unit : 0)
+            };
+            paintRod(tip);
             let bob = Math.sin(seconds * 2.2) * 1.6;
-            if (mode === "nibble" && Math.sin(seconds * 9) > 0.55) {
+            if (nibbling) {
                 bob += 3.5;
             }
-            paintLine(tip, { x: bobberHome.x, y: bobberHome.y + bob - 4 }, 16);
+            // With a lure there is no bobber to watch, so the line itself
+            // twitches.
+            const lineEnd = { x: bobberHome.x + (nibbling && rodArt.end !== "bobber" ? 3 : 0), y: bobberHome.y + bob - 4 };
+            paintLine(tip, lineEnd, nibbling ? 8 : 16);
             paintRings(bobberHome.x, bobberHome.y, seconds, mode === "nibble" ? 1.6 : 1);
-            if (age < 1.3) {
-                paintSplash(bobberHome.x, bobberHome.y, age - 0.7, 0.7);
+            const landedAge = age - CAST_BACK - CAST_FLIGHT;
+            if (!still && landedAge < 0.6) {
+                paintSplash(bobberHome.x, bobberHome.y, landedAge, 0.7);
             }
-            paintBobber(bobberHome.x, bobberHome.y + bob);
+            paintBobber(bobberHome.x, bobberHome.y + bob, nibbling);
             return;
         }
 
         if (mode === "bite") {
-            const tip = rodTip(bobberHome, 0.6);
+            // Yanked down hard as the fish takes it, then held bent.
+            const yank = still ? 0 : Math.max(0, 1 - age / 0.3);
+            const tip = rodTip(bobberHome, 0.6 + yank * 0.6);
+            // The hook set: a fast sweep up and back, then held part way.
+            if (!still && typeof action.struckAt === "number") {
+                const since = (now - action.struckAt) / 1000;
+                const up = since < 0.16 ? easeInOut(since / 0.16) : 1 - 0.5 * easeInOut((since - 0.16) / 0.6);
+                tip.x += frameWidth() * 0.05 * up;
+                tip.y -= stageHeight * 0.16 * up;
+            }
             paintRod(tip);
             paintLine(tip, bobberHome, 0);
             paintRings(bobberHome.x, bobberHome.y, seconds * 2, 2);
@@ -921,13 +1051,20 @@ function createWaterScene(canvas, options) {
                 tip.x += pull.kickX;
                 tip.y += pull.kickY;
             }
-            paintRod(tip);
-            paintLine(tip, target, -4);
+            // The handle turns while you reel against it; when the fish
+            // runs, the spool spins backwards as it takes line.
+            paintRod(tip, {
+                sparkle: true,
+                reelTurn: action.pulling ? seconds * 10 : 0.6,
+                spoolSpin: mode === "dive" ? -seconds * 14 : null
+            });
+            paintLine(tip, target, -4, action.danger);
             if (pull && pull.splash !== null) {
                 paintSplash(target.x, target.y, pull.splash, pull.kind === "perfect" ? 0.8 : 0.55);
             }
             // The wake where the line cuts the water.
             context.strokeStyle = "rgba(234, 244, 242, 0.35)";
+            context.lineWidth = 1;
             context.beginPath();
             context.ellipse(target.x, target.y, 11, 2.6, 0, 0, Math.PI * 2);
             context.stroke();
@@ -948,8 +1085,12 @@ function createWaterScene(canvas, options) {
             const fishX = width * 0.46 + frameWidth() * Math.sin(seconds * 1.1) * 0.08 * (1 - progress);
             const fishY = horizonY + waterHeight * (distance + (0.8 - distance) * progress);
             const scale = 0.6 + progress * 0.9;
-            const tip = rodTip({ x: fishX, y: fishY }, 1.1);
-            paintRod(tip);
+            // The rod pumps slowly up and down as you work the fish in, and
+            // the handle turns with every bit of line you win back.
+            const pump = still ? 0 : Math.sin(seconds * 2.2);
+            const tip = rodTip({ x: fishX, y: fishY }, 1.1 + pump * 0.12);
+            tip.y -= pump * stageHeight * 0.02;
+            paintRod(tip, { sparkle: true, reelTurn: progress * 60 });
             if (mode === "jump") {
                 const leap = Math.min(1, age / 0.9);
                 const leapY = fishY - Math.sin(Math.PI * leap) * stageHeight * 0.16;
@@ -964,17 +1105,22 @@ function createWaterScene(canvas, options) {
         }
 
         if (mode === "landed") {
-            paintRod(rodTip(null, 0));
+            paintRod(rodTip(null, 0), { sparkle: true });
             paintSplash(width * 0.5, stageHeight * 0.86, Math.min(1.4, age), 1.3);
             return;
         }
 
         if (mode === "snap") {
+            // The rod springs back up with a wobble, and the loose line
+            // whips back and settles.
             const tip = rodTip(null, 0);
+            if (!still) {
+                tip.y += Math.sin(age * 38) * Math.max(0, 1 - age / 0.6) * stageHeight * 0.03;
+            }
             paintRod(tip);
-            // The loose end whipping back and settling.
             const settle = Math.min(1, age / 0.8);
-            context.strokeStyle = "rgba(234, 244, 242, 0.6)";
+            context.strokeStyle = rodArt.lineColour;
+            context.lineWidth = rodArt.lineWidth * Math.min(unit, 1.3);
             context.beginPath();
             context.moveTo(tip.x, tip.y);
             for (let step = 1; step <= 8; step++) {
@@ -982,6 +1128,7 @@ function createWaterScene(canvas, options) {
                 context.lineTo(tip.x - step * frameWidth() * 0.03, tip.y + step * stageHeight * 0.018 + wiggle);
             }
             context.stroke();
+            context.lineWidth = 1;
         }
     }
 
@@ -1532,6 +1679,10 @@ function createWaterScene(canvas, options) {
     return {
         setLook: function (newLook) {
             look = Object.assign({}, look, newLook);
+            if (look.gear && look.gear !== rodArtGear) {
+                rodArtGear = look.gear;
+                rodArt = makeRodArt(look.gear);
+            }
             requestPaint();
         },
         setAction: function (newAction) {

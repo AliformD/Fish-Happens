@@ -125,7 +125,12 @@ function sceneActionForRun(run) {
 
     switch (run.currentStage) {
         case "cast":
-            return { mode: "cast" };
+            // The rod leans back as the power bar fills.
+            return {
+                mode: "cast",
+                power: run.state.locked || !run.isStageLive() ? 0
+                    : MINIGAME_CAST_STAGE.powerAt(run, performance.now())
+            };
         case "wait":
             return { mode: panelClasses.contains("about-to-bite") ? "nibble" : "wait", depth: depth };
         case "bite": {
@@ -140,7 +145,14 @@ function sceneActionForRun(run) {
             // A quick strike keeps the "!" up, ring full, through the bar as
             // a well done. A slow one lets it go.
             const quickHook = run.castSession && typeof run.castSession.quickHookValueBonus === "number";
-            return { mode: "bite", depth: depth, reactionLeft: quickHook ? 1 : null, steady: quickHook };
+            // struckAt sweeps the rod up as you strike: noted the first time
+            // the scene asks during this stage, which is the moment the
+            // strike landed (the stage's own clock starts after its beat).
+            if (typeof run.state.sceneStruckAt !== "number") {
+                run.state.sceneStruckAt = performance.now();
+            }
+            return { mode: "bite", depth: depth, reactionLeft: quickHook ? 1 : null, steady: quickHook,
+                struckAt: run.state.sceneStruckAt };
         }
         case "reelin": {
             const session = run.reelInSession;
@@ -168,8 +180,17 @@ function sceneActionForRun(run) {
             return { mode: "fight", depth: depth, strain: strain, lastPull: state.lastPull || null };
         }
         case "fight":
-        case "headsup":
-            return { mode: panelClasses.contains("fish-running") ? "dive" : "fight", depth: depth };
+        case "headsup": {
+            // The reel turns while you pull, and the line goes red as the
+            // danger bar fills.
+            const fightSession = run.fightSession;
+            return {
+                mode: panelClasses.contains("fish-running") ? "dive" : "fight",
+                depth: depth,
+                pulling: run.playerInput.pulling === true,
+                danger: fightSession && typeof fightSession.danger === "number" ? fightSession.danger : 0
+            };
+        }
         default:
             return { mode: "idle" };
     }
