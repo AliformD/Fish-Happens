@@ -17,6 +17,11 @@
         "salt_jetty",
         "key_west_florida"
       ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
       "bait_tags": [
         "crustacean",
         "shrimp",
@@ -105,6 +110,10 @@
       "locations": [
         "salt_jetty"
       ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
       "bait_tags": [
         "shrimp",
         "crustacean",
@@ -144,6 +153,10 @@
     "requires": {
       "locations": [
         "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
       ],
       "bait_tags": [
         "shrimp",
@@ -313,6 +326,11 @@
         "salt_jetty",
         "key_west_florida"
       ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
       "bait_tags": [
         "crustacean",
         "shrimp"
@@ -401,6 +419,10 @@
     "requires": {
       "locations": [
         "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
       ],
       "bait_tags": [
         "cutbait",

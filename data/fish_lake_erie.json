@@ -113,6 +113,11 @@
       "locations": [
         "lake_erie"
       ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
       "time": [
         "night"
       ],
@@ -215,7 +220,6 @@
         "lake_erie"
       ],
       "depth": [
-        "mid",
         "deep"
       ],
       "bait_tags": [

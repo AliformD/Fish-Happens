@@ -292,17 +292,18 @@ function makeBoatPanel(app) {
         return null;
     }
 
-    const depthWords = location.boat_only_depths.map(capitaliseFirstLetter).join(", ");
+    // Boat-only water is the far-out water you can't reach from shore.
+    const depthWords = "the far-out " + joinWithAnd(location.boat_only_depths) + " water";
 
     if ((gameState.boats || []).length > 0) {
         return makePanel("Boat", [
-            makeElement("p", "hint", "You own a boat - any rod reaches " + depthWords + " water here, any time.")
+            makeElement("p", "hint", "You own a boat - any rod reaches " + depthWords + " here, any time.")
         ]);
     }
 
     if (isBoatRentalActive(world, location.id)) {
         return makePanel("Boat", [
-            makeElement("p", "hint", "Boat rented - any rod reaches " + depthWords + " water here until dawn tomorrow.")
+            makeElement("p", "hint", "Boat rented - any rod reaches " + depthWords + " here until dawn tomorrow.")
         ]);
     }
 
@@ -322,7 +323,7 @@ function makeBoatPanel(app) {
     const canAfford = gameState.money >= cost;
 
     const children = [
-        makeElement("p", "hint", "Rent a boat to fish " + depthWords + " water here with any rod, until dawn tomorrow.")
+        makeElement("p", "hint", "Rent a boat to get out to " + depthWords + " here. Any rod can fish it until dawn tomorrow, and some fish only live out there.")
     ];
     if (rental.discounted) {
         children.push(makeElement("p", "hint title-discount-note",

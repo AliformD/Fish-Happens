@@ -2706,6 +2706,11 @@ defineContent("fish_cypress_creek_texas.json", [
     "requires": {
       "locations": [
         "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
       ]
     },
     "look": {
@@ -6305,6 +6310,11 @@ defineContent("fish_lake_erie.json", [
       "locations": [
         "lake_erie"
       ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
       "time": [
         "night"
       ],
@@ -6407,7 +6417,6 @@ defineContent("fish_lake_erie.json", [
         "lake_erie"
       ],
       "depth": [
-        "mid",
         "deep"
       ],
       "bait_tags": [
@@ -7043,7 +7052,6 @@ defineContent("fish_lake_malawi.json", [
         "lake_malawi"
       ],
       "depth": [
-        "mid",
         "deep"
       ],
       "bait_tags": [
@@ -7188,7 +7196,6 @@ defineContent("fish_lake_malawi.json", [
         "lake_malawi"
       ],
       "depth": [
-        "mid",
         "deep"
       ],
       "bait_tags": [
@@ -12260,6 +12267,10 @@ defineContent("fish_offshore_wreck.json", [
         "offshore_wreck",
         "key_west_florida"
       ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
       "bait_tags": [
         "cutbait",
         "baitfish",
@@ -12308,6 +12319,10 @@ defineContent("fish_offshore_wreck.json", [
         "offshore_wreck",
         "key_west_florida",
         "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
       ],
       "bait_tags": [
         "flash",
@@ -12363,6 +12378,9 @@ defineContent("fish_offshore_wreck.json", [
         "offshore_wreck",
         "key_west_florida"
       ],
+      "depth": [
+        "deep"
+      ],
       "bait_tags": [
         "cutbait",
         "baitfish",
@@ -12408,6 +12426,10 @@ defineContent("fish_osaka_bay.json", [
         "osaka_bay",
         "key_west_florida",
         "mozambique"
+      ],
+      "depth": [
+        "mid",
+        "deep"
       ],
       "bait_tags": [
         "baitfish",
@@ -12460,6 +12482,9 @@ defineContent("fish_osaka_bay.json", [
         "osaka_bay",
         "key_west_florida",
         "new_zealand"
+      ],
+      "depth": [
+        "deep"
       ],
       "time": [
         "night"
@@ -14285,6 +14310,11 @@ defineContent("fish_river_bend.json", [
         "lake_erie",
         "river_bend"
       ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
       "time": [
         "dusk",
         "night"
@@ -14995,6 +15025,10 @@ defineContent("fish_river_bend.json", [
         "river_bend",
         "lake_erie"
       ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
       "seasons": [
         "winter",
         "spring",
@@ -15260,6 +15294,11 @@ defineContent("fish_salt_jetty.json", [
         "salt_jetty",
         "key_west_florida"
       ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
       "bait_tags": [
         "crustacean",
         "shrimp",
@@ -15348,6 +15387,10 @@ defineContent("fish_salt_jetty.json", [
       "locations": [
         "salt_jetty"
       ],
+      "depth": [
+        "shallow",
+        "mid"
+      ],
       "bait_tags": [
         "shrimp",
         "crustacean",
@@ -15387,6 +15430,10 @@ defineContent("fish_salt_jetty.json", [
     "requires": {
       "locations": [
         "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
       ],
       "bait_tags": [
         "shrimp",
@@ -15556,6 +15603,11 @@ defineContent("fish_salt_jetty.json", [
         "salt_jetty",
         "key_west_florida"
       ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
       "bait_tags": [
         "crustacean",
         "shrimp"
@@ -15644,6 +15696,10 @@ defineContent("fish_salt_jetty.json", [
     "requires": {
       "locations": [
         "salt_jetty"
+      ],
+      "depth": [
+        "mid",
+        "deep"
       ],
       "bait_tags": [
         "cutbait",
@@ -18203,10 +18259,6 @@ defineContent("locations.json", [
     "gateway": true,
     "travel_fee_same_tier": 0,
     "travel_fee_up_tier": 0,
-    "boat_only_depths": [
-      "deep"
-    ],
-    "boat_rental_cost": 30,
     "description": "Clear Hill Country water running over limestone. Catfish holes around every bend, and one deep, still pool nobody swims in - not with what's rumored to live at the bottom of it. Where everyone starts.",
     "helper": {
       "name": "Earl",
@@ -19013,7 +19065,7 @@ defineContent("locations.json", [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 800,
+    "boat_rental_cost": 500,
     "sell_price_multiplier": 0.75,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach.",
     "helper": {
@@ -19130,7 +19182,7 @@ defineContent("locations.json", [
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 800,
+    "boat_rental_cost": 500,
     "sell_price_multiplier": 2.54,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage.",
     "helper": {
@@ -19243,7 +19295,7 @@ defineContent("locations.json", [
     "boat_only_depths": [
       "deep"
     ],
-    "boat_rental_cost": 800,
+    "boat_rental_cost": 500,
     "sell_price_multiplier": 0.55,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath.",
     "helper": {
@@ -19313,7 +19365,7 @@ defineContent("locations.json", [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 800,
+    "boat_rental_cost": 500,
     "sell_price_multiplier": 1.51,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat.",
     "helper": {
@@ -19429,7 +19481,7 @@ defineContent("locations.json", [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 800,
+    "boat_rental_cost": 500,
     "sell_price_multiplier": 0.77,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat.",
     "helper": {
@@ -19542,7 +19594,7 @@ defineContent("locations.json", [
       "mid",
       "deep"
     ],
-    "boat_rental_cost": 800,
+    "boat_rental_cost": 500,
     "sell_price_multiplier": 0.55,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat.",
     "helper": {
@@ -21356,7 +21408,8 @@ defineContent("rigs.json", [
       "bottom"
     ],
     "depth_bonus": [
-      "mid"
+      "mid",
+      "deep"
     ],
     "value": 6,
     "description": "Bottom bait. Lets bait sit on bottom.",

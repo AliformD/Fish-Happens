@@ -19,6 +19,10 @@
         "key_west_florida",
         "mozambique"
       ],
+      "depth": [
+        "mid",
+        "deep"
+      ],
       "bait_tags": [
         "baitfish",
         "jig",
@@ -70,6 +74,9 @@
         "osaka_bay",
         "key_west_florida",
         "new_zealand"
+      ],
+      "depth": [
+        "deep"
       ],
       "time": [
         "night"

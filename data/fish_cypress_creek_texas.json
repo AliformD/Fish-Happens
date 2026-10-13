@@ -15,6 +15,11 @@
     "requires": {
       "locations": [
         "cypress_creek_texas"
+      ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
       ]
     },
     "look": {
