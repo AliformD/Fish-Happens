@@ -640,6 +640,7 @@ function makeConditionPreview(app) {
 
     const rows = [
         makeStatRow("On the hook", onTheHook.join(" + ")),
+        makeStatRow("Rod holds", describeRodWeightRange(gear.rod)),
         makeStatRow("Presents tags", tags.length > 0 ? tags.join(", ") : "nothing - fish need a reason to bite"),
         makeStatRow("Line strength", lineStrength + " lb"),
         makeStatRowWithTip("Line visibility", (gear.line ? gear.line.visibility : "?") + " of 5",
@@ -665,6 +666,12 @@ function makeConditionPreview(app) {
         children.push(makeElement("p", "hint",
             "This reel is working less efficiently on this rod - retrieve speed and drag both run at "
             + Math.round(store.gameConfig.fight.mismatched_reel_penalty * 100) + "% in a fight."));
+    }
+
+    // Moved here from the Fish tab with the rest of the setup details.
+    const outclassedWarning = describeOutclassedGear(store, gear, gameState.world.location);
+    if (outclassedWarning !== null) {
+        children.push(makeElement("p", "warn-line", outclassedWarning));
     }
 
     for (const depthName of reachableDepths) {
@@ -778,12 +785,16 @@ function renderGearScreen(app, container) {
     // --- The rod setup ----------------------------------------------------
     const slotFields = SETUP_SLOTS.map(slotDefinition => makeSlotDropdown(app, slotDefinition));
 
+    // The drag slider is on the Fish tab too, so it can be changed between
+    // casts; here it comes with the full explanation.
+    const setupGear = resolveSetupGear(store, gameState);
     container.appendChild(makePanel("On the rod", [
         makeGearPreview(app),
         makeBox("div", "field-grid", slotFields),
         makeElement("p", "hint",
             "A setup needs a rod, a reel, a line, and either a bait or a lure."
-            + " A rig is optional. Swapping costs nothing.")
+            + " A rig is optional. Swapping costs nothing."),
+        findSetupProblems(setupGear).length === 0 ? makeDragControl(app, setupGear, false) : null
     ]));
 
     container.appendChild(makeGearHelperPanel(app));
@@ -869,6 +880,10 @@ function renderGearScreen(app, container) {
         makeElement("p", "hint",
             "Tackle boxes, bait and more storage are all on the Shop screen.")
     ]));
+
+    // Tap any panel to fold it down to its title, like the gear cards
+    // below (js/ui/card-fold.js).
+    makePanelsFoldable(container, "gear-panel:");
 }
 
 /**

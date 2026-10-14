@@ -4165,6 +4165,28 @@ input.field-input::placeholder {
     margin-bottom: 0;
 }
 
+/* Whole panels on the Fish and Gear tabs fold the same way (Angel,
+   2026-10-14). Folded, a panel is just its title in one slim bar. */
+.foldable-panel > .card-fold-corner {
+    top: 16px;
+    right: 16px;
+}
+
+.foldable-panel:not(.card-folded) > .panel-title,
+.foldable-panel:not(.card-folded) > .panel-title-row {
+    padding-right: 20px;
+}
+
+.foldable-panel.card-folded {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.foldable-panel > .card-summary .card-summary-heading,
+.foldable-panel > .card-summary .panel-title {
+    margin-bottom: 0;
+}
+
 /* The toolbars that hold Sort, Minimize all and Open all. */
 .venue-toolbar {
     flex-wrap: wrap;
