@@ -95,6 +95,20 @@ function getJunkChance(store, worldState) {
 }
 
 /**
+ * The chance that one cast brings up treasure, 0 to 1 - the items in
+ * special.json, like a waterlogged wallet or a lost tackle box (Angel,
+ * 2026-10-14). Like junk, treasure is never weighed against the fish: every
+ * cast rolls for it on its own at 1 in treasure.one_in_casts, whatever the
+ * setup, and only treasure that could be down there with this setup (its
+ * depth and line) can come up. 0 when the block is missing or switched off.
+ */
+function getTreasureChance(store) {
+    const treasureConfig = (store.gameConfig || {}).treasure || {};
+    const oneIn = treasureConfig.one_in_casts;
+    return typeof oneIn === "number" && oneIn >= 1 ? 1 / oneIn : 0;
+}
+
+/**
  * The Sunken Chest (Angel, 2026-10-04): the one catch that turns up at the
  * same steady chance everywhere, whatever the setup. Returns
  * { catchable, chance } with chance 0 to 1, or null when there is no chest

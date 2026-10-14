@@ -6729,10 +6729,10 @@ const rareTarget = { id: "rare_target", type: "fish", rarity: "rare", family: "b
 const commonFiller = { id: "filler", type: "fish", rarity: "common", family: "panfish", weight: 100,
     requires: { bait_tags: ["worm"] } };
 const fullMatch = { bait: "worm_bait", lure: null, rig: "drift_rig", depth: "mid" };
-// Junk and the Sunken Chest take a few casts of their own, so a fish's
-// share of what is left is lifted to make up for them.
-const fishCastShare = 1 - api.getJunkChance(store, { location: interestWorld.location })
-    - api.getSunkenChest(store).chance;
+// The Sunken Chest takes a few casts of its own, so a fish's share of what
+// is left is lifted to make up for it. These test pools hold no junk or
+// treasure, so those rolls never happen here.
+const fishCastShare = 1 - api.getSunkenChest(store).chance;
 function targetShareAfter(pool, setup, conditions) {
     const items = pool.map(entry => ({ catchable: entry, finalWeight: entry.weight }));
     applyTargeting(store, items, conditions || interestWorld, setup);
@@ -6776,15 +6776,51 @@ check("several targeted fish together never take more than max_total_share",
         const targeted = items.slice(0, 5).reduce((sum, item) => sum + item.finalWeight, 0);
         return Math.abs(targeted / total - targetingConfig.max_total_share / fishCastShare) < 1e-9;
     })());
-check("a special item turns up as often after targeting as before",
+check("targeting leaves treasure alone - it is rolled on its own, never weighed against the fish",
     (function () {
         const special = { id: "lost_box", type: "special", weight: 5 };
         const items = [rareTarget, commonFiller, special].map(entry => ({ catchable: entry, finalWeight: entry.weight }));
-        const before = 5 / items.reduce((sum, item) => sum + item.finalWeight, 0);
         applyTargeting(store, items, interestWorld, fullMatch);
-        const after = items[2].finalWeight / items.reduce((sum, item) => sum + item.finalWeight, 0);
-        return Math.abs(after - before) < 1e-9;
+        return items[2].finalWeight === 5;
     })());
+check("the chest, treasure and junk rolls happen one after another, so the fish's lift multiplies them",
+    (function () {
+        const boot = { id: "boot", type: "junk", weight: 1 };
+        const box = { id: "lost_box", type: "special", weight: 1 };
+        const withBoth = [commonFiller, boot, box].map(entry => ({ catchable: entry, finalWeight: entry.weight }));
+        const fishOnly = [commonFiller].map(entry => ({ catchable: entry, finalWeight: entry.weight }));
+        const chest = api.getSunkenChest(store).chance;
+        const expected = (1 - chest) * (1 - api.getTreasureChance(store))
+            * (1 - api.getJunkChance(store, { location: interestWorld.location }));
+        return Math.abs(api.chanceOfReachingTheFish(store, withBoth, interestWorld.location) - expected) < 1e-12
+            && Math.abs(api.chanceOfReachingTheFish(store, fishOnly, interestWorld.location) - (1 - chest)) < 1e-12;
+    })());
+check("treasure is its own roll at 1 in treasure.one_in_casts (180), and Angel's number is in game_config",
+    store.gameConfig.treasure.one_in_casts === 180
+    && Math.abs(api.getTreasureChance(store) - 1 / 180) < 1e-12
+    && api.getTreasureChance(Object.assign({}, store, { gameConfig: {} })) === 0);
+check("a big-game setup most fish refuse no longer drags up treasure (Blue Marlin gear at Osaka Bay)",
+    (function () {
+        // Before 2026-10-14 this setup pulled up treasure about 1 cast in 8,
+        // because treasure shared the fish's ruler and never said no.
+        const state = createNewGameState(store);
+        const world = Object.assign({}, state.world, { location: "osaka_bay", depth: "deep", time: "day",
+            weather: "clear", season: "summer", ownsBoat: true, boatSize: Infinity });
+        const gear = { rod: store.byId["offshore_stand_up_heavy_rod"], reel: store.lists.reels[0],
+            line: store.byId["saltwater_fluoro_line"], bait: store.byId["mackerel_strip_bait"], lure: null,
+            rig: store.byId["stand_up_rig"] };
+        const casts = 3600;
+        let treasure = 0;
+        for (let index = 0; index < casts; index++) {
+            const spawn = rollEncounterSpawn(store, gear, world, state);
+            if (spawn.hooked && spawn.hooked.catchable.type === "special"
+                && spawn.hooked.catchable.id !== store.gameConfig.sunken_chest.catchable_id) {
+                treasure += 1;
+            }
+        }
+        // About 20 expected (1 in 180, after the chest); the old way gave about 450.
+        return treasure >= 6 && treasure <= 40;
+    })(), "the setup's gear ids must still exist");
 check("with the water full of fish that turn the setup down, the target still bites 1 cast in 3",
     (function () {
         const refuser = { id: "refuser", type: "fish", rarity: "common", family: "panfish", weight: 1000,
@@ -10281,7 +10317,7 @@ group("Marble bags (Angel, 2026-10-07)");
                 "bait_size_refusal", "hookset_miss_escape", "slow_hook_escape", "catch_after_hookset",
                 "rod_pull_miss_escape", "catch_after_rod_pull", "outclassed_gear", "heads_up_trigger",
                 "heads_up_escape", "reel_in_hook_out", "gear_loss", "box_rarity", "box_tier", "box_bonus",
-                "junk_drive", "weather_day"];
+                "junk_drive", "weather_day", "treasure"];
             const listed = Object.keys(bagConfig.bags);
             return wanted.every(name => listed.includes(name)) && listed.every(name => wanted.includes(name));
         })());

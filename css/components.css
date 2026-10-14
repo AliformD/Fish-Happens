@@ -694,6 +694,10 @@ body.reduce-motion .cast-button::after {
 .tag-trophy     { color: var(--colour-gold);       border-color: var(--colour-gold); }
 .tag-here       { color: var(--colour-accent);     border-color: var(--colour-accent); }
 .tag-rank       { color: var(--colour-accent);     border-color: var(--colour-accent); }
+/* Junk and treasure are their own kind of catch and show no rarity
+   (Angel, 2026-10-14): a weathered grey for junk, an old-brass for treasure. */
+.tag-junk       { color: var(--colour-text-quiet); border-color: var(--colour-text-quiet); border-style: dashed; }
+.tag-treasure   { color: #d9b77a;                  border-color: #d9b77a; }
 
 /* --- The outcome card --------------------------------------------------- */
 
