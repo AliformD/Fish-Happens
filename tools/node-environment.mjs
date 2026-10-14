@@ -124,7 +124,7 @@ const NAMES_THE_TOOLS_USE = [
     "effectiveGearRarity",
     "tickWearForCast", "rollLureRigLossOnFailure", "GEAR_STORE_FOR_SLOT",
     "refreshBonuses", "bonusAppliesTo", "makeJunkDrive",
-    "getJunkChance", "applyJunkShare", "computeJunkValueAt", "cheapestFishValueAt", "computeStartingPriceMultiplier", "describeTimeLeft", "minutesLeftOnBonus",
+    "getJunkChance", "getTreasureChance", "chanceOfReachingTheFish", "applyJunkShare", "computeJunkValueAt", "cheapestFishValueAt", "computeStartingPriceMultiplier", "describeTimeLeft", "minutesLeftOnBonus",
     "worldMinutesSinceStart", "listFamiliesInContent", "listWaterTypesInContent",
     "effectiveTimesSold", "daysUntilNextRecovery", "recordSale",
     "moveToDisplayCase", "takeOffDisplay", "addToLivewell", "removeFromLivewell",

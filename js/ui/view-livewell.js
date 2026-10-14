@@ -108,7 +108,7 @@ function makeLivewellCard(app, storedItem) {
 
     const heading = makeElement("div", "gear-heading");
     heading.appendChild(makeElement("span", "gear-name", describeCaughtItemName(catchable)));
-    heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
+    heading.appendChild(makeCatchKindTag(catchable));
     if (storedItem.isTrophy) {
         heading.appendChild(makeTag("Trophy", "trophy"));
     }
@@ -303,7 +303,7 @@ function makeTrophySlot(app, storedItem) {
 
     const heading = makeElement("div", "trophy-plaque-heading");
     heading.appendChild(makeElement("span", "trophy-plaque-name", catchable.name));
-    heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
+    heading.appendChild(makeCatchKindTag(catchable));
     if (storedItem.isTrophy) {
         heading.appendChild(makeTag("Trophy", "trophy"));
     }

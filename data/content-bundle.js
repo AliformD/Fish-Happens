@@ -16328,6 +16328,10 @@ defineContent("game_config.json", {
     "catchable_id": "sunken_chest",
     "one_in_casts": 150
   },
+  "_comment_treasure": "Treasure (Angel, 2026-10-14): the items in special.json, like the Waterlogged Wallet, the Lost Tackle Box and the Sunken Strongbox. Like junk, treasure is its own kind of loot with its own roll: every cast rolls for it on its own, after the Sunken Chest and before junk and any fish, at 1 in one_in_casts, whatever your gear. Then one is picked by its weight from the treasure that could be down there (its depth and line). It used to share the ruler with the fish and never turn a setup down, so a big-game setup most fish refused pulled up treasure as often as 1 cast in 3, while most setups saw it about 1 in 150 to 200. Bigger = rarer. Junk and treasure show no rarity in the game - they show Junk or Treasure instead.",
+  "treasure": {
+    "one_in_casts": 180
+  },
   "_comment_loot_bonus_items": "Bonus items (Angel, 2026-10-04). Every time a loot box or chest is opened - bought from the shop (bait or tackle) or fished up - there is a chance of one extra item on top. That same chance is rolled again for each extra, so: 2 items about 7 in 100 opens, 3 items about 1 in 200, 4 items about 1 in 3,000. max_extra caps it so a box can never go on forever. A bonus item is rolled exactly like the box's own item. 0 turns bonuses off.",
   "loot_bonus_items": {
     "chance": 0.07,
@@ -17242,6 +17246,9 @@ defineContent("game_config.json", {
         "deck_size": "auto"
       },
       "sunken_chest": {
+        "deck_size": "auto"
+      },
+      "treasure": {
         "deck_size": "auto"
       },
       "size_band": {

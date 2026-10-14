@@ -104,7 +104,7 @@ function makeSilhouette(catchable, isRevealed, sizeInPixels) {
     svg.setAttribute("width", String(sizeInPixels));
     svg.setAttribute("height", String(Math.round(sizeInPixels * 0.8)));
     svg.setAttribute("class", "silhouette " + (isRevealed
-        ? "silhouette-known silhouette-" + catchable.rarity
+        ? "silhouette-known silhouette-" + catchLookRarity(catchable)
         : "silhouette-unknown"));
     svg.setAttribute("aria-hidden", "true");
 
