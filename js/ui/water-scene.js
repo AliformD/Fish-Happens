@@ -154,10 +154,10 @@ const sceneSharpness = { step: 0 };
 // animal. (js/game/wildlife.js picks which animal.)
 const sceneWildlifeClock = { nextCheckAt: null };
 
-// Tapping the turtles on the log (js/game/scene-taps.js), shared by every
-// scene the same way: turtles that swam off on the Fish tab are still gone
-// when you cast, until the new ones climb back on.
-const sceneTurtleTaps = { state: null };
+// Where each place's tap toy is up to (js/game/scene-taps.js), by toy,
+// shared by every scene the same way: turtles that swam off on the Fish
+// tab are still gone when you cast, until the new ones climb back on.
+const sceneToyTaps = {};
 
 function createWaterScene(canvas, options) {
     const context = canvas.getContext("2d");
@@ -404,13 +404,17 @@ function createWaterScene(canvas, options) {
 
     // Everything that stays put, painted into the hidden background canvas
     // when it is out of date, then copied onto the real one.
-    function paintBackground(horizonY, water, turtlePose) {
+    function paintBackground(horizonY, water, toyPose) {
+        // The thing a busy tap toy draws itself (the baobab it shakes) is
+        // left out of the saved pictures until it is still again.
+        const toyBusy = toyPose !== null && toyPose.phase !== "rest";
+        const toySkip = toyBusy ? VenueScenery.toyHides(look.scene) : null;
         // Turtles basking on a log never move, so they live in the
         // background too - except while they are sliding off, or doing
         // something because you tapped them.
-        const turtlesSliding = turtlePose !== null || (wildlife !== null && wildlife.kind === "turtles");
+        const turtlesSliding = toySkip === "turtles" || (wildlife !== null && wildlife.kind === "turtles");
         const key = [canvas.width, canvas.height, horizonY, stageHeight, look.tier, look.location, look.time,
-            look.weather, look.clockMinutes, turtlesSliding].join("|");
+            look.weather, look.clockMinutes, turtlesSliding, toySkip].join("|");
         if (key !== backgroundKey) {
             backgroundKey = key;
             background.width = canvas.width;
@@ -423,7 +427,7 @@ function createWaterScene(canvas, options) {
                 // because some of it (reflections, a log, the near bank of
                 // a river) sits on the water.
                 paintWaterColour(backgroundContext, horizonY, water);
-                VenueScenery.paintFar(backgroundContext, sceneryGeometry(horizonY), look.scene, look);
+                VenueScenery.paintFar(backgroundContext, sceneryGeometry(horizonY), look.scene, look, toySkip);
                 if (!turtlesSliding) {
                     VenueScenery.paintTurtles(backgroundContext, sceneryGeometry(horizonY), look.scene, look,
                         wildlifeSize() * 0.75, null);
@@ -432,7 +436,7 @@ function createWaterScene(canvas, options) {
                 paintFarSide(backgroundContext, horizonY, water);
                 paintWaterColour(backgroundContext, horizonY, water);
             }
-            paintNearLayer(horizonY);
+            paintNearLayer(horizonY, toySkip);
         }
         context.setTransform(1, 0, 0, 1, 0, 0);
         context.drawImage(background, 0, 0);
@@ -447,7 +451,7 @@ function createWaterScene(canvas, options) {
     const nearContext = nearLayer.getContext("2d");
     let nearBoxes = [];
 
-    function paintNearLayer(horizonY) {
+    function paintNearLayer(horizonY, skip) {
         nearBoxes = [];
         if (!look.scene || !VenueScenery.hasNear(look.scene)) {
             return;
@@ -455,7 +459,7 @@ function createWaterScene(canvas, options) {
         nearLayer.width = canvas.width;
         nearLayer.height = canvas.height;
         nearContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-        VenueScenery.paintNear(nearContext, sceneryGeometry(horizonY), look.scene, look);
+        VenueScenery.paintNear(nearContext, sceneryGeometry(horizonY), look.scene, look, skip);
         // Find the painted corners on a small copy, an eighth of the size,
         // painted just for this. Reading pixels back from a canvas can make
         // the browser keep that canvas off the graphics chip for good, which
@@ -467,7 +471,7 @@ function createWaterScene(canvas, options) {
         finder.height = Math.max(1, Math.ceil(nearLayer.height / SHRINK));
         const finderContext = finder.getContext("2d", { willReadFrequently: true });
         finderContext.setTransform(pixelRatio / SHRINK, 0, 0, pixelRatio / SHRINK, 0, 0);
-        VenueScenery.paintNear(finderContext, sceneryGeometry(horizonY), look.scene, look);
+        VenueScenery.paintNear(finderContext, sceneryGeometry(horizonY), look.scene, look, skip);
         let pixels;
         try {
             pixels = finderContext.getImageData(0, 0, finder.width, finder.height).data;
@@ -1560,69 +1564,81 @@ function createWaterScene(canvas, options) {
 
     // ---- Tapping things in the picture ---------------------------------
     //
-    // Only the turtles for now (Angel, 2026-10-14). The tap is checked
-    // against a box around them; anywhere else on the picture does nothing.
+    // Each place has one thing you can tap, just for fun (Angel,
+    // 2026-10-14): the turtles, the lighthouse, the palm frond... The tap
+    // has to land on it; anywhere else on the picture does nothing.
 
     let lastHorizonY = null;
 
-    function turtleTapState() {
-        if (sceneTurtleTaps.state === null) {
-            sceneTurtleTaps.state = createTurtleTapState();
-        }
-        return sceneTurtleTaps.state;
+    function currentToy() {
+        return tapSettings && look.scene ? VenueScenery.toyAt(look.scene) : null;
     }
 
-    // What tapping has the turtles doing right now, or null when they are
-    // just sitting there (or this place has none).
-    function tappedTurtlePose(now) {
-        if (!tapSettings || !look.scene || !look.scene.turtles) {
+    function toyTapState(toy) {
+        if (!sceneToyTaps[toy]) {
+            sceneToyTaps[toy] = createSceneTapState();
+        }
+        return sceneToyTaps[toy];
+    }
+
+    // What the toy here is doing right now, or null when this place has
+    // none (or this scene takes no taps).
+    function currentToyPose(now) {
+        const toy = currentToy();
+        if (!toy || !tapSettings[toy]) {
             return null;
         }
-        const pose = turtlePoseAt(turtleTapState(), now, tapSettings.turtles);
-        return pose.phase === "rest" ? null : pose;
+        return sceneToyPoseAt(toyTapState(toy), now, tapSettings[toy]);
     }
 
-    function isOnTurtles(event) {
-        if (!tapSettings || !look.scene || !look.scene.turtles || lastHorizonY === null) {
+    function isOnToy(event) {
+        if (!currentToy() || lastHorizonY === null) {
             return false;
         }
-        const box = VenueScenery.turtleTapBox(sceneryGeometry(lastHorizonY), look.scene, wildlifeSize() * 0.75);
+        const seconds = performance.now() / 1000 + seed;
+        const box = VenueScenery.toyBox(sceneryGeometry(lastHorizonY), look.scene, look, seconds, wildlifeSize() * 0.75);
         if (!box) {
             return false;
         }
-        // Small on a phone, so the box is grown to at least a fingertip.
+        // Some are small on a phone, so the box is grown to at least a
+        // fingertip.
         const rect = canvas.getBoundingClientRect();
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
-        const padX = Math.max(8, (44 - (box.right - box.left)) / 2);
-        const padY = Math.max(10, (44 - (box.bottom - box.top)) / 2);
+        const padX = Math.max(6, (44 - (box.right - box.left)) / 2);
+        const padY = Math.max(6, (44 - (box.bottom - box.top)) / 2);
         return x >= box.left - padX && x <= box.right + padX && y >= box.top - padY && y <= box.bottom + padY;
     }
 
+    function playToySounds(list, payoffMs) {
+        list.forEach(function (sound) {
+            window.setTimeout(function () {
+                playSceneSound(sound[0], { pitchSteps: sound[1] || 0 });
+            }, (sound[2] || 0) * payoffMs);
+        });
+    }
+
     function onScenePointerDown(event) {
-        // Not while the turtles are already sliding off on their own.
-        if ((wildlife && wildlife.kind === "turtles") || !isOnTurtles(event)) {
+        const toy = currentToy();
+        // Not the turtles while they are already sliding off on their own.
+        if (!toy || (toy === "turtles" && wildlife && wildlife.kind === "turtles") || !isOnToy(event)) {
             return;
         }
         const now = performance.now();
-        const tap = tapTurtles(turtleTapState(), now, tapSettings.turtles);
-        sceneTurtleTaps.state = tap.state;
+        const tap = tapSceneToy(toyTapState(toy), now, tapSettings[toy]);
+        sceneToyTaps[toy] = tap.state;
         if (tap.result === "leave") {
-            // One small plop for each turtle hitting the water.
-            const count = look.scene.turtles.count || 3;
-            for (let k = 0; k < count; k++) {
-                const landsAfter = (k * 0.07 + 0.11) * tapSettings.turtles.leaveMs;
-                window.setTimeout(function () {
-                    playSceneSound("bait_splash", { pitchSteps: 5 + k * 2 });
-                }, landsAfter);
-            }
+            playToySounds(VenueScenery.toySounds(look.scene, "leave"), tapSettings[toy].leaveMs);
+        } else if (tap.result === "wiggle") {
+            // A tap's sounds are spread over the tap's own reaction.
+            playToySounds(VenueScenery.toySounds(look.scene, String(tap.taps)), tapSettings[toy].wiggleMs);
         }
         requestPaint();
     }
 
-    // On a computer, a hand pointer over the turtles hints they do something.
+    // On a computer, a hand pointer over the toy hints it does something.
     function onScenePointerMove(event) {
-        const wantHand = event.pointerType === "mouse" && isOnTurtles(event);
+        const wantHand = event.pointerType === "mouse" && isOnToy(event);
         canvas.style.cursor = wantHand ? "pointer" : "";
     }
 
@@ -1640,19 +1656,18 @@ function createWaterScene(canvas, options) {
         const seconds = still ? seed : now / 1000 + seed;
 
         lastHorizonY = horizonY;
-        const turtlePose = tappedTurtlePose(now);
-        paintBackground(horizonY, water, turtlePose);
+        const toyPose = currentToyPose(now);
+        paintBackground(horizonY, water, toyPose);
         paintClouds(horizonY, seconds);
         paintWater(horizonY, water, seconds);
         if (look.scene) {
             const geometry = sceneryGeometry(horizonY);
-            VenueScenery.paintAmbient(context, geometry, look.scene, look, seconds);
+            VenueScenery.paintAmbient(context, geometry, look.scene, look, seconds, toyPose);
             // Turtles on a log slide off while the "turtles" animal plays
             // (the rest of the time they are part of the background). Being
             // tapped beats that: they don't slide off a log they left.
-            if (turtlePose) {
-                VenueScenery.paintTurtles(context, geometry, look.scene, look, wildlifeSize() * 0.75, null, turtlePose);
-            } else if (wildlife && wildlife.kind === "turtles") {
+            const turtlesTapped = toyPose !== null && toyPose.phase !== "rest" && VenueScenery.toyAt(look.scene) === "turtles";
+            if (wildlife && wildlife.kind === "turtles" && !turtlesTapped) {
                 VenueScenery.paintTurtles(context, geometry, look.scene, look, wildlifeSize() * 0.75,
                     Math.min(1, (now - wildlife.startedAt) / 1000 / wildlife.duration));
             }
@@ -1662,6 +1677,9 @@ function createWaterScene(canvas, options) {
             paintWildlife(horizonY, now);
         }
         paintNearThings();
+        if (toyPose) {
+            VenueScenery.paintToy(context, sceneryGeometry(horizonY), look.scene, look, seconds, wildlifeSize() * 0.75, toyPose);
+        }
         paintAction(horizonY, seconds, still ? actionStartedAt + 5000 : now);
         paintWeatherOverWater(horizonY, seconds);
     }

@@ -94,7 +94,7 @@ const {
     listPastLedgerDays, describeDayRecap,
     getTankLookState, unlockMasteredTankLooks, listTankLooks, chooseTankLook, getChosenTankLook,
     computeTankFishLength, FISH_LOOK_WORDS,
-    getSceneTapConfig, createTurtleTapState, turtlesAreHome, tapTurtles, turtlePoseAt
+    SCENE_TAP_TOYS, getSceneTapConfig, createSceneTapState, sceneToyIsHome, tapSceneToy, sceneToyPoseAt, findSceneTapProblem
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -11538,38 +11538,49 @@ group("Fish looks and the livewell tank (Angel, 2026-10-12)");
 }
 
 {
-    group("Tapping the turtles on the log (Angel, 2026-10-14)");
+    group("Tapping things in the picture: the turtles and friends (Angel, 2026-10-14)");
 
-    const turtleTaps = getSceneTapConfig(store).turtles;
+    const tapConfig = getSceneTapConfig(store);
+    const turtleTaps = tapConfig.turtles;
     check("the turtle timings come from game_config: 10 s between taps, 3 taps, back after a minute",
         turtleTaps.tapWindowMs === 10000 && turtleTaps.tapsToLeave === 3 && turtleTaps.awayMs === 60000);
-    check("a config without a scene_taps block still gets turtles that work",
-        getSceneTapConfig({ gameConfig: {} }).turtles.tapsToLeave === 3);
+    check("a toy can change its own timings: the lighthouse rests 30 s, the others keep the shared rules",
+        tapConfig.lighthouse.awayMs === 30000 && tapConfig.lighthouse.tapWindowMs === 10000 && tapConfig.cat.awayMs === 60000);
+    check("a config without a scene_taps block still gets toys that work",
+        getSceneTapConfig({ gameConfig: {} }).frog.tapsToLeave === 3);
+    check("every place has its own tap toy, and the game knows each one",
+        store.lists.locations.every(place => place.scene && SCENE_TAP_TOYS.includes(place.scene.tap))
+        && new Set(store.lists.locations.map(place => place.scene.tap)).size === store.lists.locations.length);
+    check("a misspelt tap toy is reported by the content check",
+        findSceneTapProblem("turtels") !== null && findSceneTapProblem("turtles") === null && findSceneTapProblem(undefined) === null);
 
-    // Taps at the given seconds, from turtles sitting on the log.
-    function tapAt(seconds) {
-        let state = createTurtleTapState();
+    // Taps at the given seconds, from a toy nobody has touched.
+    function tapAt(seconds, toyConfig) {
+        let state = createSceneTapState();
         const results = [];
         for (const second of seconds) {
-            const tap = tapTurtles(state, second * 1000, turtleTaps);
+            const tap = tapSceneToy(state, second * 1000, toyConfig || turtleTaps);
             state = tap.state;
             results.push(tap.result);
         }
         return { state: state, results: results };
     }
 
-    check("one tap wiggles them, and they settle down again",
+    check("one tap wiggles them, and they settle down once the 10 seconds are up",
         (function () {
             const run = tapAt([0]);
-            return run.results[0] === "wiggle" && turtlePoseAt(run.state, 500, turtleTaps).phase === "wiggle"
-                && turtlePoseAt(run.state, 5000, turtleTaps).phase === "rest";
+            return run.results[0] === "wiggle" && turtlePose(run.state, 500).phase === "wiggle"
+                && turtlePose(run.state, 500).strength === 1 && turtlePose(run.state, 11000).phase === "rest";
         })());
+    function turtlePose(state, ms) {
+        return sceneToyPoseAt(state, ms, turtleTaps);
+    }
     check("a second tap soon after wiggles them harder",
         (function () {
             const run = tapAt([0, 4]);
-            return turtlePoseAt(run.state, 4200, turtleTaps).strength === 2;
+            return turtlePose(run.state, 4200).strength === 2;
         })());
-    check("three taps, each within 10 seconds of the last, send them into the water",
+    check("three taps, each within 10 seconds of the last, give the payoff",
         tapAt([0, 9, 18]).results.join() === "wiggle,wiggle,leave");
     check("waiting more than 10 seconds between taps starts over at one wiggle",
         tapAt([0, 5, 16, 20]).results.join() === "wiggle,wiggle,wiggle,wiggle"
@@ -11577,22 +11588,28 @@ group("Fish looks and the livewell tank (Angel, 2026-10-12)");
     check("after leaving they swim off, stay away about a minute, then climb back on",
         (function () {
             const left = tapAt([0, 1, 2]).state;
-            const at = seconds => turtlePoseAt(left, (2 + seconds) * 1000, turtleTaps).phase;
+            const at = seconds => turtlePose(left, (2 + seconds) * 1000).phase;
             return at(1) === "leave" && at(30) === "away" && at(61) === "return" && at(80) === "rest";
         })());
     check("tapping an empty log, or turtles still climbing back, does nothing",
         (function () {
             const left = tapAt([0, 1, 2]).state;
-            const whileAway = tapTurtles(left, 30000, turtleTaps);
-            const whileClimbing = tapTurtles(left, 65000, turtleTaps);
+            const whileAway = tapSceneToy(left, 30000, turtleTaps);
+            const whileClimbing = tapSceneToy(left, 65000, turtleTaps);
             return whileAway.result === "nothing" && whileClimbing.result === "nothing"
-                && !turtlesAreHome(left, 30000, turtleTaps) && turtlesAreHome(left, 80000, turtleTaps);
+                && !sceneToyIsHome(left, 30000, turtleTaps) && sceneToyIsHome(left, 80000, turtleTaps);
         })());
     check("once they are back, the first tap is a single wiggle again",
         (function () {
             const left = tapAt([0, 1, 2]).state;
-            const back = tapTurtles(left, 80000, turtleTaps);
+            const back = tapSceneToy(left, 80000, turtleTaps);
             return back.result === "wiggle" && back.state.taps === 1;
+        })());
+    check("the lighthouse can be tapped again 30 seconds after its beam",
+        (function () {
+            const swept = tapAt([0, 1, 2], tapConfig.lighthouse).state;
+            return tapSceneToy(swept, 25000, tapConfig.lighthouse).result === "nothing"
+                && tapSceneToy(swept, 33000, tapConfig.lighthouse).result === "wiggle";
         })());
 }
 

@@ -41,6 +41,7 @@ const VenueScenery = (function () {
     let horizonY = 0;
     let B = 0;
     let venue = null;
+    let lookTime = "day";
     let skyAtHorizon = "#9fc9c2";
 
     function bind(context, geometry, scene) {
@@ -864,6 +865,664 @@ const VenueScenery = (function () {
         ctx.fill();
     }
 
+    // ---- Tap toys (Angel, 2026-10-14) -----------------------------------
+    // One thing at each place you can tap, just for fun. The scene's "tap"
+    // entry names it; js/game/scene-taps.js keeps count of the taps and
+    // says what it is doing (the pose); this draws it. Every toy has:
+    //   box(s)          where to tap, in page pixels, or null when it isn't
+    //                   in the picture right now (the felucca at night);
+    //   paint(pose, s)  drawn every frame - most draw nothing at rest;
+    //   hides           a block left out of the saved pictures while the
+    //                   toy is busy, because the toy draws it moving;
+    //   replacesAmbient the toy draws the place's moving thing itself;
+    //   sounds          what to play: per tap ("1", "2") and for the payoff
+    //                   ("leave"), as [sound id, pitch steps, when] - when
+    //                   is a share of the payoff's time.
+    // s is the scene's clock in seconds. Close-up things are sized by nz().
+
+    function nz() {
+        return Math.max(1.5, fw() / 190);
+    }
+    function lerp(a, b, t) {
+        return a + (b - a) * t;
+    }
+    function clamp01(t) {
+        return Math.max(0, Math.min(1, t));
+    }
+    function easeOut(t) {
+        return 1 - (1 - t) * (1 - t);
+    }
+    // How far out something that pops up on a tap is: up quickly, and
+    // back down at the end of the 10 seconds a next tap would count.
+    function popped(pose, from) {
+        from = from || 1;
+        if (pose.phase !== "wiggle" || pose.strength < from) return 0;
+        // Already out from an earlier tap: stays out.
+        const out = pose.strength > from ? 1 : clamp01(pose.share * 4);
+        return Math.min(out, clamp01((1 - (pose.windowShare || 0)) / 0.08));
+    }
+    function block(layer, name) {
+        const found = listOf(venue && venue[layer]).find(function (b) { return Array.isArray(b) && b[0] === name; });
+        return found ? (found[1] || {}) : null;
+    }
+    function box(cx, cy, w, h) {
+        return { left: cx - w / 2, right: cx + w / 2, top: cy - h / 2, bottom: cy + h / 2 };
+    }
+    function splash(x, y, age, size) {
+        rings(x, y, age, size, 0.6);
+        if (age < 0.5) {
+            ctx.fillStyle = "rgba(234,244,242," + (0.8 * (1 - age * 2)).toFixed(2) + ")";
+            for (let k = 0; k < 5; k++) {
+                const a = -Math.PI * (0.2 + k * 0.15), r = age * 30 * size;
+                ctx.fillRect(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8 + age * age * 40 * size, 1.6 * size, 1.6 * size);
+            }
+        }
+    }
+
+    // -- A frog: the bullfrog in River Bend's grass, the little poison dart
+    //    frog on the Amazon lily pads. Side-on, nose to the right.
+    function frog(x, y, s, leap, colour, spots) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.fillStyle = colour;
+        // Back legs: folded up when sitting, stretched out behind in a leap.
+        ctx.beginPath();
+        if (leap > 0) { ctx.moveTo(-3, 0); ctx.lineTo(-9 - leap * 4, 2 + leap * 2); ctx.lineTo(-8 - leap * 4, 3.4 + leap * 2); ctx.lineTo(-2, 1.4); }
+        else { ctx.ellipse(-3, 0.5, 3.6, 2.2, -0.3, 0, 7); }
+        ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, -1, 5.4, 3.4, leap * 0.3, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(3.8, -3.6, 1.6, 0, 7); ctx.fill();
+        ctx.fillStyle = "#101408"; ctx.beginPath(); ctx.arc(4.1, -3.9, 0.8, 0, 7); ctx.fill();
+        if (spots) {
+            ctx.fillStyle = spots;
+            [[-2, -2], [0.5, -3], [1.5, -0.8], [-3, 0]].forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 0.7, 0, 7); ctx.fill(); });
+        }
+        ctx.restore();
+    }
+
+    // -- A crab: eyes on stalks, a wide body, legs either side, one big claw.
+    function crab(x, y, s, out, wave, walk, colour) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = colour; ctx.fillStyle = colour; ctx.lineWidth = 0.9; ctx.lineCap = "round";
+        const rise = (1 - out) * 6;
+        // Eye stalks.
+        const base = Math.min(-3 + rise, 0.5), tip = -6 + rise * 0.6;
+        ctx.beginPath(); ctx.moveTo(-1.4, base); ctx.lineTo(-1.8, tip); ctx.moveTo(1.4, base); ctx.lineTo(1.8, tip); ctx.stroke();
+        ctx.fillStyle = "#101010"; ctx.beginPath(); ctx.arc(-1.8, tip - 0.4, 0.9, 0, 7); ctx.arc(1.8, tip - 0.4, 0.9, 0, 7); ctx.fill();
+        if (out > 0.3) {
+            ctx.fillStyle = colour;
+            ctx.beginPath(); ctx.ellipse(0, -1.5 + rise, 4.6, 2.6, 0, 0, 7); ctx.fill();
+            ctx.beginPath();
+            for (let k = 0; k < 3; k++) {
+                const step = Math.sin(walk * 20 + k * 2) * 0.8;
+                ctx.moveTo(-3.6, -1 + rise + k * 0.8); ctx.lineTo(-6.4, 1 + rise + k * 0.6 + step);
+                ctx.moveTo(3.6, -1 + rise + k * 0.8); ctx.lineTo(6.4, 1 + rise + k * 0.6 - step);
+            }
+            ctx.stroke();
+            // The big claw, waving.
+            const a = -0.6 - Math.abs(Math.sin(wave * Math.PI * 4)) * 0.9 * (wave > 0 ? 1 : 0);
+            ctx.save(); ctx.translate(4, -2.4 + rise); ctx.rotate(a);
+            ctx.beginPath(); ctx.ellipse(2.6, 0, 2.6, 1.6, 0, 0, 7); ctx.fill(); ctx.restore();
+        }
+        ctx.restore();
+    }
+
+    // -- A cat, side-on, nose to the left. stretch pulls it long and low.
+    function cat(x, y, s, stretch, walk, blink) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.fillStyle = "#c8844a"; ctx.strokeStyle = "#c8844a"; ctx.lineCap = "round";
+        const len = 7 + stretch * 3, low = stretch * 1.5;
+        ctx.lineWidth = 1.4; ctx.beginPath();
+        for (let k = 0; k < 2; k++) {
+            const sw = Math.sin(walk * 14 + k * Math.PI) * 1.4;
+            ctx.moveTo(-len * 0.6 + k * 1.2, -1); ctx.lineTo(-len * 0.6 + k * 1.2 + sw, 3);
+            ctx.moveTo(len * 0.5 - k * 1.2, -1); ctx.lineTo(len * 0.5 - k * 1.2 - sw, 3);
+        }
+        ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, -2 + low, len, 3, 0, 0, 7); ctx.fill();
+        ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(len - 1, -3 + low); ctx.quadraticCurveTo(len + 4, -6, len + 2, -10 + Math.sin(walk * 6) * 1.5); ctx.stroke();
+        catHead(-len - 1, -5 + low * 1.5, blink);
+        ctx.restore();
+    }
+    function catHead(x, y, blink) {
+        ctx.fillStyle = "#c8844a";
+        ctx.beginPath(); ctx.arc(x, y, 3.4, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x - 3, y - 1.6); ctx.lineTo(x - 2.4, y - 5.4); ctx.lineTo(x - 0.6, y - 3); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x + 0.6, y - 3); ctx.lineTo(x + 2.4, y - 5.4); ctx.lineTo(x + 3, y - 1.6); ctx.fill();
+        ctx.fillStyle = "#2a3a1a";
+        const eye = blink ? 0.25 : 1;
+        ctx.beginPath(); ctx.ellipse(x - 1.3, y - 0.4, 0.6, 0.9 * eye, 0, 0, 7); ctx.ellipse(x + 1.3, y - 0.4, 0.6, 0.9 * eye, 0, 0, 7); ctx.fill();
+    }
+
+    // -- A brown pelican: big bill, short legs. Nose to the left.
+    function pelican(x, y, s, flap, tilt) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(tilt || 0); ctx.scale(s, s);
+        ctx.fillStyle = "#6a5a4a";
+        ctx.beginPath(); ctx.ellipse(0, 0, 6, 3.4, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-5, -4, 1.4, 3, 0.3, 0, 7); ctx.fill();
+        ctx.fillStyle = "#e8e2d0"; ctx.beginPath(); ctx.arc(-5.6, -6.6, 2, 0, 7); ctx.fill();
+        ctx.fillStyle = "#c8a050"; ctx.beginPath(); ctx.moveTo(-7, -7); ctx.lineTo(-15, -4.4); ctx.lineTo(-7, -5.4); ctx.fill();
+        if (flap !== null) {
+            ctx.fillStyle = "#5a4a3c";
+            ctx.beginPath(); ctx.moveTo(-2, -1); ctx.quadraticCurveTo(2, -8 - flap * 8, 9, -6 - flap * 10); ctx.lineTo(4, 0); ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    // -- A gull standing on the boat rail. Nose to the left.
+    function gull(x, y, s, beakOpen, flap) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = "#d8a040"; ctx.lineWidth = 0.8;
+        if (flap === null) { ctx.beginPath(); ctx.moveTo(-0.5, 0); ctx.lineTo(-0.5, 3); ctx.moveTo(1.5, 0); ctx.lineTo(1.5, 3); ctx.stroke(); }
+        ctx.fillStyle = "#f0f0ea"; ctx.beginPath(); ctx.ellipse(0, -1.5, 5, 2.6, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(-4.4, -4, 2, 0, 7); ctx.fill();
+        ctx.fillStyle = "#8a96a0";
+        if (flap === null) { ctx.beginPath(); ctx.ellipse(1.4, -2.2, 4, 1.6, -0.1, 0, 7); ctx.fill(); }
+        else { ctx.beginPath(); ctx.moveTo(-1, -2); ctx.quadraticCurveTo(2, -8 - flap * 6, 8, -6 - flap * 8); ctx.lineTo(3, -1); ctx.fill(); }
+        ctx.fillStyle = "#101010"; ctx.beginPath(); ctx.arc(-4.9, -4.4, 0.5, 0, 7); ctx.fill();
+        ctx.fillStyle = "#e0b040"; ctx.beginPath();
+        ctx.moveTo(-6, -4.2); ctx.lineTo(-9, -4.4 - beakOpen * 1.4); ctx.lineTo(-6, -3.6); ctx.lineTo(-9, -3.4 + beakOpen * 1.4); ctx.lineTo(-6, -3.2); ctx.fill();
+        ctx.restore();
+    }
+
+    // -- A New Zealand fur seal. Nose to the right.
+    function seal(x, y, s, lying, breathe) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(lying ? 0 : -0.25); ctx.scale(s, s);
+        ctx.fillStyle = "#4a4038";
+        ctx.beginPath(); ctx.ellipse(0, -2.4 - breathe * 0.4, 9, 3 + breathe * 0.4, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(8.4, lying ? -3 : -5, 2.6, 2.2, 0, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-8, -2); ctx.lineTo(-12, -0.4); ctx.lineTo(-8, -0.4); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(2, -1); ctx.lineTo(4.5, 0.6); ctx.lineTo(1, 0.6); ctx.fill();
+        ctx.fillStyle = "#101010"; ctx.beginPath(); ctx.arc(9.4, lying ? -3.6 : -5.6, 0.5, 0, 7); ctx.fill();
+        ctx.restore();
+    }
+
+    // The boat for the felucca toy: the same shape the ambient one has.
+    function sailboatAt(x, y, kind, flutter, facing, sailor) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(facing, 1);
+        ctx.fillStyle = "#3a2a1c"; ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(14, -4); ctx.lineTo(10, 0); ctx.lineTo(-11, 0); ctx.fill();
+        ctx.fillStyle = kind === "dhow" ? "#e6dcc4" : "#f0ece2";
+        ctx.beginPath(); ctx.moveTo(-16, -6); ctx.lineTo(10 + flutter, -40 + Math.abs(flutter) * 0.5); ctx.quadraticCurveTo(8 + flutter * 1.5, -22, 6, -6); ctx.fill();
+        if (sailor) {
+            // The sailor at the back of the boat, waving.
+            ctx.fillStyle = "#3a2a1c";
+            ctx.fillRect(9, -10, 2.4, 6); ctx.beginPath(); ctx.arc(10.2, -11.6, 1.8, 0, 7); ctx.fill();
+            ctx.strokeStyle = "#3a2a1c"; ctx.lineWidth = 1.2; ctx.lineCap = "round"; ctx.beginPath();
+            ctx.moveTo(11, -9); ctx.lineTo(14 + Math.sin(sailor * 18) * 2.5, -15); ctx.stroke();
+        }
+        ctx.restore();
+    }
+    function feluccaX(s) {
+        return ((s * 6) % (W + 120)) - 60;
+    }
+
+    // Where the Amazon lily pads are (the same numbers lilypads() uses).
+    function lilyPads() {
+        const pads = [];
+        for (let i = 0; i < 5; i++) {
+            pads.push({ x: W * (0.02 + rnd(i + 1) * 0.22), y: H * (0.8 + rnd(i + 2) * 0.16), r: W * (0.05 + rnd(i + 3) * 0.05) });
+        }
+        return pads;
+    }
+    function lilyPad(p, dy) {
+        ctx.fillStyle = "#2a5a2a"; ctx.beginPath(); ctx.ellipse(p.x, p.y + dy, p.r, p.r * 0.32, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = "#4a7a3a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y - 1 + dy, p.r, p.r * 0.32, 0, Math.PI * 0.95, Math.PI * 2.05); ctx.stroke();
+    }
+
+    // Petals falling from the pohutukawa: n of them, through share t.
+    function petals(n, t, seed) {
+        ctx.fillStyle = "#c8343a";
+        for (let i = 0; i < n; i++) {
+            const start = rnd(i + seed) * 0.4, p = (t - start) / 0.6;
+            if (p <= 0 || p >= 1) continue;
+            const x = W * 0.42 * rnd(i + seed + 7) + Math.sin(p * 9 + i) * 8, y = H * (0.08 + rnd(i + seed + 3) * 0.06) + p * H * 0.35;
+            ctx.globalAlpha = 1 - p * 0.8;
+            ctx.beginPath(); ctx.ellipse(x, y, 2.2, 1.2, p * 6 + i, 0, 7); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    const TOYS = {
+        turtles: {
+            // The turtles on the log (Cypress Creek). Sitting still they are
+            // part of the saved background picture.
+            hides: "turtles",
+            box(s, sz) { return venue.turtles ? turtleTapBox(sz) : null; },
+            paint(pose, s, sz) {
+                const log = venue.turtles && turtleSpots(sz);
+                if (log && pose.phase !== "rest") paintTappedTurtles(log, sz, pose);
+            },
+            sounds: { leave: [["bait_splash", 5, 0.11], ["bait_splash", 7, 0.18], ["bait_splash", 9, 0.25]] }
+        },
+
+        frog: {
+            // River Bend: a bullfrog in the grass at your feet. Tap the grass:
+            // it rustles, then the frog pokes up and croaks, then it leaps
+            // into the river. It swims back to the grass a minute later.
+            box() { return block("near", "grass") ? box(W * 0.12, H * 0.92, W * 0.24, H * 0.16) : null; },
+            paint(pose, s) {
+                const n = nz(), fx = W * 0.1, fy = H * 0.95, land = { x: W * 0.34, y: H * 0.86 };
+                const grass = (block("near", "grass") || {}).colour || "#2a4a2a";
+                if (pose.phase === "wiggle") {
+                    // The grass rustling.
+                    const fade = 1 - pose.share;
+                    ctx.strokeStyle = grass; ctx.lineWidth = 1.5; ctx.beginPath();
+                    for (let i = 0; i < 7; i++) {
+                        const x = fx - 14 * n + i * 4.5 * n, b = fy + 3 * n;
+                        ctx.moveTo(x, b); ctx.lineTo(x + Math.sin(s * 40 + i) * 5 * n * fade, b - (12 + rnd(i) * 8) * n);
+                    }
+                    ctx.stroke();
+                    const up = popped(pose, 2);
+                    if (up > 0) {
+                        frog(fx, fy + (1 - up) * 8 * n, 1.4 * n, 0, "#4a6a2a", null);
+                        // The croak: the throat puffing out.
+                        const puff = Math.max(0, Math.sin(pose.share * Math.PI * 4)) * (pose.share < 1 ? 1 : 0);
+                        if (puff > 0) { ctx.fillStyle = "rgba(230,220,150,0.9)"; ctx.beginPath(); ctx.arc(fx + 5 * n, fy - 1.4 * n + (1 - up) * 8 * n, 2.4 * n * puff, 0, 7); ctx.fill(); }
+                    }
+                } else if (pose.phase === "leave") {
+                    const jump = clamp01(pose.share / 0.4);
+                    if (jump < 1) {
+                        frog(lerp(fx, land.x, jump), lerp(fy, land.y, jump) - Math.sin(jump * Math.PI) * H * 0.08, 1.4 * n, 1, "#4a6a2a", null);
+                    } else {
+                        splash(land.x, land.y, (pose.share - 0.4) * 5, n);
+                    }
+                } else if (pose.phase === "return") {
+                    const swim = clamp01(pose.share / 0.7), hop = clamp01((pose.share - 0.7) / 0.3);
+                    if (hop <= 0) {
+                        const x = lerp(land.x, fx + 8 * n, easeOut(swim)), y = lerp(land.y, fy - 2 * n, swim);
+                        ctx.fillStyle = "#4a6a2a"; ctx.beginPath(); ctx.ellipse(x, y, 3 * n, 1.6 * n, 0, Math.PI, 0); ctx.fill();
+                        rings(x + 4 * n, y, (s * 1.5) % 1.5, n * 0.7, 0.3);
+                    } else if (hop < 1) {
+                        frog(lerp(fx + 8 * n, fx, hop), fy - Math.sin(hop * Math.PI) * 10 * n + hop * 4 * n, 1.4 * n, 1 - hop, "#4a6a2a", null);
+                    }
+                }
+            },
+            sounds: { "2": [["nibble", -8, 0], ["nibble", -9, 0.25]], leave: [["bait_splash", 0, 0.4]] }
+        },
+
+        felucca: {
+            // The Nile: the felucca sailing past. Tap it: the sail ripples,
+            // then the sailor waves, then the boat turns about and sails
+            // off the other way. It comes back round a minute later.
+            replacesAmbient: true,
+            box(s) {
+                if (!venue.ambient || venue.ambient[lookTime] !== "felucca") return null;
+                const x = feluccaX(s), y = waterY(0.05);
+                return { left: x - 18, right: x + 16, top: y - 42, bottom: y + 2 };
+            },
+            paint(pose, s) {
+                if (!venue.ambient || venue.ambient[lookTime] !== "felucca" || pose.phase === "rest") return;
+                const y = waterY(0.05) + Math.sin(s * 1.2) * 0.8;
+                if (pose.phase === "wiggle") {
+                    const fade = 1 - pose.share;
+                    sailboatAt(feluccaX(s), y, "felucca", Math.sin(s * 30) * 3 * fade, 1, popped(pose, 2) > 0.5 ? s : 0);
+                } else if (pose.phase === "leave") {
+                    // Where it was when the payoff started, then turn and go.
+                    const x0 = feluccaX(s - (pose.ms || 0) / 1000), turn = clamp01(pose.share / 0.25);
+                    const go = clamp01((pose.share - 0.25) / 0.75);
+                    sailboatAt(x0 - go * go * (x0 + 80), y, "felucca", 0, Math.cos(turn * Math.PI), go > 0 ? s : 0);
+                } else if (pose.phase === "return") {
+                    sailboatAt(lerp(-60, feluccaX(s), easeOut(pose.share)), y, "felucca", 0, 1, 0);
+                }
+            }
+        },
+
+        lilyfrog: {
+            // The Amazon: a little poison dart frog on the giant lily pads.
+            // Tap the pads: one bobs, then the frog climbs onto it, then it
+            // hops pad to pad and off the edge. A minute later it hops back.
+            box() { return block("near", "lilypads") ? box(W * 0.15, H * 0.88, W * 0.32, H * 0.22) : null; },
+            paint(pose, s) {
+                if (pose.phase === "rest" || pose.phase === "away") return;
+                const pads = lilyPads(), n = nz();
+                const home = pads.reduce(function (a, b) { return b.r > a.r ? b : a; });
+                const path = pads.slice().sort(function (a, b) { return b.x - a.x; }).filter(function (p) { return p.x <= home.x && p !== home; });
+                const stops = [home].concat(path).concat([{ x: -20, y: home.y, r: 0 }]);
+                const blue = "#2a6ad8", spot = "#101820";
+                if (pose.phase === "wiggle") {
+                    const bob = Math.sin(pose.share * Math.PI * 6) * 2.5 * (1 - pose.share);
+                    lilyPad(home, bob);
+                    if (pose.share < 1) rings(home.x, home.y + 2, pose.share * 3, n, 0.4);
+                    const up = popped(pose, 2);
+                    if (up > 0) frog(home.x, home.y - 2 + bob + (1 - up) * 6 * n, 0.9 * n, 0, blue, spot);
+                } else {
+                    // Hop along the stops (back the other way to come home).
+                    const list = pose.phase === "leave" ? stops : stops.slice().reverse();
+                    const hops = list.length - 1, at = Math.min(hops - 0.0001, pose.share * hops);
+                    const k = Math.floor(at), t = at - k, a = list[k], b = list[k + 1];
+                    const x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t) - 2 - Math.sin(t * Math.PI) * 14 * n;
+                    if (pose.phase === "return" && pose.share > 0.97) return;
+                    frog(x, y, 0.9 * n, Math.sin(t * Math.PI), blue, spot);
+                }
+            },
+            sounds: { leave: [["nibble", 10, 0.1], ["nibble", 11, 0.4], ["nibble", 12, 0.7]] }
+        },
+
+        crab: {
+            // The Caspian: a crab under the sand. Tap its hole: eyes pop up,
+            // then it climbs out and waves a claw, then it scuttles off the
+            // edge. It comes back to its hole a minute later.
+            box() { return block("near", "sand") ? box(W * 0.11, H * 0.94, Math.max(44, W * 0.16), H * 0.12) : null; },
+            paint(pose, s) { crabToy(pose, s, "#8a5236", false); },
+            sounds: { "1": [["ui_tick", -12, 0]] }
+        },
+        ghostcrab: {
+            // Mozambique: a pale ghost crab. Same as the Caspian crab, but it
+            // races across the sand into another hole instead of leaving.
+            box() { return block("near", "sand") ? box(W * 0.11, H * 0.94, Math.max(44, W * 0.16), H * 0.12) : null; },
+            paint(pose, s) { crabToy(pose, s, "#e8dcc0", true); },
+            sounds: { "1": [["ui_tick", -10, 0]] }
+        },
+
+        lighthouse: {
+            // Lake Erie: tap the lighthouse. The lamp blinks, then blinks
+            // twice with a foghorn, then the beam sweeps right across the
+            // water, even in daytime.
+            box() {
+                const o = block("far", "lighthouse");
+                if (!o) return null;
+                const x = W * o.x, base = horizonY - H * 0.006, h = H * 0.07;
+                return { left: x - h * 0.2, right: x + h * 0.2, top: base - h * 1.35, bottom: base };
+            },
+            paint(pose) {
+                const o = block("far", "lighthouse");
+                if (!o || pose.phase === "rest" || pose.phase === "away" || pose.phase === "return") return;
+                const x = W * o.x, h = H * 0.07, ly = horizonY - H * 0.006 - h * 1.09;
+                let glow = 0;
+                if (pose.phase === "wiggle") {
+                    const t = pose.share;
+                    glow = pose.strength >= 2 ? Math.max(0, Math.sin(t * Math.PI * 2)) * (t < 1 ? 1 : 0) : Math.sin(t * Math.PI) * (t < 1 ? 1 : 0);
+                } else {
+                    // The sweep: a wedge of light from the lamp, swinging from
+                    // the left of the picture to the right.
+                    const t = pose.share, fade = Math.min(1, t * 6, (1 - t) * 6);
+                    const aim = lerp(-0.3, 1.3, t) * W, far = waterY(0.95), half = W * 0.12;
+                    const g = ctx.createLinearGradient(x, ly, aim, far);
+                    g.addColorStop(0, "rgba(255,236,170," + (0.55 * fade).toFixed(2) + ")"); g.addColorStop(1, "rgba(255,236,170,0)");
+                    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, ly); ctx.lineTo(aim - half, far); ctx.lineTo(aim + half, far); ctx.fill();
+                    glow = fade;
+                }
+                if (glow > 0) {
+                    const g = ctx.createRadialGradient(x, ly, 0, x, ly, h * 0.5);
+                    g.addColorStop(0, "rgba(255,240,180," + glow.toFixed(2) + ")"); g.addColorStop(1, "rgba(255,240,180,0)");
+                    ctx.fillStyle = g; ctx.fillRect(x - h * 0.5, ly - h * 0.5, h, h);
+                }
+            },
+            sounds: { "2": [["tap_foghorn", 0, 0]], leave: [["tap_foghorn", -3, 0]] }
+        },
+
+        baobab: {
+            // Lake Malawi: tap the baobab. Its branches shake, then a vervet
+            // monkey peeks out, then the monkey drops a fruit into the water
+            // with a plop and scampers off.
+            hides: "baobab",
+            box() {
+                const o = block("far", "baobab");
+                if (!o) return null;
+                const x = W * o.x, base = horizonY - 2, h = H * 0.07;
+                return { left: x - h * 0.5, right: x + h * 0.5, top: base - h * 1.15, bottom: base + 2 };
+            },
+            paint(pose, s) {
+                const o = block("far", "baobab");
+                if (!o || pose.phase === "rest") return;
+                const x = W * o.x, base = horizonY - 2, h = H * 0.07;
+                let shake = 0;
+                if (pose.phase === "wiggle") shake = Math.sin(pose.share * Math.PI * 12) * (pose.strength >= 2 ? 0.06 : 0.035) * (1 - pose.share);
+                if (pose.phase === "leave") shake = Math.sin(pose.share * Math.PI * 16) * 0.05 * clamp01(1 - pose.share * 4);
+                ctx.save(); ctx.translate(x, base); ctx.rotate(shake); ctx.translate(-x, -base);
+                FAR.baobab(ctx, o);
+                ctx.restore();
+                const monkey = function (mx, my) {
+                    ctx.fillStyle = "#6a6a5a"; ctx.beginPath(); ctx.arc(mx, my, h * 0.11, 0, 7); ctx.fill();
+                    ctx.fillStyle = "#1a1a14"; ctx.beginPath(); ctx.arc(mx - h * 0.04, my + h * 0.015, h * 0.055, 0, 7); ctx.fill();
+                };
+                if (pose.phase === "wiggle") {
+                    const up = popped(pose, 2);
+                    if (up > 0) monkey(x + h * 0.16 + up * h * 0.06, base - h * 0.62);
+                } else if (pose.phase === "leave") {
+                    // The fruit falls from the branch into the water.
+                    const fall = clamp01(pose.share / 0.3), fx = x - h * 0.3, fy0 = base - h * 0.95, fy1 = waterY(0.02);
+                    if (fall < 1) { ctx.fillStyle = "#c8b888"; ctx.beginPath(); ctx.ellipse(fx, lerp(fy0, fy1, fall * fall), 1.6, 2.4, 0, 0, 7); ctx.fill(); }
+                    else rings(fx, fy1, (pose.share - 0.3) * 6, sz0(), 0.5);
+                    // The monkey runs down the trunk and off along the shore.
+                    const run = clamp01((pose.share - 0.15) / 0.85);
+                    monkey(x + h * 0.22 + run * h * 2, lerp(base - h * 0.62, base - h * 0.05, clamp01(run * 3)) - Math.abs(Math.sin(run * 30)) * 1.5);
+                }
+            },
+            sounds: { leave: [["bait_splash", 10, 0.3]] }
+        },
+
+        cat: {
+            // Osaka Bay: a harbour cat in the tetrapods. Tap the blocks: a
+            // tail flicks up, then the cat peeks out and blinks, then it hops
+            // up, stretches and strolls off. It strolls back a minute later.
+            box() { return block("near", "tetrapods") ? box(W * 0.15, H * 0.9, W * 0.3, H * 0.18) : null; },
+            paint(pose, s) {
+                if (pose.phase === "rest" || pose.phase === "away") return;
+                const n = nz(), cx = W * 0.15, cy = H * 0.9;
+                if (pose.phase === "wiggle") {
+                    const tail = popped(pose, 1);
+                    ctx.strokeStyle = "#c8844a"; ctx.lineWidth = 2 * n; ctx.lineCap = "round";
+                    ctx.beginPath(); ctx.moveTo(cx + 8 * n, cy + 6 * n);
+                    ctx.quadraticCurveTo(cx + 12 * n, cy + (6 - tail * 8) * n, cx + (9 + Math.sin(s * 5) * 3) * n, cy + (6 - tail * 14) * n); ctx.stroke();
+                    const up = popped(pose, 2);
+                    if (up > 0) {
+                        ctx.save(); ctx.translate(cx, cy + (1 - up) * 8 * n); ctx.scale(n * 1.2, n * 1.2);
+                        catHead(0, 0, Math.sin(s * 2.2) > 0.9); ctx.restore();
+                    }
+                } else if (pose.phase === "leave") {
+                    // Up on top (0-0.2), a long stretch (0.2-0.45), then off to
+                    // the left.
+                    const up = clamp01(pose.share / 0.2), stretch = Math.sin(clamp01((pose.share - 0.2) / 0.25) * Math.PI);
+                    const walk = clamp01((pose.share - 0.45) / 0.55);
+                    const x = lerp(cx, -30 * n, walk), y = cy - up * 2 * n;
+                    cat(x, y, n * 1.2, stretch, walk > 0 ? s : 0, false);
+                } else if (pose.phase === "return") {
+                    const walk = clamp01(pose.share / 0.75), duck = clamp01((pose.share - 0.75) / 0.25);
+                    if (duck >= 1) return;
+                    cat(lerp(-30 * n, cx, walk), cy - 2 * n + duck * 10 * n, n * 1.2, 0, walk < 1 ? s : 0, false);
+                }
+            }
+        },
+
+        marker: {
+            // Salt Jetty: tap the channel marker. Its bell clangs, then a
+            // pelican lands on top, then the pelican wobbles and dives in
+            // after a fish.
+            hides: "marker",
+            box() {
+                const o = block("far", "marker");
+                return o ? { left: W * o.x - 5, right: W * o.x + 5, top: waterY(0.05) - 16, bottom: waterY(0.05) + 2 } : null;
+            },
+            paint(pose, s) {
+                const o = block("far", "marker");
+                if (!o || pose.phase === "rest") return;
+                const x = W * o.x, y = waterY(0.05), z = sz0();
+                let rock = 0;
+                if (pose.phase === "wiggle") rock = Math.sin(pose.share * Math.PI * 6) * 0.15 * (1 - pose.share);
+                if (pose.phase === "leave") rock = Math.sin(pose.share * Math.PI * 14) * 0.12 * clamp01(1 - pose.share * 3);
+                ctx.save(); ctx.translate(x, y); ctx.rotate(rock); ctx.translate(-x, -y);
+                FAR.marker(ctx, o);
+                ctx.restore();
+                if (pose.phase === "wiggle") {
+                    // The clang: two little arcs either side of the bell.
+                    if (pose.share < 1) {
+                        ctx.strokeStyle = "rgba(240,240,230," + (1 - pose.share).toFixed(2) + ")"; ctx.lineWidth = 1;
+                        const r = 6 + pose.share * 8;
+                        ctx.beginPath(); ctx.arc(x, y - 10, r, -0.5, 0.5); ctx.moveTo(x - r * Math.cos(0.5), y - 10 - r * Math.sin(0.5)); ctx.arc(x, y - 10, r, Math.PI - 0.5, Math.PI + 0.5); ctx.stroke();
+                    }
+                    const land = popped(pose, 2);
+                    if (land > 0) {
+                        const glide = clamp01(pose.share * 1.6);
+                        pelican(lerp(x + W * 0.25, x, easeOut(glide)), lerp(y - H * 0.12, y - 15, easeOut(glide)), z * land, glide < 1 ? Math.sin(s * 12) : null, 0);
+                    }
+                } else if (pose.phase === "leave") {
+                    const t = pose.share;
+                    if (t < 0.3) pelican(x, y - 15, z, null, Math.sin(t * 40) * 0.25);
+                    else if (t < 0.55) { const u = (t - 0.3) / 0.25; pelican(x - u * 10, y - 15 - Math.sin(u * Math.PI) * 18, z, Math.sin(s * 14), -u * 0.4); }
+                    else if (t < 0.65) { const u = (t - 0.55) / 0.1; pelican(x - 10 - u * 6, lerp(y - 15, y + 2, u), z, null, -1.2); }
+                    else splash(x - 16, y + 2, (t - 0.65) * 5, z);
+                }
+            },
+            sounds: { "1": [["tap_bell", 0, 0]], "2": [["tap_bell", 0, 0]], leave: [["tap_bell", 0, 0], ["bait_splash", 4, 0.63]] }
+        },
+
+        gull: {
+            // The Offshore Wreck: a scrap of bait on your boat rail. Tap it:
+            // a gull lands next to it, then squawks at you, then grabs the
+            // scrap and flies off with it.
+            box() { return block("near", "boatrail") ? box(W * 0.84, gullRailY() - 6, Math.max(56, W * 0.2), 44) : null; },
+            paint(pose, s) {
+                if (!block("near", "boatrail")) return;
+                const n = nz(), x = W * 0.84, y = gullRailY();
+                const scrap = function (sx, sy) { ctx.fillStyle = "#b8a8a0"; ctx.beginPath(); ctx.ellipse(sx, sy - 1.5 * n, 3 * n, 1.5 * n, 0.2, 0, 7); ctx.fill(); ctx.fillStyle = "#d84a4a"; ctx.fillRect(sx + 1.5 * n, sy - 2.2 * n, 1.2 * n, 1.2 * n); };
+                if (pose.phase === "rest") { scrap(x, y); return; }
+                if (pose.phase === "wiggle") {
+                    scrap(x, y);
+                    const land = popped(pose, 1), glide = clamp01(pose.share * (pose.strength >= 2 ? 99 : 1.6));
+                    if (land <= 0) return;
+                    const gx = x + 9 * n, gy = y - 2 * n;
+                    if (glide < 1) gull(lerp(gx + W * 0.3, gx, easeOut(glide)), lerp(gy - H * 0.2, gy, easeOut(glide)), n * 1.3, 0, Math.sin(s * 14));
+                    else if (land < 1) gull(gx + (1 - land) * W * 0.3, gy - (1 - land) * H * 0.2, n * 1.3, 0, Math.sin(s * 14));
+                    else gull(gx, gy, n * 1.3, pose.strength >= 2 ? Math.max(0, Math.sin(pose.share * Math.PI * 6)) * (pose.share < 1 ? 1 : 0) : 0, null);
+                } else if (pose.phase === "leave") {
+                    const t = pose.share, gx = x + 9 * n, gy = y - 2 * n;
+                    if (t < 0.15) { gull(lerp(gx, x + 4 * n, t / 0.15), gy, n * 1.3, 0, null); scrap(x, y); return; }
+                    const u = (t - 0.15) / 0.85, fx = lerp(x, -W * 0.1, u), fy = lerp(gy, H * 0.1, u);
+                    gull(fx, fy, n * 1.3, 0, Math.sin(s * 14));
+                    scrap(fx - 6 * n, fy - 2 * n);
+                } else if (pose.phase === "return") {
+                    ctx.globalAlpha = pose.share; scrap(x, y); ctx.globalAlpha = 1;
+                }
+            },
+            sounds: { "2": [["ui_tick", 9, 0], ["ui_tick", 11, 0.12]] }
+        },
+
+        frond: {
+            // Key West: tap the palm frond. It sways, then sways harder as a
+            // gecko runs along it, then a coconut drops into the water with
+            // a big plop and floats away.
+            hides: "frond",
+            box() { return block("near", "frond") ? { left: 0, right: W * 0.44, top: 0, bottom: H * 0.2 } : null; },
+            paint(pose, s) {
+                if (!block("near", "frond") || pose.phase === "rest") return;
+                const n = nz();
+                let a = 0;
+                if (pose.phase === "wiggle") a = Math.sin(pose.share * Math.PI * 5) * (pose.strength >= 2 ? 0.07 : 0.035) * (1 - pose.share);
+                if (pose.phase === "leave") a = Math.sin(pose.share * Math.PI * 14) * 0.08 * clamp01(1 - pose.share * 3);
+                ctx.save(); ctx.translate(-10, H * 0.05); ctx.rotate(a); ctx.translate(10, -H * 0.05);
+                NEAR.frond(ctx, {});
+                if (pose.phase === "wiggle" && pose.strength >= 2 && pose.share < 1) {
+                    // The gecko, running out along the top frond.
+                    const t = pose.share, ex = W * 0.42, ey = H * 0.12, gx = lerp(-10, ex, t), gy = lerp(H * 0.02, ey, t * t) - 6 * Math.sin(Math.PI * t) - 2;
+                    ctx.fillStyle = "#7ab83a"; ctx.save(); ctx.translate(gx, gy); ctx.rotate(Math.atan2(ey - H * 0.02, ex + 10) * t * 1.4); ctx.scale(n, n);
+                    ctx.beginPath(); ctx.ellipse(0, 0, 4, 1.4, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(-9, Math.sin(s * 30)); ctx.lineTo(-3, 0.8); ctx.fill();
+                    ctx.fillRect(-1.5, -2 + Math.sin(s * 40), 0.8, 4); ctx.fillRect(1.5, -2 - Math.sin(s * 40), 0.8, 4); ctx.restore();
+                }
+                ctx.restore();
+                if (pose.phase === "leave") {
+                    // The coconut drops from under the frond and floats off.
+                    const t = pose.share, cx0 = W * 0.16, cy0 = H * 0.1, wy = H * 0.66;
+                    const nut = function (x, y) { ctx.fillStyle = "#5a3e22"; ctx.beginPath(); ctx.arc(x, y, 4.5 * n, 0, 7); ctx.fill(); ctx.fillStyle = "#7a5a32"; ctx.beginPath(); ctx.arc(x - 1.4 * n, y - 1.4 * n, 1.6 * n, 0, 7); ctx.fill(); };
+                    if (t < 0.18) nut(cx0, cy0);
+                    else if (t < 0.32) { const u = (t - 0.18) / 0.14; nut(cx0, lerp(cy0, wy, u * u)); }
+                    else {
+                        const u = (t - 0.32) / 0.68, x = cx0 + u * W * 0.5, y = wy + Math.sin(s * 2) * 1.5;
+                        splash(cx0, wy, u * 4, n * 1.2);
+                        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, y + 1); ctx.clip(); ctx.globalAlpha = clamp01((1 - u) * 4); nut(x, y + 2 * n); ctx.restore(); ctx.globalAlpha = 1;
+                    }
+                }
+            },
+            sounds: { leave: [["bait_splash", -3, 0.31]] }
+        },
+
+        pohutukawa: {
+            // New Zealand: tap the pohutukawa. A few red blossoms drift down,
+            // then more as a tui calls from the branches, then a fur seal
+            // flops up onto the wharf for a nap, and slides back in later.
+            box() { return block("near", "pohutukawa") ? { left: 0, right: W * 0.44, top: 0, bottom: H * 0.2 } : null; },
+            paint(pose, s) {
+                if (!block("near", "pohutukawa") || pose.phase === "rest") return;
+                const n = nz(), deckY = function (x) { return H * 0.76 + (x + 5) / (W * 0.3 + 5) * H * 0.07; };
+                const nap = { x: W * 0.12, y: deckY(W * 0.12) }, sea = { x: W * 0.38, y: H * 0.88 };
+                if (pose.phase === "wiggle") {
+                    petals(pose.strength >= 2 ? 16 : 6, pose.share, pose.strength * 11);
+                    const up = popped(pose, 2);
+                    if (up > 0) {
+                        // A tui: dark, with its white throat tuft, calling.
+                        const tx = W * 0.3, ty = H * 0.105 - up * 3;
+                        ctx.fillStyle = "#1a2430"; ctx.beginPath(); ctx.ellipse(tx, ty, 4 * n, 2.6 * n, -0.3, 0, 7); ctx.fill();
+                        ctx.beginPath(); ctx.arc(tx + 3.4 * n, ty - 2.4 * n, 1.9 * n, 0, 7); ctx.fill();
+                        ctx.fillStyle = "#f0f0ea"; ctx.beginPath(); ctx.arc(tx + 3.6 * n, ty - 0.6 * n, 0.8 * n, 0, 7); ctx.fill();
+                        const open = Math.max(0, Math.sin(s * 14)) * (pose.share < 1 ? 1 : 0);
+                        ctx.strokeStyle = "#101010"; ctx.lineWidth = 0.8; ctx.beginPath();
+                        ctx.moveTo(tx + 5 * n, ty - 2.6 * n); ctx.lineTo(tx + 7.6 * n, ty - 2.8 * n - open * n);
+                        ctx.moveTo(tx + 5 * n, ty - 2.2 * n); ctx.lineTo(tx + 7.4 * n, ty - 2 * n + open * n); ctx.stroke();
+                    }
+                } else if (pose.phase === "leave") {
+                    const t = clamp01(pose.share / 0.6);
+                    if (t < 1) {
+                        seal(lerp(sea.x, nap.x, t), lerp(sea.y, nap.y, t) - Math.sin(t * Math.PI) * H * 0.05, n * 1.3, false, 0);
+                        rings(sea.x, sea.y, pose.share * 4, n, 0.5);
+                    } else {
+                        seal(nap.x, nap.y, n * 1.3, true, 0);
+                    }
+                } else if (pose.phase === "away") {
+                    // Fast asleep in the sun.
+                    const breathe = Math.sin(s * 1.6);
+                    seal(nap.x, nap.y, n * 1.3, true, breathe);
+                    ctx.fillStyle = "rgba(234,244,242,0.8)"; ctx.font = (8 * n).toFixed(1) + "px sans-serif";
+                    for (let k = 0; k < 2; k++) {
+                        const p = (s * 0.4 + k * 0.5) % 1;
+                        ctx.globalAlpha = 1 - p; ctx.fillText("z", nap.x + 10 * n + p * 8 * n, nap.y - 10 * n - p * 14 * n);
+                    }
+                    ctx.globalAlpha = 1;
+                } else if (pose.phase === "return") {
+                    const t = clamp01(pose.share / 0.6);
+                    if (t < 1) seal(lerp(nap.x, sea.x, t * t), lerp(nap.y, sea.y, t * t), n * 1.3, t > 0.2, 0);
+                    else splash(sea.x, sea.y, (pose.share - 0.6) * 4, n);
+                }
+            },
+            sounds: { "2": [["tap_chirp", 0, 0], ["tap_chirp", 4, 0.15], ["tap_chirp", 2, 0.3]], leave: [["bait_splash", -2, 0.05]] }
+        }
+    };
+
+    // The far-off size things are drawn at (as the animals are).
+    function sz0() {
+        return Math.max(0.9, Math.min(1.6, H / 300)) * 0.75;
+    }
+    // Where on the boat rail the gull's scrap sits (the rail's own curve).
+    function gullRailY() {
+        const t = 0.84;
+        return (1 - t) * (1 - t) * H * 0.87 + 2 * t * (1 - t) * H * 0.92 + t * t * H * 0.945;
+    }
+    // Both crabs: a hole in the sand you can tap, eyes, a wave, then off.
+    function crabToy(pose, s, colour, ghost) {
+        if (!block("near", "sand")) return;
+        const n = nz(), hx = W * 0.1, hy = H * 0.955, hole2 = { x: W * 0.2, y: H * 0.99 };
+        const hole = function (x, y) { ctx.fillStyle = "rgba(30,24,14,0.55)"; ctx.beginPath(); ctx.ellipse(x, y, 3.2 * n, 1.3 * n, 0, 0, 7); ctx.fill(); };
+        hole(hx, hy);
+        if (ghost) hole(hole2.x, hole2.y);
+        const size = n * 1.2;
+        if (pose.phase === "wiggle") {
+            const eyes = popped(pose, 1), out = popped(pose, 2);
+            if (out > 0) crab(hx, hy, size, out, pose.share < 1 ? pose.share : 0, 0, colour);
+            else if (eyes > 0) crab(hx, hy + (1 - eyes) * 3 * n, size, 0, 0, 0, colour);
+        } else if (pose.phase === "leave") {
+            const t = pose.share;
+            if (ghost) {
+                const run = clamp01(t / 0.7), dive = clamp01((t - 0.7) / 0.3);
+                if (dive < 1) crab(lerp(hx, hole2.x, easeOut(run)), lerp(hy, hole2.y, run), size, 1 - dive, 0, s, colour);
+            } else {
+                crab(lerp(hx, -20 * n, t), hy, size, 1, 0, s, colour);
+            }
+        } else if (pose.phase === "return") {
+            const t = pose.share, run = clamp01(t / 0.75), dig = clamp01((t - 0.75) / 0.25);
+            if (dig >= 1) return;
+            const from = ghost ? hole2 : { x: -20 * n, y: hy };
+            crab(lerp(from.x, hx, run), lerp(from.y, hy, run), size, 1 - dig, 0, run < 1 ? s : 0, colour);
+        }
+    }
+
     // ---- Animals (one at a time, like now) -------------------------------
     function bird(x, y, size, flap, colour, span) {
         const lift = flap * 5 * size, sp = (span || 9) * size;
@@ -1112,9 +1771,9 @@ const VenueScenery = (function () {
         return Array.isArray(blocks) ? blocks : [];
     }
 
-    function paintBlocks(table, context, blocks) {
+    function paintBlocks(table, context, blocks, skip) {
         listOf(blocks).forEach(function (block) {
-            const painter = Array.isArray(block) ? table[block[0]] : null;
+            const painter = Array.isArray(block) && block[0] !== skip ? table[block[0]] : null;
             if (painter) {
                 painter(context, block[1] || {});
             }
@@ -1123,14 +1782,15 @@ const VenueScenery = (function () {
 
     return {
         // The far side: painted once into the hidden background picture.
-        paintFar: function (context, geometry, scene, look) {
+        // skip names a block to leave out (one a tap toy is moving).
+        paintFar: function (context, geometry, scene, look, skip) {
             bind(context, geometry, scene);
-            paintBlocks(FAR, context, scene.far);
+            paintBlocks(FAR, context, scene.far, skip);
         },
         // Things close to you: painted once into the hidden near picture.
-        paintNear: function (context, geometry, scene, look) {
+        paintNear: function (context, geometry, scene, look, skip) {
             bind(context, geometry, scene);
-            paintBlocks(NEAR, context, scene.near);
+            paintBlocks(NEAR, context, scene.near, skip);
         },
         // Where the open water is (a Path2D in page pixels), for clipping
         // the ripples, or null when the whole width below the horizon is
@@ -1149,8 +1809,14 @@ const VenueScenery = (function () {
         },
         // The one small thing that moves all the time here, for this time
         // of day (scene.ambient), if any.
-        paintAmbient: function (context, geometry, scene, look, seconds) {
+        // toyPose: what the place's tap toy is doing; a toy that draws the
+        // moving thing itself (the felucca) takes over while it is busy.
+        paintAmbient: function (context, geometry, scene, look, seconds, toyPose) {
             const kind = scene.ambient && scene.ambient[look.time];
+            const toy = TOYS[scene.tap];
+            if (toy && toy.replacesAmbient && toyPose && toyPose.phase !== "rest") {
+                return;
+            }
             if (kind && AMBIENT[kind]) {
                 bind(context, geometry, scene);
                 AMBIENT[kind](seconds);
@@ -1166,14 +1832,46 @@ const VenueScenery = (function () {
                 paintTurtles(size, slideShare, pose || null);
             }
         },
-        // The box around the turtles on the log, in page pixels, or null for
-        // a place without them.
-        turtleTapBox: function (geometry, scene, size) {
-            if (!scene || !scene.turtles) {
+        // The place's tap toy (the "tap" in its scene), or null.
+        toyAt: function (scene) {
+            return scene && TOYS[scene.tap] ? scene.tap : null;
+        },
+        // Where to tap the toy right now (page pixels), or null when it
+        // isn't in the picture.
+        toyBox: function (geometry, scene, look, seconds, size) {
+            const toy = scene && TOYS[scene.tap];
+            if (!toy) {
                 return null;
             }
             bind(null, geometry, scene);
-            return turtleTapBox(size);
+            lookTime = look.time;
+            return toy.box(seconds, size);
+        },
+        // The toy, as it is right now. Called every frame.
+        paintToy: function (context, geometry, scene, look, seconds, size, pose) {
+            const toy = scene && TOYS[scene.tap];
+            if (toy) {
+                bind(context, geometry, scene);
+                lookTime = look.time;
+                toy.paint(pose, seconds, size);
+                context.lineWidth = 1;
+                context.globalAlpha = 1;
+            }
+        },
+        // The block the toy draws itself while busy, so the saved pictures
+        // leave it out ("turtles" for the turtles on the log), or null.
+        toyHides: function (scene) {
+            const toy = scene && TOYS[scene.tap];
+            return (toy && toy.hides) || null;
+        },
+        // The sounds for one tap ("1", "2"...) or the payoff ("leave"), as
+        // [sound id, pitch steps, when (a share of the payoff's time)].
+        toySounds: function (scene, which) {
+            const toy = scene && TOYS[scene.tap];
+            return (toy && toy.sounds && toy.sounds[which]) || [];
+        },
+        toyNames: function () {
+            return Object.keys(TOYS);
         },
         // One of the animals drawn here. share runs 0 to 1 over its time.
         // False for an animal this file doesn't draw.

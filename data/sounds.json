@@ -326,5 +326,32 @@
     "file": "assets/sounds/crate_bonus.wav",
     "base_volume": 0.65,
     "description": "A box or chest giving an extra item on top (Angel, 2026-10-04). A whoosh up into a bouncy run of plucked notes and a little ta-da - deliberately unlike the six rarity bells, so a bonus sounds like its own special event."
+  },
+  {
+    "id": "tap_foghorn",
+    "name": "Foghorn (lighthouse tap)",
+    "category": "effects",
+    "kind": "synth",
+    "synth": { "wave": "triangle", "frequency": 147, "duration_ms": 1600 },
+    "base_volume": 0.6,
+    "description": "A soft low foghorn when you tap the Lake Erie lighthouse (js/game/scene-taps.js). Generated on the fly."
+  },
+  {
+    "id": "tap_bell",
+    "name": "Marker bell (Salt Jetty tap)",
+    "category": "effects",
+    "kind": "synth",
+    "synth": { "wave": "sine", "frequency": 1568, "duration_ms": 700 },
+    "base_volume": 0.35,
+    "description": "The channel marker's bell clanging when you tap it at Salt Jetty. Generated on the fly."
+  },
+  {
+    "id": "tap_chirp",
+    "name": "Tui chirp (New Zealand tap)",
+    "category": "effects",
+    "kind": "synth",
+    "synth": { "wave": "sine", "frequency": 2093, "duration_ms": 90 },
+    "base_volume": 0.3,
+    "description": "One note of the tui calling from the pohutukawa when you tap it. Played a few times at different pitches. Generated on the fly."
   }
 ]
