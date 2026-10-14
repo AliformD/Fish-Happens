@@ -271,16 +271,16 @@ function makeWorldPanel(app) {
     return makePanel("Where and when", children);
 }
 
+// Which boat's Sell button has been tapped once and is waiting for the
+// second tap that confirms it. Cleared whenever another dock button is used.
+let boatAwaitingSellConfirm = null;
+
 /**
- * Boat rental for the current location, when there is one to rent.
+ * The Dock: the boats you own (get in one, head back to shore, or sell one)
+ * and boat rental for far-out water here. (Angel, 2026-10-14.)
  *
- * Returns null (rendered as nothing) when this location has no
- * boat_only_depths at all, so the panel only ever shows up somewhere it's
- * relevant. Otherwise exactly one of four states: owned outright (roadmap 2,
- * phase 28 - no button, never expires), a rental already active here (it
- * lasts through the night),
- * rentable right now with a button, or closed for the hour with an
- * explanation and no button. (Roadmap 2, phase 27.)
+ * Returns null (rendered as nothing) when this place has no far-out water and
+ * you own no boats, so the panel only shows up where it's relevant.
  */
 function makeBoatPanel(app) {
     const store = app.store;
@@ -288,49 +288,172 @@ function makeBoatPanel(app) {
     const world = gameState.world;
 
     const location = findById(store, world.location);
-    if (!location || !Array.isArray(location.boat_only_depths) || location.boat_only_depths.length === 0) {
+    if (!location) {
+        return null;
+    }
+    const farOut = Array.isArray(location.boat_only_depths) ? location.boat_only_depths : [];
+    const owned = (gameState.boats || []).map(id => findById(store, id)).filter(Boolean)
+        .sort((first, second) => (first.size || 0) - (second.size || 0));
+    if (farOut.length === 0 && owned.length === 0) {
         return null;
     }
 
-    // Boat-only water is the far-out water you can't reach from shore.
-    const depthWords = "the far-out " + joinWithAnd(location.boat_only_depths) + " water";
+    const children = [];
+    const boardedBoat = gameState.boardedBoat ? findById(store, gameState.boardedBoat) : null;
 
-    if ((gameState.boats || []).length > 0) {
-        return makePanel("Boat", [
-            makeElement("p", "hint", "You own a boat - any rod reaches " + depthWords + " here, any time.")
-        ]);
+    // Where you are and what it gets you.
+    if (boardedBoat) {
+        children.push(makeElement("p", "hint", "You're in the " + boardedBoat.name + "."
+            + describeBoatReachHere(store, location, boardedBoat)));
+    } else {
+        children.push(makeElement("p", "hint", farOut.length > 0
+            ? "You're fishing from shore. Lots of fish here only live in " + describeFarOutWater(location) + "."
+            : "You're fishing from shore. Nothing here needs a boat."));
     }
 
+    // Your boats.
+    if (owned.length > 0) {
+        const rows = owned.map(function (boat) {
+            const row = makeElement("div", "dock-row");
+            const label = makeElement("div", "dock-boat");
+            label.appendChild(makeElement("span", "gear-name", boat.name));
+            label.appendChild(makeElement("span", "hint", "Size " + (boat.size || 1)));
+            row.appendChild(label);
+
+            const buttons = makeElement("div", "dock-buttons");
+            if (boardedBoat && boardedBoat.id === boat.id) {
+                buttons.appendChild(makeButton("Back to shore", "secondary-button", function () {
+                    boatAwaitingSellConfirm = null;
+                    leaveBoat(store, gameState);
+                    app.save();
+                    app.refresh();
+                }));
+            } else if (boatCanLaunchAt(boat, location)) {
+                buttons.appendChild(makeButton("Get in", "primary-button", function () {
+                    boatAwaitingSellConfirm = null;
+                    const result = boardBoat(store, gameState, boat.id);
+                    if (!result.ok) {
+                        window.alert(result.message);
+                        return;
+                    }
+                    app.save();
+                    app.refresh();
+                }));
+            } else {
+                buttons.appendChild(makeElement("span", "hint", "Too big for " + describeTierPlace(location.tier)));
+            }
+
+            const price = computeBoatSellPrice(store, boat);
+            const confirming = boatAwaitingSellConfirm === boat.id;
+            buttons.appendChild(makeButton(
+                confirming ? "Tap again to sell for " + formatMoney(price) : "Sell",
+                confirming ? "secondary-button sell-confirm" : "link-button",
+                function () {
+                    if (!confirming) {
+                        boatAwaitingSellConfirm = boat.id;
+                        app.refresh();
+                        return;
+                    }
+                    boatAwaitingSellConfirm = null;
+                    const result = sellBoat(store, gameState, boat.id);
+                    if (!result.ok) {
+                        window.alert(result.message);
+                        app.refresh();
+                        return;
+                    }
+                    app.save();
+                    app.refresh();
+                }));
+            row.appendChild(buttons);
+            return row;
+        });
+        children.push(makeBox("div", "dock-list", rows));
+    }
+
+    // Renting, for far-out water the boat you're in doesn't reach.
+    const mySize = typeof world.boatSize === "number" ? world.boatSize : 0;
+    const beyondMyBoat = farOut.filter(depth => mySize < findBoatSizeNeeded(location, depth));
+    if (beyondMyBoat.length > 0) {
+        children.push(makeRentalPart(app, location, beyondMyBoat));
+    }
+
+    return makePanel("Dock", children);
+}
+
+/**
+ * "the far-out mid and deep water"
+ */
+function describeFarOutWater(location) {
+    return "the far-out " + joinWithAnd(location.boat_only_depths) + " water";
+}
+
+function describeTierPlace(tier) {
+    return { creek: "a creek", river: "a river", lake: "a lake", ocean: "the ocean" }[tier] || "here";
+}
+
+/**
+ * What the boat you're in reaches here, and what it is too small for.
+ */
+function describeBoatReachHere(store, location, boat) {
+    const farOut = Array.isArray(location.boat_only_depths) ? location.boat_only_depths : [];
+    if (farOut.length === 0) {
+        return " Nothing here needs a boat, but its room still comes in handy.";
+    }
+    const size = boat.size || 1;
+    const reached = farOut.filter(depth => size >= findBoatSizeNeeded(location, depth));
+    const missed = farOut.filter(depth => size < findBoatSizeNeeded(location, depth));
+    let text = reached.length > 0
+        ? " It gets you out to the far-out " + joinWithAnd(reached) + " water."
+        : "";
+    if (missed.length > 0) {
+        const needed = Math.max.apply(null, missed.map(depth => findBoatSizeNeeded(location, depth)));
+        const bigEnough = store.lists.boats.filter(other => (other.size || 1) >= needed)
+            .sort((first, second) => (first.size || 0) - (second.size || 0))[0];
+        text += " It's too small for the far-out " + joinWithAnd(missed) + " water"
+            + (bigEnough ? " - that needs the " + bigEnough.name + " or bigger." : ".");
+    }
+    return text;
+}
+
+/**
+ * The rental part of the Dock: rent, already rented, or closed. depths is the
+ * far-out water the boat you're in doesn't reach.
+ */
+function makeRentalPart(app, location, depths) {
+    const store = app.store;
+    const gameState = app.gameState;
+    const world = gameState.world;
+    const box = makeElement("div", "dock-rental");
+    const water = "the far-out " + joinWithAnd(depths) + " water";
+
     if (isBoatRentalActive(world, location.id)) {
-        return makePanel("Boat", [
-            makeElement("p", "hint", "Boat rented - any rod reaches " + depthWords + " here until dawn tomorrow.")
-        ]);
+        box.appendChild(makeElement("p", "hint", "Boat rented - any rod reaches " + water + " here until dawn tomorrow."));
+        return box;
+    }
+    if (typeof location.boat_rental_cost !== "number") {
+        return box;
     }
 
     const boatConfig = store.gameConfig.boats || {};
     const rentableBands = Array.isArray(boatConfig.rentable_time_bands) ? boatConfig.rentable_time_bands : [];
-
     if (!rentableBands.includes(world.time)) {
-        return makePanel("Boat", [
-            makeElement("p", "hint",
-                "The boat dock is closed right now. It opens during "
-                + rentableBands.map(capitaliseFirstLetter).join(" or ") + ".")
-        ]);
+        box.appendChild(makeElement("p", "hint",
+            "The rental dock is closed right now. It opens during "
+            + rentableBands.map(capitaliseFirstLetter).join(" or ") + "."));
+        return box;
     }
 
     const rental = computeBoatRentalCost(store, gameState, location);
     const cost = rental.cost;
     const canAfford = gameState.money >= cost;
 
-    const children = [
-        makeElement("p", "hint", "Rent a boat to get out to " + depthWords + " here. Any rod can fish it until dawn tomorrow, and some fish only live out there.")
-    ];
+    box.appendChild(makeElement("p", "hint", "Rent a boat to get out to " + water
+        + " here. Any rod can fish it until dawn tomorrow, and some fish only live out there."));
     if (rental.discounted) {
-        children.push(makeElement("p", "hint title-discount-note",
+        box.appendChild(makeElement("p", "hint title-discount-note",
             "Your title takes " + formatMoney(rental.fullCost - rental.cost) + " off."));
     }
-
-    children.push(makeButton(
+    box.appendChild(makeButton(
         "Rent for " + formatMoney(cost),
         canAfford ? "primary-button money-button" : "secondary-button",
         function () {
@@ -342,12 +465,10 @@ function makeBoatPanel(app) {
             app.save();
             app.refresh();
         }));
-
     if (!canAfford) {
-        children.push(makeElement("p", "hint", "You need " + formatMoney(cost - gameState.money) + " more."));
+        box.appendChild(makeElement("p", "hint", "You need " + formatMoney(cost - gameState.money) + " more."));
     }
-
-    return makePanel("Boat", children);
+    return box;
 }
 
 /**

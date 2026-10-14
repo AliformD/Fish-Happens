@@ -114,7 +114,7 @@ if (options.location) {
 if (options.time)    { gameState.frozenTime = options.time; }
 if (options.weather) { gameState.frozenWeather = options.weather; }
 if (options.season)  { gameState.frozenSeason = options.season; }
-if (options.boat)    { gameState.boats = store.lists.boats.slice(0, 1).map(boat => boat.id); }
+if (options.boat)    { gameState.boats = store.lists.boats.map(boat => boat.id); } // in the biggest that fits
 
 refreshWorld(store, gameState);
 

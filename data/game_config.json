@@ -714,13 +714,18 @@
       "mythic": 0.02
     }
   },
-  "_comment_boats": "A universal, un-owned boat rental (roadmap 2, phase 27) - a boat_rental_cost paid at a location gets you into its boat_only_depths. The dock rents during rentable_time_bands, and a rental lasts through that night until rental_ends_at_hour the next morning (5 = when dawn starts). Out on a boat, rented or owned, any rod can fish the boat-only depths - the boat takes you right over that water (Angel, 2026-10-03). Phase 28 adds real boats you can buy outright, which skip this fee entirely.",
+  "_comment_boats": "Boats (Angel, 2026-10-03 and 2026-10-14). Far-out water at a place is its boat_only_depths; boat_size_needed (locations.json) says the smallest boat that gets out to each one, and each boat in boats.json has a size (1 raft .. 6 yacht) and the kinds of place it launches at. You fish far-out water from the boat you are in (picked at the Dock on the Fish tab) or from a rental. The dock rents during rentable_time_bands; a rental lasts through that night until rental_ends_at_hour the next morning (5 = when dawn starts) and counts as a boat of rental_size_by_tier. Out on a boat, any rod can fish the far-out water it reaches. Every boat you own adds its room (grows). A boat sells back for sell_back_fraction of its price.",
   "boats": {
     "rentable_time_bands": [
       "dawn",
       "day"
     ],
-    "rental_ends_at_hour": 5
+    "rental_ends_at_hour": 5,
+    "rental_size_by_tier": {
+      "lake": 3,
+      "ocean": 5
+    },
+    "sell_back_fraction": 0.5
   },
   "_comment_marble_bags": "Makes luck feel the way the numbers look, without changing any chance (Angel, 2026-10-07). Each kind of roll draws from its own bag of numbered marbles, each standing for one slice of the roll; a drawn marble stays out until the bag is empty and refilled, so streaks of bad (or good) luck even out sooner while the long-run odds stay exactly the same. A deck is one win's worth of marbles - deck_size: \"auto\" works it out from the roll's own chance (7% is about 1 in 14, so 14; 25% or more is 4), a number fixes it for rolls whose chance moves around. decks_per_bag works like decks in a casino shoe: more decks, more swing before luck evens out. A roll not listed in bags, or set to \"on\": false, stays pure luck; on: false at the top turns every bag off. max_deck_size caps an auto deck for very rare chances. Bags are kept in the save (marbleBags). See js/util/random.js.",
   "marble_bags": {

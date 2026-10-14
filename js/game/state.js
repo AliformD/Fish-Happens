@@ -144,7 +144,13 @@ function createNewGameState(store) {
             // from gameState.boats at read time, so it rides along for free
             // everywhere a worldState gets copied for the catch engine.
             // Roadmap 2, phase 28.
-            ownsBoat: false
+            ownsBoat: false,
+
+            // The size of the boat you are out in right here (0 = on shore),
+            // also kept current by refreshBoatOwnership. Far-out water opens
+            // when this, or a rental, is at least the size that water needs.
+            // (Angel, 2026-10-14.)
+            boatSize: 0
         },
 
         // Places that have been paid for. Anything with unlock_cost 0 is always
@@ -224,9 +230,11 @@ function createNewGameState(store) {
         // Upgrade ids the player has bought. See upgrades.json.
         upgrades: [],
 
-        // Boat ids the player has bought. Owning any of these permanently
-        // waives the boat rental fee everywhere - see world.ownsBoat above
-        // and refreshBoatOwnership in world.js. See boats.json.
+        // Boat ids the player has bought. Every boat you own adds its room
+        // (boats.json "grows"); the one you are in - boardedBoat, set at the
+        // dock - decides which far-out water you reach. boardedBoat is left
+        // out of a new game on purpose: a save that has never chosen gets
+        // put in its biggest boat that fits (refreshBoatOwnership, world.js).
         boats: [],
 
         // The rotating sale bonuses currently running, and when the next set

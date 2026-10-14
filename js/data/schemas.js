@@ -336,6 +336,9 @@ const SCHEMAS = {
             travel_fee_up_tier:    { required: true,  kind: "number", minimum: 0 },
             boat_only_depths:      { required: false, kind: "wordList", vocabulary: "depths" },
             boat_rental_cost:      { required: false, kind: "number", minimum: 0 },
+            // The smallest boat that gets out to each far-out depth here, e.g.
+            // { "mid": 4, "deep": 5 }. A far-out depth not named needs size 1.
+            boat_size_needed:      { required: false, kind: "numberMap", vocabulary: "depths" },
             description:           { required: false, kind: "text" },
 
             // The dock character who gives Gear Helper advice here: name,
@@ -401,6 +404,11 @@ const SCHEMAS = {
             description:   { required: false, kind: "text" },
             cost:          { required: true,  kind: "number", minimum: 0 },
             grows:         { required: true,  kind: "numberMap", vocabulary: "inventory_stores" },
+            // How big a boat it is (1 raft .. 6 yacht): far-out water names the
+            // size it needs (boat_size_needed in locations.json).
+            size:          { required: false, kind: "number", minimum: 1 },
+            // The kinds of place it can be put in the water at. Left out = anywhere.
+            launch_tiers:  { required: false, kind: "wordList", vocabulary: "location_tiers" },
             requires_boat: { required: false, kind: "id", references: "boats" }
         },
         wholeEntryChecks: ["boatCannotRequireItself"]

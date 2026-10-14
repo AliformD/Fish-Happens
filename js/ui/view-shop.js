@@ -291,6 +291,38 @@ function makeUpgradeCard(app, upgrade) {
 }
 
 /**
+ * "creeks, rivers, lakes and the ocean"
+ */
+function describeLaunchTiers(boat) {
+    const words = { creek: "creeks", river: "rivers", lake: "lakes", ocean: "the ocean" };
+    const tiers = Array.isArray(boat.launch_tiers) ? boat.launch_tiers : Object.keys(words);
+    return capitaliseFirstLetter(joinWithAnd(tiers.map(tier => words[tier] || tier)));
+}
+
+/**
+ * The far-out water this boat reaches, place by place, read from
+ * locations.json: "Lake Erie, Caspian Sea, Osaka Bay (mid)". A place where it
+ * reaches only some of the far-out water names which.
+ */
+function describeBoatReach(store, boat) {
+    const size = boat.size || 1;
+    const parts = [];
+    for (const location of store.lists.locations) {
+        const farOut = Array.isArray(location.boat_only_depths) ? location.boat_only_depths : [];
+        if (farOut.length === 0 || !boatCanLaunchAt(boat, location)) {
+            continue;
+        }
+        const reached = farOut.filter(depth => size >= findBoatSizeNeeded(location, depth));
+        if (reached.length === farOut.length) {
+            parts.push(location.name);
+        } else if (reached.length > 0) {
+            parts.push(location.name + " (" + reached.join(", ") + ")");
+        }
+    }
+    return parts.length > 0 ? parts.join(", ") : "No far-out water, just extra room";
+}
+
+/**
  * A boat card. Unlike an upgrade, a boat can grow more than one inventory at
  * once (see boats.json's "grows" map), so it prints one stat row per store it
  * touches instead of one fixed row - everything else mirrors makeUpgradeCard.
@@ -316,6 +348,9 @@ function makeBoatCard(app, boat) {
         card.appendChild(makeElement("p", "gear-flavour", boat.description));
     }
 
+    card.appendChild(makeStatRow("Size", String(boat.size || 1)));
+    card.appendChild(makeStatRow("Launches at", describeLaunchTiers(boat)));
+    card.appendChild(makeStatRow("Gets you out to", describeBoatReach(store, boat)));
     for (const storeName of Object.keys(boat.grows || {})) {
         card.appendChild(makeStatRow(describeUpgradeFamily(storeName), "+" + boat.grows[storeName] + " slots"));
     }
@@ -517,28 +552,23 @@ function renderStorageSection(app, container) {
 }
 
 /**
- * Boats: the whole chain shown as only-the-next-tier, same shape as
- * renderStorageSection's per-family treatment, since a boat is really just
- * a purchase that grows more than one store at once. (Roadmap 2, phase 28.)
+ * Boats: every boat, smallest first, in any order you like (Angel,
+ * 2026-10-14). Each one's room counts once it's yours; the one you're in,
+ * picked at the Dock on the Fish tab, decides which far-out water you reach.
  */
 function renderBoatsSection(app, container) {
     const store = app.store;
     const gameState = app.gameState;
 
-    const chain = describeBoatChain(store, gameState);
+    const boats = store.lists.boats.slice().sort((first, second) => (first.size || 0) - (second.size || 0));
+    const ownedCount = boats.filter(boat => playerOwnsBoat(gameState, boat.id)).length;
 
     container.appendChild(makeElement("p", "hint",
-        "Owning any boat, whichever one, removes the boat rental fee everywhere from"
-        + " then on - no more paying per visit to reach the water it gates."));
+        "A bigger boat gets you further out, where the far-out fish live. Every boat you own"
+        + " adds room for gear and fish. Pick which one you're in at the Dock on the Fish tab."));
 
-    container.appendChild(makeSectionHeader("Boats", chain.ownedCount + " of " + chain.tiers.length + " bought"));
-
-    if (chain.nextBoat) {
-        container.appendChild(makeBox("div", "shop-list", [makeBoatCard(app, chain.nextBoat)]));
-    } else {
-        container.appendChild(makeElement("p", "display-empty",
-            "Every boat is yours. Nothing left to buy here."));
-    }
+    container.appendChild(makeSectionHeader("Boats", ownedCount + " of " + boats.length + " bought"));
+    container.appendChild(makeBox("div", "shop-list", boats.map(boat => makeBoatCard(app, boat))));
 }
 
 /**
@@ -558,12 +588,9 @@ function renderShopScreen(app, container) {
         { name: "upgrades", label: "Storage",      render: renderStorageSection }
     ];
 
-    // Boats only show up once there is somewhere to use one - matches "A
-    // Boats tab that appears once you have reached an ocean venue" rather
-    // than selling them from the very first cast. (Roadmap 2, phase 28.)
-    if (hasReachedOceanTier(app.store, app.gameState)) {
-        sections.push({ name: "boats", label: "Boats", render: renderBoatsSection });
-    }
+    // Every boat is for sale from the start - even the raft's extra room
+    // helps at the creek (Angel, 2026-10-14).
+    sections.push({ name: "boats", label: "Boats", render: renderBoatsSection });
 
     container.appendChild(makeChipRow(sections, shopSection, function (chosenName) {
         shopSection = chosenName;

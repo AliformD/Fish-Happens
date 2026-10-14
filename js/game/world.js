@@ -311,7 +311,7 @@ function refreshWorld(store, gameState) {
 
     applyContentTestingOverrides(gameState);
     refreshBoatRental(gameState);
-    refreshBoatOwnership(gameState);
+    refreshBoatOwnership(gameState, store);
 }
 
 /**
@@ -629,15 +629,44 @@ function isBoatRentalActive(worldState, locationId) {
 }
 
 /**
+ * How big a boat this far-out water needs. Each location names it per depth
+ * in boat_size_needed (locations.json), e.g. { "mid": 4, "deep": 5 } on the
+ * ocean; a boat-only depth it doesn't name needs the smallest boat, size 1.
+ * (Angel, 2026-10-14.)
+ */
+function findBoatSizeNeeded(location, depth) {
+    const sizes = location && location.boat_size_needed;
+    return sizes && typeof sizes[depth] === "number" ? sizes[depth] : 1;
+}
+
+/**
+ * The size of the boat under you right here: the boat you're in
+ * (world.boatSize, from refreshBoatOwnership) or a rental here, whichever is
+ * bigger. A rental remembers the size it rents as; one saved before rentals
+ * had a size reaches everything, as it always did. ownsBoat on its own (old
+ * tools and saves) still reaches everything too.
+ */
+function findBoatSizeHere(worldState, location) {
+    let size = typeof worldState.boatSize === "number" ? worldState.boatSize : 0;
+    if (worldState.ownsBoat === true && typeof worldState.boatSize !== "number") {
+        size = Infinity;
+    }
+    if (location && isBoatRentalActive(worldState, location.id)) {
+        const rented = worldState.boatRental.size;
+        size = Math.max(size, typeof rented === "number" ? rented : Infinity);
+    }
+    return size;
+}
+
+/**
  * Which depths can actually be fished right now at this location.
  *
  * This and listBoatDepths below are the only functions in the game that know
  * boats exist. Everything downstream of them - findReachableDepths,
  * chooseDepth, depthFromCastPower - takes plain depth arrays and stays
  * entirely unaware of boats or rentals.
- * A boat-only depth opens up either from a same-day rental or from owning a
- * boat outright (worldState.ownsBoat, kept current by refreshBoatOwnership -
- * roadmap 2, phase 28), whichever applies.
+ * A boat-only (far-out) depth opens when the boat you're in, or a rental
+ * here, is at least the size that water needs (findBoatSizeNeeded).
  */
 function listFishableDepths(worldState, location) {
     if (!location || !Array.isArray(location.available_depths)) {
@@ -649,25 +678,37 @@ function listFishableDepths(worldState, location) {
         return location.available_depths;
     }
 
-    const boatActive = worldState.ownsBoat === true || isBoatRentalActive(worldState, location.id);
+    const boatSize = findBoatSizeHere(worldState, location);
     return location.available_depths.filter(function (depth) {
-        return boatActive || !boatOnly.includes(depth);
+        return !boatOnly.includes(depth) || boatSize >= findBoatSizeNeeded(location, depth);
     });
 }
 
 /**
  * The boat-only depths the player is out on a boat over right now - empty
- * without a boat. The boat takes you right over that water, so any setup can
- * fish it, whatever depths the rod reaches on its own (Angel, 2026-10-03).
- * Hand it to findReachableDepths, depthFromCastPower and friends alongside
- * listFishableDepths.
+ * without a boat big enough. The boat takes you right over that water, so any
+ * setup can fish it, whatever depths the rod reaches on its own (Angel,
+ * 2026-10-03). Hand it to findReachableDepths, depthFromCastPower and friends
+ * alongside listFishableDepths.
  */
 function listBoatDepths(worldState, location) {
     if (!location || !Array.isArray(location.boat_only_depths)) {
         return [];
     }
-    const boatActive = worldState.ownsBoat === true || isBoatRentalActive(worldState, location.id);
-    return boatActive ? location.boat_only_depths.slice() : [];
+    const boatSize = findBoatSizeHere(worldState, location);
+    return location.boat_only_depths.filter(depth => boatSize >= findBoatSizeNeeded(location, depth));
+}
+
+/**
+ * Can this boat be put in the water at this location? Each boat lists the
+ * tiers it launches at (launch_tiers in boats.json): the raft goes anywhere,
+ * the yacht only on the ocean. A boat with no list goes anywhere.
+ */
+function boatCanLaunchAt(boat, location) {
+    if (!boat || !location) {
+        return false;
+    }
+    return !Array.isArray(boat.launch_tiers) || boat.launch_tiers.includes(location.tier);
 }
 
 /**
@@ -684,15 +725,67 @@ function refreshBoatRental(gameState) {
 }
 
 /**
- * Keeps world.ownsBoat current from gameState.boats. Kept on world itself,
- * not just derived from gameState.boats wherever it is needed, so it rides
- * along for free everywhere a worldState gets copied for the catch engine
- * (Object.assign({}, gameState.world, {...}) - the same pattern that fixed
- * boat rentals not applying inside the catch engine). Called from
- * refreshWorld. (Roadmap 2, phase 28.)
+ * Keeps world.ownsBoat and world.boatSize current from gameState.boats and the
+ * boat you're in (gameState.boardedBoat). Kept on world itself, not just
+ * derived wherever it is needed, so it rides along for free everywhere a
+ * worldState gets copied for the catch engine (Object.assign({}, gameState.world,
+ * {...}) - the same pattern that fixed boat rentals not applying inside the
+ * catch engine). Called from refreshWorld, and after anything at the dock.
+ *
+ * - A save that has never picked a boat (boardedBoat missing, e.g. from
+ *   before the dock existed) gets put in its biggest boat that fits here.
+ * - A boat too big for this place stays behind: you're back on shore, and
+ *   the dock lets you pick one that fits.
  */
-function refreshBoatOwnership(gameState) {
-    gameState.world.ownsBoat = Array.isArray(gameState.boats) && gameState.boats.length > 0;
+function refreshBoatOwnership(gameState, store) {
+    const world = gameState.world;
+    const owned = Array.isArray(gameState.boats) ? gameState.boats : [];
+    world.ownsBoat = owned.length > 0;
+
+    if (!store) {
+        world.boatSize = typeof world.boatSize === "number" ? world.boatSize : 0;
+        return;
+    }
+    const location = findById(store, world.location);
+
+    if (gameState.boardedBoat === undefined) {
+        const fits = owned.map(id => findById(store, id))
+            .filter(boat => boat && boatCanLaunchAt(boat, location))
+            .sort((first, second) => (second.size || 0) - (first.size || 0));
+        gameState.boardedBoat = fits.length > 0 ? fits[0].id : null;
+    }
+
+    const boat = gameState.boardedBoat ? findById(store, gameState.boardedBoat) : null;
+    if (!boat || !owned.includes(boat.id) || !boatCanLaunchAt(boat, location)) {
+        gameState.boardedBoat = null;
+        world.boatSize = 0;
+        return;
+    }
+    world.boatSize = typeof boat.size === "number" ? boat.size : 1;
+}
+
+/**
+ * Does a rental here get you anywhere the boat you're in doesn't already?
+ */
+function rentalWouldHelp(store, gameState, location) {
+    const boatOnly = Array.isArray(location.boat_only_depths) ? location.boat_only_depths : [];
+    const rentSize = findRentalBoatSize(store, location);
+    const mySize = typeof gameState.world.boatSize === "number" ? gameState.world.boatSize : 0;
+    return boatOnly.some(depth => mySize < findBoatSizeNeeded(location, depth)
+        && rentSize >= findBoatSizeNeeded(location, depth));
+}
+
+/**
+ * The size a rental at this place counts as: boats.rental_size_by_tier in
+ * game_config.json, or big enough for everything here when it isn't set.
+ */
+function findRentalBoatSize(store, location) {
+    const bySize = ((store.gameConfig.boats || {}).rental_size_by_tier) || {};
+    if (location && typeof bySize[location.tier] === "number") {
+        return bySize[location.tier];
+    }
+    const needs = Object.values((location && location.boat_size_needed) || {});
+    return needs.length > 0 ? Math.max.apply(null, needs) : 1;
 }
 
 /**
@@ -707,8 +800,8 @@ function rentBoat(store, gameState) {
         return { ok: false, message: "There is nothing to rent a boat for here." };
     }
 
-    if (Array.isArray(gameState.boats) && gameState.boats.length > 0) {
-        return { ok: false, message: "You already own a boat - no need to rent." };
+    if (!rentalWouldHelp(store, gameState, location)) {
+        return { ok: false, message: "Your boat already gets you everywhere a rental would here." };
     }
 
     const boatConfig = store.gameConfig.boats || {};
@@ -734,9 +827,10 @@ function rentBoat(store, gameState) {
     recordMoney(gameState, "spent", "boatRental", cost);
     // It runs out at dawn the next morning, after the night is over.
     const endsAtHour = typeof boatConfig.rental_ends_at_hour === "number" ? boatConfig.rental_ends_at_hour : 5;
-    world.boatRental = { locationId: location.id, day: world.day, endsOnDay: world.day + 1, endsAtMinutes: endsAtHour * 60 };
+    world.boatRental = { locationId: location.id, day: world.day, endsOnDay: world.day + 1, endsAtMinutes: endsAtHour * 60,
+        size: findRentalBoatSize(store, location) };
 
     recordEvent(store, gameState, "Rented a boat at " + location.name + ".", "great");
 
-    return { ok: true, message: "Boat rented until dawn tomorrow - any rod can fish the deep water now." };
+    return { ok: true, message: "Boat rented until dawn tomorrow - any rod can fish the far-out water now." };
 }

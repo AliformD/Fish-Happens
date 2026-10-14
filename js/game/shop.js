@@ -221,8 +221,9 @@ function describeBoatChain(store, gameState) {
 }
 
 /**
- * Buys one boat. Owning it (any tier) is what waives the boat rental fee
- * everywhere from now on - see refreshBoatOwnership in world.js.
+ * Buys one boat. Every boat you own adds its room; if it fits here you step
+ * straight into it (when it's bigger than the one you're in), so the far-out
+ * water it reaches opens at once - see refreshBoatOwnership in world.js.
  */
 function buyBoat(store, gameState, boatId) {
     const boat = findById(store, boatId);
@@ -255,15 +256,102 @@ function buyBoat(store, gameState, boatId) {
     }
     gameState.boats.push(boatId);
 
-    // world.ownsBoat would otherwise stay stale until the next refreshWorld
-    // (the next cast or travel) - refreshed here so anything reading it
-    // right after a purchase (the pool preview panel, in particular) is
-    // never out of step with what was just bought.
-    refreshBoatOwnership(gameState);
+    // Step into it if it fits here and beats the boat you're in.
+    const location = findById(store, gameState.world.location);
+    const current = gameState.boardedBoat ? findById(store, gameState.boardedBoat) : null;
+    const steppedIn = boatCanLaunchAt(boat, location) && (!current || (boat.size || 0) > (current.size || 0));
+    if (steppedIn) {
+        gameState.boardedBoat = boat.id;
+    }
 
-    recordEvent(store, gameState, "Bought the " + boat.name + ". Boat rentals are free from here on.", "great");
+    // world.ownsBoat and world.boatSize would otherwise stay stale until the
+    // next refreshWorld (the next cast or travel) - refreshed here so
+    // anything reading them right after a purchase (the pool preview panel,
+    // in particular) is never out of step with what was just bought.
+    refreshBoatOwnership(gameState, store);
+
+    recordEvent(store, gameState, "Bought the " + boat.name + "."
+        + (steppedIn ? " You're out on it now." : ""), "great");
 
     return { ok: true, message: boat.name + " bought." };
+}
+
+/**
+ * Gets in one of your boats at the dock. It has to fit this place
+ * (launch_tiers in boats.json).
+ */
+function boardBoat(store, gameState, boatId) {
+    const boat = findById(store, boatId);
+    if (!boat || !playerOwnsBoat(gameState, boatId)) {
+        return { ok: false, message: "You don't own that boat." };
+    }
+    const location = findById(store, gameState.world.location);
+    if (!boatCanLaunchAt(boat, location)) {
+        return { ok: false, message: "The " + boat.name + " is too big for " + (location ? location.name : "here") + "." };
+    }
+    gameState.boardedBoat = boat.id;
+    refreshBoatOwnership(gameState, store);
+    return { ok: true, message: "You're in the " + boat.name + "." };
+}
+
+/**
+ * Back to fishing from shore.
+ */
+function leaveBoat(store, gameState) {
+    gameState.boardedBoat = null;
+    refreshBoatOwnership(gameState, store);
+    return { ok: true, message: "Back on shore." };
+}
+
+/**
+ * What a boat sells back for: boats.sell_back_fraction of what it cost new
+ * (half, Angel 2026-10-14).
+ */
+function computeBoatSellPrice(store, boat) {
+    const fraction = typeof (store.gameConfig.boats || {}).sell_back_fraction === "number"
+        ? store.gameConfig.boats.sell_back_fraction : 0.5;
+    return Math.round((boat && typeof boat.cost === "number" ? boat.cost : 0) * fraction);
+}
+
+/**
+ * Sells one of your boats. Refused when the room it gives is still in use -
+ * the gear or fish would have nowhere to go.
+ */
+function sellBoat(store, gameState, boatId) {
+    const boat = findById(store, boatId);
+    if (!boat || !playerOwnsBoat(gameState, boatId)) {
+        return { ok: false, message: "You don't own that boat." };
+    }
+    for (const storeName of Object.keys(boat.grows || {})) {
+        const roomAfter = getCapacity(store, gameState, storeName) - boat.grows[storeName];
+        const used = getUsedSlots(gameState, storeName);
+        if (used > roomAfter) {
+            return {
+                ok: false,
+                message: "Make room first: your " + describeStoreName(storeName) + " would be "
+                    + (used - roomAfter) + " over without the " + boat.name + "."
+            };
+        }
+    }
+
+    const price = computeBoatSellPrice(store, boat);
+    gameState.boats = gameState.boats.filter(id => id !== boatId);
+    if (gameState.boardedBoat === boatId) {
+        gameState.boardedBoat = null;
+    }
+    gameState.money += price;
+    recordMoney(gameState, "earned", "boats", price);
+    refreshBoatOwnership(gameState, store);
+
+    recordEvent(store, gameState, "Sold the " + boat.name + " for " + formatMoney(price) + ".", "good");
+    return { ok: true, message: boat.name + " sold for " + formatMoney(price) + "." };
+}
+
+/**
+ * The player's word for an inventory store, for messages.
+ */
+function describeStoreName(storeName) {
+    return storeName === "gear" ? "gear space" : storeName;
 }
 
 /**

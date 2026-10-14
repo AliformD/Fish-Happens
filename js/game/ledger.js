@@ -22,6 +22,7 @@ const LEDGER_CATEGORIES = {
         { key: "fish",       label: "Selling fish" },
         { key: "junk",       label: "Selling junk & finds" },
         { key: "gear",       label: "Selling gear" },
+        { key: "boats",      label: "Selling boats" },
         { key: "bait",       label: "Selling bait" },
         { key: "sellAll",    label: "Sell-all bonus" }
     ],

@@ -103,7 +103,7 @@ function runKit(location, kit) {
     state.unlockedLocations = store.lists.locations.map(place => place.id);
     state.world.location = location.id;
     if (options.boat && location.boat_rental_cost) {
-        state.boats = store.lists.boats.slice(0, 1).map(boat => boat.id);
+        state.boats = store.lists.boats.map(boat => boat.id); // in the biggest that fits
     }
     refreshWorld(store, state);
 
