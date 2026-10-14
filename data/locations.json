@@ -22,6 +22,7 @@
       "greeting": "Well now, let's see what you've got in that box."
     },
     "scene": {
+      "tap": "turtles",
       "horizon": 0.5,
       "water": {"top": "#4f8c7a", "low": "#1a4038", "flow": 0.5},
       "far": [
@@ -102,6 +103,7 @@
       "greeting": "Current's slow today. Let me show you where it's hiding."
     },
     "scene": {
+      "tap": "frog",
       "horizon": 0.44,
       "water": {"top": "#62806a", "low": "#1f3428", "flow": 1, "away": {"vanish": 0.52}},
       "far": [
@@ -177,6 +179,7 @@
       "greeting": "The river is patient. Your tackle should be too."
     },
     "scene": {
+      "tap": "felucca",
       "horizon": 0.44,
       "sky": {"day": ["#2a6a86", "#7ab0c0", "#e2d2a8"]},
       "water": {"top": "#5d6a52", "low": "#191d12", "flow": 0.6},
@@ -247,6 +250,7 @@
       "greeting": "Everything here bites. The trick is choosing what."
     },
     "scene": {
+      "tap": "lilyfrog",
       "horizon": 0.42,
       "water": {"top": "#7a5d3c", "low": "#22170c", "flow": 1.2},
       "far": [
@@ -321,6 +325,7 @@
       "greeting": "Big water, little secrets. Show me your gear."
     },
     "scene": {
+      "tap": "crab",
       "horizon": 0.45,
       "sky": {"day": ["#2a6a80", "#80b0b8", "#d8d0b0"]},
       "water": {"top": "#2f6a70", "low": "#0a1a1e", "flow": 0},
@@ -394,6 +399,7 @@
       "greeting": "Walleye capital of the world, hon. Let's get you one."
     },
     "scene": {
+      "tap": "lighthouse",
       "horizon": 0.46,
       "water": {"top": "#1c5a5c", "low": "#071316", "flow": 0},
       "far": [
@@ -472,6 +478,7 @@
       "greeting": "Hundreds of fish live here. Let's find yours."
     },
     "scene": {
+      "tap": "baobab",
       "horizon": 0.47,
       "water": {"top": "#1f8080", "low": "#06262c", "flow": 0, "clear": true},
       "far": [
@@ -548,6 +555,7 @@
       "greeting": "The breakwater teaches. I only translate."
     },
     "scene": {
+      "tap": "cat",
       "horizon": 0.42,
       "water": {"top": "#1d5a6c", "low": "#041218", "flow": 0, "swell": true},
       "far": [
@@ -622,6 +630,7 @@
       "greeting": "Tide's turning. Here's how you make it count."
     },
     "scene": {
+      "tap": "marker",
       "horizon": 0.42,
       "water": {"top": "#1e6474", "low": "#041014", "flow": 0, "swell": true},
       "far": [
@@ -699,6 +708,7 @@
       "greeting": "Everything big lives on that wreck. Let's go get it."
     },
     "scene": {
+      "tap": "gull",
       "horizon": 0.4,
       "water": {"top": "#165a78", "low": "#020c14", "flow": 0, "swell": 1.6},
       "far": [],
@@ -757,6 +767,7 @@
       "greeting": "Grass flats, open blue, and you in the middle."
     },
     "scene": {
+      "tap": "frond",
       "horizon": 0.43,
       "water": {"top": "#1e5a86", "low": "#2aa8a0", "flow": 0, "swell": 0.6, "flats": true},
       "far": [
@@ -837,6 +848,7 @@
       "greeting": "The reef drops away fast. So should your doubts."
     },
     "scene": {
+      "tap": "ghostcrab",
       "horizon": 0.42,
       "water": {"top": "#16608a", "low": "#03101c", "flow": 0, "swell": true},
       "far": [
@@ -916,6 +928,7 @@
       "greeting": "Kia ora. Let's see what the harbour wants today."
     },
     "scene": {
+      "tap": "pohutukawa",
       "horizon": 0.43,
       "water": {"top": "#1a5a6a", "low": "#031216", "flow": 0, "swell": true},
       "far": [

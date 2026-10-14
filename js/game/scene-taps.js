@@ -5,108 +5,147 @@
 // only for fun: nothing here touches a catch, money or the save, and it is
 // a hidden surprise, so the guide and the tutorial don't mention it.
 //
-// The first one is the turtles on the log at Cypress Creek:
-//   - tap them once and they wiggle;
-//   - tap again within 10 seconds and they wiggle harder;
-//   - a third tap within 10 seconds of the last one and they jump into the
-//     water one after another and swim off to the right;
-//   - about a minute later three turtles swim in from the left and climb
-//     back onto the log.
-// Wait more than 10 seconds between taps and it starts over at one wiggle.
+// Every place has one, its "tap toy" (the "tap" entry of the place's scene
+// in data/locations.json), and you have to tap that exact thing - the
+// turtles, the lighthouse, the palm frond - anywhere else does nothing.
+// They all follow the turtle rule, so a player learns it once:
+//   - tap it once and it does something small;
+//   - tap again within 10 seconds and it does a bit more;
+//   - a third tap within 10 seconds of the last one is the payoff (the
+//     turtles jump in and swim off, the lighthouse sweeps its beam...);
+//   - it then rests for about a minute (the turtles are away), and comes
+//     back (three turtles swim in and climb back onto the log).
+// Wait more than 10 seconds between taps and it starts over.
 //
-// This file only keeps count and says what the turtles are doing at a given
-// moment; js/ui/venue-scenery.js draws them and js/ui/water-scene.js listens
-// for the tap. The timings live in the "scene_taps" block of game_config.json.
+// This file only keeps count and says what a toy is doing at a given
+// moment; js/ui/venue-scenery.js draws each toy and js/ui/water-scene.js
+// listens for the tap. The timings live in the "scene_taps" block of
+// game_config.json: the shared ones at the top, and any toy can change its
+// own under "toys".
 // ---------------------------------------------------------------------------
 
-// What the turtles do if game_config.json has no scene_taps block.
-const TURTLE_TAP_DEFAULTS = {
+// Every tap toy the game can draw. A scene "tap" naming anything else is
+// skipped (and reported by the content check).
+const SCENE_TAP_TOYS = ["turtles", "frog", "felucca", "lilyfrog", "crab", "lighthouse", "baobab", "cat",
+    "marker", "gull", "frond", "ghostcrab", "pohutukawa"];
+
+// What a toy does if game_config.json has no scene_taps block.
+const SCENE_TAP_DEFAULTS = {
     tap_window_seconds: 10,   // a tap counts toward the next one this long
-    taps_to_leave: 3,         // taps in a row that send them into the water
-    wiggle_seconds: 1.4,      // how long one wiggle lasts
-    leave_seconds: 7,         // jumping in and swimming off the screen
-    away_seconds: 60,         // from jumping in to the new ones showing up
-    return_seconds: 9         // swimming in and climbing back onto the log
+    taps_to_leave: 3,         // taps in a row that give the payoff
+    wiggle_seconds: 1.4,      // how long the small reaction to one tap lasts
+    leave_seconds: 7,         // the payoff (turtles jumping in and swimming off)
+    away_seconds: 60,         // from the payoff starting to it coming back
+    return_seconds: 9         // coming back (turtles climbing back on the log)
 };
 
 /**
- * The scene_taps block from game_config.json, with fallbacks. Times come
- * back in milliseconds.
+ * The timings for every tap toy, from the scene_taps block of
+ * game_config.json with fallbacks, in milliseconds:
+ * { toyName: { tapWindowMs, tapsToLeave, wiggleMs, leaveMs, awayMs, returnMs } }.
  */
 function getSceneTapConfig(store) {
-    const block = (((store && store.gameConfig) || {}).scene_taps || {}).turtles || {};
-    function positiveOr(name) {
-        const value = block[name];
-        return typeof value === "number" && isFinite(value) && value > 0 ? value : TURTLE_TAP_DEFAULTS[name];
+    const block = ((store && store.gameConfig) || {}).scene_taps || {};
+    const ownToys = block.toys || {};
+    const config = {};
+    function positive(value) {
+        return typeof value === "number" && isFinite(value) && value > 0;
     }
-    return {
-        turtles: {
-            tapWindowMs: positiveOr("tap_window_seconds") * 1000,
-            tapsToLeave: Math.max(1, Math.round(positiveOr("taps_to_leave"))),
-            wiggleMs: positiveOr("wiggle_seconds") * 1000,
-            leaveMs: positiveOr("leave_seconds") * 1000,
-            awayMs: Math.max(positiveOr("away_seconds"), positiveOr("leave_seconds")) * 1000,
-            returnMs: positiveOr("return_seconds") * 1000
-        }
-    };
+    for (const toy of SCENE_TAP_TOYS) {
+        const own = ownToys[toy] || {};
+        const seconds = function (name) {
+            if (positive(own[name])) return own[name];
+            if (positive(block[name])) return block[name];
+            return SCENE_TAP_DEFAULTS[name];
+        };
+        config[toy] = {
+            tapWindowMs: seconds("tap_window_seconds") * 1000,
+            tapsToLeave: Math.max(1, Math.round(seconds("taps_to_leave"))),
+            wiggleMs: seconds("wiggle_seconds") * 1000,
+            leaveMs: seconds("leave_seconds") * 1000,
+            awayMs: Math.max(seconds("away_seconds"), seconds("leave_seconds")) * 1000,
+            returnMs: seconds("return_seconds") * 1000
+        };
+    }
+    return config;
 }
 
 /**
- * Turtles sitting on their log, nobody has tapped them yet.
+ * A toy nobody has tapped yet.
  */
-function createTurtleTapState() {
+function createSceneTapState() {
     return { taps: 0, lastTapAt: null, leftAt: null };
 }
 
 /**
- * Turtles that are back on the log (or never left). False while they are
- * jumping in, away, or climbing back - taps then do nothing.
+ * True when the toy is ready to be tapped: it never left, or it is back.
+ * False during the payoff, while it is away, and while it is coming back -
+ * taps then do nothing.
  */
-function turtlesAreHome(state, now, config) {
-    return state.leftAt === null || now - state.leftAt >= config.awayMs + config.returnMs;
+function sceneToyIsHome(state, now, toyConfig) {
+    return state.leftAt === null || now - state.leftAt >= toyConfig.awayMs + toyConfig.returnMs;
 }
 
 /**
- * One tap on the turtles at time now (milliseconds). Returns the new state
- * and what the tap did: "wiggle", "leave", or "nothing" (they are away).
+ * One tap on a toy at time now (milliseconds). Returns the new state and
+ * what the tap did: "wiggle" (with taps, 1 or 2...), "leave" (the payoff),
+ * or "nothing" (it is away).
  */
-function tapTurtles(state, now, config) {
-    if (!turtlesAreHome(state, now, config)) {
-        return { state: state, result: "nothing" };
+function tapSceneToy(state, now, toyConfig) {
+    if (!sceneToyIsHome(state, now, toyConfig)) {
+        return { state: state, result: "nothing", taps: 0 };
     }
     const inWindow = state.lastTapAt !== null && state.leftAt === null
-        && now - state.lastTapAt <= config.tapWindowMs;
+        && now - state.lastTapAt <= toyConfig.tapWindowMs;
     const taps = inWindow ? state.taps + 1 : 1;
-    if (taps >= config.tapsToLeave) {
-        return { state: { taps: 0, lastTapAt: null, leftAt: now }, result: "leave" };
+    if (taps >= toyConfig.tapsToLeave) {
+        return { state: { taps: 0, lastTapAt: null, leftAt: now }, result: "leave", taps: taps };
     }
-    return { state: { taps: taps, lastTapAt: now, leftAt: null }, result: "wiggle" };
+    return { state: { taps: taps, lastTapAt: now, leftAt: null }, result: "wiggle", taps: taps };
 }
 
 /**
- * What the turtles are doing at time now:
+ * What a toy is doing at time now:
  *   { phase: "rest" }
- *   { phase: "wiggle", strength: 1 or 2..., share: 0 to 1 through it }
- *   { phase: "leave", share }   jumping in and swimming off to the right
- *   { phase: "away" }           nobody on the log
- *   { phase: "return", share }  swimming in from the left and climbing up
+ *   { phase: "wiggle", strength: 1 or 2..., share: 0 to 1 through the
+ *     reaction, windowShare: 0 to 1 through the time a next tap counts }
+ *   { phase: "leave", share }   the payoff
+ *   { phase: "away", share }    resting before it comes back
+ *   { phase: "return", share }  coming back
  */
-function turtlePoseAt(state, now, config) {
+function sceneToyPoseAt(state, now, toyConfig) {
     if (state.leftAt !== null) {
         const since = now - state.leftAt;
-        if (since < config.leaveMs) {
-            return { phase: "leave", share: Math.max(0, since / config.leaveMs) };
+        if (since < toyConfig.leaveMs) {
+            return { phase: "leave", share: Math.max(0, since / toyConfig.leaveMs), ms: Math.max(0, since) };
         }
-        if (since < config.awayMs) {
-            return { phase: "away" };
+        if (since < toyConfig.awayMs) {
+            return { phase: "away", share: (since - toyConfig.leaveMs) / Math.max(1, toyConfig.awayMs - toyConfig.leaveMs) };
         }
-        if (since < config.awayMs + config.returnMs) {
-            return { phase: "return", share: (since - config.awayMs) / config.returnMs };
+        if (since < toyConfig.awayMs + toyConfig.returnMs) {
+            return { phase: "return", share: (since - toyConfig.awayMs) / toyConfig.returnMs };
         }
         return { phase: "rest" };
     }
-    if (state.lastTapAt !== null && now - state.lastTapAt < config.wiggleMs) {
-        return { phase: "wiggle", strength: state.taps, share: Math.max(0, (now - state.lastTapAt) / config.wiggleMs) };
+    // The small reaction plays over wiggleMs (share), but whatever popped
+    // up stays out for the rest of the 10 seconds a next tap would count
+    // (windowShare), then goes back.
+    if (state.lastTapAt !== null && now - state.lastTapAt < toyConfig.tapWindowMs) {
+        const since = Math.max(0, now - state.lastTapAt);
+        return { phase: "wiggle", strength: state.taps, share: Math.min(1, since / toyConfig.wiggleMs),
+            windowShare: since / toyConfig.tapWindowMs };
     }
     return { phase: "rest" };
+}
+
+/**
+ * Everything wrong with a scene's "tap" entry, as text, or null when it is
+ * fine (or there is none).
+ */
+function findSceneTapProblem(tap) {
+    if (tap === undefined || SCENE_TAP_TOYS.indexOf(tap) !== -1) {
+        return null;
+    }
+    return "\"" + tap + "\" is not something the game knows how to make tappable, so nothing here can be tapped."
+        + " The choices are: " + SCENE_TAP_TOYS.join(", ") + ".";
 }

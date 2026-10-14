@@ -16956,14 +16956,72 @@ defineContent("game_config.json", {
   },
   "_comment_wildlife": "Background animals in the living water on the Fish tab (Angel, 2026-10-03). Purely for looks - they never change a catch. Every so often (a random wait between the two numbers of seconds) the game rolls chance_per_check; on a success one animal from that tier's list plays somewhere in the background. A tier's rare animal, if it has one, replaces the normal pick 1 time in one_in. They can appear at any time on the Fish tab and during every stage of a catch, fight included (Angel, 2026-10-04), but never with Reduce motion on. Every place has its own list under places below; the tier lists here are the fallback.",
   "scene_taps": {
-    "_comment": "Little things in the picture you can tap, just for fun (Angel, 2026-10-14). A hidden surprise: not in the guide or the tutorial. Turtles: tap the turtles on the log (any place whose scene has turtles). One tap wiggles them; another within tap_window_seconds wiggles them harder; taps_to_leave taps in a row and they jump in and swim off to the right. away_seconds after jumping in, new turtles swim in from the left and climb back onto the log (return_seconds). Read by js/game/scene-taps.js.",
-    "turtles": {
-      "tap_window_seconds": 10,
-      "taps_to_leave": 3,
-      "wiggle_seconds": 1.4,
-      "leave_seconds": 7,
-      "away_seconds": 60,
-      "return_seconds": 9
+    "_comment": "Little things in the picture you can tap, just for fun (Angel, 2026-10-14). A hidden surprise: not in the guide or the tutorial. Each place's scene in locations.json names its tap toy (\"tap\"), and only tapping that thing does anything. The turtle rule for all of them: one tap does something small; another within tap_window_seconds does more; taps_to_leave taps in a row give the payoff (leave_seconds long). away_seconds after the payoff starts it comes back (return_seconds). The numbers at the top are for every toy; a toy under \"toys\" can change its own. Read by js/game/scene-taps.js.",
+    "tap_window_seconds": 10,
+    "taps_to_leave": 3,
+    "wiggle_seconds": 1.4,
+    "leave_seconds": 6,
+    "away_seconds": 60,
+    "return_seconds": 6,
+    "toys": {
+      "turtles": {
+        "leave_seconds": 7,
+        "return_seconds": 9
+      },
+      "frog": {
+        "leave_seconds": 3,
+        "return_seconds": 4
+      },
+      "felucca": {
+        "leave_seconds": 9,
+        "return_seconds": 9
+      },
+      "lilyfrog": {
+        "leave_seconds": 4,
+        "return_seconds": 4
+      },
+      "crab": {
+        "leave_seconds": 4,
+        "return_seconds": 4
+      },
+      "ghostcrab": {
+        "leave_seconds": 3,
+        "return_seconds": 3
+      },
+      "lighthouse": {
+        "leave_seconds": 5,
+        "away_seconds": 30,
+        "return_seconds": 0.5
+      },
+      "baobab": {
+        "leave_seconds": 5,
+        "away_seconds": 30,
+        "return_seconds": 0.5
+      },
+      "cat": {
+        "leave_seconds": 8,
+        "return_seconds": 6
+      },
+      "marker": {
+        "leave_seconds": 5,
+        "away_seconds": 30,
+        "return_seconds": 0.5
+      },
+      "gull": {
+        "leave_seconds": 4,
+        "away_seconds": 30,
+        "return_seconds": 0.5
+      },
+      "frond": {
+        "leave_seconds": 8,
+        "away_seconds": 30,
+        "return_seconds": 0.5
+      },
+      "pohutukawa": {
+        "leave_seconds": 4,
+        "away_seconds": 60,
+        "return_seconds": 4
+      }
     }
   },
   "wildlife": {
@@ -18343,6 +18401,7 @@ defineContent("locations.json", [
       "greeting": "Well now, let's see what you've got in that box."
     },
     "scene": {
+      "tap": "turtles",
       "horizon": 0.5,
       "water": {
         "top": "#4f8c7a",
@@ -18472,6 +18531,7 @@ defineContent("locations.json", [
       "greeting": "Current's slow today. Let me show you where it's hiding."
     },
     "scene": {
+      "tap": "frog",
       "horizon": 0.44,
       "water": {
         "top": "#62806a",
@@ -18595,6 +18655,7 @@ defineContent("locations.json", [
       "greeting": "The river is patient. Your tackle should be too."
     },
     "scene": {
+      "tap": "felucca",
       "horizon": 0.44,
       "sky": {
         "day": [
@@ -18718,6 +18779,7 @@ defineContent("locations.json", [
       "greeting": "Everything here bites. The trick is choosing what."
     },
     "scene": {
+      "tap": "lilyfrog",
       "horizon": 0.42,
       "water": {
         "top": "#7a5d3c",
@@ -18827,6 +18889,7 @@ defineContent("locations.json", [
       "greeting": "Big water, little secrets. Show me your gear."
     },
     "scene": {
+      "tap": "crab",
       "horizon": 0.45,
       "sky": {
         "day": [
@@ -18934,6 +18997,7 @@ defineContent("locations.json", [
       "greeting": "Walleye capital of the world, hon. Let's get you one."
     },
     "scene": {
+      "tap": "lighthouse",
       "horizon": 0.46,
       "water": {
         "top": "#1c5a5c",
@@ -19046,6 +19110,7 @@ defineContent("locations.json", [
       "greeting": "Hundreds of fish live here. Let's find yours."
     },
     "scene": {
+      "tap": "baobab",
       "horizon": 0.47,
       "water": {
         "top": "#1f8080",
@@ -19165,6 +19230,7 @@ defineContent("locations.json", [
       "greeting": "The breakwater teaches. I only translate."
     },
     "scene": {
+      "tap": "cat",
       "horizon": 0.42,
       "water": {
         "top": "#1d5a6c",
@@ -19285,6 +19351,7 @@ defineContent("locations.json", [
       "greeting": "Tide's turning. Here's how you make it count."
     },
     "scene": {
+      "tap": "marker",
       "horizon": 0.42,
       "water": {
         "top": "#1e6474",
@@ -19401,6 +19468,7 @@ defineContent("locations.json", [
       "greeting": "Everything big lives on that wreck. Let's go get it."
     },
     "scene": {
+      "tap": "gull",
       "horizon": 0.4,
       "water": {
         "top": "#165a78",
@@ -19475,6 +19543,7 @@ defineContent("locations.json", [
       "greeting": "Grass flats, open blue, and you in the middle."
     },
     "scene": {
+      "tap": "frond",
       "horizon": 0.43,
       "water": {
         "top": "#1e5a86",
@@ -19595,6 +19664,7 @@ defineContent("locations.json", [
       "greeting": "The reef drops away fast. So should your doubts."
     },
     "scene": {
+      "tap": "ghostcrab",
       "horizon": 0.42,
       "water": {
         "top": "#16608a",
@@ -19712,6 +19782,7 @@ defineContent("locations.json", [
       "greeting": "Kia ora. Let's see what the harbour wants today."
     },
     "scene": {
+      "tap": "pohutukawa",
       "horizon": 0.43,
       "water": {
         "top": "#1a5a6a",
@@ -23322,6 +23393,45 @@ defineContent("sounds.json", [
     "file": "assets/sounds/crate_bonus.wav",
     "base_volume": 0.65,
     "description": "A box or chest giving an extra item on top (Angel, 2026-10-04). A whoosh up into a bouncy run of plucked notes and a little ta-da - deliberately unlike the six rarity bells, so a bonus sounds like its own special event."
+  },
+  {
+    "id": "tap_foghorn",
+    "name": "Foghorn (lighthouse tap)",
+    "category": "effects",
+    "kind": "synth",
+    "synth": {
+      "wave": "triangle",
+      "frequency": 147,
+      "duration_ms": 1600
+    },
+    "base_volume": 0.6,
+    "description": "A soft low foghorn when you tap the Lake Erie lighthouse (js/game/scene-taps.js). Generated on the fly."
+  },
+  {
+    "id": "tap_bell",
+    "name": "Marker bell (Salt Jetty tap)",
+    "category": "effects",
+    "kind": "synth",
+    "synth": {
+      "wave": "sine",
+      "frequency": 1568,
+      "duration_ms": 700
+    },
+    "base_volume": 0.35,
+    "description": "The channel marker's bell clanging when you tap it at Salt Jetty. Generated on the fly."
+  },
+  {
+    "id": "tap_chirp",
+    "name": "Tui chirp (New Zealand tap)",
+    "category": "effects",
+    "kind": "synth",
+    "synth": {
+      "wave": "sine",
+      "frequency": 2093,
+      "duration_ms": 90
+    },
+    "base_volume": 0.3,
+    "description": "One note of the tui calling from the pohutukawa when you tap it. Played a few times at different pitches. Generated on the fly."
   }
 ]);
 

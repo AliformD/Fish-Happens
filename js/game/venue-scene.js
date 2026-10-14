@@ -15,7 +15,9 @@
 //                                            and how fast the current runs
 //     "far":  [ ["treeline", { "style": "liveoak", "height": 0.15 }], ... ],
 //     "near": [ ["ledge", {}], ["pricklypear", { "x": 0.1 }] ],
-//     "ambient": { "day": "dragonflies", "night": "fireflies" }
+//     "ambient": { "day": "dragonflies", "night": "fireflies" },
+//     "tap": "turtles"                       the thing you can tap here, just
+//                                            for fun (js/game/scene-taps.js)
 //   }
 //
 // "far" blocks are painted once behind the water, "near" ones once in front
@@ -104,6 +106,10 @@ function findVenueSceneProblems(scene) {
                 }
             }
         }
+    }
+    const tapProblem = typeof findSceneTapProblem === "function" ? findSceneTapProblem(scene.tap) : null;
+    if (tapProblem) {
+        problems.push({ path: "tap", problem: tapProblem });
     }
     return problems;
 }
