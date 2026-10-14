@@ -297,6 +297,8 @@ const GEAR_STAT_TIPS = {
     "Adds line strength": "Extra pounds this rig adds to your line's strength, so it"
         + " can hold bigger fish.",
     "Reaches": "Which water depths this rod can cast to at all.",
+    "Boat rod": "This rod only reaches deep water. On the big lakes and the ocean the deep"
+        + " water is far out, so you'll need a boat to fish with it there.",
     "Tags": "What the fish see on your hook. Each fish only bites on certain tags,"
         + " like worm or minnow. A rig's tags also say how it's fished (bottom, float,"
         + " drift, finesse or weedless), and some fish only bite on the right kind of rig."
@@ -362,6 +364,11 @@ function describeGearStats(entry) {
     if (Array.isArray(entry.depth_reach) && entry.depth_reach.length > 0) {
         rows.push(makeStatRowWithTip("Reaches", entry.depth_reach.map(capitaliseFirstLetter).join(", "),
             GEAR_STAT_TIPS["Reaches"]));
+        // A rod that only reaches deep water is a boat rod: on big lakes and
+        // the ocean the deep water is far out, where only a boat gets you.
+        if (entry.depth_reach.every(depth => depth === "deep")) {
+            rows.push(makeStatRowWithTip("Boat rod", "Yes", GEAR_STAT_TIPS["Boat rod"]));
+        }
     }
     if (Array.isArray(entry.depth_bonus) && entry.depth_bonus.length > 0) {
         rows.push(makeStatRow("Also reaches", entry.depth_bonus.map(capitaliseFirstLetter).join(", ")));

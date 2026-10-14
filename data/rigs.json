@@ -45,7 +45,8 @@
       "bottom"
     ],
     "depth_bonus": [
-      "mid"
+      "mid",
+      "deep"
     ],
     "value": 6,
     "description": "Bottom bait. Lets bait sit on bottom.",

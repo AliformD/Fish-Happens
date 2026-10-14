@@ -172,6 +172,17 @@ function computeOutclassedGear(store, gear, locationId) {
 }
 
 /**
+ * Why a setup has no water in reach at this location, in the player's words.
+ * Boat-only water is the usual reason far out on a big lake or the ocean.
+ */
+function describeNowhereToCast(location) {
+    const boatOnly = (location && Array.isArray(location.boat_only_depths)) ? location.boat_only_depths : [];
+    return boatOnly.length > 0
+        ? "This setup can't reach any water you can fish from shore here. Rent a boat, or put on a rod that reaches the shallower water."
+        : "This setup can't reach any of the water here. Try another rod or another place.";
+}
+
+/**
  * The first half of a cast. Nothing is committed to the save yet except the
  * bait, which is spent the moment the line hits the water.
  *
@@ -205,6 +216,14 @@ function beginCast(store, gameState, castPowerFraction) {
     const fishableDepths = listFishableDepths(gameState.world, location);
     const castDepth = depthFromCastPower(store, gear, fishableDepths, castPowerFraction,
         listBoatDepths(gameState.world, location));
+
+    // No water in reach at all ("nowhere to cast" on the cast bar). Stop here,
+    // before any bait is spent - otherwise a fish with no depth of its own
+    // could still bite from water the setup can't reach, like a Goliath
+    // Grouper from the shore at the Offshore Wreck.
+    if (castDepth === null) {
+        return { ok: false, setupProblems: [describeNowhereToCast(location)] };
+    }
 
     // A full copy of the world, not a hand-picked list of fields - so that
     // buildConditionSet's own internal depth check (which re-derives

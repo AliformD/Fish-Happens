@@ -3241,6 +3241,33 @@ check("a real cast through beginCast, with an active rental, actually resolves a
     && fullyBoatGatedLocation.boat_only_depths.includes(boatCastSession.conditions.depth));
 
 // ---------------------------------------------------------------------------
+group("Nowhere to cast (2026-10-13)");
+
+check("every fish names the depths it lives at, so none can bite from water out of reach",
+    store.lists.catchables.filter(item => item.type === "fish")
+        .every(fish => Array.isArray(fish.requires.depth) && fish.requires.depth.length > 0));
+
+check("from shore at the Offshore Wreck nothing is in reach, so the cast is refused and no bait is spent", (function () {
+    const state = createNewGameState(store);
+    state.unlockedLocations = store.lists.locations.map(place => place.id);
+    state.world.location = "offshore_wreck";
+    refreshWorld(store, state);
+    const baitBefore = JSON.stringify(state.inventory.bait);
+    const session = beginCast(store, state, 0.9);
+    return session.ok === false && session.setupProblems.length === 1
+        && session.setupProblems[0].indexOf("boat") >= 0
+        && JSON.stringify(state.inventory.bait) === baitBefore;
+})());
+
+check("with a boat the same setup can cast at the Offshore Wreck", (function () {
+    const state = createNewGameState(store);
+    state.unlockedLocations = store.lists.locations.map(place => place.id);
+    state.world.location = "offshore_wreck";
+    state.boats = [store.lists.boats[0].id];
+    refreshWorld(store, state);
+    return beginCast(store, state, 0.9).ok === true;
+})());
+
 group("Tackle boxes (design spec 4.4)");
 
 // Remembered so the shop tests can hand capacity back exactly as they found it,
@@ -6919,28 +6946,30 @@ check("taking the title off removes the bonus",
 
 check("a title only knocks money off boats while you are at its venue",
     (function () {
-        const state = stateWithEveryFishCaughtAt("cypress_creek_texas");
-        const creek = store.byId.cypress_creek_texas;
+        const state = stateWithEveryFishCaughtAt("lake_erie");
+        const lake = store.byId.lake_erie;
+        state.world.location = "lake_erie";
         const boat = store.lists.boats[0];
         const discount = getTitleConfig(store).boatRentalDiscount;
-        const before = computeBoatRentalCost(store, state, creek).cost;
-        equipTitle(store, state, "cypress_creek_texas");
-        const rentalHere = computeBoatRentalCost(store, state, creek);
+        const before = computeBoatRentalCost(store, state, lake).cost;
+        equipTitle(store, state, "lake_erie");
+        const rentalHere = computeBoatRentalCost(store, state, lake);
         const boatHere = computeBoatPurchaseCost(store, state, boat);
         state.world.location = "river_bend";
         const boatAway = computeBoatPurchaseCost(store, state, boat);
-        return before === creek.boat_rental_cost
-            && rentalHere.cost === Math.round(creek.boat_rental_cost * (1 - discount)) && rentalHere.discounted
+        return before === lake.boat_rental_cost
+            && rentalHere.cost === Math.round(lake.boat_rental_cost * (1 - discount)) && rentalHere.discounted
             && boatHere.cost < boat.cost && boatAway.cost === boat.cost;
     })());
 
 check("renting and buying a boat charge the discounted price",
     (function () {
-        const state = stateWithEveryFishCaughtAt("cypress_creek_texas");
-        equipTitle(store, state, "cypress_creek_texas");
+        const state = stateWithEveryFishCaughtAt("lake_erie");
+        equipTitle(store, state, "lake_erie");
+        state.world.location = "lake_erie";
         state.world.time = (store.gameConfig.boats.rentable_time_bands || ["day"])[0];
         state.money = 100000;
-        const rentPrice = computeBoatRentalCost(store, state, store.byId.cypress_creek_texas).cost;
+        const rentPrice = computeBoatRentalCost(store, state, store.byId.lake_erie).cost;
         const rented = rentBoat(store, state);
         const afterRent = state.money;
         const boat = store.lists.boats.find(item => !item.requires_boat);
@@ -6954,9 +6983,9 @@ check("a worn title that is somehow not earned (an edited save) pays nothing",
     (function () {
         const state = createNewGameState(store);
         refreshWorld(store, state);
-        state.equippedTitle = "cypress_creek_texas";
+        state.equippedTitle = "lake_erie";
         return getEquippedTitleLocation(store, state) === null
-            && computeBoatRentalCost(store, state, store.byId.cypress_creek_texas).discounted === false;
+            && computeBoatRentalCost(store, state, store.byId.lake_erie).discounted === false;
     })());
 
 group("Venue mastery (roadmap 2, phase 32)");
@@ -7921,22 +7950,25 @@ check("every new Cypress Creek fish's own required depth is actually offered the
     });
 })());
 
-check("the deep water the two legendaries need is unreachable at Cypress Creek without a boat, reachable with one", (function () {
-    const withoutBoat = listFishableDepths({ boatRental: null, day: 1, time: "day" }, cypressCreek);
-    const withBoat = listFishableDepths(
-        { boatRental: { locationId: "cypress_creek_texas", day: 1 }, day: 1, time: "day" },
-        cypressCreek);
-    return !withoutBoat.includes("deep") && withBoat.includes("deep");
+check("Cypress Creek has no boat dock: its deep water is fishable from shore (Angel, 2026-10-13: creeks and rivers never need a boat)", (function () {
+    const fromShore = listFishableDepths({ boatRental: null, day: 1, time: "day" }, cypressCreek);
+    return fromShore.includes("deep") && !(cypressCreek.boat_only_depths || []).length;
 })());
 
-check("a real boat rental at Cypress Creek works end to end - the same mechanism lake_pier and the ocean locations already prove, run against this real new location", (function () {
+check("renting a boat at Cypress Creek is refused - there is nothing out there a boat is needed for", (function () {
     const state = createNewGameState(store);
     refreshWorld(store, state);
     state.world.location = "cypress_creek_texas";
     state.world.time = "day";
-    state.money = cypressCreek.boat_rental_cost + 100;
-    const result = rentBoat(store, state);
-    return result.ok === true && isBoatRentalActive(state.world, "cypress_creek_texas") === true;
+    state.money = 1000;
+    return rentBoat(store, state).ok === false && state.money === 1000;
+})());
+
+check("a creek Slip Sinker takes the bait down to Cypress Creek's deep water, so its deep fish can be fished with creek gear", (function () {
+    const rod = store.lists.rods.find(item => item.tier === "creek" && !(item.depth_reach || []).includes("deep"));
+    const reach = findReachableDepths(store, { rod: rod, rig: store.byId.slip_sinker_rig },
+        listFishableDepths({ boatRental: null, day: 1, time: "day" }, cypressCreek), []);
+    return reach.includes("deep");
 })());
 
 check("Rio Grande Cichlid's new \"cichlid\" family - the only brand-new family word this phase adds - loads cleanly as real, validated content",
@@ -8458,8 +8490,8 @@ check("Tarpon, Permit, Red Drum and Gray Snapper were each widened to include sh
 check("Blue Marlin was renamed from Pacific Blue Marlin now that it also lives in the Atlantic - a pure string correction with zero mechanical footprint, since nothing in game logic keys off a fish's display name",
     store.byId["blue_marlin"].name === "Blue Marlin");
 
-check("Swordfish's own depth and time requirements are untouched by its Key West reuse - still no depth restriction at all and still night-only, the same deliberate ownership-exclusivity gate on the game's only other mythic fish established at Osaka Bay",
-    store.byId["swordfish"].requires.depth === undefined
+check("Swordfish lives only in deep, far-out water and is still night-only at Key West (2026-10-13: every fish names its depth, so none can bite from water out of reach)",
+    store.byId["swordfish"].requires.depth.length === 1 && store.byId["swordfish"].requires.depth[0] === "deep"
         && store.byId["swordfish"].requires.time.length === 1 && store.byId["swordfish"].requires.time[0] === "night");
 
 // ---------------------------------------------------------------------------
@@ -8704,8 +8736,8 @@ check("four small New Zealand fish were widened to mid and deep rather than left
     });
 })());
 
-check("Swordfish's own depth and time requirements are untouched by its New Zealand reuse - still no depth restriction at all and still night-only",
-    store.byId["swordfish"].requires.depth === undefined
+check("Swordfish lives only in deep, far-out water and is still night-only at New Zealand",
+    store.byId["swordfish"].requires.depth.length === 1 && store.byId["swordfish"].requires.depth[0] === "deep"
         && store.byId["swordfish"].requires.time.length === 1 && store.byId["swordfish"].requires.time[0] === "night");
 
 check("no New Zealand fish requires night without also carrying dusk", (function () {

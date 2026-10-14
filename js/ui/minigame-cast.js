@@ -30,7 +30,10 @@ const MINIGAME_CAST_STAGE = {
 
         run.state.barSettings = getCastBarSettings(store, equippedGearRarity(store, gameState, "rod"));
         run.state.wobblePhase = randomFraction();
-        run.state.zones = listCastDepthZones(store, gear, fishableDepths, listBoatDepths(gameState.world, location));
+        const boatDepths = listBoatDepths(gameState.world, location);
+        run.state.zones = listCastDepthZones(store, gear, fishableDepths, boatDepths);
+        // Boat-only water is far out from shore - say so on the bar.
+        run.state.zones.forEach(function (zone) { zone.farOut = boatDepths.includes(zone.depth); });
 
         // The zones, drawn behind the bar's fill. Each one is labelled with
         // its depth, so the bar reads "Shallow | Mid | Deep" at a glance.
@@ -41,7 +44,8 @@ const MINIGAME_CAST_STAGE = {
                 + (index === 0 ? " cast-zone-first" : ""));
             marker.style.left = (zone.from * 100) + "%";
             marker.style.width = ((zone.to - zone.from) * 100) + "%";
-            marker.appendChild(makeElement("span", "cast-zone-label", capitaliseFirstLetter(zone.depth)));
+            marker.appendChild(makeElement("span", "cast-zone-label",
+                capitaliseFirstLetter(zone.depth) + (zone.farOut ? ", far out" : "")));
             return marker;
         });
 
@@ -61,7 +65,7 @@ const MINIGAME_CAST_STAGE = {
         // something even before the zone labels are read.
         const zone = MINIGAME_CAST_STAGE.zoneAt(run.state.zones, power);
         run.state.readout.textContent = zone
-            ? capitaliseFirstLetter(zone.depth) + " water"
+            ? capitaliseFirstLetter(zone.depth) + " water" + (zone.farOut ? ", far out by boat" : "")
             : "nowhere to cast";
     },
 

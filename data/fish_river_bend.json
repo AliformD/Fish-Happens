@@ -170,6 +170,11 @@
         "lake_erie",
         "river_bend"
       ],
+      "depth": [
+        "shallow",
+        "mid",
+        "deep"
+      ],
       "time": [
         "dusk",
         "night"
@@ -879,6 +884,10 @@
       "locations": [
         "river_bend",
         "lake_erie"
+      ],
+      "depth": [
+        "shallow",
+        "mid"
       ],
       "seasons": [
         "winter",
