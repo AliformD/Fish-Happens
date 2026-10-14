@@ -1151,12 +1151,44 @@ function makeSceneHero(app, castButton) {
     castDock.appendChild(castButton);
     hero.appendChild(castDock);
 
+    const walkRound = makeBoatSidePicker(app);
+    if (walkRound) {
+        hero.appendChild(walkRound);
+    }
+
     // Started on the next frame, once the canvas is on the page and has a
     // size to paint at.
     window.requestAnimationFrame(function () {
         fishTabScene.scene.start();
     });
     return hero;
+}
+
+/**
+ * On a boat with more than one side to fish from (the yacht; boats.json
+ * "views"), arrows on the water to walk round it, and the name of the side
+ * you're on. Only a look: the fish are the same from every side. Null on
+ * any other boat or the shore.
+ */
+function makeBoatSidePicker(app) {
+    const here = findBoatView(app.store, app.gameState);
+    if (!here.boat || here.views.length < 2) {
+        return null;
+    }
+    function walk(step) {
+        const result = turnBoatView(app.store, app.gameState, step);
+        if (result.ok) {
+            playSound(app, "ui_tick");
+            app.save();
+            app.refresh();
+        }
+    }
+    const left = makeButton("\u2039", "boat-side-arrow boat-side-left", function () { walk(-1); });
+    left.setAttribute("aria-label", "Walk round the boat to the left");
+    const right = makeButton("\u203a", "boat-side-arrow boat-side-right", function () { walk(1); });
+    right.setAttribute("aria-label", "Walk round the boat to the right");
+    const name = makeElement("div", "boat-side-name", BOAT_VIEW_NAMES[here.view] || "");
+    return makeBox("div", "boat-side-picker", [left, name, right]);
 }
 
 function renderFishingScreen(app, container) {

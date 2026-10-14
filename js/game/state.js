@@ -242,6 +242,10 @@ function createNewGameState(store) {
         // put in its biggest boat that fits (refreshBoatOwnership, world.js).
         boats: [],
 
+        // Which side of the boat you fish from, on a boat that has more than
+        // one (boats.json "views"; findBoatView in world.js). Only a look.
+        boatView: "bow",
+
         // The rotating sale bonuses currently running, and when the next set
         // is due. See bonuses.js.
         activeBonuses: [],

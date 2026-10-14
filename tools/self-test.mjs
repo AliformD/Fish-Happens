@@ -91,12 +91,12 @@ const {
     getTitleConfig, describeTitleName, listTitles, hasEarnedTitle, getEquippedTitleLocation,
     isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost,
     WILDLIFE_ANIMALS, WILDLIFE_ANIMALS_WITH_CALLS, getWildlifeConfig, wildlifeAnimalsAt, wildlifeCallAt, rollWildlifeWaitMs, pickWildlifeAnimal, rollWildlife,
-    VENUE_SCENE_BLOCKS, findVenueSceneProblems,
+    VENUE_SCENE_BLOCKS, findVenueSceneProblems, VENUE_SCENE_AFLOAT, sceneFromBoat, findBoatFishedFrom, BOAT_VIEWS, listBoatViews, findBoatView, turnBoatView, findRentalBoatSize, boatCanLaunchAt,
     LEDGER_CATEGORIES, recordMoney, findLedgerDay, summariseLedgerDay, summariseToday,
     listPastLedgerDays, describeDayRecap,
     getTankLookState, unlockMasteredTankLooks, listTankLooks, chooseTankLook, getChosenTankLook,
     computeTankFishLength, FISH_LOOK_WORDS,
-    SCENE_TAP_TOYS, getSceneTapConfig, createSceneTapState, sceneToyIsHome, tapSceneToy, sceneToyPoseAt, findSceneTapProblem
+    SCENE_TAP_TOYS, getSceneTapConfig, createSceneTapState, sceneToyIsHome, tapSceneToy, sceneToyPoseAt, findSceneTapProblem, SCENE_TAP_TOY_STANDS_ON, SCENE_TAP_BOAT_TOY
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -11717,6 +11717,82 @@ group("Fish looks and the livewell tank (Angel, 2026-10-12)");
             state.boats = [];
             return lockedAtFirst && pickedOnceOwned && getChosenTankLook(store, state) === null;
         })());
+
+    // Out in a boat the water shows your boat, not the shore (Angel, 2026-10-14).
+    const boatDeckText = await readFile(path.join(projectFolder, "js/ui/boat-deck.js"), "utf8");
+    check("every boat look has its own inside-the-boat drawing",
+        store.lists.boats.every(boat => boat.look === undefined
+            || boatDeckText.includes("        " + boat.look + "(c, sh")));
+    check("on the shore nobody is in a boat; in one, it is the boat you're in",
+        (function () {
+            const state = createNewGameState(store);
+            const raft = store.lists.boats.find(boat => boat.launch_tiers && boat.launch_tiers.includes("creek"));
+            state.world.location = store.lists.locations.find(place => place.tier === "creek").id;
+            state.boats = [];
+            state.boardedBoat = null;
+            const ashore = findBoatFishedFrom(store, state) === null;
+            state.boats = [raft.id];
+            state.boardedBoat = raft.id;
+            return ashore && findBoatFishedFrom(store, state).id === raft.id;
+        })());
+    check("a rental shows a boat its size that can launch there",
+        (function () {
+            const state = createNewGameState(store);
+            const place = store.lists.locations.find(where => where.tier === "ocean" && (where.boat_only_depths || []).length > 0);
+            state.world.location = place.id;
+            state.boats = [];
+            state.boardedBoat = null;
+            const size = findRentalBoatSize(store, place);
+            state.world.boatRental = { locationId: place.id, day: state.world.day, endsOnDay: state.world.day + 1, endsAtMinutes: 300, size: size };
+            const shown = findBoatFishedFrom(store, state);
+            return shown !== null && (shown.size || 1) <= size && boatCanLaunchAt(shown, place);
+        })());
+    check("out in a boat the shore pieces go, the boat comes, and a toy left on shore becomes the boat's toy",
+        store.lists.locations.every(function (place) {
+            const scene = place.scene;
+            if (!scene) return true;
+            const afloat = sceneFromBoat(scene, "raft");
+            const near = afloat.near.map(block => block[0]);
+            const standsOn = SCENE_TAP_TOY_STANDS_ON[scene.tap];
+            const toyOk = standsOn === undefined || near.includes(standsOn)
+                ? afloat.tap === scene.tap : afloat.tap === SCENE_TAP_BOAT_TOY;
+            return near[near.length - 1] === "boat" && afloat.boat === "raft"
+                && near.every(name => name === "boat" || VENUE_SCENE_AFLOAT.includes(name))
+                && toyOk && sceneFromBoat(scene, null) === scene && place.scene === scene;
+        }));
+
+    // Walking round the yacht (Angel, 2026-10-14): only a look, never the fish.
+    check("boats list only sides the game knows, and every boat has its front",
+        store.lists.boats.every(boat => (boat.views || []).every(view => BOAT_VIEWS.includes(view))
+            && listBoatViews(boat)[0] === "bow"));
+    check("arrows walk round a boat with several sides and back to the front; other boats stay at the front",
+        (function () {
+            const many = store.lists.boats.find(boat => listBoatViews(boat).length > 1);
+            const one = store.lists.boats.find(boat => listBoatViews(boat).length === 1 && (boat.launch_tiers || []).includes("ocean"));
+            const state = createNewGameState(store);
+            state.world.location = store.lists.locations.find(place => place.tier === "ocean").id;
+            state.boats = [many.id, one.id];
+            state.boardedBoat = many.id;
+            const seen = [findBoatView(store, state).view];
+            for (let k = 0; k < listBoatViews(many).length; k++) {
+                turnBoatView(store, state, 1);
+                seen.push(findBoatView(store, state).view);
+            }
+            turnBoatView(store, state, -1);
+            const back = findBoatView(store, state).view === listBoatViews(many)[listBoatViews(many).length - 1];
+            state.boardedBoat = one.id;
+            const otherAtFront = findBoatView(store, state).view === "bow" && turnBoatView(store, state, 1).ok === false;
+            return seen[0] === "bow" && seen[seen.length - 1] === "bow" && new Set(seen).size === listBoatViews(many).length
+                && back && otherAtFront;
+        })());
+    check("off the back of a boat the far side is open water; off the sides it slides away; the boat's toy rides along",
+        store.lists.locations.filter(place => place.scene).every(function (place) {
+            const stern = sceneFromBoat(place.scene, "yacht", "stern");
+            const port = sceneFromBoat(place.scene, "yacht", "port");
+            const starboard = sceneFromBoat(place.scene, "yacht", "starboard");
+            return stern.far.length === 0 && port.farShift > 0 && starboard.farShift < 0
+                && [stern, port, starboard].every(scene => scene.tap === SCENE_TAP_BOAT_TOY && scene.near.length === 1);
+        }));
 
     check("bigger fish swim bigger in the tank, but even a huge one fits",
         (function () {
