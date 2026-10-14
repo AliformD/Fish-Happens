@@ -328,6 +328,114 @@
     "description": "A box or chest giving an extra item on top (Angel, 2026-10-04). A whoosh up into a bouncy run of plucked notes and a little ta-da - deliberately unlike the six rarity bells, so a bonus sounds like its own special event."
   },
   {
+    "id": "crate_rattle_long",
+    "name": "Crate rattle (long)",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_rattle_long.wav",
+    "base_volume": 0.6,
+    "description": "The box fighting to open (Angel, 2026-10-14): rattles that speed up and get louder over a low rumble that climbs."
+  },
+  {
+    "id": "crate_tick_common",
+    "name": "Colour tick - common",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_common.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes common while the box cycles through the rarity colours. Each rarity has its own note, low to high."
+  },
+  {
+    "id": "crate_tick_uncommon",
+    "name": "Colour tick - uncommon",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_uncommon.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes uncommon."
+  },
+  {
+    "id": "crate_tick_rare",
+    "name": "Colour tick - rare",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_rare.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes rare."
+  },
+  {
+    "id": "crate_tick_epic",
+    "name": "Colour tick - epic",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_epic.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes epic."
+  },
+  {
+    "id": "crate_tick_legendary",
+    "name": "Colour tick - legendary",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_legendary.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes legendary."
+  },
+  {
+    "id": "crate_tick_mythic",
+    "name": "Colour tick - mythic",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_mythic.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes mythic, the highest note."
+  },
+  {
+    "id": "crate_extra_lap",
+    "name": "Colour cycle - still going",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_extra_lap.wav",
+    "base_volume": 0.5,
+    "description": "A soft rising sweep under the extra lap of colours a rare-or-better box gets."
+  },
+  {
+    "id": "crate_settle",
+    "name": "Colour settles",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_settle.wav",
+    "base_volume": 0.7,
+    "description": "The light locking in on the rarity inside: a deep thump, a bright clang and a swell of air."
+  },
+  {
+    "id": "crate_burst_open",
+    "name": "Lid bursts open",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_burst_open.wav",
+    "base_volume": 0.65,
+    "description": "A short creak, then a big whoosh as the lid flies off."
+  },
+  {
+    "id": "crate_bonus_drumroll",
+    "name": "Bonus - drum roll",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_bonus_drumroll.wav",
+    "base_volume": 0.65,
+    "description": "The open box shaking again before a bonus item, with a drum roll that grows."
+  },
+  {
+    "id": "crate_bonus_fanfare",
+    "name": "Bonus - fanfare",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_bonus_fanfare.wav",
+    "base_volume": 0.75,
+    "description": "A bonus item landing: ta-ta-taaa chord stabs, a run of bells, a low chord and a long sparkle."
+  },
+  {
     "id": "tap_foghorn",
     "name": "Foghorn (lighthouse tap)",
     "category": "effects",

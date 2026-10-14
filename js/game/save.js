@@ -358,6 +358,10 @@ function loadGameOrStartNew(store, storageKey) {
         migrated.settings.tutorial = { on: false, step: 0 };
     }
 
+    // Before fillInMissingFields, which would stamp an old save with the
+    // current version and skip the scaling.
+    scaleSavedGearCondition(store, migrated);
+
     const freshState = createNewGameState(store);
     fillInMissingFields(migrated, freshState);
     removeMissingContent(store, migrated, warnings);

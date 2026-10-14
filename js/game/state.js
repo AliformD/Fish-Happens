@@ -227,6 +227,11 @@ function createNewGameState(store) {
         // is also all an older save needs. See js/util/random.js.
         marbleBags: {},
 
+        // The last durability.condition_scale_version this save's gear
+        // condition was scaled to (game_config). A new game is already at
+        // the current one. See scaleSavedGearCondition in durability.js.
+        gearConditionScaleVersion: (store.gameConfig.durability || {}).condition_scale_version || 0,
+
         // Upgrade ids the player has bought. See upgrades.json.
         upgrades: [],
 

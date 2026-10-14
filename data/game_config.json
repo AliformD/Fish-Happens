@@ -32,12 +32,12 @@
   "shop": {
     "_comment_gear_sell": "Question 1: gear IS sellable, at a fraction of its value. That is what stops a full inventory becoming a dead end. Set to 0 to make gear unsellable.",
     "gear_sells_for_fraction": 0.3,
-    "_comment_gear_sell_rarity": "A rarer copy of the same gear sells for more: its value, times gear_sells_for_fraction, times the multiplier for its rarity here.",
+    "_comment_gear_sell_rarity": "A rarer copy of the same gear sells for more: its value, times gear_sells_for_fraction, times the multiplier for its rarity here. Common to epic were cut 15% on 2026-10-14 (Angel); legendary and mythic kept.",
     "gear_sell_rarity_multipliers": {
-      "common": 1,
-      "uncommon": 1.3,
-      "rare": 1.7,
-      "epic": 2.5,
+      "common": 0.85,
+      "uncommon": 1.105,
+      "rare": 1.445,
+      "epic": 2.125,
       "legendary": 4,
       "mythic": 7
     },
@@ -713,16 +713,16 @@
       "lake": { "animal": "lake_monster", "one_in": 1000 }
     }
   },
-  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
+  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero, unless the player repairs them first by trading in two spare copies of the same piece at the same rarity or lower (repair below; Angel, 2026-10-14). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
   "durability": {
-    "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity. Raised 3x on 2026-09-27 (Angel): at the old values a common rod lasted 45 casts and a line 30, so replacing gear from boxes cost about as much as a creek day earned. Now a common rod lasts about 135 casts (5 or so 25-cast sittings) and a line about 90, so something needs replacing every couple of sittings - often enough that opening boxes stays exciting, cheap enough that it never eats the whole day. Check with node tools/simulate-career.mjs.",
+    "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity. Raised 3x on 2026-09-27 (Angel): at the old values a common rod lasted 45 casts and a line 30, so replacing gear from boxes cost about as much as a creek day earned. Raised another 35% on 2026-10-14 (Angel), so a common rod now lasts about 180 casts and a line about 120 (it was 135 and 90), so something needs replacing every few sittings - often enough that opening boxes stays exciting, cheap enough that it never eats the whole day. Check with node tools/simulate-career.mjs.",
     "max_by_rarity": {
-      "common": 270,
-      "uncommon": 396,
-      "rare": 540,
-      "epic": 1185,
-      "legendary": 1656,
-      "mythic": 2880
+      "common": 365,
+      "uncommon": 535,
+      "rare": 729,
+      "epic": 1600,
+      "legendary": 2236,
+      "mythic": 3888
     },
     "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, rigs and bait are not listed here - they do not use this mechanic at all.",
     "wear_per_cast": {
@@ -732,6 +732,13 @@
     },
     "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
     "warning_fraction": 0.2,
+    "_comment_repair": "Repairing a worn rod, reel or line (Angel, 2026-10-14): trade in spares_needed spare copies of the exact same piece, each at the same rarity or lower, and it goes back to full condition. Copies on the rod right now never count as spares. 0 turns repair off.",
+    "repair": {
+      "spares_needed": 2
+    },
+    "_comment_save_scale": "When max_by_rarity goes up, gear already in a save gets its condition scaled by the same amount once, so nothing looks more worn after an update. condition_scale_version is bumped with each change and condition_scale is how much to multiply by; a save remembers the last version it applied (gearConditionScaleVersion).",
+    "condition_scale_version": 1,
+    "condition_scale": 1.35,
     "_comment_lure_rig_loss_chance": "The chance of losing the equipped lure or rig outright after a failed cast (a missed hookset or a lost fight), rolled separately for each. Rarer gear survives a failure more often. A snapped line ignores this table entirely and always takes both - that includes pulling too hard in a fight until the line parts. Lowered to under half on 2026-09-28 (Angel): at 35% a common lure was gone after about three fumbles, which felt like it broke all the time; now a common one lasts about seven.",
     "lure_rig_loss_chance_by_rarity": {
       "common": 0.15,

@@ -121,6 +121,8 @@ const NAMES_THE_TOOLS_USE = [
     "getCapacity", "getUsedSlots", "addGear", "findBaitStack", "stowGrantedBait", "stowGrantedGear",
     "boxBaitRollsRarity", "computeBoxBaitUses", "computeMatchingSlotsMultiplier",
     "computeMaxDurability", "startingConditionFor", "getGearCondition", "describeConditionFraction",
+    "repairSparesNeeded", "listRepairSpares", "describeRepair", "repairGear", "scaleSavedGearCondition",
+    "tierIsUnlocked", "describeTackleBoxLock",
     "effectiveGearRarity",
     "tickWearForCast", "rollLureRigLossOnFailure", "GEAR_STORE_FOR_SLOT",
     "refreshBonuses", "bonusAppliesTo", "makeJunkDrive",

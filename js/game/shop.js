@@ -497,8 +497,10 @@ function gearSellPrice(store, gearEntry, rarityName) {
     // own rarity (effectiveGearRarity) when there is one; shop's
     // gear_sell_rarity_multipliers says how much more each rarity is worth.
     const multipliers = shopConfig.gear_sell_rarity_multipliers || {};
+    // Gear with no rarity at all sells like a common one.
     const rarityMultiplier = rarityName && typeof multipliers[rarityName] === "number"
-        ? multipliers[rarityName] : 1;
+        ? multipliers[rarityName]
+        : typeof multipliers.common === "number" ? multipliers.common : 1;
 
     const value = typeof gearEntry.value === "number" ? gearEntry.value : 0;
     return Math.max(0, Math.round(value * fraction * rarityMultiplier));

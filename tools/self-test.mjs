@@ -43,6 +43,8 @@ const {
     depthFromCastPower, findGearFailure, computeOutclassedGear, beginCast, finishCastLanded, finishCastLost,
     findReachableDepths, rollWaitMilliseconds,
     computeMaxDurability, startingConditionFor, getGearCondition, describeConditionFraction,
+    repairSparesNeeded, listRepairSpares, describeRepair, repairGear, scaleSavedGearCondition,
+    tierIsUnlocked, describeTackleBoxLock,
     effectiveGearRarity,
     tickWearForCast, rollLureRigLossOnFailure, GEAR_STORE_FOR_SLOT,
     refreshWorld, advanceTimeAfterCast, findTimeBandForHour, formatClock,
@@ -3526,25 +3528,12 @@ check("a Tackle Box only holds rods, reels or lines, and a Bait Box only baits, 
         return true;
     })());
 
-check("rarer gear gets likelier with every tier - the rare-or-better share climbs box by box",
+check("every box uses the same rarity odds and the same pity promise (Angel, 2026-10-14: better gear stays hard to come by)",
     (function () {
-        const ladder = store.vocabulary.rarities;
-        const rareRank = ladder.indexOf("rare");
-        let lastShare = -1;
-        for (const tierName of tierLadderForBoxes) {
-            const box = store.lists.tackleboxes.find(b => b.tier === tierName && b.guaranteed[0].pool === "rods_reels_lines");
-            let rareOrBetter = 0;
-            for (const rarityName of Object.keys(box.rarity_odds)) {
-                if (ladder.indexOf(rarityName) >= rareRank) {
-                    rareOrBetter += box.rarity_odds[rarityName];
-                }
-            }
-            if (rareOrBetter <= lastShare) {
-                return false;
-            }
-            lastShare = rareOrBetter;
-        }
-        return true;
+        const first = store.lists.tackleboxes[0];
+        return store.lists.tackleboxes.every(box =>
+            JSON.stringify(box.rarity_odds) === JSON.stringify(first.rarity_odds)
+            && JSON.stringify(box.pity || null) === JSON.stringify(first.pity || null));
     })());
 
 check("a rarer copy of the same gear sells for more",
@@ -3834,7 +3823,7 @@ check("selling gear pays out and removes exactly one copy",
 
         return result.ok
             && state.inventory.gear.length === countBefore - 1
-            && state.money === moneyBefore + gearSellPrice(store, entry);
+            && state.money === moneyBefore + gearSellPrice(store, entry, effectiveGearRarity(entry, instance));
     })());
 
 check("selling the last of something takes it off the rod",
@@ -4027,6 +4016,149 @@ check("an upgrade you cannot afford is refused",
         state.money = 0;
         return buyUpgrade(store, state, firstUpgrade.id).ok === false;
     })());
+
+check("gear space, bait stacks and the livewell each have 8 upgrades, each dearer than the last (Angel, 2026-10-14)",
+    ["gear", "bait", "livewell"].every(function (storeName) {
+        const chain = describeUpgradeChain(store, createNewGameState(store), storeName);
+        if (chain.tiers.length !== 8) {
+            return false;
+        }
+        for (let index = 1; index < chain.tiers.length; index++) {
+            if (!(chain.tiers[index].cost > chain.tiers[index - 1].cost)) {
+                return false;
+            }
+        }
+        return true;
+    }));
+
+// ---------------------------------------------------------------------------
+group("Locked tier boxes (Angel, 2026-10-14)");
+
+const lockTiers = store.vocabulary.location_tiers || [];
+const lockedRiverBox = store.lists.tackleboxes.find(box => box.tier === lockTiers[1]);
+
+check("a brand new game can open its own tier's boxes",
+    store.lists.tackleboxes.filter(box => box.tier === lockTiers[0])
+        .every(box => describeTackleBoxLock(store, createNewGameState(store), box).locked === false));
+
+check("a brand new game cannot open a higher tier's box, and the lock names the tier's gateway",
+    (function () {
+        const state = createNewGameState(store);
+        state.money = 1000000;
+        const lock = describeTackleBoxLock(store, state, lockedRiverBox);
+        const gateway = findTierGateway(store, lockedRiverBox.tier);
+        const before = state.money;
+        const opened = openTackleBox(store, state, lockedRiverBox.id);
+        return lock.locked === true && lock.gateway === gateway
+            && opened.ok === false && state.money === before
+            && opened.message.includes(gateway.name);
+    })());
+
+check("unlocking any place of that tier opens its boxes",
+    (function () {
+        const state = createNewGameState(store);
+        state.money = 1000000;
+        const place = store.lists.locations.find(location => location.tier === lockedRiverBox.tier);
+        state.unlockedLocations.push(place.id);
+        return describeTackleBoxLock(store, state, lockedRiverBox).locked === false
+            && openTackleBox(store, state, lockedRiverBox.id).ok === true;
+    })());
+
+check("lower-tier boxes stay open after you move up",
+    (function () {
+        const state = createNewGameState(store);
+        for (const location of store.lists.locations) {
+            if (location.tier === lockTiers[lockTiers.length - 1]) {
+                state.unlockedLocations.push(location.id);
+            }
+        }
+        const lowBox = store.lists.tackleboxes.find(box => box.tier === lockTiers[0]);
+        return describeTackleBoxLock(store, state, lowBox).locked === false;
+    })());
+
+// ---------------------------------------------------------------------------
+group("Repairing gear with spares (Angel, 2026-10-14)");
+
+function repairSetup(targetRarity, spareRarities) {
+    const state = createNewGameState(store);
+    const rod = store.lists.rods.find(entry => entry.rarity === undefined && entry.excluded_from_boxes !== true)
+        || store.lists.rods[0];
+    const target = addGear(store, state, rod.id, targetRarity);
+    target.condition = 10;
+    const spares = spareRarities.map(rarity => addGear(store, state, rod.id, rarity));
+    return { state: state, rod: rod, target: target, spares: spares };
+}
+
+check("two spares of the same piece at a lower rarity repair it to full and are used up",
+    (function () {
+        const setup = repairSetup("rare", ["uncommon", "uncommon"]);
+        const result = repairGear(store, setup.state, setup.target.instanceId);
+        const left = setup.state.inventory.gear.filter(item => item.contentId === setup.rod.id);
+        return result.ok === true
+            && setup.target.condition === computeMaxDurability(store, setup.rod, setup.target)
+            && left.length === 1 && left[0] === setup.target;
+    })());
+
+check("same-rarity spares count too",
+    (function () {
+        const setup = repairSetup("common", ["common", "common"]);
+        return repairGear(store, setup.state, setup.target.instanceId).ok === true;
+    })());
+
+check("spares rarer than the piece do not count",
+    (function () {
+        const setup = repairSetup("uncommon", ["rare", "epic"]);
+        return describeRepair(store, setup.state, setup.target.instanceId).canRepair === false
+            && repairGear(store, setup.state, setup.target.instanceId).ok === false;
+    })());
+
+check("one spare is not enough",
+    (function () {
+        const setup = repairSetup("rare", ["common"]);
+        return describeRepair(store, setup.state, setup.target.instanceId).reason === "not_enough_spares";
+    })());
+
+check("gear on the rod never counts as a spare",
+    (function () {
+        const setup = repairSetup("rare", ["common", "common"]);
+        setup.state.equippedSetup.rod = setup.spares[0].instanceId;
+        return describeRepair(store, setup.state, setup.target.instanceId).canRepair === false;
+    })());
+
+check("gear in full condition cannot be repaired",
+    (function () {
+        const setup = repairSetup("rare", ["common", "common"]);
+        delete setup.target.condition;
+        return describeRepair(store, setup.state, setup.target.instanceId).reason === "full";
+    })());
+
+check("repair uses the cheapest spares first",
+    (function () {
+        const setup = repairSetup("epic", ["rare", "common", "uncommon"]);
+        repairGear(store, setup.state, setup.target.instanceId);
+        const left = setup.state.inventory.gear.filter(item => item.contentId === setup.rod.id && item !== setup.target);
+        return left.length === 1 && left[0].rarity === "rare";
+    })());
+
+check("an old save's gear condition is scaled up once when durability grows, and never past full",
+    (function () {
+        const state = createNewGameState(store);
+        const rod = store.lists.rods[0];
+        const worn = addGear(store, state, rod.id, "common");
+        worn.condition = 100;
+        const full = addGear(store, state, rod.id, "common");
+        full.condition = computeMaxDurability(store, rod, full);
+        state.gearConditionScaleVersion = undefined;
+        const scale = store.gameConfig.durability.condition_scale;
+        const changed = scaleSavedGearCondition(store, state);
+        const again = scaleSavedGearCondition(store, state);
+        return changed === true && again === false
+            && worn.condition === Math.round(100 * scale)
+            && full.condition === computeMaxDurability(store, rod, full);
+    })());
+
+check("a new game's gear is never scaled",
+    scaleSavedGearCondition(store, createNewGameState(store)) === false);
 
 // ---------------------------------------------------------------------------
 group("Upgrade chains, collapsed to the next tier (roadmap 2, phase 20)");

@@ -373,6 +373,10 @@ const SCHEMAS = {
             // in game_config.json. A box with no tier rolls from all gear.
             tier:        { required: false, kind: "word", vocabulary: "location_tiers" },
 
+            // Which drawing the Shop and the opening use (js/ui/box-art.js).
+            // Missing or unknown falls back to the plain crate.
+            art:         { required: false, kind: "text" },
+
             slots:       { required: true,  kind: "number", minimum: 1 },
             guaranteed:  { required: false, kind: "objectList" },
             rarity_odds: { required: true,  kind: "numberMap", vocabulary: "rarities" },

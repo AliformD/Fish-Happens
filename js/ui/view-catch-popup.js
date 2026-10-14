@@ -244,7 +244,7 @@ function showCatchPopup(app, outcome, whenClosed) {
                 if (typeof whenClosed === "function") {
                     whenClosed();
                 }
-            });
+            }, { crateClass: isOpenedOnCatch(catchable) ? "crate-icon-sunken" : null });
             return;
         }
         if (typeof whenClosed === "function") {

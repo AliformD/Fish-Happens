@@ -4347,3 +4347,311 @@ body.reduce-motion .catch-card-flash {
 .dock-row .dock-boat {
     flex: 1;
 }
+
+/* ---------------------------------------------------------------------------
+   THE TACKLE BOX SHOP (Angel, 2026-10-14)
+   Your spot's boxes first and big, other reached tiers as short rows, and
+   locked tiers greyed behind a padlock. Box drawings are js/ui/box-art.js.
+   --------------------------------------------------------------------------- */
+
+.box-art { display: block; overflow: visible; }
+.box-art .box-art-ol { stroke: #071316; stroke-width: 1.6; stroke-linejoin: round; }
+.box-art-lid, .box-art-latch { transform-box: view-box; }
+.box-art-inside { opacity: 0; transition: opacity 300ms var(--ease-out); }
+.box-art-opened .box-art-inside { opacity: 1; }
+
+.shop-here-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 2px 10px;
+}
+.shop-here-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+}
+.shop-here-tier {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--colour-accent);
+}
+
+.shop-box-feature {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+.shop-box-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 10px;
+    text-align: center;
+    background-color: var(--colour-raised);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner);
+    box-shadow: var(--shadow-panel);
+    min-width: 0;
+}
+.shop-box-art { height: 84px; display: flex; align-items: center; }
+.shop-box-name { font-weight: 800; line-height: 1.2; }
+.shop-box-holds { font-size: 0.8rem; color: var(--colour-text-quiet); }
+.shop-box-card .odds-block { width: 100%; margin: 2px 0 0; }
+.shop-box-card .odds-bar { height: 6px; }
+.shop-box-card .odds-labels { display: none; text-align: left; }
+.shop-box-card .shop-box-odds-open .odds-labels { display: flex; }
+.shop-odds-toggle {
+    background: none;
+    border: none;
+    padding: 2px 6px;
+    min-height: 0;
+    color: var(--colour-accent);
+    font: inherit;
+    font-size: 0.78rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.shop-pity-chip {
+    font-size: 0.74rem;
+    color: var(--colour-text-quiet);
+    border: 1px dashed var(--colour-line);
+    border-radius: 999px;
+    padding: 1px 9px;
+}
+.shop-box-buy { width: 100%; margin-top: auto; }
+.shop-box-buy:disabled { opacity: 0.7; cursor: default; }
+.shop-box-buy-compact { width: auto; white-space: nowrap; }
+
+.shop-box-rows { display: grid; gap: 8px; }
+.shop-box-row {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 6px 6px;
+    background-color: var(--colour-panel);
+    border: 1px solid var(--colour-line);
+    border-radius: var(--corner-small);
+}
+.shop-box-row-text { min-width: 0; }
+.shop-box-row-name { font-weight: 700; font-size: 0.92rem; line-height: 1.2; }
+.shop-box-row-holds { font-size: 0.76rem; color: var(--colour-text-quiet); }
+
+.shop-box-locked {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px 8px 6px;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border: 1px dashed var(--colour-line);
+    border-radius: var(--corner-small);
+    background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(29, 68, 80, 0.25) 10px 20px);
+}
+.shop-box-locked-art { position: relative; display: flex; }
+.shop-box-locked-art .box-art,
+.shop-box-locked-art .crate-icon { filter: grayscale(1) brightness(0.55); }
+.shop-padlock {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 28px;
+    height: 32px;
+    transform: translate(-50%, -50%);
+}
+.shop-padlock-shackle { fill: none; stroke: #b9c4c6; stroke-width: 3.2; }
+.shop-padlock-body { fill: var(--colour-gold); stroke: #071316; stroke-width: 1.6; }
+.shop-padlock-hole { fill: var(--colour-gold-on); }
+.shop-box-locked-name { font-weight: 700; color: var(--colour-text-quiet); }
+.shop-box-locked-hint { font-size: 0.78rem; color: var(--colour-text-faint); line-height: 1.3; }
+.shop-box-locked-nudge { animation: shop-lock-nudge 360ms; }
+@keyframes shop-lock-nudge {
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+}
+
+.repair-button { margin-top: 8px; }
+.repair-hint { margin-top: 6px; }
+
+/* --- The longer opening (Angel, 2026-10-14) ---------------------------------
+   Rattle, latches, the light cycling through every rarity colour, the settle,
+   the lid bursting off in sparks, and the big bonus moment. js/ui/view-reveal.js. */
+
+.crate-stage { height: 190px; }
+.crate-stage-small { height: 110px; }
+.crate-stage-small .crate-icon-wrap { transform: scale(0.72); }
+.crate-stage .crate-sparks {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 420px;
+    height: 420px;
+    margin: -210px 0 0 -210px;
+    pointer-events: none;
+    z-index: 2;
+}
+.crate-icon-wrap { transition: transform 400ms var(--ease-out); }
+
+.crate-rattling { animation: crate-rattle-long 1.4s ease-in; }
+@keyframes crate-rattle-long {
+    0%   { transform: rotate(0); }
+    8%   { transform: rotate(-2deg); }
+    16%  { transform: rotate(2deg); }
+    24%  { transform: rotate(-2deg) translateY(-1px); }
+    32%  { transform: rotate(3deg); }
+    40%  { transform: rotate(-3deg) translateY(-2px); }
+    48%  { transform: rotate(3deg); }
+    56%  { transform: rotate(-4deg) translateY(-3px); }
+    62%  { transform: rotate(4deg); }
+    68%  { transform: rotate(-5deg) translateY(-4px); }
+    74%  { transform: rotate(5deg); }
+    80%  { transform: rotate(-5deg) translateY(-6px); }
+    85%  { transform: rotate(6deg); }
+    90%  { transform: rotate(-6deg) translateY(-8px); }
+    95%  { transform: rotate(4deg); }
+    100% { transform: rotate(0); }
+}
+.crate-humming { animation: crate-hum 120ms linear infinite; }
+@keyframes crate-hum { 50% { transform: translate(1px, -1px) rotate(0.6deg); } }
+.crate-jump { animation: crate-jump 520ms var(--ease-spring); }
+@keyframes crate-jump {
+    35% { transform: scale(1.18) translateY(-10px); }
+}
+
+.crate-latches-open .box-art-latch { animation: crate-latch-pop 320ms var(--ease-out) forwards; }
+.crate-latches-open .box-art-latch:last-child { animation-delay: 110ms; }
+
+/* The glow and rays change colour every tick of the cycle, so they swap
+   instantly rather than fading between colours. */
+.crate-glow { transition: opacity var(--motion-slow) var(--ease-out); }
+.light-rays-fast { animation-duration: 3s; }
+
+.crate-rarity-word {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.9rem;
+    line-height: 2.4rem;
+    min-height: 2.4rem;
+    text-align: center;
+    letter-spacing: 0.02em;
+}
+.crate-rarity-word:empty { min-height: 0; }
+.crate-rarity-word-pop { animation: crate-word-pop 520ms var(--ease-spring); }
+@keyframes crate-word-pop {
+    0%   { transform: scale(0.6); }
+    60%  { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+
+.reveal::before,
+.reveal::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 3;
+}
+.reveal::before {
+    background: radial-gradient(circle at 50% 40%, transparent 20%, rgba(0, 0, 0, 0.85) 75%);
+    transition: opacity 900ms var(--ease-out);
+}
+.reveal.reveal-dimmed::before { opacity: 1; }
+.reveal::after { background-color: #ffffff; z-index: 5; }
+.reveal.reveal-white-flash::after { animation: reveal-flash 520ms ease-out; }
+.reveal.reveal-gold-flash::after { background-color: #ffe39a; animation: reveal-flash 800ms ease-out; }
+@keyframes reveal-flash {
+    0%   { opacity: 0; }
+    12%  { opacity: 0.8; }
+    100% { opacity: 0; }
+}
+.reveal-panel { z-index: 4; }
+
+.reveal-subtitle-gold { color: var(--colour-gold); font-weight: 700; }
+
+.reveal-panel-quake { animation: reveal-quake 600ms; }
+@keyframes reveal-quake {
+    10% { transform: translate(-6px, 3px); }
+    25% { transform: translate(6px, -4px); }
+    40% { transform: translate(-5px, 2px); }
+    55% { transform: translate(4px, -2px); }
+    70% { transform: translate(-2px, 1px); }
+}
+
+/* The bonus stamp slams down bigger than before, with a ring of light. */
+.bonus-burst-text {
+    font-size: 3.4rem;
+    animation: bonus-stamp 1.9s var(--ease-spring) forwards;
+}
+@keyframes bonus-stamp {
+    0%   { opacity: 0; transform: scale(3) rotate(-12deg); }
+    18%  { opacity: 1; transform: scale(0.95) rotate(-4deg); }
+    26%  { transform: scale(1.06) rotate(-4deg); }
+    80%  { opacity: 1; transform: scale(1) rotate(-4deg); }
+    100% { opacity: 0; transform: scale(1.1) translateY(-30px) rotate(-4deg); }
+}
+.bonus-ring {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border-radius: 50%;
+    border: 4px solid var(--colour-gold);
+    pointer-events: none;
+    z-index: 2;
+    animation: bonus-ring 900ms ease-out forwards;
+}
+@keyframes bonus-ring {
+    from { transform: scale(0.3); opacity: 1; }
+    to   { transform: scale(9); opacity: 0; }
+}
+
+/* The bonus card flips in with a moving gold shine. */
+.reveal-card-bonus {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--colour-gold);
+    border-left-width: 6px;
+    box-shadow: 0 0 34px -4px rgba(215, 165, 68, 0.8);
+    animation: reveal-bonus-card 900ms var(--ease-spring);
+}
+.reveal-card-bonus::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 240, 190, 0.4) 45%, transparent 60%);
+    background-size: 250% 100%;
+    animation: reveal-bonus-shine 1.8s ease-in-out infinite;
+    pointer-events: none;
+}
+@keyframes reveal-bonus-card {
+    0%   { opacity: 0; transform: perspective(500px) rotateY(90deg) scale(0.7); }
+    60%  { opacity: 1; transform: perspective(500px) rotateY(-12deg) scale(1.06); }
+    100% { transform: none; }
+}
+@keyframes reveal-bonus-shine {
+    from { background-position: 120% 0; }
+    to   { background-position: -120% 0; }
+}
+
+.reduce-motion .crate-rattling,
+.reduce-motion .crate-humming,
+.reduce-motion .crate-jump,
+.reduce-motion .reveal-panel-quake,
+.reduce-motion .reveal-card-bonus::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+    .crate-rattling, .crate-humming, .crate-jump, .reveal-panel-quake, .reveal-card-bonus::after { animation: none; }
+}
