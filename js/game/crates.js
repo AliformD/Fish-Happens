@@ -496,6 +496,43 @@ function boxesUntilPity(store, gameState, tackleBox) {
 }
 
 /**
+ * Whether the player has reached a tier yet: true once any place of that
+ * tier is unlocked (the starting creek is free, so always). A box with no
+ * tier is never locked.
+ */
+function tierIsUnlocked(store, gameState, tierName) {
+    if (!tierName) {
+        return true;
+    }
+    return store.lists.locations.some(function (location) {
+        return location.tier === tierName && isLocationUnlocked(store, gameState, location.id);
+    });
+}
+
+/**
+ * Tier boxes stay locked until the player unlocks their first place of that
+ * tier (Angel, 2026-10-14) - always the tier's gateway, since every other
+ * place in a tier needs the gateway first. Boxes from tiers already reached,
+ * lower ones included, stay open. Returns { locked, gateway, message }.
+ * The Sunken Chest and other grants never come through here, so they are
+ * never locked.
+ */
+function describeTackleBoxLock(store, gameState, tackleBox) {
+    if (!tackleBox || tierIsUnlocked(store, gameState, tackleBox.tier)) {
+        return { locked: false, gateway: null, message: "" };
+    }
+    const gateway = findTierGateway(store, tackleBox.tier);
+    const tierWord = capitaliseFirstLetter(tackleBox.tier);
+    return {
+        locked: true,
+        gateway: gateway,
+        message: gateway
+            ? "Unlock " + gateway.name + " to open " + tierWord + " boxes."
+            : "Reach the " + tackleBox.tier + " tier to open " + tierWord + " boxes."
+    };
+}
+
+/**
  * Buys and opens one box.
  *
  * Returns { ok, message, results, overflow } where overflow lists anything
@@ -507,6 +544,11 @@ function openTackleBox(store, gameState, tackleBoxId) {
 
     if (!tackleBox) {
         return { ok: false, message: "There is no such tackle box." };
+    }
+
+    const lock = describeTackleBoxLock(store, gameState, tackleBox);
+    if (lock.locked) {
+        return { ok: false, message: lock.message };
     }
 
     const cost = typeof tackleBox.cost === "number" ? tackleBox.cost : 0;

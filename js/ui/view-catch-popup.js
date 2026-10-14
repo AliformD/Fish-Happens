@@ -92,7 +92,7 @@ function showCatchPopup(app, outcome, whenClosed) {
     const count = countCatchesOf(app.gameState, catchable.id);
 
     const overlay = makeElement("div", "catch-popup");
-    const panel = makeElement("div", "catch-popup-panel catch-popup-" + (catchable.rarity || "common"));
+    const panel = makeElement("div", "catch-popup-panel catch-popup-" + catchLookRarity(catchable));
 
     // Flags first - the news, if there is any.
     const flags = makeElement("div", "catch-popup-flags");
@@ -123,7 +123,7 @@ function showCatchPopup(app, outcome, whenClosed) {
     // common fish, bright and turning for a rare one (facelift concept C).
     const artWrap = makeElement("div", "catch-popup-art");
     if (catchable.type !== "junk") {
-        artWrap.appendChild(makeElement("div", "light-rays light-rays-on light-rays-" + (catchable.rarity || "common")));
+        artWrap.appendChild(makeElement("div", "light-rays light-rays-on light-rays-" + catchLookRarity(catchable)));
     }
     artWrap.appendChild(makeCatchArt(catchable, 180));
     panel.appendChild(artWrap);
@@ -131,7 +131,7 @@ function showCatchPopup(app, outcome, whenClosed) {
     panel.appendChild(makeElement("h2", "catch-popup-name", catchable.name));
 
     const tagRow = makeElement("div", "tag-row catch-popup-tags");
-    tagRow.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
+    tagRow.appendChild(makeCatchKindTag(catchable));
     if (catchable.family) {
         tagRow.appendChild(makeTag(capitaliseFirstLetter(readableId(catchable.family)), "family"));
     }
@@ -244,7 +244,7 @@ function showCatchPopup(app, outcome, whenClosed) {
                 if (typeof whenClosed === "function") {
                     whenClosed();
                 }
-            });
+            }, { crateClass: isOpenedOnCatch(catchable) ? "crate-icon-sunken" : null });
             return;
         }
         if (typeof whenClosed === "function") {

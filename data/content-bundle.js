@@ -16171,12 +16171,12 @@ defineContent("game_config.json", {
   "shop": {
     "_comment_gear_sell": "Question 1: gear IS sellable, at a fraction of its value. That is what stops a full inventory becoming a dead end. Set to 0 to make gear unsellable.",
     "gear_sells_for_fraction": 0.3,
-    "_comment_gear_sell_rarity": "A rarer copy of the same gear sells for more: its value, times gear_sells_for_fraction, times the multiplier for its rarity here.",
+    "_comment_gear_sell_rarity": "A rarer copy of the same gear sells for more: its value, times gear_sells_for_fraction, times the multiplier for its rarity here. Common to epic were cut 15% on 2026-10-14 (Angel); legendary and mythic kept.",
     "gear_sell_rarity_multipliers": {
-      "common": 1,
-      "uncommon": 1.3,
-      "rare": 1.7,
-      "epic": 2.5,
+      "common": 0.85,
+      "uncommon": 1.105,
+      "rare": 1.445,
+      "epic": 2.125,
       "legendary": 4,
       "mythic": 7
     },
@@ -16327,6 +16327,10 @@ defineContent("game_config.json", {
   "sunken_chest": {
     "catchable_id": "sunken_chest",
     "one_in_casts": 150
+  },
+  "_comment_treasure": "Treasure (Angel, 2026-10-14): the items in special.json, like the Waterlogged Wallet, the Lost Tackle Box and the Sunken Strongbox. Like junk, treasure is its own kind of loot with its own roll: every cast rolls for it on its own, after the Sunken Chest and before junk and any fish, at 1 in one_in_casts, whatever your gear. Then one is picked by its weight from the treasure that could be down there (its depth and line). It used to share the ruler with the fish and never turn a setup down, so a big-game setup most fish refused pulled up treasure as often as 1 cast in 3, while most setups saw it about 1 in 150 to 200. Bigger = rarer. Junk and treasure show no rarity in the game - they show Junk or Treasure instead.",
+  "treasure": {
+    "one_in_casts": 180
   },
   "_comment_loot_bonus_items": "Bonus items (Angel, 2026-10-04). Every time a loot box or chest is opened - bought from the shop (bait or tackle) or fished up - there is a chance of one extra item on top. That same chance is rolled again for each extra, so: 2 items about 7 in 100 opens, 3 items about 1 in 200, 4 items about 1 in 3,000. max_extra caps it so a box can never go on forever. A bonus item is rolled exactly like the box's own item. 0 turns bonuses off.",
   "loot_bonus_items": {
@@ -17183,16 +17187,16 @@ defineContent("game_config.json", {
       }
     }
   },
-  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero (no repair - that is the whole point). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
+  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero, unless the player repairs them first by trading in two spare copies of the same piece at the same rarity or lower (repair below; Angel, 2026-10-14). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
   "durability": {
-    "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity. Raised 3x on 2026-09-27 (Angel): at the old values a common rod lasted 45 casts and a line 30, so replacing gear from boxes cost about as much as a creek day earned. Now a common rod lasts about 135 casts (5 or so 25-cast sittings) and a line about 90, so something needs replacing every couple of sittings - often enough that opening boxes stays exciting, cheap enough that it never eats the whole day. Check with node tools/simulate-career.mjs.",
+    "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity. Raised 3x on 2026-09-27 (Angel): at the old values a common rod lasted 45 casts and a line 30, so replacing gear from boxes cost about as much as a creek day earned. Raised another 35% on 2026-10-14 (Angel), so a common rod now lasts about 180 casts and a line about 120 (it was 135 and 90), so something needs replacing every few sittings - often enough that opening boxes stays exciting, cheap enough that it never eats the whole day. Check with node tools/simulate-career.mjs.",
     "max_by_rarity": {
-      "common": 270,
-      "uncommon": 396,
-      "rare": 540,
-      "epic": 1185,
-      "legendary": 1656,
-      "mythic": 2880
+      "common": 365,
+      "uncommon": 535,
+      "rare": 729,
+      "epic": 1600,
+      "legendary": 2236,
+      "mythic": 3888
     },
     "_comment_wear_per_cast": "How much condition one cast costs, per gear store. Lines wear fastest. Lures, rigs and bait are not listed here - they do not use this mechanic at all.",
     "wear_per_cast": {
@@ -17202,6 +17206,13 @@ defineContent("game_config.json", {
     },
     "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
     "warning_fraction": 0.2,
+    "_comment_repair": "Repairing a worn rod, reel or line (Angel, 2026-10-14): trade in spares_needed spare copies of the exact same piece, each at the same rarity or lower, and it goes back to full condition. Copies on the rod right now never count as spares. 0 turns repair off.",
+    "repair": {
+      "spares_needed": 2
+    },
+    "_comment_save_scale": "When max_by_rarity goes up, gear already in a save gets its condition scaled by the same amount once, so nothing looks more worn after an update. condition_scale_version is bumped with each change and condition_scale is how much to multiply by; a save remembers the last version it applied (gearConditionScaleVersion).",
+    "condition_scale_version": 1,
+    "condition_scale": 1.35,
     "_comment_lure_rig_loss_chance": "The chance of losing the equipped lure or rig outright after a failed cast (a missed hookset or a lost fight), rolled separately for each. Rarer gear survives a failure more often. A snapped line ignores this table entirely and always takes both - that includes pulling too hard in a fight until the line parts. Lowered to under half on 2026-09-28 (Angel): at 35% a common lure was gone after about three fumbles, which felt like it broke all the time; now a common one lasts about seven.",
     "lure_rig_loss_chance_by_rarity": {
       "common": 0.15,
@@ -17242,6 +17253,9 @@ defineContent("game_config.json", {
         "deck_size": "auto"
       },
       "sunken_chest": {
+        "deck_size": "auto"
+      },
+      "treasure": {
         "deck_size": "auto"
       },
       "size_band": {
@@ -23448,6 +23462,114 @@ defineContent("sounds.json", [
     "description": "A box or chest giving an extra item on top (Angel, 2026-10-04). A whoosh up into a bouncy run of plucked notes and a little ta-da - deliberately unlike the six rarity bells, so a bonus sounds like its own special event."
   },
   {
+    "id": "crate_rattle_long",
+    "name": "Crate rattle (long)",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_rattle_long.wav",
+    "base_volume": 0.6,
+    "description": "The box fighting to open (Angel, 2026-10-14): rattles that speed up and get louder over a low rumble that climbs."
+  },
+  {
+    "id": "crate_tick_common",
+    "name": "Colour tick - common",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_common.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes common while the box cycles through the rarity colours. Each rarity has its own note, low to high."
+  },
+  {
+    "id": "crate_tick_uncommon",
+    "name": "Colour tick - uncommon",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_uncommon.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes uncommon."
+  },
+  {
+    "id": "crate_tick_rare",
+    "name": "Colour tick - rare",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_rare.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes rare."
+  },
+  {
+    "id": "crate_tick_epic",
+    "name": "Colour tick - epic",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_epic.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes epic."
+  },
+  {
+    "id": "crate_tick_legendary",
+    "name": "Colour tick - legendary",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_legendary.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes legendary."
+  },
+  {
+    "id": "crate_tick_mythic",
+    "name": "Colour tick - mythic",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_tick_mythic.wav",
+    "base_volume": 0.45,
+    "description": "One tick as the light passes mythic, the highest note."
+  },
+  {
+    "id": "crate_extra_lap",
+    "name": "Colour cycle - still going",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_extra_lap.wav",
+    "base_volume": 0.5,
+    "description": "A soft rising sweep under the extra lap of colours a rare-or-better box gets."
+  },
+  {
+    "id": "crate_settle",
+    "name": "Colour settles",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_settle.wav",
+    "base_volume": 0.7,
+    "description": "The light locking in on the rarity inside: a deep thump, a bright clang and a swell of air."
+  },
+  {
+    "id": "crate_burst_open",
+    "name": "Lid bursts open",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_burst_open.wav",
+    "base_volume": 0.65,
+    "description": "A short creak, then a big whoosh as the lid flies off."
+  },
+  {
+    "id": "crate_bonus_drumroll",
+    "name": "Bonus - drum roll",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_bonus_drumroll.wav",
+    "base_volume": 0.65,
+    "description": "The open box shaking again before a bonus item, with a drum roll that grows."
+  },
+  {
+    "id": "crate_bonus_fanfare",
+    "name": "Bonus - fanfare",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/crate_bonus_fanfare.wav",
+    "base_volume": 0.75,
+    "description": "A bonus item landing: ta-ta-taaa chord stabs, a run of bells, a low chord and a long sparkle."
+  },
+  {
     "id": "tap_foghorn",
     "name": "Foghorn (lighthouse tap)",
     "category": "effects",
@@ -23623,6 +23745,7 @@ defineContent("tackleboxes.json", [
     "name": "Creek Tackle Box",
     "cost": 25,
     "tier": "creek",
+    "art": "creek_tin",
     "slots": 1,
     "guaranteed": [
       {
@@ -23631,16 +23754,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
+      "common": 45,
       "uncommon": 30,
-      "rare": 12,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "A dented tin from the bait shop by the creek. One rod, reel or line, sized for small water and small fish."
   },
@@ -23649,6 +23772,7 @@ defineContent("tackleboxes.json", [
     "name": "Creek Bait Box",
     "cost": 20,
     "tier": "creek",
+    "art": "creek_bait_cup",
     "slots": 1,
     "guaranteed": [
       {
@@ -23657,16 +23781,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
+      "common": 45,
       "uncommon": 30,
-      "rare": 12,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "A foam cup and a paper sack. One bait, lure or rig for sunfish, bass and catfish."
   },
@@ -23675,6 +23799,7 @@ defineContent("tackleboxes.json", [
     "name": "River Tackle Box",
     "cost": 100,
     "tier": "river",
+    "art": "river_plastic_box",
     "slots": 1,
     "guaranteed": [
       {
@@ -23683,16 +23808,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 49,
-      "uncommon": 33,
-      "rare": 15,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "common": 45,
+      "uncommon": 30,
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "rare",
-      "after_boxes": 8
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "A proper plastic tackle box with a latch that works. One rod, reel or line with the backbone for moving water and river monsters."
   },
@@ -23701,6 +23826,7 @@ defineContent("tackleboxes.json", [
     "name": "River Bait Box",
     "cost": 50,
     "tier": "river",
+    "art": "river_minnow_bucket",
     "slots": 1,
     "guaranteed": [
       {
@@ -23709,16 +23835,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 49,
-      "uncommon": 33,
-      "rare": 15,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "common": 45,
+      "uncommon": 30,
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "rare",
-      "after_boxes": 8
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "Crankbaits, drift rigs and something that smells awful. One bait, lure or rig for the rivers."
   },
@@ -23727,6 +23853,7 @@ defineContent("tackleboxes.json", [
     "name": "Lake Tackle Box",
     "cost": 250,
     "tier": "lake",
+    "art": "lake_hard_case",
     "slots": 1,
     "guaranteed": [
       {
@@ -23735,16 +23862,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 30,
-      "uncommon": 40,
-      "rare": 18,
+      "common": 45,
+      "uncommon": 30,
+      "rare": 14,
       "epic": 8,
-      "legendary": 3,
-      "mythic": 1
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
       "rarity": "epic",
-      "after_boxes": 10
+      "after_boxes": 12
     },
     "description": "A hard case with trolling decals on the lid. One rod, reel or line for big open water and the deep drop-offs."
   },
@@ -23753,6 +23880,7 @@ defineContent("tackleboxes.json", [
     "name": "Lake Bait Box",
     "cost": 150,
     "tier": "lake",
+    "art": "lake_canvas_bag",
     "slots": 1,
     "guaranteed": [
       {
@@ -23761,16 +23889,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 30,
-      "uncommon": 40,
-      "rare": 18,
+      "common": 45,
+      "uncommon": 30,
+      "rare": 14,
       "epic": 8,
-      "legendary": 3,
-      "mythic": 1
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
       "rarity": "epic",
-      "after_boxes": 10
+      "after_boxes": 12
     },
     "description": "Steel leaders, big swimbaits and downrigger clips. One bait, lure or rig for lake predators."
   },
@@ -23779,6 +23907,7 @@ defineContent("tackleboxes.json", [
     "name": "Offshore Tackle Crate",
     "cost": 1100,
     "tier": "ocean",
+    "art": "ocean_charter_crate",
     "slots": 1,
     "guaranteed": [
       {
@@ -23787,15 +23916,15 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 15,
+      "common": 45,
       "uncommon": 30,
-      "rare": 30,
-      "epic": 17,
-      "legendary": 6,
-      "mythic": 2
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "legendary",
+      "rarity": "epic",
       "after_boxes": 12
     },
     "description": "A salt-crusted crate off a charter boat. One rod, reel or line built for surf, reefs and blue water."
@@ -23805,6 +23934,7 @@ defineContent("tackleboxes.json", [
     "name": "Saltwater Bait Cooler",
     "cost": 300,
     "tier": "ocean",
+    "art": "ocean_cooler",
     "slots": 1,
     "guaranteed": [
       {
@@ -23813,15 +23943,15 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 15,
+      "common": 45,
       "uncommon": 30,
-      "rare": 30,
-      "epic": 17,
-      "legendary": 6,
-      "mythic": 2
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "legendary",
+      "rarity": "epic",
       "after_boxes": 12
     },
     "description": "A cooler full of ice, squid and heavy rigs. One bait, lure or rig for the ocean."
@@ -23833,7 +23963,7 @@ defineContent("upgrades.json", [
     "id": "tackle_tray",
     "name": "Extra Tackle Tray",
     "description": "A second tray for the box. Five more places to put things you will never use.",
-    "cost": 350,
+    "cost": 385,
     "grows_store": "gear",
     "extra_slots": 5
   },
@@ -23841,7 +23971,7 @@ defineContent("upgrades.json", [
     "id": "gear_bag",
     "name": "Shoulder Gear Bag",
     "description": "Canvas, waterproof, and far heavier than it looks once it is full.",
-    "cost": 450,
+    "cost": 495,
     "grows_store": "gear",
     "extra_slots": 6,
     "requires_upgrade": "tackle_tray"
@@ -23850,16 +23980,61 @@ defineContent("upgrades.json", [
     "id": "rolling_gear_case",
     "name": "Rolling Gear Case",
     "description": "You have become the sort of person who wheels their fishing gear around.",
-    "cost": 550,
+    "cost": 605,
     "grows_store": "gear",
     "extra_slots": 8,
     "requires_upgrade": "gear_bag"
   },
   {
+    "id": "truck_toolbox",
+    "name": "Truck Bed Toolbox",
+    "description": "Bolted across the truck bed. Locks, mostly.",
+    "cost": 1100,
+    "grows_store": "gear",
+    "extra_slots": 8,
+    "requires_upgrade": "rolling_gear_case"
+  },
+  {
+    "id": "tackle_closet",
+    "name": "Tackle Closet",
+    "description": "The hall closet, reassigned. The coats have been told.",
+    "cost": 2200,
+    "grows_store": "gear",
+    "extra_slots": 10,
+    "requires_upgrade": "truck_toolbox"
+  },
+  {
+    "id": "garage_tackle_wall",
+    "name": "Garage Tackle Wall",
+    "description": "Pegboard from floor to ceiling. Every lure has an address.",
+    "cost": 4400,
+    "grows_store": "gear",
+    "extra_slots": 10,
+    "requires_upgrade": "tackle_closet"
+  },
+  {
+    "id": "gear_shed",
+    "name": "Gear Shed",
+    "description": "A whole shed out back, just for this. The neighbours have opinions.",
+    "cost": 8800,
+    "grows_store": "gear",
+    "extra_slots": 12,
+    "requires_upgrade": "garage_tackle_wall"
+  },
+  {
+    "id": "tackle_shop_backroom",
+    "name": "Tackle Shop Backroom",
+    "description": "You rent the back of the bait shop now. Earl gave you a key.",
+    "cost": 16500,
+    "grows_store": "gear",
+    "extra_slots": 14,
+    "requires_upgrade": "gear_shed"
+  },
+  {
     "id": "bait_cooler",
     "name": "Bait Cooler",
     "description": "Keeps live bait alive and cut bait from becoming a problem.",
-    "cost": 150,
+    "cost": 165,
     "grows_store": "bait",
     "extra_slots": 4
   },
@@ -23867,16 +24042,70 @@ defineContent("upgrades.json", [
     "id": "aerated_bait_tank",
     "name": "Aerated Bait Tank",
     "description": "Bubbles. Somehow this counts as equipment.",
-    "cost": 200,
+    "cost": 220,
     "grows_store": "bait",
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"
   },
   {
+    "id": "bait_fridge",
+    "name": "Bait Fridge",
+    "description": "A second fridge in the garage. Nobody else opens it twice.",
+    "cost": 400,
+    "grows_store": "bait",
+    "extra_slots": 5,
+    "requires_upgrade": "aerated_bait_tank"
+  },
+  {
+    "id": "minnow_barrel",
+    "name": "Minnow Barrel",
+    "description": "A blue barrel with a bubbler. Somehow always full.",
+    "cost": 750,
+    "grows_store": "bait",
+    "extra_slots": 6,
+    "requires_upgrade": "bait_fridge"
+  },
+  {
+    "id": "plumbed_bait_well",
+    "name": "Plumbed Bait Well",
+    "description": "Fresh water in, old water out, no more buckets.",
+    "cost": 1500,
+    "grows_store": "bait",
+    "extra_slots": 6,
+    "requires_upgrade": "minnow_barrel"
+  },
+  {
+    "id": "bait_chest_freezer",
+    "name": "Bait Chest Freezer",
+    "description": "Squid on the left, ice cream on the right. Labels matter.",
+    "cost": 3000,
+    "grows_store": "bait",
+    "extra_slots": 8,
+    "requires_upgrade": "plumbed_bait_well"
+  },
+  {
+    "id": "bait_shop_tank",
+    "name": "Bait Shop Tank",
+    "description": "A proper display tank, the kind with a light in the lid.",
+    "cost": 6000,
+    "grows_store": "bait",
+    "extra_slots": 8,
+    "requires_upgrade": "bait_chest_freezer"
+  },
+  {
+    "id": "walk_in_bait_cooler",
+    "name": "Walk-in Bait Cooler",
+    "description": "You can stand inside it. You should not stay there.",
+    "cost": 11000,
+    "grows_store": "bait",
+    "extra_slots": 10,
+    "requires_upgrade": "bait_shop_tank"
+  },
+  {
     "id": "bucket_and_stringer",
     "name": "Bucket and Stringer",
     "description": "Low technology, high capacity. Five more fish before you have to walk back.",
-    "cost": 300,
+    "cost": 330,
     "grows_store": "livewell",
     "extra_slots": 5
   },
@@ -23884,7 +24113,7 @@ defineContent("upgrades.json", [
     "id": "portable_livewell",
     "name": "Portable Livewell",
     "description": "A battery, a pump, and a lid that never quite shuts.",
-    "cost": 400,
+    "cost": 440,
     "grows_store": "livewell",
     "extra_slots": 6,
     "requires_upgrade": "bucket_and_stringer"
@@ -23893,16 +24122,61 @@ defineContent("upgrades.json", [
     "id": "insulated_hauler",
     "name": "Insulated Hauler",
     "description": "You can now stay out until the fish run out instead of the space.",
-    "cost": 500,
+    "cost": 550,
     "grows_store": "livewell",
     "extra_slots": 8,
     "requires_upgrade": "portable_livewell"
   },
   {
+    "id": "twin_livewell",
+    "name": "Twin Livewell",
+    "description": "Two tanks, two pumps, twice the room.",
+    "cost": 1100,
+    "grows_store": "livewell",
+    "extra_slots": 8,
+    "requires_upgrade": "insulated_hauler"
+  },
+  {
+    "id": "recirculating_tank",
+    "name": "Recirculating Tank",
+    "description": "Filters, chillers and a hum you stop hearing after an hour.",
+    "cost": 2200,
+    "grows_store": "livewell",
+    "extra_slots": 10,
+    "requires_upgrade": "twin_livewell"
+  },
+  {
+    "id": "chilled_fish_hold",
+    "name": "Chilled Fish Hold",
+    "description": "An insulated hold that keeps the catch cold all day.",
+    "cost": 4400,
+    "grows_store": "livewell",
+    "extra_slots": 10,
+    "requires_upgrade": "recirculating_tank"
+  },
+  {
+    "id": "slush_ice_hold",
+    "name": "Slush Ice Hold",
+    "description": "Salt water and crushed ice, the way the charter boats do it.",
+    "cost": 8800,
+    "grows_store": "livewell",
+    "extra_slots": 12,
+    "requires_upgrade": "chilled_fish_hold"
+  },
+  {
+    "id": "holding_pen",
+    "name": "Holding Pen",
+    "description": "A floating pen off the dock. Room for a very good day.",
+    "cost": 16500,
+    "grows_store": "livewell",
+    "extra_slots": 14,
+    "requires_upgrade": "slush_ice_hold"
+  },
+  {
     "id": "lake_wall_shelf",
     "name": "Lake Wall Shelf",
     "description": "A single extra shelf bolted in below the mantel.",
-    "cost": 3750,
+    "cost": 4125,
     "grows_store": "display_lake",
     "extra_slots": 1
   },
@@ -23910,7 +24184,7 @@ defineContent("upgrades.json", [
     "id": "lake_wall_extension",
     "name": "Lake Wall Extension",
     "description": "The shelf grows into a proper row.",
-    "cost": 6250,
+    "cost": 6875,
     "grows_store": "display_lake",
     "extra_slots": 1,
     "requires_upgrade": "lake_wall_shelf"
@@ -23919,7 +24193,7 @@ defineContent("upgrades.json", [
     "id": "lake_wall_annex",
     "name": "Lake Wall Annex",
     "description": "The whole wall, finished corner to corner.",
-    "cost": 10000,
+    "cost": 11000,
     "grows_store": "display_lake",
     "extra_slots": 1,
     "requires_upgrade": "lake_wall_extension"
@@ -23928,7 +24202,7 @@ defineContent("upgrades.json", [
     "id": "ocean_teak_shelf",
     "name": "Teak Shelf",
     "description": "One teak shelf screwed into the cabin wall.",
-    "cost": 4500,
+    "cost": 4950,
     "grows_store": "display_ocean",
     "extra_slots": 1
   },
@@ -23936,7 +24210,7 @@ defineContent("upgrades.json", [
     "id": "ocean_brass_rail",
     "name": "Brass Trophy Rail",
     "description": "A brass rail along the cabin wall, one more mount than the shelf alone.",
-    "cost": 6300,
+    "cost": 6930,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_teak_shelf"
@@ -23945,7 +24219,7 @@ defineContent("upgrades.json", [
     "id": "ocean_corner_mount",
     "name": "Corner Mount",
     "description": "The corner nobody was using for anything else.",
-    "cost": 8700,
+    "cost": 9570,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_brass_rail"
@@ -23954,7 +24228,7 @@ defineContent("upgrades.json", [
     "id": "ocean_second_row",
     "name": "Second Row",
     "description": "A second row above the first, up out of the spray.",
-    "cost": 11700,
+    "cost": 12870,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_corner_mount"
@@ -23963,7 +24237,7 @@ defineContent("upgrades.json", [
     "id": "ocean_cross_beam",
     "name": "Cabin Cross Beam",
     "description": "A beam run across the cabin ceiling, upside down and proud of it.",
-    "cost": 15750,
+    "cost": 17325,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_second_row"
@@ -23972,7 +24246,7 @@ defineContent("upgrades.json", [
     "id": "ocean_cabin_extension",
     "name": "Cabin Extension",
     "description": "The cabin wall itself, pushed out another foot.",
-    "cost": 21000,
+    "cost": 23100,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_cross_beam"
@@ -23981,7 +24255,7 @@ defineContent("upgrades.json", [
     "id": "ocean_stern_gallery",
     "name": "Stern Gallery",
     "description": "A gallery built onto the stern, glass on three sides.",
-    "cost": 27750,
+    "cost": 30525,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_cabin_extension"
@@ -23990,7 +24264,7 @@ defineContent("upgrades.json", [
     "id": "ocean_flying_bridge_rack",
     "name": "Flying Bridge Rack",
     "description": "A rack up on the flying bridge, where only the captain sees it first.",
-    "cost": 36000,
+    "cost": 39600,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_stern_gallery"
@@ -23999,7 +24273,7 @@ defineContent("upgrades.json", [
     "id": "ocean_tower_mount",
     "name": "Tuna Tower Mount",
     "description": "The tuna tower, put to a better use than spotting fish.",
-    "cost": 46500,
+    "cost": 51150,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_flying_bridge_rack"
@@ -24008,7 +24282,7 @@ defineContent("upgrades.json", [
     "id": "ocean_captains_wall",
     "name": "Captain's Wall",
     "description": "The captain's own cabin wall - the last open space left on the boat.",
-    "cost": 60000,
+    "cost": 66000,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_tower_mount"

@@ -6,8 +6,9 @@
 // for:
 //
 //   - Rods, reels and lines wear down a little every cast (fastest on lines)
-//     and are destroyed for good once their condition reaches zero. No
-//     repair - that is the whole point (roadmap 2, phase 25).
+//     and are destroyed for good once their condition reaches zero (roadmap
+//     2, phase 25) - unless the player repairs one first by trading in two
+//     spare copies of the same piece (Angel, 2026-10-14; repairGear below).
 //   - Lures and rigs do not wear down. Instead, each FAILED cast rolls a
 //     per-rarity chance to lose the equipped one outright. A snapped line is
 //     the one exception: it always takes both, no roll involved.
@@ -240,4 +241,148 @@ function rollLureRigLossOnFailure(store, gameState, isLineSnap) {
     }
 
     return messages;
+}
+
+// ---------------------------------------------------------------------------
+// Repair (Angel, 2026-10-14)
+// ---------------------------------------------------------------------------
+
+/**
+ * How many spare copies a repair takes, from game_config durability.repair.
+ * 0 (or no config at all) means repair is switched off.
+ */
+function repairSparesNeeded(store) {
+    const repair = (store.gameConfig.durability || {}).repair || {};
+    return typeof repair.spares_needed === "number" && repair.spares_needed > 0
+        ? Math.floor(repair.spares_needed) : 0;
+}
+
+/**
+ * The copies that could be traded in to repair one rod, reel or line: the
+ * exact same piece (same content id), at the same rarity or lower, never the
+ * one being repaired and never one that is on the rod right now. Cheapest
+ * first - lowest rarity, then most worn - so a repair always uses up the
+ * least valuable spares.
+ */
+function listRepairSpares(store, gameState, instanceId) {
+    const target = gameState.inventory.gear.find(item => item.instanceId === instanceId);
+    const entry = target ? findById(store, target.contentId) : null;
+    if (!target || !entry || !WEARABLE_STORES.includes(entry._storeName)) {
+        return [];
+    }
+
+    const ladder = store.vocabulary.rarities || [];
+    const targetRank = ladder.indexOf(effectiveGearRarity(entry, target));
+    const equippedIds = Object.values(gameState.equippedSetup || {});
+
+    return gameState.inventory.gear
+        .filter(function (other) {
+            return other.instanceId !== instanceId
+                && other.contentId === target.contentId
+                && !equippedIds.includes(other.instanceId)
+                && ladder.indexOf(effectiveGearRarity(entry, other)) <= targetRank;
+        })
+        .sort(function (left, right) {
+            const rankGap = ladder.indexOf(effectiveGearRarity(entry, left))
+                - ladder.indexOf(effectiveGearRarity(entry, right));
+            if (rankGap !== 0) {
+                return rankGap;
+            }
+            return describeConditionFraction(store, left, entry).fraction
+                - describeConditionFraction(store, right, entry).fraction;
+        });
+}
+
+/**
+ * Whether one rod, reel or line can be repaired right now, and why not.
+ * Returns { canRepair, needed, sparesOwned, reason } - reason is "off",
+ * "not_wearable", "full" or "not_enough_spares" when canRepair is false.
+ */
+function describeRepair(store, gameState, instanceId) {
+    const needed = repairSparesNeeded(store);
+    const target = gameState.inventory.gear.find(item => item.instanceId === instanceId);
+    const entry = target ? findById(store, target.contentId) : null;
+    const result = { canRepair: false, needed: needed, sparesOwned: 0, reason: "off" };
+
+    if (needed === 0) {
+        return result;
+    }
+    if (!target || !entry || !WEARABLE_STORES.includes(entry._storeName)) {
+        result.reason = "not_wearable";
+        return result;
+    }
+
+    result.sparesOwned = listRepairSpares(store, gameState, instanceId).length;
+    if (getGearCondition(store, target, entry) >= computeMaxDurability(store, entry, target)) {
+        result.reason = "full";
+        return result;
+    }
+    if (result.sparesOwned < needed) {
+        result.reason = "not_enough_spares";
+        return result;
+    }
+
+    result.canRepair = true;
+    result.reason = null;
+    return result;
+}
+
+/**
+ * Repairs one rod, reel or line back to full condition, using up the
+ * cheapest spares listRepairSpares finds. The spares are gone for good.
+ */
+function repairGear(store, gameState, instanceId) {
+    const check = describeRepair(store, gameState, instanceId);
+    if (!check.canRepair) {
+        const reasons = {
+            off: "Repairs are switched off.",
+            not_wearable: "Only rods, reels and lines can be repaired.",
+            full: "That is already in full condition.",
+            not_enough_spares: "You need " + check.needed + " spare copies of it, at the same rarity or lower."
+        };
+        return { ok: false, message: reasons[check.reason] || "That cannot be repaired." };
+    }
+
+    const target = gameState.inventory.gear.find(item => item.instanceId === instanceId);
+    const entry = findById(store, target.contentId);
+    const spares = listRepairSpares(store, gameState, instanceId).slice(0, check.needed);
+    const spareIds = spares.map(spare => spare.instanceId);
+
+    gameState.inventory.gear = gameState.inventory.gear.filter(item => !spareIds.includes(item.instanceId));
+    target.condition = computeMaxDurability(store, entry, target);
+
+    recordEvent(store, gameState, "Repaired your " + entry.name + " with " + spares.length
+        + " spare copies. It is like new.", "good");
+
+    return { ok: true, message: "Your " + entry.name + " is like new.", usedSpares: spares };
+}
+
+/**
+ * Gear already in a save gets its condition scaled once when max_by_rarity
+ * goes up (game_config durability.condition_scale / condition_scale_version),
+ * so an update never makes owned gear look more worn than it was. A new game
+ * starts at the current version, so this does nothing for it. Returns true
+ * when it changed anything.
+ */
+function scaleSavedGearCondition(store, gameState) {
+    const config = store.gameConfig.durability || {};
+    const version = typeof config.condition_scale_version === "number" ? config.condition_scale_version : 0;
+    const applied = typeof gameState.gearConditionScaleVersion === "number" ? gameState.gearConditionScaleVersion : 0;
+    if (applied >= version) {
+        return false;
+    }
+
+    const scale = typeof config.condition_scale === "number" ? config.condition_scale : 1;
+    const gear = gameState.inventory && Array.isArray(gameState.inventory.gear) ? gameState.inventory.gear : [];
+    for (const instance of gear) {
+        const entry = findById(store, instance.contentId);
+        if (!entry || typeof instance.condition !== "number" || !isFinite(instance.condition)) {
+            continue;
+        }
+        instance.condition = Math.min(computeMaxDurability(store, entry, instance),
+            Math.round(instance.condition * scale));
+    }
+
+    gameState.gearConditionScaleVersion = version;
+    return true;
 }

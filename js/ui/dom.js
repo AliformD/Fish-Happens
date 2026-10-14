@@ -216,3 +216,29 @@ function makeStatRowWithTip(labelText, valueText, tipText, extraClassName) {
 function makeTag(text, kindName) {
     return makeElement("span", "tag tag-" + String(kindName).toLowerCase(), text);
 }
+
+/**
+ * The tag that says what kind of catch something is: a fish shows its
+ * rarity, while junk shows "Junk" and treasure (special.json) shows
+ * "Treasure" - a plastic bag marked "Rare" is silly (Angel, 2026-10-14).
+ * Junk and treasure keep a rarity in their files for the game's own sums;
+ * it is just never shown.
+ */
+function makeCatchKindTag(catchable) {
+    if (catchable && catchable.type === "junk") {
+        return makeTag("Junk", "junk");
+    }
+    if (catchable && catchable.type === "special") {
+        return makeTag("Treasure", "treasure");
+    }
+    const rarity = (catchable && catchable.rarity) || "common";
+    return makeTag(capitaliseFirstLetter(rarity), rarity);
+}
+
+/**
+ * The rarity whose colours a catch is drawn in: its own for a fish, plain
+ * common for junk and treasure, which show no rarity.
+ */
+function catchLookRarity(catchable) {
+    return catchable && catchable.type === "fish" && catchable.rarity ? catchable.rarity : "common";
+}

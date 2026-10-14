@@ -10,6 +10,13 @@
 // only then do the slots come out one at a time, the rarer the item the
 // longer the pause before it lands. (Design spec 14, item 10.)
 //
+// Since 2026-10-14 (Angel) the build-up is longer and louder: the box rattles
+// harder and harder, the latches pop, then the light runs through every
+// rarity colour - one note each - slowing down until it settles on the best
+// thing inside. Rare or better gets one extra lap. A bonus item gets its own
+// show: the box shakes again under a drum roll, then a gold flash, a BONUS!
+// stamp, confetti and a fanfare.
+//
 // Nothing in here decides anything. crates.js has already rolled the whole
 // box before the first card appears - this only reveals what is already
 // true, with the ceremony the moment deserves.
@@ -51,7 +58,9 @@ function bestRarityInBox(store, results) {
  * make room) rather than being lost. A result marked isBonus is an extra item
  * on top of the box's own (loot_bonus_items) and gets its own celebration.
  */
-function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
+function showRevealOverlay(app, headlineText, results, overflow, whenClosed, options) {
+    const settings = options || {};
+    const stillScreen = app.gameState.settings && app.gameState.settings.reduceMotion === true;
 
     const store = app.store;
     const ladder = store.vocabulary.rarities || [];
@@ -75,12 +84,27 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
     const glow = makeElement("div", "crate-glow crate-glow-" + bestRarity);
     stage.appendChild(glow);
 
+    // Sparks and confetti, drawn on one canvas over the box.
+    const sparkCanvas = makeElement("canvas", "crate-sparks");
+    sparkCanvas.width = 420;
+    sparkCanvas.height = 420;
+    stage.appendChild(sparkCanvas);
+
     const iconWrap = makeElement("div", "crate-icon-wrap");
-    const crate = makeCrateIcon(120);
+    // The box's own drawing (js/ui/box-art.js), or the plain crate.
+    const crate = settings.tackleBox ? makeBoxArt(settings.tackleBox, 132) : makeCrateIcon(132);
+    if (settings.crateClass) {
+        crate.svg.classList.add(settings.crateClass);
+    }
     iconWrap.appendChild(crate.svg);
     stage.appendChild(iconWrap);
 
     panel.appendChild(stage);
+
+    // The rarity name, flicking through the colours while the light cycles.
+    const rarityWord = makeElement("div", "crate-rarity-word");
+    rarityWord.setAttribute("aria-live", "polite");
+    panel.appendChild(rarityWord);
 
     const cardArea = makeElement("div", "reveal-cards");
     panel.appendChild(cardArea);
@@ -98,6 +122,7 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         if (pendingTimer !== null) {
             window.clearTimeout(pendingTimer);
         }
+        stopSparks();
         // Nothing that did not fit is ever lost: whatever is still waiting
         // is sold on the way out. (Angel, 2026-10-04.)
         if (sellUnsettledOverflow(store, app.gameState, overflow) > 0) {
@@ -247,23 +272,158 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         return block;
     }
 
+    // --- Sparks and confetti -------------------------------------------------
+    let sparks = [];
+    let sparkFrame = null;
+
+    function throwSparks(colours, count, style) {
+        if (stillScreen) {
+            return;
+        }
+        const how = style || {};
+        for (let index = 0; index < count; index++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = (how.speed || 4) * (0.4 + Math.random());
+            sparks.push({
+                x: how.rain ? Math.random() * 420 : 210,
+                y: how.rain ? -10 - Math.random() * 80 : 210,
+                vx: how.rain ? (Math.random() - 0.5) * 3 : Math.cos(angle) * speed,
+                vy: how.rain ? 1 + Math.random() * 2.5 : Math.sin(angle) * speed - 1.5,
+                life: how.life || 60 + Math.random() * 30,
+                age: 0,
+                colour: colours[index % colours.length],
+                size: how.size || 2 + Math.random() * 2.5,
+                spin: Math.random() * 6,
+                confetti: how.rain === true
+            });
+        }
+        if (sparkFrame === null) {
+            sparkFrame = window.requestAnimationFrame(drawSparks);
+        }
+    }
+
+    function drawSparks() {
+        const context = sparkCanvas.getContext("2d");
+        context.clearRect(0, 0, 420, 420);
+        sparks = sparks.filter(spark => spark.age < spark.life);
+        for (const spark of sparks) {
+            spark.age += 1;
+            spark.x += spark.vx;
+            spark.y += spark.vy;
+            spark.vy += spark.confetti ? 0.03 : 0.12;
+            spark.vx *= 0.99;
+            spark.spin += 0.2;
+            context.globalAlpha = Math.max(0, 1 - spark.age / spark.life);
+            context.fillStyle = spark.colour;
+            if (spark.confetti) {
+                context.save();
+                context.translate(spark.x, spark.y);
+                context.rotate(spark.spin);
+                context.fillRect(-spark.size, -spark.size / 2, spark.size * 2, spark.size);
+                context.restore();
+            } else {
+                context.beginPath();
+                context.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2);
+                context.fill();
+            }
+        }
+        context.globalAlpha = 1;
+        sparkFrame = sparks.length > 0 ? window.requestAnimationFrame(drawSparks) : null;
+    }
+
+    function stopSparks() {
+        sparks = [];
+        if (sparkFrame !== null) {
+            window.cancelAnimationFrame(sparkFrame);
+            sparkFrame = null;
+        }
+    }
+
     /**
-     * A bonus item is its own little event (Angel, 2026-10-04): its own
-     * sound, a flash across the box and a "Bonus!" that bursts out over it.
+     * The colour of a rarity, read from the CSS (css/base.css), so the
+     * sparks always match the rest of the game.
      */
+    function rarityColour(rarityName) {
+        const value = window.getComputedStyle(document.documentElement)
+            .getPropertyValue("--rarity-" + rarityName).trim();
+        return value || "#d7a544";
+    }
+
+    function restartAnimation(element, className) {
+        element.classList.remove(className);
+        void element.offsetWidth;
+        element.classList.add(className);
+    }
+
+    function showRarityColour(rarityName) {
+        for (const name of ladder) {
+            glow.classList.remove("crate-glow-" + name);
+            rays.classList.remove("light-rays-" + name);
+            rarityWord.classList.remove("rarity-text-" + name);
+        }
+        glow.classList.add("crate-glow-" + rarityName);
+        rays.classList.add("light-rays-" + rarityName);
+        rarityWord.classList.add("rarity-text-" + rarityName);
+        rarityWord.textContent = capitaliseFirstLetter(rarityName);
+    }
+
+    /**
+     * A bonus item is its own big event (Angel, 2026-10-04, made much bigger
+     * 2026-10-14): the open box starts shaking again under a growing drum
+     * roll while the screen darkens and gold leaks out, then a gold flash,
+     * a shake of the whole panel, a BONUS! stamp with a ring of light, gold
+     * confetti and a fanfare - and only then does the card flip in.
+     */
+    function buildUpToBonus(thenReveal) {
+        subtitle.textContent = "Wait... it's shaking again!";
+        subtitle.classList.add("reveal-subtitle-gold");
+        rarityWord.textContent = "";
+        stage.classList.add("crate-stage-bonus");
+        overlay.classList.add("reveal-dimmed");
+        if (!stillScreen) {
+            iconWrap.classList.add("crate-humming");
+        }
+        playSound(app, "crate_bonus_drumroll");
+        for (let puff = 0; puff < 6; puff++) {
+            window.setTimeout(function () {
+                throwSparks([rarityColour("legendary"), "#ffe39a"], 6, { speed: 2, life: 40 });
+            }, puff * 220);
+        }
+
+        pendingTimer = window.setTimeout(function () {
+            iconWrap.classList.remove("crate-humming");
+            overlay.classList.remove("reveal-dimmed");
+            celebrateBonus();
+            pendingTimer = window.setTimeout(thenReveal, 850);
+        }, 1450);
+    }
+
     function celebrateBonus() {
-        playSound(app, "crate_bonus");
+        playSound(app, "crate_bonus_fanfare");
+        restartAnimation(overlay, "reveal-gold-flash");
+        if (!stillScreen) {
+            restartAnimation(panel, "reveal-panel-quake");
+        }
         const burst = makeElement("div", "bonus-burst");
-        burst.appendChild(makeElement("span", "bonus-burst-text", "Bonus!"));
+        burst.appendChild(makeElement("span", "bonus-burst-text", "BONUS!"));
         panel.appendChild(burst);
+        const ring = makeElement("div", "bonus-ring");
+        panel.appendChild(ring);
         panel.classList.remove("reveal-panel-bonus");
         void panel.offsetWidth;
         panel.classList.add("reveal-panel-bonus");
+        rays.classList.add("light-rays-on", "light-rays-fast");
+        const gold = rarityColour("legendary");
+        throwSparks([gold, "#ffe39a", "#fff3c4"], 90, { rain: true, life: 200, size: 3 });
+        throwSparks([gold, "#ffe39a"], 50, { speed: 6 });
+        subtitle.textContent = "Bonus item!";
         window.setTimeout(function () {
-            if (burst.parentNode) {
-                burst.parentNode.removeChild(burst);
+            for (const piece of [burst, ring]) {
+                if (piece.parentNode) {
+                    piece.parentNode.removeChild(piece);
+                }
             }
-        }, 1600);
+        }, 2000);
     }
 
     // The "1 of 2" count covers the box's own slots only, so a bonus item is
@@ -275,7 +435,7 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
      * same rarity ladder the pause and the card's glow already use - a
      * plain chime for a common, a bigger one for anything rarer, and a
      * separate, steadier sound for the pity slot. (Design spec 14, item 10 -
-     * "sound doing the heavy lifting.")
+     * "sound doing the heavy lifting.") A bonus slot gets its build-up first.
      */
     function revealNext() {
         if (revealedCount >= results.length) {
@@ -284,27 +444,27 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
         }
 
         const result = results[revealedCount];
+        if (result.isBonus && !result.builtUp) {
+            result.builtUp = true;
+            buildUpToBonus(revealNext);
+            return;
+        }
         revealedCount += 1;
 
         cardArea.appendChild(makeRevealCard(result));
 
         if (result.isBonus) {
-            subtitle.textContent = "Bonus item!";
-            celebrateBonus();
+            playSound(app, "crate_reveal_" + result.rarityGiven);
+            subtitle.textContent = "A bonus item on top!";
         } else {
             subtitle.textContent = Math.min(revealedCount, ownSlotCount) + " of " + ownSlotCount;
             playSound(app, result.wasPity ? "crate_pity" : "crate_reveal_" + result.rarityGiven);
         }
 
-        // A bonus item still to come gets a held breath first, and a hint
-        // that the box is not empty yet.
         const nextResult = results[revealedCount];
-        if (nextResult && nextResult.isBonus) {
-            subtitle.textContent = "Wait... there's something else in here!";
-        }
         pendingTimer = window.setTimeout(revealNext,
             nextResult
-                ? pauseBeforeRevealing(store, nextResult.rarityGiven) + (nextResult.isBonus ? 650 : 0)
+                ? (nextResult.isBonus ? 900 : pauseBeforeRevealing(store, nextResult.rarityGiven))
                 : 300);
     }
 
@@ -313,6 +473,7 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
     function finishRevealing() {
         pendingTimer = null;
         finished = true;
+        stage.classList.add("crate-stage-small");
         updateFinishText();
     }
 
@@ -352,8 +513,16 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
             window.clearTimeout(pendingTimer);
             pendingTimer = null;
         }
+        for (const timer of buildUpTimers) {
+            window.clearTimeout(timer);
+        }
+        stopSparks();
+        overlay.classList.remove("reveal-dimmed");
         if (stage.parentNode) {
             stage.parentNode.removeChild(stage);
+        }
+        if (rarityWord.parentNode) {
+            rarityWord.parentNode.removeChild(rarityWord);
         }
         let skippedPastBonus = false;
         while (revealedCount < results.length) {
@@ -362,7 +531,8 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
             revealedCount += 1;
         }
         if (skippedPastBonus) {
-            celebrateBonus();
+            playSound(app, "crate_bonus");
+            restartAnimation(overlay, "reveal-gold-flash");
         }
         finishRevealing();
     }
@@ -371,35 +541,86 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed) {
     footer.appendChild(makeButton("Show me everything", "secondary-button", skipToEnd));
 
     // --- The build-up --------------------------------------------------------
-    // Shake, then the latches let go, then a beat of nothing while the glow
-    // builds - longer for a better box - then the lid opens. Every step here
-    // is timed through the same pendingTimer skipToEnd already knows how to
-    // cancel, so skipping mid-shake or mid-glow works exactly like skipping
-    // mid-reveal. (Design spec 14, item 10 - "anticipation is most of what
-    // makes a reveal land," and "the rarity is felt before it is read.")
-    playSound(app, "crate_shake");
-    iconWrap.classList.add("crate-shaking");
+    // About five seconds, every step cancellable by skipToEnd:
+    //   rattle (1.4s, faster and harder) -> latches pop -> the colours cycle,
+    //   fast then slowing, an extra lap for rare or better -> it settles on
+    //   the best rarity inside with a thump and a flash -> the lid bursts off
+    //   in sparks of that colour -> the cards.
+    // The colour lands on the best thing in the box, not counting bonus
+    // items, so the bonus stays a surprise. (Design spec 14, item 10 -
+    // "anticipation is most of what makes a reveal land," and "the rarity
+    // is felt before it is read.")
+    const ownResults = results.filter(result => !result.isBonus);
+    const settleRarity = bestRarityInBox(store, ownResults.length > 0 ? ownResults : results);
+    const settleRank = Math.max(0, ladder.indexOf(settleRarity));
+    const buildUpTimers = [];
 
-    pendingTimer = window.setTimeout(function () {
+    function atTime(milliseconds, action) {
+        buildUpTimers.push(window.setTimeout(action, milliseconds));
+    }
+
+    playSound(app, "crate_rattle_long");
+    if (!stillScreen) {
+        iconWrap.classList.add("crate-rattling");
+    }
+
+    atTime(1400, function () {
+        iconWrap.classList.remove("crate-rattling");
         playSound(app, "crate_latch");
         crate.latchesGroup.classList.add("crate-latches-open");
+        // Start the light on the first colour, so the best rarity inside
+        // never shows before the cycle gets there.
+        showRarityColour(ladder[0]);
+        rarityWord.textContent = "";
         glow.classList.add("crate-glow-lit");
         rays.classList.add("light-rays-on");
+        if (!stillScreen) {
+            iconWrap.classList.add("crate-humming");
+        }
+    });
 
-        const holdMs = 260 + (Math.max(0, ladder.indexOf(bestRarity)) * 90);
+    const laps = settleRank >= ladder.indexOf("rare") ? 2 : 1;
+    const steps = laps * ladder.length + settleRank + 1;
+    let stepTime = 1700;
+    for (let step = 0; step < steps; step++) {
+        const stepRarity = ladder[step % ladder.length];
+        const progress = step / Math.max(1, steps - 1);
+        const startsExtraLap = laps === 2 && step === ladder.length;
+        atTime(stepTime, function () {
+            showRarityColour(stepRarity);
+            playSound(app, "crate_tick_" + stepRarity);
+            if (startsExtraLap) {
+                subtitle.textContent = "Still going...";
+                playSound(app, "crate_extra_lap");
+            }
+        });
+        stepTime += 70 + Math.pow(progress, 2.2) * 330;
+    }
 
-        pendingTimer = window.setTimeout(function () {
-            playSound(app, "crate_open");
-            crate.lidGroup.classList.add("crate-lid-open");
-            stage.classList.add("crate-stage-done");
+    const settleTime = stepTime + 120;
+    atTime(settleTime, function () {
+        iconWrap.classList.remove("crate-humming");
+        if (!stillScreen) {
+            restartAnimation(iconWrap, "crate-jump");
+        }
+        restartAnimation(overlay, "reveal-white-flash");
+        showRarityColour(settleRarity);
+        rarityWord.textContent = capitaliseFirstLetter(settleRarity) + "!";
+        restartAnimation(rarityWord, "crate-rarity-word-pop");
+        subtitle.textContent = settleRank >= ladder.indexOf("epic") ? "Oh, this is a good one." : "Here it comes.";
+        rays.classList.add("light-rays-fast");
+        playSound(app, "crate_settle");
+    });
 
-            pendingTimer = window.setTimeout(function () {
-                if (stage.parentNode) {
-                    stage.parentNode.removeChild(stage);
-                }
-                pendingTimer = window.setTimeout(revealNext, pauseBeforeRevealing(store, results[0].rarityGiven));
-            }, 420);
+    atTime(settleTime + 600, function () {
+        playSound(app, "crate_burst_open");
+        crate.lidGroup.classList.add("crate-lid-open");
+        crate.svg.classList.add("box-art-opened");
+        throwSparks([rarityColour(settleRarity)], 24 + settleRank * 18, { speed: 3.5 + settleRank * 0.6 });
+    });
 
-        }, holdMs);
-    }, 500);
+    atTime(settleTime + 1150, function () {
+        rarityWord.classList.remove("crate-rarity-word-pop");
+        revealNext();
+    });
 }

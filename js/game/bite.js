@@ -424,6 +424,23 @@ function computeTargetShare(store, catchable, conditions, perfectSetupContext) {
 }
 
 /**
+ * The chance a cast at this place gets as far as the fish, 0 to 1: the
+ * Sunken Chest, treasure and junk are each rolled first, one after another,
+ * and then the water may be quiet. Treasure and junk only count when some
+ * could be down there with this setup (weighted is the spawn pool). Each roll
+ * only happens when every one before it missed, so they multiply.
+ */
+function chanceOfReachingTheFish(store, weighted, locationId) {
+    const sunkenChest = getSunkenChest(store);
+    const hasTreasure = weighted.some(item => item.catchable.type === "special");
+    const hasJunk = weighted.some(item => item.catchable.type === "junk");
+    return (1 - (sunkenChest ? sunkenChest.chance : 0))
+        * (1 - (hasTreasure ? getTreasureChance(store) : 0))
+        * (1 - (hasJunk ? getJunkChance(store, { location: locationId }) : 0))
+        * (1 - getQuietCastChance(store, locationId));
+}
+
+/**
  * Sets how often each rare-or-better fish is the one that bites, as a
  * share of casts, worked out against everything else that could come by:
  *
@@ -452,17 +469,13 @@ function applyTargeting(store, weighted, conditions, perfectSetupContext, gear) 
     // the one that swims by. A fish that takes it only some of the time -
     // too small for the rod to feel, or the bait the wrong size for it -
     // counts as that much of a taker.
-    // Special items (a strongbox, a lost tackle box) never turn a setup
-    // down, so they take some of the bites too. Junk is rolled on its own.
+    // Junk and treasure are each rolled on their own, before any fish comes
+    // by, so they are never weighed against the fish here.
     let takerWeight = 0;
     let refuserWeight = 0;
-    let specialWeight = 0;
     const takers = [];
     for (const item of weighted) {
         if (item.catchable.type !== "fish") {
-            if (item.catchable.type !== "junk") {
-                specialWeight += item.finalWeight;
-            }
             continue;
         }
         const takeChance = wouldTakeThisSetup(item.catchable, conditions)
@@ -477,18 +490,17 @@ function applyTargeting(store, weighted, conditions, perfectSetupContext, gear) 
         return;
     }
 
-    // Junk and the Sunken Chest take a few casts before any fish comes by,
-    // so the fish's own share of the rest is lifted to make up for them.
-    const sunkenChest = getSunkenChest(store);
-    // A quiet cast (nothing comes by at all) is made up for the same way.
-    const castsLeftForFish = Math.max(0.05, (1 - getJunkChance(store, { location: conditions.location })
-        - (sunkenChest ? sunkenChest.chance : 0)) * (1 - getQuietCastChance(store, conditions.location)));
+    // The Sunken Chest, treasure and junk each take a few casts before any
+    // fish comes by, and a quiet cast brings nothing at all, so the fish's own
+    // share of the rest is lifted to make up for them: each one only happens
+    // when every roll before it missed (see rollEncounterSpawn below).
+    const castsLeftForFish = Math.max(0.05, chanceOfReachingTheFish(store, weighted, conditions.location));
 
     // The chance a cast ends with something biting, and so how often one
     // taker of a given weight is the fish that bites.
     function castRate(weight, takersTotal, refusers) {
         const refusing = refusers === undefined ? refuserWeight : refusers;
-        const takingTotal = takersTotal + specialWeight;
+        const takingTotal = takersTotal;
         const allTotal = takingTotal + refusing;
         return allTotal > 0 && takingTotal > 0
             ? (weight / takingTotal) * (1 - Math.pow(refusing / allTotal, fishPerCast)) : 0;
@@ -557,9 +569,8 @@ function applyTargeting(store, weighted, conditions, perfectSetupContext, gear) 
     // Find the combined taking weight of the fixed fish that makes them,
     // together, bite on totalRate of casts - more weight always means more
     // of the bites, so halving the gap homes in on it - then share it out.
-    // The fish as a whole keep the weight they had, so a special item turns
-    // up as often as ever: whatever the fixed fish gain, the rest give up in
-    // proportion. A fixed fish that only sometimes takes it brings its
+    // The fish as a whole keep the weight they had: whatever the fixed fish
+    // gain, the rest give up in proportion. A fixed fish that only sometimes takes it brings its
     // refusing part along with it, so that grows with its weight too.
     const fishWeightBefore = takerWeight + refuserWeight;
     const otherRefusers = refuserWeight - fixedRefuserWeight;
@@ -877,6 +888,44 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
         };
     }
 
+    // Treasure (special.json: a wallet, a lost tackle box, a strongbox...) is
+    // rolled on its own too, once per cast, at the same steady chance
+    // whatever the setup (Angel, 2026-10-14). It used to share the fish's
+    // ruler and never turn a setup down, so a big-game setup most fish
+    // refused pulled up treasure as often as 1 cast in 3.
+    const treasurePool = pool.weighted.filter(item => item.catchable.type === "special");
+    const treasureChance = treasurePool.length > 0 ? getTreasureChance(store) : 0;
+    if (treasureChance > 0 && chanceSucceedsFromBag("treasure", treasureChance)) {
+        const treasureTotal = sumWeights(treasurePool);
+        const treasure = pickWeightedEntry(treasurePool, treasureTotal);
+        let treasureWeight = 0;
+        for (const item of treasurePool) {
+            if (item.catchable === treasure) {
+                treasureWeight = item.finalWeight;
+            }
+        }
+        return {
+            conditions: pool.conditions,
+            passers: [{ catchable: treasure, sizeInPounds: null, refusal: null, hint: null, arriveAtMs: arrivals[0] }],
+            hooked: {
+                catchable: treasure,
+                sizeInPounds: null,
+                isTrophy: false,
+                isWorldRecord: false,
+                sizeBandId: null,
+                fractionOfRange: 0,
+                aggression: 0,
+                conditions: pool.conditions,
+                wasFallback: false,
+                poolSize: pool.weighted.length,
+                chanceOfThisCatch: treasureTotal > 0 ? treasureChance * treasureWeight / treasureTotal : 0,
+                isPerfectSetupMatch: false
+            },
+            biteAtMs: arrivals[0] + lingerMs,
+            endsAtMs: arrivals[0] + lingerMs
+        };
+    }
+
     // Junk is rolled on its own, once per cast, before any fish comes by -
     // so it turns up at the same rare rate whether the setup is perfect for
     // this water or useless for it (Angel, 2026-09-27; see getJunkChance in
@@ -884,7 +933,7 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
     // fish all refuse brings up nothing, not a string of boots.
     const junkChance = getJunkChance(store, worldState);
     const junkPool = pool.weighted.filter(item => item.catchable.type === "junk");
-    const fishPool = pool.weighted.filter(item => item.catchable.type !== "junk");
+    const fishPool = pool.weighted.filter(item => item.catchable.type === "fish");
 
     if (junkPool.length > 0 && chanceSucceedsFromBag("junk", junkChance)) {
         const junkTotal = sumWeights(junkPool);
@@ -920,7 +969,7 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
     pool.weighted = fishPool;
     pool.totalWeight = sumWeights(fishPool);
 
-    // Nothing but junk could be here, and the junk roll missed - or the
+    // Nothing but junk or treasure could be here, and those rolls missed - or the
     // water is simply quiet this cast (bite.quiet_cast_chance): nothing
     // comes by at all.
     if (fishPool.length === 0
@@ -986,7 +1035,7 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
                 conditions: pool.conditions,
                 wasFallback: false,
                 poolSize: pool.weighted.length,
-                chanceOfThisCatch: hookableWeight > 0 ? (1 - (junkPool.length > 0 ? junkChance : 0)) * weightOfThis / hookableWeight : 0,
+                chanceOfThisCatch: hookableWeight > 0 ? (1 - treasureChance) * (1 - (junkPool.length > 0 ? junkChance : 0)) * weightOfThis / hookableWeight : 0,
                 isPerfectSetupMatch: perfectSetupFullyMatches(catchable, pool.perfectSetupContext)
             },
             biteAtMs: arriveAtMs + lingerMs,

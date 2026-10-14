@@ -261,12 +261,13 @@ function listHelperSetups(store, gameState) {
  * same sums rollEncounterSpawn (bite.js) makes, in the same order:
  *
  *   1. the Sunken Chest's own chance comes first,
- *   2. then junk's own chance,
- *   3. then the chance the water is simply quiet,
- *   4. then up to bite.fish_per_cast fish come by one at a time, and the
+ *   2. then treasure's own chance,
+ *   3. then junk's own chance,
+ *   4. then the chance the water is simply quiet,
+ *   5. then up to bite.fish_per_cast fish come by one at a time, and the
  *      first one that takes the setup is the one that bites.
  *
- * For step 4: each time a fish comes by, a given fish is the one with a
+ * For step 5: each time a fish comes by, a given fish is the one with a
  * share of weight / total, and it takes the setup estimateTakeChance of the
  * time (zero if it would turn it down outright). If a share r of all the
  * passes end in a refusal, the chance a given fish is the first taker over
@@ -282,8 +283,10 @@ function estimateBitesPerCast(store, gear, worldState, gameState) {
 
     const sunkenChest = getSunkenChest(store);
     const chestChance = sunkenChest ? sunkenChest.chance : 0;
+    const treasurePool = pool.weighted.filter(item => item.catchable.type === "special");
     const junkPool = pool.weighted.filter(item => item.catchable.type === "junk");
-    const fishPool = pool.weighted.filter(item => item.catchable.type !== "junk");
+    const fishPool = pool.weighted.filter(item => item.catchable.type === "fish");
+    const treasureChance = treasurePool.length > 0 ? getTreasureChance(store) : 0;
     const junkChance = junkPool.length > 0 ? getJunkChance(store, worldState) : 0;
 
     if (sunkenChest && chestChance > 0) {
@@ -291,14 +294,21 @@ function estimateBitesPerCast(store, gear, worldState, gameState) {
     }
     const afterChest = 1 - chestChance;
 
+    const treasureTotal = sumWeights(treasurePool);
+    for (const item of treasurePool) {
+        byId[item.catchable.id] = (byId[item.catchable.id] || 0)
+            + afterChest * treasureChance * (treasureTotal > 0 ? item.finalWeight / treasureTotal : 0);
+    }
+    const afterTreasure = afterChest * (1 - treasureChance);
+
     const junkTotal = sumWeights(junkPool);
     for (const item of junkPool) {
         byId[item.catchable.id] = (byId[item.catchable.id] || 0)
-            + afterChest * junkChance * (junkTotal > 0 ? item.finalWeight / junkTotal : 0);
+            + afterTreasure * junkChance * (junkTotal > 0 ? item.finalWeight / junkTotal : 0);
     }
 
     const quietChance = getQuietCastChance(store, pool.conditions.location);
-    const fishTurn = afterChest * (1 - junkChance) * (1 - quietChance);
+    const fishTurn = afterTreasure * (1 - junkChance) * (1 - quietChance);
     const fishPerCast = getBiteConfig(store).fishPerCast;
 
     const fishTotal = sumWeights(fishPool);
@@ -318,7 +328,7 @@ function estimateBitesPerCast(store, gear, worldState, gameState) {
     const firstTakerFactor = refusingShare >= 1 ? 0
         : refusingShare <= 0 ? 1
         : (1 - Math.pow(refusingShare, fishPerCast)) / (1 - refusingShare);
-    let anyBite = chestChance + afterChest * junkChance;
+    let anyBite = chestChance + afterChest * treasureChance + afterTreasure * junkChance;
     for (const taking of takingShares) {
         const chance = fishTurn * taking.share * firstTakerFactor;
         if (chance > 0) {

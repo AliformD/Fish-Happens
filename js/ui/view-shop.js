@@ -59,77 +59,50 @@ function makeOddsRow(store, tackleBox) {
     return makeBox("div", "odds-block", [bar, labels]);
 }
 
-function makeTackleBoxCard(app, tackleBox) {
+/**
+ * "One rod, reel or line" - what one box holds, read from its guaranteed
+ * slot's pool so a new kind of box describes itself.
+ */
+function describeBoxHolds(tackleBox) {
+    const promise = Array.isArray(tackleBox.guaranteed) ? tackleBox.guaranteed[0] : null;
+    if (!promise || !promise.pool || promise.pool === "any_gear") {
+        return "One piece of gear";
+    }
+    // A group ("rods_reels_lines") or one store ("lines"); "rods" -> "rod": every store name is a plain plural.
+    const stores = GEAR_POOL_GROUPS[promise.pool] || [promise.pool];
+    return "One " + joinWithOr(stores.map(storeName => storeName.replace(/s$/, "")));
+}
+
+/**
+ * The pity promise as one short chip: "Uncommon or better within 4 boxes".
+ */
+function makePityChip(store, gameState, tackleBox) {
+    const remaining = boxesUntilPity(store, gameState, tackleBox);
+    if (remaining === null || !tackleBox.pity) {
+        return null;
+    }
+    const rarityWord = capitaliseFirstLetter(tackleBox.pity.rarity) + " or better";
+    return makeElement("span", "shop-pity-chip",
+        remaining === 0
+            ? "Next one: " + rarityWord
+            : rarityWord + " within " + (remaining + 1) + " boxes");
+}
+
+/**
+ * Which boxes have their exact odds showing. Not saved - like folded cards,
+ * the Shop opens tidy every time.
+ */
+const openOddsFor = {};
+
+function makeBoxBuyButton(app, tackleBox, compact) {
     const store = app.store;
     const gameState = app.gameState;
-
-    const card = makeElement("div", "shop-card");
-
-    // The box itself, drawn beside its name - the same chest that shakes
-    // open when you buy one (facelift, concept A).
-    const heading = makeElement("div", "gear-heading shop-box-heading");
-    const chest = makeElement("span", "shop-box-chest");
-    chest.appendChild(makeCrateIcon(52).svg);
-    heading.appendChild(chest);
-    heading.appendChild(makeElement("span", "gear-name", tackleBox.name));
-    card.appendChild(heading);
-
-    if (tackleBox.description) {
-        card.appendChild(makeElement("p", "gear-flavour", tackleBox.description));
-    }
-
-    if (tackleBox.slots !== 1) {
-        card.appendChild(makeStatRow("Slots", String(tackleBox.slots)));
-    }
-    if (tackleBox.tier) {
-        card.appendChild(makeStatRow("Gear for", capitaliseFirstLetter(tackleBox.tier) + " fishing"));
-    }
-
-    // What the box promises, spelled out - a rarity floor, a pool
-    // restriction ("lines only", for a box that solves one specific
-    // problem), or both together.
-    const guaranteed = Array.isArray(tackleBox.guaranteed) ? tackleBox.guaranteed : [];
-    for (const promise of guaranteed) {
-        if (!promise) {
-            continue;
-        }
-        const bits = [];
-        if (promise.min_rarity) {
-            bits.push("at least " + capitaliseFirstLetter(promise.min_rarity));
-        }
-        if (promise.pool && promise.pool !== "any_gear") {
-            bits.push(capitaliseFirstLetter(describePoolName(promise.pool)) + " only");
-        }
-        if (bits.length > 0) {
-            const rowLabel = tackleBox.slots === 1 ? "Holds" : "Slot " + promise.slot;
-            card.appendChild(makeStatRow(rowLabel, bits.join(", ")));
-        }
-    }
-
-    const oddsRow = makeOddsRow(store, tackleBox);
-    if (oddsRow) {
-        card.appendChild(oddsRow);
-    }
-
-    // The pity counter, shown openly. A counter you can see is fair; a counter
-    // you cannot see is just a rumour about the game being nice to you.
-    const remaining = boxesUntilPity(store, gameState, tackleBox);
-    if (remaining !== null && tackleBox.pity) {
-        card.appendChild(makeElement("p", "pity-line",
-            remaining === 0
-                ? "Your next one is guaranteed to hold at least "
-                    + addArticle(capitaliseFirstLetter(tackleBox.pity.rarity)) + "."
-                : remaining + (remaining === 1 ? " more box" : " more boxes")
-                    + " without " + addArticle(capitaliseFirstLetter(tackleBox.pity.rarity))
-                    + " and the next one is guaranteed."));
-    }
-
     const cost = typeof tackleBox.cost === "number" ? tackleBox.cost : 0;
     const canAfford = gameState.money >= cost;
 
-    const buyButton = makeButton(
-        "Open for " + formatMoney(cost),
-        canAfford ? "primary-button money-button" : "secondary-button",
+    const button = makeButton(
+        canAfford ? "Open \u00b7 " + formatMoney(cost) : "Need " + formatMoney(cost - gameState.money) + " more",
+        (canAfford ? "primary-button money-button" : "secondary-button") + " shop-box-buy" + (compact ? " shop-box-buy-compact" : ""),
         function () {
             const result = openTackleBox(store, gameState, tackleBox.id);
 
@@ -142,17 +115,111 @@ function makeTackleBoxCard(app, tackleBox) {
             showRevealOverlay(app, tackleBox.name, result.results, result.overflow, function () {
                 app.save();
                 app.refresh();
-            });
+            }, { tackleBox: tackleBox });
         });
+    button.disabled = !canAfford;
+    return button;
+}
 
-    card.appendChild(buyButton);
+/**
+ * A big box card, for the boxes of the water you're standing at: the box's
+ * picture, what it holds, a thin bar of its odds (tap "See odds" for the
+ * exact numbers - they are still the real ones), the pity promise, and the
+ * Open button.
+ */
+function makeTackleBoxCard(app, tackleBox) {
+    const store = app.store;
+    const card = makeElement("div", "shop-box-card");
 
-    if (!canAfford) {
-        card.appendChild(makeElement("p", "hint",
-            "You need " + formatMoney(cost - gameState.money) + " more."));
+    const art = makeElement("div", "shop-box-art");
+    art.appendChild(makeBoxArt(tackleBox, 96).svg);
+    card.appendChild(art);
+    card.appendChild(makeElement("div", "shop-box-name", tackleBox.name));
+    card.appendChild(makeElement("div", "shop-box-holds", describeBoxHolds(tackleBox)));
+
+    const oddsRow = makeOddsRow(store, tackleBox);
+    if (oddsRow) {
+        const isOpen = openOddsFor[tackleBox.id] === true;
+        oddsRow.classList.add("shop-box-odds");
+        oddsRow.classList.toggle("shop-box-odds-open", isOpen);
+        card.appendChild(oddsRow);
+        const toggle = makeButton(isOpen ? "Hide odds" : "See odds", "text-button shop-odds-toggle", function () {
+            openOddsFor[tackleBox.id] = !isOpen;
+            app.refresh();
+        });
+        card.appendChild(toggle);
     }
 
+    const pityChip = makePityChip(store, app.gameState, tackleBox);
+    if (pityChip) {
+        card.appendChild(pityChip);
+    }
+
+    card.appendChild(makeBoxBuyButton(app, tackleBox, false));
     return card;
+}
+
+/**
+ * A short row for a box from another tier you have already reached.
+ */
+function makeTackleBoxRow(app, tackleBox) {
+    const row = makeElement("div", "shop-box-row");
+    const art = makeElement("div", "shop-box-row-art");
+    art.appendChild(makeBoxArt(tackleBox, 56).svg);
+    row.appendChild(art);
+    row.appendChild(makeBox("div", "shop-box-row-text", [
+        makeElement("div", "shop-box-row-name", tackleBox.name),
+        makeElement("div", "shop-box-row-holds", describeBoxHolds(tackleBox))
+    ]));
+    row.appendChild(makeBoxBuyButton(app, tackleBox, true));
+    return row;
+}
+
+/**
+ * One greyed row for a whole tier the player hasn't reached yet, with its
+ * boxes behind a padlock and the place that unlocks them. Tapping it gives a
+ * little rattle - the boxes are there, just not yet.
+ */
+function makeLockedTierRow(app, tierName, boxes) {
+    const lock = describeTackleBoxLock(app.store, app.gameState, boxes[0]);
+    const row = makeElement("button", "shop-box-locked");
+    row.type = "button";
+
+    const pictures = makeElement("div", "shop-box-locked-art");
+    for (const box of boxes.slice(0, 2)) {
+        pictures.appendChild(makeBoxArt(box, 50).svg);
+    }
+    pictures.appendChild(makePadlockIcon());
+    row.appendChild(pictures);
+
+    const hint = lock.gateway
+        ? "Unlock " + lock.gateway.name + " (" + formatMoney(lock.gateway.unlock_cost || 0) + ") to open these."
+        : lock.message;
+    row.appendChild(makeBox("div", "shop-box-locked-text", [
+        makeElement("div", "shop-box-locked-name", capitaliseFirstLetter(tierName) + " boxes"),
+        makeElement("div", "shop-box-locked-hint", hint)
+    ]));
+
+    row.setAttribute("aria-label", capitaliseFirstLetter(tierName) + " boxes are locked. " + hint);
+    row.addEventListener("click", function () {
+        row.classList.remove("shop-box-locked-nudge");
+        void row.offsetWidth;
+        row.classList.add("shop-box-locked-nudge");
+        playSound(app, "crate_latch");
+    });
+    return row;
+}
+
+/**
+ * A small gold padlock for locked boxes.
+ */
+function makePadlockIcon() {
+    const svg = makeSvgNode("svg", { viewBox: "0 0 30 34", class: "shop-padlock", "aria-hidden": "true" });
+    svg.appendChild(makeSvgNode("path", { d: "M8,15 V10 a7,7 0 0 1 14,0 V15", class: "shop-padlock-shackle" }));
+    svg.appendChild(makeSvgNode("rect", { x: 4, y: 14, width: 22, height: 18, rx: 3, class: "shop-padlock-body" }));
+    svg.appendChild(makeSvgNode("circle", { cx: 15, cy: 22, r: 2.5, class: "shop-padlock-hole" }));
+    svg.appendChild(makeSvgNode("rect", { x: 14, y: 23, width: 2, height: 5, class: "shop-padlock-hole" }));
+    return svg;
 }
 
 function makeBaitCard(app, baitEntry) {
@@ -444,53 +511,62 @@ function makeRescuePanel(app) {
 }
 
 /**
- * Tackle boxes: every box, cheapest first, so the spread from impulse buy to
- * serious purchase reads as a ladder rather than however the boxes happen to
- * be ordered in tackleboxes.json.
+ * Tackle boxes (Angel, 2026-10-14): the boxes for the water you're standing
+ * at come first, big; boxes from the other tiers you've reached sit below in
+ * short rows; tiers you haven't reached are one locked row each, naming the
+ * place that opens them. Tiers come from location_tiers and boxes from
+ * tackleboxes.json, so new boxes and tiers slot in on their own.
  */
 function renderTackleBoxesSection(app, container) {
     const store = app.store;
-
-    // Grouped by tier first - creek, river, lake, ocean - then cheapest first
-    // inside each tier. Sorting by price alone mixed the tiers up: the ocean
-    // bait box is cheaper than the lake tackle box, so it landed in the middle
-    // of the lake boxes.
+    const gameState = app.gameState;
     const tierLadder = store.vocabulary.location_tiers || [];
-    function tierPlace(box) {
-        const place = tierLadder.indexOf(box.tier);
-        return place >= 0 ? place : tierLadder.length;
-    }
-    const sortedBoxes = store.lists.tackleboxes.slice().sort(function (a, b) {
-        if (tierPlace(a) !== tierPlace(b)) {
-            return tierPlace(a) - tierPlace(b);
-        }
-        return (a.cost || 0) - (b.cost || 0);
-    });
 
-    container.appendChild(makeSectionHeader("Tackle boxes", String(sortedBoxes.length)));
-    container.appendChild(makeElement("p", "hint",
-        "Gear is not a power number - it is a key. A different rod or a different"
-        + " bait does not make you better at fishing, it puts different fish on the"
-        + " table. The odds below are the real ones."));
-
-    if (sortedBoxes.length === 0) {
+    if (store.lists.tackleboxes.length === 0) {
         container.appendChild(makeElement("p", "hint", "No tackle boxes are defined."));
         return;
     }
 
-    // One small heading per tier, so the creek boxes, lake boxes and ocean
-    // boxes each sit together under their own name.
-    let currentTier;
-    let currentList = null;
-    for (const box of sortedBoxes) {
-        if (currentList === null || box.tier !== currentTier) {
-            currentTier = box.tier;
-            container.appendChild(makeElement("h3", "shop-tier-heading",
-                box.tier ? capitaliseFirstLetter(box.tier) + " boxes" : "Other boxes"));
-            currentList = makeElement("div", "shop-list");
-            container.appendChild(currentList);
+    function boxesOfTier(tierName) {
+        return store.lists.tackleboxes
+            .filter(box => (box.tier || null) === tierName)
+            .sort((first, second) => (second.cost || 0) - (first.cost || 0));
+    }
+
+    const here = findById(store, gameState.world.location);
+    const hereTier = here && tierLadder.includes(here.tier) ? here.tier : null;
+
+    if (hereTier && boxesOfTier(hereTier).length > 0) {
+        const heading = makeElement("div", "shop-here-heading");
+        heading.appendChild(makeElement("h3", "shop-here-name", "Here at " + here.name.split(",")[0]));
+        heading.appendChild(makeElement("span", "shop-here-tier", capitaliseFirstLetter(hereTier) + " boxes"));
+        container.appendChild(heading);
+        container.appendChild(makeBox("div", "shop-box-feature", boxesOfTier(hereTier).map(box => makeTackleBoxCard(app, box))));
+    }
+
+    const otherTiers = tierLadder.filter(tierName => tierName !== hereTier && boxesOfTier(tierName).length > 0);
+    const openTiers = otherTiers.filter(tierName => tierIsUnlocked(store, gameState, tierName));
+    const lockedTiers = otherTiers.filter(tierName => !tierIsUnlocked(store, gameState, tierName));
+    const untiered = boxesOfTier(null);
+
+    if (openTiers.length > 0 || untiered.length > 0) {
+        container.appendChild(makeElement("h3", "shop-tier-heading", hereTier ? "Other boxes" : "Boxes"));
+        const rows = [];
+        for (const tierName of openTiers) {
+            for (const box of boxesOfTier(tierName)) {
+                rows.push(makeTackleBoxRow(app, box));
+            }
         }
-        currentList.appendChild(makeTackleBoxCard(app, box));
+        for (const box of untiered) {
+            rows.push(makeTackleBoxRow(app, box));
+        }
+        container.appendChild(makeBox("div", "shop-box-rows", rows));
+    }
+
+    if (lockedTiers.length > 0) {
+        container.appendChild(makeElement("h3", "shop-tier-heading", "Locked"));
+        container.appendChild(makeBox("div", "shop-box-rows",
+            lockedTiers.map(tierName => makeLockedTierRow(app, tierName, boxesOfTier(tierName)))));
     }
 }
 

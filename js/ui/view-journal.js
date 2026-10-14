@@ -312,7 +312,7 @@ function makeKnownCard(app, catchable, phase, locationId) {
 
     const heading = makeElement("div", "gear-heading journal-heading-centred");
     heading.appendChild(makeElement("span", "gear-name", catchable.name));
-    heading.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
+    heading.appendChild(makeCatchKindTag(catchable));
 
     // How familiar the player is with this species, purely from how many
     // times it has been caught. (Roadmap 2, phase 30.)

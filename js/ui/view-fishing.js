@@ -148,8 +148,10 @@ function makeOutcomeCard(app, outcome) {
     card.appendChild(top);
 
     const tagRow = makeElement("div", "tag-row");
-    tagRow.appendChild(makeTag(capitaliseFirstLetter(catchable.rarity), catchable.rarity));
-    tagRow.appendChild(makeTag(capitaliseFirstLetter(catchable.type), "type"));
+    tagRow.appendChild(makeCatchKindTag(catchable));
+    if (catchable.type === "fish") {
+        tagRow.appendChild(makeTag("Fish", "type"));
+    }
     if (catchable.family) {
         tagRow.appendChild(makeTag(capitaliseFirstLetter(readableId(catchable.family)), "family"));
     }
@@ -983,7 +985,7 @@ function makePoolPanel(app) {
 
         row.appendChild(makeElement("span", "pool-name",
             item.catchable.name + "  \u00D7" + item.count));
-        row.appendChild(makeTag(capitaliseFirstLetter(item.catchable.rarity), item.catchable.rarity));
+        row.appendChild(makeCatchKindTag(item.catchable));
         row.appendChild(makeElement("span", "pool-percent",
             percent >= 1 ? percent.toFixed(1) + "%" : percent.toFixed(2) + "%"));
 
