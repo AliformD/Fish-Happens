@@ -3,7 +3,7 @@
     "id": "tackle_tray",
     "name": "Extra Tackle Tray",
     "description": "A second tray for the box. Five more places to put things you will never use.",
-    "cost": 350,
+    "cost": 385,
     "grows_store": "gear",
     "extra_slots": 5
   },
@@ -11,7 +11,7 @@
     "id": "gear_bag",
     "name": "Shoulder Gear Bag",
     "description": "Canvas, waterproof, and far heavier than it looks once it is full.",
-    "cost": 450,
+    "cost": 495,
     "grows_store": "gear",
     "extra_slots": 6,
     "requires_upgrade": "tackle_tray"
@@ -20,16 +20,61 @@
     "id": "rolling_gear_case",
     "name": "Rolling Gear Case",
     "description": "You have become the sort of person who wheels their fishing gear around.",
-    "cost": 550,
+    "cost": 605,
     "grows_store": "gear",
     "extra_slots": 8,
     "requires_upgrade": "gear_bag"
   },
   {
+    "id": "truck_toolbox",
+    "name": "Truck Bed Toolbox",
+    "description": "Bolted across the truck bed. Locks, mostly.",
+    "cost": 1100,
+    "grows_store": "gear",
+    "extra_slots": 8,
+    "requires_upgrade": "rolling_gear_case"
+  },
+  {
+    "id": "tackle_closet",
+    "name": "Tackle Closet",
+    "description": "The hall closet, reassigned. The coats have been told.",
+    "cost": 2200,
+    "grows_store": "gear",
+    "extra_slots": 10,
+    "requires_upgrade": "truck_toolbox"
+  },
+  {
+    "id": "garage_tackle_wall",
+    "name": "Garage Tackle Wall",
+    "description": "Pegboard from floor to ceiling. Every lure has an address.",
+    "cost": 4400,
+    "grows_store": "gear",
+    "extra_slots": 10,
+    "requires_upgrade": "tackle_closet"
+  },
+  {
+    "id": "gear_shed",
+    "name": "Gear Shed",
+    "description": "A whole shed out back, just for this. The neighbours have opinions.",
+    "cost": 8800,
+    "grows_store": "gear",
+    "extra_slots": 12,
+    "requires_upgrade": "garage_tackle_wall"
+  },
+  {
+    "id": "tackle_shop_backroom",
+    "name": "Tackle Shop Backroom",
+    "description": "You rent the back of the bait shop now. Earl gave you a key.",
+    "cost": 16500,
+    "grows_store": "gear",
+    "extra_slots": 14,
+    "requires_upgrade": "gear_shed"
+  },
+  {
     "id": "bait_cooler",
     "name": "Bait Cooler",
     "description": "Keeps live bait alive and cut bait from becoming a problem.",
-    "cost": 150,
+    "cost": 165,
     "grows_store": "bait",
     "extra_slots": 4
   },
@@ -37,16 +82,70 @@
     "id": "aerated_bait_tank",
     "name": "Aerated Bait Tank",
     "description": "Bubbles. Somehow this counts as equipment.",
-    "cost": 200,
+    "cost": 220,
     "grows_store": "bait",
     "extra_slots": 5,
     "requires_upgrade": "bait_cooler"
   },
   {
+    "id": "bait_fridge",
+    "name": "Bait Fridge",
+    "description": "A second fridge in the garage. Nobody else opens it twice.",
+    "cost": 400,
+    "grows_store": "bait",
+    "extra_slots": 5,
+    "requires_upgrade": "aerated_bait_tank"
+  },
+  {
+    "id": "minnow_barrel",
+    "name": "Minnow Barrel",
+    "description": "A blue barrel with a bubbler. Somehow always full.",
+    "cost": 750,
+    "grows_store": "bait",
+    "extra_slots": 6,
+    "requires_upgrade": "bait_fridge"
+  },
+  {
+    "id": "plumbed_bait_well",
+    "name": "Plumbed Bait Well",
+    "description": "Fresh water in, old water out, no more buckets.",
+    "cost": 1500,
+    "grows_store": "bait",
+    "extra_slots": 6,
+    "requires_upgrade": "minnow_barrel"
+  },
+  {
+    "id": "bait_chest_freezer",
+    "name": "Bait Chest Freezer",
+    "description": "Squid on the left, ice cream on the right. Labels matter.",
+    "cost": 3000,
+    "grows_store": "bait",
+    "extra_slots": 8,
+    "requires_upgrade": "plumbed_bait_well"
+  },
+  {
+    "id": "bait_shop_tank",
+    "name": "Bait Shop Tank",
+    "description": "A proper display tank, the kind with a light in the lid.",
+    "cost": 6000,
+    "grows_store": "bait",
+    "extra_slots": 8,
+    "requires_upgrade": "bait_chest_freezer"
+  },
+  {
+    "id": "walk_in_bait_cooler",
+    "name": "Walk-in Bait Cooler",
+    "description": "You can stand inside it. You should not stay there.",
+    "cost": 11000,
+    "grows_store": "bait",
+    "extra_slots": 10,
+    "requires_upgrade": "bait_shop_tank"
+  },
+  {
     "id": "bucket_and_stringer",
     "name": "Bucket and Stringer",
     "description": "Low technology, high capacity. Five more fish before you have to walk back.",
-    "cost": 300,
+    "cost": 330,
     "grows_store": "livewell",
     "extra_slots": 5
   },
@@ -54,7 +153,7 @@
     "id": "portable_livewell",
     "name": "Portable Livewell",
     "description": "A battery, a pump, and a lid that never quite shuts.",
-    "cost": 400,
+    "cost": 440,
     "grows_store": "livewell",
     "extra_slots": 6,
     "requires_upgrade": "bucket_and_stringer"
@@ -63,16 +162,61 @@
     "id": "insulated_hauler",
     "name": "Insulated Hauler",
     "description": "You can now stay out until the fish run out instead of the space.",
-    "cost": 500,
+    "cost": 550,
     "grows_store": "livewell",
     "extra_slots": 8,
     "requires_upgrade": "portable_livewell"
   },
   {
+    "id": "twin_livewell",
+    "name": "Twin Livewell",
+    "description": "Two tanks, two pumps, twice the room.",
+    "cost": 1100,
+    "grows_store": "livewell",
+    "extra_slots": 8,
+    "requires_upgrade": "insulated_hauler"
+  },
+  {
+    "id": "recirculating_tank",
+    "name": "Recirculating Tank",
+    "description": "Filters, chillers and a hum you stop hearing after an hour.",
+    "cost": 2200,
+    "grows_store": "livewell",
+    "extra_slots": 10,
+    "requires_upgrade": "twin_livewell"
+  },
+  {
+    "id": "chilled_fish_hold",
+    "name": "Chilled Fish Hold",
+    "description": "An insulated hold that keeps the catch cold all day.",
+    "cost": 4400,
+    "grows_store": "livewell",
+    "extra_slots": 10,
+    "requires_upgrade": "recirculating_tank"
+  },
+  {
+    "id": "slush_ice_hold",
+    "name": "Slush Ice Hold",
+    "description": "Salt water and crushed ice, the way the charter boats do it.",
+    "cost": 8800,
+    "grows_store": "livewell",
+    "extra_slots": 12,
+    "requires_upgrade": "chilled_fish_hold"
+  },
+  {
+    "id": "holding_pen",
+    "name": "Holding Pen",
+    "description": "A floating pen off the dock. Room for a very good day.",
+    "cost": 16500,
+    "grows_store": "livewell",
+    "extra_slots": 14,
+    "requires_upgrade": "slush_ice_hold"
+  },
+  {
     "id": "lake_wall_shelf",
     "name": "Lake Wall Shelf",
     "description": "A single extra shelf bolted in below the mantel.",
-    "cost": 3750,
+    "cost": 4125,
     "grows_store": "display_lake",
     "extra_slots": 1
   },
@@ -80,7 +224,7 @@
     "id": "lake_wall_extension",
     "name": "Lake Wall Extension",
     "description": "The shelf grows into a proper row.",
-    "cost": 6250,
+    "cost": 6875,
     "grows_store": "display_lake",
     "extra_slots": 1,
     "requires_upgrade": "lake_wall_shelf"
@@ -89,7 +233,7 @@
     "id": "lake_wall_annex",
     "name": "Lake Wall Annex",
     "description": "The whole wall, finished corner to corner.",
-    "cost": 10000,
+    "cost": 11000,
     "grows_store": "display_lake",
     "extra_slots": 1,
     "requires_upgrade": "lake_wall_extension"
@@ -98,7 +242,7 @@
     "id": "ocean_teak_shelf",
     "name": "Teak Shelf",
     "description": "One teak shelf screwed into the cabin wall.",
-    "cost": 4500,
+    "cost": 4950,
     "grows_store": "display_ocean",
     "extra_slots": 1
   },
@@ -106,7 +250,7 @@
     "id": "ocean_brass_rail",
     "name": "Brass Trophy Rail",
     "description": "A brass rail along the cabin wall, one more mount than the shelf alone.",
-    "cost": 6300,
+    "cost": 6930,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_teak_shelf"
@@ -115,7 +259,7 @@
     "id": "ocean_corner_mount",
     "name": "Corner Mount",
     "description": "The corner nobody was using for anything else.",
-    "cost": 8700,
+    "cost": 9570,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_brass_rail"
@@ -124,7 +268,7 @@
     "id": "ocean_second_row",
     "name": "Second Row",
     "description": "A second row above the first, up out of the spray.",
-    "cost": 11700,
+    "cost": 12870,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_corner_mount"
@@ -133,7 +277,7 @@
     "id": "ocean_cross_beam",
     "name": "Cabin Cross Beam",
     "description": "A beam run across the cabin ceiling, upside down and proud of it.",
-    "cost": 15750,
+    "cost": 17325,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_second_row"
@@ -142,7 +286,7 @@
     "id": "ocean_cabin_extension",
     "name": "Cabin Extension",
     "description": "The cabin wall itself, pushed out another foot.",
-    "cost": 21000,
+    "cost": 23100,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_cross_beam"
@@ -151,7 +295,7 @@
     "id": "ocean_stern_gallery",
     "name": "Stern Gallery",
     "description": "A gallery built onto the stern, glass on three sides.",
-    "cost": 27750,
+    "cost": 30525,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_cabin_extension"
@@ -160,7 +304,7 @@
     "id": "ocean_flying_bridge_rack",
     "name": "Flying Bridge Rack",
     "description": "A rack up on the flying bridge, where only the captain sees it first.",
-    "cost": 36000,
+    "cost": 39600,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_stern_gallery"
@@ -169,7 +313,7 @@
     "id": "ocean_tower_mount",
     "name": "Tuna Tower Mount",
     "description": "The tuna tower, put to a better use than spotting fish.",
-    "cost": 46500,
+    "cost": 51150,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_flying_bridge_rack"
@@ -178,7 +322,7 @@
     "id": "ocean_captains_wall",
     "name": "Captain's Wall",
     "description": "The captain's own cabin wall - the last open space left on the boat.",
-    "cost": 60000,
+    "cost": 66000,
     "grows_store": "display_ocean",
     "extra_slots": 1,
     "requires_upgrade": "ocean_tower_mount"

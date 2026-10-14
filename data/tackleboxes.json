@@ -4,6 +4,7 @@
     "name": "Creek Tackle Box",
     "cost": 25,
     "tier": "creek",
+    "art": "creek_tin",
     "slots": 1,
     "guaranteed": [
       {
@@ -30,6 +31,7 @@
     "name": "Creek Bait Box",
     "cost": 20,
     "tier": "creek",
+    "art": "creek_bait_cup",
     "slots": 1,
     "guaranteed": [
       {
@@ -56,6 +58,7 @@
     "name": "River Tackle Box",
     "cost": 100,
     "tier": "river",
+    "art": "river_plastic_box",
     "slots": 1,
     "guaranteed": [
       {
@@ -64,16 +67,16 @@
       }
     ],
     "rarity_odds": {
-      "common": 49,
-      "uncommon": 33,
-      "rare": 15,
+      "common": 55,
+      "uncommon": 30,
+      "rare": 12,
       "epic": 2,
       "legendary": 0.9,
       "mythic": 0.1
     },
     "pity": {
-      "rarity": "rare",
-      "after_boxes": 8
+      "rarity": "uncommon",
+      "after_boxes": 6
     },
     "description": "A proper plastic tackle box with a latch that works. One rod, reel or line with the backbone for moving water and river monsters."
   },
@@ -82,6 +85,7 @@
     "name": "River Bait Box",
     "cost": 50,
     "tier": "river",
+    "art": "river_minnow_bucket",
     "slots": 1,
     "guaranteed": [
       {
@@ -90,16 +94,16 @@
       }
     ],
     "rarity_odds": {
-      "common": 49,
-      "uncommon": 33,
-      "rare": 15,
+      "common": 55,
+      "uncommon": 30,
+      "rare": 12,
       "epic": 2,
       "legendary": 0.9,
       "mythic": 0.1
     },
     "pity": {
-      "rarity": "rare",
-      "after_boxes": 8
+      "rarity": "uncommon",
+      "after_boxes": 6
     },
     "description": "Crankbaits, drift rigs and something that smells awful. One bait, lure or rig for the rivers."
   },
@@ -108,6 +112,7 @@
     "name": "Lake Tackle Box",
     "cost": 250,
     "tier": "lake",
+    "art": "lake_hard_case",
     "slots": 1,
     "guaranteed": [
       {
@@ -116,16 +121,16 @@
       }
     ],
     "rarity_odds": {
-      "common": 30,
-      "uncommon": 40,
-      "rare": 18,
-      "epic": 8,
-      "legendary": 3,
-      "mythic": 1
+      "common": 55,
+      "uncommon": 30,
+      "rare": 12,
+      "epic": 2,
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
-      "rarity": "epic",
-      "after_boxes": 10
+      "rarity": "uncommon",
+      "after_boxes": 6
     },
     "description": "A hard case with trolling decals on the lid. One rod, reel or line for big open water and the deep drop-offs."
   },
@@ -134,6 +139,7 @@
     "name": "Lake Bait Box",
     "cost": 150,
     "tier": "lake",
+    "art": "lake_canvas_bag",
     "slots": 1,
     "guaranteed": [
       {
@@ -142,16 +148,16 @@
       }
     ],
     "rarity_odds": {
-      "common": 30,
-      "uncommon": 40,
-      "rare": 18,
-      "epic": 8,
-      "legendary": 3,
-      "mythic": 1
+      "common": 55,
+      "uncommon": 30,
+      "rare": 12,
+      "epic": 2,
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
-      "rarity": "epic",
-      "after_boxes": 10
+      "rarity": "uncommon",
+      "after_boxes": 6
     },
     "description": "Steel leaders, big swimbaits and downrigger clips. One bait, lure or rig for lake predators."
   },
@@ -160,6 +166,7 @@
     "name": "Offshore Tackle Crate",
     "cost": 1100,
     "tier": "ocean",
+    "art": "ocean_charter_crate",
     "slots": 1,
     "guaranteed": [
       {
@@ -168,16 +175,16 @@
       }
     ],
     "rarity_odds": {
-      "common": 15,
+      "common": 55,
       "uncommon": 30,
-      "rare": 30,
-      "epic": 17,
-      "legendary": 6,
-      "mythic": 2
+      "rare": 12,
+      "epic": 2,
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
-      "rarity": "legendary",
-      "after_boxes": 12
+      "rarity": "uncommon",
+      "after_boxes": 6
     },
     "description": "A salt-crusted crate off a charter boat. One rod, reel or line built for surf, reefs and blue water."
   },
@@ -186,6 +193,7 @@
     "name": "Saltwater Bait Cooler",
     "cost": 300,
     "tier": "ocean",
+    "art": "ocean_cooler",
     "slots": 1,
     "guaranteed": [
       {
@@ -194,16 +202,16 @@
       }
     ],
     "rarity_odds": {
-      "common": 15,
+      "common": 55,
       "uncommon": 30,
-      "rare": 30,
-      "epic": 17,
-      "legendary": 6,
-      "mythic": 2
+      "rare": 12,
+      "epic": 2,
+      "legendary": 0.9,
+      "mythic": 0.1
     },
     "pity": {
-      "rarity": "legendary",
-      "after_boxes": 12
+      "rarity": "uncommon",
+      "after_boxes": 6
     },
     "description": "A cooler full of ice, squid and heavy rigs. One bait, lure or rig for the ocean."
   }

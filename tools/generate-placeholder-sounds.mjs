@@ -406,6 +406,7 @@ const outDir = plainArguments[0] || defaultOutDir;
 mkdirSync(outDir, { recursive: true });
 
 // Musical notes used below, in Hz, so the recipes read as music.
+const C3 = 130.81, G3 = 196.00, E4 = 329.63, A4 = 440.00;
 const C4 = 261.63, F4 = 349.23, G4 = 392.00, B4 = 493.88;
 const C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880.00, B5 = 987.77;
 const C6 = 1046.50, D6 = 1174.66, E6 = 1318.51, G6 = 1567.98, A6 = 1760.00, C7 = 2093.00;
@@ -844,6 +845,124 @@ const SOUNDS = {
     // The pity slot. Deliberately NOT a rising run like the rarity reveals:
     // two notes together with a slow, soft start - settling rather than
     // surprising. It was always coming; it should not sound like luck.
+    // --- The longer opening (Angel, 2026-10-14) ----------------------------
+    // A longer rattle, one tick per rarity colour as the light cycles, a
+    // sweep for the extra lap, the settle, a bigger lid burst, and a drum
+    // roll + fanfare for a bonus item. The rarity chimes above stay as they
+    // are.
+
+
+    // A longer rattle that speeds up and gets louder, over a low rumble that
+    // climbs, so the box sounds like it's fighting to open.
+    crate_rattle_long: {
+        duration: 1.5, peak: 0.8, room: { wet: 0.2, size: 0.65 },
+        build: function (desk) {
+            let at = 0.01;
+            let gap = 0.16;
+            let loud = 0.18;
+            while (at < 1.3) {
+                const pitch = 800 + desk.random() * 260;
+                desk.noise(at, 0.05, "bandpass", pitch, pitch * 0.8, loud, 4);
+                desk.tone(at, 150 + desk.random() * 30, 0.06, "triangle", loud * 0.45, 0.8);
+                at += gap + desk.random() * 0.02;
+                gap = Math.max(0.045, gap * 0.86);
+                loud = Math.min(0.45, loud * 1.08);
+            }
+            desk.tone(0.0, 55, 1.35, "sine", 0.25, 1.6, 0.9);
+            desk.noise(0.2, 1.1, "lowpass", 200, 900, 0.08, 0.8);
+        }
+    },
+
+    // One tick per colour while the light cycles: a short pluck, one note per
+    // rarity (common lowest, mythic highest) so you can hear the ladder.
+    crate_tick_common:    { duration: 0.35, peak: 0.55, build: desk => { desk.tone(0.003, C5, 0.12, "triangle", 0.3); desk.noise(0.003, 0.012, "bandpass", 3000, 2600, 0.15, 5); } },
+    crate_tick_uncommon:  { duration: 0.35, peak: 0.55, build: desk => { desk.tone(0.003, D5, 0.12, "triangle", 0.3); desk.noise(0.003, 0.012, "bandpass", 3200, 2800, 0.15, 5); } },
+    crate_tick_rare:      { duration: 0.35, peak: 0.55, build: desk => { desk.tone(0.003, E5, 0.12, "triangle", 0.3); desk.noise(0.003, 0.012, "bandpass", 3400, 3000, 0.15, 5); } },
+    crate_tick_epic:      { duration: 0.35, peak: 0.55, build: desk => { desk.tone(0.003, G5, 0.12, "triangle", 0.3); desk.noise(0.003, 0.012, "bandpass", 3600, 3200, 0.15, 5); } },
+    crate_tick_legendary: { duration: 0.35, peak: 0.55, build: desk => { desk.tone(0.003, A5, 0.12, "triangle", 0.3); desk.noise(0.003, 0.012, "bandpass", 3800, 3400, 0.15, 5); } },
+    crate_tick_mythic:    { duration: 0.35, peak: 0.55, build: desk => { desk.tone(0.003, C6, 0.12, "triangle", 0.3); desk.noise(0.003, 0.012, "bandpass", 4000, 3600, 0.15, 5); } },
+
+    // The colour locking in: a deep thump, a bright metal clang and a swell
+    // of air, the "this is the one" moment.
+    crate_settle: {
+        duration: 1.3, peak: 0.85, room: { wet: 0.4, size: 0.78 },
+        build: function (desk) {
+            desk.tone(0.003, 110, 0.35, "sine", 0.6, 0.45);
+            desk.noise(0.003, 0.08, "lowpass", 900, 200, 0.4, 0.8);
+            desk.bell(0.01, G4, 0.18, 1.0);
+            desk.bell(0.01, C5 * 1.5, 0.08, 0.8);
+            desk.noise(0.02, 0.7, "highpass", 3000, 9000, 0.05, 0.5);
+        }
+    },
+
+    // The lid bursting open: a short creak, then a big whoosh up and a
+    // rising tone, bigger than today's.
+    crate_burst_open: {
+        duration: 1.2, peak: 0.8, room: { wet: 0.3, size: 0.75 },
+        build: function (desk) {
+            desk.whine(0.0, 0.22, 160, 230, 1100, 6, 0.1, 30, 0.6);
+            desk.noise(0.15, 0.55, "bandpass", 400, 5000, 0.35, 1.1);
+            desk.tone(0.18, 220, 0.6, "sine", 0.22, 4, 0.04);
+            desk.tone(0.18, 330, 0.6, "triangle", 0.08, 4, 0.04);
+            desk.shimmer(0.55, 0.6, 0.04);
+        }
+    },
+
+    // Before a bonus: the box shakes again with a drum roll that grows.
+    crate_bonus_drumroll: {
+        duration: 1.6, peak: 0.75, room: { wet: 0.25, size: 0.7 },
+        build: function (desk) {
+            let at = 0.0;
+            let i = 0;
+            while (at < 1.4) {
+                const loud = 0.08 + 0.32 * (at / 1.4);
+                desk.noise(at, 0.035, "bandpass", 1800 + desk.random() * 500, 1500, loud, 1.5);
+                at += 0.045 - Math.min(0.015, at * 0.012);
+                i += 1;
+            }
+            desk.tone(0.0, 70, 1.4, "sine", 0.2, 1.8, 1.0);
+            desk.noise(1.38, 0.12, "lowpass", 600, 150, 0.5, 0.8);
+            desk.tone(1.38, 90, 0.25, "sine", 0.6, 0.5);
+        }
+    },
+
+    // The bonus itself: a full fanfare. Brassy chord stabs "ta-ta-taaa",
+    // a run of bells on top, a low chord under it, and a long sparkle.
+    crate_bonus_fanfare: {
+        duration: 2.8, peak: 0.85, room: { wet: 0.45, size: 0.8 },
+        build: function (desk) {
+            const stab = function (at, root, length) {
+                [1, 1.25, 1.5].forEach(function (ratio) {
+                    desk.tone(at, root * ratio, length, "sawtooth", 0.06, 1, 0.02);
+                    desk.tone(at, root * ratio, length, "triangle", 0.12, 1, 0.02);
+                });
+            };
+            stab(0.0, C5, 0.12);
+            stab(0.16, C5, 0.12);
+            stab(0.32, F4 * 1.0, 0.14);
+            stab(0.5, G4 * 1.333, 1.2);
+            desk.tone(0.5, C3, 1.4, "triangle", 0.18, 1, 0.05);
+            desk.tone(0.5, G3, 1.4, "triangle", 0.12, 1, 0.05);
+            [C6, E6, G6, C7, G6, C7].forEach(function (note, i) {
+                desk.bell(0.55 + i * 0.07, note, 0.1, 1.2);
+            });
+            desk.shimmer(0.5, 1.8, 0.045);
+            for (let i = 0; i < 8; i++) {
+                const notes = [C6, E6, G6, C7];
+                desk.bell(1.0 + i * 0.11 + desk.random() * 0.04, notes[Math.floor(desk.random() * 4)], 0.04, 0.6);
+            }
+        }
+    },
+
+    // A soft rising "it's still going" sweep under an extra lap of colours.
+    crate_extra_lap: {
+        duration: 1.0, peak: 0.5, room: { wet: 0.3, size: 0.75 },
+        build: function (desk) {
+            desk.noise(0.0, 0.9, "bandpass", 300, 4000, 0.2, 2);
+            desk.tone(0.0, A4, 0.9, "sine", 0.08, 2, 0.4);
+        }
+    },
+
     crate_pity: {
         duration: 1.3, peak: 0.65, room: { wet: 0.35, size: 0.72 },
         build: function (desk) {

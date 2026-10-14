@@ -495,6 +495,10 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId, se
 
     if (wearableInstance) {
         card.appendChild(makeConditionBar(app.store, wearableInstance, entry));
+        const repairRow = makeRepairRow(app, entry, wearableInstance, displayRarity);
+        if (repairRow) {
+            card.appendChild(repairRow);
+        }
     }
 
     // Gear is sellable, at a fraction of its value. (Design spec section 14,
@@ -547,6 +551,49 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId, se
     }
 
     return card;
+}
+
+/**
+ * Repair for one worn rod, reel or line (Angel, 2026-10-14): trade in spare
+ * copies of the exact same piece, at the same rarity or lower, to bring it
+ * back to full. A button when the spares are there; a short hint when it is
+ * worn and you own at least one spare or it is running low; nothing at all
+ * on gear in full condition, so cards stay tidy.
+ */
+function makeRepairRow(app, entry, instance, rarity) {
+    const repair = describeRepair(app.store, app.gameState, instance.instanceId);
+    if (repair.reason === "off" || repair.reason === "full" || repair.reason === "not_wearable") {
+        return null;
+    }
+
+    if (repair.canRepair) {
+        return makeButton("Repair with " + repair.needed + " spares", "primary-button repair-button", function () {
+            const spares = listRepairSpares(app.store, app.gameState, instance.instanceId).slice(0, repair.needed);
+            const spareWords = spares.map(spare => capitaliseFirstLetter(effectiveGearRarity(entry, spare) || "")).join(" and ");
+            const confirmed = window.confirm("Trade in " + repair.needed + " spare " + entry.name
+                + " (" + spareWords + ") to repair this one to full condition? The spares are used up.");
+            if (!confirmed) {
+                return;
+            }
+            const result = repairGear(app.store, app.gameState, instance.instanceId);
+            if (!result.ok) {
+                window.alert(result.message);
+            } else {
+                playSound(app, "ui_confirm");
+            }
+            app.save();
+            app.refresh();
+        });
+    }
+
+    const isLow = describeConditionFraction(app.store, instance, entry).isLow;
+    if (repair.sparesOwned === 0 && !isLow) {
+        return null;
+    }
+    return makeElement("p", "hint repair-hint",
+        "Repair needs " + repair.needed + " spare " + entry.name + " at "
+        + (rarity ? capitaliseFirstLetter(rarity) : "this rarity") + " or lower. You have "
+        + repair.sparesOwned + ".");
 }
 
 /**
