@@ -23,7 +23,11 @@
 //
 // Every painter works in page pixels. Sizes come from the bound geometry:
 // W is the width, H the height the action is laid out in (the part not
-// covered by the catch panel), horizonY where water meets sky.
+// covered by the catch panel), horizonY where water meets sky, and B the
+// very bottom of the picture. On the Fish tab B and H are the same; in a
+// catch the panel covers the water below H, but the picture still runs on
+// down to B around and under it, so the ground you stand on must too
+// (Angel, 2026-10-14: open water under your feet looked funny).
 // ---------------------------------------------------------------------------
 
 const VenueScenery = (function () {
@@ -35,6 +39,7 @@ const VenueScenery = (function () {
     let W = 0;
     let H = 0;
     let horizonY = 0;
+    let B = 0;
     let venue = null;
     let skyAtHorizon = "#9fc9c2";
 
@@ -43,6 +48,7 @@ const VenueScenery = (function () {
         W = geometry.width;
         H = geometry.height;
         horizonY = geometry.horizonY;
+        B = Math.max(H, geometry.bottom || H);
         venue = scene;
         skyAtHorizon = geometry.skyAtHorizon || skyAtHorizon;
     }
@@ -147,6 +153,56 @@ const VenueScenery = (function () {
         }
     }
 
+    // Where a river bank's "reach" runs: from the screen edge, curving away
+    // to the bend at the horizon. Its painter and waterClip (which keeps
+    // the ripples off it) both use this.
+    function reachShape(o) {
+        const right = o.side === "right";
+        const endX = W * o.end, edgeY = waterY(o.reach);
+        const edgeX = right ? W : 0;
+        const cx = edgeX + (endX - edgeX) * 0.3, cy = horizonY + (edgeY - horizonY) * (o.bulge || 0.3);
+        return {
+            right: right, endX: endX, edgeX: edgeX, edgeY: edgeY, cx: cx, cy: cy, treeTop: H * 0.14,
+            at: function (t) {
+                const u = 1 - t;
+                return { x: u * u * edgeX + 2 * u * t * cx + t * t * endX, y: u * u * edgeY + 2 * u * t * cy + t * t * horizonY };
+            }
+        };
+    }
+    function reachTreeHeight(shape, t, i) {
+        return shape.treeTop * (1 - t * 0.8) * (0.75 + rnd(i + (shape.right ? 300 : 0)) * 0.5);
+    }
+
+    // The land of every "reach" in a scene, as one shape: the bank itself
+    // and the trees leaning out over the water from it. The ripples and
+    // the current are painted every frame on top of the background, so
+    // without this they ran straight across the banks and their trees and
+    // the river looked painted over the land (Angel, 2026-10-14).
+    function reachLand(scene) {
+        const land = new Path2D();
+        let any = false;
+        listOf(scene.far).forEach(function (block) {
+            if (!Array.isArray(block) || block[0] !== "reach") return;
+            any = true;
+            const shape = reachShape(block[1] || {});
+            const out = shape.right ? -1 : 1;
+            land.moveTo(shape.edgeX, B);
+            land.lineTo(shape.edgeX, shape.edgeY + 6);
+            // The bank's edge, pushed out over the water as far as the
+            // tallest trees standing on it can lean.
+            const STEPS = 40;
+            for (let k = 0; k <= STEPS; k++) {
+                const t = k / STEPS, p = shape.at(t);
+                const lean = shape.treeTop * (1 - t * 0.8) * 1.25 * 0.45;
+                land.lineTo(p.x + out * lean, Math.min(p.y + 3, shape.edgeY + 6));
+            }
+            land.lineTo(shape.endX + out * 4, horizonY - 2);
+            land.lineTo(shape.edgeX, horizonY - 2);
+            land.closePath();
+        });
+        return any ? land : null;
+    }
+
     const FAR = {
         treeline(c, o) {
             const h = H * o.height, base = horizonY - H * (o.lift || 0);
@@ -207,15 +263,8 @@ const VenueScenery = (function () {
             // where the river bends out of sight at the horizon. Both banks
             // together show the water going somewhere, which is what makes
             // it read as a RIVER rather than a lake.
-            const right = o.side === "right";
-            const endX = W * o.end, edgeY = waterY(o.reach);
-            const edgeX = right ? W : 0;
-            const cx = edgeX + (endX - edgeX) * 0.3, cy = horizonY + (edgeY - horizonY) * (o.bulge || 0.3);
-            const treeTop = H * 0.14;
-            function at(t) {
-                const u = 1 - t;
-                return { x: u * u * edgeX + 2 * u * t * cx + t * t * endX, y: u * u * edgeY + 2 * u * t * cy + t * t * horizonY };
-            }
+            const shape = reachShape(o), right = shape.right, at = shape.at;
+            const edgeX = shape.edgeX, edgeY = shape.edgeY, endX = shape.endX, cx = shape.cx, cy = shape.cy;
             c.fillStyle = o.ground;
             c.beginPath(); c.moveTo(edgeX, edgeY + 6); c.quadraticCurveTo(cx, cy, endX, horizonY);
             c.lineTo(edgeX, horizonY); c.closePath(); c.fill();
@@ -229,7 +278,7 @@ const VenueScenery = (function () {
                 const share = i / 21;
                 const t = share * share * 0.25 + share * 0.75;
                 const p = at(t);
-                const h = treeTop * (1 - t * 0.8) * (0.75 + rnd(i + (right ? 300 : 0)) * 0.5);
+                const h = reachTreeHeight(shape, t, i);
                 const x = p.x + (right ? 1 : -1) * h * 0.25;
                 const style = o.cypress && rnd(i + 11) > 0.6 ? "cypress" : o.style;
                 tree(c, style, x, p.y - 1, h, hazed(o.colour, t * 0.35), i + 50 + (right ? 300 : 0));
@@ -406,6 +455,16 @@ const VenueScenery = (function () {
     };
 
     // ---- Near-side building blocks (painted once into the foreground) ---
+    // The bit of shore a pile of rocks sits on, in the near corner, running
+    // down to the very bottom - so the rocks are on land, not floating.
+    // Below H (under the catch panel) the shoreline keeps sloping out, so
+    // it never ends in a hard straight edge.
+    function shore(c, share, colour) {
+        c.fillStyle = colour;
+        c.beginPath(); c.moveTo(0, H * 0.92); c.quadraticCurveTo(W * share * 0.6, H * 0.93, W * share, H);
+        c.lineTo(W * share + (B - H) * 0.35, B); c.lineTo(0, B); c.closePath(); c.fill();
+    }
+
     const NEAR = {
         branch(c) {
             // An overhanging branch from the top left, dripping with
@@ -441,11 +500,12 @@ const VenueScenery = (function () {
             // A shelf of pale limestone right at your feet, across the whole
             // bottom of the picture, with grass on top. The water is just a
             // narrow strip between two banks: a SMALL creek.
+            // It runs on down to the very bottom (B), under the catch panel.
             const y0 = H * 0.9, y1 = H * 0.935;
             c.fillStyle = "#c9bc98"; c.beginPath(); c.moveTo(0, y0);
             for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, y0 + (y1 - y0) * (x / W) + Math.sin(x * 0.05) * 3 + rnd(x) * 3);
-            c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill();
-            c.fillStyle = "#a89a78"; c.fillRect(0, H * 0.975, W, H * 0.025);
+            c.lineTo(W, B); c.lineTo(0, B); c.closePath(); c.fill();
+            c.fillStyle = "#a89a78"; c.fillRect(0, H * 0.975, W, B - H * 0.975);
             c.strokeStyle = "rgba(90,80,60,0.5)"; c.lineWidth = 1.2; c.beginPath();
             for (let x = 0; x < W; x += 26) { c.moveTo(x, H * (0.955 + rnd(x) * 0.015)); c.lineTo(x + 14, H * (0.957 + rnd(x + 3) * 0.015)); }
             c.stroke();
@@ -473,7 +533,7 @@ const VenueScenery = (function () {
         reeds(c, o) {
             c.strokeStyle = o.colour; c.lineWidth = 2; c.lineCap = "round"; c.beginPath();
             for (let i = 0; i < 34; i++) {
-                const x = W * 0.2 * rnd(i + 3) - 5, base = H + 4, h = H * (0.12 + rnd(i + 4) * 0.14);
+                const x = W * 0.2 * rnd(i + 3) - 5, base = B + 4, h = H * (0.12 + rnd(i + 4) * 0.14) + B - H;
                 c.moveTo(x, base); c.quadraticCurveTo(x + 4, base - h * 0.6, x + (rnd(i) - 0.3) * 18, base - h);
             }
             c.stroke();
@@ -482,7 +542,7 @@ const VenueScenery = (function () {
         },
         grass(c, o) {
             c.fillStyle = "#1a2a16";
-            c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.12, H * 0.92, W * 0.22, H); c.lineTo(0, H); c.fill();
+            c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.12, H * 0.92, W * 0.22, H); c.lineTo(W * 0.22 + (B - H) * 0.35, B); c.lineTo(0, B); c.fill();
             c.strokeStyle = o.colour; c.lineWidth = 1.5; c.beginPath();
             for (let i = 0; i < 40; i++) { const x = W * 0.2 * rnd(i), base = H * 0.92 + rnd(i + 1) * H * 0.08; c.moveTo(x, base); c.lineTo(x + (rnd(i + 2) - 0.5) * 10, base - H * (0.03 + rnd(i + 3) * 0.05)); }
             c.stroke();
@@ -491,7 +551,7 @@ const VenueScenery = (function () {
             c.strokeStyle = o.colour; c.lineWidth = 1.6; c.beginPath();
             const heads = [];
             for (let i = 0; i < 16; i++) {
-                const x = W * 0.18 * rnd(i + 3), base = H + 2, h = H * (0.18 + rnd(i + 4) * 0.12), tip = x + (rnd(i) - 0.4) * 30;
+                const x = W * 0.18 * rnd(i + 3), base = B + 2, h = H * (0.18 + rnd(i + 4) * 0.12) + B - H, tip = x + (rnd(i) - 0.4) * 30;
                 c.moveTo(x, base); c.quadraticCurveTo(x + 2, base - h * 0.5, tip, base - h); heads.push([tip, base - h]);
             }
             c.stroke();
@@ -512,6 +572,7 @@ const VenueScenery = (function () {
             c.fillStyle = "#e8d8e0"; c.beginPath(); c.arc(W * 0.12, H * 0.86, 5, 0, 7); c.fill();
         },
         rocks(c, o) {
+            shore(c, 0.3, "#142222");
             for (let i = 0; i < 6; i++) {
                 const x = W * 0.25 * rnd(i + 1), y = H * (0.9 + rnd(i + 2) * 0.1), s = W * (0.05 + rnd(i) * 0.06);
                 c.fillStyle = i % 2 ? o.colour : "#243434"; c.beginPath(); c.ellipse(x, y, s, s * 0.6, 0, Math.PI, 0); c.fill();
@@ -519,15 +580,17 @@ const VenueScenery = (function () {
         },
         sand(c, o) {
             c.fillStyle = o.colour;
-            c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.14, H * 0.92, W * 0.26, H); c.lineTo(0, H); c.fill();
+            c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.14, H * 0.92, W * 0.26, H); c.lineTo(W * 0.26 + (B - H) * 0.35, B); c.lineTo(0, B); c.fill();
             c.strokeStyle = "rgba(234,244,242,0.4)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.14, H * 0.92, W * 0.26, H); c.stroke();
         },
         boulder(c, o) {
+            shore(c, 0.3, "#34342e");
             c.fillStyle = o.colour; c.beginPath(); c.ellipse(W * 0.05, H * 0.98, W * 0.2, H * 0.1, 0, Math.PI, 0); c.fill();
             c.fillStyle = "#5c5c54"; c.beginPath(); c.ellipse(W * 0.2, H, W * 0.1, H * 0.05, 0, Math.PI, 0); c.fill();
         },
         tetrapods(c) {
             // The four-legged concrete blocks piled on Japanese breakwaters.
+            shore(c, 0.32, "#46463f");
             c.lineCap = "round";
             for (let i = 0; i < 6; i++) {
                 const x = W * 0.28 * rnd(i + 1), y = H * (0.9 + rnd(i + 2) * 0.1), s = W * 0.055;
@@ -539,6 +602,7 @@ const VenueScenery = (function () {
             }
         },
         blackrocks(c) {
+            shore(c, 0.36, "#0b1012");
             for (let i = 0; i < 9; i++) {
                 const x = W * 0.32 * rnd(i + 1), y = H * (0.86 + rnd(i + 2) * 0.14), s = W * (0.05 + rnd(i) * 0.05);
                 c.fillStyle = i % 2 ? "#0e1416" : "#1a2224"; c.beginPath(); c.moveTo(x - s, y + s * 0.4); c.lineTo(x - s * 0.5, y - s * 0.6); c.lineTo(x + s * 0.4, y - s * 0.7); c.lineTo(x + s, y + s * 0.4); c.fill();
@@ -548,6 +612,8 @@ const VenueScenery = (function () {
             // You are standing in a boat: its gunwale across the bottom.
             c.fillStyle = "#e6e2d8"; c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.5, H * 0.95, W, H * 0.97); c.lineTo(W, H); c.lineTo(0, H); c.fill();
             c.fillStyle = "#2a5a7a"; c.fillRect(0, H * 0.985, W, H * 0.015);
+            // The deck you stand on, down to the bottom under the panel.
+            c.fillStyle = "#b8b2a6"; c.fillRect(0, H, W, B - H);
             c.strokeStyle = "#a0a8aa"; c.lineWidth = 3; c.beginPath(); c.moveTo(0, H * 0.87); c.quadraticCurveTo(W * 0.5, H * 0.92, W, H * 0.945); c.stroke();
             c.lineWidth = 2; c.beginPath(); c.moveTo(W * 0.12, H * 0.875); c.lineTo(W * 0.12, H * 0.91); c.moveTo(W * 0.45, H * 0.905); c.lineTo(W * 0.45, H * 0.94); c.stroke();
         },
@@ -1065,6 +1131,18 @@ const VenueScenery = (function () {
         paintNear: function (context, geometry, scene, look) {
             bind(context, geometry, scene);
             paintBlocks(NEAR, context, scene.near);
+        },
+        // Where the open water is (a Path2D in page pixels), for clipping
+        // the ripples, or null when the whole width below the horizon is
+        // water. Painted once with the background, not every frame.
+        waterClip: function (geometry, scene) {
+            bind(null, geometry, scene);
+            const land = reachLand(scene);
+            if (!land) return null;
+            const water = new Path2D();
+            water.rect(0, horizonY - 2, W, B - horizonY + 2);
+            water.addPath(land);
+            return water;
         },
         hasNear: function (scene) {
             return listOf(scene && scene.near).length > 0;
