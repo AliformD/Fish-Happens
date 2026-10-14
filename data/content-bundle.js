@@ -586,6 +586,12 @@ defineContent("boats.json", [
     "cost": 250000,
     "size": 6,
     "look": "yacht",
+    "views": [
+      "bow",
+      "starboard",
+      "stern",
+      "port"
+    ],
     "launch_tiers": [
       "ocean"
     ],

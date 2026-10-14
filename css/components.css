@@ -235,6 +235,49 @@ a.secondary-button {
     pointer-events: auto;
 }
 
+/* Walking round the yacht (makeBoatSidePicker in view-fishing.js): an arrow
+   at each side of the water and the name of the side you're on, top centre. */
+.boat-side-picker {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.boat-side-name {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(6, 20, 26, 0.6);
+    color: #f1ebde;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.boat-side-arrow {
+    position: absolute;
+    top: 42%;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 55, 0.7);
+    background: rgba(6, 20, 26, 0.55);
+    color: #f1ebde;
+    font-size: 1.8rem;
+    line-height: 1;
+    pointer-events: auto;
+}
+
+.boat-side-left {
+    left: 10px;
+}
+
+.boat-side-right {
+    right: 10px;
+}
+
 /* The big one: a round button with a soft ring pulsing out of it, like a
    ripple from a bobber. */
 .cast-button {

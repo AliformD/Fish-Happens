@@ -745,6 +745,51 @@ function findBoatFishedFrom(store, gameState) {
     return smallest[0] || inBoat;
 }
 
+// The sides of a boat you can fish from, going round clockwise from the
+// front: the front (bow), the right side (starboard), the back (stern) and
+// the left side (port). A boat lists the ones it has in boats.json "views";
+// a boat without that list only has the front. (Angel, 2026-10-14: walk
+// round the yacht and cast from any side, to make it worth saving up for.)
+const BOAT_VIEWS = ["bow", "starboard", "stern", "port"];
+const BOAT_VIEW_NAMES = { bow: "Front of the boat", starboard: "Right side", stern: "Back of the boat", port: "Left side" };
+
+/**
+ * The sides of this boat you can fish from, in order round the boat.
+ * Always at least the front.
+ */
+function listBoatViews(boat) {
+    const own = boat && Array.isArray(boat.views) ? boat.views : [];
+    const views = BOAT_VIEWS.filter(view => own.includes(view));
+    return views.includes("bow") ? views : ["bow"].concat(views);
+}
+
+/**
+ * Which side of the boat you're fishing from right now: the one you picked
+ * (gameState.boatView) if the boat you're on has it, else the front.
+ * { boat, view, views } - boat is null on the shore.
+ */
+function findBoatView(store, gameState) {
+    const boat = findBoatFishedFrom(store, gameState);
+    const views = listBoatViews(boat);
+    const view = views.includes(gameState.boatView) ? gameState.boatView : "bow";
+    return { boat: boat, view: boat ? view : "bow", views: views };
+}
+
+/**
+ * Walks round the boat one side (step 1 = clockwise, to the right; -1 = to
+ * the left). Only a look: it changes nothing about what bites.
+ */
+function turnBoatView(store, gameState, step) {
+    const here = findBoatView(store, gameState);
+    if (!here.boat || here.views.length < 2) {
+        return { ok: false, message: "There's only one side to fish from here." };
+    }
+    const at = here.views.indexOf(here.view);
+    const next = here.views[(at + (step < 0 ? here.views.length - 1 : 1)) % here.views.length];
+    gameState.boatView = next;
+    return { ok: true, view: next, message: BOAT_VIEW_NAMES[next] + "." };
+}
+
 /**
  * Clears a rental the moment it stops applying. Called from refreshWorld, so
  * this is also what makes travelling end a rental for free: travelToLocation

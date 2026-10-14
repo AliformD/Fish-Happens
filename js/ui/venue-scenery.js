@@ -621,7 +621,7 @@ const VenueScenery = (function () {
         boat(c, o) {
             // Your own boat, seen from inside (js/ui/boat-deck.js). Only
             // ever put here by sceneFromBoat (js/game/venue-scene.js).
-            if (typeof BoatDeck !== "undefined") BoatDeck.paint(c, W, H, B, o.look, lookTime);
+            if (typeof BoatDeck !== "undefined") BoatDeck.paint(c, W, H, B, o.look, lookTime, o.view);
         },
         frond(c) {
             c.strokeStyle = "#163222"; c.lineWidth = 3; c.lineCap = "round";
@@ -1375,10 +1375,11 @@ const VenueScenery = (function () {
             // The Offshore Wreck: a scrap of bait on your boat rail. Tap it:
             // a gull lands next to it, then squawks at you, then grabs the
             // scrap and flies off with it.
-            box() { return gullRailY() !== null ? box(W * 0.84, gullRailY() - 6, Math.max(56, W * 0.2), 44) : null; },
+            box() { const spot = gullRailSpot(); return spot ? box(spot.x, spot.y - 6, Math.max(56, W * 0.2), 44) : null; },
             paint(pose, s) {
-                if (gullRailY() === null) return;
-                const n = nz(), x = W * 0.84, y = gullRailY();
+                const spot = gullRailSpot();
+                if (!spot) return;
+                const n = nz(), x = spot.x, y = spot.y;
                 const scrap = function (sx, sy) { ctx.fillStyle = "#b8a8a0"; ctx.beginPath(); ctx.ellipse(sx, sy - 1.5 * n, 3 * n, 1.5 * n, 0.2, 0, 7); ctx.fill(); ctx.fillStyle = "#d84a4a"; ctx.fillRect(sx + 1.5 * n, sy - 2.2 * n, 1.2 * n, 1.2 * n); };
                 if (pose.phase === "rest") { scrap(x, y); return; }
                 if (pose.phase === "wiggle") {
@@ -1495,14 +1496,14 @@ const VenueScenery = (function () {
     function sz0() {
         return Math.max(0.9, Math.min(1.6, H / 300)) * 0.75;
     }
-    // Where on the boat rail the gull's scrap sits (the rail's own curve):
+    // Where on the boat rail the gull's scrap sits ({ x, y }, on the rail's own curve):
     // your own boat's when you're out in one, else the charter boat's rail,
     // else null (no rail here).
-    function gullRailY() {
-        if (venue && venue.boat && typeof BoatDeck !== "undefined") return BoatDeck.railY(W, H, B, venue.boat, W * 0.84);
+    function gullRailSpot() {
+        if (venue && venue.boat && typeof BoatDeck !== "undefined") return BoatDeck.railSpot(W, H, B, venue.boat, venue.boatView);
         if (!block("near", "boatrail")) return null;
         const t = 0.84;
-        return (1 - t) * (1 - t) * H * 0.87 + 2 * t * (1 - t) * H * 0.92 + t * t * H * 0.945;
+        return { x: W * t, y: (1 - t) * (1 - t) * H * 0.87 + 2 * t * (1 - t) * H * 0.92 + t * t * H * 0.945 };
     }
     // Both crabs: a hole in the sand you can tap, eyes, a wave, then off.
     function crabToy(pose, s, colour, ghost) {

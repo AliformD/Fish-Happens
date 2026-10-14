@@ -114,7 +114,7 @@ const NAMES_THE_TOOLS_USE = [
     "buyUpgrade", "playerOwnsUpgrade", "upgradeIsAvailable", "describeUpgradeChain",
     "buyBoat", "playerOwnsBoat", "boatIsAvailable", "describeBoatChain", "hasReachedOceanTier",
     "boardBoat", "leaveBoat", "sellBoat", "computeBoatSellPrice", "findBoatSizeNeeded", "findBoatSizeHere",
-    "boatCanLaunchAt", "findRentalBoatSize", "findBoatFishedFrom",
+    "boatCanLaunchAt", "findRentalBoatSize", "findBoatFishedFrom", "BOAT_VIEWS", "BOAT_VIEW_NAMES", "listBoatViews", "findBoatView", "turnBoatView",
     "buyBait", "baitShelfPrice", "baitSellPrice", "baitCanBeSold", "sellBaitStack", "sellGear", "gearSellPrice", "gearCanBeSold", "gearSellChoicesByRarity",
     "claimEmergencyGear", "takeNextInstanceId",
     "saveCurrentSetup", "loadSavedSetup", "deleteSavedSetup",

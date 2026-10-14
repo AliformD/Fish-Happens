@@ -91,7 +91,7 @@ const {
     getTitleConfig, describeTitleName, listTitles, hasEarnedTitle, getEquippedTitleLocation,
     isTitleActiveHere, equipTitle, computeTitleSellBonus, computeBoatRentalCost, computeBoatPurchaseCost,
     WILDLIFE_ANIMALS, WILDLIFE_ANIMALS_WITH_CALLS, getWildlifeConfig, wildlifeAnimalsAt, wildlifeCallAt, rollWildlifeWaitMs, pickWildlifeAnimal, rollWildlife,
-    VENUE_SCENE_BLOCKS, findVenueSceneProblems, VENUE_SCENE_AFLOAT, sceneFromBoat, findBoatFishedFrom, findRentalBoatSize, boatCanLaunchAt,
+    VENUE_SCENE_BLOCKS, findVenueSceneProblems, VENUE_SCENE_AFLOAT, sceneFromBoat, findBoatFishedFrom, BOAT_VIEWS, listBoatViews, findBoatView, turnBoatView, findRentalBoatSize, boatCanLaunchAt,
     LEDGER_CATEGORIES, recordMoney, findLedgerDay, summariseLedgerDay, summariseToday,
     listPastLedgerDays, describeDayRecap,
     getTankLookState, unlockMasteredTankLooks, listTankLooks, chooseTankLook, getChosenTankLook,
@@ -11759,6 +11759,39 @@ group("Fish looks and the livewell tank (Angel, 2026-10-12)");
             return near[near.length - 1] === "boat" && afloat.boat === "raft"
                 && near.every(name => name === "boat" || VENUE_SCENE_AFLOAT.includes(name))
                 && toyOk && sceneFromBoat(scene, null) === scene && place.scene === scene;
+        }));
+
+    // Walking round the yacht (Angel, 2026-10-14): only a look, never the fish.
+    check("boats list only sides the game knows, and every boat has its front",
+        store.lists.boats.every(boat => (boat.views || []).every(view => BOAT_VIEWS.includes(view))
+            && listBoatViews(boat)[0] === "bow"));
+    check("arrows walk round a boat with several sides and back to the front; other boats stay at the front",
+        (function () {
+            const many = store.lists.boats.find(boat => listBoatViews(boat).length > 1);
+            const one = store.lists.boats.find(boat => listBoatViews(boat).length === 1 && (boat.launch_tiers || []).includes("ocean"));
+            const state = createNewGameState(store);
+            state.world.location = store.lists.locations.find(place => place.tier === "ocean").id;
+            state.boats = [many.id, one.id];
+            state.boardedBoat = many.id;
+            const seen = [findBoatView(store, state).view];
+            for (let k = 0; k < listBoatViews(many).length; k++) {
+                turnBoatView(store, state, 1);
+                seen.push(findBoatView(store, state).view);
+            }
+            turnBoatView(store, state, -1);
+            const back = findBoatView(store, state).view === listBoatViews(many)[listBoatViews(many).length - 1];
+            state.boardedBoat = one.id;
+            const otherAtFront = findBoatView(store, state).view === "bow" && turnBoatView(store, state, 1).ok === false;
+            return seen[0] === "bow" && seen[seen.length - 1] === "bow" && new Set(seen).size === listBoatViews(many).length
+                && back && otherAtFront;
+        })());
+    check("off the back of a boat the far side is open water; off the sides it slides away; the boat's toy rides along",
+        store.lists.locations.filter(place => place.scene).every(function (place) {
+            const stern = sceneFromBoat(place.scene, "yacht", "stern");
+            const port = sceneFromBoat(place.scene, "yacht", "port");
+            const starboard = sceneFromBoat(place.scene, "yacht", "starboard");
+            return stern.far.length === 0 && port.farShift > 0 && starboard.farShift < 0
+                && [stern, port, starboard].every(scene => scene.tap === SCENE_TAP_BOAT_TOY && scene.near.length === 1);
         }));
 
     check("bigger fish swim bigger in the tank, but even a huge one fits",

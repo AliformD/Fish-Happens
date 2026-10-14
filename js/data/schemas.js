@@ -419,6 +419,9 @@ const SCHEMAS = {
             // Its own livewell tank look, yours while you own the boat (same
             // shape as a location's tank_look; see js/game/livewell-tank.js).
             tank_look:     { required: false, kind: "object" },
+            // The sides you can walk round to and fish from: bow, starboard,
+            // stern, port (js/game/world.js). Left out = only the front.
+            views:         { required: false, kind: "textList" },
             requires_boat: { required: false, kind: "id", references: "boats" }
         },
         wholeEntryChecks: ["boatCannotRequireItself"]
