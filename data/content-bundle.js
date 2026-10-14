@@ -16894,6 +16894,17 @@ defineContent("game_config.json", {
     "rare_catch_mention_below": 0.02
   },
   "_comment_wildlife": "Background animals in the living water on the Fish tab (Angel, 2026-10-03). Purely for looks - they never change a catch. Every so often (a random wait between the two numbers of seconds) the game rolls chance_per_check; on a success one animal from that tier's list plays somewhere in the background. A tier's rare animal, if it has one, replaces the normal pick 1 time in one_in. They can appear at any time on the Fish tab and during every stage of a catch, fight included (Angel, 2026-10-04), but never with Reduce motion on. Every place has its own list under places below; the tier lists here are the fallback.",
+  "scene_taps": {
+    "_comment": "Little things in the picture you can tap, just for fun (Angel, 2026-10-14). A hidden surprise: not in the guide or the tutorial. Turtles: tap the turtles on the log (any place whose scene has turtles). One tap wiggles them; another within tap_window_seconds wiggles them harder; taps_to_leave taps in a row and they jump in and swim off to the right. away_seconds after jumping in, new turtles swim in from the left and climb back onto the log (return_seconds). Read by js/game/scene-taps.js.",
+    "turtles": {
+      "tap_window_seconds": 10,
+      "taps_to_leave": 3,
+      "wiggle_seconds": 1.4,
+      "leave_seconds": 7,
+      "away_seconds": 60,
+      "return_seconds": 9
+    }
+  },
   "wildlife": {
     "seconds_between_checks_min": 20,
     "seconds_between_checks_max": 45,

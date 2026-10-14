@@ -1000,7 +1000,14 @@ function makeSceneHero(app, castButton) {
         fishTabScene = {
             canvas: canvas,
             still: still,
-            scene: createWaterScene(canvas, { still: still, wildlife: getWildlifeConfig(app.store) })
+            scene: createWaterScene(canvas, {
+                still: still,
+                wildlife: getWildlifeConfig(app.store),
+                sceneTaps: getSceneTapConfig(app.store),
+                playSound: function (soundId, soundOptions) {
+                    playSound(app, soundId, soundOptions);
+                }
+            })
         };
     }
 

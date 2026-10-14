@@ -63,6 +63,7 @@ const NAMES_THE_TOOLS_USE = [
     "computeJournalInfoPrice", "buyJournalInfo", "listFishRequirements",
     "canBuyJournalInfo", "listJournalRumours", "livesAtCurrentLocation",
     "WILDLIFE_ANIMALS", "WILDLIFE_ANIMALS_WITH_CALLS", "VENUE_SCENE_BLOCKS", "VENUE_TREE_STYLES", "findVenueSceneProblems", "getWildlifeConfig", "wildlifeAnimalsAt", "wildlifeCallAt", "rollWildlifeWaitMs", "pickWildlifeAnimal", "rollWildlife",
+    "getSceneTapConfig", "createTurtleTapState", "turtlesAreHome", "tapTurtles", "turtlePoseAt",
     "getTitleConfig", "describeTitleName", "listTitles", "hasEarnedTitle", "getEquippedTitleLocation",
     "getTankLookState", "unlockMasteredTankLooks", "listTankLooks", "chooseTankLook", "getChosenTankLook",
     "computeTankFishLength", "FISH_LOOK_WORDS",

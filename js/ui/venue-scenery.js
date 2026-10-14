@@ -586,14 +586,27 @@ const VenueScenery = (function () {
     // domed, patterned shell, legs, and the head stretched up with its
     // yellow stripes. When the "turtles" animal plays they slide off one by
     // one with a plop, and are back next time.
-    function paintTurtles(sz, slideT) {
-        if (!venue.turtles) return;
+    function turtleSpots(sz) {
         const lh = venue.far.find(function (p) { return p[0] === "log"; });
-        if (!lh) return;
+        if (!lh) return null;
         const lx = W * lh[1].x, ly = waterY(0.08), len = fw() * 0.36;
-        const n = venue.turtles.count || 3;
+        const n = venue.turtles.count || 3, spots = [];
         for (let k = 0; k < n; k++) {
-            let x = lx - len * 0.3 + k * len * 0.26, y = ly - 5 + k * len * 0.26 * 0.05;
+            spots.push({ x: lx - len * 0.3 + k * len * 0.26, y: ly - 5 + k * len * 0.26 * 0.05 });
+        }
+        return { spots: spots, waterLine: ly + 3 };
+    }
+    function paintTurtles(sz, slideT, pose) {
+        if (!venue.turtles) return;
+        const log = turtleSpots(sz);
+        if (!log) return;
+        if (pose && pose.phase !== "rest") {
+            paintTappedTurtles(log, sz, pose);
+            return;
+        }
+        const ly = log.waterLine - 3;
+        log.spots.forEach(function (spot, k) {
+            let x = spot.x, y = spot.y;
             let tilt = 0, gone = false;
             if (slideT !== null) {
                 const start = 0.12 + k * 0.22, p = (slideT - start) / 0.12;
@@ -602,9 +615,79 @@ const VenueScenery = (function () {
                 const after = (slideT - start - 0.12) * 4;
                 if (after > 0) rings(x + 10 * sz, ly + 2, after, sz, 0.5);
             }
-            if (gone) continue;
-            turtle(x, y, sz * 1.5, tilt);
-        }
+            if (!gone) turtle(x, y, sz * 1.5, tilt);
+        });
+    }
+
+    // ---- Tapping the turtles (Angel, 2026-10-14) --------------------------
+    // js/game/scene-taps.js says what they are doing; this draws it. Each
+    // turtle's share of a move is staggered so they go one after another.
+    // The one nearest the end of the log (the right) always goes first.
+    function stagger(share, k, n, step, length) {
+        return Math.max(0, Math.min(1, (share - (n - 1 - k) * step) / length));
+    }
+    function paintTappedTurtles(log, sz, pose) {
+        const n = log.spots.length, s = sz * 1.5, share = pose.share || 0;
+        if (pose.phase === "away") return;
+        log.spots.forEach(function (spot, k) {
+            if (pose.phase === "wiggle") {
+                // Rocking side to side, dying away. A second tap rocks them
+                // harder and makes them hop a little on the log.
+                const hard = pose.strength >= 2, fade = 1 - share;
+                const tilt = Math.sin(share * Math.PI * (hard ? 10 : 7) + k * 1.7) * (hard ? 0.32 : 0.16) * fade;
+                const hop = hard ? Math.abs(Math.sin(share * Math.PI * 5 + k * 0.9)) * 4 * sz * fade : 0;
+                turtle(spot.x, spot.y - hop, s, tilt);
+            } else if (pose.phase === "leave") {
+                // A hop off the log into the water, a plop, then only head
+                // and shell showing as they swim away off the right edge.
+                const jump = stagger(share, k, n, 0.07, 0.11);
+                const landX = spot.x + 16 * sz;
+                if (jump < 1) {
+                    const x = spot.x + jump * 16 * sz;
+                    const y = spot.y - Math.sin(jump * Math.PI) * 9 * sz + jump * (log.waterLine - spot.y);
+                    turtle(x, y, s, jump * 1.3);
+                    return;
+                }
+                const inWater = share - (n - 1 - k) * 0.07 - 0.11;
+                rings(landX, log.waterLine, inWater * 7, sz, 0.6);
+                const swim = inWater / (1 - (n - 1) * 0.07 - 0.11);
+                const x = landX + swim * swim * (W + 40 - landX);
+                swimmingTurtle(x, log.waterLine + 2 + k * 2, s, share * 40 + k);
+            } else if (pose.phase === "return") {
+                // In from the left edge, under the log, then up onto it.
+                const swim = stagger(share, k, n, 0.05, 0.6);
+                const climb = stagger(share - 0.6, k, n, 0.08, 0.14);
+                const below = { x: spot.x - 4 * sz, y: log.waterLine + 2 };
+                if (climb <= 0) {
+                    const ease = 1 - (1 - swim) * (1 - swim);
+                    const x = -30 + ease * (below.x + 30);
+                    if (swim > 0) swimmingTurtle(x, below.y + k * 2 * (1 - swim), s, share * 40 + k);
+                    return;
+                }
+                const x = below.x + climb * (spot.x - below.x);
+                const y = below.y + (spot.y - below.y) * Math.sin(climb * Math.PI / 2);
+                turtle(x, y, s, -0.55 * Math.sin(climb * Math.PI));
+            }
+        });
+    }
+    // A turtle swimming: only the top of the shell and the head showing,
+    // bobbing a little, with a V of ripples trailing behind it.
+    function swimmingTurtle(x, y, s, bob) {
+        if (x < -40 || x > W + 40) return;
+        ctx.save(); ctx.translate(x, y + Math.sin(bob) * 0.4 * s); ctx.scale(s, s);
+        ctx.strokeStyle = "rgba(234,244,242,0.35)"; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-16, -2); ctx.moveTo(-6, 0.6); ctx.lineTo(-16, 3); ctx.stroke();
+        ctx.fillStyle = "#3e4a2a"; ctx.beginPath(); ctx.ellipse(0, 0, 6, 2.6, 0, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = "#3a4426"; ctx.beginPath(); ctx.ellipse(7.5, -1.2, 2.2, 1.5, -0.2, 0, 7); ctx.fill();
+        ctx.fillStyle = "#d8c048"; ctx.fillRect(6, -1.4, 2.4, 0.6);
+        ctx.restore();
+    }
+    // Where to tap: a box around the turtles on the log, page pixels.
+    function turtleTapBox(sz) {
+        const log = turtleSpots(sz);
+        if (!log) return null;
+        const s = sz * 1.5, first = log.spots[0], last = log.spots[log.spots.length - 1];
+        return { left: first.x - 11 * s, right: last.x + 15 * s, top: Math.min(first.y, last.y) - 8 * s, bottom: log.waterLine + 3 };
     }
     function turtle(x, y, s, tilt) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(s, s);
@@ -997,11 +1080,22 @@ const VenueScenery = (function () {
         },
         // Turtles basking on the log, if this place has them. slideShare is
         // how far through the "turtles" animal we are (0 to 1), or null.
-        paintTurtles: function (context, geometry, scene, look, size, slideShare) {
+        // pose, when given, is what tapping them has them doing
+        // (turtlePoseAt in js/game/scene-taps.js).
+        paintTurtles: function (context, geometry, scene, look, size, slideShare, pose) {
             if (scene.turtles) {
                 bind(context, geometry, scene);
-                paintTurtles(size, slideShare);
+                paintTurtles(size, slideShare, pose || null);
             }
+        },
+        // The box around the turtles on the log, in page pixels, or null for
+        // a place without them.
+        turtleTapBox: function (geometry, scene, size) {
+            if (!scene || !scene.turtles) {
+                return null;
+            }
+            bind(null, geometry, scene);
+            return turtleTapBox(size);
         },
         // One of the animals drawn here. share runs 0 to 1 over its time.
         // False for an animal this file doesn't draw.
