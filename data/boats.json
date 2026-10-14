@@ -53,7 +53,7 @@
     "id": "bay_boat",
     "name": "Center Console Bay Boat",
     "description": "Room to move around, and a livewell that actually keeps up with you.",
-    "cost": 30000,
+    "cost": 25000,
     "size": 4,
     "launch_tiers": [
       "lake",
@@ -68,7 +68,7 @@
     "id": "sport_fisher",
     "name": "Offshore Sport Fisher",
     "description": "The kind of boat other people on the dock ask you about.",
-    "cost": 75000,
+    "cost": 60000,
     "size": 5,
     "launch_tiers": [
       "ocean"
