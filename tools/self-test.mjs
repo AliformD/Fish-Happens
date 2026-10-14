@@ -11528,6 +11528,28 @@ group("Fish looks and the livewell tank (Angel, 2026-10-12)");
                 && saved.hidden === false && getChosenTankLook(store, state) === null;
         })());
 
+    // The boats' pictures and the yacht's own tank look (Angel, 2026-10-14).
+    const boatArtText = await readFile(path.join(projectFolder, "js/ui/boat-art.js"), "utf8");
+    check("every boat's look is a picture the boat art can draw",
+        store.lists.boats.every(boat => boat.look === undefined
+            || boatArtText.includes("        " + boat.look + "(ctx, t) {")));
+    check("boats with a tank look use only pieces the tank can draw",
+        store.lists.boats.some(boat => boat.tank_look)
+            && store.lists.boats.filter(boat => boat.tank_look).every(boat =>
+                (boat.tank_look.pieces || []).every(piece => tankText.includes("    " + piece.type + ": function"))));
+    check("a boat's tank look is yours only while you own that boat",
+        (function () {
+            const yacht = store.lists.boats.find(boat => boat.tank_look);
+            const state = createNewGameState(store);
+            const lockedAtFirst = chooseTankLook(store, state, yacht.id) === false
+                && !listTankLooks(store, state).find(row => row.locationId === yacht.id).unlocked;
+            state.boats = [yacht.id];
+            const pickedOnceOwned = chooseTankLook(store, state, yacht.id) === true
+                && getChosenTankLook(store, state).look === yacht.tank_look;
+            state.boats = [];
+            return lockedAtFirst && pickedOnceOwned && getChosenTankLook(store, state) === null;
+        })());
+
     check("bigger fish swim bigger in the tank, but even a huge one fits",
         (function () {
             const minnow = computeTankFishLength(store.byId.stray_minnow, 0.1);

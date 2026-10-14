@@ -4322,3 +4322,24 @@ body.reduce-motion .catch-card-flash {
     display: grid;
     gap: 6px;
 }
+
+/* Boat pictures (js/ui/boat-art.js): full width on Shop cards and above the
+   Dock, a small one beside each boat in the Dock list. */
+.boat-picture {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    aspect-ratio: 360 / 200;
+    border-radius: 10px;
+    margin: 0 auto 8px;
+}
+.boat-picture-small {
+    width: 96px;
+    margin: 0;
+    border-radius: 6px;
+    flex: none;
+}
+.dock-row .dock-boat {
+    flex: 1;
+}

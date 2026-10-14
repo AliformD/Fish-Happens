@@ -10,8 +10,12 @@
 // tank look unlocks. Unlike a title, an unlocked look is saved, so it stays
 // yours even if a new fish is added to that water later.
 //
-// gameState.tankLooks = { unlocked: [venue ids], chosen: venue id or null,
-// hidden: true when the player folded the tank away }.
+// A boat can have a tank look too (boats.json "tank_look"; the Fishing
+// Yacht's, Angel 2026-10-13). That one is yours for as long as you own the
+// boat, and isn't saved in "unlocked".
+//
+// gameState.tankLooks = { unlocked: [venue ids], chosen: venue or boat id or
+// null, hidden: true when the player folded the tank away }.
 // ---------------------------------------------------------------------------
 
 /**
@@ -63,7 +67,7 @@ function listTankLooks(store, gameState) {
     const saved = getTankLookState(gameState);
     const completion = computeCompletionByLocation(store, gameState);
 
-    return store.lists.locations
+    const waters = store.lists.locations
         .filter(function (location) { return isPlainTankLook(location.tank_look); })
         .map(function (location) {
             const row = completion.find(function (r) { return r.locationId === location.id; })
@@ -78,6 +82,36 @@ function listTankLooks(store, gameState) {
                 chosen: saved.chosen === location.id
             };
         });
+    const boats = (store.lists.boats || [])
+        .filter(function (boat) { return isPlainTankLook(boat.tank_look); })
+        .map(function (boat) {
+            return {
+                locationId: boat.id,
+                name: boat.name,
+                look: boat.tank_look,
+                boat: true,
+                caught: 0,
+                total: 0,
+                unlocked: playerOwnsBoat(gameState, boat.id),
+                chosen: saved.chosen === boat.id
+            };
+        });
+    return waters.concat(boats);
+}
+
+/**
+ * True when this id is a tank look the player can use right now: a water
+ * they've mastered, or a boat with a look that they own.
+ */
+function tankLookIsUsable(store, gameState, lookId) {
+    const owner = findById(store, lookId);
+    if (!owner || !isPlainTankLook(owner.tank_look)) {
+        return false;
+    }
+    if ((store.lists.boats || []).includes(owner)) {
+        return playerOwnsBoat(gameState, lookId);
+    }
+    return getTankLookState(gameState).unlocked.includes(lookId);
 }
 
 function isPlainTankLook(look) {
@@ -94,8 +128,7 @@ function chooseTankLook(store, gameState, locationId) {
         saved.chosen = null;
         return true;
     }
-    const location = findById(store, locationId);
-    if (!location || !isPlainTankLook(location.tank_look) || !saved.unlocked.includes(locationId)) {
+    if (!tankLookIsUsable(store, gameState, locationId)) {
         return false;
     }
     saved.chosen = locationId;
@@ -104,17 +137,18 @@ function chooseTankLook(store, gameState, locationId) {
 
 /**
  * The tank look being shown, or null for the plain tank. A chosen look whose
- * water was removed from the content files falls back to plain.
+ * water was removed from the content files, or whose boat was sold, falls
+ * back to plain.
  */
 function getChosenTankLook(store, gameState) {
     const saved = getTankLookState(gameState);
     if (saved.chosen === null) {
         return null;
     }
-    const location = findById(store, saved.chosen);
-    if (!location || !isPlainTankLook(location.tank_look) || !saved.unlocked.includes(saved.chosen)) {
+    if (!tankLookIsUsable(store, gameState, saved.chosen)) {
         return null;
     }
+    const location = findById(store, saved.chosen);
     return { locationId: location.id, name: location.name, look: location.tank_look };
 }
 

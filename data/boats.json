@@ -5,6 +5,7 @@
     "description": "Pumps up in ten minutes, fits in the trunk, and gets you past the weed line on a calm lake.",
     "cost": 2500,
     "size": 1,
+    "look": "raft",
     "launch_tiers": [
       "creek",
       "river",
@@ -22,6 +23,7 @@
     "description": "Flat-bottomed, a little dented, and no longer at the mercy of the rental dock's hours.",
     "cost": 7500,
     "size": 2,
+    "look": "jon",
     "launch_tiers": [
       "creek",
       "river",
@@ -39,6 +41,7 @@
     "description": "Glitter paint, a trolling motor up front and a livewell that bubbles. Built for big lakes.",
     "cost": 15000,
     "size": 3,
+    "look": "bass",
     "launch_tiers": [
       "river",
       "lake",
@@ -55,6 +58,7 @@
     "description": "Room to move around, and a livewell that actually keeps up with you.",
     "cost": 25000,
     "size": 4,
+    "look": "bay",
     "launch_tiers": [
       "lake",
       "ocean"
@@ -70,6 +74,7 @@
     "description": "The kind of boat other people on the dock ask you about.",
     "cost": 60000,
     "size": 5,
+    "look": "sport",
     "launch_tiers": [
       "ocean"
     ],
@@ -84,12 +89,60 @@
     "description": "A flybridge, a fighting chair and a crew who don't ask questions. The only boat that goes where the monsters are.",
     "cost": 250000,
     "size": 6,
+    "look": "yacht",
     "launch_tiers": [
       "ocean"
     ],
     "grows": {
       "gear": 30,
       "livewell": 24
+    },
+    "tank_look": {
+      "water": [
+        "#1f5f8f",
+        "#103a63",
+        "#061a33"
+      ],
+      "floor": "#d8cba3",
+      "floor_dots": [
+        "#e8dcb5",
+        "#c4b48a",
+        "#f2d36b"
+      ],
+      "lights": [
+        "#7fd4ff",
+        "#ffe08a"
+      ],
+      "trim": "#d4af37",
+      "pieces": [
+        {
+          "type": "sea_fan",
+          "x": 0.08,
+          "colour": "#b0476a"
+        },
+        {
+          "type": "anchor",
+          "x": 0.24,
+          "size": 1.0,
+          "colour": "#3a4652"
+        },
+        {
+          "type": "brain_coral",
+          "x": 0.4,
+          "colour": "#d98a5a"
+        },
+        {
+          "type": "treasure",
+          "x": 0.7,
+          "size": 1.0,
+          "colour": "#6b4524"
+        },
+        {
+          "type": "coral",
+          "x": 0.9,
+          "colour": "#e06a7a"
+        }
+      ]
     }
   }
 ]
