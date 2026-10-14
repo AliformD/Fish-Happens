@@ -20,7 +20,8 @@
 const foldedCardKeys = new Set();
 
 // Tapping anything in this list does its own job, so it never folds the card.
-const FOLD_IGNORES_TAPS_ON = "button, a, select, input, textarea, label, .has-tip";
+// The travel map and the place cards under it are tapped to pick a place.
+const FOLD_IGNORES_TAPS_ON = "button, a, select, input, textarea, label, .has-tip, .travel-map, .travel-card";
 
 function isCardFolded(key) {
     return foldedCardKeys.has(key);
@@ -84,6 +85,26 @@ function makeFoldableCard(card, key, heading, leaveOut) {
     });
 
     return card;
+}
+
+/**
+ * Makes every panel directly inside container fold when tapped, the same way
+ * the Journal and gear cards do (Angel, 2026-10-14). Used on the Fish and Gear
+ * tabs. A folded panel shows only its title. Each panel's fold key is
+ * keyPrefix plus its title, so a panel stays folded after the screen redraws.
+ * Panels without a title are left as they are.
+ */
+function makePanelsFoldable(container, keyPrefix) {
+    for (const panel of container.querySelectorAll(":scope > .panel")) {
+        const heading = panel.querySelector(":scope > .panel-title-row")
+            || panel.querySelector(":scope > .panel-title");
+        if (!heading) {
+            continue;
+        }
+        const title = heading.querySelector(".panel-title") || heading;
+        panel.classList.add("foldable-panel");
+        makeFoldableCard(panel, keyPrefix + title.textContent, heading);
+    }
 }
 
 /**

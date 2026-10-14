@@ -735,39 +735,36 @@ function describeRodWeightRange(rod) {
 }
 
 /**
- * A short summary of what the player is currently fishing with.
+ * A short summary of what the player is currently fishing with: the rod,
+ * what's on the hook, where it reaches, and the drag slider. Every other
+ * detail lives on the Gear tab (Angel, 2026-10-14: "the gear screen should
+ * have all the information, the Fish tab a very brief overview").
  */
 function makeSetupSummary(app) {
     const store = app.store;
     const gear = resolveSetupGear(store, app.gameState);
     const problems = findSetupProblems(gear);
 
-    const rows = [];
-
-    const slotLabels = [
-        ["rod", "Rod"], ["reel", "Reel"], ["line", "Line"],
-        ["bait", "Bait"], ["lure", "Lure"], ["rig", "Rig"]
-    ];
-
-    for (const pair of slotLabels) {
-        const slotName = pair[0];
-        const label = pair[1];
-        const item = gear[slotName];
-        const row = makeStatRow(label, item ? item.name : "- empty -",
-            item ? null : "stat-empty");
-
-        // The name takes the colour of that exact copy's rarity, the same
-        // colours the rarity tags use everywhere else.
-        const rarity = item ? equippedGearRarity(store, app.gameState, slotName) : undefined;
-        if (rarity) {
-            row.querySelector(".stat-value").classList.add("rarity-text-" + rarity);
-        }
-        rows.push(row);
+    const rodRow = makeStatRow("Rod", gear.rod ? gear.rod.name : "- empty -",
+        gear.rod ? null : "stat-empty");
+    // The name takes the colour of that exact copy's rarity, the same
+    // colours the rarity tags use everywhere else.
+    const rodRarity = gear.rod ? equippedGearRarity(store, app.gameState, "rod") : undefined;
+    if (rodRarity) {
+        rodRow.querySelector(".stat-value").classList.add("rarity-text-" + rodRarity);
     }
 
-    const children = [makeBox("div", "stat-list", rows)];
+    const onTheHook = listModifierSources(gear).map(source => source.name);
+    const rows = [
+        rodRow,
+        makeStatRow("On the hook", onTheHook.length > 0 ? onTheHook.join(" + ") : "- empty -",
+            onTheHook.length > 0 ? null : "stat-empty")
+    ];
+
+    const children = [];
 
     if (problems.length > 0) {
+        children.push(makeBox("div", "stat-list", rows));
         for (const problem of problems) {
             children.push(makeElement("p", "warn-line", problem));
         }
@@ -775,26 +772,18 @@ function makeSetupSummary(app) {
         const location = findById(store, app.gameState.world.location);
         const fishableDepths = listFishableDepths(app.gameState.world, location);
         const reachableDepths = findReachableDepths(store, gear, fishableDepths, listBoatDepths(app.gameState.world, location));
-        const lineStrength = computeEffectiveLineStrength(gear);
+        rows.push(makeStatRow("Can reach", reachableDepths.length > 0
+            ? reachableDepths.map(d => capitaliseFirstLetter(d)).join(", ")
+            : "nowhere at this location"));
+        children.push(makeBox("div", "stat-list", rows));
 
-        const derived = makeBox("div", "stat-list", [
-            makeStatRow("Rod holds", describeRodWeightRange(gear.rod)),
-            makeStatRow("Line strength", lineStrength + " lb"),
-            makeStatRow("Line visibility", (gear.line ? gear.line.visibility : "?") + " of 5"),
-            makeStatRow("Can reach", reachableDepths.length > 0
-                ? reachableDepths.map(d => capitaliseFirstLetter(d)).join(", ")
-                : "nowhere at this location")
-        ]);
-        children.push(derived);
-
+        // Kept here as well as on the Gear tab: it costs you fish on this
+        // very cast, so it should not hide a tab away.
         const outclassedWarning = describeOutclassedGear(store, gear, app.gameState.world.location);
         if (outclassedWarning !== null) {
             children.push(makeElement("p", "warn-line", outclassedWarning));
         }
-    }
-
-    if (problems.length === 0) {
-        children.push(makeDragControl(app, gear));
+        children.push(makeDragControl(app, gear, true));
     }
 
     children.push(makeButton("Change gear", "secondary-button", function () {
@@ -832,7 +821,7 @@ function describeOutclassedGear(store, gear, locationId) {
  * Kept on the reel copy itself, so every reel remembers its own. Set before
  * the cast - the fight reads it. (Roadmap 4, phase 58.)
  */
-function makeDragControl(app, gear) {
+function makeDragControl(app, gear, brief) {
     const store = app.store;
     const gameState = app.gameState;
 
@@ -882,9 +871,13 @@ function makeDragControl(app, gear) {
     wrap.appendChild(slider);
     wrap.appendChild(ends);
     wrap.appendChild(warning);
-    wrap.appendChild(makeElement("p", "hint",
-        "Heavy drag tires a fish fast but narrows the green band. Light drag is forgiving,"
-        + " but fish run more - and it's how you land one heavier than your line."));
+    // The longer explanation lives on the Gear tab; the Fish tab keeps just
+    // the slider (brief).
+    if (!brief) {
+        wrap.appendChild(makeElement("p", "hint",
+            "Heavy drag tires a fish fast but narrows the green band. Light drag is forgiving,"
+            + " but fish run more - and it's how you land one heavier than your line."));
+    }
 
     return wrap;
 }
@@ -1203,4 +1196,7 @@ function renderFishingScreen(app, container) {
     if (activityPanel) {
         container.appendChild(activityPanel);
     }
+
+    // Tap any panel to fold it down to its title (js/ui/card-fold.js).
+    makePanelsFoldable(container, "fish-panel:");
 }
