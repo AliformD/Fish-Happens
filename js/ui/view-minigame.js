@@ -222,7 +222,11 @@ function startMinigame(app, whenFinished) {
     overlay.appendChild(sceneCanvas);
     const scene = createWaterScene(sceneCanvas, {
         still: prefersStillWater(app),
-        wildlife: getWildlifeConfig(app.store)
+        wildlife: getWildlifeConfig(app.store),
+        sceneTaps: getSceneTapConfig(app.store),
+        playSound: function (soundId, soundOptions) {
+            playSound(app, soundId, soundOptions);
+        }
     });
     scene.setLook(sceneLookFromGame(app));
 

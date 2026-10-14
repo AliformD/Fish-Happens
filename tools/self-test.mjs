@@ -93,7 +93,8 @@ const {
     LEDGER_CATEGORIES, recordMoney, findLedgerDay, summariseLedgerDay, summariseToday,
     listPastLedgerDays, describeDayRecap,
     getTankLookState, unlockMasteredTankLooks, listTankLooks, chooseTankLook, getChosenTankLook,
-    computeTankFishLength, FISH_LOOK_WORDS
+    computeTankFishLength, FISH_LOOK_WORDS,
+    getSceneTapConfig, createTurtleTapState, turtlesAreHome, tapTurtles, turtlePoseAt
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -11533,6 +11534,65 @@ group("Fish looks and the livewell tank (Angel, 2026-10-12)");
             const bass = computeTankFishLength(store.byId.largemouth_bass, 5);
             const gar = computeTankFishLength(store.byId.alligator_gar, 300);
             return minnow >= 24 && minnow < bass && bass < gar && gar <= 150;
+        })());
+}
+
+{
+    group("Tapping the turtles on the log (Angel, 2026-10-14)");
+
+    const turtleTaps = getSceneTapConfig(store).turtles;
+    check("the turtle timings come from game_config: 10 s between taps, 3 taps, back after a minute",
+        turtleTaps.tapWindowMs === 10000 && turtleTaps.tapsToLeave === 3 && turtleTaps.awayMs === 60000);
+    check("a config without a scene_taps block still gets turtles that work",
+        getSceneTapConfig({ gameConfig: {} }).turtles.tapsToLeave === 3);
+
+    // Taps at the given seconds, from turtles sitting on the log.
+    function tapAt(seconds) {
+        let state = createTurtleTapState();
+        const results = [];
+        for (const second of seconds) {
+            const tap = tapTurtles(state, second * 1000, turtleTaps);
+            state = tap.state;
+            results.push(tap.result);
+        }
+        return { state: state, results: results };
+    }
+
+    check("one tap wiggles them, and they settle down again",
+        (function () {
+            const run = tapAt([0]);
+            return run.results[0] === "wiggle" && turtlePoseAt(run.state, 500, turtleTaps).phase === "wiggle"
+                && turtlePoseAt(run.state, 5000, turtleTaps).phase === "rest";
+        })());
+    check("a second tap soon after wiggles them harder",
+        (function () {
+            const run = tapAt([0, 4]);
+            return turtlePoseAt(run.state, 4200, turtleTaps).strength === 2;
+        })());
+    check("three taps, each within 10 seconds of the last, send them into the water",
+        tapAt([0, 9, 18]).results.join() === "wiggle,wiggle,leave");
+    check("waiting more than 10 seconds between taps starts over at one wiggle",
+        tapAt([0, 5, 16, 20]).results.join() === "wiggle,wiggle,wiggle,wiggle"
+        && tapAt([0, 5, 16, 20, 25]).results[4] === "leave");
+    check("after leaving they swim off, stay away about a minute, then climb back on",
+        (function () {
+            const left = tapAt([0, 1, 2]).state;
+            const at = seconds => turtlePoseAt(left, (2 + seconds) * 1000, turtleTaps).phase;
+            return at(1) === "leave" && at(30) === "away" && at(61) === "return" && at(80) === "rest";
+        })());
+    check("tapping an empty log, or turtles still climbing back, does nothing",
+        (function () {
+            const left = tapAt([0, 1, 2]).state;
+            const whileAway = tapTurtles(left, 30000, turtleTaps);
+            const whileClimbing = tapTurtles(left, 65000, turtleTaps);
+            return whileAway.result === "nothing" && whileClimbing.result === "nothing"
+                && !turtlesAreHome(left, 30000, turtleTaps) && turtlesAreHome(left, 80000, turtleTaps);
+        })());
+    check("once they are back, the first tap is a single wiggle again",
+        (function () {
+            const left = tapAt([0, 1, 2]).state;
+            const back = tapTurtles(left, 80000, turtleTaps);
+            return back.result === "wiggle" && back.state.taps === 1;
         })());
 }
 
