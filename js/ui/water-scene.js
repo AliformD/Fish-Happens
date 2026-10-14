@@ -205,6 +205,10 @@ function createWaterScene(canvas, options) {
     const background = document.createElement("canvas");
     const backgroundContext = background.getContext("2d");
     let backgroundKey = "";
+    // Where the open water is, when the place has land reaching into the
+    // picture (a river's banks): the ripples are kept inside it. Made with
+    // the background, null for everywhere else.
+    let waterClip = null;
     let pixelRatio = 1;
 
     // A random start, so two scenes side by side never ripple in step.
@@ -271,7 +275,7 @@ function createWaterScene(canvas, options) {
 
     // What js/ui/venue-scenery.js needs to know about the picture.
     function sceneryGeometry(horizonY) {
-        return { width: width, height: stageHeight, horizonY: horizonY, skyAtHorizon: skyColours()[2] };
+        return { width: width, height: stageHeight, bottom: height, horizonY: horizonY, skyAtHorizon: skyColours()[2] };
     }
 
     function paintSky(context, horizonY) {
@@ -402,6 +406,7 @@ function createWaterScene(canvas, options) {
             background.height = canvas.height;
             backgroundContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
             paintSky(backgroundContext, horizonY);
+            waterClip = look.scene ? VenueScenery.waterClip(sceneryGeometry(horizonY), look.scene) : null;
             if (look.scene) {
                 // The place's own far side goes on after the water's colour,
                 // because some of it (reflections, a log, the near bank of
@@ -519,6 +524,17 @@ function createWaterScene(canvas, options) {
         // costs, and these waves are long and gentle enough that fewer points
         // trace the same curve. (Frame-rate pass, 2026-10-03.)
         context.lineWidth = 1;
+        if (waterClip) {
+            context.save();
+            context.clip(waterClip, "evenodd");
+        }
+        paintWaterLines(horizonY, water, seconds);
+        if (waterClip) {
+            context.restore();
+        }
+    }
+
+    function paintWaterLines(horizonY, water, seconds) {
         const speed = water.flow ? 3 : water.swell ? 1.4 : 1;
         const ROWS = 12;
         const ROWS_PER_BATCH = 3;
