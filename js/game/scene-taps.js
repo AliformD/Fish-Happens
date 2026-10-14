@@ -29,6 +29,21 @@
 const SCENE_TAP_TOYS = ["turtles", "frog", "felucca", "lilyfrog", "crab", "lighthouse", "baobab", "cat",
     "marker", "gull", "frond", "ghostcrab", "pohutukawa"];
 
+// The near piece of scenery each toy lives on (the frog in the grass at your
+// feet, the cat in the tetrapods). Out in a boat the shore is left behind,
+// and a toy whose piece isn't there any more is swapped for
+// SCENE_TAP_BOAT_TOY, which lives on the boat itself (sceneFromBoat in
+// venue-scene.js). Toys not listed live out on the water or the far side
+// (the turtles' log, the lighthouse), so they stay.
+const SCENE_TAP_TOY_STANDS_ON = {
+    frog: "grass", lilyfrog: "lilypads", crab: "sand", ghostcrab: "sand", cat: "tetrapods",
+    frond: "frond", pohutukawa: "pohutukawa", gull: "boatrail"
+};
+
+// The toy that rides along on your boat: a gull lands on the rail next to a
+// scrap of bait, the same one the Offshore Wreck's charter boat has.
+const SCENE_TAP_BOAT_TOY = "gull";
+
 // What a toy does if game_config.json has no scene_taps block.
 const SCENE_TAP_DEFAULTS = {
     tap_window_seconds: 10,   // a tap counts toward the next one this long

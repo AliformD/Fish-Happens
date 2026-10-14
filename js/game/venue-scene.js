@@ -40,6 +40,37 @@ const VENUE_SCENE_BLOCKS = {
 // The kinds of tree a "treeline" (or a river bank's "reach") can have.
 const VENUE_TREE_STYLES = ["cypress", "liveoak", "juniper", "round", "jungle", "palms", "mangrove", "dunes"];
 
+// Near blocks that sit on the water rather than the land, so they are still
+// there when you are out in a boat (you can drift up to lily pads, but you
+// left the rocks, the sand and the grass behind on the shore).
+const VENUE_SCENE_AFLOAT = ["lilypads"];
+
+/**
+ * The scene as it looks from out in a boat (Angel, 2026-10-14): the far side
+ * stays, the shore pieces at your feet and the branches over your head are
+ * left behind, and your own boat is drawn in their place (a "boat" near
+ * piece with its look from boats.json - js/ui/boat-deck.js draws it, and
+ * any boat look it doesn't know gets a plain hull). A tap toy that lived on
+ * a piece that's gone becomes the boat's own toy (SCENE_TAP_BOAT_TOY).
+ * Returns the scene untouched on the shore (boatLook null) or when there is
+ * no scene, and a new object otherwise - the saved data is never changed.
+ */
+function sceneFromBoat(scene, boatLook) {
+    if (!scene || typeof scene !== "object" || !boatLook) {
+        return scene;
+    }
+    const near = (Array.isArray(scene.near) ? scene.near : [])
+        .filter(block => Array.isArray(block) && VENUE_SCENE_AFLOAT.indexOf(block[0]) !== -1);
+    near.push(["boat", { look: String(boatLook) }]);
+    const standsOn = typeof SCENE_TAP_TOY_STANDS_ON === "object" ? SCENE_TAP_TOY_STANDS_ON[scene.tap] : undefined;
+    const toyLeftBehind = standsOn !== undefined && !near.some(block => block[0] === standsOn);
+    return Object.assign({}, scene, {
+        near: near,
+        boat: String(boatLook),
+        tap: toyLeftBehind ? SCENE_TAP_BOAT_TOY : scene.tap
+    });
+}
+
 /**
  * Everything wrong with one location's scene, as a list of
  * { path, problem } - empty when it is fine or there is no scene. Used by

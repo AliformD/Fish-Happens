@@ -712,6 +712,40 @@ function boatCanLaunchAt(boat, location) {
 }
 
 /**
+ * The boat you are fishing from right here, for the picture on the water
+ * (Angel, 2026-10-14: on a boat the game still showed you standing on the
+ * shore). It is the boat you're in, or - when a rental puts you on bigger
+ * water than that - a boat from boats.json the rental's size that can launch
+ * here (the biggest one up to that size), so a lake rental looks like the
+ * bass boat and an ocean one like the sport fisher. null on the shore.
+ * Read from the data every time, so new or changed boats just work.
+ */
+function findBoatFishedFrom(store, gameState) {
+    const world = gameState.world;
+    const location = findById(store, world.location);
+    const boats = (store.lists && store.lists.boats) || [];
+    const owned = Array.isArray(gameState.boats) ? gameState.boats : [];
+    const boarded = gameState.boardedBoat ? findById(store, gameState.boardedBoat) : null;
+    const inBoat = boarded && owned.includes(boarded.id) && boatCanLaunchAt(boarded, location) ? boarded : null;
+    if (!location || !isBoatRentalActive(world, location.id)) {
+        return inBoat;
+    }
+    const rentedSize = typeof world.boatRental.size === "number" ? world.boatRental.size
+        : findRentalBoatSize(store, location);
+    if (inBoat && (inBoat.size || 1) >= rentedSize) {
+        return inBoat;
+    }
+    const launchable = boats.filter(boat => boatCanLaunchAt(boat, location));
+    const upToSize = launchable.filter(boat => (boat.size || 1) <= rentedSize)
+        .sort((first, second) => (second.size || 1) - (first.size || 1));
+    if (upToSize.length > 0) {
+        return upToSize[0];
+    }
+    const smallest = launchable.slice().sort((first, second) => (first.size || 1) - (second.size || 1));
+    return smallest[0] || inBoat;
+}
+
+/**
  * Clears a rental the moment it stops applying. Called from refreshWorld, so
  * this is also what makes travelling end a rental for free: travelToLocation
  * already reassigns world.location before calling refreshWorld, so the

@@ -105,12 +105,18 @@ const SCENE_DEPTH_DISTANCE = { shallow: 0.55, mid: 0.36, deep: 0.2 };
 function sceneLookFromGame(app) {
     const world = app.gameState.world;
     const location = findById(app.store, world.location);
+    const boat = findBoatFishedFrom(app.store, app.gameState);
+    const boatLook = boat ? (boat.look || boat.id) : null;
     return {
         tier: (location && location.tier) || "creek",
         location: location ? location.id : null,
         // What this place looks like (data/locations.json "scene"), or null
-        // for the plain look of its tier. See js/ui/venue-scenery.js.
-        scene: (location && location.scene) || null,
+        // for the plain look of its tier. See js/ui/venue-scenery.js. Out in
+        // a boat the shore at your feet is swapped for your boat.
+        scene: sceneFromBoat((location && location.scene) || null, boatLook),
+        // The look of the boat you're fishing from (boats.json), or null on
+        // the shore.
+        boat: boatLook,
         time: world.time || "day",
         weather: world.weather || "clear",
         clockMinutes: typeof world.clockMinutes === "number" ? world.clockMinutes : 12 * 60,
@@ -414,7 +420,7 @@ function createWaterScene(canvas, options) {
         // something because you tapped them.
         const turtlesSliding = toySkip === "turtles" || (wildlife !== null && wildlife.kind === "turtles");
         const key = [canvas.width, canvas.height, horizonY, stageHeight, look.tier, look.location, look.time,
-            look.weather, look.clockMinutes, turtlesSliding, toySkip].join("|");
+            look.weather, look.clockMinutes, turtlesSliding, toySkip, look.boat || ""].join("|");
         if (key !== backgroundKey) {
             backgroundKey = key;
             background.width = canvas.width;
@@ -519,13 +525,25 @@ function createWaterScene(canvas, options) {
         }
     }
 
-    function paintNearThings() {
+    // Out in a boat, the boat rocks gently on the water: it is only ever
+    // pushed down a few pixels (the floor runs off the bottom), so nothing
+    // opens up underneath it. Still on the shore, and with Reduce motion.
+    function boatRock(seconds) {
+        if (still || !look.scene || !look.scene.boat) {
+            return 0;
+        }
+        const unit = rodUnit();
+        return (1.6 + Math.sin(seconds * 1.25) * 1.2 + Math.sin(seconds * 0.53 + 1) * 0.4) * unit;
+    }
+
+    function paintNearThings(rock) {
         if (nearBoxes.length === 0) {
             return;
         }
+        const shift = Math.round((rock || 0) * pixelRatio);
         context.setTransform(1, 0, 0, 1, 0, 0);
         for (const box of nearBoxes) {
-            context.drawImage(nearLayer, box[0], box[1], box[2], box[3], box[0], box[1], box[2], box[3]);
+            context.drawImage(nearLayer, box[0], box[1], box[2], box[3], box[0], box[1] + shift, box[2], box[3]);
         }
         context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     }
@@ -1676,9 +1694,14 @@ function createWaterScene(canvas, options) {
             updateWildlife(now);
             paintWildlife(horizonY, now);
         }
-        paintNearThings();
+        const rock = boatRock(seconds);
+        paintNearThings(rock);
         if (toyPose) {
+            // A toy riding on your boat rocks with it.
+            const onBoat = rock !== 0 && VenueScenery.toyAt(look.scene) === SCENE_TAP_BOAT_TOY;
+            if (onBoat) context.translate(0, rock);
             VenueScenery.paintToy(context, sceneryGeometry(horizonY), look.scene, look, seconds, wildlifeSize() * 0.75, toyPose);
+            if (onBoat) context.translate(0, -rock);
         }
         paintAction(horizonY, seconds, still ? actionStartedAt + 5000 : now);
         paintWeatherOverWater(horizonY, seconds);

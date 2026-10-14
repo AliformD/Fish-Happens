@@ -618,6 +618,11 @@ const VenueScenery = (function () {
             c.strokeStyle = "#a0a8aa"; c.lineWidth = 3; c.beginPath(); c.moveTo(0, H * 0.87); c.quadraticCurveTo(W * 0.5, H * 0.92, W, H * 0.945); c.stroke();
             c.lineWidth = 2; c.beginPath(); c.moveTo(W * 0.12, H * 0.875); c.lineTo(W * 0.12, H * 0.91); c.moveTo(W * 0.45, H * 0.905); c.lineTo(W * 0.45, H * 0.94); c.stroke();
         },
+        boat(c, o) {
+            // Your own boat, seen from inside (js/ui/boat-deck.js). Only
+            // ever put here by sceneFromBoat (js/game/venue-scene.js).
+            if (typeof BoatDeck !== "undefined") BoatDeck.paint(c, W, H, B, o.look, lookTime);
+        },
         frond(c) {
             c.strokeStyle = "#163222"; c.lineWidth = 3; c.lineCap = "round";
             for (let f = 0; f < 3; f++) {
@@ -1370,9 +1375,9 @@ const VenueScenery = (function () {
             // The Offshore Wreck: a scrap of bait on your boat rail. Tap it:
             // a gull lands next to it, then squawks at you, then grabs the
             // scrap and flies off with it.
-            box() { return block("near", "boatrail") ? box(W * 0.84, gullRailY() - 6, Math.max(56, W * 0.2), 44) : null; },
+            box() { return gullRailY() !== null ? box(W * 0.84, gullRailY() - 6, Math.max(56, W * 0.2), 44) : null; },
             paint(pose, s) {
-                if (!block("near", "boatrail")) return;
+                if (gullRailY() === null) return;
                 const n = nz(), x = W * 0.84, y = gullRailY();
                 const scrap = function (sx, sy) { ctx.fillStyle = "#b8a8a0"; ctx.beginPath(); ctx.ellipse(sx, sy - 1.5 * n, 3 * n, 1.5 * n, 0.2, 0, 7); ctx.fill(); ctx.fillStyle = "#d84a4a"; ctx.fillRect(sx + 1.5 * n, sy - 2.2 * n, 1.2 * n, 1.2 * n); };
                 if (pose.phase === "rest") { scrap(x, y); return; }
@@ -1490,8 +1495,12 @@ const VenueScenery = (function () {
     function sz0() {
         return Math.max(0.9, Math.min(1.6, H / 300)) * 0.75;
     }
-    // Where on the boat rail the gull's scrap sits (the rail's own curve).
+    // Where on the boat rail the gull's scrap sits (the rail's own curve):
+    // your own boat's when you're out in one, else the charter boat's rail,
+    // else null (no rail here).
     function gullRailY() {
+        if (venue && venue.boat && typeof BoatDeck !== "undefined") return BoatDeck.railY(W, H, B, venue.boat, W * 0.84);
+        if (!block("near", "boatrail")) return null;
         const t = 0.84;
         return (1 - t) * (1 - t) * H * 0.87 + 2 * t * (1 - t) * H * 0.92 + t * t * H * 0.945;
     }
@@ -1790,6 +1799,7 @@ const VenueScenery = (function () {
         // Things close to you: painted once into the hidden near picture.
         paintNear: function (context, geometry, scene, look, skip) {
             bind(context, geometry, scene);
+            lookTime = (look && look.time) || "day";
             paintBlocks(NEAR, context, scene.near, skip);
         },
         // Where the open water is (a Path2D in page pixels), for clipping
