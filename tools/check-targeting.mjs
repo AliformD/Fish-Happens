@@ -113,7 +113,8 @@ function measure(fish, locationId, depthIndex) {
         time: (requires.time || ["day"])[0],
         weather: (requires.weather || ["clear"])[0],
         season: (requires.seasons || ["summer"])[0],
-        ownsBoat: true
+        ownsBoat: true,
+        boatSize: Infinity
     });
 
     const conditions = buildConditionSet(store, gear, world);

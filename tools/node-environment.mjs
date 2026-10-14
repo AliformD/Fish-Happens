@@ -112,6 +112,8 @@ const NAMES_THE_TOOLS_USE = [
     "rollGearTier", "listGearInPool", "tierChoicesFor", "GEAR_POOL_GROUPS",
     "buyUpgrade", "playerOwnsUpgrade", "upgradeIsAvailable", "describeUpgradeChain",
     "buyBoat", "playerOwnsBoat", "boatIsAvailable", "describeBoatChain", "hasReachedOceanTier",
+    "boardBoat", "leaveBoat", "sellBoat", "computeBoatSellPrice", "findBoatSizeNeeded", "findBoatSizeHere",
+    "boatCanLaunchAt", "findRentalBoatSize",
     "buyBait", "baitShelfPrice", "baitSellPrice", "baitCanBeSold", "sellBaitStack", "sellGear", "gearSellPrice", "gearCanBeSold", "gearSellChoicesByRarity",
     "claimEmergencyGear", "takeNextInstanceId",
     "saveCurrentSetup", "loadSavedSetup", "deleteSavedSetup",

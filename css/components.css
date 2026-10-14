@@ -4269,3 +4269,34 @@ body.reduce-motion .catch-card-flash {
     animation: none;
     box-shadow: 0 0 0 3px var(--rarity-legendary);
 }
+
+/* The Dock on the Fish tab: one row per boat you own (Angel, 2026-10-14). */
+.dock-list {
+    display: grid;
+    gap: 8px;
+    margin: 8px 0;
+}
+.dock-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.dock-boat {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.dock-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.dock-rental {
+    display: grid;
+    gap: 6px;
+}

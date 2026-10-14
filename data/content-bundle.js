@@ -496,36 +496,97 @@ defineContent("baits.json", [
 
 defineContent("boats.json", [
   {
+    "id": "inflatable_raft",
+    "name": "Inflatable Raft",
+    "description": "Pumps up in ten minutes, fits in the trunk, and gets you past the weed line on a calm lake.",
+    "cost": 2500,
+    "size": 1,
+    "launch_tiers": [
+      "creek",
+      "river",
+      "lake",
+      "ocean"
+    ],
+    "grows": {
+      "gear": 2,
+      "livewell": 3
+    }
+  },
+  {
     "id": "jon_boat",
     "name": "Aluminum Jon Boat",
     "description": "Flat-bottomed, a little dented, and no longer at the mercy of the rental dock's hours.",
-    "cost": 6000,
+    "cost": 7500,
+    "size": 2,
+    "launch_tiers": [
+      "creek",
+      "river",
+      "lake",
+      "ocean"
+    ],
     "grows": {
       "gear": 5,
       "livewell": 6
     }
   },
   {
+    "id": "bass_boat",
+    "name": "Bass Boat",
+    "description": "Glitter paint, a trolling motor up front and a livewell that bubbles. Built for big lakes.",
+    "cost": 15000,
+    "size": 3,
+    "launch_tiers": [
+      "river",
+      "lake",
+      "ocean"
+    ],
+    "grows": {
+      "gear": 8,
+      "livewell": 8
+    }
+  },
+  {
     "id": "bay_boat",
     "name": "Center Console Bay Boat",
     "description": "Room to move around, and a livewell that actually keeps up with you.",
-    "cost": 20000,
+    "cost": 30000,
+    "size": 4,
+    "launch_tiers": [
+      "lake",
+      "ocean"
+    ],
     "grows": {
       "gear": 10,
       "livewell": 10
-    },
-    "requires_boat": "jon_boat"
+    }
   },
   {
     "id": "sport_fisher",
     "name": "Offshore Sport Fisher",
     "description": "The kind of boat other people on the dock ask you about.",
-    "cost": 60000,
+    "cost": 75000,
+    "size": 5,
+    "launch_tiers": [
+      "ocean"
+    ],
     "grows": {
       "gear": 20,
       "livewell": 16
-    },
-    "requires_boat": "bay_boat"
+    }
+  },
+  {
+    "id": "fishing_yacht",
+    "name": "Fishing Yacht",
+    "description": "A flybridge, a fighting chair and a crew who don't ask questions. The only boat that goes where the monsters are.",
+    "cost": 250000,
+    "size": 6,
+    "launch_tiers": [
+      "ocean"
+    ],
+    "grows": {
+      "gear": 30,
+      "livewell": 24
+    }
   }
 ]);
 
@@ -17029,13 +17090,18 @@ defineContent("game_config.json", {
       "mythic": 0.02
     }
   },
-  "_comment_boats": "A universal, un-owned boat rental (roadmap 2, phase 27) - a boat_rental_cost paid at a location gets you into its boat_only_depths. The dock rents during rentable_time_bands, and a rental lasts through that night until rental_ends_at_hour the next morning (5 = when dawn starts). Out on a boat, rented or owned, any rod can fish the boat-only depths - the boat takes you right over that water (Angel, 2026-10-03). Phase 28 adds real boats you can buy outright, which skip this fee entirely.",
+  "_comment_boats": "Boats (Angel, 2026-10-03 and 2026-10-14). Far-out water at a place is its boat_only_depths; boat_size_needed (locations.json) says the smallest boat that gets out to each one, and each boat in boats.json has a size (1 raft .. 6 yacht) and the kinds of place it launches at. You fish far-out water from the boat you are in (picked at the Dock on the Fish tab) or from a rental. The dock rents during rentable_time_bands; a rental lasts through that night until rental_ends_at_hour the next morning (5 = when dawn starts) and counts as a boat of rental_size_by_tier. Out on a boat, any rod can fish the far-out water it reaches. Every boat you own adds its room (grows). A boat sells back for sell_back_fraction of its price.",
   "boats": {
     "rentable_time_bands": [
       "dawn",
       "day"
     ],
-    "rental_ends_at_hour": 5
+    "rental_ends_at_hour": 5,
+    "rental_size_by_tier": {
+      "lake": 3,
+      "ocean": 5
+    },
+    "sell_back_fraction": 0.5
   },
   "_comment_marble_bags": "Makes luck feel the way the numbers look, without changing any chance (Angel, 2026-10-07). Each kind of roll draws from its own bag of numbered marbles, each standing for one slice of the roll; a drawn marble stays out until the bag is empty and refilled, so streaks of bad (or good) luck even out sooner while the long-run odds stay exactly the same. A deck is one win's worth of marbles - deck_size: \"auto\" works it out from the roll's own chance (7% is about 1 in 14, so 14; 25% or more is 4), a number fixes it for rolls whose chance moves around. decks_per_bag works like decks in a casino shoe: more decks, more swing before luck evens out. A roll not listed in bags, or set to \"on\": false, stays pure luck; on: false at the top turns every bag off. max_deck_size caps an auto deck for very rare chances. Bags are kept in the save (marbleBags). See js/util/random.js.",
   "marble_bags": {
@@ -18738,6 +18804,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
+    "boat_size_needed": {
+      "mid": 2,
+      "deep": 2
+    },
     "sell_price_multiplier": 2.4,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat.",
     "helper": {
@@ -18842,6 +18912,9 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
+    "boat_size_needed": {
+      "deep": 1
+    },
     "sell_price_multiplier": 1.72,
     "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it.",
     "helper": {
@@ -18951,6 +19024,9 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 250,
+    "boat_size_needed": {
+      "deep": 1
+    },
     "sell_price_multiplier": 1.2,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it.",
     "helper": {
@@ -19066,6 +19142,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 500,
+    "boat_size_needed": {
+      "mid": 4,
+      "deep": 5
+    },
     "sell_price_multiplier": 0.75,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach.",
     "helper": {
@@ -19183,6 +19263,9 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 500,
+    "boat_size_needed": {
+      "deep": 3
+    },
     "sell_price_multiplier": 2.54,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage.",
     "helper": {
@@ -19296,6 +19379,9 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 500,
+    "boat_size_needed": {
+      "deep": 5
+    },
     "sell_price_multiplier": 0.55,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath.",
     "helper": {
@@ -19366,6 +19452,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 500,
+    "boat_size_needed": {
+      "mid": 4,
+      "deep": 5
+    },
     "sell_price_multiplier": 1.51,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat.",
     "helper": {
@@ -19482,6 +19572,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 500,
+    "boat_size_needed": {
+      "mid": 4,
+      "deep": 5
+    },
     "sell_price_multiplier": 0.77,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat.",
     "helper": {
@@ -19595,6 +19689,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "boat_rental_cost": 500,
+    "boat_size_needed": {
+      "mid": 4,
+      "deep": 5
+    },
     "sell_price_multiplier": 0.55,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat.",
     "helper": {

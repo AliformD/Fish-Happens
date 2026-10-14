@@ -53,6 +53,7 @@ const {
     findGearOfRarity, pickGearOfRarity, rollRarity, rarityToStampOnInstance, rollGearTier, GEAR_POOL_GROUPS,
     buyUpgrade, playerOwnsUpgrade, upgradeIsAvailable, describeUpgradeChain,
     buyBoat, playerOwnsBoat, boatIsAvailable, describeBoatChain, hasReachedOceanTier,
+    boardBoat, leaveBoat, sellBoat, computeBoatSellPrice,
     buyBait, baitShelfPrice, baitSellPrice, baitCanBeSold, sellBaitStack, sellGear, gearSellPrice, gearSellChoicesByRarity,
     claimEmergencyGear, takeNextInstanceId,
     saveCurrentSetup, loadSavedSetup, getCapacity, getUsedSlots, findBaitStack, addGear,
@@ -3263,7 +3264,7 @@ check("with a boat the same setup can cast at the Offshore Wreck", (function () 
     const state = createNewGameState(store);
     state.unlockedLocations = store.lists.locations.map(place => place.id);
     state.world.location = "offshore_wreck";
-    state.boats = [store.lists.boats[0].id];
+    state.boats = [store.lists.boats.slice().sort((a, b) => b.size - a.size)[0].id];
     refreshWorld(store, state);
     return beginCast(store, state, 0.9).ok === true;
 })());
@@ -4123,20 +4124,14 @@ check("a fork - two tiers requiring the same one - keeps both, none dropped",
 // ---------------------------------------------------------------------------
 group("Boats you own (roadmap 2, phase 28)");
 
-check("there are boats to buy, forming one chain", store.lists.boats.length > 1);
+check("there are boats to buy, one of each size from the raft up", store.lists.boats.length > 1
+    && new Set(store.lists.boats.map(boat => boat.size)).size === store.lists.boats.length);
 
-check("the walk visits every boat, root first",
+check("the walk visits every boat, and none needs another boat first (Angel, 2026-10-14)",
     (function () {
         const chain = describeBoatChain(store, createNewGameState(store));
-        if (chain.tiers.length !== store.lists.boats.length) {
-            return false;
-        }
-        for (let index = 1; index < chain.tiers.length; index++) {
-            if (chain.tiers[index].requires_boat !== chain.tiers[index - 1].id) {
-                return false;
-            }
-        }
-        return true;
+        return chain.tiers.length === store.lists.boats.length
+            && store.lists.boats.every(boat => !boat.requires_boat);
     })());
 
 check("a fresh save owns no boats, and the next tier is the root",
@@ -4193,11 +4188,11 @@ check("buyBoat refuses one you already own",
         return buyBoat(store, state, rootBoat.id).ok === false;
     })());
 
-check("buyBoat refuses a later tier before the one it requires",
+check("any boat can be bought first, the biggest included",
     (function () {
         const state = richPlayer();
-        const secondTier = describeBoatChain(store, state).tiers[1];
-        return buyBoat(store, state, secondTier.id).ok === false;
+        const biggest = store.lists.boats.slice().sort((a, b) => b.size - a.size)[0];
+        return buyBoat(store, state, biggest.id).ok === true;
     })());
 
 check("buyBoat refuses one you cannot afford",
@@ -4279,14 +4274,27 @@ check("ownsBoat false and no rental still blocks the boat-only depth",
     !listFishableDepths({ boatRental: null, ownsBoat: false, day: 1, time: "day" }, boatLocation)
         .includes("deep"));
 
-check("rentBoat refuses once the player already owns a boat",
+check("rentBoat refuses once the boat you're in already reaches everything a rental would",
     (function () {
         const state = richPlayer();
         state.world.location = fullyBoatGatedLocation.id;
         state.world.time = "day";
-        const rootBoat = describeBoatChain(store, state).tiers[0];
-        buyBoat(store, state, rootBoat.id);
-        return rentBoat(store, state).ok === false;
+        refreshWorld(store, state);
+        const biggest = store.lists.boats.slice().sort((a, b) => b.size - a.size)[0];
+        buyBoat(store, state, biggest.id);
+        state.world.time = "day";
+        return state.boardedBoat === biggest.id && rentBoat(store, state).ok === false;
+    })());
+
+check("renting still works when the boat you're in is too small for the water here",
+    (function () {
+        const state = richPlayer();
+        state.world.location = fullyBoatGatedLocation.id;
+        refreshWorld(store, state);
+        const smallest = store.lists.boats.slice().sort((a, b) => a.size - b.size)[0];
+        buyBoat(store, state, smallest.id);
+        state.world.time = "day";
+        return rentBoat(store, state).ok === true;
     })());
 
 // The same regression style PR #29 added for a rental: a real beginCast call
@@ -4302,8 +4310,8 @@ check("a real cast through beginCast, owning a boat, resolves a gated depth with
         state.world.boatRental = null;
         state.money = 10000000;
 
-        const rootBoat = describeBoatChain(store, state).tiers[0];
-        const boughtIt = buyBoat(store, state, rootBoat.id);
+        const bigEnough = store.lists.boats.slice().sort((a, b) => b.size - a.size)[0];
+        const boughtIt = buyBoat(store, state, bigEnough.id);
         refreshWorld(store, state);
 
         if (!boughtIt.ok || !state.world.ownsBoat) {
@@ -4321,6 +4329,119 @@ check("a real cast through beginCast, owning a boat, resolves a gated depth with
     })());
 
 // ---------------------------------------------------------------------------
+group("Boat sizes and the Dock (Angel, 2026-10-14)");
+
+function boatOfSize(size) {
+    return store.lists.boats.find(boat => boat.size === size);
+}
+function stateAt(locationId, boatIds, boardedId) {
+    const state = createNewGameState(store);
+    state.unlockedLocations = store.lists.locations.map(place => place.id);
+    state.world.location = locationId;
+    state.money = 10000000;
+    state.boats = boatIds.slice();
+    if (boardedId !== undefined) {
+        state.boardedBoat = boardedId;
+    }
+    refreshWorld(store, state);
+    return state;
+}
+const keyWestForBoats = store.byId.key_west_florida;
+
+check("every boat names its size and where it launches, and the raft launches everywhere",
+    store.lists.boats.every(boat => typeof boat.size === "number" && Array.isArray(boat.launch_tiers))
+        && boatOfSize(1).launch_tiers.length === store.vocabulary.location_tiers.length);
+
+check("every far-out depth names the boat size it needs",
+    store.lists.locations.filter(place => (place.boat_only_depths || []).length > 0)
+        .every(place => place.boat_only_depths.every(depth => typeof (place.boat_size_needed || {})[depth] === "number")));
+
+check("the raft gets you to Lake Erie's far-out water, but nowhere on the ocean", (function () {
+    const lake = stateAt("lake_erie", [boatOfSize(1).id], boatOfSize(1).id);
+    const ocean = stateAt("key_west_florida", [boatOfSize(1).id], boatOfSize(1).id);
+    return listFishableDepths(lake.world, store.byId.lake_erie).includes("deep")
+        && listBoatDepths(ocean.world, keyWestForBoats).length === 0;
+})());
+
+check("on the ocean, a size 4 boat reaches the far-out mid water but not the deep, and a size 5 reaches both", (function () {
+    const four = stateAt("key_west_florida", [boatOfSize(4).id], boatOfSize(4).id);
+    const five = stateAt("key_west_florida", [boatOfSize(5).id], boatOfSize(5).id);
+    const fourDepths = listBoatDepths(four.world, keyWestForBoats);
+    const fiveDepths = listBoatDepths(five.world, keyWestForBoats);
+    return fourDepths.includes("mid") && !fourDepths.includes("deep")
+        && fiveDepths.includes("mid") && fiveDepths.includes("deep");
+})());
+
+check("owning a big boat does nothing for far-out water while you're on shore", (function () {
+    const state = stateAt("key_west_florida", [boatOfSize(6).id], null);
+    return state.world.ownsBoat === true && listBoatDepths(state.world, keyWestForBoats).length === 0;
+})());
+
+check("every boat you own adds its room, whichever one you're in", (function () {
+    const one = stateAt("lake_erie", [boatOfSize(1).id], boatOfSize(1).id);
+    const both = stateAt("lake_erie", [boatOfSize(1).id, boatOfSize(2).id], boatOfSize(1).id);
+    return getCapacity(store, both, "livewell") === getCapacity(store, one, "livewell") + boatOfSize(2).grows.livewell;
+})());
+
+check("you can't get in a boat that's too big for the place - the yacht stays off the lake", (function () {
+    const state = stateAt("lake_erie", [boatOfSize(6).id], null);
+    return boardBoat(store, state, boatOfSize(6).id).ok === false && state.boardedBoat === null;
+})());
+
+check("getting in and heading back to shore open and close the far-out water", (function () {
+    const state = stateAt("lake_erie", [boatOfSize(1).id], null);
+    const before = listFishableDepths(state.world, store.byId.lake_erie).includes("deep");
+    const boarded = boardBoat(store, state, boatOfSize(1).id).ok
+        && listFishableDepths(state.world, store.byId.lake_erie).includes("deep");
+    leaveBoat(store, state);
+    return !before && boarded && !listFishableDepths(state.world, store.byId.lake_erie).includes("deep");
+})());
+
+check("travelling somewhere your boat is too big for leaves it at the dock and puts you on shore", (function () {
+    const state = stateAt("key_west_florida", [boatOfSize(6).id], boatOfSize(6).id);
+    state.world.location = "lake_erie";
+    refreshWorld(store, state);
+    return state.boardedBoat === null && state.world.boatSize === 0;
+})());
+
+check("a save from before the Dock gets put in its biggest boat that fits here", (function () {
+    const state = stateAt("lake_erie", [boatOfSize(1).id, boatOfSize(3).id, boatOfSize(6).id]);
+    return state.boardedBoat === boatOfSize(3).id;
+})());
+
+check("buying a boat that fits here, bigger than yours, puts you in it", (function () {
+    const state = stateAt("lake_erie", [], null);
+    buyBoat(store, state, boatOfSize(2).id);
+    return state.boardedBoat === boatOfSize(2).id && state.world.boatSize === 2;
+})());
+
+check("a lake rental counts as the size rental_size_by_tier says, and reaches the Caspian's far-out water", (function () {
+    const state = stateAt("caspian_sea", [], null);
+    state.world.time = "day";
+    const rented = rentBoat(store, state).ok;
+    return rented && state.world.boatRental.size === store.gameConfig.boats.rental_size_by_tier.lake
+        && listBoatDepths(state.world, store.byId.caspian_sea).length === store.byId.caspian_sea.boat_only_depths.length;
+})());
+
+check("selling a boat pays back half its price and gets you out of it", (function () {
+    const state = stateAt("lake_erie", [boatOfSize(2).id], boatOfSize(2).id);
+    const before = state.money;
+    const result = sellBoat(store, state, boatOfSize(2).id);
+    return result.ok && state.money === before + Math.round(boatOfSize(2).cost * 0.5)
+        && !playerOwnsBoat(state, boatOfSize(2).id) && state.boardedBoat === null;
+})());
+
+check("selling a boat is refused while its livewell room is still full of fish", (function () {
+    const state = stateAt("lake_erie", [boatOfSize(6).id]);
+    const room = getCapacity(store, state, "livewell");
+    const fish = store.lists.catchables.find(item => item.type === "fish");
+    state.inventory.livewell = [];
+    for (let index = 0; index < room; index++) {
+        state.inventory.livewell.push({ instanceId: "full_" + index, contentId: fish.id, sizeInPounds: 1 });
+    }
+    return sellBoat(store, state, boatOfSize(6).id).ok === false && playerOwnsBoat(state, boatOfSize(6).id);
+})());
+
 group("Special items grant gear (design spec 14, question 5)");
 
 const grantingSpecial = store.lists.special.find(entry => entry.grants);

@@ -1,34 +1,95 @@
 [
   {
+    "id": "inflatable_raft",
+    "name": "Inflatable Raft",
+    "description": "Pumps up in ten minutes, fits in the trunk, and gets you past the weed line on a calm lake.",
+    "cost": 2500,
+    "size": 1,
+    "launch_tiers": [
+      "creek",
+      "river",
+      "lake",
+      "ocean"
+    ],
+    "grows": {
+      "gear": 2,
+      "livewell": 3
+    }
+  },
+  {
     "id": "jon_boat",
     "name": "Aluminum Jon Boat",
     "description": "Flat-bottomed, a little dented, and no longer at the mercy of the rental dock's hours.",
-    "cost": 6000,
+    "cost": 7500,
+    "size": 2,
+    "launch_tiers": [
+      "creek",
+      "river",
+      "lake",
+      "ocean"
+    ],
     "grows": {
       "gear": 5,
       "livewell": 6
     }
   },
   {
+    "id": "bass_boat",
+    "name": "Bass Boat",
+    "description": "Glitter paint, a trolling motor up front and a livewell that bubbles. Built for big lakes.",
+    "cost": 15000,
+    "size": 3,
+    "launch_tiers": [
+      "river",
+      "lake",
+      "ocean"
+    ],
+    "grows": {
+      "gear": 8,
+      "livewell": 8
+    }
+  },
+  {
     "id": "bay_boat",
     "name": "Center Console Bay Boat",
     "description": "Room to move around, and a livewell that actually keeps up with you.",
-    "cost": 20000,
+    "cost": 30000,
+    "size": 4,
+    "launch_tiers": [
+      "lake",
+      "ocean"
+    ],
     "grows": {
       "gear": 10,
       "livewell": 10
-    },
-    "requires_boat": "jon_boat"
+    }
   },
   {
     "id": "sport_fisher",
     "name": "Offshore Sport Fisher",
     "description": "The kind of boat other people on the dock ask you about.",
-    "cost": 60000,
+    "cost": 75000,
+    "size": 5,
+    "launch_tiers": [
+      "ocean"
+    ],
     "grows": {
       "gear": 20,
       "livewell": 16
-    },
-    "requires_boat": "bay_boat"
+    }
+  },
+  {
+    "id": "fishing_yacht",
+    "name": "Fishing Yacht",
+    "description": "A flybridge, a fighting chair and a crew who don't ask questions. The only boat that goes where the monsters are.",
+    "cost": 250000,
+    "size": 6,
+    "launch_tiers": [
+      "ocean"
+    ],
+    "grows": {
+      "gear": 30,
+      "livewell": 24
+    }
   }
 ]
