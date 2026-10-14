@@ -407,8 +407,14 @@ const SCHEMAS = {
             // How big a boat it is (1 raft .. 6 yacht): far-out water names the
             // size it needs (boat_size_needed in locations.json).
             size:          { required: false, kind: "number", minimum: 1 },
+            // Which picture it has (js/ui/boat-art.js): raft, jon, bass, bay,
+            // sport or yacht. Left out = no picture.
+            look:          { required: false, kind: "text" },
             // The kinds of place it can be put in the water at. Left out = anywhere.
             launch_tiers:  { required: false, kind: "wordList", vocabulary: "location_tiers" },
+            // Its own livewell tank look, yours while you own the boat (same
+            // shape as a location's tank_look; see js/game/livewell-tank.js).
+            tank_look:     { required: false, kind: "object" },
             requires_boat: { required: false, kind: "id", references: "boats" }
         },
         wholeEntryChecks: ["boatCannotRequireItself"]

@@ -337,6 +337,12 @@ function makeBoatCard(app, boat) {
 
     const card = makeElement("div", "shop-card" + (owned ? " shop-owned" : ""));
 
+    // Its picture, bobbing on the water (js/ui/boat-art.js).
+    const picture = makeBoatPicture(app, boat, { animate: true });
+    if (picture) {
+        card.appendChild(picture);
+    }
+
     const heading = makeElement("div", "gear-heading");
     heading.appendChild(makeElement("span", "gear-name", boat.name));
     if (owned) {

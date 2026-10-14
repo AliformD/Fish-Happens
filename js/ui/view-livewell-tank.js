@@ -334,6 +334,54 @@ const TANK_PIECE_PAINTERS = {
             g.fill();
         }
     },
+    // The Fishing Yacht's own look (boats.json "tank_look").
+    anchor: function (g, x, floor, s, colour) {
+        g.save();
+        g.translate(x, floor - 4);
+        g.rotate(-0.35);
+        g.strokeStyle = colour;
+        g.lineCap = "round";
+        g.lineWidth = 5 * s;
+        g.beginPath();
+        g.moveTo(0, -58 * s);
+        g.lineTo(0, 0);
+        g.moveTo(-14 * s, -44 * s);
+        g.lineTo(14 * s, -44 * s);
+        g.stroke();
+        g.beginPath();
+        g.arc(0, -16 * s, 22 * s, 0.15 * Math.PI, 0.85 * Math.PI);
+        g.stroke();
+        g.lineWidth = 3 * s;
+        g.beginPath();
+        g.arc(0, -64 * s, 6 * s, 0, Math.PI * 2);
+        g.stroke();
+        g.restore();
+    },
+    treasure: function (g, x, floor, s, colour) {
+        // A chest spilling coins: colour is the wood.
+        const w = 46 * s, h = 26 * s, top = floor - h + 2;
+        g.fillStyle = colour;
+        g.fillRect(x - w / 2, top, w, h);
+        g.fillStyle = shadeOf(colour, 20);
+        g.beginPath();
+        g.moveTo(x - w / 2, top);
+        g.lineTo(x - w / 2 + 4 * s, top - 16 * s);
+        g.lineTo(x + w / 2 + 4 * s, top - 16 * s);
+        g.lineTo(x + w / 2, top);
+        g.fill();
+        g.fillStyle = "#d9b54a";
+        g.fillRect(x - w / 2, top + 4 * s, w, 3 * s);
+        g.fillRect(x - 3 * s, top, 6 * s, 10 * s);
+        g.fillStyle = "#f2d36b";
+        for (let index = 0; index < 8; index++) {
+            g.beginPath();
+            g.ellipse(x - 10 * s + index * 6 * s, top - 3 * s - (index % 3) * 2 * s, 3.4 * s, 2 * s, 0, 0, Math.PI * 2);
+            g.fill();
+            g.beginPath();
+            g.ellipse(x + w / 2 + 4 * s + index * 4 * s, floor + 1 + (index % 2) * 2, 3 * s, 1.8 * s, 0, 0, Math.PI * 2);
+            g.fill();
+        }
+    },
     leaves: function (g, x, floor, s, colour) {
         g.fillStyle = colour;
         for (let index = 0; index < 7; index++) {
@@ -418,6 +466,42 @@ function paintTankBackground(look, width, height, pixelRatio) {
     g.fillStyle = "#2b3a3f";
     g.fillRect(width * 0.52 - 7, floor - 3, 14, 6);
 
+    // A look can light the tank like a yacht's: small lights along the top
+    // ("lights", a list of colours) and a trim round the glass ("trim").
+    if (Array.isArray(look.lights) && look.lights.length > 0) {
+        const count = Math.max(4, Math.round(width / 60));
+        for (let index = 0; index < count; index++) {
+            const x = width * (index + 0.5) / count;
+            const colour = look.lights[index % look.lights.length];
+            const glow = g.createRadialGradient(x, 6, 0, x, 6, 34);
+            glow.addColorStop(0, colour);
+            glow.addColorStop(1, "rgba(0,0,0,0)");
+            g.globalAlpha = 0.35;
+            g.fillStyle = glow;
+            g.fillRect(x - 34, 0, 68, 40);
+            g.globalAlpha = 1;
+            g.fillStyle = colour;
+            g.beginPath();
+            g.arc(x, 4, 2.2, 0, Math.PI * 2);
+            g.fill();
+        }
+    }
+    if (typeof look.trim === "string") {
+        g.strokeStyle = look.trim;
+        g.lineWidth = 3;
+        g.strokeRect(1.5, 1.5, width - 3, height - 3);
+        g.globalAlpha = 0.5;
+        g.lineWidth = 1;
+        g.strokeRect(6.5, 6.5, width - 13, height - 13);
+        g.globalAlpha = 1;
+        g.fillStyle = look.trim;
+        [[6, 6], [width - 6, 6], [6, height - 6], [width - 6, height - 6]].forEach(function (corner) {
+            g.beginPath();
+            g.arc(corner[0], corner[1], 3, 0, Math.PI * 2);
+            g.fill();
+        });
+    }
+
     return { canvas: canvas, floor: floor };
 }
 
@@ -483,7 +567,9 @@ function makeTankLookPicker(app, rows) {
     for (const row of rows) {
         const option = makeElement("option", null, row.unlocked
             ? row.name
-            : row.name + " (locked: " + row.caught + " of " + row.total + " fish)");
+            : row.boat
+                ? row.name + " (locked: own this boat)"
+                : row.name + " (locked: " + row.caught + " of " + row.total + " fish)");
         option.value = row.locationId;
         option.disabled = !row.unlocked;
         if (row.chosen && row.unlocked) {
@@ -538,7 +624,8 @@ function makeLivewellTank(app) {
     panel.appendChild(makeTankLookPicker(app, rows));
     panel.appendChild(makeElement("p", "hint", unlockedCount === 0
         ? "Catch every kind of fish at a water to unlock its tank look."
-        : unlockedCount + " of " + rows.length + " tank looks unlocked. Master a water to unlock its look."));
+        : unlockedCount + " of " + rows.length + " tank looks unlocked. Master a water to unlock its look."
+            + (rows.some(row => row.boat) ? " Some boats bring a look of their own while you own them." : "")));
 
     startTank(app, canvas, chosen ? chosen.look : PLAIN_TANK_LOOK);
     return panel;

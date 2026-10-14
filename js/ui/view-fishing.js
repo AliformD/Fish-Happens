@@ -301,8 +301,13 @@ function makeBoatPanel(app) {
     const children = [];
     const boardedBoat = gameState.boardedBoat ? findById(store, gameState.boardedBoat) : null;
 
-    // Where you are and what it gets you.
+    // Where you are and what it gets you. The picture of the boat you're in
+    // is a still one, since the fishing water is already painting.
     if (boardedBoat) {
+        const picture = makeBoatPicture(app, boardedBoat);
+        if (picture) {
+            children.push(picture);
+        }
         children.push(makeElement("p", "hint", "You're in the " + boardedBoat.name + "."
             + describeBoatReachHere(store, location, boardedBoat)));
     } else {
@@ -315,6 +320,10 @@ function makeBoatPanel(app) {
     if (owned.length > 0) {
         const rows = owned.map(function (boat) {
             const row = makeElement("div", "dock-row");
+            const thumbnail = makeBoatPicture(app, boat, { small: true });
+            if (thumbnail) {
+                row.appendChild(thumbnail);
+            }
             const label = makeElement("div", "dock-boat");
             label.appendChild(makeElement("span", "gear-name", boat.name));
             label.appendChild(makeElement("span", "hint", "Size " + (boat.size || 1)));
