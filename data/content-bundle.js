@@ -23747,16 +23747,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
+      "common": 45,
       "uncommon": 30,
-      "rare": 12,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "A dented tin from the bait shop by the creek. One rod, reel or line, sized for small water and small fish."
   },
@@ -23774,16 +23774,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
+      "common": 45,
       "uncommon": 30,
-      "rare": 12,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "A foam cup and a paper sack. One bait, lure or rig for sunfish, bass and catfish."
   },
@@ -23801,16 +23801,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
+      "common": 45,
       "uncommon": 30,
-      "rare": 12,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "A proper plastic tackle box with a latch that works. One rod, reel or line with the backbone for moving water and river monsters."
   },
@@ -23828,16 +23828,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
+      "common": 45,
       "uncommon": 30,
-      "rare": 12,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "Crankbaits, drift rigs and something that smells awful. One bait, lure or rig for the rivers."
   },
@@ -23855,16 +23855,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
+      "common": 45,
       "uncommon": 30,
-      "rare": 12,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "A hard case with trolling decals on the lid. One rod, reel or line for big open water and the deep drop-offs."
   },
@@ -23882,16 +23882,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
+      "common": 45,
       "uncommon": 30,
-      "rare": 12,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "Steel leaders, big swimbaits and downrigger clips. One bait, lure or rig for lake predators."
   },
@@ -23909,16 +23909,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
+      "common": 45,
       "uncommon": 30,
-      "rare": 12,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "A salt-crusted crate off a charter boat. One rod, reel or line built for surf, reefs and blue water."
   },
@@ -23936,16 +23936,16 @@ defineContent("tackleboxes.json", [
       }
     ],
     "rarity_odds": {
-      "common": 55,
+      "common": 45,
       "uncommon": 30,
-      "rare": 12,
-      "epic": 2,
-      "legendary": 0.9,
-      "mythic": 0.1
+      "rare": 14,
+      "epic": 8,
+      "legendary": 2.2,
+      "mythic": 0.8
     },
     "pity": {
-      "rarity": "uncommon",
-      "after_boxes": 6
+      "rarity": "epic",
+      "after_boxes": 12
     },
     "description": "A cooler full of ice, squid and heavy rigs. One bait, lure or rig for the ocean."
   }
