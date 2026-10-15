@@ -258,8 +258,36 @@ function repairSparesNeeded(store) {
 }
 
 /**
+ * How many rarity steps below the piece a spare may be, from game_config
+ * durability.repair.max_rarity_steps_below (Angel, 2026-10-15: same rarity or
+ * the one directly below, so commons can never fix legendary gear). Missing
+ * means 1.
+ */
+function repairMaxRarityStepsBelow(store) {
+    const repair = (store.gameConfig.durability || {}).repair || {};
+    return typeof repair.max_rarity_steps_below === "number" && repair.max_rarity_steps_below >= 0
+        ? Math.floor(repair.max_rarity_steps_below) : 1;
+}
+
+/**
+ * The rarities a spare may be to repair this piece, its own first, read from
+ * the rarity ladder in the game data. Empty when the piece has no rarity on
+ * the ladder.
+ */
+function listRepairSpareRarities(store, entry, instance) {
+    const ladder = store.vocabulary.rarities || [];
+    const targetRank = ladder.indexOf(effectiveGearRarity(entry, instance));
+    if (targetRank < 0) {
+        return [];
+    }
+    const lowestRank = Math.max(0, targetRank - repairMaxRarityStepsBelow(store));
+    return ladder.slice(lowestRank, targetRank + 1).reverse();
+}
+
+/**
  * The copies that could be traded in to repair one rod, reel or line: the
- * exact same piece (same content id), at the same rarity or lower, never the
+ * exact same piece (same content id), at the same rarity or up to
+ * max_rarity_steps_below lower (one step by default), never the
  * one being repaired and never one that is on the rod right now. Cheapest
  * first - lowest rarity, then most worn - so a repair always uses up the
  * least valuable spares.
@@ -273,6 +301,7 @@ function listRepairSpares(store, gameState, instanceId) {
 
     const ladder = store.vocabulary.rarities || [];
     const targetRank = ladder.indexOf(effectiveGearRarity(entry, target));
+    const lowestRank = targetRank - repairMaxRarityStepsBelow(store);
     const equippedIds = Object.values(gameState.equippedSetup || {});
 
     return gameState.inventory.gear
@@ -280,7 +309,8 @@ function listRepairSpares(store, gameState, instanceId) {
             return other.instanceId !== instanceId
                 && other.contentId === target.contentId
                 && !equippedIds.includes(other.instanceId)
-                && ladder.indexOf(effectiveGearRarity(entry, other)) <= targetRank;
+                && ladder.indexOf(effectiveGearRarity(entry, other)) <= targetRank
+                && ladder.indexOf(effectiveGearRarity(entry, other)) >= lowestRank;
         })
         .sort(function (left, right) {
             const rankGap = ladder.indexOf(effectiveGearRarity(entry, left))
@@ -338,7 +368,7 @@ function repairGear(store, gameState, instanceId) {
             off: "Repairs are switched off.",
             not_wearable: "Only rods, reels and lines can be repaired.",
             full: "That is already in full condition.",
-            not_enough_spares: "You need " + check.needed + " spare copies of it, at the same rarity or lower."
+            not_enough_spares: "You need " + check.needed + " spare copies of it, at the same rarity or one below."
         };
         return { ok: false, message: reasons[check.reason] || "That cannot be repaired." };
     }

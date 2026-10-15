@@ -43,7 +43,7 @@ const {
     depthFromCastPower, findGearFailure, computeOutclassedGear, beginCast, finishCastLanded, finishCastLost,
     findReachableDepths, rollWaitMilliseconds,
     computeMaxDurability, startingConditionFor, getGearCondition, describeConditionFraction,
-    repairSparesNeeded, listRepairSpares, describeRepair, repairGear, scaleSavedGearCondition,
+    repairSparesNeeded, repairMaxRarityStepsBelow, listRepairSpareRarities, listRepairSpares, describeRepair, repairGear, scaleSavedGearCondition,
     tierIsUnlocked, describeTackleBoxLock,
     effectiveGearRarity,
     tickWearForCast, rollLureRigLossOnFailure, GEAR_STORE_FOR_SLOT,
@@ -4105,6 +4105,35 @@ check("same-rarity spares count too",
         return repairGear(store, setup.state, setup.target.instanceId).ok === true;
     })());
 
+check("spares two or more rarities below the piece do not count (Angel, 2026-10-15)",
+    (function () {
+        const setup = repairSetup("epic", ["uncommon", "uncommon"]);
+        const lowTarget = repairSetup("legendary", ["common", "uncommon"]);
+        return describeRepair(store, setup.state, setup.target.instanceId).canRepair === false
+            && repairGear(store, setup.state, setup.target.instanceId).ok === false
+            && describeRepair(store, lowTarget.state, lowTarget.target.instanceId).sparesOwned === 0;
+    })());
+
+check("a mix of same-rarity and one-below spares repairs it",
+    (function () {
+        const setup = repairSetup("mythic", ["mythic", "legendary"]);
+        return repairGear(store, setup.state, setup.target.instanceId).ok === true;
+    })());
+
+check("the allowed spare rarities come from the rarity ladder: own rarity, then the one below",
+    (function () {
+        const ladder = store.vocabulary.rarities;
+        const rod = store.lists.rods[0];
+        const state = createNewGameState(store);
+        const top = addGear(store, state, rod.id, ladder[ladder.length - 1]);
+        const bottom = addGear(store, state, rod.id, ladder[0]);
+        const topList = listRepairSpareRarities(store, rod, top);
+        const bottomList = listRepairSpareRarities(store, rod, bottom);
+        return repairMaxRarityStepsBelow(store) === 1
+            && topList.length === 2 && topList[0] === ladder[ladder.length - 1] && topList[1] === ladder[ladder.length - 2]
+            && bottomList.length === 1 && bottomList[0] === ladder[0];
+    })());
+
 check("spares rarer than the piece do not count",
     (function () {
         const setup = repairSetup("uncommon", ["rare", "epic"]);
@@ -4114,13 +4143,13 @@ check("spares rarer than the piece do not count",
 
 check("one spare is not enough",
     (function () {
-        const setup = repairSetup("rare", ["common"]);
+        const setup = repairSetup("rare", ["uncommon"]);
         return describeRepair(store, setup.state, setup.target.instanceId).reason === "not_enough_spares";
     })());
 
 check("gear on the rod never counts as a spare",
     (function () {
-        const setup = repairSetup("rare", ["common", "common"]);
+        const setup = repairSetup("rare", ["uncommon", "uncommon"]);
         setup.state.equippedSetup.rod = setup.spares[0].instanceId;
         return describeRepair(store, setup.state, setup.target.instanceId).canRepair === false;
     })());
@@ -4134,10 +4163,10 @@ check("gear in full condition cannot be repaired",
 
 check("repair uses the cheapest spares first",
     (function () {
-        const setup = repairSetup("epic", ["rare", "common", "uncommon"]);
+        const setup = repairSetup("epic", ["epic", "rare", "rare"]);
         repairGear(store, setup.state, setup.target.instanceId);
         const left = setup.state.inventory.gear.filter(item => item.contentId === setup.rod.id && item !== setup.target);
-        return left.length === 1 && left[0].rarity === "rare";
+        return left.length === 1 && left[0].rarity === "epic";
     })());
 
 check("an old save's gear condition is scaled up once when durability grows, and never past full",

@@ -17197,7 +17197,7 @@ defineContent("game_config.json", {
       }
     }
   },
-  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero, unless the player repairs them first by trading in two spare copies of the same piece at the same rarity or lower (repair below; Angel, 2026-10-14). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
+  "_comment_durability": "Gear that wears out. Two separate mechanics: rods, reels and lines wear down gradually and are destroyed for good once their condition hits zero, unless the player repairs them first by trading in two spare copies of the same piece at the same rarity or the one directly below (repair below; Angel, 2026-10-14, narrowed 2026-10-15). Lures and rigs do not wear down; instead each failed cast rolls a chance to lose the equipped one outright, except a snapped line, which always takes them both.",
   "durability": {
     "_comment_max_by_rarity": "Starting/maximum condition for a rod, reel or line, purely by its own rarity. Raised 3x on 2026-09-27 (Angel): at the old values a common rod lasted 45 casts and a line 30, so replacing gear from boxes cost about as much as a creek day earned. Raised another 35% on 2026-10-14 (Angel), so a common rod now lasts about 180 casts and a line about 120 (it was 135 and 90), so something needs replacing every few sittings - often enough that opening boxes stays exciting, cheap enough that it never eats the whole day. Check with node tools/simulate-career.mjs.",
     "max_by_rarity": {
@@ -17216,9 +17216,10 @@ defineContent("game_config.json", {
     },
     "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
     "warning_fraction": 0.2,
-    "_comment_repair": "Repairing a worn rod, reel or line (Angel, 2026-10-14): trade in spares_needed spare copies of the exact same piece, each at the same rarity or lower, and it goes back to full condition. Copies on the rod right now never count as spares. 0 turns repair off.",
+    "_comment_repair": "Repairing a worn rod, reel or line (Angel, 2026-10-14): trade in spares_needed spare copies of the exact same piece, each at the same rarity or at most max_rarity_steps_below steps lower (Angel, 2026-10-15: 1, so two uncommon can fix a rare but not an epic), and it goes back to full condition. Copies on the rod right now never count as spares. spares_needed 0 turns repair off.",
     "repair": {
-      "spares_needed": 2
+      "spares_needed": 2,
+      "max_rarity_steps_below": 1
     },
     "_comment_save_scale": "When max_by_rarity goes up, gear already in a save gets its condition scaled by the same amount once, so nothing looks more worn after an update. condition_scale_version is bumped with each change and condition_scale is how much to multiply by; a save remembers the last version it applied (gearConditionScaleVersion).",
     "condition_scale_version": 1,
