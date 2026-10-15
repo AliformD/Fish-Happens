@@ -288,7 +288,7 @@ function makeBaitCard(app, baitEntry) {
  */
 const UPGRADE_FAMILY_LABELS = {
     gear: "Gear space",
-    bait: "Bait stacks",
+    bait: "Bait and lures",
     livewell: "Livewell",
     display_creek: "Creek wall",
     display_river: "River wall",
@@ -576,13 +576,13 @@ function renderTackleBoxesSection(app, container) {
 function renderBaitSection(app, container) {
     const store = app.store;
     const gameState = app.gameState;
-    const used = getUsedSlots(gameState, "bait");
+    const used = getUsedSlots(gameState, "bait", store);
     const capacity = getCapacity(store, gameState, "bait");
 
-    container.appendChild(makeSectionHeader("Bait", used + " of " + capacity + " stacks"));
+    container.appendChild(makeSectionHeader("Bait", used + " of " + capacity + " bait slots"));
     container.appendChild(makeElement("p", "hint",
         "Buying a bait you already carry tops that stack up instead of taking"
-        + " another slot."));
+        + " another slot. Lures share these slots too."));
 
     const cards = store.lists.baits.map(bait => makeBaitCard(app, bait));
     container.appendChild(makeBox("div", "shop-list", cards));
@@ -603,7 +603,7 @@ function renderStorageSection(app, container) {
     const rows = [];
     for (const storeName of (store.vocabulary.inventory_stores || [])) {
         rows.push(makeStatRow(describeUpgradeFamily(storeName),
-            getUsedSlots(gameState, storeName) + " of " + getCapacity(store, gameState, storeName)));
+            getUsedSlots(gameState, storeName, store) + " of " + getCapacity(store, gameState, storeName)));
     }
 
     container.appendChild(makePanel("What you can carry", [

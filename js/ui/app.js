@@ -262,9 +262,9 @@ function drawHeader(app) {
 
     // The two backpack compartments, so a full bag is spotted before a box
     // or a shop trip has nowhere to put what it hands over.
-    addStatus("Backpack", getUsedSlots(app.gameState, "gear"),
+    addStatus("Backpack", getUsedSlots(app.gameState, "gear", app.store),
         getCapacity(app.store, app.gameState, "gear"));
-    addStatus("Bait", getUsedSlots(app.gameState, "bait"),
+    addStatus("Bait", getUsedSlots(app.gameState, "bait", app.store),
         getCapacity(app.store, app.gameState, "bait"));
 
     header.appendChild(statusStrip);

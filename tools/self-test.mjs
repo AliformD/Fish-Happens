@@ -3794,7 +3794,7 @@ check("gear that will not fit comes back as overflow rather than vanishing",
         const state = createNewGameState(store);
         state.money = 100000;
         store.gameConfig.inventory_caps = Object.assign({}, store.gameConfig.inventory_caps,
-            { gear: state.inventory.gear.length });
+            { gear: getUsedSlots(state, "gear", store) });
 
         // A box drawing from the "baits" pool would route through
         // stowGrantedBait instead (js/game/inventory.js), which restocks an
@@ -10236,8 +10236,10 @@ function fullBagPlayer() {
     refreshWorld(store, state);
     const cap = getCapacity(store, state, "gear");
     const filler = store.lists.rods.find(rod => gearSellPrice(store, rod, rod.rarity) > 0);
-    while (state.inventory.gear.length < cap) {
-        addGear(store, state, filler.id);
+    // Packed in directly, counted once: an earlier check leaves the gear cap
+    // very large, and addGear recounts the bag on every call.
+    for (let used = getUsedSlots(state, "gear", store); used < cap; used++) {
+        state.inventory.gear.push({ instanceId: takeNextInstanceId(state, "g"), contentId: filler.id });
     }
     return state;
 }
@@ -10274,7 +10276,7 @@ check("selling something from the bag makes room and keeps the new item",
         const pick = choices[0];
         const moneyBefore = state.money;
         const swapped = swapOverflowIn(store, state, newItem, pick.kind, pick.id);
-        return choices.length === state.inventory.gear.length && swapped.ok
+        return choices.length === getUsedSlots(state, "gear", store) && swapped.ok
             && newItem.settled === "kept"
             && !state.inventory.gear.some(instance => instance.instanceId === pick.id)
             && state.inventory.gear.some(instance => instance.contentId === newItem.gear.id)
@@ -10312,6 +10314,135 @@ check("an opened Lost Tackle Box left in the livewell is an empty box worth smal
             && describeCaughtItemName(lostBox) === "Lost Tackle Box (empty)"
             && describeCaughtItemName(store.byId["message_bottle"]) === "Message in a Bottle";
     })());
+
+group("Lures take bait space, not gear space (Angel, 2026-10-15)");
+
+{
+    const { storageSpaceForGear, hasRoomForGear, saveGame, loadGameOrStartNew } = api;
+    const lures = store.lists.lures;
+    const freeBaitId = store.gameConfig.free_bait;
+
+    // A new player with the gear bag packed to the brim and nothing on top.
+    function playerWithFullGear() {
+        const state = fullBagPlayer();
+        state.money = 100000;
+        return state;
+    }
+
+    // Fills the bait space with different shop baits (one slot each).
+    // Earlier groups widen the bags for their own tests, so these checks use
+    // the real sizes from game_config.
+    const realCaps = Object.assign({}, realInventoryCaps);
+
+    function fillBaitSpace(state) {
+        for (const bait of store.lists.baits) {
+            if (getUsedSlots(state, "bait", store) >= getCapacity(store, state, "bait")) {
+                break;
+            }
+            if (bait.id !== freeBaitId && !findBaitStack(state, bait.id)) {
+                state.inventory.bait.push({ contentId: bait.id, usesRemaining: bait.uses || 1 });
+            }
+        }
+        return getUsedSlots(state, "bait", store) >= getCapacity(store, state, "bait");
+    }
+
+    check("game_config names lures as the gear that sits in bait space",
+        Array.isArray(store.gameConfig.bait_space_stores)
+        && store.gameConfig.bait_space_stores.includes("lures")
+        && storageSpaceForGear(store, lures[0]) === "bait"
+        && storageSpaceForGear(store, store.lists.rods[0]) === "gear"
+        && storageSpaceForGear(store, store.lists.rigs[0]) === "gear"
+        && storageSpaceForGear(store, store.lists.baits[0]) === "bait");
+
+    check("a lure takes a bait slot and no gear slot",
+        (function () {
+            const state = createNewGameState(store);
+            const lure = lures.find(entry => !state.inventory.gear.some(i => i.contentId === entry.id));
+            const gearBefore = getUsedSlots(state, "gear", store);
+            const baitBefore = getUsedSlots(state, "bait", store);
+            addGear(store, state, lure.id, "common");
+            return getUsedSlots(state, "gear", store) === gearBefore
+                && getUsedSlots(state, "bait", store) === baitBefore + 1;
+        })());
+
+    check("every copy of the same lure shares one bait slot, like a bait stack",
+        (function () {
+            const state = createNewGameState(store);
+            const lure = lures.find(entry => !state.inventory.gear.some(i => i.contentId === entry.id));
+            addGear(store, state, lure.id, "common");
+            const afterOne = getUsedSlots(state, "bait", store);
+            addGear(store, state, lure.id, "rare");
+            addGear(store, state, lure.id, "epic");
+            return getUsedSlots(state, "bait", store) === afterOne
+                && state.inventory.gear.filter(i => i.contentId === lure.id).length === 3;
+        })());
+
+    check("a full gear bag no longer stops a lure from a box going in with the bait",
+        (function () {
+            const state = playerWithFullGear();
+            const lure = lures.find(entry => !state.inventory.gear.some(i => i.contentId === entry.id));
+            const rodFits = hasRoomForGear(store, state, store.lists.rods[0].id);
+            const stowed = stowGrantedGear(store, state, lure.id, "uncommon");
+            return !rodFits && stowed !== null && stowed.contentId === lure.id;
+        })());
+
+    check("with the bait space full a new kind of lure doesn't fit, but a lure you already have does",
+        withConfig({ inventory_caps: realCaps }, function () {
+            const state = createNewGameState(store);
+            const full = fillBaitSpace(state);
+            const owned = state.inventory.gear.find(i => storageSpaceForGear(store, store.byId[i.contentId]) === "bait");
+            const newLure = lures.find(entry => !state.inventory.gear.some(i => i.contentId === entry.id));
+            return full && owned
+                && stowGrantedGear(store, state, newLure.id, "common") === null
+                && stowGrantedGear(store, state, owned.contentId, "common") !== null;
+        }));
+
+    check("a Bait Box lure with no bait space comes back to deal with, and can swap for a bait or a lone lure",
+        withConfig({ loot_bonus_items: { chance: 0 }, inventory_caps: realCaps }, function () {
+            const state = createNewGameState(store);
+            state.money = 100000;
+            fillBaitSpace(state);
+            const newLure = lures.find(entry => !state.inventory.gear.some(i => i.contentId === entry.id));
+            const result = { gear: newLure, rarityGiven: "common" };
+            const doesNotFit = stowGrantedGear(store, state, newLure.id, "common") === null;
+            const choices = listRoomMakers(store, state, result);
+            const noRods = choices.every(row => row.kind === "bait"
+                || storageSpaceForGear(store, store.byId[state.inventory.gear.find(i => i.instanceId === row.id).contentId]) === "bait");
+            const pick = choices.find(row => row.kind === "bait") || choices[0];
+            const swapped = swapOverflowIn(store, state, result, pick.kind, pick.id);
+            return doesNotFit && choices.length > 0 && noRods
+                && choices.some(row => row.kind === "gear") && swapped.ok
+                && state.inventory.gear.filter(i => i.contentId === newLure.id).length === 1;
+        }));
+
+    check("a lure with no bait space sells like gear, and goes in the money book as gear",
+        (function () {
+            const state = createNewGameState(store);
+            const lure = lures[0];
+            const result = { gear: lure, rarityGiven: "rare" };
+            const price = overflowSellPrice(store, result);
+            const moneyBefore = state.money;
+            sellOverflowItem(store, state, result);
+            const gearRow = summariseToday(state).earned.find(row => row.key === "gear");
+            return price === gearSellPrice(store, lure, "rare") && state.money === moneyBefore + price
+                && gearRow && gearRow.amount === price;
+        })());
+
+    check("an old save keeps every lure it held in gear space, and the gear space it used frees up",
+        (function () {
+            const oldSave = createNewGameState(store);
+            for (const lure of lures.slice(0, 6)) {
+                addGear(store, oldSave, lure.id, "uncommon");
+            }
+            const luresBefore = oldSave.inventory.gear.filter(i => store.byId[i.contentId]._storeName === "lures").length;
+            saveGame(oldSave);
+            const loaded = loadGameOrStartNew(store).gameState;
+            const luresAfter = loaded.inventory.gear.filter(i => store.byId[i.contentId]._storeName === "lures").length;
+            const gearSpace = getUsedSlots(loaded, "gear", store);
+            const nonLureGear = loaded.inventory.gear.length - luresAfter;
+            return luresBefore >= 6 && luresAfter === luresBefore && gearSpace === nonLureGear;
+        })());
+}
 
 group("Marble bags (Angel, 2026-10-07)");
 
@@ -10660,7 +10791,7 @@ group("Developer mode testing tools (Angel, 2026-10-08)");
                 while (devAddGear(store, state, rod.id, 50).ok && tries < 100) {
                     tries += 1;
                 }
-                return oneOk && getUsedSlots(state, "gear") === 20
+                return oneOk && getUsedSlots(state, "gear", store) === 20
                     && !devAddGear(store, state, rod.id, 1).ok;
             } finally {
                 store.gameConfig.inventory_caps = capsBefore;

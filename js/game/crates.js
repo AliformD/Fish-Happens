@@ -697,11 +697,20 @@ function isOpenedOnCatch(catchable) {
 // ---------------------------------------------------------------------------
 
 /**
- * Which inventory a pulled item lives in - "bait" for a bait, "gear" for
- * everything else (see stowGrantedGear in inventory.js).
+ * Which storage a pulled item needs a slot in - "bait" for a bait or a lure,
+ * "gear" for everything else (see storageSpaceForGear in inventory.js).
  */
-function overflowStoreName(result) {
-    return result.gear && result.gear._storeName === "baits" ? "bait" : "gear";
+function overflowStoreName(result, store) {
+    return storageSpaceForGear(store, result.gear);
+}
+
+/**
+ * Whether a pulled item is a bait stack (sold by casts left) rather than a
+ * piece of gear with a rarity (sold at the second-hand gear price). A lure
+ * shares the bait's space but is still sold like gear.
+ */
+function overflowIsBaitStack(result) {
+    return Boolean(result.gear && result.gear._storeName === "baits");
 }
 
 /**
@@ -709,7 +718,7 @@ function overflowStoreName(result) {
  * full stack's resale price for a bait, the usual second-hand price for gear.
  */
 function overflowSellPrice(store, result) {
-    if (overflowStoreName(result) === "bait") {
+    if (overflowIsBaitStack(result)) {
         const fullStack = {
             contentId: result.gear.id,
             usesRemaining: computeBoxBaitUses(store, result.gear, result.rarityGiven)
@@ -728,7 +737,7 @@ function sellOverflowItem(store, gameState, result) {
     }
     const price = overflowSellPrice(store, result);
     gameState.money += price;
-    recordMoney(gameState, "earned", overflowStoreName(result), price);
+    recordMoney(gameState, "earned", overflowIsBaitStack(result) ? "bait" : "gear", price);
     recordEvent(store, gameState,
         "Sold a " + result.gear.name + " straight out of the box for " + formatMoney(price) + ".", "neutral");
     result.settled = "sold";
@@ -745,7 +754,13 @@ function listRoomMakers(store, gameState, result) {
     const rows = [];
     const equippedIds = Object.values(gameState.equippedSetup || {});
 
-    if (overflowStoreName(result) === "bait") {
+    const space = overflowStoreName(result, store);
+    const copiesByKind = {};
+    for (const instance of gameState.inventory.gear) {
+        copiesByKind[instance.contentId] = (copiesByKind[instance.contentId] || 0) + 1;
+    }
+
+    if (space === "bait") {
         for (const stack of gameState.inventory.bait) {
             const baitEntry = store.byId[stack.contentId];
             if (!baitEntry || !baitCanBeSold(store, stack)) {
@@ -758,20 +773,26 @@ function listRoomMakers(store, gameState, result) {
                 inUse: gameState.equippedSetup.bait === stack.contentId
             });
         }
-    } else {
-        for (const instance of gameState.inventory.gear) {
-            const gearEntry = store.byId[instance.contentId];
-            if (!gearEntry) {
-                continue;
-            }
-            const rarity = effectiveGearRarity(gearEntry, instance);
-            rows.push({
-                kind: "gear", id: instance.instanceId, name: gearEntry.name,
-                rarity: rarity || "common",
-                price: gearSellPrice(store, gearEntry, rarity),
-                inUse: equippedIds.includes(instance.instanceId)
-            });
+    }
+
+    // Gear that takes a slot in this same space. In bait space every copy of
+    // one lure shares a slot, so only a lure that is the last of its kind
+    // frees one up when sold.
+    for (const instance of gameState.inventory.gear) {
+        const gearEntry = store.byId[instance.contentId];
+        if (!gearEntry || storageSpaceForGear(store, gearEntry) !== space) {
+            continue;
         }
+        if (space === "bait" && copiesByKind[instance.contentId] > 1) {
+            continue;
+        }
+        const rarity = effectiveGearRarity(gearEntry, instance);
+        rows.push({
+            kind: "gear", id: instance.instanceId, name: gearEntry.name,
+            rarity: rarity || "common",
+            price: gearSellPrice(store, gearEntry, rarity),
+            inUse: equippedIds.includes(instance.instanceId)
+        });
     }
 
     rows.sort((first, second) => (first.inUse - second.inUse) || (first.price - second.price));
