@@ -50,6 +50,33 @@ const ICON_SHAPES = {
         ["circle", { cx: 15, cy: 7, r: 2 }],
         ["circle", { cx: 9, cy: 12, r: 2 }],
         ["circle", { cx: 17, cy: 17, r: 2 }]
+    ],
+    // A folded paper map - travel.
+    map: [
+        ["path",   { d: "M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z" }],
+        ["path",   { d: "M9 4.5v13M15 6.5v13" }]
+    ],
+    // A padlock - a place you can't unlock yet.
+    lock: [
+        ["rect",   { x: 5, y: 11, width: 14, height: 10, rx: 2 }],
+        ["path",   { d: "M8 11V8a4 4 0 0 1 8 0v3" }]
+    ],
+    // The four kinds of water, for the travel map's first stops.
+    "water-creek": [
+        ["path",   { d: "M4 18c3-2 5 2 8 0s5 2 8 0" }],
+        ["path",   { d: "M8 13c2-6 6-6 8 0" }]
+    ],
+    "water-river": [
+        ["path",   { d: "M3 9c3-2 6 2 9 0s6 2 9 0" }],
+        ["path",   { d: "M3 15c3-2 6 2 9 0s6 2 9 0" }]
+    ],
+    "water-lake": [
+        ["ellipse", { cx: 12, cy: 13, rx: 8, ry: 5 }],
+        ["path",   { d: "M8 13c1.5-1 2.5 1 4 0s2.5 1 4 0" }]
+    ],
+    "water-ocean": [
+        ["path",   { d: "M2 16c2.5 0 3-3 5-3s2.5 3 5 3 3-3 5-3 2.5 3 5 3" }],
+        ["path",   { d: "M5 10c2-4 6-5 9-3" }]
     ]
 };
 

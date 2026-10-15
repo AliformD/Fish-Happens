@@ -202,7 +202,14 @@ function drawHeader(app) {
     topRow.appendChild(logo);
 
     // The place, and one line about when it is.
-    const placeBlock = makeElement("div", "app-place");
+    // Tapping it opens the map on the Fish tab (Angel, 2026-10-15).
+    const placeBlock = makeElement("button", "app-place");
+    placeBlock.type = "button";
+    placeBlock.title = "Where you are - tap to open the map";
+    placeBlock.addEventListener("click", function () {
+        placeBlock.blur();
+        openTravelMap(app);
+    });
     placeBlock.appendChild(makeElement("div", "app-place-name", location ? location.name : "Nowhere"));
     placeBlock.appendChild(makeElement("div", "app-place-when",
         formatClock(world.clockMinutes) + " " + capitaliseFirstLetter(world.time || "?")
