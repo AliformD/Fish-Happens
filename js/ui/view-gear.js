@@ -706,7 +706,6 @@ function makeConditionPreview(app) {
                 + capitaliseFirstLetter(readableId(fitness.rodType)) + " rod)"));
     }
 
-    // How many different things this setup can actually reach, per depth.
     const children = [makeBox("div", "stat-list", rows)];
 
     if (fitness.rodType !== null && fitness.reelFamily !== null && !fitness.fits) {
@@ -720,19 +719,6 @@ function makeConditionPreview(app) {
     if (outclassedWarning !== null) {
         children.push(makeElement("p", "warn-line", outclassedWarning));
     }
-
-    for (const depthName of reachableDepths) {
-        const previewWorld = Object.assign({}, gameState.world, { depth: depthName });
-        const pool = previewPool(store, gear, previewWorld, false);
-
-        children.push(makeStatRow(
-            "In " + depthName + " water",
-            pool.weighted.length + (pool.weighted.length === 1 ? " thing bites" : " things bite")));
-    }
-
-    children.push(makeElement("p", "hint",
-        "Counts are for right now, at " + (location ? location.name : "this spot")
-        + ". Change the time, the sky or the season and they change with it."));
 
     return makePanel("What this setup presents", children);
 }
