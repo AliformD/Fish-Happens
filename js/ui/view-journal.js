@@ -462,6 +462,13 @@ function makeUnknownCard(app, catchable) {
 
     const heading = makeElement("div", "gear-heading");
     heading.appendChild(makeElement("span", "gear-name gear-name-unknown", "?????"));
+    // Junk and treasure say so even before they are found, so a "?????"
+    // that isn't a fish never reads as a missing fish - the venue's count is
+    // fish only (Angel, 2026-10-15).
+    const isFish = catchable.type === "fish";
+    if (!isFish) {
+        heading.appendChild(makeCatchKindTag(catchable));
+    }
     titleBlock.appendChild(heading);
 
     titleBlock.appendChild(makeElement("div", "journal-quickstats", "Not found yet"));
@@ -469,10 +476,18 @@ function makeUnknownCard(app, catchable) {
     top.appendChild(titleBlock);
     card.appendChild(top);
 
+    if (!isFish) {
+        card.appendChild(makeElement("p", "hint",
+            "Junk and treasure turn up by luck, so there's nothing to ask about. Keep fishing here."));
+        return card;
+    }
+
     // A fish that lives right where you are fishing can be asked about for a
     // price, even if it has never shown itself (Angel, 2026-10-01).
     if (canBuyJournalInfo(app.store, app.gameState, catchable).ok) {
         card.appendChild(makeBuyInfoButton(app, catchable, 2));
+    } else {
+        card.appendChild(makeElement("p", "hint", "Fish here to ask around about it."));
     }
 
     return card;
@@ -853,7 +868,8 @@ function renderJournalScreen(app, container) {
 
 /**
  * Caught entries first, then ones you have paid to learn about, then ones
- * you have spotted, then unknowns - each group alphabetical. The order every
+ * you have spotted, then unknown fish, then unknown junk and treasure - each
+ * group alphabetical. The order every
  * list and every venue section on this screen uses. Sorts in place.
  */
 function sortCaughtFirst(gameState, catchables) {
@@ -867,7 +883,9 @@ function sortCaughtFirst(gameState, catchables) {
         if (hasBeenGlimpsed(gameState, catchable.id)) {
             return 2;
         }
-        return 3;
+        // Unknown fish before unknown junk and treasure, so the "?????"
+        // cards the venue's fish count is about come first.
+        return catchable.type === "fish" ? 3 : 4;
     }
 
     catchables.sort(function (first, second) {
