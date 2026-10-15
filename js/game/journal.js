@@ -357,14 +357,10 @@ function computeCompletionByLocation(store, gameState) {
     });
 
     for (const fish of store.lists.fish) {
-        const wantedLocations = (fish.requires && Array.isArray(fish.requires.locations))
-            ? fish.requires.locations
-            : [];
-        const livesEverywhere = wantedLocations.length === 0;
         const caught = hasBeenCaught(gameState, fish.id);
 
         for (const row of rows) {
-            if (livesEverywhere || wantedLocations.includes(row.locationId)) {
+            if (canTurnUpAtLocation(store, fish, row.locationId)) {
                 row.total += 1;
                 if (caught) {
                     row.caught += 1;
@@ -413,7 +409,7 @@ function groupCatchablesByLocation(store, catchables, everywhereInEachVenue) {
         }
 
         for (const section of sections) {
-            if (wantedLocations.length === 0 || wantedLocations.includes(section.locationId)) {
+            if (canTurnUpAtLocation(store, catchable, section.locationId)) {
                 section.catchables.push(catchable);
             }
         }
@@ -446,10 +442,31 @@ function listWantedLocations(catchable) {
  * mastered it".
  */
 function listCatchablesAtLocation(store, locationId) {
-    return store.lists.catchables.filter(function (catchable) {
-        const wanted = listWantedLocations(catchable);
-        return wanted.length === 0 || wanted.includes(locationId);
-    });
+    return store.lists.catchables.filter(catchable => canTurnUpAtLocation(store, catchable, locationId));
+}
+
+/**
+ * True when this catchable can really turn up at this venue: the venue is
+ * one it asks for (or it asks for none), AND the water it needs is there.
+ * A message in a bottle "found anywhere" in the shallows can't be found at
+ * a place with no shallow water (Salt Jetty, Offshore Wreck), so it is not
+ * listed there, counted there, or shown as a "?????" card there (Angel,
+ * 2026-10-15). Worked out from the content, so new fish follow the same
+ * rule with nothing to update here.
+ */
+function canTurnUpAtLocation(store, catchable, locationId) {
+    const wanted = listWantedLocations(catchable);
+    if (wanted.length > 0 && !wanted.includes(locationId)) {
+        return false;
+    }
+
+    const location = store.byId ? store.byId[locationId] : null;
+    const requires = requirementsAt(catchable, locationId) || {};
+    if (location && Array.isArray(location.available_depths)
+        && Array.isArray(requires.depth) && requires.depth.length > 0) {
+        return requires.depth.some(depth => location.available_depths.includes(depth));
+    }
+    return true;
 }
 
 /**

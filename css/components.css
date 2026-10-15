@@ -3581,80 +3581,218 @@ input.field-input::placeholder {
 }
 
 /* --- The travel map --------------------------------------------------------*/
-.travel-map {
-    background: radial-gradient(120% 90% at 50% 100%, #10323a, #0a1c21 70%);
-    border: 1px solid var(--colour-line);
-    border-radius: var(--corner);
-    padding: 8px 8px 10px;
-    box-shadow: var(--shadow-panel);
+/* "Travel somewhere else": a big box at the top of "Where you're fishing",
+   the same size as "Change gear", with a map icon so it reads as travel. */
+.travel-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 0;
+    margin-bottom: 10px;
+    border-color: var(--colour-accent);
+    background-color: rgba(49, 182, 166, 0.08);
 }
 
-.travel-map-svg {
-    display: block;
+.travel-button .icon {
+    flex: none;
+    color: var(--colour-accent);
+}
+
+#world-panel {
+    scroll-margin-top: 96px;
+}
+
+/* The travel map: one painted strip per kind of water (js/ui/travel-map.js).
+   The first stop is a big round button on the left; the other places sit
+   beside it as name tags. Teal = can go, gold = can unlock now, grey = later. */
+.travel-ladder {
+    display: grid;
+    margin-top: 4px;
+}
+
+.travel-rung {
+    position: relative;
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 6px 10px;
+    padding: 10px 10px 14px;
+    border-radius: var(--corner-medium, 14px);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.travel-rung > * {
+    position: relative;
+}
+
+.travel-painting {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: auto;
-    max-width: 520px;
-    margin: 0 auto;
-    overflow: visible;
+    height: 100%;
 }
 
-.travel-map-route {
-    fill: none;
-    stroke: rgba(143, 173, 176, 0.35);
-    stroke-width: 2;
-    stroke-dasharray: 2 6;
-    stroke-linecap: round;
+/* Water you haven't reached yet sits in a grey fog. */
+.travel-rung-far .travel-painting {
+    filter: grayscale(0.8) brightness(0.6);
 }
 
-.travel-map-tier {
-    fill: var(--colour-text-faint);
-    font-family: var(--font-body);
-    font-size: 10px;
-    font-weight: 700;
+.travel-rung-head {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.travel-rung-name {
+    font-size: 0.74rem;
+    font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
+    color: #f2dfb4;
+    background: rgba(32, 22, 10, 0.78);
+    border: 1px solid #b8925a;
+    border-radius: 4px;
+    padding: 1px 8px;
 }
 
-.travel-map-node {
-    cursor: pointer;
-    outline: none;
+.travel-rung-count {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--colour-text);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
-.travel-map-dot {
-    stroke-width: 2.5;
-    transition: transform var(--motion-fast) var(--ease-spring);
-    transform-box: fill-box;
-    transform-origin: center;
+/* The gold dotted path from one first stop down to the next. */
+.travel-climb {
+    width: 4px;
+    height: 14px;
+    margin-left: 56px;
+    background: repeating-linear-gradient(var(--colour-gold) 0 4px, transparent 4px 8px);
 }
 
-.travel-map-node:hover .travel-map-dot,
-.travel-map-node:focus-visible .travel-map-dot {
-    transform: scale(1.25);
+.travel-gate {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 3px;
+    text-align: center;
+    padding: 2px;
+    border-radius: var(--corner-small);
+    color: var(--colour-text);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
-.travel-map-here .travel-map-dot   { fill: var(--colour-accent); stroke: #eaf4f2; }
-.travel-map-here .travel-map-halo  { fill: rgba(49, 182, 166, 0.2); stroke: rgba(49, 182, 166, 0.6); stroke-width: 1.5; }
-.travel-map-open .travel-map-dot   { fill: var(--colour-panel); stroke: var(--colour-accent); }
-.travel-map-next .travel-map-dot   { fill: var(--colour-panel); stroke: var(--colour-gold); }
-.travel-map-locked .travel-map-dot { fill: var(--colour-panel); stroke: var(--colour-text-faint); }
+.travel-gate-disc {
+    width: 60px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 3px solid var(--colour-text-faint);
+    background: rgba(4, 20, 24, 0.7);
+    color: var(--colour-text-faint);
+    transition: transform var(--motion-fast) var(--ease-out);
+}
 
-.travel-map-name {
-    font-family: var(--font-body);
-    font-size: 11px;
+.travel-gate-name {
+    font-size: 0.8rem;
     font-weight: 700;
-    fill: var(--colour-text);
-    paint-order: stroke;
-    stroke: #071316;
-    stroke-width: 3px;
+    line-height: 1.15;
 }
 
-.travel-map-next .travel-map-name { fill: var(--colour-gold); }
+.travel-gate-here {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #8ff0e2;
+}
+
+.travel-gate-tag {
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--colour-gold);
+}
+
+.travel-here .travel-gate-disc   { border-color: var(--colour-accent); background: var(--colour-accent); color: var(--colour-accent-on); }
+.travel-open .travel-gate-disc   { border-color: var(--colour-accent); color: var(--colour-accent); }
+.travel-next .travel-gate-disc   { border-color: var(--colour-gold); color: var(--colour-gold); }
+.travel-locked .travel-gate-name { color: #b5c6c8; }
+
+.travel-spots {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.travel-spots-note {
+    justify-self: start;
+    padding: 4px 10px;
+    border-radius: var(--corner-small);
+    background: rgba(4, 20, 24, 0.7);
+    font-size: 0.82rem;
+    color: var(--colour-text);
+}
+
+.travel-spot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 5px 11px 5px 9px;
+    border-radius: 999px;
+    border: 2px solid #4a6469;
+    background: rgba(4, 20, 24, 0.72);
+    color: #9fb4b6;
+    font-size: 0.82rem;
+    font-weight: 700;
+    transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.travel-spot-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.travel-spot.travel-here { border-color: var(--colour-accent); background: var(--colour-accent); color: var(--colour-accent-on); }
+.travel-spot.travel-open { border-color: var(--colour-accent); color: var(--colour-text); }
+.travel-spot.travel-open .travel-spot-dot { background: var(--colour-accent); }
+.travel-spot.travel-next { border-color: var(--colour-gold); color: var(--colour-gold); }
+
+.travel-spot.travel-picked,
+.travel-gate.travel-picked .travel-gate-disc {
+    box-shadow: 0 0 0 3px #ffffff;
+}
+
+.travel-spot:focus-visible,
+.travel-gate:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .travel-spot:hover { transform: translateY(-1px); }
+    .travel-gate:hover .travel-gate-disc { transform: scale(1.05); }
+}
+
+/* The picked place's card sits right under the map. */
+.travel-map > .travel-card {
+    margin-top: 10px;
+}
 
 .travel-map-legend {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 14px;
-    margin-top: 4px;
+    gap: 4px 14px;
+    margin-top: 8px;
     font-size: 0.72rem;
     color: var(--colour-text-quiet);
 }
@@ -3670,20 +3808,12 @@ input.field-input::placeholder {
     vertical-align: -1px;
 }
 
+.travel-map-key-here::before   { border-color: var(--colour-accent); background: var(--colour-accent); }
 .travel-map-key-open::before   { border-color: var(--colour-accent); }
 .travel-map-key-next::before   { border-color: var(--colour-gold); }
 .travel-map-key-locked::before { border-color: var(--colour-text-faint); }
 
 /* The card a map tap scrolled to lights up for a moment. */
-.travel-card-flash {
-    animation: travel-card-flash 1.2s var(--ease-out);
-}
-
-@keyframes travel-card-flash {
-    0%, 30% { border-color: var(--colour-accent); box-shadow: 0 0 0 3px rgba(49, 182, 166, 0.35), var(--shadow-panel); }
-    100%    { box-shadow: var(--shadow-panel); }
-}
-
 /* ---------------------------------------------------------------------------
    THE TITLES WALL
    One wooden placard per venue with a brass plate screwed to it, the title

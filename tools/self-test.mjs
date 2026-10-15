@@ -66,7 +66,7 @@ const {
     moveToDisplayCase, takeOffDisplay, addToLivewell,
     CURRENT_SAVE_VERSION,
     recordCastAtLocation, joinWithOr,
-    computeCompletion, computeCompletionByLocation, groupCatchablesByLocation,
+    computeCompletion, computeCompletionByLocation, groupCatchablesByLocation, canTurnUpAtLocation,
     hasBeenCaught, recordCatch,
     countMatchingPerfectSetupFields, perfectSetupFullyMatches,
     computeFamiliarityRank, computeFamiliarityBonusFraction,
@@ -6297,6 +6297,42 @@ check("groupCatchablesByLocation puts a multi-venue fish in each of its venues",
         const matchingSections = sections.filter(section =>
             section.catchables.includes(multiVenueFish));
         return matchingSections.length === multiVenueFish.requires.locations.length;
+    })());
+
+// Empty Journal slots (Angel, 2026-10-15): a venue only lists, counts and
+// shows "?????" cards for things whose water is really there.
+check("nothing is listed at a venue that lacks every depth it needs",
+    (function () {
+        const sections = groupCatchablesByLocation(store, store.lists.catchables, true);
+        for (const section of sections) {
+            const location = store.byId[section.locationId];
+            for (const catchable of section.catchables) {
+                const depths = (api.requirementsAt(catchable, section.locationId) || {}).depth;
+                if (Array.isArray(depths) && depths.length > 0
+                    && !depths.some(depth => location.available_depths.includes(depth))) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    })());
+
+check("a shallow-water find from anywhere is left off a venue with no shallows",
+    (function () {
+        const noShallows = store.lists.locations.find(location =>
+            !location.available_depths.includes("shallow"));
+        const withShallows = store.lists.locations.find(location =>
+            location.available_depths.includes("shallow"));
+        if (!noShallows || !withShallows) {
+            return true;
+        }
+        const shallowAnywhere = { id: "test_shallow_anywhere", type: "special", requires: { depth: ["shallow"] } };
+        return !canTurnUpAtLocation(store, shallowAnywhere, noShallows.id)
+            && canTurnUpAtLocation(store, shallowAnywhere, withShallows.id)
+            && !listCatchablesAtLocation(store, noShallows.id).some(catchable =>
+                ((catchable.requires || {}).depth || []).length === 1
+                && catchable.requires.depth[0] === "shallow"
+                && !(catchable.requires.locations || []).length);
     })());
 
 check("groupCatchablesByLocation puts a fish with no venue into one trailing group",

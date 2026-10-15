@@ -135,7 +135,7 @@ const NAMES_THE_TOOLS_USE = [
     "TUTORIAL_AFTER_CATCH", "getTutorialState", "tutorialIsOn", "closeTutorial",
     "restartTutorial", "takeTutorialStageTip",
     "recordCastAtLocation", "joinWithOr", "computeCompletion",
-    "computeCompletionByLocation", "groupCatchablesByLocation",
+    "computeCompletionByLocation", "groupCatchablesByLocation", "canTurnUpAtLocation",
     "hasBeenCaught", "recordCatch",
     "countMatchingPerfectSetupFields", "perfectSetupFullyMatches",
     "computeFamiliarityRank", "computeFamiliarityBonusFraction",
