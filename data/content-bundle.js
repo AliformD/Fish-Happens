@@ -16219,9 +16219,10 @@ defineContent("game_config.json", {
     "max_chance": 0.95
   },
   "_comment_display_caps": "Four separate trophy walls, one per location tier, base capacity before any upgrade. See vocabulary.inventory_stores and data/upgrades.js. (Roadmap 2, phase 31.)",
-  "_comment_bait_space_stores": "Gear kinds that take a BAIT slot instead of a gear slot (Angel, 2026-10-15), so a Bait Box never hands over something only gear space can hold. Every copy of one kind shares a single slot, like a bait stack. Add \"rigs\" here to move rigs over too.",
+  "_comment_bait_space_stores": "Gear kinds that take a BAIT slot instead of a gear slot (Angel, 2026-10-15), so a Bait Box never hands over something only gear space can hold. Every copy of one kind shares a single slot, like a bait stack. Rigs joined lures here the same day.",
   "bait_space_stores": [
-    "lures"
+    "lures",
+    "rigs"
   ],
   "inventory_caps": {
     "gear": 20,

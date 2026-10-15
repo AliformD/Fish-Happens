@@ -776,7 +776,7 @@ function listRoomMakers(store, gameState, result) {
     }
 
     // Gear that takes a slot in this same space. In bait space every copy of
-    // one lure shares a slot, so only a lure that is the last of its kind
+    // one lure or rig shares a slot, so only one that is the last of its kind
     // frees one up when sold.
     for (const instance of gameState.inventory.gear) {
         const gearEntry = store.byId[instance.contentId];

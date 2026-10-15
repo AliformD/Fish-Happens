@@ -10315,7 +10315,7 @@ check("an opened Lost Tackle Box left in the livewell is an empty box worth smal
             && describeCaughtItemName(store.byId["message_bottle"]) === "Message in a Bottle";
     })());
 
-group("Lures take bait space, not gear space (Angel, 2026-10-15)");
+group("Lures and rigs take bait space, not gear space (Angel, 2026-10-15)");
 
 {
     const { storageSpaceForGear, hasRoomForGear, saveGame, loadGameOrStartNew } = api;
@@ -10346,13 +10346,29 @@ group("Lures take bait space, not gear space (Angel, 2026-10-15)");
         return getUsedSlots(state, "bait", store) >= getCapacity(store, state, "bait");
     }
 
-    check("game_config names lures as the gear that sits in bait space",
+    check("game_config names lures and rigs as the gear that sits in bait space",
         Array.isArray(store.gameConfig.bait_space_stores)
         && store.gameConfig.bait_space_stores.includes("lures")
+        && store.gameConfig.bait_space_stores.includes("rigs")
         && storageSpaceForGear(store, lures[0]) === "bait"
+        && storageSpaceForGear(store, store.lists.rigs[0]) === "bait"
         && storageSpaceForGear(store, store.lists.rods[0]) === "gear"
-        && storageSpaceForGear(store, store.lists.rigs[0]) === "gear"
+        && storageSpaceForGear(store, store.lists.reels[0]) === "gear"
+        && storageSpaceForGear(store, store.lists.lines[0]) === "gear"
         && storageSpaceForGear(store, store.lists.baits[0]) === "bait");
+
+    check("a rig takes a bait slot too, and copies of the same rig share it",
+        (function () {
+            const state = fullBagPlayer();
+            const rig = store.lists.rigs.find(entry => !state.inventory.gear.some(i => i.contentId === entry.id));
+            const gearBefore = getUsedSlots(state, "gear", store);
+            const baitBefore = getUsedSlots(state, "bait", store);
+            const first = stowGrantedGear(store, state, rig.id, "common");
+            const second = stowGrantedGear(store, state, rig.id, "rare");
+            return first !== null && second !== null
+                && getUsedSlots(state, "gear", store) === gearBefore
+                && getUsedSlots(state, "bait", store) === baitBefore + 1;
+        })());
 
     check("a lure takes a bait slot and no gear slot",
         (function () {

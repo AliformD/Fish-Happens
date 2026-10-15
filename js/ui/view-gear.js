@@ -843,12 +843,12 @@ function renderGearScreen(app, container) {
     container.appendChild(makePanel("Backpack", [
         makeBox("div", "stat-list", [
             makeStatRow("Gear space", gearUsed + " of " + gearCap),
-            makeStatRow("Bait and lures", baitUsed + " of " + baitCap)
+            makeStatRow("Bait, lures and rigs", baitUsed + " of " + baitCap)
         ]),
         makeElement("p", "hint",
-            "Rods, reels, lines and rigs share the gear space. Bait and lures"
+            "Rods, reels and lines share the gear space. Bait, lures and rigs"
             + " share the bait space: each bait is one slot, and all your copies"
-            + " of the same lure share one slot."),
+            + " of the same lure or rig share one slot."),
         // An older save can hold more lures than the bait space has room for
         // now that they count there. Nothing is taken away; it only stops new
         // kinds coming in until there is room.

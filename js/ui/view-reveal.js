@@ -209,7 +209,7 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed, opt
         function drawChoices() {
             clearChildren(block);
             block.appendChild(makeElement("p", "warn-line",
-                isBait ? "No room for more bait and lures." : "No room in your gear inventory."));
+                isBait ? "No room for more bait, lures or rigs." : "No room in your gear inventory."));
 
             const price = overflowSellPrice(store, result);
             const buttons = makeElement("div", "overflow-buttons");
