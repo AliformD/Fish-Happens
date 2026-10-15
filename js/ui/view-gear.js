@@ -495,7 +495,7 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId, se
 
     if (wearableInstance) {
         card.appendChild(makeConditionBar(app.store, wearableInstance, entry));
-        const repairRow = makeRepairRow(app, entry, wearableInstance, displayRarity);
+        const repairRow = makeRepairRow(app, entry, wearableInstance);
         if (repairRow) {
             card.appendChild(repairRow);
         }
@@ -555,12 +555,12 @@ function makeGearCard(app, entry, countOwned, extraLabel, sellableInstanceId, se
 
 /**
  * Repair for one worn rod, reel or line (Angel, 2026-10-14): trade in spare
- * copies of the exact same piece, at the same rarity or lower, to bring it
+ * copies of the exact same piece, at the same rarity or one below, to bring it
  * back to full. A button when the spares are there; a short hint when it is
  * worn and you own at least one spare or it is running low; nothing at all
  * on gear in full condition, so cards stay tidy.
  */
-function makeRepairRow(app, entry, instance, rarity) {
+function makeRepairRow(app, entry, instance) {
     const repair = describeRepair(app.store, app.gameState, instance.instanceId);
     if (repair.reason === "off" || repair.reason === "full" || repair.reason === "not_wearable") {
         return null;
@@ -590,10 +590,11 @@ function makeRepairRow(app, entry, instance, rarity) {
     if (repair.sparesOwned === 0 && !isLow) {
         return null;
     }
+    const spareRarities = listRepairSpareRarities(app.store, entry, instance).map(capitaliseFirstLetter);
+    const rarityWords = spareRarities.length > 0 ? spareRarities.join(" or ") : "this rarity";
     return makeElement("p", "hint repair-hint",
         "Repair needs " + repair.needed + " spare " + entry.name + " at "
-        + (rarity ? capitaliseFirstLetter(rarity) : "this rarity") + " or lower. You have "
-        + repair.sparesOwned + ".");
+        + rarityWords + ". You have " + repair.sparesOwned + ".");
 }
 
 /**
