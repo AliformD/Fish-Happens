@@ -118,7 +118,7 @@ const NAMES_THE_TOOLS_USE = [
     "buyBait", "baitShelfPrice", "baitSellPrice", "baitCanBeSold", "sellBaitStack", "sellGear", "gearSellPrice", "gearCanBeSold", "gearSellChoicesByRarity",
     "claimEmergencyGear", "takeNextInstanceId",
     "saveCurrentSetup", "loadSavedSetup", "deleteSavedSetup",
-    "getCapacity", "getUsedSlots", "addGear", "findBaitStack", "stowGrantedBait", "stowGrantedGear",
+    "getCapacity", "getUsedSlots", "storageSpaceForGear", "hasRoomForGear", "addGear", "findBaitStack", "stowGrantedBait", "stowGrantedGear",
     "boxBaitRollsRarity", "computeBoxBaitUses", "computeMatchingSlotsMultiplier",
     "computeMaxDurability", "startingConditionFor", "getGearCondition", "describeConditionFraction",
     "repairSparesNeeded", "listRepairSpares", "describeRepair", "repairGear", "scaleSavedGearCondition",

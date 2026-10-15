@@ -40,13 +40,75 @@ function getCapacity(store, gameState, storeName) {
     return baseCap + bonusFromUpgrades + bonusFromBoats;
 }
 
-function getUsedSlots(gameState, storeName) {
+/**
+ * Which storage a piece of gear takes up a slot in. Most gear uses gear
+ * space, but game_config's bait_space_stores names the kinds that sit with
+ * the bait instead - lures, so a Bait Box never hands over something only
+ * gear space can hold (Angel, 2026-10-15). The lure itself still lives in the
+ * gear list underneath, with its own rarity, so equipping, losing and
+ * selling it all work the way they always have; only the counting moves.
+ */
+function storageSpaceForGear(store, entry) {
+    if (!entry) {
+        return "gear";
+    }
+    if (entry._storeName === "baits") {
+        return "bait";
+    }
+    const baitSpaceStores = (store && store.gameConfig && store.gameConfig.bait_space_stores) || [];
+    return baitSpaceStores.includes(entry._storeName) ? "bait" : "gear";
+}
+
+/**
+ * How many slots of one storage are in use.
+ *
+ * Gear space counts every copy, the same as always. Bait space counts each
+ * bait stack, plus one slot per KIND of lure held - three copies of the same
+ * spinner share a slot, like a stack of bait - so a pile of spares never
+ * crowds the bait out.
+ *
+ * Pass the content store so a lure can be told apart from a rod; without it
+ * the old plain count is all that can be given.
+ */
+function getUsedSlots(gameState, storeName, store) {
     const list = gameState.inventory[storeName];
-    return Array.isArray(list) ? list.length : 0;
+    const plainCount = Array.isArray(list) ? list.length : 0;
+    if (!store || (storeName !== "gear" && storeName !== "bait")) {
+        return plainCount;
+    }
+
+    const gear = gameState.inventory.gear || [];
+    if (storeName === "gear") {
+        return gear.filter(function (instance) {
+            return storageSpaceForGear(store, store.byId[instance.contentId]) === "gear";
+        }).length;
+    }
+
+    const lureKinds = new Set();
+    for (const instance of gear) {
+        if (storageSpaceForGear(store, store.byId[instance.contentId]) === "bait") {
+            lureKinds.add(instance.contentId);
+        }
+    }
+    return plainCount + lureKinds.size;
 }
 
 function hasRoomIn(store, gameState, storeName) {
-    return getUsedSlots(gameState, storeName) < getCapacity(store, gameState, storeName);
+    return getUsedSlots(gameState, storeName, store) < getCapacity(store, gameState, storeName);
+}
+
+/**
+ * Whether one more copy of this gear fits. A lure of a kind already held
+ * always fits - it joins that kind's slot the way a bait restocks its stack.
+ */
+function hasRoomForGear(store, gameState, contentId) {
+    const entry = store.byId[contentId];
+    const space = storageSpaceForGear(store, entry);
+    if (space === "bait" && entry._storeName !== "baits"
+        && gameState.inventory.gear.some(instance => instance.contentId === contentId)) {
+        return true;
+    }
+    return hasRoomIn(store, gameState, space);
 }
 
 /**
@@ -101,10 +163,13 @@ function listMissingEssentialGear(store, gameState) {
  * indestructible. Content that still writes its own rarity needs nothing
  * here at all; effectiveGearRarity falls back to it unchanged.
  *
+ * Room is checked in whichever storage it takes up (storageSpaceForGear):
+ * gear space for a rod, bait space for a lure.
+ *
  * Returns the new instance, or null when there was no room.
  */
 function addGear(store, gameState, contentId, rolledRarity) {
-    if (!hasRoomIn(store, gameState, "gear")) {
+    if (!hasRoomForGear(store, gameState, contentId)) {
         return null;
     }
     const instance = {

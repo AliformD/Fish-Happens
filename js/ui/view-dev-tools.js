@@ -333,7 +333,7 @@ function makeDevGearPanel(app) {
     const equippedIds = Object.values(gameState.equippedSetup || {});
 
     panel.appendChild(makeElement("h3", "dev-subhead",
-        "Backpack (" + getUsedSlots(gameState, "gear") + " of " + getCapacity(store, gameState, "gear") + ")"));
+        "Backpack (" + getUsedSlots(gameState, "gear", store) + " of " + getCapacity(store, gameState, "gear") + ")"));
     const gearList = makeElement("div", "dev-list");
     for (const instance of gameState.inventory.gear) {
         const entry = findById(store, instance.contentId);
@@ -348,7 +348,7 @@ function makeDevGearPanel(app) {
     panel.appendChild(gearList);
 
     panel.appendChild(makeElement("h3", "dev-subhead",
-        "Bait (" + getUsedSlots(gameState, "bait") + " of " + getCapacity(store, gameState, "bait") + ")"));
+        "Bait (" + getUsedSlots(gameState, "bait", store) + " of " + getCapacity(store, gameState, "bait") + ")"));
     const baitList = makeElement("div", "dev-list");
     for (const stack of gameState.inventory.bait) {
         const entry = findById(store, stack.contentId);

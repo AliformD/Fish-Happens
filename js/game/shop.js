@@ -324,7 +324,7 @@ function sellBoat(store, gameState, boatId) {
     }
     for (const storeName of Object.keys(boat.grows || {})) {
         const roomAfter = getCapacity(store, gameState, storeName) - boat.grows[storeName];
-        const used = getUsedSlots(gameState, storeName);
+        const used = getUsedSlots(gameState, storeName, store);
         if (used > roomAfter) {
             return {
                 ok: false,
@@ -422,7 +422,7 @@ function buyBait(store, gameState, baitId) {
     }
 
     if (!hasRoomIn(store, gameState, "bait")) {
-        return { ok: false, message: "Your bait box is full. Use something up first." };
+        return { ok: false, message: "Your bait space is full. Use something up or sell a lure first." };
     }
 
     gameState.money -= price;

@@ -849,19 +849,28 @@ function renderGearScreen(app, container) {
     container.appendChild(makeSavedSetupsPanel(app));
 
     // --- The backpack -----------------------------------------------------
-    const gearUsed = getUsedSlots(gameState, "gear");
+    const gearUsed = getUsedSlots(gameState, "gear", store);
     const gearCap = getCapacity(store, gameState, "gear");
-    const baitUsed = getUsedSlots(gameState, "bait");
+    const baitUsed = getUsedSlots(gameState, "bait", store);
     const baitCap = getCapacity(store, gameState, "bait");
 
     container.appendChild(makePanel("Backpack", [
         makeBox("div", "stat-list", [
             makeStatRow("Gear space", gearUsed + " of " + gearCap),
-            makeStatRow("Bait stacks", baitUsed + " of " + baitCap)
+            makeStatRow("Bait and lures", baitUsed + " of " + baitCap)
         ]),
         makeElement("p", "hint",
-            "Rods, reels, lines, lures and rigs all share the same gear space."
-            + " Bait is counted separately, in stacks.")
+            "Rods, reels, lines and rigs share the gear space. Bait and lures"
+            + " share the bait space: each bait is one slot, and all your copies"
+            + " of the same lure share one slot."),
+        // An older save can hold more lures than the bait space has room for
+        // now that they count there. Nothing is taken away; it only stops new
+        // kinds coming in until there is room.
+        baitUsed > baitCap
+            ? makeElement("p", "warn-line",
+                "Your bait space is over by " + (baitUsed - baitCap) + ". You keep everything,"
+                + " but new bait or a new kind of lure won't fit until you sell or use some up.")
+            : null
     ]));
 
     // Bait sits alongside the gear compartments here even though it is a

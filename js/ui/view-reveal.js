@@ -198,7 +198,7 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed, opt
      */
     function makeOverflowChoices(result) {
         const block = makeElement("div", "overflow-choices");
-        const isBait = overflowStoreName(result) === "bait";
+        const isBait = overflowStoreName(result, store) === "bait";
 
         function settledLine(text) {
             clearChildren(block);
@@ -209,7 +209,7 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed, opt
         function drawChoices() {
             clearChildren(block);
             block.appendChild(makeElement("p", "warn-line",
-                isBait ? "No room in your bait box." : "No room in your gear inventory."));
+                isBait ? "No room for more bait and lures." : "No room in your gear inventory."));
 
             const price = overflowSellPrice(store, result);
             const buttons = makeElement("div", "overflow-buttons");
