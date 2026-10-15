@@ -288,7 +288,7 @@ function makeBaitCard(app, baitEntry) {
  */
 const UPGRADE_FAMILY_LABELS = {
     gear: "Gear space",
-    bait: "Bait and lures",
+    bait: "Bait, lures and rigs",
     livewell: "Livewell",
     display_creek: "Creek wall",
     display_river: "River wall",
@@ -582,7 +582,7 @@ function renderBaitSection(app, container) {
     container.appendChild(makeSectionHeader("Bait", used + " of " + capacity + " bait slots"));
     container.appendChild(makeElement("p", "hint",
         "Buying a bait you already carry tops that stack up instead of taking"
-        + " another slot. Lures share these slots too."));
+        + " another slot. Lures and rigs share these slots too."));
 
     const cards = store.lists.baits.map(bait => makeBaitCard(app, bait));
     container.appendChild(makeBox("div", "shop-list", cards));
