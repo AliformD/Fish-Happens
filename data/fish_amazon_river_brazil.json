@@ -31,7 +31,7 @@
       "min_line_lb": 90
     },
     "perfect_setup": {
-      "hook": "dead_baitfish_bait",
+      "bait": "dead_baitfish_bait",
       "rig": "texas_rig",
       "depth": "deep"
     },
@@ -84,7 +84,7 @@
       "min_line_lb": 90
     },
     "perfect_setup": {
-      "hook": "dead_baitfish_bait",
+      "bait": "dead_baitfish_bait",
       "rig": "bottom_rig",
       "depth": "deep"
     },
@@ -172,7 +172,7 @@
       "min_line_lb": 10
     },
     "perfect_setup": {
-      "hook": "sardine_bait",
+      "bait": "sardine_bait",
       "rig": "three_way_rig",
       "depth": "deep"
     },
@@ -263,7 +263,7 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": "chicken_liver_bait",
+      "bait": "chicken_liver_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
     },
@@ -315,7 +315,7 @@
       "min_line_lb": 25
     },
     "perfect_setup": {
-      "hook": "crab_bait",
+      "bait": "crab_bait",
       "rig": "sliding_sinker_rig",
       "depth": "deep"
     },
@@ -362,10 +362,8 @@
       "min_line_lb": 20
     },
     "perfect_setup": {
-      "hook": [
-        "shiner_bait",
-        "paddle_tail_swimbait_lure"
-      ],
+      "bait": "shiner_bait",
+      "lure": "paddle_tail_swimbait_lure",
       "rig": "football_jig_rig",
       "depth": "deep"
     },
@@ -417,7 +415,7 @@
       "min_line_lb": 35
     },
     "perfect_setup": {
-      "hook": "chicken_liver_bait",
+      "bait": "chicken_liver_bait",
       "rig": "bottom_rig",
       "depth": "deep"
     },
@@ -462,7 +460,7 @@
       "min_line_lb": 20
     },
     "perfect_setup": {
-      "hook": "dead_baitfish_bait",
+      "bait": "dead_baitfish_bait",
       "rig": "swimbait_hook_rig",
       "depth": "mid"
     },
@@ -545,7 +543,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "maggots_bait",
+      "bait": "maggots_bait",
       "rig": "river_float_rig",
       "depth": "shallow"
     },
@@ -670,7 +668,7 @@
       "min_line_lb": 18
     },
     "perfect_setup": {
-      "hook": "leeches_bait",
+      "bait": "leeches_bait",
       "rig": "texas_rig",
       "depth": "mid"
     },
@@ -715,7 +713,7 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": "small_baitfish_bait",
+      "bait": "small_baitfish_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
     },
@@ -931,7 +929,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "maggots_bait",
+      "bait": "maggots_bait",
       "rig": "drift_rig",
       "depth": "mid"
     },
@@ -983,7 +981,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "grasshoppers_bait",
+      "bait": "grasshoppers_bait",
       "rig": "three_way_rig",
       "depth": "deep"
     },
@@ -1066,10 +1064,8 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": [
-        "minnow_bait",
-        "spinnerbait_lure"
-      ],
+      "bait": "minnow_bait",
+      "lure": "spinnerbait_lure",
       "rig": "three_way_rig",
       "depth": "deep"
     },

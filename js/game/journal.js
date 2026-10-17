@@ -44,7 +44,7 @@ function makeConditionKey(conditions) {
  * name is simply skipped, never revealed as a placeholder. (Roadmap 2,
  * phase 30.)
  */
-const PERFECT_SETUP_REVEAL_ORDER = ["hook", "bait", "lure", "rig", "depth", "rod", "line"];
+const PERFECT_SETUP_REVEAL_ORDER = ["hook", "bait", "lure", "rig", "depth", "time", "weather", "rod", "line"];
 
 /**
  * Which familiarity rank a catch count has reached - the highest rank in
@@ -912,7 +912,7 @@ function listFishRequirements(store, catchable, locationId) {
             .join(" or ") + " rig" });
     }
     if (Array.isArray(requires.time) && requires.time.length > 0) {
-        rows.push({ key: "time", label: "Time of day", value: joinWords(requires.time) });
+        rows.push({ key: "time", label: "Best time of day", value: joinWords(requires.time) });
     }
     if (typeof requires.min_line_lb === "number") {
         rows.push({ key: "min_line_lb", label: "Line", value: "At least " + requires.min_line_lb + " lb" });
@@ -922,10 +922,10 @@ function listFishRequirements(store, catchable, locationId) {
             value: requires.max_line_visibility + " or lower" });
     }
     if (Array.isArray(requires.weather) && requires.weather.length > 0) {
-        rows.push({ key: "weather", label: "Weather", value: joinWords(requires.weather) });
+        rows.push({ key: "weather", label: "Best weather", value: joinWords(requires.weather) });
     }
     if (Array.isArray(requires.seasons) && requires.seasons.length > 0) {
-        rows.push({ key: "seasons", label: "Seasons", value: joinWords(requires.seasons) });
+        rows.push({ key: "seasons", label: "Best seasons", value: joinWords(requires.seasons) });
     }
 
     return rows;

@@ -36,7 +36,22 @@
  * The requirements that decide whether a fish is here at all. Everything
  * else a fish asks for is a matter of whether it bites.
  */
-const SPAWN_REQUIREMENTS = ["locations", "depth", "seasons"];
+const SPAWN_REQUIREMENTS = ["locations", "depth"];
+
+/**
+ * Never zero (Angel, 2026-10-17). These requirements describe when and how
+ * a fish likes to feed, not whether it exists. Outside them it is much
+ * rarer, but it can still turn up and bite: wrong food on the hook, the
+ * wrong rig, the wrong hour, weather or season. See getNeverZeroConfig.
+ */
+const FOOD_REQUIREMENTS = ["bait_tags", "rig_tags"];
+
+/**
+ * The line a lucky catch gets - a fish caught outside its usual time,
+ * weather or season. It never says what is usual.
+ */
+const LUCKY_CATCH_TEXT = "Lucky! This one isn't usually out right now.";
+const CONDITION_REQUIREMENTS = ["time", "weather", "seasons"];
 
 /**
  * The requirements a fish checks before it bites, in the order it checks
@@ -124,6 +139,86 @@ function findFailedRequirement(catchable, conditions, requirementNames) {
         }
     }
     return null;
+}
+
+/**
+ * Every requirement in the list that this catchable does not meet, in the
+ * list's order. Like findFailedRequirement, a requirement it does not name,
+ * or one the game has no check for, never fails.
+ */
+function findAllFailedRequirements(catchable, conditions, requirementNames) {
+    const requires = requirementsAt(catchable, conditions.location);
+    if (!requires || typeof requires !== "object") {
+        return [];
+    }
+    return requirementNames.filter(requirementName => {
+        const checkFunction = REQUIREMENT_CHECKS[requirementName];
+        return requires[requirementName] !== undefined && checkFunction
+            && !checkFunction(requires[requirementName], conditions);
+    });
+}
+
+/**
+ * Reads targeting.never_zero out of game_config. wrong_food is how often a
+ * fish takes food it does not want (or bait on a rig it does not like),
+ * compared to food it does; off_condition is the same for each wrong time,
+ * weather or season. Each is the whole effect: part of it is the fish
+ * coming by less often (targeting.dislike_hook, targeting.wrong_time), the
+ * rest is it biting less often once it is there. A missing block keeps the
+ * old hard rules (0: never).
+ */
+function getNeverZeroConfig(store) {
+    const config = ((store.gameConfig || {}).targeting || {}).never_zero || {};
+    function fraction(value) {
+        return typeof value === "number" ? Math.max(0, Math.min(1, value)) : 0;
+    }
+    return {
+        wrongFood: fraction(config.wrong_food),
+        offCondition: fraction(config.off_condition)
+    };
+}
+
+/**
+ * The chance a fish that has come over still bites, going by its
+ * requirements alone: 1 when everything suits it, smaller for each food or
+ * condition that is wrong (never zero while targeting.never_zero is set).
+ * The fish coming by less often already took care of part of the effect
+ * (computeInterestMultiplier), so this is only the rest of it. A wrong
+ * season has no bite part: it only makes the fish scarcer. Line visibility
+ * is not counted here - a fish that can see the line is handled as before.
+ */
+function computeBiteLeniency(store, catchable, conditions) {
+    if (!catchable || catchable.type !== "fish") {
+        return 1;
+    }
+    const neverZero = getNeverZeroConfig(store);
+    const targeting = getTargetingConfig(store);
+    let chance = 1;
+    if (findAllFailedRequirements(catchable, conditions, FOOD_REQUIREMENTS).length > 0) {
+        chance *= targeting.dislikeHook > 0 ? Math.min(1, neverZero.wrongFood / targeting.dislikeHook) : 0;
+    }
+    for (const failed of findAllFailedRequirements(catchable, conditions, ["time", "weather"])) {
+        chance *= targeting.wrongTime > 0 ? Math.min(1, neverZero.offCondition / targeting.wrongTime) : 0;
+    }
+    return chance;
+}
+
+/**
+ * How many of a fish's time, weather and season it is outside right now,
+ * and so how much rarer it is (targeting.never_zero.off_condition for each).
+ */
+function computeOffConditionFactor(store, catchable, conditions) {
+    const wrong = findAllFailedRequirements(catchable, conditions, CONDITION_REQUIREMENTS).length;
+    return wrong === 0 ? 1 : Math.pow(getNeverZeroConfig(store).offCondition, wrong);
+}
+
+/**
+ * True when a fish was caught outside its usual time, weather or season -
+ * a lucky catch the catch card calls out (without saying what is usual).
+ */
+function isOffConditionCatch(catchable, conditions) {
+    return Boolean(catchable && catchable.type === "fish"
+        && findAllFailedRequirements(catchable, conditions, CONDITION_REQUIREMENTS).length > 0);
 }
 
 /**
@@ -280,8 +375,8 @@ function getTargetingConfig(store) {
         wrongTime: Math.max(0, numberOr("wrong_time", 1)),
         oneInByRarity: config.one_in_by_rarity || {},
         noCeilingRarities: Array.isArray(config.no_ceiling_rarities) ? config.no_ceiling_rarities : [],
-        partialPower: Math.max(0, numberOr("partial_power", 2)),
-        partialPowerByRarity: config.partial_power_by_rarity || {},
+        ladderPower: Math.max(0, numberOr("ladder_power", 1.5)),
+        pieceWeights: config.piece_weights || {},
         maxTotalShare: Math.max(0, Math.min(0.95, numberOr("max_total_share", 0.8))),
         minTakeChance: Math.max(0, Math.min(1, numberOr("min_take_chance", 0.25)))
     };
@@ -290,8 +385,9 @@ function getTargetingConfig(store) {
 /**
  * How likely a fish is to bother coming over, given what it thinks of this
  * setup: targeting.dislike_hook when it wants something else on the hook or
- * a different rig, targeting.wrong_time when it isn't feeding at this hour
- * or in this weather, 1 otherwise. A fish that would spook at the line still
+ * a different rig, targeting.wrong_time for each of the hour and the weather
+ * it isn't feeding in, targeting.never_zero.off_condition out of season,
+ * all multiplied together, 1 when everything suits it. A fish that would spook at the line still
  * comes over - seeing it swirl and turn away is how the player learns.
  * Junk and special items are always 1.
  */
@@ -300,15 +396,19 @@ function computeInterestMultiplier(store, catchable, conditions) {
         return 1;
     }
     const config = getTargetingConfig(store);
-    const failed = findFailedRequirement(catchable, conditions, BITE_REQUIREMENTS);
-
-    if (failed === "bait_tags" || failed === "rig_tags") {
-        return config.dislikeHook;
+    let multiplier = 1;
+    if (findAllFailedRequirements(catchable, conditions, FOOD_REQUIREMENTS).length > 0) {
+        multiplier *= config.dislikeHook;
     }
-    if (failed === "time" || failed === "weather") {
-        return config.wrongTime;
+    for (const failed of findAllFailedRequirements(catchable, conditions, ["time", "weather"])) {
+        multiplier *= config.wrongTime;
     }
-    return 1;
+    // Out of season it is simply scarce: the whole never_zero effect is
+    // fewer of them about, there is no bite part (Angel, 2026-10-17).
+    if (findAllFailedRequirements(catchable, conditions, ["seasons"]).length > 0) {
+        multiplier *= getNeverZeroConfig(store).offCondition;
+    }
+    return multiplier;
 }
 
 /**
@@ -391,13 +491,59 @@ function computeWeatherAggressionBonus(store, catchable, weather) {
 }
 
 /**
- * The share of the water a fish aims for with this setup, 0 to 1, before
- * the weather and the cap: 1 / targeting.one_in_by_rarity for its rarity,
- * scaled down by (fields matched / fields named) ^ partial_power for a setup
- * that only partly matches its perfect_setup. Zero when its rarity is not
- * targetable, it has no perfect_setup, nothing matches, or it would refuse
- * this setup anyway (wrong hook, rig, hour or weather) - targeting a fish
- * means fishing the way it bites.
+ * The favourite pieces a perfect_setup can name that count towards the
+ * chance ladder, and how much each one is worth (targeting.piece_weights).
+ * Depth is not a piece: it is a gate - away from its favourite depth a fish
+ * gets no lift at all. Rod and line never count.
+ */
+function listLadderPieces(store, perfectSetup) {
+    const weights = getTargetingConfig(store).pieceWeights;
+    return listPerfectSetupFields(perfectSetup)
+        .filter(fieldName => typeof weights[fieldName] === "number" && weights[fieldName] > 0)
+        .map(fieldName => ({ fieldName: fieldName, weight: weights[fieldName] }));
+}
+
+/**
+ * How much of a fish's chance ladder this setup has climbed, 0 to 1: the
+ * weight of its favourite pieces that match over the weight of all it
+ * names (Angel, 2026-10-17: every right choice adds to the chance, and a
+ * fish can favour any mix of bait, lure, rig, time or weather). 0 away from
+ * its favourite depth; 1 for a fish whose only favourite is its depth, when
+ * that matches.
+ */
+function computeLadderFraction(store, catchable, perfectSetupContext) {
+    const perfectSetup = catchable ? catchable.perfect_setup : null;
+    if (!perfectSetup || !perfectSetupContext) {
+        return 0;
+    }
+    if (perfectSetup.depth !== undefined
+        && !perfectSetupFieldMatches("depth", perfectSetup.depth, perfectSetupContext)) {
+        return 0;
+    }
+    const pieces = listLadderPieces(store, perfectSetup);
+    if (pieces.length === 0) {
+        return perfectSetup.depth !== undefined ? 1 : 0;
+    }
+    let matched = 0;
+    let total = 0;
+    for (const piece of pieces) {
+        total += piece.weight;
+        if (perfectSetupFieldMatches(piece.fieldName, perfectSetup[piece.fieldName], perfectSetupContext)) {
+            matched += piece.weight;
+        }
+    }
+    return total > 0 ? matched / total : 0;
+}
+
+/**
+ * The share of the casts a fish aims for with this setup, 0 to 1, before
+ * the weather and the cap: 1 / targeting.one_in_by_rarity with every
+ * favourite matched, scaled by (ladder fraction) ^ targeting.ladder_power
+ * for a setup that climbs only part of the way, and by
+ * targeting.never_zero.off_condition for each of its time, weather and
+ * season that is wrong. Zero when its rarity is not targetable, it has no
+ * perfect_setup, nothing on its ladder matches, or it wants other food or
+ * another rig - a lift is for fishing the way it bites.
  */
 function computeTargetShare(store, catchable, conditions, perfectSetupContext) {
     if (!catchable || catchable.type !== "fish" || !catchable.perfect_setup) {
@@ -408,19 +554,15 @@ function computeTargetShare(store, catchable, conditions, perfectSetupContext) {
     if (typeof oneIn !== "number" || oneIn < 1) {
         return 0;
     }
-    const matched = perfectSetupMatchFraction(catchable, perfectSetupContext);
-    if (matched <= 0) {
+    if (findAllFailedRequirements(catchable, conditions, FOOD_REQUIREMENTS).length > 0) {
         return 0;
     }
-    const failed = findFailedRequirement(catchable, conditions, BITE_REQUIREMENTS);
-    if (failed !== null && failed !== "max_line_visibility") {
+    const climbed = computeLadderFraction(store, catchable, perfectSetupContext);
+    if (climbed <= 0) {
         return 0;
     }
-    // A rarity can have its own power (targeting.partial_power_by_rarity),
-    // so a half-matched uncommon fades faster than a half-matched rare.
-    const ownPower = config.partialPowerByRarity[catchable.rarity];
-    const power = typeof ownPower === "number" ? Math.max(0, ownPower) : config.partialPower;
-    return Math.pow(matched, power) / oneIn;
+    return Math.pow(climbed, config.ladderPower) / oneIn
+        * computeOffConditionFactor(store, catchable, conditions);
 }
 
 /**
@@ -478,8 +620,11 @@ function applyTargeting(store, weighted, conditions, perfectSetupContext, gear) 
         if (item.catchable.type !== "fish") {
             continue;
         }
-        const takeChance = wouldTakeThisSetup(item.catchable, conditions)
-            ? estimateTakeChance(store, gear, conditions, item.catchable) : 0;
+        // A fish that would rather have something else still takes it now
+        // and then (never zero, Angel 2026-10-17), so it counts as that much
+        // of a taker.
+        const takeChance = estimateTakeChance(store, gear, conditions, item.catchable)
+            * computeBiteLeniency(store, item.catchable, conditions);
         if (takeChance > 0) {
             takers.push({ item: item, takeChance: takeChance });
         }
@@ -521,7 +666,8 @@ function applyTargeting(store, weighted, conditions, perfectSetupContext, gear) 
         // A rarity in no_ceiling_rarities is only ever lifted to its target,
         // never held down to it (uncommon fish, Angel 2026-10-09).
         const ceiling = config.noCeilingRarities.includes(item.catchable.rarity)
-            ? 1 : Math.min(1, lift / oneIn / castsLeftForFish);
+            ? 1 : Math.min(1, lift / oneIn / castsLeftForFish
+                * computeOffConditionFactor(store, item.catchable, conditions));
         const natural = castRate(takingWeight, takerWeight);
         // A fish this setup mostly can't hook (the bait far too small for
         // it, say) isn't brought over to only turn it down: no lift for it.
@@ -755,9 +901,17 @@ function findBiteRefusal(store, gear, conditions, catchable, sizeInPounds) {
         return null;
     }
 
-    const failed = findFailedRequirement(catchable, conditions, BITE_REQUIREMENTS);
-    if (failed !== null) {
-        return failed;
+    // Wrong food, wrong rig, wrong hour or weather: it usually turns away,
+    // but never always (targeting.never_zero, Angel 2026-10-17). The first
+    // thing it didn't like is what its hint talks about.
+    const failed = findAllFailedRequirements(catchable, conditions, BITE_REQUIREMENTS)
+        .filter(name => name !== "max_line_visibility");
+    if (failed.length > 0
+        && !chanceSucceedsFromBag("off_condition_bite", computeBiteLeniency(store, catchable, conditions))) {
+        return failed[0];
+    }
+    if (findFailedRequirement(catchable, conditions, ["max_line_visibility"]) !== null) {
+        return "max_line_visibility";
     }
 
     if (typeof sizeInPounds === "number" && typeof conditions.min_fish_lb === "number"
@@ -1036,7 +1190,8 @@ function rollEncounterSpawn(store, gear, worldState, gameState) {
                 wasFallback: false,
                 poolSize: pool.weighted.length,
                 chanceOfThisCatch: hookableWeight > 0 ? (1 - treasureChance) * (1 - (junkPool.length > 0 ? junkChance : 0)) * weightOfThis / hookableWeight : 0,
-                isPerfectSetupMatch: perfectSetupFullyMatches(catchable, pool.perfectSetupContext)
+                isPerfectSetupMatch: perfectSetupFullyMatches(catchable, pool.perfectSetupContext),
+                isOffConditionCatch: isOffConditionCatch(catchable, pool.conditions)
             },
             biteAtMs: arriveAtMs + lingerMs,
             endsAtMs: arriveAtMs + lingerMs

@@ -87,7 +87,11 @@ const PERFECT_SETUP_FIELDS = {
     bait:   { kind: "oneOrMoreIds",   references: "baits" },
     lure:   { kind: "oneOrMoreIds",   references: "lures" },
     rig:    { kind: "oneOrMoreIds",   references: "rigs" },
-    depth:  { kind: "oneOrMoreWords", vocabulary: "depths" }
+    depth:  { kind: "oneOrMoreWords", vocabulary: "depths" },
+    // A favourite time or weather, for a fish no lure suits (Angel,
+    // 2026-10-17). It is a piece of the chance ladder, not a rule.
+    time:    { kind: "oneOrMoreWords", vocabulary: "time_bands" },
+    weather: { kind: "oneOrMoreWords", vocabulary: "weather_states" }
 };
 
 /**

@@ -318,8 +318,10 @@ function estimateBitesPerCast(store, gear, worldState, gameState) {
         const share = fishTotal > 0 ? item.finalWeight / fishTotal : 0;
         let takeChance = 1;
         if (item.catchable.type === "fish") {
-            takeChance = wouldTakeThisSetup(item.catchable, pool.conditions)
-                ? estimateTakeChance(store, gear, pool.conditions, item.catchable) : 0;
+            // Never zero: a fish that would rather have something else
+            // still takes it now and then, as the real bite does.
+            takeChance = estimateTakeChance(store, gear, pool.conditions, item.catchable)
+                * computeBiteLeniency(store, item.catchable, pool.conditions);
         }
         refusingShare += share * (1 - takeChance);
         takingShares.push({ id: item.catchable.id, share: share * takeChance });

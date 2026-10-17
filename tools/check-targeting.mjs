@@ -18,7 +18,7 @@
 // and quiet enough, and a boat if the depth needs one.
 //
 // It compares how often the fish bit with game_config targeting.
-// one_in_by_rarity (rare 1 in 3, epic 1 in 20...) and flags:
+// one_in_by_rarity (uncommon 1 in 3, rare 1 in 8, epic 1 in 15...) and flags:
 //   OFF TARGET  - more than 40% away from the target either way.
 //   NO SETUP    - the fish has no perfect_setup, so it can't be targeted.
 //   CAN'T BUILD - its perfect_setup can't be fished there at all (wrong
@@ -62,16 +62,21 @@ function hookAndRig(fish, requires, depthIndex) {
     const setup = fish.perfect_setup;
     const takes = item => item && (!requires.bait_tags
         || (item.tags || []).some(tag => requires.bait_tags.includes(tag)));
+    // A fish can favour a bait, a lure, or both (Angel, 2026-10-17); an old
+    // "hook" field names either.
     const hookItems = listOf(setup.hook).concat(listOf(setup.bait), listOf(setup.lure))
         .map(id => findById(store, id)).filter(Boolean);
-    const hookItem = hookItems.find(takes) || hookItems[0] || null;
+    const baitItems = hookItems.filter(item => store.lists.baits.includes(item));
+    const lureItems = hookItems.filter(item => store.lists.lures.includes(item));
+    const favouriteBait = baitItems.find(takes) || baitItems[0] || null;
+    const favouriteLure = lureItems.find(takes) || lureItems[0] || null;
     const rigs = listOf(setup.rig).map(id => findById(store, id)).filter(Boolean);
     const rig = rigs.find(entry => !requires.rig_tags
         || (entry.tags || []).some(tag => requires.rig_tags.includes(tag))) || rigs[0] || null;
     const depths = listOf(setup.depth).filter(depth => !requires.depth || requires.depth.includes(depth));
     return {
-        bait: hookItem && store.lists.baits.includes(hookItem) ? hookItem : null,
-        lure: hookItem && store.lists.lures.includes(hookItem) ? hookItem : null,
+        bait: setup.bait !== undefined || !favouriteLure ? favouriteBait : null,
+        lure: setup.lure !== undefined || !favouriteBait ? favouriteLure : null,
         rig: rig,
         rod: setup.rod ? findById(store, listOf(setup.rod)[0]) : null,
         line: setup.line ? findById(store, listOf(setup.line)[0]) : null,
@@ -110,8 +115,8 @@ function measure(fish, locationId, depthIndex) {
     const world = Object.assign({}, gameState.world, {
         location: locationId,
         depth: wanted.depth || (requires.depth || ["mid"])[0],
-        time: (requires.time || ["day"])[0],
-        weather: (requires.weather || ["clear"])[0],
+        time: listOf(fish.perfect_setup.time)[0] || (requires.time || ["day"])[0],
+        weather: listOf(fish.perfect_setup.weather)[0] || (requires.weather || ["clear"])[0],
         season: (requires.seasons || ["summer"])[0],
         ownsBoat: true,
         boatSize: Infinity

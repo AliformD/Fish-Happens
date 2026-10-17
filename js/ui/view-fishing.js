@@ -168,6 +168,9 @@ function makeOutcomeCard(app, outcome) {
     if (outcome.justMasteredVenue) {
         card.appendChild(makeElement("div", "outcome-flag", "Venue mastered - title earned!"));
     }
+    if (outcome.catchResult && outcome.catchResult.isOffConditionCatch) {
+        card.appendChild(makeElement("div", "outcome-flag", LUCKY_CATCH_TEXT));
+    }
 
     // The fish itself beside its name, the same picture the Livewell and
     // the journal draw (Angel, 2026-09-27).

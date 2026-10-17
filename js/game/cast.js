@@ -474,7 +474,8 @@ function finishCastLanded(store, gameState, castSession, valueBonus) {
     // matched - is worth calling out same as a first discovery, even though
     // there is no dedicated UI for it this phase; the Journal is where the
     // facts it just revealed actually live. (Roadmap 2, phase 30.)
-    const perfectSetupText = catchResult.isPerfectSetupMatch ? " Perfect setup!" : "";
+    const perfectSetupText = (catchResult.isPerfectSetupMatch ? " Perfect setup!" : "")
+        + (catchResult.isOffConditionCatch ? " " + LUCKY_CATCH_TEXT : "");
 
     // The one catch that completes a venue's whole fish list gets its own
     // callout too, same treatment as a perfect catch - and this phase's

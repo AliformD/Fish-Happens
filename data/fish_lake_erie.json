@@ -82,7 +82,7 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": "sweet_corn_bait",
+      "bait": "sweet_corn_bait",
       "rig": "slip_sinker_rig",
       "depth": "mid"
     },
@@ -128,10 +128,8 @@
       "max_line_visibility": 2
     },
     "perfect_setup": {
-      "hook": [
-        "large_baitfish_bait",
-        "glide_bait_lure"
-      ],
+      "bait": "large_baitfish_bait",
+      "lure": "glide_bait_lure",
       "rig": "downrigger_rig",
       "depth": "deep"
     },
@@ -181,7 +179,7 @@
       "min_line_lb": 25
     },
     "perfect_setup": {
-      "hook": "spoon_lure",
+      "lure": "spoon_lure",
       "rig": "downrigger_rig",
       "depth": "deep"
     },
@@ -229,7 +227,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "cut_bait",
+      "bait": "cut_bait",
       "rig": "jigging_rig",
       "depth": "deep"
     },
@@ -274,10 +272,8 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": [
-        "shiner_bait",
-        "minnow_plug_lure"
-      ],
+      "bait": "shiner_bait",
+      "lure": "minnow_plug_lure",
       "rig": "jigging_rig",
       "depth": "deep"
     },
