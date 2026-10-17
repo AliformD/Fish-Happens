@@ -28,7 +28,27 @@
 // catch the panel covers the water below H, but the picture still runs on
 // down to B around and under it, so the ground you stand on must too
 // (Angel, 2026-10-14: open water under your feet looked funny).
+//
+// Any shape of screen (Angel, 2026-10-17: the picture looked right on a
+// phone but stretched on a computer): the phone is the picture as drawn.
+// On a wider or bigger screen, the far side still runs the whole width,
+// but things close to you in a corner (a cactus, reeds, a branch) are
+// painted as if on a phone and then scaled up evenly, so they keep their
+// shape instead of stretching with the width. Small things drawn at a set
+// number of pixels (a canoe, a boulder, the log) grow by the same amount.
+// On any phone that amount is exactly 1, so phones look just as before.
 // ---------------------------------------------------------------------------
+
+// The widest a phone's picture is. Up to this, nothing is scaled; past it,
+// everything near and everything drawn at a set size grows in step.
+const SCENE_PHONE_WIDTH = 430;
+
+// How much bigger than on a phone things are drawn, for a picture whose
+// "frame" (the width the near things are laid out in, see frameWidth in
+// water-scene.js) is this wide.
+function sceneScaleFor(frame) {
+    return Math.max(1, frame / SCENE_PHONE_WIDTH);
+}
 
 const VenueScenery = (function () {
     "use strict";
@@ -43,6 +63,9 @@ const VenueScenery = (function () {
     let venue = null;
     let lookTime = "day";
     let skyAtHorizon = "#9fc9c2";
+    // How much bigger than on a phone set-size things are drawn (see the
+    // top of this file). 1 on every phone.
+    let K = 1;
 
     function bind(context, geometry, scene) {
         ctx = context;
@@ -52,6 +75,37 @@ const VenueScenery = (function () {
         B = Math.max(H, geometry.bottom || H);
         venue = scene;
         skyAtHorizon = geometry.skyAtHorizon || skyAtHorizon;
+        K = sceneScaleFor(fw());
+    }
+
+    // Paints something that sits in a near corner as it would be on a
+    // phone, scaled up evenly from the top left: inside, W, H, B and the
+    // horizon are the phone-sized picture's. On a phone this is just paint.
+    function inCorner(paint) {
+        const frame = fw();
+        if (K === 1 && frame === W) {
+            return paint();
+        }
+        const saved = [W, H, B, horizonY];
+        W = frame / K; H /= K; B /= K; horizonY /= K;
+        if (ctx) { ctx.save(); ctx.scale(K, K); }
+        try {
+            return paint();
+        } finally {
+            if (ctx) ctx.restore();
+            W = saved[0]; H = saved[1]; B = saved[2]; horizonY = saved[3];
+        }
+    }
+    // A tap box worked out inside inCorner, back in page pixels.
+    function cornerBox(found) {
+        return found && { left: found.left * K, right: found.right * K, top: found.top * K, bottom: found.bottom * K };
+    }
+    // Scales what is painted next by K around one point (x, y), so a small
+    // thing drawn there in phone pixels comes out the right size. Pair
+    // every call with ctx.restore().
+    function grow(x, y) {
+        ctx.save();
+        if (K !== 1) { ctx.translate(x, y); ctx.scale(K, K); ctx.translate(-x, -y); }
     }
 
     // The width near things are sized by (the same rule as frameWidth in
@@ -59,6 +113,11 @@ const VenueScenery = (function () {
     // horizon, 1 at the bottom of the stage.
     function fw() {
         return Math.min(W, H * 1.1);
+    }
+    // A point across the phone-shaped frame in the middle of the picture:
+    // 0 at its left edge, 1 at its right (frameX in water-scene.js).
+    function frameX(share) {
+        return (W - fw()) / 2 + fw() * share;
     }
     function waterY(share) {
         return horizonY + (H - horizonY) * share;
@@ -158,12 +217,24 @@ const VenueScenery = (function () {
     // to the bend at the horizon. Its painter and waterClip (which keeps
     // the ripples off it) both use this.
     function reachShape(o) {
+        // The bank curves away just as it does across a phone, inside the
+        // phone-shaped frame in the middle. On a wider screen it carries on
+        // the way it was going, out past the frame's edge, coming nearer
+        // as it goes (out: where it leaves the screen, or meets the bottom
+        // first), so it still looks up a river to its bend rather than out
+        // over a lake. On a phone out is the bank's own start.
         const right = o.side === "right";
-        const endX = W * o.end, edgeY = waterY(o.reach);
-        const edgeX = right ? W : 0;
+        const endX = frameX(o.end), edgeY = waterY(o.reach);
+        const edgeX = frameX(right ? 1 : 0), outerX = right ? W : 0;
         const cx = edgeX + (endX - edgeX) * 0.3, cy = horizonY + (edgeY - horizonY) * (o.bulge || 0.3);
+        let out = { x: edgeX, y: edgeY };
+        if (outerX !== edgeX && edgeX !== cx) {
+            const slope = (edgeY - cy) / (edgeX - cx);
+            out = { x: outerX, y: edgeY + (outerX - edgeX) * slope };
+            if (out.y > B) out = { x: edgeX + (B - edgeY) / slope, y: B };
+        }
         return {
-            right: right, endX: endX, edgeX: edgeX, edgeY: edgeY, cx: cx, cy: cy, treeTop: H * 0.14,
+            right: right, endX: endX, edgeX: edgeX, outerX: outerX, out: out, edgeY: edgeY, cx: cx, cy: cy, treeTop: H * 0.14,
             at: function (t) {
                 const u = 1 - t;
                 return { x: u * u * edgeX + 2 * u * t * cx + t * t * endX, y: u * u * edgeY + 2 * u * t * cy + t * t * horizonY };
@@ -187,7 +258,8 @@ const VenueScenery = (function () {
             any = true;
             const shape = reachShape(block[1] || {});
             const out = shape.right ? -1 : 1;
-            land.moveTo(shape.edgeX, B);
+            land.moveTo(shape.outerX, B);
+            land.lineTo(shape.out.x, shape.out.y + 6);
             land.lineTo(shape.edgeX, shape.edgeY + 6);
             // The bank's edge, pushed out over the water as far as the
             // tallest trees standing on it can lean.
@@ -198,7 +270,7 @@ const VenueScenery = (function () {
                 land.lineTo(p.x + out * lean, Math.min(p.y + 3, shape.edgeY + 6));
             }
             land.lineTo(shape.endX + out * 4, horizonY - 2);
-            land.lineTo(shape.edgeX, horizonY - 2);
+            land.lineTo(shape.outerX, horizonY - 2);
             land.closePath();
         });
         return any ? land : null;
@@ -269,10 +341,43 @@ const VenueScenery = (function () {
             c.fillStyle = o.ground;
             c.beginPath(); c.moveTo(edgeX, edgeY + 6); c.quadraticCurveTo(cx, cy, endX, horizonY);
             c.lineTo(edgeX, horizonY); c.closePath(); c.fill();
+            const out = shape.out;
+            if (out.x !== edgeX) {
+                // The run on out past the frame (see reachShape), with its
+                // own muddy edge and a row of the nearest, biggest trees.
+                c.beginPath(); c.moveTo(edgeX, horizonY); c.lineTo(edgeX, edgeY + 6); c.lineTo(out.x, out.y + 6);
+                c.lineTo(shape.outerX, out.y + 6); c.lineTo(shape.outerX, horizonY); c.closePath(); c.fill();
+                const along = Math.hypot(out.x - edgeX, out.y - edgeY), steps = Math.ceil(along / (9 * K));
+                c.fillStyle = "rgba(150,140,100,0.55)";
+                for (let i = 0; i <= steps; i++) {
+                    const f = i / steps;
+                    c.beginPath(); c.ellipse(lerp(edgeX, out.x, f), lerp(edgeY, out.y, f) + 1, 6 * K * (1 + rnd(i + 7)), 3 * K, 0, 0, 7); c.fill();
+                }
+                // Clumps of trees dotted over the land behind it, smaller
+                // further off, painted far ones first.
+                const from = Math.min(shape.outerX, edgeX), to = Math.max(shape.outerX, edgeX);
+                const clumps = Math.round((to - from) / (shape.treeTop * 0.9));
+                const spots = [];
+                for (let i = 0; i < clumps; i++) {
+                    const x = from + (to - from) * rnd(i + 900 + (right ? 300 : 0));
+                    const f = Math.min(1, Math.abs(x - edgeX) / Math.max(1, Math.abs(out.x - edgeX)));
+                    const share = 0.15 + rnd(i + 950) * 0.6;
+                    spots.push({ x: x, y: horizonY + (lerp(edgeY, out.y, f) - horizonY) * share, share: share, i: i });
+                }
+                spots.sort(function (a, b) { return a.share - b.share; });
+                spots.forEach(function (p) {
+                    tree(c, o.style, p.x, p.y, shape.treeTop * (0.25 + p.share * 0.7), hazed(o.colour, (1 - p.share) * 0.3), p.i + 1000);
+                });
+                const step = shape.treeTop * 0.55;
+                for (let d = along, i = 0; d > -step * 0.5; d -= step * (0.7 + rnd(i + 400) * 0.6), i++) {
+                    const f = d / along;
+                    tree(c, o.style, lerp(edgeX, out.x, f), lerp(edgeY, out.y, f) - 1, reachTreeHeight(shape, 0, i + 600), o.colour, i + 700 + (right ? 300 : 0));
+                }
+            }
             // An uneven pale edge of mud and roots where bank meets water.
             c.fillStyle = "rgba(150,140,100,0.55)";
             for (let i = 0; i < 40; i++) {
-                const t = i / 39, p = at(t), size = (1 - t) * 5 + 1;
+                const t = i / 39, p = at(t), size = ((1 - t) * 5 + 1) * K;
                 c.beginPath(); c.ellipse(p.x, p.y + 1, size * (1 + rnd(i + 7)), size * 0.5, 0, 0, 7); c.fill();
             }
             for (let i = 0; i < 22; i++) {
@@ -307,17 +412,17 @@ const VenueScenery = (function () {
             c.fillStyle = g; c.fillRect(0, horizonY, W, H * o.height * 0.9);
         },
         sandbar(c, o) {
-            const x = W * o.x, y = waterY(0.035), w = W * o.w;
+            const x = W * o.x, y = waterY(0.035), w = fw() * o.w;
             c.fillStyle = hazed(o.colour, 0.1); c.beginPath(); c.ellipse(x, y, w / 2, H * 0.008, 0, Math.PI, 0); c.fill();
             c.fillStyle = "rgba(20,30,20,0.5)";
-            c.fillRect(x - w * 0.2, y - H * 0.006, w * 0.25, 1.5);
+            c.fillRect(x - w * 0.2, y - H * 0.006, w * 0.25, 1.5 * K);
         },
         knees(c, o) {
             c.fillStyle = o.colour;
             for (let i = 0; i < 18; i++) {
                 const x = W * (o.from + (o.to - o.from) * rnd(i + 7));
                 const y = waterY(0.015 + rnd(i + 20) * o.band);
-                const h = 4 + rnd(i + 30) * 7 * (1 + (y - horizonY) / (H - horizonY));
+                const h = (4 + rnd(i + 30) * 7 * (1 + (y - horizonY) / (H - horizonY))) * K;
                 c.beginPath(); c.moveTo(x - h * 0.35, y); c.quadraticCurveTo(x, y - h * 1.3, x + h * 0.35, y); c.fill();
             }
         },
@@ -326,9 +431,9 @@ const VenueScenery = (function () {
             // are painted every frame (paintTurtles) so they can slide off.
             const x = W * o.x, y = waterY(0.08), len = fw() * 0.36;
             c.save(); c.translate(x, y); c.rotate(-0.05);
-            c.fillStyle = "#5a4630"; c.beginPath(); c.ellipse(0, 0, len / 2, 5, 0, 0, 7); c.fill();
-            c.fillStyle = "#7a6446"; c.beginPath(); c.ellipse(len / 2 - 2, -0.5, 3, 4.5, 0, 0, 7); c.fill();
-            c.strokeStyle = "#5a4630"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-len * 0.25, -3); c.lineTo(-len * 0.32, -14); c.stroke();
+            c.fillStyle = "#5a4630"; c.beginPath(); c.ellipse(0, 0, len / 2, 5 * K, 0, 0, 7); c.fill();
+            c.fillStyle = "#7a6446"; c.beginPath(); c.ellipse(len / 2 - 2 * K, -0.5 * K, 3 * K, 4.5 * K, 0, 0, 7); c.fill();
+            c.strokeStyle = "#5a4630"; c.lineWidth = 2.5 * K; c.beginPath(); c.moveTo(-len * 0.25, -3 * K); c.lineTo(-len * 0.32, -14 * K); c.stroke();
             c.restore();
         },
         pyramids(c, o) {
@@ -373,7 +478,7 @@ const VenueScenery = (function () {
         },
         boulders(c) {
             for (let i = 0; i < 14; i++) {
-                const x = W * rnd(i + 3), y = waterY(0.005 + rnd(i + 8) * 0.03), s = 3 + rnd(i) * 8;
+                const x = W * rnd(i + 3), y = waterY(0.005 + rnd(i + 8) * 0.03), s = (3 + rnd(i) * 8) * K;
                 c.fillStyle = i % 3 ? "#4e504a" : "#646258";
                 c.beginPath(); c.ellipse(x, y, s * 1.3, s * 0.8, 0, Math.PI, 0); c.fill();
             }
@@ -391,10 +496,10 @@ const VenueScenery = (function () {
             c.fillStyle = hazed(o.colour, 0.3);
             let i = 0;
             for (let x = from; x < to; i++) {
-                const w = 6 + rnd(i) * 14, h = H * (0.012 + rnd(i + 30) * 0.045);
+                const w = (6 + rnd(i) * 14) * K, h = H * (0.012 + rnd(i + 30) * 0.045);
                 c.fillRect(x, horizonY - h, w, h);
-                if (rnd(i + 70) > 0.9) c.fillRect(x + w / 2 - 1, horizonY - h - H * 0.03, 2, H * 0.03);
-                x += w + rnd(i + 5) * 3;
+                if (rnd(i + 70) > 0.9) c.fillRect(x + w / 2 - K, horizonY - h - H * 0.03, 2 * K, H * 0.03);
+                x += w + rnd(i + 5) * 3 * K;
             }
         },
         bridge(c, o) {
@@ -419,13 +524,13 @@ const VenueScenery = (function () {
         },
         breakwater(c, o) {
             const y = waterY(o.y), from = W * o.from, to = W * o.to;
-            c.fillStyle = "#1a262a"; c.fillRect(from, y - 4, to - from, 5);
+            c.fillStyle = "#1a262a"; c.fillRect(from, y - 4 * K, to - from, 5 * K);
             c.fillStyle = "#2a3a3e";
-            for (let x = from; x < to; x += 5) c.fillRect(x, y - 5 - rnd(x) * 2, 3, 2);
+            for (let x = from; x < to; x += 5 * K) c.fillRect(x, y - (5 + rnd(x) * 2) * K, 3 * K, 2 * K);
             // Red harbour light at the end.
-            const lx = to - 3, h = H * 0.035;
-            c.fillStyle = o.light; c.fillRect(lx - 3, y - 4 - h, 6, h);
-            c.fillStyle = "#eaf4f2"; c.fillRect(lx - 3, y - 4 - h * 0.6, 6, h * 0.15);
+            const lx = to - 3 * K, h = H * 0.035;
+            c.fillStyle = o.light; c.fillRect(lx - 3 * K, y - 4 * K - h, 6 * K, h);
+            c.fillStyle = "#eaf4f2"; c.fillRect(lx - 3 * K, y - 4 * K - h * 0.6, 6 * K, h * 0.15);
         },
         jetty(c, o) {
             // A line of black rock running out into the water, nearer at
@@ -440,13 +545,13 @@ const VenueScenery = (function () {
         },
         marker(c, o) {
             const x = W * o.x, y = waterY(0.05);
-            c.fillStyle = o.colour; c.fillRect(x - 3, y - 12, 6, 12);
-            c.fillStyle = "#e6e6e0"; c.fillRect(x - 3, y - 8, 6, 2);
+            c.fillStyle = o.colour; c.fillRect(x - 3 * K, y - 12 * K, 6 * K, 12 * K);
+            c.fillStyle = "#e6e6e0"; c.fillRect(x - 3 * K, y - 8 * K, 6 * K, 2 * K);
         },
         volcano(c, o) {
             // A wide, gentle, perfectly even volcano cone (like Rangitoto in
             // Auckland's harbour).
-            const x = W * o.x, w = W * o.w, h = H * o.h, y = horizonY;
+            const x = W * o.x, w = fw() * o.w, h = H * o.h, y = horizonY;
             c.fillStyle = hazed(o.colour, 0.3);
             c.beginPath(); c.moveTo(x - w / 2, y);
             c.quadraticCurveTo(x - w * 0.18, y - h * 0.4, x - w * 0.06, y - h);
@@ -502,20 +607,26 @@ const VenueScenery = (function () {
             // bottom of the picture, with grass on top. The water is just a
             // narrow strip between two banks: a SMALL creek.
             // It runs on down to the very bottom (B), under the catch panel.
+            // The shelf runs the whole width; its bumps, cracks and grass
+            // are phone-sized and grow with K, so a wide screen gets a
+            // longer shelf, not a stretched one.
             const y0 = H * 0.9, y1 = H * 0.935;
             c.fillStyle = "#c9bc98"; c.beginPath(); c.moveTo(0, y0);
-            for (let x = 0; x <= W + 10; x += 10) c.lineTo(x, y0 + (y1 - y0) * (x / W) + Math.sin(x * 0.05) * 3 + rnd(x) * 3);
+            for (let x = 0; x <= W + 10 * K; x += 10 * K) c.lineTo(x, y0 + (y1 - y0) * (x / W) + (Math.sin(x / K * 0.05) * 3 + rnd(x / K) * 3) * K);
             c.lineTo(W, B); c.lineTo(0, B); c.closePath(); c.fill();
             c.fillStyle = "#a89a78"; c.fillRect(0, H * 0.975, W, B - H * 0.975);
-            c.strokeStyle = "rgba(90,80,60,0.5)"; c.lineWidth = 1.2; c.beginPath();
-            for (let x = 0; x < W; x += 26) { c.moveTo(x, H * (0.955 + rnd(x) * 0.015)); c.lineTo(x + 14, H * (0.957 + rnd(x + 3) * 0.015)); }
+            c.strokeStyle = "rgba(90,80,60,0.5)"; c.lineWidth = 1.2 * K; c.beginPath();
+            for (let x = 0; x < W; x += 26 * K) { c.moveTo(x, H * (0.955 + rnd(x / K) * 0.015)); c.lineTo(x + 14 * K, H * (0.957 + rnd(x / K + 3) * 0.015)); }
             c.stroke();
-            c.strokeStyle = "rgba(234,244,242,0.45)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, y0 - 1);
-            for (let x = 0; x <= W; x += 10) c.lineTo(x, y0 + (y1 - y0) * (x / W) - 1 + Math.sin(x * 0.05) * 3);
+            c.strokeStyle = "rgba(234,244,242,0.45)"; c.lineWidth = 1.5 * K; c.beginPath(); c.moveTo(0, y0 - K);
+            for (let x = 0; x <= W; x += 10 * K) c.lineTo(x, y0 + (y1 - y0) * (x / W) + (Math.sin(x / K * 0.05) * 3 - 1) * K);
             c.stroke();
-            c.strokeStyle = "#4a6a32"; c.lineWidth = 1.4; c.beginPath();
-            for (let i = 0; i < 30; i++) { const x = W * 0.3 * rnd(i + 4), b = H * (0.94 + rnd(i + 5) * 0.06); c.moveTo(x, b); c.lineTo(x + (rnd(i) - 0.5) * 8, b - H * (0.02 + rnd(i + 6) * 0.03)); }
-            c.stroke();
+            // The grass grows in the near corner.
+            inCorner(function () {
+                c.strokeStyle = "#4a6a32"; c.lineWidth = 1.4; c.beginPath();
+                for (let i = 0; i < 30; i++) { const x = W * 0.3 * rnd(i + 4), b = H * (0.94 + rnd(i + 5) * 0.06); c.moveTo(x, b); c.lineTo(x + (rnd(i) - 0.5) * 8, b - H * (0.02 + rnd(i + 6) * 0.03)); }
+                c.stroke();
+            });
         },
         pricklypear(c, o) {
             // Prickly pear cactus: flat round pads stacked on each other,
@@ -615,8 +726,8 @@ const VenueScenery = (function () {
             c.fillStyle = "#2a5a7a"; c.fillRect(0, H * 0.985, W, H * 0.015);
             // The deck you stand on, down to the bottom under the panel.
             c.fillStyle = "#b8b2a6"; c.fillRect(0, H, W, B - H);
-            c.strokeStyle = "#a0a8aa"; c.lineWidth = 3; c.beginPath(); c.moveTo(0, H * 0.87); c.quadraticCurveTo(W * 0.5, H * 0.92, W, H * 0.945); c.stroke();
-            c.lineWidth = 2; c.beginPath(); c.moveTo(W * 0.12, H * 0.875); c.lineTo(W * 0.12, H * 0.91); c.moveTo(W * 0.45, H * 0.905); c.lineTo(W * 0.45, H * 0.94); c.stroke();
+            c.strokeStyle = "#a0a8aa"; c.lineWidth = 3 * K; c.beginPath(); c.moveTo(0, H * 0.87); c.quadraticCurveTo(W * 0.5, H * 0.92, W, H * 0.945); c.stroke();
+            c.lineWidth = 2 * K; c.beginPath(); c.moveTo(W * 0.12, H * 0.875); c.lineTo(W * 0.12, H * 0.91); c.moveTo(W * 0.45, H * 0.905); c.lineTo(W * 0.45, H * 0.94); c.stroke();
         },
         boat(c, o) {
             // Your own boat, seen from inside (js/ui/boat-deck.js). Only
@@ -664,9 +775,9 @@ const VenueScenery = (function () {
         const lx = W * lh[1].x, ly = waterY(0.08), len = fw() * 0.36;
         const n = venue.turtles.count || 3, spots = [];
         for (let k = 0; k < n; k++) {
-            spots.push({ x: lx - len * 0.3 + k * len * 0.26, y: ly - 5 + k * len * 0.26 * 0.05 });
+            spots.push({ x: lx - len * 0.3 + k * len * 0.26, y: ly - 5 * K + k * len * 0.26 * 0.05 });
         }
-        return { spots: spots, waterLine: ly + 3 };
+        return { spots: spots, waterLine: ly + 3 * K };
     }
     function paintTurtles(sz, slideT, pose) {
         if (!venue.turtles) return;
@@ -676,7 +787,7 @@ const VenueScenery = (function () {
             paintTappedTurtles(log, sz, pose);
             return;
         }
-        const ly = log.waterLine - 3;
+        const ly = log.waterLine - 3 * K;
         log.spots.forEach(function (spot, k) {
             let x = spot.x, y = spot.y;
             let tilt = 0, gone = false;
@@ -784,73 +895,83 @@ const VenueScenery = (function () {
             for (let i = 0; i < 14; i++) {
                 const on = Math.sin(s * (1.3 + rnd(i) * 1.5) + i * 4);
                 if (on < 0.3) continue;
-                const x = W * rnd(i + 4) + Math.sin(s * 0.4 + i) * 12, y = horizonY - H * 0.12 + rnd(i + 5) * H * 0.2 + Math.cos(s * 0.5 + i) * 8;
+                const x = W * rnd(i + 4) + Math.sin(s * 0.4 + i) * 12 * K, y = horizonY - H * 0.12 + rnd(i + 5) * H * 0.2 + Math.cos(s * 0.5 + i) * 8 * K;
                 ctx.fillStyle = "rgba(220,240,120," + ((on - 0.3) * 1.2).toFixed(2) + ")";
-                ctx.fillRect(x, y, 2.2, 2.2);
+                ctx.fillRect(x, y, 2.2 * K, 2.2 * K);
             }
         },
         dragonflies(s) {
-            const x = W * 0.3 + Math.sin(s * 0.7) * W * 0.2 + Math.sin(s * 3.1) * 8, y = waterY(0.1) + Math.sin(s * 1.9) * 12;
+            const x = W * 0.3 + Math.sin(s * 0.7) * W * 0.2 + Math.sin(s * 3.1) * 8 * K, y = waterY(0.1) + Math.sin(s * 1.9) * 12 * K;
+            grow(x, y);
             ctx.strokeStyle = "rgba(40,80,90,0.9)"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.stroke();
             ctx.strokeStyle = "rgba(220,240,240,0.5)"; ctx.beginPath(); const f = Math.sin(s * 60) * 3; ctx.moveTo(x, y); ctx.lineTo(x - 2, y - 5 - f); ctx.moveTo(x, y); ctx.lineTo(x + 2, y - 5 + f); ctx.stroke();
+            ctx.restore();
         },
         debris(s) {
             ctx.fillStyle = "rgba(60,46,26,0.9)";
             for (let i = 0; i < 3; i++) {
-                const x = ((s * (14 + i * 5) + i * W * 0.37) % (W + 60)) - 30, y = waterY(0.12 + i * 0.12) + Math.sin(s * 2 + i) * 1.5;
-                ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(s * 0.5 + i) * 0.2);
+                const x = ((s * (14 + i * 5) * K + i * W * 0.37) % (W + 60 * K)) - 30 * K, y = waterY(0.12 + i * 0.12) + Math.sin(s * 2 + i) * 1.5 * K;
+                ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(s * 0.5 + i) * 0.2); ctx.scale(K, K);
                 if (i === 1) { ctx.fillRect(-12, -1.5, 24, 3); ctx.fillRect(4, -5, 1.5, 4); } else { ctx.beginPath(); ctx.ellipse(0, 0, 4, 2, 0, 0, 7); ctx.fill(); }
                 ctx.restore();
             }
         },
         mistdrift(s) {
             ctx.fillStyle = "rgba(207,224,214,0.12)";
-            for (let i = 0; i < 3; i++) { const x = ((s * 6 + i * W * 0.4) % (W + 200)) - 100; ctx.beginPath(); ctx.ellipse(x, waterY(0.04 + i * 0.03), W * 0.25, 8, 0, 0, 7); ctx.fill(); }
+            for (let i = 0; i < 3; i++) { const x = ((s * 6 + i * W * 0.4) % (W + 200)) - 100; ctx.beginPath(); ctx.ellipse(x, waterY(0.04 + i * 0.03), W * 0.25, 8 * K, 0, 0, 7); ctx.fill(); }
         },
         felucca(s) { sailboat(s, "felucca"); },
         dhow(s) { sailboat(s, "dhow"); },
         canoe(s) {
-            const x = ((s * 5) % (W + 80)) - 40, y = waterY(0.08) + Math.sin(s * 1.5);
+            const x = ((s * 5 * K) % (W + 80 * K)) - 40 * K, y = waterY(0.08) + Math.sin(s * 1.5) * K;
+            grow(x, y);
             ctx.fillStyle = "#2a1e14"; ctx.beginPath(); ctx.ellipse(x, y, 14, 2.4, 0, 0, Math.PI); ctx.fill();
             ctx.fillRect(x - 2, y - 7, 3, 7); ctx.beginPath(); ctx.arc(x - 0.5, y - 8.5, 2, 0, 7); ctx.fill();
             ctx.strokeStyle = "#2a1e14"; ctx.beginPath(); ctx.moveTo(x + 1, y - 5); ctx.lineTo(x + 8 + Math.sin(s * 2) * 2, y + 3); ctx.stroke();
+            ctx.restore();
         },
         freighter(s) {
-            const x = W * 0.05 + ((s * 2.5) % (W * 0.9)), y = horizonY - 1;
+            const x = W * 0.05 + ((s * 2.5 * K) % (W * 0.9)), y = horizonY - 1;
+            grow(x, y);
             ctx.fillStyle = hazed("#2a3436", 0.35);
             ctx.fillRect(x, y - 4, 46, 4); ctx.fillRect(x + 38, y - 10, 7, 6); ctx.fillRect(x + 2, y - 7, 6, 3);
+            ctx.restore();
         },
         ferry(s) {
-            const x = W - ((s * 4) % (W + 80)), y = waterY(0.06);
+            const x = W - ((s * 4 * K) % (W + 80 * K)), y = waterY(0.06);
+            grow(x, y);
             ctx.fillStyle = "#e8e6de"; ctx.fillRect(x, y - 6, 34, 6); ctx.fillRect(x + 6, y - 10, 20, 4);
             ctx.fillStyle = "#2a5a8a"; ctx.fillRect(x, y - 1.5, 34, 1.5);
+            ctx.restore();
         },
         beam(s) {
             const lh = (venue.far || []).find(function (p) { return p[0] === "lighthouse"; });
             if (!lh) return;
             const x = W * lh[1].x, y = horizonY - H * 0.006 - H * 0.07 * 1.09, a = Math.sin(s * 0.8);
             ctx.fillStyle = "rgba(230,200,120," + (0.1 + Math.abs(a) * 0.12).toFixed(2) + ")";
-            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + a * W * 0.5, y - 8); ctx.lineTo(x + a * W * 0.5, y + 8); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + a * W * 0.5, y - 8 * K); ctx.lineTo(x + a * W * 0.5, y + 8 * K); ctx.fill();
         },
         citylights(s) {
             for (let i = 0; i < 30; i++) {
                 if (Math.sin(s * 0.3 + i * 7) < -0.6) continue;
                 ctx.fillStyle = i % 5 ? "rgba(240,210,140,0.8)" : "rgba(200,60,60,0.9)";
-                ctx.fillRect(W * (0.3 + rnd(i) * 0.7), horizonY - H * 0.04 * rnd(i + 3) - 2, 1.5, 1.5);
+                ctx.fillRect(W * (0.3 + rnd(i) * 0.7), horizonY - H * 0.04 * rnd(i + 3) - 2 * K, 1.5 * K, 1.5 * K);
             }
         },
         spray(s) {
             const cycle = s % 5;
             if (cycle > 1.6) return;
             const t = cycle / 1.6, x = W * 0.62, y = waterY(0.15);
+            grow(x, y);
             ctx.fillStyle = "rgba(234,244,242," + (0.7 * (1 - t)).toFixed(2) + ")";
             ctx.beginPath();
             for (let k = 0; k < 7; k++) { const px = x + (k - 3) * 6 * (0.5 + t), py = y - Math.sin(Math.PI * Math.min(1, t * 1.4)) * (20 + rnd(k) * 16); ctx.moveTo(px + 4, py); ctx.arc(px, py, 2 + t * 4, 0, 7); }
             ctx.fill();
+            ctx.restore();
         },
         buoy(s) {
-            const x = W * 0.3, y = waterY(0.1) + Math.sin(s * 1.6) * 2.5, tilt = Math.sin(s * 1.2) * 0.15;
-            ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+            const x = W * 0.3, y = waterY(0.1) + Math.sin(s * 1.6) * 2.5 * K, tilt = Math.sin(s * 1.2) * 0.15;
+            ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(K, K);
             ctx.fillStyle = "#d8862a"; ctx.beginPath(); ctx.ellipse(0, 0, 6, 3, 0, 0, Math.PI); ctx.fill(); ctx.fillRect(-4, -8, 8, 8);
             ctx.fillStyle = "#1a1a1a"; ctx.fillRect(-0.6, -20, 1.2, 12);
             // The red-and-white "diver down" flag that marks the wreck.
@@ -860,7 +981,8 @@ const VenueScenery = (function () {
     };
 
     function sailboat(s, kind) {
-        const x = ((s * 6) % (W + 120)) - 60, y = waterY(0.05) + Math.sin(s * 1.2) * 0.8;
+        const x = ((s * 6 * K) % (W + 120 * K)) - 60 * K, y = waterY(0.05) + Math.sin(s * 1.2) * 0.8 * K;
+        grow(x, y);
         ctx.fillStyle = "#3a2a1c"; ctx.beginPath(); ctx.moveTo(x - 14, y - 4); ctx.lineTo(x + 14, y - 4); ctx.lineTo(x + 10, y); ctx.lineTo(x - 11, y); ctx.fill();
         // The slanted triangle (lateen) sail of a felucca or a dhow.
         ctx.fillStyle = kind === "dhow" ? "#e6dcc4" : "#f0ece2";
@@ -868,6 +990,7 @@ const VenueScenery = (function () {
         if (kind === "felucca") { ctx.moveTo(x - 16, y - 6); ctx.lineTo(x + 10, y - 40); ctx.lineTo(x + 6, y - 6); }
         else { ctx.moveTo(x - 10, y - 8); ctx.lineTo(x + 14, y - 30); ctx.quadraticCurveTo(x + 8, y - 16, x + 8, y - 6); }
         ctx.fill();
+        ctx.restore();
     }
 
     // ---- Tap toys (Angel, 2026-10-14) -----------------------------------
@@ -880,6 +1003,8 @@ const VenueScenery = (function () {
     //   hides           a block left out of the saved pictures while the
     //                   toy is busy, because the toy draws it moving;
     //   replacesAmbient the toy draws the place's moving thing itself;
+    //   corner          it lives in a near corner, so it is worked out and
+    //                   drawn as on a phone (inCorner), like its block;
     //   sounds          what to play: per tap ("1", "2") and for the payoff
     //                   ("leave"), as [sound id, pitch steps, when] - when
     //                   is a share of the payoff's time.
@@ -1043,7 +1168,7 @@ const VenueScenery = (function () {
 
     // The boat for the felucca toy: the same shape the ambient one has.
     function sailboatAt(x, y, kind, flutter, facing, sailor) {
-        ctx.save(); ctx.translate(x, y); ctx.scale(facing, 1);
+        ctx.save(); ctx.translate(x, y); ctx.scale(facing * K, K);
         ctx.fillStyle = "#3a2a1c"; ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(14, -4); ctx.lineTo(10, 0); ctx.lineTo(-11, 0); ctx.fill();
         ctx.fillStyle = kind === "dhow" ? "#e6dcc4" : "#f0ece2";
         ctx.beginPath(); ctx.moveTo(-16, -6); ctx.lineTo(10 + flutter, -40 + Math.abs(flutter) * 0.5); ctx.quadraticCurveTo(8 + flutter * 1.5, -22, 6, -6); ctx.fill();
@@ -1057,7 +1182,7 @@ const VenueScenery = (function () {
         ctx.restore();
     }
     function feluccaX(s) {
-        return ((s * 6) % (W + 120)) - 60;
+        return ((s * 6 * K) % (W + 120 * K)) - 60 * K;
     }
 
     // Where the Amazon lily pads are (the same numbers lilypads() uses).
@@ -1100,6 +1225,7 @@ const VenueScenery = (function () {
         },
 
         frog: {
+            corner: true,
             // River Bend: a bullfrog in the grass at your feet. Tap the grass:
             // it rustles, then the frog pokes up and croaks, then it leaps
             // into the river. It swims back to the grass a minute later.
@@ -1152,7 +1278,7 @@ const VenueScenery = (function () {
             box(s) {
                 if (!venue.ambient || venue.ambient[lookTime] !== "felucca") return null;
                 const x = feluccaX(s), y = waterY(0.05);
-                return { left: x - 18, right: x + 16, top: y - 42, bottom: y + 2 };
+                return { left: x - 18 * K, right: x + 16 * K, top: y - 42 * K, bottom: y + 2 * K };
             },
             paint(pose, s) {
                 if (!venue.ambient || venue.ambient[lookTime] !== "felucca" || pose.phase === "rest") return;
@@ -1164,14 +1290,15 @@ const VenueScenery = (function () {
                     // Where it was when the payoff started, then turn and go.
                     const x0 = feluccaX(s - (pose.ms || 0) / 1000), turn = clamp01(pose.share / 0.25);
                     const go = clamp01((pose.share - 0.25) / 0.75);
-                    sailboatAt(x0 - go * go * (x0 + 80), y, "felucca", 0, Math.cos(turn * Math.PI), go > 0 ? s : 0);
+                    sailboatAt(x0 - go * go * (x0 + 80 * K), y, "felucca", 0, Math.cos(turn * Math.PI), go > 0 ? s : 0);
                 } else if (pose.phase === "return") {
-                    sailboatAt(lerp(-60, feluccaX(s), easeOut(pose.share)), y, "felucca", 0, 1, 0);
+                    sailboatAt(lerp(-60 * K, feluccaX(s), easeOut(pose.share)), y, "felucca", 0, 1, 0);
                 }
             }
         },
 
         lilyfrog: {
+            corner: true,
             // The Amazon: a little poison dart frog on the giant lily pads.
             // Tap the pads: one bobs, then the frog climbs onto it, then it
             // hops pad to pad and off the edge. A minute later it hops back.
@@ -1203,6 +1330,7 @@ const VenueScenery = (function () {
         },
 
         crab: {
+            corner: true,
             // The Caspian: a crab under the sand. Tap its hole: eyes pop up,
             // then it climbs out and waves a claw, then it scuttles off the
             // edge. It comes back to its hole a minute later.
@@ -1211,6 +1339,7 @@ const VenueScenery = (function () {
             sounds: { "1": [["ui_tick", -12, 0]] }
         },
         ghostcrab: {
+            corner: true,
             // Mozambique: a pale ghost crab. Same as the Caspian crab, but it
             // races across the sand into another hole instead of leaving.
             box() { return block("near", "sand") ? box(W * 0.11, H * 0.94, Math.max(44, W * 0.16), H * 0.12) : null; },
@@ -1297,6 +1426,7 @@ const VenueScenery = (function () {
         },
 
         cat: {
+            corner: true,
             // Osaka Bay: a harbour cat in the tetrapods. Tap the blocks: a
             // tail flicks up, then the cat peeks out and blinks, then it hops
             // up, stretches and strolls off. It strolls back a minute later.
@@ -1336,7 +1466,7 @@ const VenueScenery = (function () {
             hides: "marker",
             box() {
                 const o = block("far", "marker");
-                return o ? { left: W * o.x - 5, right: W * o.x + 5, top: waterY(0.05) - 16, bottom: waterY(0.05) + 2 } : null;
+                return o ? { left: W * o.x - 5 * K, right: W * o.x + 5 * K, top: waterY(0.05) - 16 * K, bottom: waterY(0.05) + 2 * K } : null;
             },
             paint(pose, s) {
                 const o = block("far", "marker");
@@ -1352,20 +1482,20 @@ const VenueScenery = (function () {
                     // The clang: two little arcs either side of the bell.
                     if (pose.share < 1) {
                         ctx.strokeStyle = "rgba(240,240,230," + (1 - pose.share).toFixed(2) + ")"; ctx.lineWidth = 1;
-                        const r = 6 + pose.share * 8;
-                        ctx.beginPath(); ctx.arc(x, y - 10, r, -0.5, 0.5); ctx.moveTo(x - r * Math.cos(0.5), y - 10 - r * Math.sin(0.5)); ctx.arc(x, y - 10, r, Math.PI - 0.5, Math.PI + 0.5); ctx.stroke();
+                        const r = (6 + pose.share * 8) * K, bell = y - 10 * K;
+                        ctx.beginPath(); ctx.arc(x, bell, r, -0.5, 0.5); ctx.moveTo(x - r * Math.cos(0.5), bell - r * Math.sin(0.5)); ctx.arc(x, bell, r, Math.PI - 0.5, Math.PI + 0.5); ctx.stroke();
                     }
                     const land = popped(pose, 2);
                     if (land > 0) {
                         const glide = clamp01(pose.share * 1.6);
-                        pelican(lerp(x + W * 0.25, x, easeOut(glide)), lerp(y - H * 0.12, y - 15, easeOut(glide)), z * land, glide < 1 ? Math.sin(s * 12) : null, 0);
+                        pelican(lerp(x + W * 0.25, x, easeOut(glide)), lerp(y - H * 0.12, y - 15 * K, easeOut(glide)), z * land, glide < 1 ? Math.sin(s * 12) : null, 0);
                     }
                 } else if (pose.phase === "leave") {
                     const t = pose.share;
-                    if (t < 0.3) pelican(x, y - 15, z, null, Math.sin(t * 40) * 0.25);
-                    else if (t < 0.55) { const u = (t - 0.3) / 0.25; pelican(x - u * 10, y - 15 - Math.sin(u * Math.PI) * 18, z, Math.sin(s * 14), -u * 0.4); }
-                    else if (t < 0.65) { const u = (t - 0.55) / 0.1; pelican(x - 10 - u * 6, lerp(y - 15, y + 2, u), z, null, -1.2); }
-                    else splash(x - 16, y + 2, (t - 0.65) * 5, z);
+                    if (t < 0.3) pelican(x, y - 15 * K, z, null, Math.sin(t * 40) * 0.25);
+                    else if (t < 0.55) { const u = (t - 0.3) / 0.25; pelican(x - u * 10 * K, y - (15 + Math.sin(u * Math.PI) * 18) * K, z, Math.sin(s * 14), -u * 0.4); }
+                    else if (t < 0.65) { const u = (t - 0.55) / 0.1; pelican(x - (10 + u * 6) * K, lerp(y - 15 * K, y + 2 * K, u), z, null, -1.2); }
+                    else splash(x - 16 * K, y + 2 * K, (t - 0.65) * 5, z);
                 }
             },
             sounds: { "1": [["tap_bell", 0, 0]], "2": [["tap_bell", 0, 0]], leave: [["tap_bell", 0, 0], ["bait_splash", 4, 0.63]] }
@@ -1404,6 +1534,7 @@ const VenueScenery = (function () {
         },
 
         frond: {
+            corner: true,
             // Key West: tap the palm frond. It sways, then sways harder as a
             // gecko runs along it, then a coconut drops into the water with
             // a big plop and floats away.
@@ -1442,6 +1573,7 @@ const VenueScenery = (function () {
         },
 
         pohutukawa: {
+            corner: true,
             // New Zealand: tap the pohutukawa. A few red blossoms drift down,
             // then more as a tui calls from the branches, then a fur seal
             // flops up onto the wharf for a nap, and slides back in later.
@@ -1494,7 +1626,7 @@ const VenueScenery = (function () {
 
     // The far-off size things are drawn at (as the animals are).
     function sz0() {
-        return Math.max(0.9, Math.min(1.6, H / 300)) * 0.75;
+        return Math.max(0.9, Math.min(1.6, H / K / 300)) * K * 0.75;
     }
     // Where on the boat rail the gull's scrap sits ({ x, y }, on the rail's own curve):
     // your own boat's when you're out in one, else the charter boat's rail,
@@ -1781,10 +1913,20 @@ const VenueScenery = (function () {
         return Array.isArray(blocks) ? blocks : [];
     }
 
+    // Near blocks that run the whole width of the picture (they size
+    // their own details by K); every other near block sits in a corner and
+    // is painted as on a phone (inCorner).
+    const NEAR_FULL_WIDTH = ["ledge", "boatrail", "boat"];
+
     function paintBlocks(table, context, blocks, skip) {
         listOf(blocks).forEach(function (block) {
             const painter = Array.isArray(block) && block[0] !== skip ? table[block[0]] : null;
-            if (painter) {
+            if (!painter) {
+                return;
+            }
+            if (table === NEAR && !NEAR_FULL_WIDTH.includes(block[0])) {
+                inCorner(function () { painter(context, block[1] || {}); });
+            } else {
                 painter(context, block[1] || {});
             }
         });
@@ -1856,6 +1998,9 @@ const VenueScenery = (function () {
             }
             bind(null, geometry, scene);
             lookTime = look.time;
+            if (toy.corner) {
+                return cornerBox(inCorner(function () { return toy.box(seconds, size); }));
+            }
             return toy.box(seconds, size);
         },
         // The toy, as it is right now. Called every frame.
@@ -1864,7 +2009,11 @@ const VenueScenery = (function () {
             if (toy) {
                 bind(context, geometry, scene);
                 lookTime = look.time;
-                toy.paint(pose, seconds, size);
+                if (toy.corner) {
+                    inCorner(function () { toy.paint(pose, seconds, size); });
+                } else {
+                    toy.paint(pose, seconds, size);
+                }
                 context.lineWidth = 1;
                 context.globalAlpha = 1;
             }

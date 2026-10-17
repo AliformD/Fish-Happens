@@ -265,11 +265,29 @@ function createWaterScene(canvas, options) {
     // grows with the screen, and anything near you (the rod, the fish's
     // runs) is sized by the screen's height rather than its width - a wide
     // window is a wider view of the water, not a longer rod.
+    //
+    // The phone's picture is the one to match (Angel, 2026-10-17: on a
+    // computer the rod sat far off at the right edge and things stretched).
+    // So the action - the rod, the line, the bobber, the fish - is laid out
+    // in a phone-shaped "frame" in the middle of a wide picture, and things
+    // drawn at a set size grow with sceneScale. On a phone the frame is the
+    // whole picture and the scale is 1, so nothing there changes.
 
     // The width the near things are sized by: the screen's own width on a
     // phone or a narrow window, and no wider than its height allows.
     function frameWidth() {
         return Math.min(width, stageHeight * 1.1);
+    }
+
+    // A point across the frame: 0 at its left edge, 1 at its right.
+    function frameX(share) {
+        return (width - frameWidth()) / 2 + frameWidth() * share;
+    }
+
+    // How much bigger than on a phone things drawn at a set size are (see
+    // sceneScaleFor in js/ui/venue-scenery.js). 1 on every phone.
+    function sceneScale() {
+        return sceneScaleFor(frameWidth());
     }
 
     // How many of something to draw: the phone-sized count, and more on a
@@ -352,22 +370,26 @@ function createWaterScene(canvas, options) {
     function paintClouds(horizonY, seconds) {
         // These counts suit a phone or a narrow window; a wider sky gets more
         // of them, spread evenly across it, so rain looks as heavy there.
+        // On a bigger screen each cloud is bigger (sceneScale), so there
+        // are only as many more as the sky has room for: the same share of
+        // sky is cloud on any screen.
         const baseCount = { clear: 1, cloudy: 5, rain: 6, storm: 7, fog: 3 }[look.weather] || 1;
-        const cloudCount = countForWidth(baseCount, 600);
+        const grow = sceneScale();
+        const span = width + 240 * grow;
+        const cloudCount = Math.round(baseCount * Math.max(1, span / grow / 630));
         const cloudShade = look.weather === "storm" ? "rgba(20, 30, 36, 0.55)"
             : look.weather === "rain" ? "rgba(90, 110, 116, 0.45)"
             : "rgba(170, 196, 198, 0.22)";
         context.fillStyle = cloudShade;
         for (let index = 0; index < cloudCount; index++) {
-            const span = width + 240;
-            const cloudX = ((index * span / cloudCount + index * 37 + seconds * (6 + index % 7)) % span) - 120;
+            const cloudX = ((index * span / cloudCount + (index * 37 + seconds * (6 + index % 7)) * grow) % span) - 120 * grow;
             // Heights and sizes scattered (the same every frame), so a sky
             // full of clouds never lines up in tidy rows.
             const scatter = (index * 0.618) % 1;
             const cloudY = horizonY * (0.1 + scatter * 0.42);
             context.beginPath();
-            context.ellipse(cloudX, cloudY, 56 + ((index * 7) % 5) * 12, 10 + (index % 3) * 3, 0, 0, Math.PI * 2);
-            context.ellipse(cloudX + 34, cloudY - 6, 36, 10, 0, 0, Math.PI * 2);
+            context.ellipse(cloudX, cloudY, (56 + ((index * 7) % 5) * 12) * grow, (10 + (index % 3) * 3) * grow, 0, 0, Math.PI * 2);
+            context.ellipse(cloudX + 34 * grow, cloudY - 6 * grow, 36 * grow, 10 * grow, 0, 0, Math.PI * 2);
             context.fill();
         }
     }
@@ -632,7 +654,7 @@ function createWaterScene(canvas, options) {
         // Looking up a river to where it bends (a scene with "away"): the
         // current comes toward you, streaks growing as they come closer.
         if (water.flow && water.away) {
-            const vanishX = width * (water.away.vanish || 0.5);
+            const vanishX = frameX(water.away.vanish || 0.5);
             context.strokeStyle = "rgba(234, 244, 242, 0.2)";
             context.beginPath();
             for (let index = 0; index < 16; index++) {
@@ -750,17 +772,17 @@ function createWaterScene(canvas, options) {
     // How big one pixel of the rod sketch is on this screen: 1 on a phone,
     // a little more on a big window, sized by height like everything near.
     function rodUnit() {
-        return Math.max(0.8, Math.min(1.8, frameWidth() / 390));
+        return Math.max(0.8, frameWidth() / 390);
     }
 
     function rodButt() {
-        return { x: width - frameWidth() * 0.03, y: stageHeight * 1.0 };
+        return { x: frameX(0.97), y: stageHeight * 1.0 };
     }
 
     function rodRest() {
         const length = rodArt.length;
         return {
-            x: width - frameWidth() * (0.17 + 0.09 * length),
+            x: frameX(1 - (0.17 + 0.09 * length)),
             y: stageHeight * (0.6 - 0.05 * length)
         };
     }
@@ -835,7 +857,7 @@ function createWaterScene(canvas, options) {
         // quick strike (steady), it just sits there, full, as a well done.
         const pop = still ? 1 : Math.min(1, age / 0.18);
         const beat = (still || steady) ? 0 : Math.max(0, Math.sin(seconds * (6 + (1 - left) * 10))) * 0.08;
-        const scale = (0.6 + pop * 0.4) * (1 + beat);
+        const scale = (0.6 + pop * 0.4) * (1 + beat) * sceneScale();
         const radius = 15;
 
         context.save();
@@ -880,17 +902,18 @@ function createWaterScene(canvas, options) {
     }
 
     function paintRings(x, y, seconds, strength) {
+        const k = sceneScale();
         context.strokeStyle = "rgba(234, 244, 242, " + (0.3 * strength) + ")";
         for (let ring = 0; ring < 2; ring++) {
             const grow = ((seconds * 12) + ring * 13) % 26;
             context.beginPath();
-            context.ellipse(x, y + 2, 6 + grow, 2 + grow * 0.25, 0, 0, Math.PI * 2);
+            context.ellipse(x, y + 2 * k, (6 + grow) * k, (2 + grow * 0.25) * k, 0, 0, Math.PI * 2);
             context.stroke();
         }
     }
 
     function paintSplash(x, y, age, size) {
-        const scale = size || 1;
+        const scale = (size || 1) * sceneScale();
         context.fillStyle = "rgba(234, 244, 242, " + Math.max(0, 0.9 - age * 0.6) + ")";
         for (let drop = 0; drop < 11; drop++) {
             const angle = -Math.PI / 2 + (drop - 5) * 0.26;
@@ -905,7 +928,7 @@ function createWaterScene(canvas, options) {
     function paintFishShadow(x, y, scale, facing) {
         context.save();
         context.translate(x, y);
-        context.scale(scale * facing, scale);
+        context.scale(scale * facing * sceneScale(), scale * sceneScale());
         context.fillStyle = "rgba(3, 9, 11, 0.5)";
         context.beginPath();
         context.ellipse(0, 0, 26, 8, 0, 0, Math.PI * 2);
@@ -923,6 +946,7 @@ function createWaterScene(canvas, options) {
         context.save();
         context.translate(x, y);
         context.rotate(-0.6 + age * 1.4);
+        context.scale(sceneScale(), sceneScale());
         context.fillStyle = "#6f8f7a";
         context.beginPath();
         context.ellipse(0, 0, 20, 7, 0, 0, Math.PI * 2);
@@ -1014,12 +1038,12 @@ function createWaterScene(canvas, options) {
         const waterHeight = stageHeight - horizonY;
         const age = (now - actionStartedAt) / 1000;
         const distance = SCENE_DEPTH_DISTANCE[action.depth] || SCENE_DEPTH_DISTANCE.mid;
-        const bobberHome = { x: width * 0.42, y: horizonY + waterHeight * distance };
+        const bobberHome = { x: frameX(0.42), y: horizonY + waterHeight * distance };
         const unit = rodUnit();
 
         // Where the fish is during a fight: darting about around the bobber.
         const fishPoint = {
-            x: width * 0.42 + frameWidth() * (Math.sin(seconds * 1.3) * 0.16 + Math.sin(seconds * 3.1) * 0.03),
+            x: frameX(0.42) + frameWidth() * (Math.sin(seconds * 1.3) * 0.16 + Math.sin(seconds * 3.1) * 0.03),
             y: horizonY + waterHeight * (distance + 0.04 + Math.sin(seconds * 0.8) * 0.03)
         };
 
@@ -1114,7 +1138,7 @@ function createWaterScene(canvas, options) {
             paintRings(bobberHome.x, bobberHome.y, seconds * 2, 2);
             paintSplash(bobberHome.x, bobberHome.y, (age % 1.2), 1);
             if (typeof action.reactionLeft === "number") {
-                paintReactionMark(bobberHome.x, bobberHome.y - 34, action.reactionLeft, age, seconds, action.steady === true);
+                paintReactionMark(bobberHome.x, bobberHome.y - 34 * sceneScale(), action.reactionLeft, age, seconds, action.steady === true);
             }
             return;
         }
@@ -1161,7 +1185,7 @@ function createWaterScene(canvas, options) {
 
         if (mode === "reel" || mode === "jump") {
             const progress = Math.max(0, Math.min(1, typeof action.progress === "number" ? action.progress : 0.3));
-            const fishX = width * 0.46 + frameWidth() * Math.sin(seconds * 1.1) * 0.08 * (1 - progress);
+            const fishX = frameX(0.46) + frameWidth() * Math.sin(seconds * 1.1) * 0.08 * (1 - progress);
             const fishY = horizonY + waterHeight * (distance + (0.8 - distance) * progress);
             const scale = 0.6 + progress * 0.9;
             // The rod pumps slowly up and down as you work the fish in, and
@@ -1177,7 +1201,7 @@ function createWaterScene(canvas, options) {
                 paintLeapingFish(fishX, leapY, leap);
                 paintSplash(fishX, fishY, leap, scale);
             } else {
-                paintFishShadow(fishX, fishY + 6, scale, Math.cos(seconds * 1.1) > 0 ? 1 : -1);
+                paintFishShadow(fishX, fishY + 6 * sceneScale(), scale, Math.cos(seconds * 1.1) > 0 ? 1 : -1);
                 paintLine(tip, { x: fishX, y: fishY }, -6);
             }
             return;
@@ -1185,7 +1209,7 @@ function createWaterScene(canvas, options) {
 
         if (mode === "landed") {
             paintRod(rodTip(null, 0), { sparkle: true });
-            paintSplash(width * 0.5, stageHeight * 0.86, Math.min(1.4, age), 1.3);
+            paintSplash(frameX(0.5), stageHeight * 0.86, Math.min(1.4, age), 1.3);
             return;
         }
 
@@ -1225,9 +1249,11 @@ function createWaterScene(canvas, options) {
     let wildlife = null;
 
     // Animals are drawn far away, so small; a bigger screen gets a slightly
-    // bigger animal, within limits.
+    // bigger animal, within limits - and past a phone's size, everything
+    // grows in step (sceneScale), so they stay the size they look on one.
     function wildlifeSize() {
-        return Math.max(0.9, Math.min(1.6, stageHeight / 300));
+        const grow = sceneScale();
+        return Math.max(0.9, Math.min(1.6, stageHeight / grow / 300)) * grow;
     }
 
     // How long each animal takes, in seconds. Birds cross the whole sky,
