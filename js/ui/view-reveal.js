@@ -13,8 +13,9 @@
 // Since 2026-10-14 (Angel) the build-up is longer and louder: the box rattles
 // harder and harder, the latches pop, then the light runs through every
 // rarity colour - one note each - slowing down until it settles on the best
-// thing inside. Rare or better gets one extra lap. A bonus item gets its own
-// show: the box shakes again under a drum roll, then a gold flash, a BONUS!
+// thing inside. Rare or better gets one extra lap. Since 2026-10-17 it goes
+// round three times (four for rare or better) before it settles. A bonus
+// item gets its own show: the box shakes again under a drum roll, then a gold flash, a BONUS!
 // stamp, confetti and a fanfare.
 //
 // Nothing in here decides anything. crates.js has already rolled the whole
@@ -541,11 +542,12 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed, opt
     footer.appendChild(makeButton("Show me everything", "secondary-button", skipToEnd));
 
     // --- The build-up --------------------------------------------------------
-    // About five seconds, every step cancellable by skipToEnd:
-    //   rattle (1.4s, faster and harder) -> latches pop -> the colours cycle,
-    //   fast then slowing, an extra lap for rare or better -> it settles on
-    //   the best rarity inside with a thump and a flash -> the lid bursts off
-    //   in sparks of that colour -> the cards.
+    // About 12 seconds (up to about 18 for the rarest), every step
+    // cancellable by skipToEnd:
+    //   rattle (1.4s, faster and harder) -> latches pop -> the colours cycle
+    //   three laps, fast then slowing, an extra lap for rare or better -> it
+    //   settles on the best rarity inside with a thump and a flash -> the lid
+    //   bursts off in sparks of that colour -> the cards.
     // The colour lands on the best thing in the box, not counting bonus
     // items, so the bonus stays a surprise. (Design spec 14, item 10 -
     // "anticipation is most of what makes a reveal land," and "the rarity
@@ -579,13 +581,18 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed, opt
         }
     });
 
-    const laps = settleRank >= ladder.indexOf("rare") ? 2 : 1;
+    // Since 2026-10-17 (Angel) the cycle runs about three times as long: three
+    // laps through the colours, four for rare or better, quick at first and
+    // slowing hard on the last lap so it really feels like it could stop
+    // anywhere. Each colour still plays its own note.
+    const baseLaps = 3;
+    const laps = settleRank >= ladder.indexOf("rare") ? baseLaps + 1 : baseLaps;
     const steps = laps * ladder.length + settleRank + 1;
     let stepTime = 1700;
     for (let step = 0; step < steps; step++) {
         const stepRarity = ladder[step % ladder.length];
         const progress = step / Math.max(1, steps - 1);
-        const startsExtraLap = laps === 2 && step === ladder.length;
+        const startsExtraLap = laps > baseLaps && step === baseLaps * ladder.length;
         atTime(stepTime, function () {
             showRarityColour(stepRarity);
             playSound(app, "crate_tick_" + stepRarity);
@@ -594,7 +601,7 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed, opt
                 playSound(app, "crate_extra_lap");
             }
         });
-        stepTime += 70 + Math.pow(progress, 2.2) * 330;
+        stepTime += 200 + Math.pow(progress, 2.2) * 950;
     }
 
     const settleTime = stepTime + 120;
