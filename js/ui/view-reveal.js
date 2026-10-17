@@ -14,9 +14,9 @@
 // harder and harder, the latches pop, then the light runs through every
 // rarity colour - one note each - slowing down until it settles on the best
 // thing inside. Rare or better gets one extra lap. Since 2026-10-17 it goes
-// round three times (four for rare or better) before it settles. A bonus
-// item gets its own show: the box shakes again under a drum roll, then a gold flash, a BONUS!
-// stamp, confetti and a fanfare.
+// round two more quick laps first, at the same speed. A bonus item gets its
+// own show: the box shakes again under a drum roll, then a gold flash, a
+// BONUS! stamp, confetti and a fanfare.
 //
 // Nothing in here decides anything. crates.js has already rolled the whole
 // box before the first card appears - this only reveals what is already
@@ -542,12 +542,11 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed, opt
     footer.appendChild(makeButton("Show me everything", "secondary-button", skipToEnd));
 
     // --- The build-up --------------------------------------------------------
-    // About 12 seconds (up to about 18 for the rarest), every step
-    // cancellable by skipToEnd:
-    //   rattle (1.4s, faster and harder) -> latches pop -> the colours cycle
-    //   three laps, fast then slowing, an extra lap for rare or better -> it
-    //   settles on the best rarity inside with a thump and a flash -> the lid
-    //   bursts off in sparks of that colour -> the cards.
+    // About five to seven seconds, every step cancellable by skipToEnd:
+    //   rattle (1.4s, faster and harder) -> latches pop -> the colours cycle,
+    //   two quick laps, then fast then slowing, an extra lap for rare or
+    //   better -> it settles on the best rarity inside with a thump and a
+    //   flash -> the lid bursts off in sparks of that colour -> the cards.
     // The colour lands on the best thing in the box, not counting bonus
     // items, so the bonus stays a surprise. (Design spec 14, item 10 -
     // "anticipation is most of what makes a reveal land," and "the rarity
@@ -581,18 +580,22 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed, opt
         }
     });
 
-    // Since 2026-10-17 (Angel) the cycle runs about three times as long: three
-    // laps through the colours, four for rare or better, quick at first and
-    // slowing hard on the last lap so it really feels like it could stop
-    // anywhere. Each colour still plays its own note.
-    const baseLaps = 3;
-    const laps = settleRank >= ladder.indexOf("rare") ? baseLaps + 1 : baseLaps;
-    const steps = laps * ladder.length + settleRank + 1;
+    // Since 2026-10-17 (Angel) the light goes round more times before it
+    // settles: two quick extra laps at a steady pace, then the same run it
+    // always had - one lap (two for rare or better) that eases off a little
+    // and lands on the best thing inside. The speed of each colour is the
+    // same as before; only the number of laps went up.
+    const quickLaps = 2;
+    const quickStepMilliseconds = 80;
+    const quickSteps = quickLaps * ladder.length;
+    const finalLaps = settleRank >= ladder.indexOf("rare") ? 2 : 1;
+    const finalSteps = finalLaps * ladder.length + settleRank + 1;
+    const steps = quickSteps + finalSteps;
     let stepTime = 1700;
     for (let step = 0; step < steps; step++) {
         const stepRarity = ladder[step % ladder.length];
-        const progress = step / Math.max(1, steps - 1);
-        const startsExtraLap = laps > baseLaps && step === baseLaps * ladder.length;
+        const finalStep = step - quickSteps;
+        const startsExtraLap = finalLaps === 2 && finalStep === ladder.length;
         atTime(stepTime, function () {
             showRarityColour(stepRarity);
             playSound(app, "crate_tick_" + stepRarity);
@@ -601,7 +604,12 @@ function showRevealOverlay(app, headlineText, results, overflow, whenClosed, opt
                 playSound(app, "crate_extra_lap");
             }
         });
-        stepTime += 200 + Math.pow(progress, 2.2) * 950;
+        if (finalStep < 0) {
+            stepTime += quickStepMilliseconds;
+        } else {
+            const progress = finalStep / Math.max(1, finalSteps - 1);
+            stepTime += 70 + Math.pow(progress, 2.2) * 330;
+        }
     }
 
     const settleTime = stepTime + 120;
