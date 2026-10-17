@@ -7025,15 +7025,15 @@ check("rarity is a ceiling: even alone with one common fish, a rare takes no mor
     && Math.abs(targetShareAfter([Object.assign({}, rareTarget, { weight: 1000, perfect_setup: undefined }), commonFiller], fullMatch)
         - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6);
 check("a rare fish already between its floor and ceiling keeps its own weight",
-    Math.abs(targetShareAfter([Object.assign({}, rareTarget, { weight: 20, perfect_setup: undefined }), commonFiller], fullMatch)
-        - 20 / 120) < 1e-9);
+    Math.abs(targetShareAfter([Object.assign({}, rareTarget, { weight: 10, perfect_setup: undefined }), commonFiller], fullMatch)
+        - 10 / 110) < 1e-9);
 check("several targeted fish together never take more than max_total_share",
     (function () {
-        const many = [0, 1, 2, 3, 4].map(n => Object.assign({}, rareTarget, { id: "t" + n }));
+        const many = [0, 1, 2, 3, 4, 5, 6, 7].map(n => Object.assign({}, rareTarget, { id: "t" + n }));
         const items = many.concat([commonFiller]).map(entry => ({ catchable: entry, finalWeight: entry.weight }));
         applyTargeting(store, items, interestWorld, fullMatch);
         const total = items.reduce((sum, item) => sum + item.finalWeight, 0);
-        const targeted = items.slice(0, 5).reduce((sum, item) => sum + item.finalWeight, 0);
+        const targeted = items.slice(0, 8).reduce((sum, item) => sum + item.finalWeight, 0);
         return Math.abs(targeted / total - targetingConfig.max_total_share / fishCastShare) < 1e-9;
     })());
 check("targeting leaves treasure alone - it is rolled on its own, never weighed against the fish",
@@ -7091,8 +7091,8 @@ check("with the water full of fish that turn the setup down, the target still bi
         const castRate = 1 - Math.pow(refusing, store.gameConfig.bite.fish_per_cast);
         return Math.abs(castRate - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6;
     }));
-check("Angel's targets (2026-10-17): uncommon 1 in 3, rare 1 in 4, epic 1 in 15, legendary 1 in 35, mythic 1 in 70",
-    targetingConfig.one_in_by_rarity.uncommon === 3 && targetingConfig.one_in_by_rarity.rare === 4
+check("Angel's targets (2026-10-17): uncommon 1 in 3, rare 1 in 8, epic 1 in 15, legendary 1 in 35, mythic 1 in 70",
+    targetingConfig.one_in_by_rarity.uncommon === 3 && targetingConfig.one_in_by_rarity.rare === 8
     && targetingConfig.one_in_by_rarity.epic === 15 && targetingConfig.one_in_by_rarity.legendary === 35
     && targetingConfig.one_in_by_rarity.mythic === 70);
 check("5 fish come by each cast", store.gameConfig.bite.fish_per_cast === 5);

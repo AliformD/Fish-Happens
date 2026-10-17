@@ -16814,7 +16814,7 @@ defineContent("game_config.json", {
     "wrong_time": 0.3,
     "one_in_by_rarity": {
       "uncommon": 3,
-      "rare": 4,
+      "rare": 8,
       "epic": 15,
       "legendary": 35,
       "mythic": 70

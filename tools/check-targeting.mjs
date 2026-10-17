@@ -18,7 +18,7 @@
 // and quiet enough, and a boat if the depth needs one.
 //
 // It compares how often the fish bit with game_config targeting.
-// one_in_by_rarity (rare 1 in 3, epic 1 in 20...) and flags:
+// one_in_by_rarity (uncommon 1 in 3, rare 1 in 8, epic 1 in 15...) and flags:
 //   OFF TARGET  - more than 40% away from the target either way.
 //   NO SETUP    - the fish has no perfect_setup, so it can't be targeted.
 //   CAN'T BUILD - its perfect_setup can't be fished there at all (wrong
