@@ -12215,7 +12215,8 @@ group("The content editor (editor.html)");
 
     const scriptsIn = html => Array.from(html.matchAll(/<script\s+src="([^"]+)"\s*><\/script>/g), m => m[1]);
     const editorHtmlText = await readFile(path.join(projectFolder, "editor.html"), "utf8");
-    const gameScripts = scriptsIn(indexHtmlText).filter(src => !src.startsWith("js/ui/"));
+    // main.js starts the game screens, so the editor leaves it out.
+    const gameScripts = scriptsIn(indexHtmlText).filter(src => !src.startsWith("js/ui/") && src !== "js/main.js");
     const editorGameScripts = scriptsIn(editorHtmlText).filter(src => !src.startsWith("js/ui/") && !src.startsWith("js/editor/"));
     check("editor.html loads the same game scripts as index.html, in the same order",
         JSON.stringify(gameScripts) === JSON.stringify(editorGameScripts),
