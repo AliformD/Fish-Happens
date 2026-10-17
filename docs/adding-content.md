@@ -38,6 +38,42 @@ Never edit `data/content-bundle.js` by hand — it is overwritten every build.
 
 ---
 
+## The easy way: the content editor
+
+You don't have to type JSON at all. Double-click **`edit.bat`** (or
+**`edit.command`** on a Mac). It rebuilds the bundle and opens `editor.html`,
+a page that shows every fish, piece of gear, place, boat, box and setting as
+tables and forms.
+
+- **Connect game folder** (top right) lets the editor read the real files and
+  save straight back into them, bundle included. This works in Chrome and
+  Edge. Other browsers can still read the folder, and give you a zip to unzip
+  into the game folder instead.
+- **Every field the game knows about can be added**, even when that fish or
+  item doesn't have it yet. The "Add:" buttons under each block come from
+  `js/data/schemas.js`, and the word choices come from `game_config.json`, so
+  new fields and words show up in the editor without changing it.
+- **+ Add new**, **Copy** and **Delete** work for every list: fish, gear,
+  places, boats, storage upgrades and boxes. Delete warns you about anything
+  that still mentions the entry.
+- **Fish plot** plots any two things about the fish at a place (for example "time
+  of day" against "bait") to spot patterns.
+- **Cast simulator** fishes a few thousand casts at a place with the game's
+  own code, before and after your changes, and shows money per game day.
+  It skips the fight mini-games and uses a "fish landed" slider instead.
+- **Check and export** runs the same checks as `check-content.mjs`, lists
+  what you changed, and only then lets you save.
+
+Files are saved in the same layout they were written in, so GitHub only
+shows the lines you actually changed. Your unsaved work is kept in the
+browser, so closing the tab by accident doesn't lose it.
+
+A fish for a brand new place has to live in one of the existing fish files
+until that place gets its own file in `js/data/manifest.js`. Which file a
+fish is kept in changes nothing in the game.
+
+---
+
 ## The one rule that makes this work
 
 **A missing field means "no restriction".**

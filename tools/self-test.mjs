@@ -12,6 +12,7 @@
 
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import vm from "node:vm";
 import { loadGameForTools, projectFolder } from "./node-environment.mjs";
 import { buildBundleText, bundleIsUpToDate, listContentFiles } from "./build-content.mjs";
 
@@ -12153,6 +12154,73 @@ group("Fish looks and the livewell tank (Angel, 2026-10-12)");
             return tapSceneToy(swept, 25000, tapConfig.lighthouse).result === "nothing"
                 && tapSceneToy(swept, 33000, tapConfig.lighthouse).result === "wiggle";
         })());
+}
+
+// ---------------------------------------------------------------------------
+
+group("The content editor (editor.html)");
+{
+    // The editor's file handling runs on its own, so it is loaded here the
+    // same way the game is: the real files, in a sandbox.
+    const editorSandbox = vm.createContext({ console: console, TextEncoder: TextEncoder });
+    for (const file of ["js/editor/json-format.js", "js/editor/zip.js", "js/editor/editor-data.js"]) {
+        vm.runInContext(await readFile(path.join(projectFolder, file), "utf8"), editorSandbox, { filename: file });
+    }
+    const fromEditor = name => vm.runInContext(name, editorSandbox);
+    const parseJsonWithLayout = fromEditor("parseJsonWithLayout");
+    const formatJsonWithLayout = fromEditor("formatJsonWithLayout");
+
+    const dataFileNames = await listContentFiles();
+    const texts = {};
+    for (const fileName of dataFileNames) {
+        texts[fileName] = await readFile(path.join(projectFolder, "data", fileName), "utf8");
+    }
+
+    const notTheSame = dataFileNames.filter(fileName => {
+        const parsed = parseJsonWithLayout(texts[fileName]);
+        return formatJsonWithLayout(parsed.value, parsed.layout) !== texts[fileName];
+    });
+    check("saving a data file the editor didn't change gives back the exact same text",
+        notTheSame.length === 0, notTheSame.join(", "));
+
+    const fishFile = "fish_cypress_creek_texas.json";
+    const fishParsed = parseJsonWithLayout(texts[fishFile]);
+    fishParsed.value[0].base_value = 12345;
+    const changedLines = formatJsonWithLayout(fishParsed.value, fishParsed.layout).split("\n")
+        .filter((line, index) => line !== texts[fishFile].split("\n")[index]);
+    check("changing one number changes one line of the file", changedLines.length === 1
+        && changedLines[0].includes("12345"), changedLines.join(" | "));
+
+    const added = parseJsonWithLayout(texts[fishFile]);
+    added.value.push(JSON.parse(JSON.stringify(added.value[0])));
+    added.value[added.value.length - 1].id = "editor_test_copy";
+    const addedText = formatJsonWithLayout(added.value, added.layout);
+    check("a new entry is written in its neighbours' style and still reads as JSON",
+        JSON.parse(addedText).length === added.value.length
+            && addedText.includes('"id": "editor_test_copy"'));
+
+    const files = {};
+    for (const fileName of dataFileNames) {
+        files[fileName] = JSON.parse(texts[fileName]);
+    }
+    check("the editor builds content-bundle.js exactly like build-content.mjs",
+        fromEditor("edBuildBundleText")(files) === builtBundle.text);
+
+    const zipCrc32 = fromEditor("zipCrc32");
+    check("the zip checksum is the standard one", zipCrc32(new TextEncoder().encode("123456789")) === 0xCBF43926);
+    const zipBytes = fromEditor("buildZip")([{ name: "data/a.json", text: "[]\n" }]);
+    check("the zip starts and ends the way zip files do",
+        zipBytes[0] === 0x50 && zipBytes[1] === 0x4B && zipBytes[2] === 3 && zipBytes[3] === 4
+            && zipBytes[zipBytes.length - 22] === 0x50 && zipBytes[zipBytes.length - 19] === 6);
+
+    const scriptsIn = html => Array.from(html.matchAll(/<script\s+src="([^"]+)"\s*><\/script>/g), m => m[1]);
+    const editorHtmlText = await readFile(path.join(projectFolder, "editor.html"), "utf8");
+    // main.js starts the game screens, so the editor leaves it out.
+    const gameScripts = scriptsIn(indexHtmlText).filter(src => !src.startsWith("js/ui/") && src !== "js/main.js");
+    const editorGameScripts = scriptsIn(editorHtmlText).filter(src => !src.startsWith("js/ui/") && !src.startsWith("js/editor/"));
+    check("editor.html loads the same game scripts as index.html, in the same order",
+        JSON.stringify(gameScripts) === JSON.stringify(editorGameScripts),
+        "index.html: " + gameScripts.join(", ") + "\neditor.html: " + editorGameScripts.join(", "));
 }
 
 // ---------------------------------------------------------------------------
