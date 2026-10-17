@@ -70,7 +70,7 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": "crickets_bait",
+      "bait": "crickets_bait",
       "rig": "trolling_rig",
       "depth": "mid"
     },
@@ -122,7 +122,7 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": "crickets_bait",
+      "bait": "crickets_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
     },
@@ -213,7 +213,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "maggots_bait",
+      "bait": "maggots_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
     },
@@ -256,7 +256,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "dough_ball_bait",
+      "bait": "dough_ball_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
     },
@@ -390,7 +390,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "minnow_bait",
+      "bait": "minnow_bait",
       "rig": "steel_bottom_rig",
       "depth": "deep"
     },
@@ -442,7 +442,7 @@
       "min_line_lb": 14
     },
     "perfect_setup": {
-      "hook": "chicken_liver_bait",
+      "bait": "chicken_liver_bait",
       "rig": "bottom_rig",
       "depth": "deep"
     },
@@ -490,10 +490,8 @@
       "min_line_lb": 10
     },
     "perfect_setup": {
-      "hook": [
-        "shiner_bait",
-        "minnow_plug_lure"
-      ],
+      "bait": "shiner_bait",
+      "lure": "minnow_plug_lure",
       "rig": "steel_bottom_rig",
       "depth": "deep"
     },
@@ -535,7 +533,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "crickets_bait",
+      "bait": "crickets_bait",
       "rig": "jigging_rig",
       "depth": "deep"
     },
@@ -579,7 +577,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "grasshoppers_bait",
+      "bait": "grasshoppers_bait",
       "rig": "steel_bobber_rig",
       "depth": "shallow"
     },
@@ -624,10 +622,8 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": [
-        "sweet_corn_bait",
-        "finesse_worm_lure"
-      ],
+      "bait": "sweet_corn_bait",
+      "lure": "finesse_worm_lure",
       "depth": "shallow"
     },
     "look": {

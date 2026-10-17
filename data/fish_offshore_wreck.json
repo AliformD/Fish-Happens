@@ -30,7 +30,7 @@
       "min_line_lb": 30
     },
     "perfect_setup": {
-      "hook": "shiner_bait",
+      "bait": "shiner_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
     },
@@ -83,7 +83,7 @@
       "min_line_lb": 25
     },
     "perfect_setup": {
-      "hook": "heavy_casting_jig_lure",
+      "lure": "heavy_casting_jig_lure",
       "rig": "high_low_rig",
       "depth": "deep"
     },
@@ -139,7 +139,7 @@
       "min_line_lb": 80
     },
     "perfect_setup": {
-      "hook": "sardine_bait",
+      "bait": "sardine_bait",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
     },

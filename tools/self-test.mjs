@@ -80,7 +80,7 @@ const {
     getPresentationSize, computePresentationBiteChance, findBiteRefusal,
     buildRefusalHint, rollEncounterSpawn, finishCastNoBite, BITE_REQUIREMENTS,
     getTargetingConfig, computeInterestMultiplier, getWeatherMood, isSmallFish, isPredatorFish,
-    computeWeatherMoodMultiplier, computeWeatherAggressionBonus, computeTargetShare, applyTargeting,
+    computeWeatherMoodMultiplier, computeWeatherAggressionBonus, computeTargetShare, applyTargeting, computeBiteLeniency, isOffConditionCatch,
     perfectSetupFieldMatches, perfectSetupMatchFraction,
     previewPool, performCast, ensureFreeBaitAvailable, CONTENT_FILES, CATEGORY_TABLES, recordEvent,
     recordGlimpse, hasBeenGlimpsed, computeJournalPhase, makeNameAnagram, computeJournalInfoPrice,
@@ -2419,11 +2419,25 @@ const contentConditions = { location: "loc", depth: "mid", season: "summer", tim
     tags: ["worm"], line_visibility: 1, min_fish_lb: 0 };
 const noSizeGear = { bait: { id: "b", name: "Test Worm", tags: ["worm"] }, lure: null };
 
-check("a fish only needs the right venue, depth and season to be in the water - the rest is up to whether it bites",
+check("a fish only needs the right venue and depth to be in the water - out of season it is just scarcer",
     isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { time: "day", weather: "clear", tags: [], line_visibility: 5 }))
         && !isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { location: "elsewhere" }))
         && !isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { depth: "deep" }))
-        && !isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { season: "winter" })));
+        && isSpawnable(choosyTestFish, Object.assign({}, contentConditions, { season: "winter" }))
+        && Math.abs(computeInterestMultiplier(store, choosyTestFish, Object.assign({}, contentConditions, { season: "winter" }))
+            - store.gameConfig.targeting.never_zero.off_condition) < 1e-12);
+
+// Runs a check with targeting.never_zero switched off, so a fish that
+// dislikes something always turns it down - the old hard rules.
+function withHardRules(run) {
+    const saved = store.gameConfig.targeting.never_zero;
+    store.gameConfig.targeting.never_zero = { wrong_food: 0, off_condition: 0 };
+    try {
+        return run();
+    } finally {
+        store.gameConfig.targeting.never_zero = saved;
+    }
+}
 check("junk keeps every condition it names at the spawn step, as it always has", (function () {
     const stormJunk = { id: "j", name: "Storm Junk", type: "junk", rarity: "common", weight: 1, requires: { weather: ["storm"] } };
     return isSpawnable(stormJunk, Object.assign({}, contentConditions, { weather: "storm" }))
@@ -2435,7 +2449,7 @@ check("a species that never grows big enough to register on the rod is not in th
 
 check("a fish that is happy with everything bites",
     findBiteRefusal(store, noSizeGear, contentConditions, choosyTestFish, 5) === null);
-check("each thing a fish checks gives its own reason for refusing, in order", (function () {
+check("each thing a fish checks gives its own reason for refusing, in order", withHardRules(function () {
     const reasonFor = (changes, size) => findBiteRefusal(store, noSizeGear,
         Object.assign({}, contentConditions, changes), choosyTestFish, size === undefined ? 5 : size);
     return reasonFor({ time: "day" }) === "time"
@@ -2446,7 +2460,33 @@ check("each thing a fish checks gives its own reason for refusing, in order", (f
         && reasonFor({ min_fish_lb: 8 }, 9) === null
         && reasonFor({ time: "day", weather: "clear" }) === "time"
         && BITE_REQUIREMENTS[0] === "time";
+}));
+check("never zero: at the wrong time a fish still bites now and then, about as often as targeting.never_zero says", (function () {
+    const wrongTime = Object.assign({}, contentConditions, { time: "day" });
+    const expected = computeBiteLeniency(store, choosyTestFish, wrongTime);
+    let bites = 0;
+    const tries = 6000;
+    for (let index = 0; index < tries; index++) {
+        if (findBiteRefusal(store, noSizeGear, wrongTime, choosyTestFish, 5) === null) {
+            bites += 1;
+        }
+    }
+    const config = store.gameConfig.targeting;
+    return expected > 0 && expected < 1
+        && Math.abs(expected - config.never_zero.off_condition / config.wrong_time) < 1e-12
+        && Math.abs(bites / tries - expected) < 0.03;
 })());
+check("never zero: wrong food bites less often than a wrong hour, and two wrong things multiply", (function () {
+    const wrongFood = computeBiteLeniency(store, choosyTestFish, Object.assign({}, contentConditions, { tags: ["minnow"] }));
+    const wrongHour = computeBiteLeniency(store, choosyTestFish, Object.assign({}, contentConditions, { time: "day" }));
+    const both = computeBiteLeniency(store, choosyTestFish, Object.assign({}, contentConditions, { time: "day", tags: ["minnow"] }));
+    return wrongFood > 0 && wrongFood < wrongHour && Math.abs(both - wrongFood * wrongHour) < 1e-12
+        && computeBiteLeniency(store, choosyTestFish, contentConditions) === 1;
+})());
+check("a lucky catch is one outside its time, weather or season - never its food",
+    isOffConditionCatch(choosyTestFish, Object.assign({}, contentConditions, { season: "winter" }))
+    && !isOffConditionCatch(choosyTestFish, Object.assign({}, contentConditions, { tags: ["minnow"] }))
+    && !isOffConditionCatch(choosyTestFish, contentConditions));
 check("junk and special items never refuse - they are snagged",
     findBiteRefusal(store, noSizeGear, { tags: [] }, { id: "j", type: "junk", requires: { bait_tags: ["worm"] } }, null) === null);
 
@@ -2532,7 +2572,7 @@ const biteTestGear = {
 const savedQuietCasts = store.gameConfig.bite.quiet_cast_chance_by_tier;
 store.gameConfig.bite.quiet_cast_chance_by_tier = {};
 
-check("what gets hooked comes out in the same proportions the old single-roll catch pool gave", (function () {
+check("with the old hard rules, what gets hooked comes out in the same proportions the old single-roll catch pool gave", withHardRules(function () {
     const oldPool = previewPool(store, biteTestGear, biteTestWorld, false);
     const expectedShare = {};
     for (const item of oldPool.weighted) {
@@ -2554,7 +2594,7 @@ check("what gets hooked comes out in the same proportions the old single-roll ca
         // the one thing allowed to turn up here that the pool never listed.
         && Object.keys(hookedCounts).every(id => expectedShare[id] !== undefined
             || id === store.gameConfig.sunken_chest.catchable_id);
-})());
+}));
 
 check("and nothing bites about as often as every fish in a row refusing", (function () {
     // Worked out from the spawn pool itself, which already has the fish that
@@ -6841,8 +6881,10 @@ check("there is a real fish naming more than one perfect_setup field, to test ag
 const realBonusPerField = store.gameConfig.catch.perfect_setup_bonus_per_field;
 const perfectFieldCount = Object.keys(richestPerfectSetup.perfect_setup).length;
 
-const matchingContext = Object.assign(
-    { bonusPerField: realBonusPerField }, richestPerfectSetup.perfect_setup);
+// A field naming a list matches any one of it, so the first stands in.
+const matchingContext = Object.assign({ bonusPerField: realBonusPerField },
+    Object.fromEntries(Object.entries(richestPerfectSetup.perfect_setup)
+        .map(([fieldName, value]) => [fieldName, Array.isArray(value) ? value[0] : value])));
 const noMatchContext = { bonusPerField: realBonusPerField };
 
 const matchingRealWeight = applyWeightModifiers([richestPerfectSetup], [], matchingContext)[0].finalWeight;
@@ -6939,17 +6981,38 @@ function targetShareAfter(pool, setup, conditions) {
 check("a rare fish fished its perfect way takes 1 in one_in_by_rarity.rare of the water",
     Math.abs(targetShareAfter([rareTarget, commonFiller], fullMatch)
         - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6);
-check("matching 2 of its 3 fields gives (2/3)^partial_power of that",
-    Math.abs(targetShareAfter([rareTarget, commonFiller], Object.assign({}, fullMatch, { depth: "deep" }))
-        - Math.pow(2 / 3, targetingConfig.partial_power) / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6);
-check("an uncommon fish matching 2 of 3 uses its own partial_power_by_rarity, so it fades faster than a rare",
+check("its favourite bait without its favourite rig climbs part of the ladder: (bait / (bait + rig)) ^ ladder_power",
     (function () {
-        const uncommonTarget = Object.assign({}, rareTarget, { rarity: "uncommon" });
-        const twoOfThree = Object.assign({}, fullMatch, { depth: "deep" });
-        const power = targetingConfig.partial_power_by_rarity.uncommon;
-        const expected = Math.pow(2 / 3, power) / targetingConfig.one_in_by_rarity.uncommon;
-        return power > targetingConfig.partial_power
-            && Math.abs(computeTargetShare(store, uncommonTarget, interestWorld, twoOfThree) - expected) < 1e-9;
+        const weights = targetingConfig.piece_weights;
+        const climbed = weights.hook / (weights.hook + weights.rig);
+        // A light fish, so its own weight sits below the lift.
+        return Math.abs(targetShareAfter([Object.assign({}, rareTarget, { weight: 1 }), commonFiller],
+            Object.assign({}, fullMatch, { rig: "other_rig" }))
+            - Math.pow(climbed, targetingConfig.ladder_power) / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6;
+    })());
+check("away from its favourite depth a fish gets no lift at all",
+    computeTargetShare(store, rareTarget, interestWorld, Object.assign({}, fullMatch, { depth: "deep" })) === 0);
+check("a lure is worth more of the ladder than a rig, and a rig more than a bait",
+    targetingConfig.piece_weights.lure > targetingConfig.piece_weights.rig
+    && targetingConfig.piece_weights.rig > targetingConfig.piece_weights.bait);
+check("rarer is always harder: one_in_by_rarity grows with every step of rarity",
+    ["uncommon", "rare", "epic", "legendary", "mythic"].every((rarity, index, list) =>
+        index === 0 || targetingConfig.one_in_by_rarity[rarity] > targetingConfig.one_in_by_rarity[list[index - 1]]));
+check("a fish can favour a time or weather as a piece of its ladder",
+    (function () {
+        const rainLover = Object.assign({}, rareTarget, { perfect_setup: { hook: "worm_bait", weather: "rain" } });
+        const dry = computeTargetShare(store, rainLover, interestWorld,
+            Object.assign({}, fullMatch, { weather: "clear" }));
+        const wet = computeTargetShare(store, rainLover, Object.assign({}, interestWorld, { weather: "rain" }),
+            Object.assign({}, fullMatch, { weather: "rain" }));
+        return Math.abs(wet - 1 / targetingConfig.one_in_by_rarity.rare) < 1e-9 && dry > 0 && dry < wet;
+    })());
+check("out of its time it is still lifted, but off_condition times less",
+    (function () {
+        const nightTarget = Object.assign({}, rareTarget, { requires: { bait_tags: ["worm"], time: ["night"] } });
+        const atNight = computeTargetShare(store, nightTarget, Object.assign({}, interestWorld, { time: "night" }), fullMatch);
+        const byDay = computeTargetShare(store, nightTarget, interestWorld, fullMatch);
+        return atNight > 0 && Math.abs(byDay - atNight * targetingConfig.never_zero.off_condition) < 1e-12;
     })());
 check("a fish that would refuse this setup is never targeted",
     computeTargetShare(store, rareTarget, Object.assign({}, interestWorld, { tags: ["minnow"] }), fullMatch) === 0);
@@ -7018,8 +7081,8 @@ check("a big-game setup most fish refuse no longer drags up treasure (Blue Marli
         // About 20 expected (1 in 180, after the chest); the old way gave about 450.
         return treasure >= 6 && treasure <= 40;
     })(), "the setup's gear ids must still exist");
-check("with the water full of fish that turn the setup down, the target still bites 1 cast in 3",
-    (function () {
+check("with the water full of fish that turn the setup down, the target still bites 1 cast in one_in_by_rarity.rare",
+    withHardRules(function () {
         const refuser = { id: "refuser", type: "fish", rarity: "common", family: "panfish", weight: 1000,
             requires: { bait_tags: ["minnow"] } };
         const items = [rareTarget, refuser].map(entry => ({ catchable: entry, finalWeight: entry.weight }));
@@ -7027,10 +7090,11 @@ check("with the water full of fish that turn the setup down, the target still bi
         const refusing = items[1].finalWeight / (items[0].finalWeight + items[1].finalWeight);
         const castRate = 1 - Math.pow(refusing, store.gameConfig.bite.fish_per_cast);
         return Math.abs(castRate - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6;
-    })());
-check("Angel's targets: rare 1 in 3, epic 1 in 20, legendary 1 in 45, mythic 1 in 100",
-    targetingConfig.one_in_by_rarity.rare === 3 && targetingConfig.one_in_by_rarity.epic === 20
-    && targetingConfig.one_in_by_rarity.legendary === 45 && targetingConfig.one_in_by_rarity.mythic === 100);
+    }));
+check("Angel's targets (2026-10-17): uncommon 1 in 3, rare 1 in 4, epic 1 in 15, legendary 1 in 35, mythic 1 in 70",
+    targetingConfig.one_in_by_rarity.uncommon === 3 && targetingConfig.one_in_by_rarity.rare === 4
+    && targetingConfig.one_in_by_rarity.epic === 15 && targetingConfig.one_in_by_rarity.legendary === 35
+    && targetingConfig.one_in_by_rarity.mythic === 70);
 check("5 fish come by each cast", store.gameConfig.bite.fish_per_cast === 5);
 
 check("a perfect_setup can name a list and a hook, and a bad id in the list is caught",
@@ -8118,9 +8182,9 @@ check("a real, rarity-less lure or rig still resolves to a real loss-risk percen
         && typeof lossTable[rolledRarity] === "number";
 })());
 
-check("every fish's perfect_setup.hook names a real bait or lure", (function () {
-    const hookIds = store.lists.fish.flatMap(f => [].concat((f.perfect_setup && f.perfect_setup.hook) || []));
-    return hookIds.length > 0 && hookIds.every(id => store.lists.baits.concat(store.lists.lures).some(item => item.id === id));
+check("every fish's perfect_setup.bait names a real bait", (function () {
+    const baitIds = store.lists.fish.flatMap(f => [].concat((f.perfect_setup && f.perfect_setup.bait) || []));
+    return baitIds.length > 0 && baitIds.every(id => store.lists.baits.some(item => item.id === id));
 })());
 
 check("every fish's perfect_setup.lure references a real lure", (function () {
@@ -10661,7 +10725,7 @@ group("Marble bags (Angel, 2026-10-07)");
                 "bait_size_refusal", "hookset_miss_escape", "slow_hook_escape", "catch_after_hookset",
                 "rod_pull_miss_escape", "catch_after_rod_pull", "outclassed_gear", "heads_up_trigger",
                 "heads_up_escape", "reel_in_hook_out", "gear_loss", "box_rarity", "box_tier", "box_bonus",
-                "junk_drive", "weather_day", "treasure"];
+                "junk_drive", "weather_day", "treasure", "off_condition_bite"];
             const listed = Object.keys(bagConfig.bags);
             return wanted.every(name => listed.includes(name)) && listed.every(name => wanted.includes(name));
         })());

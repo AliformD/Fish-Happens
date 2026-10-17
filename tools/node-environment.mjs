@@ -150,7 +150,7 @@ const NAMES_THE_TOOLS_USE = [
     "getPresentationSize", "computePresentationBiteChance", "findBiteRefusal",
     "buildRefusalHint", "rollEncounterSpawn",
     "getTargetingConfig", "computeInterestMultiplier", "getWeatherMood", "isSmallFish", "isPredatorFish",
-    "computeWeatherMoodMultiplier", "computeWeatherAggressionBonus", "computeTargetShare", "applyTargeting", "estimateTakeChance", "getQuietCastChance", "wouldTakeThisSetup",
+    "computeWeatherMoodMultiplier", "computeWeatherAggressionBonus", "computeTargetShare", "applyTargeting", "estimateTakeChance", "computeBiteLeniency", "isOffConditionCatch", "computeLadderFraction", "getQuietCastChance", "wouldTakeThisSetup",
     "perfectSetupFieldMatches", "perfectSetupMatchFraction", "listPerfectSetupFields", "finishCastNoBite", "SPAWN_REQUIREMENTS",
     "BITE_REQUIREMENTS",
     "listOwnedGearForHelper", "listHelperSetups", "estimateBitesPerCast", "estimateHelperFishValue",

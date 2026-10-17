@@ -66,6 +66,10 @@ function buildPerfectSetupContext(store, gear, conditions) {
         lure:   gear.lure   ? gear.lure.id   : null,
         rig:    gear.rig    ? gear.rig.id    : null,
         depth:  conditions.depth,
+        // A fish no lure suits can favour a time or weather instead (Angel,
+        // 2026-10-17), matched against right now.
+        time:    conditions.time,
+        weather: conditions.weather,
         bonusPerField: typeof catchConfig.perfect_setup_bonus_per_field === "number"
             ? catchConfig.perfect_setup_bonus_per_field : 1
     };

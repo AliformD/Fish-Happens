@@ -32,7 +32,7 @@
       "min_line_lb": 30
     },
     "perfect_setup": {
-      "hook": "small_baitfish_bait",
+      "bait": "small_baitfish_bait",
       "rig": "heavy_bait_rig",
       "depth": "deep"
     },
@@ -90,7 +90,7 @@
       "max_line_visibility": 3
     },
     "perfect_setup": {
-      "hook": "squid_strip_bait",
+      "bait": "squid_strip_bait",
       "rig": "stand_up_rig",
       "depth": "deep"
     },
@@ -139,7 +139,7 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": "sardine_bait",
+      "bait": "sardine_bait",
       "rig": "slip_bobber_rig",
       "depth": "shallow"
     },
@@ -316,7 +316,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "leeches_bait",
+      "bait": "leeches_bait",
       "rig": "split_shot_rig",
       "depth": "mid"
     },
@@ -532,7 +532,7 @@
       "min_line_lb": 25
     },
     "perfect_setup": {
-      "hook": "dead_baitfish_bait",
+      "bait": "dead_baitfish_bait",
       "rig": "river_float_rig",
       "depth": "mid"
     },
@@ -582,7 +582,7 @@
       "min_line_lb": 100
     },
     "perfect_setup": {
-      "hook": "heavy_casting_jig_lure",
+      "lure": "heavy_casting_jig_lure",
       "rig": "stand_up_rig",
       "depth": "deep"
     },
@@ -639,10 +639,8 @@
       "min_line_lb": 60
     },
     "perfect_setup": {
-      "hook": [
-        "mackerel_strip_bait",
-        "heavy_casting_jig_lure"
-      ],
+      "bait": "mackerel_strip_bait",
+      "lure": "heavy_casting_jig_lure",
       "rig": "deep_jigging_rig",
       "depth": "deep"
     },
@@ -696,7 +694,7 @@
       "min_line_lb": 20
     },
     "perfect_setup": {
-      "hook": "saltwater_clouser_lure",
+      "lure": "saltwater_clouser_lure",
       "rig": "deep_jigging_rig",
       "depth": "deep"
     },
@@ -751,7 +749,7 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": "chicken_liver_bait",
+      "bait": "chicken_liver_bait",
       "rig": "deep_jigging_rig",
       "depth": "deep"
     },
@@ -796,7 +794,7 @@
       "min_line_lb": 20
     },
     "perfect_setup": {
-      "hook": "saltwater_clouser_lure",
+      "lure": "saltwater_clouser_lure",
       "rig": "sabiki_fish_finder_rig",
       "depth": "mid"
     },
@@ -844,10 +842,8 @@
       "min_line_lb": 100
     },
     "perfect_setup": {
-      "hook": [
-        "mackerel_strip_bait",
-        "soft_eel_lure"
-      ],
+      "bait": "mackerel_strip_bait",
+      "lure": "soft_eel_lure",
       "rig": "stand_up_rig",
       "depth": "deep"
     },
@@ -893,7 +889,7 @@
       "min_line_lb": 20
     },
     "perfect_setup": {
-      "hook": "small_baitfish_bait",
+      "bait": "small_baitfish_bait",
       "rig": "crawler_harness_rig",
       "depth": "mid"
     },
@@ -975,7 +971,7 @@
       "min_line_lb": 20
     },
     "perfect_setup": {
-      "hook": "shrimp_bait",
+      "bait": "shrimp_bait",
       "rig": "spinner_rig",
       "depth": "mid"
     },
@@ -1023,7 +1019,7 @@
       ]
     },
     "perfect_setup": {
-      "hook": "mussel_bait",
+      "bait": "mussel_bait",
       "rig": "texas_rig",
       "depth": "mid"
     },
@@ -1218,10 +1214,8 @@
       "min_line_lb": 6
     },
     "perfect_setup": {
-      "hook": [
-        "shrimp_bait",
-        "saltwater_shrimp_fly_lure"
-      ],
+      "bait": "shrimp_bait",
+      "lure": "saltwater_shrimp_fly_lure",
       "rig": "deep_drop_rig",
       "depth": "deep"
     },
@@ -1269,7 +1263,7 @@
       "min_line_lb": 25
     },
     "perfect_setup": {
-      "hook": "cut_bait",
+      "bait": "cut_bait",
       "rig": "paternoster_rig",
       "depth": "deep"
     },
@@ -1318,7 +1312,7 @@
       "min_line_lb": 6
     },
     "perfect_setup": {
-      "hook": "shrimp_bait",
+      "bait": "shrimp_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
     },
@@ -1371,7 +1365,7 @@
       "min_line_lb": 12
     },
     "perfect_setup": {
-      "hook": "anchovy_bait",
+      "bait": "anchovy_bait",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
     },
@@ -1418,7 +1412,7 @@
       "min_line_lb": 14
     },
     "perfect_setup": {
-      "hook": "shrimp_bait",
+      "bait": "shrimp_bait",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
     },
@@ -1461,10 +1455,8 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": [
-        "shrimp_bait",
-        "jerk_shad_lure"
-      ],
+      "bait": "shrimp_bait",
+      "lure": "jerk_shad_lure",
       "rig": "heavy_bait_rig",
       "depth": "deep"
     },
@@ -1594,10 +1586,8 @@
       ]
     },
     "perfect_setup": {
-      "hook": [
-        "cut_bait",
-        "metal_jig_lure"
-      ],
+      "bait": "cut_bait",
+      "lure": "metal_jig_lure",
       "rig": "electric_deep_drop_rig",
       "depth": "deep"
     },
@@ -1648,10 +1638,8 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": [
-        "shrimp_bait",
-        "soft_shrimp_lure"
-      ],
+      "bait": "shrimp_bait",
+      "lure": "soft_shrimp_lure",
       "rig": "paternoster_rig",
       "depth": "deep"
     },
@@ -1704,10 +1692,8 @@
       "min_line_lb": 8
     },
     "perfect_setup": {
-      "hook": [
-        "sardine_bait",
-        "bucktail_jig_lure"
-      ],
+      "bait": "sardine_bait",
+      "lure": "bucktail_jig_lure",
       "rig": "heavy_bottom_rig",
       "depth": "deep"
     },

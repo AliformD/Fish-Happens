@@ -70,7 +70,7 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": "crab_bait",
+      "bait": "crab_bait",
       "rig": "heavy_surf_rig",
       "depth": "deep"
     },
@@ -338,7 +338,7 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": "crab_bait",
+      "bait": "crab_bait",
       "rig": "surf_bait_rig",
       "depth": "deep"
     },
@@ -385,7 +385,7 @@
       "min_line_lb": 12
     },
     "perfect_setup": {
-      "hook": "shiner_bait",
+      "bait": "shiner_bait",
       "rig": "spinner_rig",
       "depth": [
         "mid",
@@ -433,7 +433,7 @@
       "min_line_lb": 15
     },
     "perfect_setup": {
-      "hook": "squid_strip_bait",
+      "bait": "squid_strip_bait",
       "rig": "high_low_rig",
       "depth": "deep"
     },
@@ -489,10 +489,8 @@
       "min_line_lb": 20
     },
     "perfect_setup": {
-      "hook": [
-        "anchovy_bait",
-        "soft_crab_lure"
-      ],
+      "bait": "anchovy_bait",
+      "lure": "soft_crab_lure",
       "rig": "surf_bait_rig",
       "depth": [
         "shallow",
@@ -546,7 +544,7 @@
       "min_line_lb": 25
     },
     "perfect_setup": {
-      "hook": "anchovy_bait",
+      "bait": "anchovy_bait",
       "rig": "sabiki_fish_finder_rig",
       "depth": "deep"
     },
@@ -601,7 +599,7 @@
       "min_line_lb": 30
     },
     "perfect_setup": {
-      "hook": "mussel_bait",
+      "bait": "mussel_bait",
       "rig": "heavy_surf_rig",
       "depth": [
         "mid",
@@ -659,10 +657,8 @@
       "max_line_visibility": 2
     },
     "perfect_setup": {
-      "hook": [
-        "mussel_bait",
-        "saltwater_shrimp_fly_lure"
-      ],
+      "bait": "mussel_bait",
+      "lure": "saltwater_shrimp_fly_lure",
       "rig": "deep_jigging_rig",
       "depth": "deep"
     },
@@ -725,7 +721,7 @@
       "min_line_lb": 50
     },
     "perfect_setup": {
-      "hook": "soft_eel_lure",
+      "lure": "soft_eel_lure",
       "rig": "paternoster_rig",
       "depth": "deep"
     },

@@ -105,6 +105,11 @@ function showCatchPopup(app, outcome, whenClosed) {
     if (outcome.justMasteredVenue) {
         flags.appendChild(makeElement("span", "outcome-flag", "Venue mastered - title earned!"));
     }
+    // Caught outside its usual time, weather or season (Angel, 2026-10-17).
+    // It never says what is usual - that is for the Journal to teach.
+    if (catchResult.isOffConditionCatch) {
+        flags.appendChild(makeElement("span", "outcome-flag", LUCKY_CATCH_TEXT));
+    }
     if (flags.childNodes.length > 0) {
         panel.appendChild(flags);
     }

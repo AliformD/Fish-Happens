@@ -166,7 +166,8 @@ function makeBiggestCatchBlock(app, catchable, journalEntry) {
  * phase 30.)
  */
 const PERFECT_SETUP_FIELD_LABELS = {
-    rod: "Rod", line: "Line", hook: "Bait or lure", bait: "Bait", lure: "Lure", rig: "Rig", depth: "Depth"
+    rod: "Rod", line: "Line", hook: "Bait or lure", bait: "Bait", lure: "Lure", rig: "Rig", depth: "Depth",
+    time: "Time of day", weather: "Weather"
 };
 
 /**
@@ -186,7 +187,11 @@ function makePerfectSetupBlock(app, catchable, journalEntry) {
     const rows = [];
 
     for (const fieldName of PERFECT_SETUP_REVEAL_ORDER) {
-        if (!revealed.includes(fieldName) || catchable.perfect_setup[fieldName] === undefined) {
+        // Saves from before 2026-10-17 learned a single "hook" (bait or
+        // lure); it now counts for both.
+        const learned = revealed.includes(fieldName)
+            || (revealed.includes("hook") && (fieldName === "bait" || fieldName === "lure"));
+        if (!learned || catchable.perfect_setup[fieldName] === undefined) {
             continue;
         }
 
@@ -195,6 +200,9 @@ function makePerfectSetupBlock(app, catchable, journalEntry) {
         const displayValue = rawValues.map(function (rawValue) {
             if (fieldName === "depth") {
                 return capitaliseFirstLetter(rawValue) + " water";
+            }
+            if (fieldName === "time" || fieldName === "weather") {
+                return capitaliseFirstLetter(readableId(rawValue));
             }
             const referenced = findById(app.store, rawValue);
             return referenced ? referenced.name : rawValue;
