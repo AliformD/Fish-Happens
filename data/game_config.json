@@ -743,6 +743,8 @@
     },
     "_comment_warning_fraction": "The condition bar turns to a warning colour at or below this fraction of maximum, so a break is never a total surprise.",
     "warning_fraction": 0.2,
+    "_comment_low_notice_fraction": "When a rod, reel or line on the rod drops to this fraction of its maximum or below, a message pops up once telling the player to swap it soon (Angel, 2026-10-18). A piece wearing out completely gets its own message too.",
+    "low_notice_fraction": 0.1,
     "_comment_repair": "Repairing a worn rod, reel or line (Angel, 2026-10-14): trade in spares_needed spare copies of the exact same piece, each at the same rarity or at most max_rarity_steps_below steps lower (Angel, 2026-10-15: 1, so two uncommon can fix a rare but not an epic), and it goes back to full condition. Copies on the rod right now never count as spares. spares_needed 0 turns repair off.",
     "repair": {
       "spares_needed": 2,

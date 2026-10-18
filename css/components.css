@@ -3323,6 +3323,24 @@ input.field-input::placeholder {
     margin-top: 8px;
 }
 
+/* A quick heads up in the catch card's style: a full livewell before a
+   cast, or worn-out gear after one (Angel, 2026-10-18). */
+.notice-popup-panel {
+    max-width: 360px;
+    border-top-color: var(--colour-warn);
+}
+
+.notice-popup-headline {
+    margin: 0 0 10px;
+    font-size: 1.2rem;
+}
+
+.notice-popup-line {
+    margin: 0 0 10px;
+    text-align: left;
+    line-height: 1.45;
+}
+
 /* How big this one is next to the biggest of its species. */
 .size-gauge {
     margin: 6px 0;
