@@ -279,6 +279,11 @@ span.chip { display: inline-flex; align-items: center; }
 .map-key { min-width: 120px; font-weight: 600; }
 .group { border: 2px solid var(--raised); border-radius: 10px; padding: 6px 12px; margin: 0 0 8px; }
 .group legend { font-weight: 700; padding: 0 6px; }
+.group-list { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
+.group-list > .adder { align-self: flex-start; }
+.list-buttons { display: inline-flex; gap: 4px; align-items: center; margin-left: 6px; }
+.list-buttons .step { padding: 0 8px; }
+.list-buttons .step:disabled { opacity: 0.35; cursor: default; }
 .adders { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 0 4px; }
 .adders-label { color: var(--soft); font-weight: 700; margin-right: 4px; }
 .adder {

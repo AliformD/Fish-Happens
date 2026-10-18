@@ -67,7 +67,7 @@ const EDITOR_FIELD_LABELS = {
     tank_look: "Livewell tank look",
     rarity_odds: "Rarity odds (should add to 100)",
     pity: "Guarantee",
-    guaranteed: "Slots",
+    guaranteed: "Promised slots",
     grows_store: "Grows",
     extra_slots: "Extra slots",
     requires_upgrade: "Needs upgrade first",
@@ -92,7 +92,10 @@ const EDITOR_FIELD_HELP = {
     sell_price_multiplier: "1 is normal. 1.1 pays 10% more for fish caught here.",
     gateway: "The one place in its water you must unlock first.",
     excluded_from_boxes: "Only handed out by name, never from a box.",
-    look: "Colours and marks for its picture. Anything left out is picked for you."
+    look: "Colours and marks for its picture. Anything left out is picked for you.",
+    grants: "Makes this a chest: catching it hands the player gear.",
+    guaranteed: "Make a slot always hold one kind of gear, or at least a rarity. Slots with no promise roll from all gear.",
+    slots: "How many items come out of one box."
 };
 
 function edLabelFor(key) {
@@ -115,8 +118,78 @@ function edExtraShapes() {
             rarity: { required: true, kind: "rarity" },
             after_boxes: { required: true, kind: "number", minimum: 1 }
         },
-        "catchable.fight_override": edOptionalCopy(SCHEMAS.difficultyTiers.fields)
+        "catchable.fight_override": edOptionalCopy(SCHEMAS.difficultyTiers.fields),
+        // What a chest hands over - read by rollSpecialGrants in crates.js.
+        "catchable.grants": {
+            pool: { required: true, kind: "pool", label: "What kind of gear",
+                help: "It rolls like one pull from that water's own box, but only from this kind of gear." },
+            count: { required: true, kind: "number", minimum: 1, label: "How many items" },
+            min_rarity: { required: false, kind: "rarity", label: "At least this rarity",
+                help: "Left out, any rarity can come out." },
+            opened_on_catch: { required: false, kind: "boolean", label: "Opens the moment it is caught",
+                help: "Yes: the gear comes out and the chest is gone, so it never takes livewell space. Left out: the player keeps the empty box too, to sell for its Base value." }
+        }
     };
+}
+
+/**
+ * The shape of each item in a list of blocks, like a box's promised slots.
+ * Lists with a shape here get the friendly list editor (a card per item with
+ * move up, move down and remove) instead of the free-form one.
+ */
+function edListItemShapes() {
+    return {
+        "tacklebox.guaranteed": {
+            itemName: "Promised slot",
+            fields: {
+                slot: { required: true, kind: "number", minimum: 1, label: "Which slot",
+                    help: "1 is the first item in the box. Must not be more than the box's Slots." },
+                pool: { required: true, kind: "pool", label: "What kind of gear" },
+                min_rarity: { required: false, kind: "rarity", label: "At least this rarity",
+                    help: "Left out, the slot can be any rarity." }
+            },
+            // A new promise goes on the first slot that has none yet.
+            starter: list => {
+                const used = new Set(list.map(item => item && item.slot));
+                let slot = 1;
+                while (used.has(slot)) { slot++; }
+                return { slot: slot };
+            }
+        }
+    };
+}
+
+/** A new block with every field it must have already filled in. */
+function edStarterFor(fieldRules, extra) {
+    const start = {};
+    for (const key of Object.keys(fieldRules)) {
+        const rule = fieldRules[key];
+        if (rule.required) {
+            const value = edDefaultFor(rule, key);
+            if (value !== undefined) {
+                start[key] = value;
+            }
+        }
+    }
+    return Object.assign(start, extra || {});
+}
+
+/** "rods" -> "Rods only", "rods_reels_lines" -> "Rods, reels and lines". */
+function edPoolOptions() {
+    const storeLabel = store => (EDITOR_SECTION_NAMES[store] || readableId(store)).toLowerCase();
+    const joinWords = words => words.length < 2 ? words.join("")
+        : words.slice(0, -1).join(", ") + " and " + words[words.length - 1];
+    return GEAR_POOL_NAMES.map(pool => {
+        let label;
+        if (pool === "any_gear") {
+            label = "Any gear at all";
+        } else if (GEAR_POOL_GROUPS[pool]) {
+            label = capitaliseFirstLetter(joinWords(GEAR_POOL_GROUPS[pool].map(storeLabel)));
+        } else {
+            label = capitaliseFirstLetter(storeLabel(pool)) + " only";
+        }
+        return { value: pool, label: label };
+    });
 }
 
 function edOptionalCopy(fieldRules) {
@@ -401,6 +474,22 @@ function edFieldEditor(value, rule, ctx, send) {
                 " to ", edNumberBox(range.max, { minimum: 0 }, next => send(Object.assign({}, range, { max: next }))));
         }
 
+        case "pool": {
+            const options = edPoolOptions();
+            if (value !== undefined && !options.some(option => option.value === value)) {
+                options.push({ value: value, label: value + " (not a known kind)" });
+            }
+            return edSelect(options, value, send);
+        }
+
+        case "objectList": {
+            const itemShape = edListItemShapes()[ctx.shapeKey];
+            if (itemShape && (value === undefined || Array.isArray(value))) {
+                return edObjectListEditor(value || [], itemShape, ctx, send);
+            }
+            return edTreeEditor(value, send, ctx);
+        }
+
         case "numberMap":
             return edNumberMapEditor(value || {}, rule, ctx, send);
 
@@ -485,6 +574,49 @@ function edRequiresAtEditor(map, rule, ctx, send) {
     return box;
 }
 
+/** Move up, move down and remove, for one item of a list. */
+function edListItemButtons(list, index, send) {
+    const move = by => {
+        const copy = list.slice();
+        const [item] = copy.splice(index, 1);
+        copy.splice(index + by, 0, item);
+        send(copy);
+    };
+    return h("span", { class: "list-buttons" },
+        h("button", { type: "button", class: "step", title: "Move up", disabled: index === 0, onclick: () => move(-1) }, "↑"),
+        h("button", { type: "button", class: "step", title: "Move down", disabled: index === list.length - 1, onclick: () => move(1) }, "↓"),
+        h("button", { type: "button", class: "link danger", title: "Take this one off", onclick: () => {
+            const copy = list.slice();
+            copy.splice(index, 1);
+            send(copy);
+        } }, "remove"));
+}
+
+/** A card per item, each with proper boxes, and one button to add another. */
+function edObjectListEditor(list, itemShape, ctx, send) {
+    const box = h("div", { class: "group-list" });
+    list.forEach((item, index) => {
+        const inner = edFieldGroup(item && typeof item === "object" ? item : {}, itemShape.fields,
+            Object.assign({}, ctx, { path: (ctx.path || []).concat(String(index)) }),
+            next => {
+                const copy = list.slice();
+                copy[index] = next;
+                send(copy);
+            });
+        box.appendChild(h("fieldset", { class: "group" },
+            h("legend", {}, itemShape.itemName + " " + (index + 1) + " ", edListItemButtons(list, index, send)),
+            inner));
+    });
+    if (list.length === 0) {
+        box.appendChild(h("p", { class: "hint" }, "None yet."));
+    }
+    box.appendChild(h("button", { type: "button", class: "adder", onclick: () => {
+        const extra = itemShape.starter ? itemShape.starter(list) : {};
+        send(list.concat([edStarterFor(itemShape.fields, extra)]));
+    } }, "+ Add a " + itemShape.itemName.toLowerCase()));
+    return box;
+}
+
 /** A default value for a field you have just added. */
 function edDefaultFor(rule, key) {
     switch (rule ? rule.kind : "object") {
@@ -494,6 +626,7 @@ function edDefaultFor(rule, key) {
         case "boolean": return true;
         case "rarity": return (edVocabulary().rarities || ["common"])[0];
         case "word": return ((edVocabulary()[rule.vocabulary]) || [""])[0];
+        case "pool": return GEAR_POOL_NAMES[0];
         case "range": return { min: 1, max: 2 };
         case "oneOrMoreIds":
         case "oneOrMoreWords":
@@ -536,9 +669,10 @@ function edFieldGroup(object, fieldRules, ctx, send) {
         const isBlock = object[key] !== null && typeof object[key] === "object"
             && !(rule && flatKinds.includes(rule.kind));
         const removable = !(rule && rule.required);
+        const help = (rule && rule.help) || EDITOR_FIELD_HELP[key];
         const label = h("div", { class: "field-label" },
-            h("span", { class: "field-name" }, edLabelFor(key)),
-            EDITOR_FIELD_HELP[key] ? h("span", { class: "field-help" }, EDITOR_FIELD_HELP[key]) : null);
+            h("span", { class: "field-name" }, (rule && rule.label) || edLabelFor(key)),
+            help ? h("span", { class: "field-help" }, help) : null);
         const remove = removable
             ? h("button", { type: "button", class: "link danger", title: "Take this field off",
                 onclick: () => sendField(key, undefined) }, "remove")
@@ -565,18 +699,20 @@ function edFieldGroup(object, fieldRules, ctx, send) {
     if (missing.length > 0) {
         const adders = h("div", { class: "adders" }, h("span", { class: "adders-label" }, "Add:"));
         for (const key of missing) {
+            const rule = fieldRules[key];
+            const name = (rule && rule.label) || edLabelFor(key);
             adders.appendChild(h("button", { type: "button", class: "adder",
-                title: EDITOR_FIELD_HELP[key] || "Add " + edLabelFor(key),
+                title: (rule && rule.help) || EDITOR_FIELD_HELP[key] || "Add " + name,
                 onclick: () => {
-                    const rule = fieldRules[key];
-                    let start = edDefaultFor(rule, key);
+                    const shape = shapes[(ctx.schemaName || "") + "." + (ctx.path || []).concat(key).join(".")];
+                    let start = shape ? edStarterFor(shape) : edDefaultFor(rule, key);
                     // fight_override and the known shapes start empty so you pick the parts.
                     if (start === undefined) {
                         const options = edRecordOptions(rule.references);
                         start = options.length ? options[0].value : "";
                     }
                     sendField(key, start);
-                } }, "+ " + edLabelFor(key)));
+                } }, "+ " + name));
         }
         group.appendChild(adders);
     }
@@ -603,14 +739,12 @@ function edTreeEditor(value, send, ctx) {
                     copy[index] = next;
                     send(copy);
                 }, ctx)),
-                h("button", { type: "button", class: "chip-x", title: "Take this off", onclick: () => {
-                    const copy = value.slice();
-                    copy.splice(index, 1);
-                    send(copy);
-                } }, "×")));
+                edListItemButtons(value, index, send)));
         });
-        box.appendChild(edAddValueButton("+ Add to the list", value.length ? value[value.length - 1] : "",
-            next => send(value.concat([next])), false));
+        // An empty list asks what to put in it; otherwise it adds another
+        // of whatever it already holds.
+        box.appendChild(edAddValueButton(value.length ? "+ Add another" : "+ Add to the list…",
+            value.length ? value[value.length - 1] : "", next => send(value.concat([next])), value.length === 0));
         return box;
     }
     if (value !== null && typeof value === "object") {
@@ -638,7 +772,7 @@ function edTreeEditor(value, send, ctx) {
                     send(copy);
                 } }, "×")));
         }
-        box.appendChild(edAddValueButton("+ Add a field", "", next => {
+        box.appendChild(edAddValueButton("+ Add a field…", "", next => {
             const key = (window.prompt("Name of the new field (lower case, use _ for spaces):") || "")
                 .trim().toLowerCase().replace(/\s+/g, "_");
             if (key && !(key in value)) {
@@ -665,11 +799,11 @@ function edTreeEditor(value, send, ctx) {
 function edAddValueButton(label, example, onAdd, askKind) {
     const kinds = [
         { value: "", label: label },
-        { value: "text", label: "Text" },
-        { value: "number", label: "Number" },
-        { value: "yesno", label: "Yes / no" },
-        { value: "list", label: "List" },
-        { value: "block", label: "Block of fields" }
+        { value: "text", label: "…that holds words (text)" },
+        { value: "number", label: "…that holds a number" },
+        { value: "yesno", label: "…that is yes or no" },
+        { value: "list", label: "…that holds a list" },
+        { value: "block", label: "…that holds its own fields (a block)" }
     ];
     const starters = { text: "", number: 0, yesno: true, list: [], block: {} };
     if (!askKind) {
