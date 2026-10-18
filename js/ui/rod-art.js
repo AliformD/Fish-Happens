@@ -15,6 +15,7 @@
 //   paintRodArt(context, art, butt, bendPoint, tip, unit, pose)
 //   context.strokeStyle = lineColourFor(art, danger) ... for the line
 //   paintEndPiece(context, art, x, y, seconds, twitch)  bobber or lure
+//   (each float or topwater lure's own look is in js/ui/end-look-art.js)
 // "unit" is how big one pixel of the sketch is on this screen (1 on a
 // phone), so the rod is the same size against the water everywhere.
 // ---------------------------------------------------------------------------
@@ -101,7 +102,9 @@ function makeRodArt(gearLook) {
         lineParts: rodArtColourParts(look.line.colour),
         lineWidth: 0.9 + look.line.thickness * 1.2,
         lineGlint: look.line.glint === true,
-        end: look.end
+        end: look.end,
+        endLook: look.endLook || null,
+        underLook: look.underLook || null
     };
 }
 
@@ -407,10 +410,18 @@ function paintLineGlint(context, art, x, y, unit) {
 /**
  * What is on the end of the line, floating at (x, y): the red and white
  * bobber, a lure flashing just under the water, or a topwater lure sitting
- * on it. twitch is true while something is nibbling.
+ * on it. twitch is true while something is nibbling. A float, topwater lure
+ * or surface bait with its own end_look is drawn by js/ui/end-look-art.js,
+ * and live bait swims under the float.
  */
 function paintEndPiece(context, art, x, y, seconds, twitch, unit) {
     const scale = unit || 1;
+    if (typeof paintEndLook === "function") {
+        paintEndLook(context, art.underLook, x, y, seconds, twitch, scale);
+        if (paintEndLook(context, art.endLook, x, y, seconds, twitch, scale)) {
+            return;
+        }
+    }
     if (art.end === "lure") {
         const flash = twitch || Math.sin(seconds * 6) > 0.3;
         context.fillStyle = flash ? "rgba(255, 240, 200, 0.95)" : "rgba(200, 220, 220, 0.5)";

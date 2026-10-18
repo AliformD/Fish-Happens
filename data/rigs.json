@@ -59,6 +59,7 @@
     "id": "slip_bobber_rig",
     "name": "Slip Bobber",
     "tier": "creek",
+    "end_look": "slip_bobber",
     "tags": [
       "float"
     ],
@@ -77,6 +78,7 @@
     "id": "fixed_bobber_rig",
     "name": "Fixed Bobber",
     "tier": "creek",
+    "end_look": "round_bobber",
     "tags": [
       "float"
     ],
@@ -308,6 +310,7 @@
     "id": "river_float_rig",
     "name": "River Float",
     "tier": "river",
+    "end_look": "stick_float",
     "tags": [
       "float"
     ],
@@ -379,6 +382,7 @@
     "id": "steel_bobber_rig",
     "name": "Steel Bobber Rig",
     "tier": "lake",
+    "end_look": "pike_float",
     "tags": [
       "float"
     ],
@@ -440,6 +444,7 @@
     "id": "planer_board_rig",
     "name": "Planer Board Rig",
     "tier": "lake",
+    "end_look": "planer",
     "family_weight_mods": {
       "walleye": 2.8
     },

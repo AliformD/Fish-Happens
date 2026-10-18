@@ -81,6 +81,7 @@ defineContent("baits.json", [
     "id": "crickets_bait",
     "name": "Crickets",
     "tier": "creek",
+    "end_look": "hopper",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -101,6 +102,7 @@ defineContent("baits.json", [
     "id": "grasshoppers_bait",
     "name": "Grasshoppers",
     "tier": "creek",
+    "end_look": "hopper",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -158,6 +160,7 @@ defineContent("baits.json", [
     "id": "leeches_bait",
     "name": "Leeches",
     "tier": "river",
+    "end_look": "live_bait",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -178,6 +181,7 @@ defineContent("baits.json", [
     "id": "minnow_bait",
     "name": "Minnow",
     "tier": "creek",
+    "end_look": "live_bait",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -198,6 +202,7 @@ defineContent("baits.json", [
     "id": "shiner_bait",
     "name": "Shiner",
     "tier": "river",
+    "end_look": "live_bait",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -219,6 +224,7 @@ defineContent("baits.json", [
     "id": "small_baitfish_bait",
     "name": "Small Baitfish",
     "tier": "river",
+    "end_look": "live_bait",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -239,6 +245,7 @@ defineContent("baits.json", [
     "id": "large_baitfish_bait",
     "name": "Large Baitfish",
     "tier": "lake",
+    "end_look": "live_bait",
     "size": "huge",
     "rarity": "rare",
     "tags": [
@@ -17364,7 +17371,7 @@ defineContent("game_config.json", {
       }
     ]
   },
-  "_comment_gear_look": "How your rod, reel and line look while you fish (Angel, 2026-10-11). Nothing is drawn by hand: js/game/gear-look.js builds the look from the gear's own facts (a rod's length, power, action, type and tier, a reel's family and drag, a line's material and strength) and js/ui/rod-art.js draws it. tier_colours is the rod's colour for each tier; rod_colour is used for a tier not listed. line_colours is the line's colour for each material (rgba, the last number is how see-through it is); line_colour is used for a material not listed. rarity_touches says from which rarity of YOUR copy each special touch starts: thread wraps in the rarity colour at each ring, a rarity-coloured trim on the reel, a shine that runs up the rod now and then (more often from fast_shine_from), gold rings and reel, sparkles off the tip during a fight, and a short trail behind the cast. heavy_handle_from_power: rods this powerful or more (and every conventional or electric rod) get a black foam handle instead of cork. Purely for looks - none of this changes a catch.",
+  "_comment_gear_look": "How your rod, reel and line look while you fish (Angel, 2026-10-11). Nothing is drawn by hand: js/game/gear-look.js builds the look from the gear's own facts (a rod's length, power, action, type and tier, a reel's family and drag, a line's material and strength) and js/ui/rod-art.js draws it. tier_colours is the rod's colour for each tier; rod_colour is used for a tier not listed. line_colours is the line's colour for each material (rgba, the last number is how see-through it is); line_colour is used for a material not listed. rarity_touches says from which rarity of YOUR copy each special touch starts: thread wraps in the rarity colour at each ring, a rarity-coloured trim on the reel, a shine that runs up the rod now and then (more often from fast_shine_from), gold rings and reel, sparkles off the tip during a fight, and a short trail behind the cast. heavy_handle_from_power: rods this powerful or more (and every conventional or electric rod) get a black foam handle instead of cork. WHAT IS ON THE END (Angel, 2026-10-18): a bait, lure or rig can pick its own look on the water with \"end_look\" (one of vocabulary.end_looks, drawn by js/ui/end-look-art.js). A float rig shows its float, then a rig with a look (the planer board), then the lure, then a surface bait like a cricket. under_float_looks are bait looks drawn UNDER the float instead (a live minnow swimming below it). A bait's own look only shows when the rig is not one that sinks it: sinking_rig_tags lists those rig tags. Anything without an end_look keeps the old bobber, lure flash or topwater look. Purely for looks - none of this changes a catch.",
   "gear_look": {
     "tier_colours": {
       "creek": "#8a6440",
@@ -17390,7 +17397,17 @@ defineContent("game_config.json", {
       "sparkle_from": "legendary",
       "cast_trail_from": "mythic"
     },
-    "heavy_handle_from_power": "heavy"
+    "heavy_handle_from_power": "heavy",
+    "under_float_looks": [
+      "live_bait"
+    ],
+    "sinking_rig_tags": [
+      "bottom",
+      "drift",
+      "jig",
+      "weedless",
+      "finesse"
+    ]
   },
   "_comment_gear_categories": "THE GEAR CATEGORY TABLES. A rod, reel or line can describe itself with one word - a rod's \"power\", \"action\" or \"length\", a reel's \"family\", a line's \"material\" - and the matching table below fills in the numbers that word stands for. Write a rod as { \"power\": \"medium_heavy\" } instead of typing max_fish_lb and min_fish_lb by hand, and every medium_heavy rod in the game moves together when you edit one row here. A number written on the item itself ALWAYS wins over the table, so one odd rod can still break the pattern. The words themselves have to be in the vocabulary at the bottom of this file, and every word there needs a row here. See CATEGORY_TABLES in js/data/manifest.js for how a table is wired to a field. (Roadmap 3, phases 35 and 37.)",
   "_comment_rod_power_table": "POWER is how much fish a rod can lift. It sets the weight range the rod can land: max_fish_lb is the ceiling, min_fish_lb the floor below which a fish is too small to register on it. Heavier is not better - a heavy rod cannot feel a bluegill, and the floor is what makes that true.",
@@ -17672,6 +17689,22 @@ defineContent("game_config.json", {
       "medium",
       "large",
       "huge"
+    ],
+    "end_looks": [
+      "round_bobber",
+      "slip_bobber",
+      "stick_float",
+      "pike_float",
+      "live_bait",
+      "popper",
+      "walker",
+      "prop",
+      "frog",
+      "pencil",
+      "dry_fly",
+      "bug",
+      "hopper",
+      "planer"
     ]
   }
 });
@@ -20102,6 +20135,7 @@ defineContent("lures.json", [
     "name": "Topwater Popper",
     "rarity": "epic",
     "tier": "creek",
+    "end_look": "popper",
     "size": "small",
     "tags": [
       "topwater"
@@ -20123,6 +20157,7 @@ defineContent("lures.json", [
     "id": "topwater_walker_lure",
     "name": "Topwater Walker",
     "tier": "lake",
+    "end_look": "walker",
     "size": "medium",
     "tags": [
       "topwater"
@@ -20145,6 +20180,7 @@ defineContent("lures.json", [
     "id": "topwater_prop_bait_lure",
     "name": "Topwater Prop Bait",
     "tier": "river",
+    "end_look": "prop",
     "size": "medium",
     "tags": [
       "topwater"
@@ -20166,6 +20202,7 @@ defineContent("lures.json", [
     "id": "frog_lure",
     "name": "Frog Lure",
     "tier": "lake",
+    "end_look": "frog",
     "size": "medium",
     "tags": [
       "topwater"
@@ -20226,6 +20263,7 @@ defineContent("lures.json", [
     "id": "pencil_popper_lure",
     "name": "Pencil Popper",
     "tier": "ocean",
+    "end_look": "pencil",
     "size": "large",
     "tags": [
       "topwater"
@@ -20685,6 +20723,7 @@ defineContent("lures.json", [
     "id": "soft_frog_lure",
     "name": "Soft Frog",
     "tier": "lake",
+    "end_look": "frog",
     "size": "medium",
     "tags": [
       "topwater",
@@ -20827,6 +20866,7 @@ defineContent("lures.json", [
     "id": "dry_fly_lure",
     "name": "Dry Fly",
     "tier": "creek",
+    "end_look": "dry_fly",
     "size": "tiny",
     "tags": [
       "insect"
@@ -20904,6 +20944,7 @@ defineContent("lures.json", [
     "name": "Popping Bug",
     "rarity": "uncommon",
     "tier": "creek",
+    "end_look": "bug",
     "size": "tiny",
     "tags": [
       "insect"
@@ -21606,6 +21647,7 @@ defineContent("rigs.json", [
     "id": "slip_bobber_rig",
     "name": "Slip Bobber",
     "tier": "creek",
+    "end_look": "slip_bobber",
     "tags": [
       "float"
     ],
@@ -21624,6 +21666,7 @@ defineContent("rigs.json", [
     "id": "fixed_bobber_rig",
     "name": "Fixed Bobber",
     "tier": "creek",
+    "end_look": "round_bobber",
     "tags": [
       "float"
     ],
@@ -21855,6 +21898,7 @@ defineContent("rigs.json", [
     "id": "river_float_rig",
     "name": "River Float",
     "tier": "river",
+    "end_look": "stick_float",
     "tags": [
       "float"
     ],
@@ -21926,6 +21970,7 @@ defineContent("rigs.json", [
     "id": "steel_bobber_rig",
     "name": "Steel Bobber Rig",
     "tier": "lake",
+    "end_look": "pike_float",
     "tags": [
       "float"
     ],
@@ -21987,6 +22032,7 @@ defineContent("rigs.json", [
     "id": "planer_board_rig",
     "name": "Planer Board Rig",
     "tier": "lake",
+    "end_look": "planer",
     "family_weight_mods": {
       "walleye": 2.8
     },

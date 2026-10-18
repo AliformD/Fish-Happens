@@ -18,6 +18,8 @@
 //                              its strength sets how thick it is
 //   rig and lure               what is on the end: a bobber, a lure under
 //                              the water, or a topwater lure on top
+//   end_look on bait/lure/rig  that float, lure or bait's own look on the
+//                              water (js/ui/end-look-art.js draws it)
 //   your copy's rarity         the special touches (gear_look.rarity_touches)
 //
 // So new gear gets a look the moment it is added to the files, and a word
@@ -47,7 +49,9 @@ const GEAR_LOOK_DEFAULTS = {
         sparkle_from: "legendary",
         cast_trail_from: "mythic"
     },
-    heavy_handle_from_power: "heavy"
+    heavy_handle_from_power: "heavy",
+    under_float_looks: ["live_bait"],
+    sinking_rig_tags: ["bottom", "drift", "jig", "weedless", "finesse"]
 };
 
 /**
@@ -62,7 +66,9 @@ function getGearLookConfig(store) {
         lineColours: Object.assign({}, GEAR_LOOK_DEFAULTS.line_colours, config.line_colours || {}),
         lineColour: config.line_colour || GEAR_LOOK_DEFAULTS.line_colour,
         rarityTouches: Object.assign({}, GEAR_LOOK_DEFAULTS.rarity_touches, config.rarity_touches || {}),
-        heavyHandleFromPower: config.heavy_handle_from_power || GEAR_LOOK_DEFAULTS.heavy_handle_from_power
+        heavyHandleFromPower: config.heavy_handle_from_power || GEAR_LOOK_DEFAULTS.heavy_handle_from_power,
+        underFloatLooks: config.under_float_looks || GEAR_LOOK_DEFAULTS.under_float_looks,
+        sinkingRigTags: config.sinking_rig_tags || GEAR_LOOK_DEFAULTS.sinking_rig_tags
     };
 }
 
@@ -158,6 +164,27 @@ function buildGearLook(store, gameState) {
         end = lureTags.indexOf("topwater") !== -1 ? "topwater" : "lure";
     }
 
+    // Which float, topwater lure or surface bait it is, when the item picks
+    // its own look with end_look (Angel, 2026-10-18). A float rig shows its
+    // float; then a rig with a look of its own (the planer board); then the
+    // lure; then a bait that floats, like a cricket, unless the rig sinks it.
+    // Live bait is drawn under whatever float is showing instead.
+    const bait = findEquippedGear(store, gameState, "bait");
+    const rigLook = rig ? rig.entry.end_look || null : null;
+    const lureLook = lure ? lure.entry.end_look || null : null;
+    const baitLook = bait ? bait.entry.end_look || null : null;
+    const baitGoesUnder = baitLook !== null && config.underFloatLooks.indexOf(baitLook) !== -1;
+    const rigSinksBait = rigTags.some(tag => config.sinkingRigTags.indexOf(tag) !== -1);
+    let endLook = null;
+    if (rigTags.indexOf("float") !== -1 || rigLook) {
+        endLook = rigLook;
+    } else if (lure) {
+        endLook = lureLook;
+    } else if (baitLook && !baitGoesUnder && !rigSinksBait) {
+        endLook = baitLook;
+    }
+    const showsFloat = end === "bobber" && (rigTags.indexOf("float") !== -1 || endLook === null);
+
     return {
         rod: {
             name: rodEntry.name || null,
@@ -191,6 +218,8 @@ function buildGearLook(store, gameState) {
             thickness: spreadBetween(lineEntry.strength_lb, 2, 300),
             glint: lineEntry.material === "fluorocarbon"
         },
-        end: end
+        end: end,
+        endLook: endLook,
+        underLook: showsFloat && baitGoesUnder ? baitLook : null
     };
 }
