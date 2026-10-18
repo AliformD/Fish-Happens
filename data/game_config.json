@@ -1,6 +1,6 @@
 {
   "_comment": "Global tuning numbers. The code reads these instead of hardcoding values, so you can retune the game by editing this one file. Any line starting with an underscore is a note to yourself and is ignored by the game.",
-  "starting_money": 100,
+  "starting_money": 125,
   "starting_location": "cypress_creek_texas",
   "_comment_starter_setup": "The rod setup the player begins with. These are IDs from rods.json, reels.json, lines.json, baits.json. Use null for an empty slot.",
   "starter_setup": {
@@ -38,13 +38,13 @@
       "uncommon": 1.105,
       "rare": 1.445,
       "epic": 2.125,
-      "legendary": 4,
-      "mythic": 7
+      "legendary": 3,
+      "mythic": 6
     },
     "_comment_bait": "Question 2: bait IS purchasable directly, so running out is never a dead end. This multiplies the bait's value to get its shelf price.",
     "bait_price_multiplier": 1,
     "_comment_bait_sell": "Bait (except the free bait, worms) can be sold back for its shelf price times this, scaled by how many casts are left in the stack. Set to 0 to make bait unsellable.",
-    "bait_sells_for_fraction": 0.3,
+    "bait_sells_for_fraction": 0.25,
     "_comment_specials": "Question 5: special items grant GEAR rather than money, because opening something is a better moment than being handed cash. A special with no grants block just sells for its base_value like anything else."
   },
   "_comment_retired_content": "Gear that was folded into another item. A save that still holds one of the old ids gets the new item instead, so nobody loses a rig they owned. Old id on the left, what it became on the right. (Angel, 2026-10-03: the five finesse bass rigs became one Finesse Rig, and the Weighted Swimbait rig became the Swimbait Hook.)",
@@ -164,17 +164,17 @@
   "_comment_junk": "How often junk turns up (Angel, 2026-09-27). Every cast rolls for junk on its own, before any fish comes by, at 1 in this many casts for the tier of the place you are fishing. A bad setup does NOT bring more junk - it just brings fewer bites. Change these numbers to make junk rarer (bigger) or more common (smaller).",
   "junk": {
     "one_in_casts_by_tier": {
-      "creek": 40,
-      "river": 50,
-      "lake": 60,
-      "ocean": 80
+      "creek": 55,
+      "river": 60,
+      "lake": 68,
+      "ocean": 88
     },
     "default_one_in_casts": 40
   },
   "_comment_sunken_chest": "The Sunken Chest (Angel, 2026-10-04). A catch that can come up at ANY venue, with ANY setup, at the same steady chance: every cast rolls for it on its own, before junk and before any fish comes by, at 1 in one_in_casts. Your gear, bait, depth and time of day make no difference - that is on purpose, so it is a fun surprise and a small catch-up for anyone, but never a money machine. It is opened the moment it is landed (it never goes in the livewell) and holds what one pull from the TACKLE box of that venue's tier would (rods, reels and lines - never bait), so a creek chest is a creek box and an ocean chest is an ocean box. 150 is about once every two in-game days of fishing. Bigger = rarer. catchable_id is the item in special.json.",
   "sunken_chest": {
     "catchable_id": "sunken_chest",
-    "one_in_casts": 150
+    "one_in_casts": 120
   },
   "_comment_treasure": "Treasure (Angel, 2026-10-14): the items in special.json, like the Waterlogged Wallet, the Lost Tackle Box and the Sunken Strongbox. Like junk, treasure is its own kind of loot with its own roll: every cast rolls for it on its own, after the Sunken Chest and before junk and any fish, at 1 in one_in_casts, whatever your gear. Then one is picked by its weight from the treasure that could be down there (its depth and line). It used to share the ruler with the fish and never turn a setup down, so a big-game setup most fish refused pulled up treasure as often as 1 cast in 3, while most setups saw it about 1 in 150 to 200. Bigger = rarer. Junk and treasure show no rarity in the game - they show Junk or Treasure instead.",
   "treasure": {
@@ -182,8 +182,8 @@
   },
   "_comment_loot_bonus_items": "Bonus items (Angel, 2026-10-04). Every time a loot box or chest is opened - bought from the shop (bait or tackle) or fished up - there is a chance of one extra item on top. That same chance is rolled again for each extra, so: 2 items about 7 in 100 opens, 3 items about 1 in 200, 4 items about 1 in 3,000. max_extra caps it so a box can never go on forever. A bonus item is rolled exactly like the box's own item. 0 turns bonuses off.",
   "loot_bonus_items": {
-    "chance": 0.07,
-    "max_extra": 5
+    "chance": 0.09,
+    "max_extra": 12
   },
   "_comment_box_bait": "Bait that comes out of a Bait Box (Angel, 2026-10-09). The box rolls a rarity for the bait the same way it does for most lures and rigs, and the rarity decides how big the stack is: the bait's normal stack (its uses in baits.json, what the Bait tab sells) times uses_multiplier_by_rarity. So a common Crab is 12 casts and a legendary one is 240. The Bait tab always sells the plain 1x stack. Set rolls_rarity to false to go back to box bait being one normal stack at the bait's own rarity. Worms are excluded_from_boxes in baits.json because they are free and never run out.",
   "box_bait": {
@@ -815,46 +815,46 @@
       },
       {
         "name": "Angler",
-        "count": 10
+        "count": 12
       },
       {
         "name": "Regular",
-        "count": 25
+        "count": 28
       },
       {
         "name": "Sharp",
-        "count": 50
+        "count": 60
       },
       {
         "name": "Veteran",
-        "count": 75
+        "count": 85
       },
       {
         "name": "Expert",
-        "count": 125
+        "count": 135
       },
       {
         "name": "Elite",
-        "count": 200
+        "count": 220
       },
       {
         "name": "Mastery",
-        "count": 250
+        "count": 275
       }
     ],
-    "size_boost_at_max_rank": 0.25,
-    "sell_bonus_at_max_rank": 0.25,
+    "size_boost_at_max_rank": 0.28,
+    "sell_bonus_at_max_rank": 0.26,
     "_comment_spawn_boost": "How much more often a species you know well swims by your bait, scaling the same way up to this at the top rank. A mounted trophy has its own spawn boost (mounted_trophy.spawn_boost_by_band); a species gets whichever of the two is higher, never both. (Roadmap 4, phase 55.)",
-    "spawn_boost_at_max_rank": 0.15
+    "spawn_boost_at_max_rank": 0.18
   },
   "_comment_mounted_trophy": "A fish kept on a trophy wall pays a permanent bonus on its whole species - see computeMountedTrophyBonus in js/game/inventory.js. Scaled by the BEST currently-mounted specimen's own size band (catch.size_bands' ids), never summed across several mounts of the same species. An ordinary (typical-band) mount pays nothing; rarer bands pay progressively more. A mounted world record ignores the band table entirely and pays these two flat numbers instead - it does not stack with the band bonus.",
   "mounted_trophy": {
     "sell_bonus_by_band": {
       "typical": 0,
-      "solid": 0.02,
-      "big": 0.04,
-      "huge": 0.07,
-      "giant": 0.1
+      "solid": 0.03,
+      "big": 0.06,
+      "huge": 0.09,
+      "giant": 0.13
     },
     "size_bonus_by_band": {
       "typical": 0,
@@ -887,22 +887,22 @@
   },
   "_comment_gear_helper": "The Gear Helper (Angel, 2026-10-08; plan: https://claude.ai/code/artifact/faabd5df-260d-480a-b22e-60eef9f93055). A dock character looks at your gear, Journal and the water right now and offers two goals to work on. It never names a fish or gear in code: everything is read from the content files, so fish and gear can be added, removed or rebalanced freely. See js/game/gear-helper.js. fee_by_tier: what one piece of advice costs, by the venue's tier; the first one is free. rare_from: the lowest rarity the 'chase something rare' goal counts. same_setup_margin: two setups this close (0.05 = 5%) count as equally good, and then the one kinder to your gear wins. little_gear_fish: when this many fish or fewer here bite on anything you own, money comes first so you can open boxes. goal_priority: which goal is offered first (discover_new = a setup likely to land a fish you have never caught, never named; fix_the_hint = gear you own that wins over a fish that turned you down; fill_journal = catch more of a fish whose card is not full yet; come_back_later = a fish you know that only bites at another time, weather or season, and the owned setup to bring). later_fish_checked: how many of those fish it looks at, rarest first (more is slower). worn_warning_below: warn when a suggested rod, reel or line has less than this much condition left (0.25 = a quarter). trophy_aim_band: the size band (catch.size_bands) the trophy-wall tips assume you'll mount. when several have an answer (higher first). chance_words: how odds are put into words for players, from the highest step down - no numbers are ever shown.",
   "gear_helper": {
-    "fee_by_tier": { "creek": 10, "river": 40, "lake": 120, "ocean": 400 },
+    "fee_by_tier": { "creek": 12, "river": 45, "lake": 160, "ocean": 440 },
     "first_use_free": true,
     "rare_from": "rare",
     "same_setup_margin": 0.05,
     "little_gear_fish": 3,
     "goal_priority": {
-      "chase_rare": 30,
-      "discover_new": 25,
-      "fix_the_hint": 27,
-      "use_your_setup": 20,
+      "chase_rare": 25,
+      "discover_new": 22,
+      "fix_the_hint": 17,
+      "use_your_setup": 15,
       "fill_journal": 15,
-      "come_back_later": 12,
-      "make_money": 10
+      "come_back_later": 15,
+      "make_money": 20
     },
     "later_fish_checked": 3,
-    "worn_warning_below": 0.25,
+    "worn_warning_below": 0.35,
     "trophy_aim_band": "big",
     "chance_words": [
       { "at_least": 0.2,  "words": "a good chance" },

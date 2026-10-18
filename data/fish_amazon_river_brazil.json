@@ -293,7 +293,7 @@
     "family": "stingray",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 6,
+    "base_value": 8,
     "size_lb": {
       "min": 3,
       "max": 75
@@ -337,7 +337,7 @@
     "family": "knifefish",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 11,
+    "base_value": 16,
     "size_lb": {
       "min": 5,
       "max": 48
@@ -390,7 +390,7 @@
     "family": "catfish",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 12,
+    "base_value": 19,
     "size_lb": {
       "min": 8,
       "max": 97
@@ -520,7 +520,7 @@
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 3,
+    "base_value": 5,
     "size_lb": {
       "min": 0.02,
       "max": 0.3
@@ -691,7 +691,7 @@
     "family": "characin",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 8,
+    "base_value": 9.5,
     "size_lb": {
       "min": 1,
       "max": 10
@@ -909,7 +909,7 @@
     "family": "leaffish",
     "rarity": "uncommon",
     "weight": 23,
-    "base_value": 3,
+    "base_value": 5,
     "size_lb": {
       "min": 0.02,
       "max": 0.15
@@ -957,7 +957,7 @@
     "family": "knifefish",
     "rarity": "uncommon",
     "weight": 27,
-    "base_value": 3,
+    "base_value": 5,
     "size_lb": {
       "min": 0.3,
       "max": 3
@@ -1042,7 +1042,7 @@
     "family": "cichlid",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 7,
+    "base_value": 12,
     "size_lb": {
       "min": 0.5,
       "max": 6.5

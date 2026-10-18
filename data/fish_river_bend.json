@@ -272,7 +272,7 @@
     "family": "walleye",
     "rarity": "rare",
     "weight": 14,
-    "base_value": 8,
+    "base_value": 9,
     "size_lb": {
       "min": 1.5,
       "max": 12
@@ -524,13 +524,14 @@
     "family": "gar",
     "rarity": "legendary",
     "weight": 0.6,
-    "base_value": 84,
+    "base_value": 85,
     "size_lb": {
       "min": 6,
       "max": 35
     },
     "fight_override": {
-      "aggression": 0.85
+      "rod_pull_beats": 6,
+      "aggression": 0.9
     },
     "description": "It only surfaces on still summer nights, and it does not like being seen.",
     "requires": {
@@ -699,7 +700,7 @@
     "family": "bass",
     "rarity": "uncommon",
     "weight": 34,
-    "base_value": 5,
+    "base_value": 7,
     "size_lb": {
       "min": 3,
       "max": 30
@@ -756,7 +757,7 @@
     "family": "catfish",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 6,
+    "base_value": 8,
     "size_lb": {
       "min": 5,
       "max": 55
@@ -805,7 +806,7 @@
     "family": "trout",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 3,
+    "base_value": 5,
     "size_lb": {
       "min": 0.3,
       "max": 4
@@ -985,7 +986,7 @@
     "family": "catfish",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 12,
+    "base_value": 14,
     "size_lb": {
       "min": 8,
       "max": 70
@@ -1080,7 +1081,7 @@
     "family": "eel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 8,
+    "base_value": 10,
     "size_lb": {
       "min": 1,
       "max": 9

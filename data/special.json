@@ -5,7 +5,7 @@
     "type": "special",
     "family": "curiosity",
     "rarity": "rare",
-    "weight": 2,
+    "weight": 1.4,
     "base_value": 20,
     "description": "Corked and dry inside. Somebody had things to say.",
     "requires": {
@@ -20,7 +20,7 @@
     "type": "special",
     "family": "curiosity",
     "rarity": "uncommon",
-    "weight": 1.5,
+    "weight": 0.9,
     "base_value": 25,
     "description": "The cash dried out better than the photographs did.",
     "requires": {
@@ -50,6 +50,28 @@
         "deep"
       ],
       "min_line_lb": 12
+    }
+  },
+  {
+    "id": "skadattle_tackle_case",
+    "name": "Skadattle Case",
+    "type": "special",
+    "family": "cache",
+    "rarity": "rare",
+    "weight": 1,
+    "base_value": 50,
+    "description": "Property of Home Depot. ",
+    "grants": {
+      "pool": "any_gear",
+      "count": 1,
+      "min_rarity": "uncommon"
+    },
+    "requires": {
+      "depth": [
+        "mid",
+        "deep"
+      ],
+      "min_line_lb": 18
     }
   },
   {

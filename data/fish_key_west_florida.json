@@ -6,7 +6,7 @@
     "family": "bonefish",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 17,
+    "base_value": 19,
     "size_lb": {
       "min": 1,
       "max": 16
@@ -56,7 +56,7 @@
     "family": "snook",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 11,
+    "base_value": 10,
     "size_lb": {
       "min": 2,
       "max": 53.63
@@ -552,7 +552,7 @@
     "family": "barracuda",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 7,
+    "base_value": 11,
     "size_lb": {
       "min": 2,
       "max": 101.19
@@ -604,7 +604,7 @@
     "family": "billfish",
     "rarity": "epic",
     "weight": 1.8,
-    "base_value": 25,
+    "base_value": 28,
     "size_lb": {
       "min": 20,
       "max": 142.38
@@ -655,7 +655,7 @@
     "family": "billfish",
     "rarity": "epic",
     "weight": 1.6,
-    "base_value": 25,
+    "base_value": 28,
     "size_lb": {
       "min": 25,
       "max": 181.88
@@ -699,7 +699,7 @@
     "family": "tuna",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 6,
+    "base_value": 8,
     "size_lb": {
       "min": 2,
       "max": 50.06
@@ -750,7 +750,7 @@
     "family": "wahoo",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 12,
+    "base_value": 17,
     "size_lb": {
       "min": 5,
       "max": 184
@@ -898,7 +898,7 @@
     "family": "jack",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 11,
+    "base_value": 13,
     "size_lb": {
       "min": 2,
       "max": 50.5
@@ -945,7 +945,7 @@
     "family": "snapper",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 3,
       "max": 124.75
@@ -1095,7 +1095,7 @@
     "family": "grouper",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 5,
       "max": 124.13
@@ -1146,7 +1146,7 @@
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 20,
-    "base_value": 6,
+    "base_value": 8,
     "size_lb": {
       "min": 3,
       "max": 80.38
@@ -1294,7 +1294,7 @@
     "family": "wrasse",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 9,
+    "base_value": 13,
     "size_lb": {
       "min": 1,
       "max": 21.94
@@ -1432,7 +1432,7 @@
     "family": "shark",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 25,
+    "base_value": 27,
     "size_lb": {
       "min": 20,
       "max": 368
@@ -1487,7 +1487,7 @@
     "family": "shark",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 30,
       "max": 763
@@ -1531,7 +1531,7 @@
     "family": "shark",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 7,
+    "base_value": 9,
     "size_lb": {
       "min": 4,
       "max": 270.56
@@ -1583,7 +1583,7 @@
     "family": "shark",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 40,
       "max": 697.75
@@ -1715,7 +1715,7 @@
     "family": "shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 15,
       "max": 405
@@ -1758,7 +1758,7 @@
     "family": "shark",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 7,
+    "base_value": 9,
     "size_lb": {
       "min": 4,
       "max": 154
@@ -1857,8 +1857,8 @@
     "type": "fish",
     "family": "shark",
     "rarity": "rare",
-    "weight": 8,
-    "base_value": 12,
+    "weight": 18,
+    "base_value": 18,
     "size_lb": {
       "min": 20,
       "max": 528
@@ -1953,7 +1953,7 @@
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 40,
       "max": 802
@@ -2002,7 +2002,7 @@
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 9,
+    "base_value": 13,
     "size_lb": {
       "min": 4,
       "max": 25
@@ -2051,7 +2051,7 @@
     "family": "deepsea_shark",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 9,
+    "base_value": 13,
     "size_lb": {
       "min": 3,
       "max": 22
@@ -2148,7 +2148,7 @@
     "family": "hairtail",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 6,
+    "base_value": 8,
     "size_lb": {
       "min": 3,
       "max": 66
@@ -2196,7 +2196,7 @@
     "family": "snake_mackerel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 5,
       "max": 140
@@ -2241,7 +2241,7 @@
     "family": "snake_mackerel",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 5,
       "max": 173.8
@@ -2291,7 +2291,7 @@
     "family": "lancetfish",
     "rarity": "rare",
     "weight": 7,
-    "base_value": 9,
+    "base_value": 10,
     "size_lb": {
       "min": 2,
       "max": 19.8
@@ -2385,7 +2385,7 @@
     "family": "grouper",
     "rarity": "uncommon",
     "weight": 20,
-    "base_value": 6,
+    "base_value": 8,
     "size_lb": {
       "min": 2,
       "max": 70.44
@@ -2538,7 +2538,7 @@
     "family": "stingray",
     "rarity": "epic",
     "weight": 2,
-    "base_value": 25,
+    "base_value": 27,
     "size_lb": {
       "min": 20,
       "max": 405

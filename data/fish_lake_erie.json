@@ -158,7 +158,7 @@
     "family": "trout",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 2,
       "max": 72

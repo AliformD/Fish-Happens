@@ -56,7 +56,7 @@
   {
     "id": "river_tackle_box",
     "name": "River Tackle Box",
-    "cost": 100,
+    "cost": 60,
     "tier": "river",
     "art": "river_plastic_box",
     "slots": 1,
@@ -83,7 +83,7 @@
   {
     "id": "river_bait_box",
     "name": "River Bait Box",
-    "cost": 50,
+    "cost": 45,
     "tier": "river",
     "art": "river_minnow_bucket",
     "slots": 1,
@@ -110,7 +110,7 @@
   {
     "id": "lake_tackle_box",
     "name": "Lake Tackle Box",
-    "cost": 250,
+    "cost": 145,
     "tier": "lake",
     "art": "lake_hard_case",
     "slots": 1,
@@ -137,7 +137,7 @@
   {
     "id": "lake_bait_box",
     "name": "Lake Bait Box",
-    "cost": 150,
+    "cost": 125,
     "tier": "lake",
     "art": "lake_canvas_bag",
     "slots": 1,
@@ -164,7 +164,7 @@
   {
     "id": "ocean_tackle_box",
     "name": "Offshore Tackle Crate",
-    "cost": 1100,
+    "cost": 350,
     "tier": "ocean",
     "art": "ocean_charter_crate",
     "slots": 1,
@@ -191,7 +191,7 @@
   {
     "id": "ocean_bait_box",
     "name": "Saltwater Bait Cooler",
-    "cost": 300,
+    "cost": 290,
     "tier": "ocean",
     "art": "ocean_cooler",
     "slots": 1,

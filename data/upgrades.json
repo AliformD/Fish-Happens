@@ -3,15 +3,23 @@
     "id": "tackle_tray",
     "name": "Extra Tackle Tray",
     "description": "A second tray for the box. Five more places to put things you will never use.",
-    "cost": 385,
+    "cost": 150,
     "grows_store": "gear",
     "extra_slots": 5
+  },
+  {
+    "id": "deep_pockets",
+    "name": "Deep Pockets",
+    "description": "3 more places to put things you will never use.",
+    "cost": 70,
+    "grows_store": "gear",
+    "extra_slots": 3
   },
   {
     "id": "gear_bag",
     "name": "Shoulder Gear Bag",
     "description": "Canvas, waterproof, and far heavier than it looks once it is full.",
-    "cost": 495,
+    "cost": 320,
     "grows_store": "gear",
     "extra_slots": 6,
     "requires_upgrade": "tackle_tray"
@@ -20,7 +28,7 @@
     "id": "rolling_gear_case",
     "name": "Rolling Gear Case",
     "description": "You have become the sort of person who wheels their fishing gear around.",
-    "cost": 605,
+    "cost": 400,
     "grows_store": "gear",
     "extra_slots": 8,
     "requires_upgrade": "gear_bag"
@@ -29,7 +37,7 @@
     "id": "truck_toolbox",
     "name": "Truck Bed Toolbox",
     "description": "Bolted across the truck bed. Locks, mostly.",
-    "cost": 1100,
+    "cost": 900,
     "grows_store": "gear",
     "extra_slots": 8,
     "requires_upgrade": "rolling_gear_case"

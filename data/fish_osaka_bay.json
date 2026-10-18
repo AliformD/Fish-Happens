@@ -6,7 +6,7 @@
     "family": "jack",
     "rarity": "uncommon",
     "weight": 29,
-    "base_value": 6,
+    "base_value": 7.5,
     "size_lb": {
       "min": 10,
       "max": 70
@@ -508,7 +508,7 @@
     "family": "jack",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 6,
+    "base_value": 8,
     "size_lb": {
       "min": 2,
       "max": 88.2
@@ -670,7 +670,7 @@
     "family": "tuna",
     "rarity": "rare",
     "weight": 10,
-    "base_value": 12,
+    "base_value": 16,
     "size_lb": {
       "min": 3,
       "max": 88
@@ -724,7 +724,7 @@
     "family": "tuna",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 6,
+    "base_value": 9,
     "size_lb": {
       "min": 2,
       "max": 46.3
@@ -865,7 +865,7 @@
     "family": "dolphinfish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 6,
+    "base_value": 9,
     "size_lb": {
       "min": 3,
       "max": 88
@@ -999,7 +999,7 @@
     "family": "tilefish",
     "rarity": "uncommon",
     "weight": 30,
-    "base_value": 3,
+    "base_value": 5,
     "size_lb": {
       "min": 0.3,
       "max": 2.9
@@ -1241,7 +1241,7 @@
     "family": "sablefish",
     "rarity": "uncommon",
     "weight": 25,
-    "base_value": 6,
+    "base_value": 8,
     "size_lb": {
       "min": 2,
       "max": 55.1
@@ -1342,7 +1342,7 @@
     "family": "hairtail",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 5,
+    "base_value": 7,
     "size_lb": {
       "min": 1,
       "max": 17.6

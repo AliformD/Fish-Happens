@@ -97,7 +97,7 @@
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 25,
+    "base_value": 26,
     "size_lb": {
       "min": 20,
       "max": 154
@@ -138,7 +138,7 @@
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.3,
-    "base_value": 25,
+    "base_value": 26,
     "size_lb": {
       "min": 20,
       "max": 176
@@ -230,7 +230,7 @@
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.0,
-    "base_value": 25,
+    "base_value": 26,
     "size_lb": {
       "min": 25,
       "max": 264
@@ -470,7 +470,7 @@
     "family": "baitfish",
     "rarity": "uncommon",
     "weight": 35,
-    "base_value": 3,
+    "base_value": 5,
     "size_lb": {
       "min": 0.2,
       "max": 1.03
@@ -551,7 +551,7 @@
     "family": "percid",
     "rarity": "uncommon",
     "weight": 28,
-    "base_value": 6,
+    "base_value": 9,
     "size_lb": {
       "min": 2,
       "max": 44

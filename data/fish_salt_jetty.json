@@ -459,7 +459,7 @@
     "family": "drum",
     "rarity": "rare",
     "weight": 13,
-    "base_value": 11,
+    "base_value": 13,
     "size_lb": {
       "min": 3,
       "max": 45
@@ -519,8 +519,8 @@
     "type": "fish",
     "family": "mackerel",
     "rarity": "rare",
-    "weight": 8,
-    "base_value": 11,
+    "weight": 9,
+    "base_value": 12,
     "size_lb": {
       "min": 8,
       "max": 60
@@ -570,7 +570,7 @@
     "family": "cobia",
     "rarity": "rare",
     "weight": 6,
-    "base_value": 12,
+    "base_value": 14,
     "size_lb": {
       "min": 10,
       "max": 80

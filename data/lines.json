@@ -110,6 +110,7 @@
   {
     "id": "light_braid_line",
     "name": "Light Braid",
+    "rarity": "uncommon",
     "tier": "creek",
     "material": "braid",
     "strength_lb": 10,
@@ -227,6 +228,7 @@
   {
     "id": "light_fluoro_line",
     "name": "Light Fluoro",
+    "rarity": "uncommon",
     "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 8,
@@ -236,18 +238,23 @@
   {
     "id": "bass_fluoro_line",
     "name": "Bass Fluoro",
+    "rarity": "rare",
     "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 10,
     "value": 123,
-    "description": "Bass"
+    "description": "Bass",
+    "visibility": 2,
+    "tension_forgiveness": 1,
+    "cast_reach_bonus": 1.2
   },
   {
     "id": "heavy_bass_fluoro_line",
     "name": "Heavy Bass Fluoro",
+    "rarity": "rare",
     "tier": "creek",
     "material": "fluorocarbon",
-    "strength_lb": 12,
+    "strength_lb": 14,
     "value": 157,
     "description": "Bass"
   },
@@ -336,6 +343,7 @@
   {
     "id": "heavy_copolymer_line",
     "name": "Heavy Copolymer",
+    "rarity": "uncommon",
     "tier": "creek",
     "material": "copolymer",
     "strength_lb": 12,
@@ -431,7 +439,7 @@
     "material": "monofilament",
     "strength_lb": 5,
     "visibility": 5,
-    "tension_forgiveness": 0.6,
+    "tension_forgiveness": 0.7,
     "value": 0,
     "excluded_from_boxes": true,
     "description": "Old mono off somebody's garage spool. It holds. Mostly."

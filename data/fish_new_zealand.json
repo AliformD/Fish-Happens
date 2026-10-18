@@ -488,7 +488,7 @@
     "family": "wreckfish",
     "rarity": "rare",
     "weight": 9,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 3,
       "max": 220.5
@@ -589,7 +589,7 @@
     "family": "warehou",
     "rarity": "rare",
     "weight": 8,
-    "base_value": 12,
+    "base_value": 18,
     "size_lb": {
       "min": 3,
       "max": 138.9
@@ -683,7 +683,7 @@
     "family": "trumpeter",
     "rarity": "uncommon",
     "weight": 22,
-    "base_value": 6,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 55.1
@@ -1037,7 +1037,7 @@
     "family": "cusk_eel",
     "rarity": "uncommon",
     "weight": 24,
-    "base_value": 6,
+    "base_value": 8,
     "size_lb": {
       "min": 1,
       "max": 50.7

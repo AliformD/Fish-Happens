@@ -30,14 +30,14 @@
       "flash"
     ],
     "family_weight_mods": {
-      "trout": 2.8,
-      "panfish": 2.8
+      "trout": 2.1,
+      "panfish": 2.7
     },
     "type_weight_mods": {
       "junk": 0.6
     },
     "bite_speed_mod": 1.25,
-    "value": 45,
+    "value": 40,
     "description": "Trout, panfish, river predators. Flash + vibration."
   },
   {
@@ -103,19 +103,20 @@
   {
     "id": "crankbait_shallow_lure",
     "name": "Crankbait \u2013 Shallow",
+    "rarity": "rare",
     "tier": "creek",
     "size": "small",
     "tags": [
       "crankbait"
     ],
     "family_weight_mods": {
-      "bass": 4.3
+      "bass": 4.2
     },
     "type_weight_mods": {
       "junk": 0.6
     },
     "bite_speed_mod": 1.0,
-    "value": 50,
+    "value": 60,
     "description": "Bass, predators. Searches shallow water."
   },
   {
@@ -227,6 +228,7 @@
   {
     "id": "topwater_popper_lure",
     "name": "Topwater Popper",
+    "rarity": "epic",
     "tier": "creek",
     "size": "small",
     "tags": [
@@ -236,13 +238,13 @@
       "shallow"
     ],
     "family_weight_mods": {
-      "bass": 4.3
+      "bass": 4.6
     },
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
-    "value": 60,
+    "bite_speed_mod": 2,
+    "value": 75,
     "description": "Bass, tropical predators. Surface disturbance."
   },
   {
@@ -568,8 +570,8 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 2.8,
-      "walleye": 2.8
+      "bass": 2.7,
+      "walleye": 1.8
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -588,8 +590,8 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 2.8,
-      "walleye": 2.8
+      "bass": 1.8,
+      "walleye": 2.6
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -607,14 +609,14 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 2.8,
-      "panfish": 2.8
+      "bass": 1.9,
+      "panfish": 2.2
     },
     "type_weight_mods": {
       "junk": 0.6
     },
     "bite_speed_mod": 0.8,
-    "value": 18,
+    "value": 21,
     "description": "Bass, panfish. Slow fall, subtle action."
   },
   {
@@ -645,13 +647,13 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 4.3
+      "bass": 3.5
     },
     "type_weight_mods": {
       "junk": 0.6
     },
     "bite_speed_mod": 1.0,
-    "value": 18,
+    "value": 14,
     "description": "Bass, bottom predators. Bottom presentation."
   },
   {
@@ -663,8 +665,8 @@
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 2.8,
-      "panfish": 2.8
+      "bass": 2.2,
+      "panfish": 2.4
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -676,15 +678,16 @@
   {
     "id": "grub_lure",
     "name": "Grub",
+    "rarity": "rare",
     "tier": "creek",
     "size": "small",
     "tags": [
       "soft_plastic"
     ],
     "family_weight_mods": {
-      "bass": 2.3,
-      "walleye": 2.3,
-      "panfish": 2.3
+      "bass": 2.1,
+      "walleye": 2.1,
+      "panfish": 2.13
     },
     "type_weight_mods": {
       "junk": 0.6
@@ -731,6 +734,7 @@
   {
     "id": "minnow_plastic_lure",
     "name": "Minnow Plastic",
+    "rarity": "uncommon",
     "tier": "creek",
     "size": "small",
     "tags": [
@@ -745,7 +749,7 @@
       "junk": 0.6
     },
     "bite_speed_mod": 1.0,
-    "value": 20,
+    "value": 35,
     "description": "Walleye, bass, predators. Baitfish imitation."
   },
   {
@@ -1026,20 +1030,21 @@
   {
     "id": "popping_bug_lure",
     "name": "Popping Bug",
+    "rarity": "uncommon",
     "tier": "creek",
     "size": "tiny",
     "tags": [
       "insect"
     ],
     "family_weight_mods": {
-      "bass": 2.8,
-      "panfish": 2.8
+      "bass": 2.2,
+      "panfish": 2.2
     },
     "type_weight_mods": {
       "junk": 0.6
     },
     "bite_speed_mod": 1.0,
-    "value": 30,
+    "value": 35,
     "description": "Bass, panfish. Surface disturbance."
   },
   {
