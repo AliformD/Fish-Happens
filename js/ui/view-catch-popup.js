@@ -262,9 +262,9 @@ function showCatchPopup(app, outcome, whenClosed) {
  * The calm card for one that got away (facelift concept C): the water, the
  * line hanging loose, and a plain note on what went wrong - the same words
  * the card under the Cast button keeps afterwards. Closes the same ways the
- * catch card does.
+ * catch card does. whenClosed is optional.
  */
-function showLostPopup(app, outcome) {
+function showLostPopup(app, outcome, whenClosed) {
     if (!outcome || (outcome.kind !== "lost" && outcome.kind !== "escaped") || !outcome.failure) {
         return;
     }
@@ -330,6 +330,80 @@ function showLostPopup(app, outcome) {
         window.removeEventListener("keydown", onKeyDown);
         if (overlay.parentNode) {
             overlay.parentNode.removeChild(overlay);
+        }
+        if (typeof whenClosed === "function") {
+            whenClosed();
+        }
+    }
+}
+
+/**
+ * A small message card in the catch pop-up's style, for quick heads ups like
+ * a full livewell or worn-out gear (Angel, 2026-10-18).
+ *
+ * options: { headline, lines, primary: { label, whenPressed },
+ *            secondary: { label, whenPressed } (optional), whenDismissed }
+ * Enter or Space presses the primary button. Escape, or a tap outside the
+ * card, dismisses it without pressing either button.
+ */
+function showNoticePopup(app, options) {
+    const overlay = makeElement("div", "catch-popup notice-popup");
+    const panel = makeElement("div", "catch-popup-panel notice-popup-panel");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", options.headline);
+
+    panel.appendChild(makeElement("h2", "notice-popup-headline", options.headline));
+    for (const line of (options.lines || [])) {
+        panel.appendChild(makeElement("p", "notice-popup-line", line));
+    }
+
+    panel.appendChild(makeButton(options.primary.label, "primary-button catch-popup-close", function () {
+        closeIt(options.primary.whenPressed);
+    }));
+    if (options.secondary) {
+        panel.appendChild(makeButton(options.secondary.label, "secondary-button catch-popup-close", function () {
+            closeIt(options.secondary.whenPressed);
+        }));
+    }
+
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+
+    // Same short grace period as the catch card, so a tap or key press that
+    // was meant for whatever came before cannot answer this one by accident.
+    const openedAt = Date.now();
+    const graceMs = 450;
+
+    function onKeyDown(event) {
+        if (event.key !== " " && event.key !== "Enter" && event.key !== "Escape") {
+            return;
+        }
+        event.preventDefault();
+        if (event.repeat || Date.now() - openedAt < graceMs) {
+            return;
+        }
+        closeIt(event.key === "Escape" ? options.whenDismissed : options.primary.whenPressed);
+    }
+
+    overlay.addEventListener("click", function (event) {
+        if (event.target === overlay && Date.now() - openedAt >= graceMs) {
+            closeIt(options.whenDismissed);
+        }
+    });
+    window.addEventListener("keydown", onKeyDown);
+
+    let closed = false;
+    function closeIt(then) {
+        if (closed) {
+            return;
+        }
+        closed = true;
+        window.removeEventListener("keydown", onKeyDown);
+        if (overlay.parentNode) {
+            overlay.parentNode.removeChild(overlay);
+        }
+        if (typeof then === "function") {
+            then();
         }
     }
 }

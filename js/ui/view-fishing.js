@@ -1091,10 +1091,117 @@ function makeBoatSidePicker(app) {
     return makeBox("div", "boat-side-picker", [left, name, right]);
 }
 
+// True once the player has said "Keep fishing" to the full livewell message,
+// so it is not asked again on every cast. It resets as soon as the livewell
+// has room again.
+let keepFishingWhileFull = false;
+
+/**
+ * Asks before a cast when the livewell is already full, since anything
+ * caught would only go back in the water (Angel, 2026-10-18). "Sell first"
+ * goes to the Livewell; "Keep fishing" casts anyway.
+ */
+function showLivewellFullPrompt(app, castAnyway) {
+    showNoticePopup(app, {
+        headline: "Your livewell is full",
+        lines: ["Anything you catch now will have to go back in the water. Want to sell some fish first?"],
+        primary: { label: "Sell first", whenPressed: function () { app.showScreen("livewell"); } },
+        secondary: {
+            label: "Keep fishing",
+            whenPressed: function () {
+                keepFishingWhileFull = true;
+                castAnyway();
+            }
+        }
+    });
+}
+
+/**
+ * The rod, reel and line on the rod right now, with how much condition each
+ * has left - taken just before a cast so it can be compared afterwards.
+ */
+function snapshotWornGear(app) {
+    const store = app.store;
+    const gameState = app.gameState;
+    const snapshot = [];
+    for (const slotName of WEARABLE_SLOTS) {
+        const instanceId = gameState.equippedSetup[slotName];
+        const instance = instanceId ? gameState.inventory.gear.find(item => item.instanceId === instanceId) : null;
+        const entry = instance ? findById(store, instance.contentId) : null;
+        if (entry) {
+            snapshot.push({
+                slotName: slotName,
+                instanceId: instanceId,
+                name: entry.name,
+                fraction: describeConditionFraction(store, instance, entry).fraction
+            });
+        }
+    }
+    return snapshot;
+}
+
+/**
+ * What changed for the gear in a before-cast snapshot: pieces that wore out
+ * completely, and pieces that just dropped to durability.low_notice_fraction
+ * (10%) or below. A piece only crosses that line once, so the warning shows
+ * once per piece - again only if it is repaired and wears down again.
+ */
+function findGearNotices(app, before) {
+    const store = app.store;
+    const config = store.gameConfig.durability || {};
+    const lowFraction = typeof config.low_notice_fraction === "number" ? config.low_notice_fraction : 0.1;
+    const notices = { wornOut: [], low: [] };
+
+    for (const piece of before) {
+        const instance = app.gameState.inventory.gear.find(item => item.instanceId === piece.instanceId);
+        if (!instance) {
+            notices.wornOut.push(piece);
+            continue;
+        }
+        const entry = findById(store, instance.contentId);
+        const fraction = describeConditionFraction(store, instance, entry).fraction;
+        if (piece.fraction > lowFraction && fraction <= lowFraction) {
+            notices.low.push({ slotName: piece.slotName, name: piece.name, fraction: fraction });
+        }
+    }
+    return notices;
+}
+
+/**
+ * Tells the player when a rod, reel or line wore out on the last cast, or is
+ * nearly worn out (Angel, 2026-10-18). Does nothing when neither happened.
+ */
+function showGearNotice(app, notices) {
+    if (notices.wornOut.length === 0 && notices.low.length === 0) {
+        return;
+    }
+
+    const lines = [];
+    for (const piece of notices.wornOut) {
+        lines.push("Your " + piece.name + " wore out and is gone. Put a new " + piece.slotName
+            + " on before your next cast.");
+    }
+    for (const piece of notices.low) {
+        lines.push("Your " + piece.name + " is almost worn out (" + Math.max(1, Math.floor(piece.fraction * 100))
+            + "% left). Swap it for another " + piece.slotName + " or repair it soon.");
+    }
+
+    showNoticePopup(app, {
+        headline: notices.wornOut.length > 0
+            ? "Time to replace your " + joinWithAnd(notices.wornOut.map(piece => piece.slotName))
+            : "Your gear is wearing out",
+        lines: lines,
+        primary: { label: "Go to Gear", whenPressed: function () { app.showScreen("gear"); } },
+        secondary: { label: "OK", whenPressed: null }
+    });
+}
+
 function renderFishingScreen(app, container) {
     clearChildren(container);
 
-    const castButton = makeButton("CAST", "cast-button", function () {
+    function cast() {
+        const gearBefore = snapshotWornGear(app);
+
         // The minigame takes over the screen and hands the outcome back when
         // the cast is finished, one way or another. (Design spec section 6.)
         startMinigame(app, function (outcome) {
@@ -1104,12 +1211,32 @@ function renderFishingScreen(app, container) {
             app.save();
             app.refresh();
 
+            // Worn-out or nearly worn-out gear is mentioned once any catch
+            // or lost-fish card is closed, or straight away when there is none.
+            const gearNotices = findGearNotices(app, gearBefore);
+            function thenGearNotice() {
+                showGearNotice(app, gearNotices);
+            }
+
             // A catch gets its moment: the card pops up front and centre,
             // and once it is closed the smaller card under the Cast button
             // stays as a reminder. (Angel, 2026-09-27.)
-            showCatchPopup(app, outcome);
-            showLostPopup(app, outcome);
+            showCatchPopup(app, outcome, thenGearNotice);
+            showLostPopup(app, outcome, thenGearNotice);
+            if (document.querySelector(".catch-popup") === null) {
+                thenGearNotice();
+            }
         });
+    }
+
+    const castButton = makeButton("CAST", "cast-button", function () {
+        if (hasRoomIn(app.store, app.gameState, "livewell")) {
+            keepFishingWhileFull = false;
+        } else if (!keepFishingWhileFull) {
+            showLivewellFullPrompt(app, cast);
+            return;
+        }
+        cast();
     });
 
     container.appendChild(makeBox("div", "cast-area", [
