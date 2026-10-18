@@ -55,11 +55,17 @@ function pathPartForListItem(item, index) {
  *   raw      - Map of path -> the exact text of a number or piece of text
  *   indent   - how many spaces one level of nesting used
  *   endsWithNewline
+ *   lineEnding - "\r\n" for a file saved with Windows line endings, else "\n"
  * Throws a normal SyntaxError (from JSON.parse) if the text is not JSON.
  */
-function parseJsonWithLayout(text) {
+function parseJsonWithLayout(originalText) {
     // Let the real parser find any syntax error first, with its usual message.
-    const value = JSON.parse(text);
+    const value = JSON.parse(originalText);
+
+    // A file saved on Windows ends its lines with \r\n. Read it as plain \n
+    // and put the \r back when it is written out again.
+    const lineEnding = originalText.includes("\r\n") ? "\r\n" : "\n";
+    const text = originalText.replace(/\r\n/g, "\n");
 
     const layout = {
         inline: new Map(),
@@ -70,7 +76,8 @@ function parseJsonWithLayout(text) {
         votes: new Map(),
         raw: new Map(),
         indent: 2,
-        endsWithNewline: /\n$/.test(text)
+        endsWithNewline: /\n$/.test(text),
+        lineEnding: lineEnding
     };
     const indentMatch = text.match(/\n( +)\S/);
     if (indentMatch) {
@@ -321,5 +328,6 @@ function formatJsonWithLayout(value, layout) {
 
     const text = write(value, [], 0, false);
     const endsWithNewline = layout ? layout.endsWithNewline : true;
-    return text + (endsWithNewline ? "\n" : "");
+    const fullText = text + (endsWithNewline ? "\n" : "");
+    return (layout && layout.lineEnding === "\r\n") ? fullText.replace(/\n/g, "\r\n") : fullText;
 }

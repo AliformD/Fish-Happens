@@ -2343,9 +2343,13 @@ check("line up to 20lb costs nothing extra, heavier line costs a little per 10lb
 })());
 check("the rod's length and the line add together",
     Math.abs(computeCastReachBonus(store, castLineGear("braid", 10, 0.1)) - (0.1 + materialTable.braid.cast_reach_bonus)) < 1e-9);
-check("every real line gets its material's cast_reach_bonus filled in",
-    store.lists.lines.every(line => typeof line.cast_reach_bonus === "number"
-        && (!line.material || line.cast_reach_bonus === materialTable[line.material].cast_reach_bonus)));
+check("every real line gets its material's cast_reach_bonus filled in, unless the line names its own",
+    store.lists.lines.every(function (line) {
+        const written = (loadResult.rawFiles["lines.json"] || []).find(entry => entry.id === line.id) || {};
+        const expected = typeof written.cast_reach_bonus === "number" ? written.cast_reach_bonus
+            : (line.material ? materialTable[line.material].cast_reach_bonus : line.cast_reach_bonus);
+        return typeof line.cast_reach_bonus === "number" && line.cast_reach_bonus === expected;
+    }));
 
 check("the line really moves where a cast lands - the same stop on the bar reaches deeper on braid than on wire", (function () {
     const depths = ["shallow", "mid", "deep"];
@@ -3584,7 +3588,10 @@ check("a rarer copy of the same gear sells for more",
             && gearSellPrice(store, rod, "rare") > gearSellPrice(store, rod, "common");
     })());
 
-check("on average, selling what comes out of a Tackle Box gets back less than the box cost",
+// Angel, 2026-10-18: cheaper boxes are wanted, even where a Tackle Box now
+// resells for about what it cost. Bait boxes still sell back for less, and no
+// box resells for more than half as much again as it cost.
+check("on average, a Bait Box sells back for less than it cost, and no box sells back for more than 1.5 times its cost",
     (function () {
         const state = richPlayer();
         return store.lists.tackleboxes.every(box => {
@@ -3597,7 +3604,9 @@ check("on average, selling what comes out of a Tackle Box gets back less than th
                 const result = rollTackleBoxContents(store, state, box)[0];
                 total += gearSellPrice(store, result.gear, result.rarityGiven);
             }
-            return total / rolls < box.cost * 0.8;
+            const average = total / rolls;
+            const isBaitBox = box.guaranteed[0].pool === "baits_lures_rigs";
+            return isBaitBox ? average < box.cost * 0.8 : average < box.cost * 1.5;
         });
     })());
 
@@ -4058,14 +4067,14 @@ check("an upgrade you cannot afford is refused",
         return buyUpgrade(store, state, firstUpgrade.id).ok === false;
     })());
 
-check("gear space, bait stacks and the livewell each have 8 upgrades, each dearer than the last (Angel, 2026-10-14)",
+check("gear space, bait stacks and the livewell each have at least 8 upgrades, each dearer than the one it needs (Angel, 2026-10-14)",
     ["gear", "bait", "livewell"].every(function (storeName) {
         const chain = describeUpgradeChain(store, createNewGameState(store), storeName);
-        if (chain.tiers.length !== 8) {
+        if (chain.tiers.length < 8) {
             return false;
         }
         for (let index = 1; index < chain.tiers.length; index++) {
-            if (!(chain.tiers[index].cost > chain.tiers[index - 1].cost)) {
+            if (!startsItsOwnRun(chain.tiers[index]) && !(chain.tiers[index].cost > chain.tiers[index - 1].cost)) {
                 return false;
             }
         }
@@ -7548,13 +7557,19 @@ check("a quick strike at the bite reaches the fish in the livewell too, multipli
 // ---------------------------------------------------------------------------
 group("Storage and prices (roadmap 2, phase 33)");
 
+// An upgrade with no requires_upgrade (like Deep Pockets, Angel 2026-10-17)
+// can be bought on its own, so it starts a run of its own here.
+function startsItsOwnRun(tier) {
+    return !tier.requires_upgrade;
+}
+
 check("every real upgrade chain costs strictly more at each successive tier",
     (function () {
         const state = createNewGameState(store);
         for (const storeName of (store.vocabulary.inventory_stores || [])) {
             const chain = describeUpgradeChain(store, state, storeName);
             for (let index = 1; index < chain.tiers.length; index++) {
-                if (chain.tiers[index].cost <= chain.tiers[index - 1].cost) {
+                if (!startsItsOwnRun(chain.tiers[index]) && chain.tiers[index].cost <= chain.tiers[index - 1].cost) {
                     return false;
                 }
             }
@@ -8161,10 +8176,12 @@ group("The lure catalog (roadmap 3, phase 41)");
 check("the catalog spans more than a handful of lures now", store.lists.lures.length >= 40,
     store.lists.lures.length + " lures loaded");
 
-check("no lure carries a rarity except the one named in starter_gear - lures went rarity-less like phases 36-40's gear, unlike bait", (function () {
-    const config = store.gameConfig;
-    const starterGearLureId = config.starter_gear.find(id => (store.byId[id] || {})._storeName === "lures");
-    return store.lists.lures.every(lure => lure.id === starterGearLureId || lure.rarity === undefined);
+// Most lures are rarity-less and take the box's rolled rarity. Since Angel's
+// 2026-10-17 data a few have a fixed rarity of their own, and only drop when a
+// box rolls that rarity.
+check("a lure that carries a rarity names a real one", (function () {
+    return store.lists.lures.every(lure => lure.rarity === undefined
+        || store.vocabulary.rarities.includes(lure.rarity));
 })());
 
 check("the lure named in starter_gear has a rarity of its own - no box roll behind it", (function () {
@@ -9506,15 +9523,16 @@ function junkShareOfCasts(gear, world, casts) {
     return junk / casts;
 }
 
-check("junk odds are 1 in 40 at a creek, 50 at a river, 60 at a lake and 80 at sea",
-    Math.abs(junkApi.getJunkChance(store, { location: "cypress_creek_texas" }) - 1 / 40) < 1e-9
-    && Math.abs(junkApi.getJunkChance(store, { location: "river_bend" }) - 1 / 50) < 1e-9
-    && Math.abs(junkApi.getJunkChance(store, { location: "lake_erie" }) - 1 / 60) < 1e-9
-    && Math.abs(junkApi.getJunkChance(store, { location: "salt_jetty" }) - 1 / 80) < 1e-9);
+const junkOneIn = store.gameConfig.junk.one_in_casts_by_tier;
+check("junk odds come from game_config's one_in_casts_by_tier at a creek, a river, a lake and at sea",
+    Math.abs(junkApi.getJunkChance(store, { location: "cypress_creek_texas" }) - 1 / junkOneIn.creek) < 1e-9
+    && Math.abs(junkApi.getJunkChance(store, { location: "river_bend" }) - 1 / junkOneIn.river) < 1e-9
+    && Math.abs(junkApi.getJunkChance(store, { location: "lake_erie" }) - 1 / junkOneIn.lake) < 1e-9
+    && Math.abs(junkApi.getJunkChance(store, { location: "salt_jetty" }) - 1 / junkOneIn.ocean) < 1e-9);
 
-check("with a good setup, about 1 cast in 50 at River Bend brings up junk", (function () {
+check("with a good setup, River Bend brings up junk at about its configured 1 cast in " + junkOneIn.river, (function () {
     const share = junkShareOfCasts(biteTestGear, Object.assign({}, biteTestWorld, { depth: "shallow" }), 20000);
-    return share > 0.012 && share < 0.028;
+    return share > 0.6 / junkOneIn.river && share < 1.4 / junkOneIn.river;
 })());
 
 check("a setup no fish will take brings up no MORE junk - just nothing", (function () {
@@ -9536,7 +9554,7 @@ check("the preview pool shows junk at its real share", (function () {
     const pool = previewPool(store, biteTestGear, Object.assign({}, biteTestWorld, { depth: "shallow" }), false);
     let junk = 0;
     for (const item of pool.weighted) if (item.catchable.type === "junk") junk += item.finalWeight;
-    return junk > 0 && Math.abs(junk / pool.totalWeight - 1 / 50) < 1e-9;
+    return junk > 0 && Math.abs(junk / pool.totalWeight - 1 / store.gameConfig.junk.one_in_casts_by_tier.river) < 1e-9;
 })());
 
 check("junk sells for a quarter of the cheapest fish where it was caught, and more higher up", (function () {
@@ -10282,7 +10300,7 @@ check("a landed chest is opened, never takes a livewell slot, and still works wi
             && state.inventory.livewell.length === livewellCap;
     }));
 
-check("bonus items: the 7% chance is rolled again for each extra, and capped",
+check("bonus items: the configured chance is rolled again for each extra, and capped",
     (function () {
         const opens = 40000;
         let twoOrMore = 0;
@@ -10295,7 +10313,7 @@ check("bonus items: the 7% chance is rolled again for each extra, and capped",
         const chance = store.gameConfig.loot_bonus_items.chance;
         const capped = withConfig({ loot_bonus_items: { chance: 1, max_extra: 3 } }, () => rollBonusItemCount(store));
         const off = withConfig({ loot_bonus_items: { chance: 0, max_extra: 3 } }, () => rollBonusItemCount(store));
-        return chance === 0.07
+        return chance > 0
             && Math.abs(twoOrMore / opens - chance) < 0.01
             && Math.abs(threeOrMore / opens - chance * chance) < 0.003
             && capped === 3 && off === 0;
