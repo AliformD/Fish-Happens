@@ -120,6 +120,18 @@ function tapSceneToy(state, now, toyConfig) {
 }
 
 /**
+ * The toy leaves on its own, as if it had just been given the payoff, when
+ * it is home (the turtles getting bored and sliding off the log). Returns
+ * the new state, or null when it is already busy or away.
+ */
+function sendSceneToyAway(state, now, toyConfig) {
+    if (!sceneToyIsHome(state, now, toyConfig)) {
+        return null;
+    }
+    return { taps: 0, lastTapAt: null, leftAt: now };
+}
+
+/**
  * What a toy is doing at time now:
  *   { phase: "rest" }
  *   { phase: "wiggle", strength: 1 or 2..., share: 0 to 1 through the

@@ -931,9 +931,13 @@ body.reduce-motion .cast-button::after {
 }
 
 /* What is on the rod right now, marked so it can be picked out of a
-   compartment without scrolling back up to the dropdowns. */
-.gear-card-equipped {
-    border-color: var(--colour-accent);
+   compartment without scrolling back up to the dropdowns. White (not the
+   accent teal) so it stands apart from the rest of the UI; the outline
+   thickens it to 2px without touching the rarity edge's box-shadow. */
+.gear-card.gear-card-equipped,
+.gear-card.gear-card-equipped:hover {
+    border-color: #ffffff;
+    outline: 1px solid #ffffff;
 }
 
 .gear-heading {
@@ -3321,6 +3325,24 @@ input.field-input::placeholder {
 .catch-popup-close {
     width: 100%;
     margin-top: 8px;
+}
+
+/* A quick heads up in the catch card's style: a full livewell before a
+   cast, or worn-out gear after one (Angel, 2026-10-18). */
+.notice-popup-panel {
+    max-width: 360px;
+    border-top-color: var(--colour-warn);
+}
+
+.notice-popup-headline {
+    margin: 0 0 10px;
+    font-size: 1.2rem;
+}
+
+.notice-popup-line {
+    margin: 0 0 10px;
+    text-align: left;
+    line-height: 1.45;
 }
 
 /* How big this one is next to the biggest of its species. */

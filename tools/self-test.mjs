@@ -97,7 +97,7 @@ const {
     listPastLedgerDays, describeDayRecap,
     getTankLookState, unlockMasteredTankLooks, listTankLooks, chooseTankLook, getChosenTankLook,
     computeTankFishLength, FISH_LOOK_WORDS,
-    SCENE_TAP_TOYS, getSceneTapConfig, createSceneTapState, sceneToyIsHome, tapSceneToy, sceneToyPoseAt, findSceneTapProblem, SCENE_TAP_TOY_STANDS_ON, SCENE_TAP_BOAT_TOY
+    SCENE_TAP_TOYS, getSceneTapConfig, createSceneTapState, sceneToyIsHome, tapSceneToy, sendSceneToyAway, sceneToyPoseAt, findSceneTapProblem, SCENE_TAP_TOY_STANDS_ON, SCENE_TAP_BOAT_TOY
 } = api;
 
 // Read once, for the "content is JSON" group near the bottom of this file.
@@ -12147,6 +12147,13 @@ group("Fish looks and the livewell tank (Angel, 2026-10-12)");
             const left = tapAt([0, 1, 2]).state;
             const back = tapSceneToy(left, 80000, turtleTaps);
             return back.result === "wiggle" && back.state.taps === 1;
+        })());
+    check("turtles leaving on their own swim off, stay away, then climb back on, like three taps",
+        (function () {
+            const away = sendSceneToyAway(createSceneTapState(), 5000, turtleTaps);
+            const at = seconds => turtlePose(away, (5 + seconds) * 1000).phase;
+            return at(1) === "leave" && at(30) === "away" && at(61) === "return" && at(80) === "rest"
+                && sendSceneToyAway(away, 30000, turtleTaps) === null;
         })());
     check("the lighthouse can be tapped again 30 seconds after its beam",
         (function () {
