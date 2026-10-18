@@ -230,6 +230,7 @@
     "name": "Topwater Popper",
     "rarity": "epic",
     "tier": "creek",
+    "end_look": "popper",
     "size": "small",
     "tags": [
       "topwater"
@@ -251,6 +252,7 @@
     "id": "topwater_walker_lure",
     "name": "Topwater Walker",
     "tier": "lake",
+    "end_look": "walker",
     "size": "medium",
     "tags": [
       "topwater"
@@ -273,6 +275,7 @@
     "id": "topwater_prop_bait_lure",
     "name": "Topwater Prop Bait",
     "tier": "river",
+    "end_look": "prop",
     "size": "medium",
     "tags": [
       "topwater"
@@ -294,6 +297,7 @@
     "id": "frog_lure",
     "name": "Frog Lure",
     "tier": "lake",
+    "end_look": "frog",
     "size": "medium",
     "tags": [
       "topwater"
@@ -354,6 +358,7 @@
     "id": "pencil_popper_lure",
     "name": "Pencil Popper",
     "tier": "ocean",
+    "end_look": "pencil",
     "size": "large",
     "tags": [
       "topwater"
@@ -813,6 +818,7 @@
     "id": "soft_frog_lure",
     "name": "Soft Frog",
     "tier": "lake",
+    "end_look": "frog",
     "size": "medium",
     "tags": [
       "topwater",
@@ -955,6 +961,7 @@
     "id": "dry_fly_lure",
     "name": "Dry Fly",
     "tier": "creek",
+    "end_look": "dry_fly",
     "size": "tiny",
     "tags": [
       "insect"
@@ -1032,6 +1039,7 @@
     "name": "Popping Bug",
     "rarity": "uncommon",
     "tier": "creek",
+    "end_look": "bug",
     "size": "tiny",
     "tags": [
       "insect"

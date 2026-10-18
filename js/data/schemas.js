@@ -268,7 +268,12 @@ const SCHEMAS = {
         // How big it is on the hook - a fish too big for it may ignore it, one
         // too small may not be able to eat it. See presentation_size_table
         // in game_config.json and js/game/bite.js. (Roadmap 4, phase 55.)
-        size:             { required: false, kind: "word", vocabulary: "presentation_sizes" }
+        size:             { required: false, kind: "word", vocabulary: "presentation_sizes" },
+
+        // How it looks out on the water: a float, a topwater lure or a
+        // surface bait. One of vocabulary.end_looks; drawn by
+        // js/ui/end-look-art.js. Left out = the plain old look. (Angel, 2026-10-18.)
+        end_look:       { required: false, kind: "word", vocabulary: "end_looks" }
     }),
 
     lure: buildGearSchema("lure", {
@@ -285,7 +290,12 @@ const SCHEMAS = {
 
         // How big it is on the hook - see the bait's own size field above.
         // (Roadmap 4, phase 55.)
-        size:               { required: false, kind: "word", vocabulary: "presentation_sizes" }
+        size:               { required: false, kind: "word", vocabulary: "presentation_sizes" },
+
+        // How it looks out on the water: a float, a topwater lure or a
+        // surface bait. One of vocabulary.end_looks; drawn by
+        // js/ui/end-look-art.js. Left out = the plain old look. (Angel, 2026-10-18.)
+        end_look:         { required: false, kind: "word", vocabulary: "end_looks" }
     }),
 
     rig: buildGearSchema("rig", {
@@ -294,7 +304,12 @@ const SCHEMAS = {
         depth_lock:              { required: false, kind: "wordList", vocabulary: "depths" },
         line_strength_bonus_lb:  { required: false, kind: "number", minimum: 0 },
         family_weight_mods:      { required: false, kind: "numberMap" },
-        type_weight_mods:        { required: false, kind: "numberMap", vocabulary: "types" }
+        type_weight_mods:        { required: false, kind: "numberMap", vocabulary: "types" },
+
+        // How it looks out on the water: a float, a topwater lure or a
+        // surface bait. One of vocabulary.end_looks; drawn by
+        // js/ui/end-look-art.js. Left out = the plain old look. (Angel, 2026-10-18.)
+        end_look:              { required: false, kind: "word", vocabulary: "end_looks" }
     }),
 
     weatherProfile: {

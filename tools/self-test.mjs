@@ -11885,6 +11885,49 @@ group("Rod, reel and line looks (Angel, 2026-10-11)");
             return lureLook.end === "lure" && topLook.end === "topwater" && floatLook.end === "bobber";
         })());
 
+    // Floats, topwater lures and surface baits each have their own look on
+    // the water, picked by end_look in the data files (Angel, 2026-10-18).
+    const endLookArtText = await readFile(path.join(projectFolder, "js/ui/end-look-art.js"), "utf8");
+    check("every end look word can be drawn, and every item's end_look is one of them",
+        (store.vocabulary.end_looks || []).length > 0
+            && store.vocabulary.end_looks.every(word => endLookArtText.includes("    " + word + ": function ("))
+            && ["baits", "lures", "rigs"].every(list => store.lists[list].every(item =>
+                item.end_look === undefined || store.vocabulary.end_looks.includes(item.end_look))));
+    check("what is on the end picks its own look: a float rig shows its float, a lure its own look, live bait swims under the float",
+        (function () {
+            const under = lookConfig.underFloatLooks;
+            const floatRig = store.lists.rigs.find(rig => (rig.tags || []).includes("float") && rig.end_look);
+            const lookLure = store.lists.lures.find(lure => lure.end_look);
+            const plainLure = store.lists.lures.find(lure => !lure.end_look);
+            const liveBait = store.lists.baits.find(bait => under.includes(bait.end_look));
+            const state = createNewGameState(store);
+            const lureOnly = lookWith(state, "lure", lookLure.id);
+            const plainOnly = lookWith(state, "lure", plainLure.id);
+            state.equippedSetup.bait = liveBait.id;
+            const liveNoFloat = buildGearLook(store, state);
+            const floatWithLive = lookWith(state, "rig", floatRig.id);
+            return lureOnly.endLook === lookLure.end_look && lureOnly.underLook === null
+                && plainOnly.endLook === null
+                && liveNoFloat.endLook === null && liveNoFloat.underLook === liveBait.end_look
+                && floatWithLive.end === "bobber" && floatWithLive.endLook === floatRig.end_look
+                && floatWithLive.underLook === liveBait.end_look;
+        })());
+    check("a bait that floats shows itself on a plain hook, but not when the rig sinks it or a lure is on",
+        (function () {
+            const under = lookConfig.underFloatLooks;
+            const floater = store.lists.baits.find(bait => bait.end_look && !under.includes(bait.end_look));
+            const sinker = store.lists.rigs.find(rig => (rig.tags || []).some(tag => lookConfig.sinkingRigTags.includes(tag)));
+            const plainLure = store.lists.lures.find(lure => !lure.end_look);
+            const state = createNewGameState(store);
+            state.equippedSetup.rig = null;
+            state.equippedSetup.lure = null;
+            state.equippedSetup.bait = floater.id;
+            const alone = buildGearLook(store, state);
+            const sunk = lookWith(state, "rig", sinker.id);
+            const withLure = lookWith(state, "lure", plainLure.id);
+            return alone.endLook === floater.end_look && sunk.endLook === null && withLure.endLook === null;
+        })());
+
     check("gear with words the game has never seen still gets a plain look instead of breaking",
         (function () {
             const state = createNewGameState(store);

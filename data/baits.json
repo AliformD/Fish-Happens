@@ -68,6 +68,7 @@
     "id": "crickets_bait",
     "name": "Crickets",
     "tier": "creek",
+    "end_look": "hopper",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -88,6 +89,7 @@
     "id": "grasshoppers_bait",
     "name": "Grasshoppers",
     "tier": "creek",
+    "end_look": "hopper",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -145,6 +147,7 @@
     "id": "leeches_bait",
     "name": "Leeches",
     "tier": "river",
+    "end_look": "live_bait",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -165,6 +168,7 @@
     "id": "minnow_bait",
     "name": "Minnow",
     "tier": "creek",
+    "end_look": "live_bait",
     "size": "small",
     "rarity": "common",
     "tags": [
@@ -185,6 +189,7 @@
     "id": "shiner_bait",
     "name": "Shiner",
     "tier": "river",
+    "end_look": "live_bait",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -206,6 +211,7 @@
     "id": "small_baitfish_bait",
     "name": "Small Baitfish",
     "tier": "river",
+    "end_look": "live_bait",
     "size": "medium",
     "rarity": "uncommon",
     "tags": [
@@ -226,6 +232,7 @@
     "id": "large_baitfish_bait",
     "name": "Large Baitfish",
     "tier": "lake",
+    "end_look": "live_bait",
     "size": "huge",
     "rarity": "rare",
     "tags": [
