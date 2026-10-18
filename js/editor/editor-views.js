@@ -480,6 +480,17 @@ function edvBlankRecord(section, name) {
         }
     }
     record.name = name;
+    // A blank box starts with the same rarity odds as the first box there
+    // is, so it adds to 100 straight away.
+    for (const key of Object.keys(schema.fields)) {
+        const rule = schema.fields[key];
+        if (rule.required && rule.kind === "numberMap" && rule.vocabulary
+            && record[key] && Object.keys(record[key]).length === 0) {
+            const first = edEntries(section.key).map(entry => entry.record[key]).find(value => value && typeof value === "object");
+            const words = edVocabulary()[rule.vocabulary] || [];
+            record[key] = first ? edClone(first) : Object.fromEntries(words.map(word => [word, 0]));
+        }
+    }
     if (section.schemaName === "catchable") {
         record.type = { fish: "fish", junk: "junk", special: "special" }[section.key] || "fish";
         record.weight = 10;
@@ -492,11 +503,54 @@ function edvBlankRecord(section, name) {
     return record;
 }
 
+/**
+ * A blank entry plus a filled-in "Gives items" block. The family is the one
+ * most chests already use, so it groups with them in the Journal.
+ */
+function edvBlankChest(section, name, chests) {
+    const record = edvBlankRecord(section, name);
+    const families = {};
+    for (const entry of chests) {
+        if (entry.record.family) {
+            families[entry.record.family] = (families[entry.record.family] || 0) + 1;
+        }
+    }
+    const family = Object.keys(families).sort((a, b) => families[b] - families[a])[0];
+    const withFamily = {};
+    for (const key of Object.keys(record)) {
+        withFamily[key] = record[key];
+        if (key === "type" && family) {
+            withFamily.family = family;
+        }
+    }
+    withFamily.grants = edStarterFor(edExtraShapes()["catchable.grants"]);
+    // Chests are rare finds: start as common as a typical chest, and with no
+    // place picked, turn up anywhere (an empty Places list means nowhere).
+    withFamily.weight = 1;
+    if (withFamily.requires && Array.isArray(withFamily.requires.locations)
+        && withFamily.requires.locations.length === 0) {
+        delete withFamily.requires;
+    }
+    // Keep "What it needs" last, like the chests already in the file.
+    if (withFamily.requires) {
+        const requires = withFamily.requires;
+        delete withFamily.requires;
+        withFamily.requires = requires;
+    }
+    return withFamily;
+}
+
 function edvAddNew(section) {
     const nameBox = h("input", { type: "text", placeholder: "Name players will see" });
     const entries = edEntries(section.key);
-    const startOptions = [{ value: "", label: "A blank one (just the must-have fields)" }]
-        .concat(entries.map(e => ({ value: e.fileName + "|" + e.record.id, label: "A copy of " + (e.record.name || e.record.id) })));
+    const startOptions = [{ value: "", label: "A blank one (just the must-have fields)" }];
+    // Where chests live (anything with a "grants" block), offer a blank chest
+    // that already has its "Gives items" part filled in.
+    const chests = entries.filter(e => e.record && e.record.grants);
+    if (chests.length > 0) {
+        startOptions.push({ value: "__chest__", label: "A blank chest that gives gear" });
+    }
+    startOptions.push(...entries.map(e => ({ value: e.fileName + "|" + e.record.id, label: "A copy of " + (e.record.name || e.record.id) })));
     const startSelect = edSelect(startOptions, "", () => {});
     const place = (EDV.filters[section.key] || {}).place;
     let defaultFile = section.fileNames[0];
@@ -519,7 +573,9 @@ function edvAddNew(section) {
                 return false;
             }
             let record;
-            if (startSelect.value) {
+            if (startSelect.value === "__chest__") {
+                record = edvBlankChest(section, name, chests);
+            } else if (startSelect.value) {
                 const [fromFile, fromId] = startSelect.value.split("|");
                 record = edClone(ED.files[fromFile].find(item => item && item.id === fromId));
                 record.name = name;
@@ -531,7 +587,7 @@ function edvAddNew(section) {
             const target = fileSelect ? fileSelect.value : section.fileNames[0];
             // A blank fish starts at the place its file is named after.
             const fromFile = /^fish_(.+)\.json$/.exec(target);
-            if (!startSelect.value && record.requires && record.requires.locations
+            if ((!startSelect.value || startSelect.value === "__chest__") && record.requires && record.requires.locations
                 && record.requires.locations.length === 0 && fromFile
                 && edRecordsInStore("locations").some(loc => loc && loc.id === fromFile[1])) {
                 record.requires.locations = [fromFile[1]];
