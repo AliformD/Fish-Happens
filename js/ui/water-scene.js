@@ -1270,6 +1270,19 @@ function createWaterScene(canvas, options) {
     }
 
     function startWildlife(kind, now) {
+        // The turtles here are also the tap toy, so leaving on their own
+        // plays the same leave, away and come-back as three taps, splashes
+        // and all (Angel, 2026-10-18: before, they slid off silently and
+        // popped straight back onto the log).
+        const toy = currentToy();
+        if (kind === "turtles" && toy === "turtles" && tapSettings[toy]) {
+            const away = sendSceneToyAway(toyTapState(toy), now, tapSettings[toy]);
+            if (away) {
+                sceneToyTaps[toy] = away;
+                playToySounds(VenueScenery.toySounds(look.scene, "leave"), tapSettings[toy].leaveMs);
+            }
+            return;
+        }
         const size = wildlifeSize();
         wildlife = {
             kind: kind,
