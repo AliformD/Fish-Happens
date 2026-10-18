@@ -964,3 +964,22 @@ function findFirstCaughtLocation(gameState, contentId) {
     }
     return entry.conditionsSeen[0].location || null;
 }
+
+/**
+ * Every place the player has caught this, in the order they first did, each
+ * once. The Journal's junk and treasure cards list these instead of sitting
+ * in every venue's folder (Angel, 2026-10-18).
+ */
+function listPlacesCaughtAt(gameState, contentId) {
+    const entry = getJournalEntry(gameState, contentId);
+    if (!entry || !Array.isArray(entry.conditionsSeen)) {
+        return [];
+    }
+    const places = [];
+    for (const row of entry.conditionsSeen) {
+        if (row.location && !places.includes(row.location)) {
+            places.push(row.location);
+        }
+    }
+    return places;
+}

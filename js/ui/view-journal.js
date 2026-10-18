@@ -29,6 +29,10 @@ let journalSearch = "";
 let openVenueIdsBeforeSearch = null;
 const ANYWHERE_SECTION_KEY = "__anywhere__";
 
+// Junk and treasure have one folder of their own at the very bottom of the
+// Journal, not a copy in every venue's folder (Angel, 2026-10-18).
+const JUNK_SECTION_KEY = "__junk_and_treasure__";
+
 // How the cards inside each venue are ordered: "default", "rarity" or "name"
 // (js/ui/card-fold.js). Not saved, like the filter chips.
 let journalSort = "default";
@@ -363,11 +367,21 @@ function makeKnownCard(app, catchable, phase, locationId) {
     if (isCaught) {
         const firstLocationId = findFirstCaughtLocation(app.gameState, catchable.id);
         const firstLocation = firstLocationId ? findById(app.store, firstLocationId) : null;
-        card.appendChild(makeBox("div", "stat-list", [
+        const statRows = [
             makeStatRow("First found", "Day " + journalEntry.firstCaughtDay
                 + (firstLocation ? " at " + firstLocation.name : "")),
             makeStatRow("Caught", journalEntry.count + (journalEntry.count === 1 ? " time" : " times"))
-        ]));
+        ];
+        // Junk and treasure live in their own folder, not under a place, so
+        // the card says every place it has turned up.
+        if (catchable.type !== "fish") {
+            const placeNames = listPlacesCaughtAt(app.gameState, catchable.id)
+                .map(placeId => (findById(app.store, placeId) || { name: readableId(placeId) }).name);
+            if (placeNames.length > 0) {
+                statRows.push(makeStatRow("Found at", placeNames.join(", ")));
+            }
+        }
+        card.appendChild(makeBox("div", "stat-list", statRows));
     }
 
     // Junk and special items have nothing to work out - only fish get the
@@ -486,7 +500,7 @@ function makeUnknownCard(app, catchable) {
 
     if (!isFish) {
         card.appendChild(makeElement("p", "hint",
-            "Junk and treasure turn up by luck, so there's nothing to ask about. Keep fishing here."));
+            "Junk and treasure turn up by luck, so there's nothing to ask about. Keep fishing."));
         return card;
     }
 
@@ -561,6 +575,9 @@ function syncOpenVenues(app) {
  * location id of its own.
  */
 function venueSectionKey(section) {
+    if (section.isJunkSection) {
+        return JUNK_SECTION_KEY;
+    }
     return section.locationId === null ? ANYWHERE_SECTION_KEY : section.locationId;
 }
 
@@ -597,7 +614,8 @@ function makeVenueToggle(app, section, venueStats, isOpen) {
     if (venueStats) {
         const mastered = venueStats.total > 0 && venueStats.caught >= venueStats.total;
         titleBlock.appendChild(makeElement("span", "venue-toggle-count",
-            venueStats.caught + " of " + venueStats.total + " fish found"
+            venueStats.caught + " of " + venueStats.total
+            + (section.isJunkSection ? " found" : " fish found")
             + (mastered ? " \u2014 Mastered" : "")));
     }
 
@@ -790,8 +808,21 @@ function drawVenueResults(app, container, openMatches) {
 
     syncOpenVenues(app);
 
+    // Only fish go in the venue folders. Junk and treasure go in one folder
+    // of their own at the bottom, so they never get in the way of finishing
+    // a place's fish (Angel, 2026-10-18).
     const sections = orderVenueSectionsForJournal(store, app.gameState,
-        groupCatchablesByLocation(store, entriesToShow, true));
+        groupCatchablesByLocation(store, entriesToShow.filter(catchable => catchable.type === "fish"), true));
+    const junkAndTreasure = entriesToShow.filter(catchable => catchable.type !== "fish");
+    if (junkAndTreasure.length > 0) {
+        sections.push({
+            locationId: null,
+            locationName: "Junk and treasure",
+            catchables: junkAndTreasure,
+            isVisited: true,
+            isJunkSection: true
+        });
+    }
     const completionByLocation = computeCompletionByLocation(store, app.gameState);
 
     if (openMatches) {
@@ -823,12 +854,16 @@ function drawVenueResults(app, container, openMatches) {
     let dividerDrawn = false;
 
     for (const section of sections) {
-        if (!section.isVisited && !dividerDrawn) {
+        if (section.isJunkSection) {
+            venueList.appendChild(makeElement("p", "venue-divider", "Not fish"));
+        } else if (!section.isVisited && !dividerDrawn) {
             venueList.appendChild(makeElement("p", "venue-divider", "Places you haven't fished yet"));
             dividerDrawn = true;
         }
 
-        const venueStats = completionByLocation.find(row => row.locationId === section.locationId);
+        const venueStats = section.isJunkSection
+            ? countJunkAndTreasureFound(app, store)
+            : completionByLocation.find(row => row.locationId === section.locationId);
         const isOpen = openVenueIds.includes(venueSectionKey(section));
 
         const group = makeElement("div", "venue-group");
@@ -849,6 +884,18 @@ function drawVenueResults(app, container, openMatches) {
     }
 
     container.appendChild(venueList);
+}
+
+/**
+ * How many of all the junk and treasure in the game have been found, for the
+ * bottom folder's ring and count. Counts everything, whatever the filter.
+ */
+function countJunkAndTreasureFound(app, store) {
+    const everything = store.lists.catchables.filter(catchable => catchable.type !== "fish");
+    return {
+        total: everything.length,
+        caught: everything.filter(catchable => hasBeenCaught(app.gameState, catchable.id)).length
+    };
 }
 
 /**
