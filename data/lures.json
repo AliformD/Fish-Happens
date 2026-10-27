@@ -24,7 +24,7 @@
     "name": "Inline Spinner",
     "tier": "creek",
     "size": "small",
-    "rarity": "uncommon",
+    "rarity": "common",
     "tags": [
       "spinner",
       "flash"
@@ -103,7 +103,6 @@
   {
     "id": "crankbait_shallow_lure",
     "name": "Crankbait \u2013 Shallow",
-    "rarity": "rare",
     "tier": "creek",
     "size": "small",
     "tags": [
@@ -228,7 +227,6 @@
   {
     "id": "topwater_popper_lure",
     "name": "Topwater Popper",
-    "rarity": "epic",
     "tier": "creek",
     "end_look": "popper",
     "size": "small",
@@ -683,7 +681,6 @@
   {
     "id": "grub_lure",
     "name": "Grub",
-    "rarity": "rare",
     "tier": "creek",
     "size": "small",
     "tags": [
@@ -739,7 +736,6 @@
   {
     "id": "minnow_plastic_lure",
     "name": "Minnow Plastic",
-    "rarity": "uncommon",
     "tier": "creek",
     "size": "small",
     "tags": [
@@ -1037,7 +1033,6 @@
   {
     "id": "popping_bug_lure",
     "name": "Popping Bug",
-    "rarity": "uncommon",
     "tier": "creek",
     "end_look": "bug",
     "size": "tiny",

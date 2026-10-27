@@ -30,8 +30,8 @@
   {
     "id": "finesse_mono_line",
     "name": "Finesse Mono",
-    "tier": "creek",
     "rarity": "common",
+    "tier": "creek",
     "material": "monofilament",
     "strength_lb": 8,
     "value": 36,
@@ -49,8 +49,8 @@
   {
     "id": "bass_mono_line",
     "name": "Bass Mono",
-    "tier": "creek",
     "rarity": "common",
+    "tier": "creek",
     "material": "monofilament",
     "strength_lb": 12,
     "tension_forgiveness": 1.1,
@@ -110,7 +110,6 @@
   {
     "id": "light_braid_line",
     "name": "Light Braid",
-    "rarity": "uncommon",
     "tier": "creek",
     "material": "braid",
     "strength_lb": 10,
@@ -228,7 +227,6 @@
   {
     "id": "light_fluoro_line",
     "name": "Light Fluoro",
-    "rarity": "uncommon",
     "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 8,
@@ -238,7 +236,6 @@
   {
     "id": "bass_fluoro_line",
     "name": "Bass Fluoro",
-    "rarity": "rare",
     "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 10,
@@ -251,7 +248,6 @@
   {
     "id": "heavy_bass_fluoro_line",
     "name": "Heavy Bass Fluoro",
-    "rarity": "rare",
     "tier": "creek",
     "material": "fluorocarbon",
     "strength_lb": 14,
@@ -343,7 +339,6 @@
   {
     "id": "heavy_copolymer_line",
     "name": "Heavy Copolymer",
-    "rarity": "uncommon",
     "tier": "creek",
     "material": "copolymer",
     "strength_lb": 12,
