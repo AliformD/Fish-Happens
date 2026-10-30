@@ -50,6 +50,18 @@ function sceneScaleFor(frame) {
     return Math.max(1, frame / SCENE_PHONE_WIDTH);
 }
 
+// Where the sun is in the sky at a time on the clock (minutes after
+// midnight): up on the left at dawn, high at midday, down on the right at
+// dusk. The sky (water-scene.js) draws it there, and the scenery lights
+// trees and the water from the same place.
+function sunAt(width, horizonY, clockMinutes) {
+    const dayShare = Math.max(0, Math.min(1, (clockMinutes / 60 - 5) / 15));
+    return {
+        x: width * (0.14 + 0.72 * dayShare),
+        y: horizonY - Math.sin(Math.PI * dayShare) * horizonY * 0.72 + 4
+    };
+}
+
 const VenueScenery = (function () {
     "use strict";
 
@@ -66,6 +78,14 @@ const VenueScenery = (function () {
     // How much bigger than on a phone set-size things are drawn (see the
     // top of this file). 1 on every phone.
     let K = 1;
+    // Light on the trees of a block with "shade": true (roundTreeShaded):
+    // whether it is on for the block being painted, where across the
+    // picture the light comes from, how strong it is and its colour. Set
+    // in paintFar from the time on the clock.
+    let shadeTrees = false;
+    let lightX = 0;
+    let lightStrength = 1;
+    let lightColour = "#e8e0a0";
 
     function bind(context, geometry, scene) {
         ctx = context;
@@ -174,6 +194,8 @@ const VenueScenery = (function () {
                 c.ellipse(x + (rnd(i * 7 + k) - 0.5) * h * 0.5, base - h * (0.62 + rnd(i * 3 + k) * 0.4), h * (0.14 + rnd(i + k) * 0.12), h * 0.07, 0, 0, 7);
                 c.fill();
             }
+        } else if (style === "round" && shadeTrees) {
+            roundTreeShaded(c, x, base, h, colour, i);
         } else if (style === "round") {
             c.beginPath(); c.arc(x, base - h * 0.55, h * 0.45, 0, 7); c.arc(x + h * 0.3, base - h * 0.4, h * 0.35, 0, 7); c.fill();
             c.fillRect(x - 1, base - h * 0.3, 2, h * 0.3);
@@ -209,6 +231,39 @@ const VenueScenery = (function () {
         } else if (style === "dunes") {
             c.beginPath(); c.ellipse(x, base, h * 2.2, h * 0.7, 0, Math.PI, 0); c.fill();
         }
+    }
+
+    // A broadleaf tree with light on it (a block with "shade": true): a
+    // dark underside, the crown in its own colour, and a brighter cap on
+    // the side facing the sun or moon, so the trees look round and lit
+    // rather than cut out of flat paper (Angel, 2026-10-30). Still the
+    // same simple blobs as every other tree in the game.
+    function roundTreeShaded(c, x, base, h, colour, i) {
+        const side = lightX < x ? -1 : 1;
+        const lobes = [];
+        const count = 4 + Math.floor(rnd(i + 21) * 2);
+        for (let k = 0; k < count; k++) {
+            const across = (k / (count - 1) - 0.5) * h * 0.62 + (rnd(i * 5 + k) - 0.5) * h * 0.12;
+            const up = h * (0.42 + rnd(i * 3 + k + 2) * 0.22) + (1 - Math.abs(across) / (h * 0.4)) * h * 0.12;
+            lobes.push({ x: x + across, y: base - up, r: h * (0.2 + rnd(i + k * 9) * 0.1) });
+        }
+        // Trunk, peeking out under the crown.
+        c.fillStyle = mix(colour, "#1a140c", 0.3);
+        c.fillRect(x - Math.max(0.75, h * 0.022), base - h * 0.24, Math.max(1.5, h * 0.044), h * 0.24);
+        // The crown in shadow, then in its own colour, then a brighter top:
+        // each the same lobes, smaller and nudged toward the light, so what
+        // is left of the shadow is a rim on the far side and underneath.
+        // (Kept inside the crown by size alone: no clipping, which is slow.)
+        [[0, mix(colour, "#06100a", 0.3 * lightStrength), 1], [0.14, colour, 0.8], [0.3, mix(colour, lightColour, 0.2 * lightStrength), 0.55]].forEach(function (layer) {
+            c.fillStyle = layer[1];
+            c.beginPath();
+            lobes.forEach(function (b, k) {
+                if (layer[0] > 0.2 && rnd(i * 11 + k) < 0.3) return;
+                const r = b.r * layer[2], bx = b.x + side * b.r * layer[0], by = b.y - b.r * layer[0];
+                c.moveTo(bx + r, by); c.arc(bx, by, r, 0, 7);
+            });
+            c.fill();
+        });
     }
 
     function palm(c, x, base, h, colour, i) {
@@ -421,7 +476,9 @@ const VenueScenery = (function () {
             // A solid band under the trees so there are never gaps of sky.
             if (o.style !== "palms" && o.style !== "dunes") {
                 c.fillStyle = colour;
-                c.fillRect(from, base - h * 0.12, to - from, h * 0.12 + 1);
+                // (Taller for lit trees, so it hides the foot of their trunks.)
+                const band = shadeTrees ? 0.26 : 0.12;
+                c.fillRect(from, base - h * band, to - from, h * band + 1);
             }
             const step = o.style === "liveoak" ? h * 0.9 : o.style === "juniper" ? h * 0.5 : o.style === "palms" ? h * (0.55 + (o.gap || 0)) : o.style === "cypress" ? h * 0.22 : o.style === "dunes" ? h * 2.5 : h * 0.5;
             let i = 0;
@@ -526,6 +583,89 @@ const VenueScenery = (function () {
                 const style = o.cypress && rnd(i + 11) > 0.6 ? "cypress" : o.style;
                 tree(c, style, x, p.y - 1, h, hazed(o.colour, t * 0.35), i + 50 + (right ? 300 : 0));
             }
+        },
+        riverlight(c, o) {
+            // Light on a river's water (Angel, 2026-10-30: River Bend should
+            // look more polished). Goes before the banks ("reach"), which
+            // are painted over its edges:
+            //   - far off, the water mirrors the sky, so it is paler there;
+            //   - under the sun (or moon) a soft path of its light;
+            //   - along each bank, the dark reflection of its trees.
+            const strength = lightStrength;
+            const sky = c.createLinearGradient(0, horizonY, 0, waterY(0.55));
+            sky.addColorStop(0, skyAtHorizon + "88");
+            sky.addColorStop(1, skyAtHorizon + "00");
+            c.fillStyle = sky;
+            c.fillRect(0, horizonY, W, waterY(0.55) - horizonY);
+            // The path of light: a tall, thin glow from the horizon down.
+            const rgb = parseInt(lightColour.slice(1), 16);
+            const tint = "rgba(" + ((rgb >> 16) & 255) + "," + ((rgb >> 8) & 255) + "," + (rgb & 255) + ",";
+            const tall = B - horizonY, across = fw() * 0.22;
+            c.save();
+            c.translate(lightX, horizonY);
+            c.scale(across / tall, 1);
+            const glow = c.createRadialGradient(0, 0, 0, 0, 0, tall);
+            glow.addColorStop(0, tint + (0.36 * strength).toFixed(3) + ")");
+            glow.addColorStop(0.35, tint + (0.12 * strength).toFixed(3) + ")");
+            glow.addColorStop(1, tint + "0)");
+            c.fillStyle = glow;
+            c.fillRect(-tall, 0, tall * 2, tall);
+            c.restore();
+            // Each bank's trees reflected on the water beside it: a dark
+            // band, wider where the trees are big and close, in a few
+            // layers so it fades out toward the middle of the river.
+            const shadow = o.shadow || "#0a160e";
+            listOf(venue && venue.far).forEach(function (block) {
+                if (!Array.isArray(block) || block[0] !== "reach") return;
+                const shape = reachShape(block[1] || {});
+                const towardWater = shape.right ? -1 : 1;
+                // Below where the bank comes in from the edge of the
+                // picture, its trees are out of sight but still reflected:
+                // the band runs on along the bank's way out and down to
+                // the bottom.
+                const tail = [];
+                if (shape.out && (shape.out.x !== shape.edgeX || shape.out.y !== shape.edgeY)) tail.push(shape.out);
+                const last = tail.length ? tail[tail.length - 1] : { x: shape.edgeX, y: shape.edgeY };
+                if (last.y < B) tail.push({ x: last.x, y: B });
+                const PASSES = 9;
+                for (let pass = 0; pass < PASSES; pass++) {
+                    const size = Math.pow(1 - pass / PASSES, 0.8);
+                    c.fillStyle = shadow + "12";
+                    c.beginPath();
+                    const STEPS = 24;
+                    for (let k = tail.length - 1; k >= 0; k--) c.lineTo(tail[k].x, tail[k].y);
+                    for (let k = 0; k <= STEPS; k++) {
+                        const p = shape.at(k / STEPS);
+                        c.lineTo(p.x, p.y + (k === 0 ? 6 : 0));
+                    }
+                    for (let k = STEPS; k >= 0; k--) {
+                        const t = k / STEPS, p = shape.at(t);
+                        const reach = shape.treeTop * (1 - t * 0.85) * 0.95 * size;
+                        c.lineTo(p.x + towardWater * reach, p.y + reach * 0.3 * (1 - t));
+                    }
+                    const nearReach = shape.treeTop * 0.95 * size;
+                    tail.forEach(function (q) { c.lineTo(q.x + towardWater * nearReach, q.y + nearReach * 0.3); });
+                    c.closePath(); c.fill();
+                }
+            });
+            // A few faint streaks across the reflections, like the current
+            // stirring them, drawn sharp on top.
+            listOf(venue && venue.far).forEach(function (block) {
+                if (!Array.isArray(block) || block[0] !== "reach") return;
+                const shape = reachShape(block[1] || {});
+                const towardWater = shape.right ? -1 : 1;
+                c.strokeStyle = shadow + "26";
+                c.lineWidth = Math.max(1, 1.5 * K);
+                c.beginPath();
+                for (let k = 0; k < 9; k++) {
+                    const t = 0.05 + rnd(k + (shape.right ? 70 : 20)) * 0.7, p = shape.at(t);
+                    const reach = shape.treeTop * (1 - t * 0.85) * (0.7 + rnd(k + 5) * 0.4);
+                    const y = p.y + 3 + rnd(k + 33) * reach * 0.3 * (1 - t);
+                    c.moveTo(p.x + towardWater * reach * 0.5, y);
+                    c.lineTo(p.x + towardWater * reach * (1 + rnd(k + 8) * 0.3), y);
+                }
+                c.stroke();
+            });
         },
         bluff(c, o) {
             // Pale limestone ledges along the far bank, in steps, like the
@@ -2192,6 +2332,20 @@ const VenueScenery = (function () {
         ctx.restore();
     }
 
+    // Where the light comes from at this time of day: the sun, or the
+    // moon at night (fainter and cooler), for shaded trees and riverlight.
+    function setLight(look) {
+        const time = (look && look.time) || "day";
+        if (time === "night") {
+            lightX = W * 0.76; lightStrength = 0.45; lightColour = "#b8c8d8";
+        } else {
+            lightX = sunAt(W, horizonY, look && typeof look.clockMinutes === "number" ? look.clockMinutes : 12 * 60).x;
+            lightStrength = time === "day" ? 1 : 0.8;
+            lightColour = time === "day" ? "#e8e0a0" : "#f0b070";
+        }
+        if (look && (look.weather === "rain" || look.weather === "storm")) lightStrength *= 0.4;
+    }
+
     function listOf(blocks) {
         return Array.isArray(blocks) ? blocks : [];
     }
@@ -2207,6 +2361,7 @@ const VenueScenery = (function () {
             if (!painter) {
                 return;
             }
+            shadeTrees = table === FAR && (block[1] || {}).shade === true;
             if (table === NEAR && !NEAR_FULL_WIDTH.includes(block[0])) {
                 inCorner(function () { painter(context, block[1] || {}); });
             } else {
@@ -2220,7 +2375,9 @@ const VenueScenery = (function () {
         // skip names a block to leave out (one a tap toy is moving).
         paintFar: function (context, geometry, scene, look, skip) {
             bind(context, geometry, scene);
+            setLight(look);
             paintBlocks(FAR, context, scene.far, skip);
+            shadeTrees = false;
         },
         // Things close to you: painted once into the hidden near picture.
         paintNear: function (context, geometry, scene, look, skip) {
