@@ -223,9 +223,16 @@ const VenueScenery = (function () {
         // as it goes (out: where it leaves the screen, or meets the bottom
         // first), so it still looks up a river to its bend rather than out
         // over a lake. On a phone out is the bank's own start.
+        //
+        // Where the bank comes in at the side is spread a little wider than
+        // the frame on a wide screen (riverWidth), with the bend left where
+        // it is, so the river opens out toward you as it does on a phone
+        // rather than shrinking to a narrow canal between wide fields
+        // (Angel, 2026-10-30: it looked zoomed in on a phone and wrong when
+        // the window was stretched).
         const right = o.side === "right";
         const endX = frameX(o.end), edgeY = waterY(o.reach);
-        const edgeX = frameX(right ? 1 : 0), outerX = right ? W : 0;
+        const edgeX = (W - riverWidth()) / 2 + (right ? riverWidth() : 0), outerX = right ? W : 0;
         const cx = edgeX + (endX - edgeX) * 0.3, cy = horizonY + (edgeY - horizonY) * (o.bulge || 0.3);
         let out = { x: edgeX, y: edgeY };
         if (outerX !== edgeX && edgeX !== cx) {
@@ -240,6 +247,12 @@ const VenueScenery = (function () {
                 return { x: u * u * edgeX + 2 * u * t * cx + t * t * endX, y: u * u * edgeY + 2 * u * t * cy + t * t * horizonY };
             }
         };
+    }
+    // How wide the river's banks are laid out: the frame on a phone, and
+    // wider on a wide screen, up to RIVER_WIDTH_FOR_HEIGHT times its height.
+    const RIVER_WIDTH_FOR_HEIGHT = 1.7;
+    function riverWidth() {
+        return Math.min(W, Math.max(fw(), H * RIVER_WIDTH_FOR_HEIGHT));
     }
     function reachTreeHeight(shape, t, i) {
         return shape.treeTop * (1 - t * 0.8) * (0.75 + rnd(i + (shape.right ? 300 : 0)) * 0.5);
@@ -274,6 +287,117 @@ const VenueScenery = (function () {
             land.closePath();
         });
         return any ? land : null;
+    }
+
+    // Where the open water is across the picture at one height, between
+    // the reach banks (the same edges as reachLand, trees leaning out and
+    // all), so the things floating down the river and the animals in it
+    // stay on the water (Angel, 2026-10-30: the logs and the gator came in
+    // over the land and crossed back onto it). Each bank's edge is a list
+    // of points from the bend down toward you, worked out once per size.
+    let riverEdgesKey = "";
+    let riverEdgesList = [];
+    function riverEdges() {
+        const key = [W, H, B, horizonY].join(",");
+        if (key === riverEdgesKey && riverEdgesList.venue === venue) return riverEdgesList;
+        riverEdgesKey = key;
+        riverEdgesList = [];
+        riverEdgesList.venue = venue;
+        listOf(venue && venue.far).forEach(function (block) {
+            if (!Array.isArray(block) || block[0] !== "reach") return;
+            const shape = reachShape(block[1] || {});
+            const out = shape.right ? -1 : 1;
+            const points = [{ x: shape.endX + out * 4, y: horizonY - 2 }];
+            const STEPS = 40;
+            for (let k = STEPS; k >= 0; k--) {
+                const t = k / STEPS, p = shape.at(t);
+                const lean = shape.treeTop * (1 - t * 0.8) * 1.25 * 0.45;
+                points.push({ x: p.x + out * lean, y: Math.min(p.y + 3, shape.edgeY + 6) });
+            }
+            points.push({ x: shape.edgeX, y: shape.edgeY + 6 });
+            if (shape.out.x !== shape.edgeX) points.push({ x: shape.out.x, y: shape.out.y + 6 });
+            riverEdgesList.push({ right: shape.right, outerX: shape.outerX, points: points });
+        });
+        return riverEdgesList;
+    }
+    function edgeXAt(edge, y) {
+        const p = edge.points;
+        if (y <= p[0].y) return p[0].x;
+        for (let k = 1; k < p.length; k++) {
+            if (y <= p[k].y) {
+                const f = (y - p[k - 1].y) / Math.max(0.001, p[k].y - p[k - 1].y);
+                return lerp(p[k - 1].x, p[k].x, f);
+            }
+        }
+        // Nearer than the bank comes: the land runs on along the edge of
+        // the picture.
+        return edge.outerX;
+    }
+    // { left, right } in page pixels, or null when this place has no banks.
+    function riverSpan(y) {
+        const edges = riverEdges();
+        if (edges.length === 0) return null;
+        let left = 0, right = W;
+        edges.forEach(function (edge) {
+            const x = edgeXAt(edge, y);
+            if (edge.right) right = Math.min(right, x); else left = Math.max(left, x);
+        });
+        return { left: left, right: Math.max(left, right) };
+    }
+    // A river that flows toward you (a scene with "away"): things on it
+    // follow the current down from the bend, so they come from the bend,
+    // never from the land at the sides.
+    function flowsTowardYou() {
+        return !!(venue && venue.water && venue.water.flow && venue.water.away) && riverEdges().length > 0;
+    }
+    // How fast the current comes toward you: the same pace as the streaks
+    // on the water (paintWaterLines in water-scene.js).
+    function currentPace() {
+        return 0.06 * (venue.water.flow === true ? 1 : venue.water.flow);
+    }
+    // A spot on the water: lane runs 0 (left bank) to 1 (right bank), near
+    // 0 (at the bend) to 1 (the bottom of the stage). size is how much
+    // bigger than at the old fixed distance a thing there is drawn.
+    function onTheRiver(lane, near) {
+        const y = horizonY + (H - horizonY) * near * near;
+        const span = riverSpan(y);
+        const spread = (y - horizonY) / Math.max(1, H - horizonY);
+        return { x: lerp(span.left, span.right, lane), y: y, size: Math.min(1.7, 0.35 + spread * 3) };
+    }
+
+    // The pale mud edge of one reach bank (see FAR.reach): bits of mud
+    // and roots along the water's edge, bigger as they come closer, each
+    // one placed a little under its own width past the last so they
+    // always join up, and tilted with the bank.
+    function mudEdge(c, shape) {
+        const points = [];
+        for (let k = 0; k <= 80; k++) {
+            const p = shape.at(1 - k / 80);
+            points.push({ x: p.x, y: p.y + 1 });
+        }
+        if (shape.out.x !== shape.edgeX) points.push({ x: shape.out.x, y: shape.out.y + 1 });
+        const depth = Math.max(1, shape.edgeY - horizonY);
+        c.fillStyle = "rgba(150,140,100,0.55)";
+        let i = 0, k = 1, from = points[0], gap = 0;
+        while (k < points.length) {
+            const to = points[k], seg = Math.hypot(to.x - from.x, to.y - from.y);
+            const near = Math.min(1.6, Math.max(0, (from.y - horizonY) / depth));
+            const size = (near * 5 + 1) * K;
+            const step = Math.max(1, size * 0.85);
+            if (gap + seg < step) {
+                gap += seg; from = to; k++;
+                continue;
+            }
+            const f = (step - gap) / Math.max(0.001, seg);
+            const x = lerp(from.x, to.x, f), y = lerp(from.y, to.y, f);
+            // The bank's slope, folded to lie between flat and upright, and
+            // eased toward flat so the bits still read as lumps of mud.
+            let tilt = Math.atan2(to.y - from.y, to.x - from.x);
+            if (tilt > Math.PI / 2) tilt -= Math.PI; else if (tilt < -Math.PI / 2) tilt += Math.PI;
+            c.beginPath(); c.ellipse(x, y, size * (1 + rnd(i + 7)), size * 0.5, tilt * 0.2, 0, 7); c.fill();
+            i++;
+            from = { x: x, y: y }; gap = 0;
+        }
     }
 
     const FAR = {
@@ -341,18 +465,24 @@ const VenueScenery = (function () {
             c.fillStyle = o.ground;
             c.beginPath(); c.moveTo(edgeX, edgeY + 6); c.quadraticCurveTo(cx, cy, endX, horizonY);
             c.lineTo(edgeX, horizonY); c.closePath(); c.fill();
+            // An uneven pale edge of mud and roots where bank meets water,
+            // from the bend all the way down (out past the frame too on a
+            // wide screen). The bits are spaced by their own size and tilt
+            // with the bank, so they always overlap into one ragged edge:
+            // spaced evenly they drifted apart into a stack of flat plates
+            // wherever the bank ran steeply down (Angel, 2026-10-30, wide
+            // windows).
             const out = shape.out;
             if (out.x !== edgeX) {
-                // The run on out past the frame (see reachShape), with its
-                // own muddy edge and a row of the nearest, biggest trees.
+                // The run on out past the frame (see reachShape).
                 c.beginPath(); c.moveTo(edgeX, horizonY); c.lineTo(edgeX, edgeY + 6); c.lineTo(out.x, out.y + 6);
                 c.lineTo(shape.outerX, out.y + 6); c.lineTo(shape.outerX, horizonY); c.closePath(); c.fill();
-                const along = Math.hypot(out.x - edgeX, out.y - edgeY), steps = Math.ceil(along / (9 * K));
-                c.fillStyle = "rgba(150,140,100,0.55)";
-                for (let i = 0; i <= steps; i++) {
-                    const f = i / steps;
-                    c.beginPath(); c.ellipse(lerp(edgeX, out.x, f), lerp(edgeY, out.y, f) + 1, 6 * K * (1 + rnd(i + 7)), 3 * K, 0, 0, 7); c.fill();
-                }
+            }
+            mudEdge(c, shape);
+            if (out.x !== edgeX) {
+                // Out past the frame, a row of the nearest, biggest trees
+                // along the bank, and more dotted over the land behind.
+                const along = Math.hypot(out.x - edgeX, out.y - edgeY);
                 // Clumps of trees dotted over the land behind it, smaller
                 // further off, painted far ones first.
                 const from = Math.min(shape.outerX, edgeX), to = Math.max(shape.outerX, edgeX);
@@ -373,12 +503,6 @@ const VenueScenery = (function () {
                     const f = d / along;
                     tree(c, o.style, lerp(edgeX, out.x, f), lerp(edgeY, out.y, f) - 1, reachTreeHeight(shape, 0, i + 600), o.colour, i + 700 + (right ? 300 : 0));
                 }
-            }
-            // An uneven pale edge of mud and roots where bank meets water.
-            c.fillStyle = "rgba(150,140,100,0.55)";
-            for (let i = 0; i < 40; i++) {
-                const t = i / 39, p = at(t), size = ((1 - t) * 5 + 1) * K;
-                c.beginPath(); c.ellipse(p.x, p.y + 1, size * (1 + rnd(i + 7)), size * 0.5, 0, 0, 7); c.fill();
             }
             for (let i = 0; i < 22; i++) {
                 const share = i / 21;
@@ -909,6 +1033,20 @@ const VenueScenery = (function () {
         },
         debris(s) {
             ctx.fillStyle = "rgba(60,46,26,0.9)";
+            if (flowsTowardYou()) {
+                // Coming down from the bend toward you on the current,
+                // growing as they come closer, each in its own lane.
+                for (let i = 0; i < 3; i++) {
+                    const near = (s * currentPace() + i / 3 + 0.1) % 1;
+                    const lane = 0.3 + rnd(i + 20) * 0.4 + Math.sin(s * 0.3 + i * 2) * 0.04;
+                    const p = onTheRiver(lane, near);
+                    ctx.save(); ctx.globalAlpha = Math.min(1, near / 0.12);
+                    ctx.translate(p.x, p.y + Math.sin(s * 2 + i) * 1.5 * K * p.size); ctx.rotate(Math.sin(s * 0.5 + i) * 0.2); ctx.scale(K * p.size, K * p.size);
+                    if (i === 1) { ctx.fillRect(-12, -1.5, 24, 3); ctx.fillRect(4, -5, 1.5, 4); } else { ctx.beginPath(); ctx.ellipse(0, 0, 4, 2, 0, 0, 7); ctx.fill(); }
+                    ctx.restore();
+                }
+                return;
+            }
             for (let i = 0; i < 3; i++) {
                 const x = ((s * (14 + i * 5) * K + i * W * 0.37) % (W + 60 * K)) - 30 * K, y = waterY(0.12 + i * 0.12) + Math.sin(s * 2 + i) * 1.5 * K;
                 ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(s * 0.5 + i) * 0.2); ctx.scale(K, K);
@@ -1898,8 +2036,19 @@ const VenueScenery = (function () {
     function reptile(t, sz, snout) {
         // Just the eyes, nostrils and a bumpy back showing, gliding along
         // with a V of ripples behind: how gators and crocs really look.
-        const x = W * 0.2 + t * W * 0.5, y = waterY(0.13);
-        ctx.save(); ctx.translate(x, y); ctx.scale(sz, sz);
+        let x = W * 0.2 + t * W * 0.5, y = waterY(0.13), turn = 0;
+        ctx.save();
+        if (flowsTowardYou()) {
+            // On a river coming toward you: it rises in the water near the
+            // left bank, angles across and a little downstream, and sinks
+            // again before the right bank, never touching the land.
+            const lane = function (u) { return 0.22 + u * 0.56; }, near = function (u) { return 0.3 + u * 0.16; };
+            const p = onTheRiver(lane(t), near(t)), ahead = onTheRiver(lane(t + 0.02), near(t + 0.02));
+            x = p.x; y = p.y; sz *= p.size;
+            turn = Math.max(-0.35, Math.min(0.35, Math.atan2(ahead.y - p.y, ahead.x - p.x)));
+            ctx.globalAlpha = clamp01(Math.min(t, 1 - t) / 0.12);
+        }
+        ctx.translate(x, y); ctx.rotate(turn); ctx.scale(sz, sz);
         ctx.strokeStyle = "rgba(234,244,242,0.3)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-4, 0.5); ctx.lineTo(-40, -3); ctx.moveTo(-4, 1.5); ctx.lineTo(-40, 7); ctx.stroke();
         ctx.fillStyle = "#1c2214";
         ctx.beginPath(); ctx.ellipse(0, 0, 3, 2.2, 0, Math.PI, 0); ctx.fill();
@@ -1956,6 +2105,12 @@ const VenueScenery = (function () {
             water.rect(0, horizonY - 2, W, B - horizonY + 2);
             water.addPath(land);
             return water;
+        },
+        // The open water's { left, right } edges at height y (page pixels),
+        // between a river's banks, or null for a place without them.
+        riverSpan: function (geometry, scene, y) {
+            bind(null, geometry, scene || {});
+            return riverSpan(y);
         },
         hasNear: function (scene) {
             return listOf(scene && scene.near).length > 0;

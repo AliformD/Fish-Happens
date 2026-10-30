@@ -619,7 +619,17 @@ function createWaterScene(canvas, options) {
         }
     }
 
+    // The current, as a share of the water it crosses each second: how fast
+    // the streaks (and the ripples, on a river coming toward you) move.
+    function currentPace(water) {
+        return 0.06 * (water.flow === true ? 1 : water.flow);
+    }
+
     function paintWaterLines(horizonY, water, seconds) {
+        if (water.flow && water.away) {
+            paintRiverComingTowardYou(horizonY, water, seconds);
+            return;
+        }
         const speed = water.flow ? 3 : water.swell ? 1.4 : 1;
         const ROWS = 12;
         const ROWS_PER_BATCH = 3;
@@ -651,27 +661,7 @@ function createWaterScene(canvas, options) {
             context.stroke();
         }
 
-        // Looking up a river to where it bends (a scene with "away"): the
-        // current comes toward you, streaks growing as they come closer.
-        if (water.flow && water.away) {
-            const vanishX = frameX(water.away.vanish || 0.5);
-            context.strokeStyle = "rgba(234, 244, 242, 0.2)";
-            context.beginPath();
-            for (let index = 0; index < 16; index++) {
-                const scatter = (index * 0.618 + 0.13) % 1;
-                const near = (seconds * 0.06 * (water.flow === true ? 1 : water.flow) + scatter) % 1;
-                const y = horizonY + (stageHeight - horizonY) * near * near;
-                const spread = (y - horizonY) / Math.max(1, stageHeight - horizonY);
-                const x = vanishX + (((index * 0.377) % 1) - 0.5) * width * 1.1 * spread;
-                const length = 3 + 16 * spread;
-                const towardX = vanishX - x;
-                const towardY = horizonY - y;
-                const distance = Math.hypot(towardX, towardY) || 1;
-                context.moveTo(x, y);
-                context.lineTo(x + towardX / distance * length, y + towardY / distance * length);
-            }
-            context.stroke();
-        } else if (water.flow) {
+        if (water.flow) {
             // A river's current: short streaks sliding downstream.
             context.strokeStyle = "rgba(234, 244, 242, 0.16)";
             context.beginPath();
@@ -684,6 +674,73 @@ function createWaterScene(canvas, options) {
             }
             context.stroke();
         }
+    }
+
+    // Looking up a river to where it bends (a scene with "away"): the
+    // water comes toward you, so EVERYTHING on it does. The ripples drift
+    // down the picture on the current, spreading apart as they come closer
+    // and only bobbing up and down in place, and the streaks come down
+    // between the banks at the same pace (Angel, 2026-10-30: the streaks
+    // came toward you while the ripples slid side to side, which looked
+    // wrong). Nothing slides sideways.
+    function paintRiverComingTowardYou(horizonY, water, seconds) {
+        const pace = currentPace(water);
+        const ROWS = 12;
+        // A row's place down the picture, counted in rows: each row moves
+        // on by one at the current's pace, and a new one starts at the bend
+        // as the nearest goes off the bottom.
+        const rowsMoved = seconds * pace * Math.sqrt(150);
+        const firstId = -Math.floor(rowsMoved);
+        const along = rowsMoved - Math.floor(rowsMoved);
+        // The first row fades in at the bend; the rest go in three batches.
+        const batches = [[0, 0], [1, 3], [4, 6], [7, 9], [10, ROWS]];
+        for (const batch of batches) {
+            const middle = (batch[0] + batch[1]) / 2 + along;
+            const fadeIn = batch[0] === 0 ? along : 1;
+            context.strokeStyle = "rgba(234, 244, 242, " + ((0.06 + middle * 0.006) * fadeIn).toFixed(3) + ")";
+            context.beginPath();
+            for (let row = batch[0]; row <= batch[1]; row++) {
+                const place = row + along;
+                const y = horizonY + 8 + place * place * (height - horizonY) / 150;
+                if (y > height + 4) {
+                    break;
+                }
+                const id = row + firstId;
+                const amplitude = (0.8 + place * 0.35) * (0.6 + 0.4 * Math.cos(seconds * 1.2 + id));
+                const shape = id * 2.3;
+                context.moveTo(0, y + Math.sin(shape) * amplitude);
+                for (let x = 10; x < width + 10; x += 10) {
+                    const pointX = Math.min(x, width);
+                    context.lineTo(pointX, y + Math.sin(pointX * 0.045 + shape) * amplitude);
+                }
+            }
+            context.stroke();
+        }
+
+        // The streaks: the current itself, coming down from the bend,
+        // growing as they come closer, kept between the banks.
+        const vanishX = frameX(water.away.vanish || 0.5);
+        const geometry = look.scene ? sceneryGeometry(horizonY) : null;
+        context.strokeStyle = "rgba(234, 244, 242, 0.2)";
+        context.beginPath();
+        for (let index = 0; index < 16; index++) {
+            const scatter = (index * 0.618 + 0.13) % 1;
+            const near = (seconds * pace + scatter) % 1;
+            const y = horizonY + (stageHeight - horizonY) * near * near;
+            const spread = (y - horizonY) / Math.max(1, stageHeight - horizonY);
+            const lane = (index * 0.377) % 1;
+            const span = geometry ? VenueScenery.riverSpan(geometry, look.scene, y) : null;
+            const x = span
+                ? span.left + (span.right - span.left) * (0.08 + lane * 0.84)
+                : vanishX + (lane - 0.5) * width * 1.1 * spread;
+            const length = 3 + 16 * spread;
+            const towardX = vanishX - x;
+            const towardY = horizonY - y;
+            const distance = Math.hypot(towardX, towardY) || 1;
+            context.moveTo(x, y);
+            context.lineTo(x + towardX / distance * length, y + towardY / distance * length);
+        }
+        context.stroke();
     }
 
     function paintWeatherOverWater(horizonY, seconds) {
@@ -1388,7 +1445,13 @@ function createWaterScene(canvas, options) {
         // Out in the middle distance: far enough to be background, near
         // enough to see it is a fish. (Angel found it too far off at first.)
         const waterY = horizonY + (stageHeight - horizonY) * (0.16 + wildlife.lane * 0.14);
-        const x = width * wildlife.across;
+        let x = width * wildlife.across;
+        // Between a river's banks, it jumps out of the water, not the land.
+        const span = look.scene ? VenueScenery.riverSpan(sceneryGeometry(horizonY), look.scene, waterY) : null;
+        if (span) {
+            const room = Math.min(40 * size, (span.right - span.left) * 0.3);
+            x = span.left + room + (span.right - span.left - room * 2) * wildlife.across;
+        }
         const leapStart = 0.25;
         const leapLength = 0.9;
         const leap = (age - leapStart) / leapLength;
