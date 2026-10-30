@@ -66,6 +66,11 @@ const VenueScenery = (function () {
     // How much bigger than on a phone set-size things are drawn (see the
     // top of this file). 1 on every phone.
     let K = 1;
+    // The time of day of the picture being painted ("day", "dusk"...) and
+    // the clock in minutes after midnight, for blocks that light their
+    // sunny side and sit in the dark at night (the Nile's pyramids).
+    let paintTime = "day";
+    let paintClock = 12 * 60;
 
     function bind(context, geometry, scene) {
         ctx = context;
@@ -75,6 +80,8 @@ const VenueScenery = (function () {
         B = Math.max(H, geometry.bottom || H);
         venue = scene;
         skyAtHorizon = geometry.skyAtHorizon || skyAtHorizon;
+        paintTime = geometry.time || "day";
+        paintClock = typeof geometry.clockMinutes === "number" ? geometry.clockMinutes : 12 * 60;
         K = sceneScaleFor(fw());
     }
 
@@ -224,6 +231,108 @@ const VenueScenery = (function () {
             c.quadraticCurveTo(tx + Math.cos(a) * len * 0.6, ty + Math.sin(a) * len * 0.6 - len * 0.2, tx + Math.cos(a) * len, ty + Math.sin(a) * len * 0.5 + len * 0.25);
             c.stroke();
         }
+    }
+
+    // Where the light comes from, for things that show a sunny side and a
+    // shady side: the sun follows the clock across the sky (left at dawn,
+    // right at dusk, the same as the sky in water-scene.js), the moon sits
+    // up on the right at night. x is in page pixels; strength is how much
+    // brighter the sunny side is; colour is the light's own colour.
+    function light() {
+        if (paintTime === "night") return { x: W * 0.76, strength: 0.35, colour: "#c0d0e0" };
+        const dayShare = Math.max(0, Math.min(1, (paintClock / 60 - 5) / 15));
+        return {
+            x: W * (0.14 + 0.72 * dayShare),
+            strength: paintTime === "day" ? 1 : 0.8,
+            colour: paintTime === "day" ? "#fff0c8" : "#ffb070"
+        };
+    }
+    // How far a colour fades toward the sky by the time of day, on top of
+    // its distance haze: a lot at night, a little at dawn and dusk. Without
+    // it, light-coloured things (sand, mud brick) glow in the dark.
+    function dusky(colour, amount) {
+        const dark = paintTime === "night" ? 0.55 : paintTime === "day" ? 0 : 0.15;
+        return hazed(colour, Math.min(0.9, (amount || 0) + dark));
+    }
+
+    // A date palm drawn properly (a "palms" treeline with "full": true;
+    // Angel, 2026-10-30: the Nile's background was too small and simple):
+    // a tapered trunk with the rings of old leaf stumps, a full crown of
+    // feathery fronds, the back ones darker than the front, and bunches of
+    // dates under the crown.
+    function fullPalm(c, x, base, h, colour, trunk, dates, i) {
+        const lean = (rnd(i + 3) - 0.5) * h * 0.45;
+        const cx = x + lean * 0.2, cy = base - h * 0.6, tx = x + lean, ty = base - h;
+        const at = function (t) {
+            const u = 1 - t;
+            return { x: u * u * x + 2 * u * t * cx + t * t * tx, y: u * u * base + 2 * u * t * cy + t * t * ty };
+        };
+        // The trunk, wide at the foot, narrow at the top.
+        const width = function (t) { return Math.max(1.2, h * (0.05 - t * 0.022)); };
+        c.fillStyle = trunk;
+        c.beginPath();
+        for (let k = 0; k <= 10; k++) { const p = at(k / 10); c.lineTo(p.x - width(k / 10) / 2, p.y); }
+        for (let k = 10; k >= 0; k--) { const p = at(k / 10); c.lineTo(p.x + width(k / 10) / 2, p.y); }
+        c.closePath(); c.fill();
+        if (h > 30) {
+            c.strokeStyle = mix(trunk, "#000000", 0.35); c.lineWidth = Math.max(0.6, h * 0.008);
+            c.beginPath();
+            for (let t = 0.06; t < 0.95; t += 0.065) { const p = at(t), w = width(t) / 2; c.moveTo(p.x - w, p.y); c.lineTo(p.x + w, p.y - h * 0.008); }
+            c.stroke();
+        }
+        // The fronds: back ones first, darker, then the front ones.
+        const count = 10;
+        const front = mix(colour, "#b8d070", paintTime === "night" ? 0.04 : 0.16), back = mix(colour, "#000000", 0.18);
+        for (let pass = 0; pass < 2; pass++) {
+            for (let k = 0; k < count; k++) {
+                if ((k % 2) !== pass) continue;
+                const a = -Math.PI * 1.08 + k * (Math.PI * 1.16 / (count - 1)) + (rnd(i * 3 + k) - 0.5) * 0.25;
+                const len = h * (0.36 + rnd(i * 2 + k) * 0.16) * (pass ? 1 : 0.9);
+                const droop = 0.25 + rnd(i + k * 5) * 0.2;
+                const ex = tx + Math.cos(a) * len, ey = ty + Math.sin(a) * len * 0.5 + len * droop;
+                const qx = tx + Math.cos(a) * len * 0.55, qy = ty + Math.sin(a) * len * 0.6 - len * 0.15;
+                const spine = [];
+                for (let n = 0; n <= 8; n++) {
+                    const t = n / 8, u = 1 - t;
+                    spine.push({ x: u * u * tx + 2 * u * t * qx + t * t * ex, y: u * u * ty + 2 * u * t * qy + t * t * ey });
+                }
+                const leafColour = pass ? front : back;
+                const half = function (n) { return len * 0.075 * Math.sin(Math.PI * Math.min(0.95, n / 8 + 0.08)); };
+                c.fillStyle = leafColour;
+                c.beginPath();
+                for (let n = 0; n <= 8; n++) {
+                    const p = spine[n], q = spine[Math.min(8, n + 1)], r = spine[Math.max(0, n - 1)];
+                    const dx = q.x - r.x, dy = q.y - r.y, d = Math.hypot(dx, dy) || 1;
+                    c.lineTo(p.x - dy / d * half(n), p.y + dx / d * half(n));
+                }
+                for (let n = 8; n >= 0; n--) {
+                    const p = spine[n], q = spine[Math.min(8, n + 1)], r = spine[Math.max(0, n - 1)];
+                    const dx = q.x - r.x, dy = q.y - r.y, d = Math.hypot(dx, dy) || 1;
+                    c.lineTo(p.x + dy / d * half(n) * 0.6, p.y - dx / d * half(n) * 0.6);
+                }
+                c.closePath(); c.fill();
+                // Feathery leaflets hanging off the underside of the frond.
+                if (h > 24) {
+                    c.strokeStyle = leafColour; c.lineWidth = Math.max(0.7, h * 0.01); c.lineCap = "round";
+                    c.beginPath();
+                    for (let n = 2; n < 8; n++) {
+                        const p = spine[n], l = len * 0.12 * (1 - n / 10);
+                        c.moveTo(p.x, p.y); c.lineTo(p.x + Math.cos(a) * l * 0.6, p.y + l);
+                    }
+                    c.stroke();
+                }
+            }
+            if (pass === 0 && dates) {
+                // Bunches of dates, half hidden under the front fronds.
+                c.fillStyle = dates;
+                c.beginPath();
+                c.ellipse(tx - h * 0.04, ty + h * 0.05, h * 0.028, h * 0.05, 0.2, 0, 7);
+                c.ellipse(tx + h * 0.045, ty + h * 0.045, h * 0.025, h * 0.045, -0.2, 0, 7);
+                c.fill();
+            }
+        }
+        c.fillStyle = mix(colour, "#000000", 0.3);
+        c.beginPath(); c.arc(tx, ty, Math.max(1, h * 0.03), 0, 7); c.fill();
     }
 
     // Where a river bank's "reach" runs: from the screen edge, curving away
@@ -427,6 +536,10 @@ const VenueScenery = (function () {
             let i = 0;
             for (let x = from - step * 0.5; x < to + step; x += step * (0.7 + rnd(i) * 0.6), i++) {
                 const th = h * (0.7 + rnd(i + 99) * 0.45);
+                if (o.style === "palms" && o.full) {
+                    fullPalm(c, x, base, th, dusky(o.colour, 0.08), dusky(o.trunk || "#6a5434", 0.12), o.dates ? dusky(o.dates, 0.1) : null, i);
+                    continue;
+                }
                 tree(c, o.style, x, base, th, colour, i);
                 if (o.moss && o.style === "cypress") {
                     c.strokeStyle = "rgba(150,165,140,0.35)"; c.lineWidth = 1;
@@ -574,12 +687,158 @@ const VenueScenery = (function () {
             c.restore();
         },
         pyramids(c, o) {
-            const x = W * o.x, s = H * o.size, y = horizonY - H * 0.012;
-            c.fillStyle = hazed(o.colour, 0.45);
-            c.beginPath(); c.moveTo(x - s, y); c.lineTo(x, y - s * 0.9); c.lineTo(x + s, y); c.fill();
-            c.beginPath(); c.moveTo(x + s * 0.6, y); c.lineTo(x + s * 1.25, y - s * 0.62); c.lineTo(x + s * 1.9, y); c.fill();
-            c.fillStyle = hazed("#8a6a40", 0.5);
-            c.beginPath(); c.moveTo(x, y - s * 0.9); c.lineTo(x + s, y); c.lineTo(x + s * 0.35, y); c.fill();
+            // The three great pyramids of Giza across the river, the big
+            // one nearest (Angel, 2026-10-30: the Nile's background details
+            // were too small). Sized by the phone-shaped frame and placed in
+            // it, so they look the same on a phone and a wide screen. Each
+            // shows a sunny face and a shady face by where the sun is, rows
+            // of stone, and the middle one keeps a cap of its old white
+            // casing. Faint reflections of them lie on the water.
+            const s = fw() * o.size, y = horizonY - H * (o.lift === undefined ? 0.006 : o.lift);
+            const x0 = frameX(o.x), sun = light();
+            const three = [
+                // [across (in sizes), half-width, height, extra haze, cap]
+                [2.5, 0.42, 0.42, 0.22, false],
+                [1.45, 0.86, 0.9, 0.12, true],
+                [0, 1, 0.98, 0, false]
+            ];
+            // Little queens' pyramids by the smallest one.
+            [[3.05, 0.14], [3.3, 0.12], [3.52, 0.1]].forEach(function (q) {
+                const px = x0 + q[0] * s, hw = q[1] * s;
+                c.fillStyle = dusky(o.colour, 0.38);
+                c.beginPath(); c.moveTo(px - hw, y); c.lineTo(px, y - hw); c.lineTo(px + hw, y); c.fill();
+            });
+            const shapes = [];
+            three.forEach(function (p) {
+                const px = x0 + p[0] * s, hw = p[1] * s, hh = p[2] * s, haze = p[3] + 0.18;
+                const ridge = px + hw * 0.28, foot = y + hw * 0.05;
+                const sunny = sun.x < ridge ? "left" : "right";
+                const lit = dusky(mix(o.colour, sun.colour, 0.32 * sun.strength), haze);
+                const shade = dusky(mix(o.colour, "#4a3018", 0.42), haze);
+                const faces = [
+                    { side: "left", pts: [[px - hw, y], [px, y - hh], [ridge, foot]] },
+                    { side: "right", pts: [[ridge, foot], [px, y - hh], [px + hw, y]] }
+                ];
+                faces.forEach(function (f) {
+                    c.fillStyle = f.side === sunny ? lit : shade;
+                    c.beginPath(); f.pts.forEach(function (q) { c.lineTo(q[0], q[1]); }); c.closePath(); c.fill();
+                });
+                // Rows of stone: faint lines across each face.
+                c.strokeStyle = "rgba(60,40,20," + (0.18 - p[3] * 0.4).toFixed(2) + ")";
+                c.lineWidth = Math.max(0.5, s * 0.008);
+                c.beginPath();
+                for (let r = 1; r < 9; r++) {
+                    const t = r / 9, ly = y - hh * t, ry = foot - (foot - (y - hh)) * t;
+                    const lx = px - hw * (1 - t), rx = ridge + (px - ridge) * t, ex = px + hw * (1 - t);
+                    c.moveTo(lx, ly); c.lineTo(rx, ry); c.lineTo(ex, ly);
+                }
+                c.stroke();
+                if (p[4]) {
+                    // The white casing left on top of Khafre's pyramid.
+                    const t = 0.82;
+                    c.fillStyle = dusky(mix(o.colour, "#f6eedc", 0.55), haze);
+                    c.beginPath();
+                    c.moveTo(px - hw * (1 - t), y - hh * t); c.lineTo(px, y - hh);
+                    c.lineTo(px + hw * (1 - t), y - hh * t); c.lineTo(ridge + (px - ridge) * t, foot - (foot - (y - hh)) * t);
+                    c.closePath(); c.fill();
+                }
+                // A drift of sand along the foot.
+                c.fillStyle = dusky(mix(o.colour, "#e8d0a0", 0.25), haze + 0.05);
+                c.beginPath(); c.ellipse(px, y + 1, hw * 1.15, hw * 0.06, 0, Math.PI, 0); c.fill();
+                shapes.push({ px: px, hw: hw, hh: hh });
+            });
+            // Their reflections, very faint, upside down on the water.
+            c.fillStyle = dusky(mix(o.colour, "#000000", 0.1), 0.2);
+            c.globalAlpha = 0.08;
+            c.beginPath();
+            shapes.forEach(function (p) {
+                c.moveTo(p.px - p.hw, horizonY + 1); c.lineTo(p.px, horizonY + 1 + p.hh * 0.5); c.lineTo(p.px + p.hw, horizonY + 1);
+            });
+            c.fill();
+            c.globalAlpha = 1;
+        },
+        desert(c, o) {
+            // Sand dunes rolling away behind the far bank, in two rows: the
+            // back row paler and hazier, the front one with a sunlit crest
+            // and its foot in shade. (The Nile.)
+            const from = (o.from || 0) * W, to = (o.to === undefined ? 1 : o.to) * W;
+            [[1, 0.35, 0.3], [0.62, 0.15, 1.7]].forEach(function (row, n) {
+                const height = H * o.height * row[0], seed = row[2];
+                const ridge = function (x) {
+                    return horizonY - H * (o.lift || 0) - height * (0.55 + 0.3 * Math.sin(x * o.freq + seed) + 0.15 * Math.sin(x * o.freq * 2.7 + seed * 3));
+                };
+                const top = horizonY - height * 1.05;
+                const g = c.createLinearGradient(0, top, 0, horizonY);
+                g.addColorStop(0, dusky(mix(o.colour, "#f8e4b4", 0.3), row[1]));
+                g.addColorStop(0.5, dusky(o.colour, row[1]));
+                g.addColorStop(1, dusky(mix(o.colour, "#7a5a34", 0.3), row[1]));
+                c.fillStyle = g;
+                c.beginPath(); c.moveTo(from, horizonY);
+                for (let x = from; x <= to + 5; x += 5) c.lineTo(x, ridge(x));
+                c.lineTo(to, horizonY); c.closePath(); c.fill();
+                // A bright edge along the crest of the front row.
+                if (n === 1) {
+                    c.strokeStyle = dusky(mix(o.colour, "#fff4d8", 0.22), row[1] + 0.1);
+                    c.lineWidth = Math.max(0.8, 0.9 * K);
+                    c.beginPath();
+                    for (let x = from; x <= to + 5; x += 5) c.lineTo(x, ridge(x));
+                    c.stroke();
+                }
+            });
+        },
+        nilebank(c, o) {
+            // The green strip along the river (Angel, 2026-10-30): beyond it
+            // the desert, along it fields of crops, bushes and a mud-brick
+            // village with a minaret. Houses are sized like a phone's and
+            // grow on a bigger screen (K). At night a few windows are lit.
+            const h = H * o.height, top = horizonY - h, base = horizonY + 1;
+            // The fields, with a bumpy top of bushes and crops.
+            c.fillStyle = dusky(o.colour, 0.12);
+            c.beginPath(); c.moveTo(0, base);
+            for (let x = 0, i = 0; x <= W + 6; x += 4 * K, i++) c.lineTo(x, top + h * 0.35 * rnd(i + 40));
+            c.lineTo(W, base); c.closePath(); c.fill();
+            // Strips of different crops, lighter and yellower.
+            const crops = [mix(o.colour, "#a8b850", 0.35), mix(o.colour, "#d0c070", 0.3), mix(o.colour, "#000000", 0.15)];
+            for (let i = 0, x = 0; x < W; i++) {
+                const w = (14 + rnd(i + 60) * 30) * K;
+                c.fillStyle = dusky(crops[i % 3], 0.12);
+                c.fillRect(x, top + h * (0.45 + rnd(i + 61) * 0.15), w, h * 0.25);
+                x += w + rnd(i + 62) * 20 * K;
+            }
+            // The villages: clusters of flat-roofed mud-brick houses.
+            const sun = light();
+            listOf(o.villages).forEach(function (v, n) {
+                const vx = frameX(v), wall = dusky(o.houses || "#c8a670", 0.15);
+                const side = dusky(mix(o.houses || "#c8a670", "#5a3a20", 0.35), 0.15);
+                for (let k = 0; k < 6; k++) {
+                    const w = (8 + rnd(n * 20 + k) * 9) * K, hh = (6 + rnd(n * 20 + k + 5) * 6) * K;
+                    const x = vx + (k - 2.5) * 9 * K + (rnd(n * 20 + k + 9) - 0.5) * 6 * K, y = base - h * 0.2;
+                    c.fillStyle = wall; c.fillRect(x, y - hh, w, hh);
+                    c.fillStyle = side; c.fillRect(sun.x < x ? x + w * 0.72 : x, y - hh, w * 0.28, hh);
+                    // A little wall along the roof's edge, and a window.
+                    c.fillStyle = side; c.fillRect(x - 0.5 * K, y - hh - 1.2 * K, w + K, 1.2 * K);
+                    c.fillStyle = paintTime === "night" || paintTime === "dusk" ? (rnd(n + k * 3) > 0.4 ? "#f0c060" : "#20180e") : "rgba(40,28,16,0.7)";
+                    c.fillRect(x + w * 0.35, y - hh * 0.62, Math.max(1, 1.6 * K), Math.max(1, 2 * K));
+                }
+                if (n === 0) {
+                    // A mosque: a dome and a slim minaret beside it.
+                    const mx = vx + 30 * K, my = base - h * 0.2;
+                    c.fillStyle = wall;
+                    c.fillRect(mx - 8 * K, my - 9 * K, 16 * K, 9 * K);
+                    c.beginPath(); c.arc(mx, my - 9 * K, 6 * K, Math.PI, 0); c.fill();
+                    c.fillRect(mx + 10 * K, my - 28 * K, 3.2 * K, 28 * K);
+                    c.fillStyle = side;
+                    c.fillRect(mx + 9 * K, my - 21 * K, 5.2 * K, 1.4 * K);
+                    c.beginPath(); c.moveTo(mx + 9.6 * K, my - 28 * K); c.lineTo(mx + 11.6 * K, my - 33 * K); c.lineTo(mx + 13.6 * K, my - 28 * K); c.fill();
+                }
+            });
+            // The bank's reflection: a soft green band on the water.
+            const g = c.createLinearGradient(0, base, 0, base + h * 1.2);
+            g.addColorStop(0, dusky(mix(o.colour, "#000000", 0.25), 0.1) + "");
+            g.addColorStop(1, "rgba(0,0,0,0)");
+            c.globalAlpha = 0.35;
+            c.fillStyle = g; c.fillRect(0, base, W, h * 1.2);
+            c.globalAlpha = 1;
         },
         stilthouse(c, o) {
             const x = W * o.x, y = horizonY + 2, s = H * 0.022;
@@ -826,19 +1085,60 @@ const VenueScenery = (function () {
             }
         },
         papyrus(c, o) {
-            c.strokeStyle = o.colour; c.lineWidth = 1.6; c.beginPath();
-            const heads = [];
-            for (let i = 0; i < 16; i++) {
-                const x = W * 0.18 * rnd(i + 3), base = B + 2, h = H * (0.18 + rnd(i + 4) * 0.12) + B - H, tip = x + (rnd(i) - 0.4) * 30;
-                c.moveTo(x, base); c.quadraticCurveTo(x + 2, base - h * 0.5, tip, base - h); heads.push([tip, base - h]);
+            // A stand of papyrus at the water's edge (Angel, 2026-10-30:
+            // more polish): tall three-sided stems, thicker at the foot,
+            // each topped by a big round burst of thin rays that droop at
+            // the edges, with little brown flowers on the tips. Back stems
+            // darker, front ones lighter, and a clump of leaves at the foot.
+            // (Dimmer at night, so the lighter stems don't glow in the dark.)
+            const dim = lookTime === "night" ? 0.5 : lookTime === "day" ? 0 : 0.15;
+            const dark = mix(o.colour, "#06100a", 0.35 + dim * 0.5), light = mix(mix(o.colour, "#9ac85a", 0.3), "#06100a", dim);
+            const stems = [];
+            for (let i = 0; i < 18; i++) {
+                const x = W * 0.2 * rnd(i + 3), h = H * (0.17 + rnd(i + 4) * 0.15) + B - H;
+                stems.push({ x: x, base: B + 2, h: h, tip: x + (rnd(i) - 0.4) * 34, i: i, front: rnd(i + 70) });
             }
-            c.stroke();
-            // The mop-head tufts that make papyrus papyrus.
-            c.lineWidth = 1; c.beginPath();
-            heads.forEach(function (p) {
-                for (let k = 0; k < 9; k++) { const a = -Math.PI * (0.05 + k * 0.1); c.moveTo(p[0], p[1]); c.lineTo(p[0] + Math.cos(a) * 14, p[1] + Math.sin(a) * 9); }
+            stems.sort(function (a, b) { return a.front - b.front; });
+            stems.forEach(function (st) {
+                const colour = mix(dark, light, st.front);
+                const tx = st.tip, ty = st.base - st.h, mx = st.x + 2, my = st.base - st.h * 0.5;
+                // The stem, as a thin tapering wedge with a lit edge.
+                c.fillStyle = colour;
+                c.beginPath();
+                c.moveTo(st.x - 2.2, st.base); c.quadraticCurveTo(mx - 1.2, my, tx - 0.6, ty);
+                c.lineTo(tx + 0.6, ty); c.quadraticCurveTo(mx + 1.2, my, st.x + 2.2, st.base); c.closePath(); c.fill();
+                c.strokeStyle = mix(colour, "#d8f0a0", 0.25); c.lineWidth = 0.7;
+                c.beginPath(); c.moveTo(st.x - 1.4, st.base); c.quadraticCurveTo(mx - 0.8, my, tx - 0.4, ty); c.stroke();
+                // The burst of rays (the umbel).
+                const r = 15 + rnd(st.i + 80) * 8;
+                c.strokeStyle = mix(colour, "#c8e080", 0.2); c.lineWidth = 0.9; c.lineCap = "round";
+                c.beginPath();
+                const ends = [];
+                for (let k = 0; k < 26; k++) {
+                    const a = -Math.PI * 1.1 + k * (Math.PI * 1.2 / 25) + (rnd(st.i * 30 + k) - 0.5) * 0.12;
+                    const len = r * (0.75 + rnd(st.i + k * 7) * 0.35);
+                    const edge = Math.abs(Math.cos(a));
+                    const ex = tx + Math.cos(a) * len, ey = ty + Math.sin(a) * len * 0.8 + edge * edge * len * 0.45;
+                    c.moveTo(tx, ty);
+                    c.quadraticCurveTo(tx + Math.cos(a) * len * 0.6, ty + Math.sin(a) * len * 0.6, ex, ey);
+                    ends.push([ex, ey]);
+                }
+                c.stroke();
+                // Tiny flowers on the tips of some rays.
+                c.fillStyle = mix("#8a7a3a", "#06100a", dim);
+                c.beginPath();
+                ends.forEach(function (e, k) { if (rnd(st.i + k * 3) > 0.55) { c.moveTo(e[0] + 1.1, e[1]); c.arc(e[0], e[1], 1.1, 0, 7); } });
+                c.fill();
+                // The little bract cup the rays come out of.
+                c.fillStyle = mix(colour, "#000000", 0.2);
+                c.beginPath(); c.moveTo(tx - 2.5, ty - 1); c.lineTo(tx, ty + 4); c.lineTo(tx + 2.5, ty - 1); c.fill();
             });
-            c.stroke();
+            // Leaves bunched at the foot, in the water.
+            c.fillStyle = dark;
+            for (let i = 0; i < 9; i++) {
+                const x = W * 0.21 * rnd(i + 50), lean = (rnd(i + 51) - 0.5) * 30, h = 28 + rnd(i + 52) * 26;
+                c.beginPath(); c.moveTo(x - 4, B + 2); c.quadraticCurveTo(x + lean * 0.4, B - h * 0.6, x + lean, B - h); c.quadraticCurveTo(x + lean * 0.3 + 3, B - h * 0.5, x + 4, B + 2); c.fill();
+            }
         },
         lilypads(c) {
             for (let i = 0; i < 5; i++) {
@@ -1163,6 +1463,12 @@ const VenueScenery = (function () {
     function sailboat(s, kind) {
         const x = ((s * 6 * K) % (W + 120 * K)) - 60 * K, y = waterY(0.05) + Math.sin(s * 1.2) * 0.8 * K;
         grow(x, y);
+        if (kind === "felucca") {
+            ctx.translate(x, y);
+            feluccaBoat(0, 0);
+            ctx.restore();
+            return;
+        }
         ctx.fillStyle = "#3a2a1c"; ctx.beginPath(); ctx.moveTo(x - 14, y - 4); ctx.lineTo(x + 14, y - 4); ctx.lineTo(x + 10, y); ctx.lineTo(x - 11, y); ctx.fill();
         // The slanted triangle (lateen) sail of a felucca or a dhow.
         ctx.fillStyle = kind === "dhow" ? "#e6dcc4" : "#f0ece2";
@@ -1435,9 +1741,60 @@ const VenueScenery = (function () {
         ctx.restore();
     }
 
+    // How much bigger the felucca is drawn than the other little boats
+    // (Angel, 2026-10-30: the Nile's background details were too small).
+    const FELUCCA_SIZE = 1.35;
+
+    // A felucca, the Nile's sailing boat, at (0, 0) where its keel meets
+    // the water: a wooden hull with a painted stripe, a short mast, and the
+    // big slanted (lateen) sail hung from a long yard, with seams. flutter
+    // makes the sail ripple; sailor (a clock in seconds, or 0 for none)
+    // puts a waving sailor at the back.
+    function feluccaBoat(flutter, sailor) {
+        ctx.save();
+        ctx.scale(FELUCCA_SIZE, FELUCCA_SIZE);
+        const night = lookTime === "night";
+        // Its shadow on the water.
+        ctx.fillStyle = "rgba(10,14,8,0.3)";
+        ctx.beginPath(); ctx.ellipse(0, 1, 16, 2, 0, 0, 7); ctx.fill();
+        // The hull, its bow curving up at the front (right).
+        ctx.fillStyle = night ? "#2a2018" : "#5a3a22";
+        ctx.beginPath(); ctx.moveTo(-15, -5); ctx.lineTo(13, -5); ctx.quadraticCurveTo(17, -6, 18, -9);
+        ctx.quadraticCurveTo(15, 0, 9, 0); ctx.lineTo(-11, 0); ctx.quadraticCurveTo(-14, -1, -15, -5); ctx.fill();
+        ctx.fillStyle = night ? "#2a3a48" : "#2a6a9a";
+        ctx.fillRect(-14, -4.4, 28, 1.4);
+        // The mast and the long yard the sail hangs from.
+        ctx.strokeStyle = night ? "#1a140e" : "#3a2a1c"; ctx.lineCap = "round";
+        ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(3, -5); ctx.lineTo(3, -28); ctx.stroke();
+        ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-18, -5); ctx.lineTo(12 + flutter, -45 + Math.abs(flutter) * 0.5); ctx.stroke();
+        // The sail, bellied out a little.
+        ctx.fillStyle = night ? "#8a8c88" : "#f2ede0";
+        ctx.beginPath(); ctx.moveTo(-16, -6); ctx.lineTo(11 + flutter, -43 + Math.abs(flutter) * 0.5);
+        ctx.quadraticCurveTo(10 + flutter * 1.5, -22, 6, -6); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(120,100,70,0.18)";
+        ctx.beginPath(); ctx.moveTo(6, -6); ctx.quadraticCurveTo(10 + flutter * 1.5, -22, 11 + flutter, -43); ctx.lineTo(4, -12); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(120,100,70,0.35)"; ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        for (let k = 1; k < 4; k++) { ctx.moveTo(-16 + k * 5.5, -6); ctx.lineTo(-16 + k * 6.8 + flutter * k * 0.2, -6 - k * 9.5); }
+        ctx.stroke();
+        if (sailor) {
+            // The sailor at the back of the boat, waving.
+            ctx.fillStyle = "#3a2a1c";
+            ctx.fillRect(9, -10, 2.4, 6); ctx.beginPath(); ctx.arc(10.2, -11.6, 1.8, 0, 7); ctx.fill();
+            ctx.strokeStyle = "#3a2a1c"; ctx.lineWidth = 1.2; ctx.lineCap = "round"; ctx.beginPath();
+            ctx.moveTo(11, -9); ctx.lineTo(14 + Math.sin(sailor * 18) * 2.5, -15); ctx.stroke();
+        }
+        ctx.restore();
+    }
+
     // The boat for the felucca toy: the same shape the ambient one has.
     function sailboatAt(x, y, kind, flutter, facing, sailor) {
         ctx.save(); ctx.translate(x, y); ctx.scale(facing * K, K);
+        if (kind === "felucca") {
+            feluccaBoat(flutter, sailor);
+            ctx.restore();
+            return;
+        }
         ctx.fillStyle = "#3a2a1c"; ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(14, -4); ctx.lineTo(10, 0); ctx.lineTo(-11, 0); ctx.fill();
         ctx.fillStyle = kind === "dhow" ? "#e6dcc4" : "#f0ece2";
         ctx.beginPath(); ctx.moveTo(-16, -6); ctx.lineTo(10 + flutter, -40 + Math.abs(flutter) * 0.5); ctx.quadraticCurveTo(8 + flutter * 1.5, -22, 6, -6); ctx.fill();
@@ -1549,7 +1906,8 @@ const VenueScenery = (function () {
             box(s) {
                 if (!venue.ambient || venue.ambient[lookTime] !== "felucca") return null;
                 const x = feluccaX(s), y = waterY(0.05);
-                return { left: x - 18 * K, right: x + 16 * K, top: y - 42 * K, bottom: y + 2 * K };
+                const k = K * FELUCCA_SIZE;
+                return { left: x - 18 * k, right: x + 18 * k, top: y - 45 * k, bottom: y + 2 * k };
             },
             paint(pose, s) {
                 if (!venue.ambient || venue.ambient[lookTime] !== "felucca" || pose.phase === "rest") return;

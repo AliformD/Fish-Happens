@@ -309,7 +309,8 @@ function createWaterScene(canvas, options) {
 
     // What js/ui/venue-scenery.js needs to know about the picture.
     function sceneryGeometry(horizonY) {
-        return { width: width, height: stageHeight, bottom: height, horizonY: horizonY, skyAtHorizon: skyColours()[2] };
+        return { width: width, height: stageHeight, bottom: height, horizonY: horizonY, skyAtHorizon: skyColours()[2],
+            time: look.time, clockMinutes: look.clockMinutes };
     }
 
     function paintSky(context, horizonY) {
