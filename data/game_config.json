@@ -204,7 +204,10 @@
     "buy_basic_info_multiplier": 1.25,
     "buy_full_info_multiplier": 3,
     "min_price": 6,
-    "hints_kept": 3
+    "hints_kept": 3,
+    "_comment_favourite_setup": "A fish's favourite setup shows on its Journal card a piece at a time: its pieces are shared out over these catch counts, so a fish with three pieces shows one at each, and every piece is known at the last (Angel, 2026-10-30). Order: bait or lure on the hook, rig, lure, depth, time, weather. Buying full info before the card is fully known includes it; after that it can be bought on its own for buy_favourite_setup_multiplier x the fish's value.",
+    "favourite_setup_catches": [5, 20, 50],
+    "buy_favourite_setup_multiplier": 2
   },
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
   "bonuses": {

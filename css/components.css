@@ -3204,6 +3204,22 @@ input.field-input::placeholder {
     opacity: 0.6;
 }
 
+/* "What it needs" and "Favourite setup" each start with a small title and
+   some space, so the card reads as clear sections (Angel, 2026-10-30). */
+.journal-preferred-block {
+    margin-top: 14px;
+}
+
+.journal-section-title {
+    color: var(--colour-text);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.journal-section-title + .hint {
+    font-size: 0.8rem;
+}
+
 /* ---------------------------------------------------------------------------
    THE CATCH POP-UP (Angel, 2026-09-27)
    Front and centre the moment something is landed, with its size next to
