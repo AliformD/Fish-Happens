@@ -199,6 +199,10 @@ function createNewGameState(store) {
         // a catch. See buyJournalInfo in journal.js.
         journalInfoBought: {},
 
+        // Fish whose whole favourite setup was bought on its own, after the
+        // rest of the card was known. See buyFavouriteSetup in journal.js.
+        favouriteSetupBought: {},
+
         // Money in and out per in-game day, by category, for the screen
         // behind the money pill. See ledger.js.
         ledger: { days: [] },

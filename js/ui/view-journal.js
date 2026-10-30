@@ -165,9 +165,8 @@ function makeBiggestCatchBlock(app, catchable, journalEntry) {
 }
 
 /**
- * Real names for a perfect_setup field, in the order they get revealed.
- * Matches PERFECT_SETUP_REVEAL_ORDER in js/game/journal.js. (Roadmap 2,
- * phase 30.)
+ * Real names for a perfect_setup field. The reveal order is
+ * PERFECT_SETUP_REVEAL_ORDER in js/game/journal.js.
  */
 const PERFECT_SETUP_FIELD_LABELS = {
     rod: "Rod", line: "Line", hook: "Bait or lure", bait: "Bait", lure: "Lure", rig: "Rig", depth: "Depth",
@@ -175,54 +174,94 @@ const PERFECT_SETUP_FIELD_LABELS = {
 };
 
 /**
- * "What it prefers" - the perfect_setup facts revealed so far, in a fixed
- * reading order. Only for a catchable that has a perfect_setup at all, and
- * only the fields familiarity has actually revealed - an unrevealed field
- * is left out entirely rather than shown as a placeholder, the same "the
- * game never explains it" rule this whole screen already follows. Returns
- * null when there is nothing to show yet. (Roadmap 2, phase 30.)
+ * One favourite setup piece as words: a bait, lure or rig by its name,
+ * "Deep water", "Dusk or Night".
  */
-function makePerfectSetupBlock(app, catchable, journalEntry) {
-    if (!catchable.perfect_setup) {
-        return null;
-    }
-
-    const revealed = Array.isArray(journalEntry.revealedFields) ? journalEntry.revealedFields : [];
-    const rows = [];
-
-    for (const fieldName of PERFECT_SETUP_REVEAL_ORDER) {
-        // Saves from before 2026-10-17 learned a single "hook" (bait or
-        // lure); it now counts for both.
-        const learned = revealed.includes(fieldName)
-            || (revealed.includes("hook") && (fieldName === "bait" || fieldName === "lure"));
-        if (!learned || catchable.perfect_setup[fieldName] === undefined) {
-            continue;
+function describeFavouritePiece(app, fieldName, value) {
+    // A field can name one thing or a list where any one will do.
+    return [].concat(value).map(function (rawValue) {
+        if (fieldName === "depth") {
+            return capitaliseFirstLetter(rawValue) + " water";
         }
+        if (fieldName === "time" || fieldName === "weather") {
+            return capitaliseFirstLetter(readableId(rawValue));
+        }
+        const referenced = findById(app.store, rawValue);
+        return referenced ? referenced.name : capitaliseFirstLetter(readableId(rawValue));
+    }).join(" or ");
+}
 
-        // A field can name one thing or a list where any one will do.
-        const rawValues = [].concat(catchable.perfect_setup[fieldName]);
-        const displayValue = rawValues.map(function (rawValue) {
-            if (fieldName === "depth") {
-                return capitaliseFirstLetter(rawValue) + " water";
-            }
-            if (fieldName === "time" || fieldName === "weather") {
-                return capitaliseFirstLetter(readableId(rawValue));
-            }
-            const referenced = findById(app.store, rawValue);
-            return referenced ? referenced.name : rawValue;
-        }).join(" or ");
-
-        rows.push(makeStatRow(PERFECT_SETUP_FIELD_LABELS[fieldName], displayValue));
-    }
-
-    if (rows.length === 0) {
+/**
+ * "Favourite setup" - the pieces that make this fish much more likely to
+ * bite, shown a few at a time as it is caught more (5, 20 and 50 catches
+ * by default), all at once when bought. Pieces not learned yet are locked
+ * lines saying when they come, so the player can see there is more to
+ * work towards (Angel, 2026-10-30). Null for a fish with no favourite
+ * setup.
+ */
+function makeFavouriteSetupBlock(app, catchable) {
+    const pieces = listFavouriteSetupPieces(app.store, app.gameState, catchable);
+    if (pieces.length === 0) {
         return null;
     }
 
-    return makeBox("div", "journal-preferred-block", [
-        makeElement("p", "hint", "What it prefers, learned from catching it:"),
+    const rows = pieces.map(function (piece) {
+        return piece.isKnown
+            ? makeStatRow(PERFECT_SETUP_FIELD_LABELS[piece.fieldName] || capitaliseFirstLetter(piece.fieldName),
+                describeFavouritePiece(app, piece.fieldName, piece.value))
+            : makeStatRow("? ? ?", "Learned at " + piece.unlockAt + " catches", "stat-empty");
+    });
+
+    const children = [
+        makeElement("p", "journal-section-title", "Favourite setup"),
+        makeElement("p", "hint", "The more of it you match, the more often it bites."),
         makeBox("div", "stat-list", rows)
-    ]);
+    ];
+
+    const entry = getJournalEntry(app.gameState, catchable.id);
+    const count = entry ? entry.count : 0;
+    const nextPiece = pieces.find(piece => !piece.isKnown);
+    // Before the card is fully known, "What it needs" already says how many
+    // more catches to go - one countdown on the card is enough.
+    const phase = computeJournalPhase(app.store, app.gameState, catchable.id);
+    if (nextPiece && entry && nextPiece.unlockAt > count && phase >= 4) {
+        const catchesLeft = nextPiece.unlockAt - count;
+        children.push(makeElement("p", "hint",
+            "Catch it " + catchesLeft + " more " + (catchesLeft === 1 ? "time" : "times") + " to learn more."));
+    }
+    if (canBuyFavouriteSetup(app.store, app.gameState, catchable)) {
+        children.push(makeBuyFavouriteSetupButton(app, catchable));
+    }
+
+    return makeBox("div", "journal-preferred-block", children);
+}
+
+/**
+ * The button that pays to learn the rest of a fish's favourite setup, once
+ * the rest of its card is known.
+ */
+function makeBuyFavouriteSetupButton(app, catchable) {
+    const price = computeFavouriteSetupPrice(app.store, catchable);
+    const canAfford = app.gameState.money >= price;
+    const wrap = makeElement("div", "journal-buy");
+    wrap.appendChild(makeButton("Learn its favourite setup for " + formatMoney(price),
+        canAfford ? "secondary-button" : "secondary-button journal-buy-short",
+        function () {
+            if (!window.confirm("Pay " + formatMoney(price) + " to learn the rest of its favourite setup?")) {
+                return;
+            }
+            const result = buyFavouriteSetup(app.store, app.gameState, catchable.id);
+            if (!result.ok) {
+                window.alert(result.message);
+                return;
+            }
+            app.save();
+            app.refresh();
+        }));
+    if (!canAfford) {
+        wrap.appendChild(makeElement("p", "hint", "You need " + formatMoney(price - app.gameState.money) + " more."));
+    }
+    return wrap;
 }
 
 /**
@@ -242,7 +281,7 @@ function makeRequirementsBlock(app, catchable, phase, locationId) {
     });
 
     const children = [
-        makeElement("p", "hint", phase >= 4 ? "Everything it needs:" : "What it needs, so far:"),
+        makeElement("p", "journal-section-title", "What it needs"),
         makeBox("div", "stat-list", rows)
     ];
 
@@ -253,7 +292,7 @@ function makeRequirementsBlock(app, catchable, phase, locationId) {
         if (entry && catchesLeft > 0) {
             children.push(makeElement("p", "hint",
                 "Catch it " + catchesLeft + " more " + (catchesLeft === 1 ? "time" : "times")
-                + " to learn everything."));
+                + " to learn all it needs."));
         }
         children.push(makeBuyInfoButton(app, catchable, 4));
     }
@@ -268,7 +307,7 @@ function makeRequirementsBlock(app, catchable, phase, locationId) {
 function makeBuyInfoButton(app, catchable, targetPhase) {
     const price = computeJournalInfoPrice(app.store, catchable, targetPhase);
     const canAfford = app.gameState.money >= price;
-    const what = targetPhase >= 4 ? "Learn everything it needs"
+    const what = targetPhase >= 4 ? "Learn everything about it"
         : targetPhase === 3 ? "Learn what it is"
         : "Ask around about it";
 
@@ -353,7 +392,7 @@ function makeKnownCard(app, catchable, phase, locationId) {
         card.appendChild(makeElement("div", "journal-quickstats",
             journalEntry.count + (journalEntry.count === 1 ? " catch" : " catches")));
     } else {
-        card.appendChild(makeElement("div", "journal-quickstats", "Not caught yet - you paid for this info"));
+        card.appendChild(makeElement("div", "journal-quickstats", "Not caught yet - you paid to learn about it"));
         if (catchable.size_lb && typeof catchable.size_lb.max === "number") {
             card.appendChild(makeElement("p", "journal-size-context",
                 "They get up to " + formatWeightInPounds(catchable.size_lb.max) + "."));
@@ -367,10 +406,10 @@ function makeKnownCard(app, catchable, phase, locationId) {
     if (isCaught) {
         const firstLocationId = findFirstCaughtLocation(app.gameState, catchable.id);
         const firstLocation = firstLocationId ? findById(app.store, firstLocationId) : null;
+        // How many have been caught is already in the line under the name.
         const statRows = [
             makeStatRow("First found", "Day " + journalEntry.firstCaughtDay
-                + (firstLocation ? " at " + firstLocation.name : "")),
-            makeStatRow("Caught", journalEntry.count + (journalEntry.count === 1 ? " time" : " times"))
+                + (firstLocation ? " at " + firstLocation.name : ""))
         ];
         // Junk and treasure live in their own folder, not under a place, so
         // the card says every place it has turned up.
@@ -390,11 +429,14 @@ function makeKnownCard(app, catchable, phase, locationId) {
         card.appendChild(makeRequirementsBlock(app, catchable, phase, locationId));
     }
 
-    if (isCaught) {
-        const perfectSetupBlock = makePerfectSetupBlock(app, catchable, journalEntry);
-        if (perfectSetupBlock) {
-            card.appendChild(perfectSetupBlock);
+    if (isCaught || hasBoughtFavouriteSetup(app.gameState, catchable.id)) {
+        const favouriteSetupBlock = makeFavouriteSetupBlock(app, catchable);
+        if (favouriteSetupBlock) {
+            card.appendChild(favouriteSetupBlock);
         }
+    }
+
+    if (isCaught) {
 
         card.appendChild(makeButton(
             isExpanded ? "Hide the catch log" : "Catch log (" + journalEntry.conditionsSeen.length + ")",
@@ -440,7 +482,7 @@ function makeGlimpsedCard(app, catchable, locationId) {
 
     titleBlock.appendChild(makeElement("div", "journal-quickstats", record
         ? "Spotted " + record.count + (record.count === 1 ? " time" : " times") + ", never landed"
-        : "Never seen - you paid around the dock for this"));
+        : "Never seen - you asked around the dock about it"));
     top.appendChild(titleBlock);
     card.appendChild(top);
 

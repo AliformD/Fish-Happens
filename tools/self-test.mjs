@@ -69,6 +69,7 @@ const {
     recordCastAtLocation, joinWithOr,
     computeCompletion, computeCompletionByLocation, groupCatchablesByLocation, canTurnUpAtLocation,
     hasBeenCaught, recordCatch,
+    listFavouriteSetupPieces, getFavouriteSetupSteps, canBuyFavouriteSetup, buyFavouriteSetup, getJournalCardConfig,
     countMatchingPerfectSetupFields, perfectSetupFullyMatches,
     computeFamiliarityRank, computeFamiliarityBonusFraction,
     computeSizeRollModifiers, computeSpeciesBonus,
@@ -7219,28 +7220,55 @@ function makeLandedCatchResult(catchable, isPerfectMatch) {
     };
 }
 
-check("one field is revealed per rank-up, in PERFECT_SETUP_REVEAL_ORDER, and no more once the fish runs out",
-    (function () {
-        const state = createNewGameState(store);
-        const seenAfterEachCatch = [];
-        for (let castNumber = 1; castNumber <= 6; castNumber++) {
-            recordCatch(revealTestStore, state, makeLandedCatchResult(revealTestFish));
-            seenAfterEachCatch.push(state.journal[revealTestFish.id].revealedFields.slice());
-        }
-        return seenAfterEachCatch[0].length === 0   // catch 1: no rank-up yet
-            && seenAfterEachCatch[1].length === 1 && seenAfterEachCatch[1][0] === "bait"   // catch 2: R1
-            && seenAfterEachCatch[3].length === 2 && seenAfterEachCatch[3][1] === "depth"  // catch 4: R2
-            && seenAfterEachCatch[5].length === 2;  // catch 6: R3, nothing left to reveal
-    })(),
-    "still keeps advancing rank after running out of facts to reveal");
+function knownFavouritePieces(testStore, state, catchable) {
+    return listFavouriteSetupPieces(testStore, state, catchable)
+        .filter(piece => piece.isKnown).map(piece => piece.fieldName);
+}
+const favouriteStepsStore = { gameConfig: { journal_cards: { favourite_setup_catches: [5, 20, 50] } } };
+function stateWithCatches(catchable, count) {
+    const state = createNewGameState(store);
+    state.journal[catchable.id] = { count: count, revealedFields: [] };
+    return state;
+}
 
-check("reaching the fish's final rank still moves it there, even with nothing left to reveal",
+check("favourite setup pieces show at 5, 20 and 50 catches, hook bait first (Angel, 2026-10-30)",
     (function () {
-        const state = createNewGameState(store);
-        for (let castNumber = 1; castNumber <= 6; castNumber++) {
-            recordCatch(revealTestStore, state, makeLandedCatchResult(revealTestFish));
-        }
-        return computeFamiliarityRank(revealTestStore, state.journal[revealTestFish.id].count).name === "R3";
+        const fish = { id: "fav_three", perfect_setup: { depth: "deep", rig: "r1", bait: "b1" } };
+        const at = count => knownFavouritePieces(favouriteStepsStore, stateWithCatches(fish, count), fish).join(",");
+        return at(4) === "" && at(5) === "bait" && at(19) === "bait" && at(20) === "bait,rig"
+            && at(49) === "bait,rig" && at(50) === "bait,rig,depth";
+    })());
+
+check("a fish with six favourite pieces shows two at each step, all by the last",
+    (function () {
+        const fish = { id: "fav_six", perfect_setup: { line: "l1", bait: "b1", lure: "u1", rig: "r1",
+            depth: "deep", time: ["dusk"] } };
+        const at = count => knownFavouritePieces(favouriteStepsStore, stateWithCatches(fish, count), fish).join(",");
+        return at(5) === "bait,rig" && at(20) === "bait,rig,lure,depth" && at(50) === "bait,rig,lure,depth,time,line";
+    })());
+
+check("buying full Journal info, or the favourite setup on its own, shows every piece",
+    (function () {
+        const fish = { id: "fav_bought", perfect_setup: { depth: "deep", rig: "r1", bait: "b1" } };
+        const boughtFull = stateWithCatches(fish, 1);
+        boughtFull.journalInfoBought = { fav_bought: 4 };
+        const boughtFavourite = stateWithCatches(fish, 6);
+        boughtFavourite.favouriteSetupBought = { fav_bought: true };
+        return knownFavouritePieces(favouriteStepsStore, boughtFull, fish).length === 3
+            && knownFavouritePieces(favouriteStepsStore, boughtFavourite, fish).length === 3;
+    })());
+
+check("the favourite setup can be bought on its own only once the card is fully known by catching",
+    (function () {
+        const fish = store.lists.fish.find(candidate => listFavouriteSetupPieces(store, createNewGameState(store), candidate).length >= 3);
+        const early = stateWithCatches(fish, 2);
+        const later = stateWithCatches(fish, getJournalCardConfig(store).fullInfoCatches);
+        later.money = 1e9;
+        const result = buyFavouriteSetup(store, later, fish.id);
+        return !canBuyFavouriteSetup(store, early, fish)
+            && result.ok && knownFavouritePieces(store, later, fish).length
+                === listFavouriteSetupPieces(store, later, fish).length
+            && !canBuyFavouriteSetup(store, later, fish);
     })());
 
 check("a perfect catch reveals every field at once, regardless of rank",
@@ -7298,15 +7326,14 @@ check("bluegill still has exactly its Phase 29 perfect_setup shape, to test reve
         && typeof bluegill.perfect_setup.bait === "string"
         && typeof bluegill.perfect_setup.depth === "string");
 
-check("catching the real bluegill up past its first real rank-up reveals bait first",
+check("catching the real bluegill up to the first favourite step reveals bait first",
     (function () {
         const state = createNewGameState(store);
-        const secondRank = realFamiliarityRanks[1];
-        for (let count = 0; count < secondRank.count; count++) {
+        const firstStep = getFavouriteSetupSteps(store)[0];
+        for (let count = 0; count < firstStep; count++) {
             recordCatch(store, state, makeLandedCatchResult(bluegill));
         }
-        const revealed = state.journal[bluegill.id].revealedFields;
-        return revealed.length === 1 && revealed[0] === "bait";
+        return knownFavouritePieces(store, state, bluegill).join(",") === "bait";
     })());
 
 // ---------------------------------------------------------------------------
@@ -11768,10 +11795,11 @@ group("Bait, lure and rig boxes - every fish can be targeted (Angel, 2026-10-09)
             return clashes.length === 0;
         })());
 
-    check("the Journal's Bites on line names the Bait tab baits that fit",
+    check("the Journal's Bites on line just names the baits that fit (Angel, 2026-10-30)",
         (function () {
             const row = listFishRequirements(store, cichlid, creek).find(item => item.key === "bait_tags");
-            return !!row && row.value.includes("Bait tab") && row.value.includes("Crab") && row.value.includes("Mussel");
+            return !!row && !row.value.includes("Bait tab") && !/crustacean/i.test(row.value)
+                && row.value.includes("Crab") && row.value.includes("Mussel");
         })());
 }
 

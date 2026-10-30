@@ -1915,7 +1915,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 104,
+    "base_value": 134,
     "size_lb": {
       "min": 50,
       "max": 507
@@ -1960,7 +1960,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 26,
+    "base_value": 28,
     "size_lb": {
       "min": 20,
       "max": 154
@@ -3265,12 +3265,11 @@ defineContent("fish_cypress_creek_texas.json", [
         "cutbait",
         "minnow"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 10
     },
     "requires_at": {
       "river_bend": {
         "bait_tags": [
-          "soft_plastic",
           "swimbait",
           "spinner"
         ],
@@ -3632,10 +3631,17 @@ defineContent("fish_cypress_creek_texas.json", [
       "min": 10,
       "max": 200
     },
+    "fight_override": {
+      "min_fight_steps": 3,
+      "rod_pull_beats": 6,
+      "stamina": 9,
+      "stamina_recovery_rate": 5
+    },
     "description": "Older than the river it swims in. Armor-plated, ambush-built, and considerably larger than the boat.",
     "requires": {
       "locations": [
-        "cypress_creek_texas"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
         "mid",
@@ -3646,17 +3652,20 @@ defineContent("fish_cypress_creek_texas.json", [
         "night"
       ],
       "bait_tags": [
-        "cutbait",
-        "minnow",
-        "stinkbait"
+        "cutbait"
       ],
       "min_line_lb": 40
     },
     "perfect_setup": {
-      "bait": "shiner_bait",
-      "lure": "minnow_plastic_lure",
-      "rig": "slip_bobber_rig",
-      "depth": "mid"
+      "line": "heavy_braid_line",
+      "bait": "cut_bait",
+      "lure": "treble_hook",
+      "rig": "steel_predator_rig",
+      "depth": "deep",
+      "time": [
+        "dusk",
+        "night"
+      ]
     },
     "look": {
       "colours": {
@@ -3681,26 +3690,37 @@ defineContent("fish_cypress_creek_texas.json", [
       "min": 15,
       "max": 170
     },
-    "description": "A prehistoric filter-feeder with a paddle for a nose and no interest whatsoever in your lure - until, somehow, it bites anyway.",
+    "description": "A prehistoric filter-feeder with a paddle for a nose and no interest whatsoever in your lure.",
     "requires": {
       "locations": [
-        "cypress_creek_texas"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
-        "mid",
-        "deep"
+        "shallow",
+        "mid"
       ],
-      "bait_tags": [
-        "minnow",
-        "cutbait"
+      "rig_tags": [
+        "snag"
       ],
-      "min_line_lb": 30
+      "min_line_lb": 50
     },
     "perfect_setup": {
-      "bait": "dead_baitfish_bait",
-      "lure": "minnow_plastic_lure",
-      "rig": "weighted_hook_rig",
-      "depth": "mid"
+      "hook": "treble_hook",
+      "lure": "treble_hook",
+      "rig": "snagging_rig",
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "dawn",
+        "day"
+      ],
+      "weather": [
+        "clear",
+        "cloudy"
+      ]
     },
     "look": {
       "shape": "paddlefish",
@@ -15219,9 +15239,8 @@ defineContent("fish_river_bend.json", [
         "deep"
       ],
       "bait_tags": [
-        "worm",
         "cutbait",
-        "crustacean"
+        "stinkbait"
       ],
       "min_line_lb": 40
     },
@@ -15234,7 +15253,11 @@ defineContent("fish_river_bend.json", [
     },
     "perfect_setup": {
       "bait": "dead_baitfish_bait",
-      "rig": "three_way_rig",
+      "lure": "spoon_heavy_lure",
+      "rig": [
+        "three_way_rig",
+        "heavy_bottom_rig"
+      ],
       "depth": "deep"
     },
     "look": {
@@ -16271,7 +16294,14 @@ defineContent("game_config.json", {
     "buy_basic_info_multiplier": 1.25,
     "buy_full_info_multiplier": 3,
     "min_price": 6,
-    "hints_kept": 3
+    "hints_kept": 3,
+    "_comment_favourite_setup": "A fish's favourite setup shows on its Journal card a piece at a time: its pieces are shared out over these catch counts, so a fish with three pieces shows one at each, and every piece is known at the last (Angel, 2026-10-30). Order: bait or lure on the hook, rig, lure, depth, time, weather. Buying full info before the card is fully known includes it; after that it can be bought on its own for buy_favourite_setup_multiplier x the fish's value.",
+    "favourite_setup_catches": [
+      5,
+      20,
+      50
+    ],
+    "buy_favourite_setup_multiplier": 2
   },
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
   "bonuses": {
@@ -18116,7 +18146,7 @@ defineContent("lines.json", [
     "name": "Predator Braid",
     "tier": "lake",
     "material": "braid",
-    "strength_lb": 40,
+    "strength_lb": 60,
     "visibility": 3,
     "value": 582,
     "description": "Pike/muskie"
@@ -18126,8 +18156,8 @@ defineContent("lines.json", [
     "name": "Heavy Braid",
     "tier": "river",
     "material": "braid",
-    "strength_lb": 50,
-    "visibility": 3,
+    "strength_lb": 65,
+    "visibility": 2.5,
     "value": 786,
     "description": "Catfish"
   },
@@ -18550,10 +18580,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 300,
+    "unlock_cost": 150,
     "tier": "river",
     "gateway": true,
-    "travel_fee_same_tier": 25,
+    "travel_fee_same_tier": 10,
     "travel_fee_up_tier": 100,
     "sell_price_multiplier": 0.9,
     "description": "Slow brown water under old cypress. The current hides deeper channels.",
@@ -18675,7 +18705,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 275,
+    "unlock_cost": 200,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -18900,7 +18930,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1250,
+    "unlock_cost": 400,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -19009,7 +19039,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1300,
+    "unlock_cost": 800,
     "tier": "lake",
     "gateway": true,
     "travel_fee_same_tier": 100,
@@ -19123,7 +19153,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1200,
+    "unlock_cost": 900,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -19241,7 +19271,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 6000,
+    "unlock_cost": 5000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -19363,7 +19393,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 6575,
+    "unlock_cost": 3500,
     "tier": "ocean",
     "gateway": true,
     "travel_fee_same_tier": 300,
@@ -19481,7 +19511,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 3000,
+    "unlock_cost": 1500,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -19554,7 +19584,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 3975,
+    "unlock_cost": 2500,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -19675,7 +19705,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 3975,
+    "unlock_cost": 3500,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -21024,6 +21054,30 @@ defineContent("lures.json", [
       "ladyfish": 2.5,
       "snook": 2.5
     }
+  },
+  {
+    "id": "treble_hook",
+    "name": "Treble Hook",
+    "tier": "river",
+    "value": 10,
+    "description": "A treble hook is a specialized fishing hook that features three points (barbs) attached to a single common shank in a triangular formation",
+    "tags": [],
+    "depth_bonus": [
+      "deep"
+    ],
+    "depth_lock": [
+      "mid",
+      "deep"
+    ],
+    "family_weight_mods": {
+      "sturgeon": 1.5,
+      "shark": 1,
+      "deepsea_shark": 2,
+      "gar": 4,
+      "pike": 1.5
+    },
+    "size": "large",
+    "end_look": "live_bait"
   }
 ]);
 
@@ -22245,6 +22299,19 @@ defineContent("rigs.json", [
     "value": 0,
     "excluded_from_boxes": true,
     "description": "A bent hook and a mismatched split shot, tied on by somebody in a hurry."
+  },
+  {
+    "id": "snagging_rig",
+    "name": "Snagging Rig",
+    "value": 8,
+    "description": "a specialized fishing setup designed to externally impale or \"snag\" fish in the body rather than catching them in the mouth with bait",
+    "tags": [
+      "snag"
+    ],
+    "depth_bonus": [
+      "shallow",
+      "mid"
+    ]
   }
 ]);
 
@@ -23802,7 +23869,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "river_tackle_box",
     "name": "River Tackle Box",
-    "cost": 60,
+    "cost": 50,
     "tier": "river",
     "art": "river_plastic_box",
     "slots": 1,

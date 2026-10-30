@@ -39,12 +39,12 @@ function makeConditionKey(conditions) {
 }
 
 /**
- * The fixed order perfect_setup fields get revealed in, one per rank-up. A
- * fish only ever gives away facts it actually has - a field it does not
- * name is simply skipped, never revealed as a placeholder. (Roadmap 2,
- * phase 30.)
+ * The fixed order a fish's favourite setup (perfect_setup) pieces get
+ * revealed in: what goes on the hook, the rig, the lure, then where and
+ * when (Angel, 2026-10-30). A fish only ever gives away pieces it actually
+ * has - a field it does not name is simply skipped.
  */
-const PERFECT_SETUP_REVEAL_ORDER = ["hook", "bait", "lure", "rig", "depth", "time", "weather", "rod", "line"];
+const PERFECT_SETUP_REVEAL_ORDER = ["hook", "bait", "rig", "lure", "depth", "time", "weather", "line", "rod"];
 
 /**
  * Which familiarity rank a catch count has reached - the highest rank in
@@ -142,43 +142,138 @@ function isVenueMastered(store, gameState, locationId) {
 }
 
 /**
- * Reveals perfect_setup facts as familiarity grows. A perfect catch reveals
- * every field the species names outright, regardless of rank - "landing one
- * with the full perfect setup by luck." Otherwise, one rank-up reveals
- * exactly one not-yet-revealed field, in PERFECT_SETUP_REVEAL_ORDER; a
- * species with fewer facts than ranks simply runs out early while still
- * climbing the ladder. Does nothing for a catchable with no perfect_setup
- * at all. (Roadmap 2, phase 30.)
+ * A perfect catch - landing one with its whole favourite setup, by luck or
+ * on purpose - reveals every piece outright, whatever the catch count.
+ * Everything else is revealed by catch count; see listFavouriteSetupPieces.
+ * Does nothing for a catchable with no perfect_setup at all.
  */
-function revealPerfectSetupProgress(store, catchResult, entry, countBefore) {
+function revealPerfectSetupProgress(store, catchResult, entry) {
     const perfectSetup = catchResult.catchable.perfect_setup;
     if (!perfectSetup) {
         return;
     }
 
-    // Self-heals a journal entry written before this phase existed, rather
-    // than requiring a save migration - this whole roadmap's standing rule.
+    // Self-heals a journal entry written before this existed, rather than
+    // requiring a save migration.
     if (!Array.isArray(entry.revealedFields)) {
         entry.revealedFields = [];
     }
 
     if (catchResult.isPerfectSetupMatch) {
         entry.revealedFields = listPerfectSetupFields(perfectSetup);
-        return;
+    }
+}
+
+/**
+ * The catch counts that each reveal more of a fish's favourite setup
+ * (game_config journal_cards.favourite_setup_catches), lowest first.
+ */
+function getFavouriteSetupSteps(store) {
+    const steps = ((store.gameConfig || {}).journal_cards || {}).favourite_setup_catches;
+    const clean = Array.isArray(steps)
+        ? steps.filter(step => typeof step === "number" && step > 0).sort((a, b) => a - b)
+        : [];
+    return clean.length > 0 ? clean : [5, 20, 50];
+}
+
+/**
+ * True when the player paid to learn this fish's whole favourite setup:
+ * bought the full Journal info before catching it 5 times, or bought the
+ * favourite setup on its own afterwards.
+ */
+function hasBoughtFavouriteSetup(gameState, contentId) {
+    return ((gameState.journalInfoBought || {})[contentId] || 0) >= 4
+        || !!(gameState.favouriteSetupBought || {})[contentId];
+}
+
+/**
+ * A fish's favourite setup, piece by piece, in PERFECT_SETUP_REVEAL_ORDER,
+ * and whether the player knows each one yet. The pieces are shared out
+ * over the catch steps (5, 20, 50 by default): a fish with three pieces
+ * shows one per step, one with six shows two per step, so every fish is
+ * fully known at the last step (Angel, 2026-10-30). A piece is also known
+ * once a perfect catch or an old save revealed it, or once it was bought.
+ *
+ * Returns [{ fieldName, value, isKnown, unlockAt }] - empty for a fish with
+ * no favourite setup. unlockAt is the catch count that reveals it.
+ */
+function listFavouriteSetupPieces(store, gameState, catchable) {
+    const perfectSetup = catchable ? catchable.perfect_setup : null;
+    if (!perfectSetup) {
+        return [];
     }
 
-    const rankBefore = computeFamiliarityRank(store, countBefore);
-    const rankAfter = computeFamiliarityRank(store, entry.count);
-    if (rankAfter.rankIndex <= rankBefore.rankIndex) {
-        return;
-    }
+    const fieldNames = PERFECT_SETUP_REVEAL_ORDER.filter(fieldName => perfectSetup[fieldName] !== undefined);
+    const steps = getFavouriteSetupSteps(store);
+    const entry = getJournalEntry(gameState, catchable.id);
+    const count = entry ? entry.count : 0;
+    const revealed = entry && Array.isArray(entry.revealedFields) ? entry.revealedFields : [];
+    const bought = hasBoughtFavouriteSetup(gameState, catchable.id);
 
-    for (const fieldName of PERFECT_SETUP_REVEAL_ORDER) {
-        if (perfectSetup[fieldName] !== undefined && !entry.revealedFields.includes(fieldName)) {
-            entry.revealedFields.push(fieldName);
-            return;
+    return fieldNames.map(function (fieldName, index) {
+        // The first step whose share of the pieces reaches this one.
+        let stepIndex = 0;
+        while (stepIndex < steps.length - 1
+            && Math.ceil(fieldNames.length * (stepIndex + 1) / steps.length) <= index) {
+            stepIndex += 1;
         }
+        const unlockAt = steps[stepIndex];
+        // Saves from before 2026-10-17 learned a single "hook" (bait or
+        // lure); it still counts for both.
+        const revealedBefore = revealed.includes(fieldName)
+            || (revealed.includes("hook") && (fieldName === "bait" || fieldName === "lure"));
+        return {
+            fieldName: fieldName,
+            value: perfectSetup[fieldName],
+            isKnown: bought || revealedBefore || count >= unlockAt,
+            unlockAt: unlockAt
+        };
+    });
+}
+
+/**
+ * Can the player pay to learn the rest of this fish's favourite setup on
+ * its own? Only once the card is fully known by catching it - before that,
+ * "Learn everything about it" already includes the favourite setup.
+ */
+function canBuyFavouriteSetup(store, gameState, catchable) {
+    const pieces = listFavouriteSetupPieces(store, gameState, catchable);
+    return pieces.some(piece => !piece.isKnown)
+        && computeJournalPhase(store, gameState, catchable.id) >= 4;
+}
+
+/**
+ * What learning a fish's whole favourite setup costs, as a share of the
+ * fish's value (journal_cards.buy_favourite_setup_multiplier).
+ */
+function computeFavouriteSetupPrice(store, catchable) {
+    const config = getJournalCardConfig(store);
+    return Math.max(config.minPrice, Math.round(estimateFishValue(store, catchable) * config.favouriteSetupMultiplier));
+}
+
+/**
+ * Pays to learn the rest of a fish's favourite setup. Returns
+ * { ok, message }.
+ */
+function buyFavouriteSetup(store, gameState, contentId) {
+    const catchable = store.byId[contentId];
+    if (!catchable || !canBuyFavouriteSetup(store, gameState, catchable)) {
+        return { ok: false, message: "There is nothing more to learn about what it likes." };
     }
+
+    const price = computeFavouriteSetupPrice(store, catchable);
+    if (gameState.money < price) {
+        return { ok: false, message: "You need " + formatMoney(price - gameState.money) + " more." };
+    }
+
+    gameState.money -= price;
+    recordMoney(gameState, "spent", "journal", price);
+    if (!gameState.favouriteSetupBought) {
+        gameState.favouriteSetupBought = {};
+    }
+    gameState.favouriteSetupBought[contentId] = true;
+
+    return { ok: true, message: "Paid " + formatMoney(price) + " to learn its favourite setup.", price: price };
 }
 
 /**
@@ -219,7 +314,6 @@ function recordCatch(store, gameState, catchResult) {
     }
 
     const entry = gameState.journal[contentId];
-    const countBefore = entry.count;
     entry.count += 1;
 
     let isPersonalBest = false;
@@ -262,7 +356,7 @@ function recordCatch(store, gameState, catchResult) {
         });
     }
 
-    revealPerfectSetupProgress(store, catchResult, entry, countBefore);
+    revealPerfectSetupProgress(store, catchResult, entry);
 
     return { isFirstEver: isFirstEver, isPersonalBest: isPersonalBest };
 }
@@ -624,7 +718,8 @@ function getJournalCardConfig(store) {
         basicInfoMultiplier: numberOr(config.buy_basic_info_multiplier, 1.25),
         fullInfoMultiplier: numberOr(config.buy_full_info_multiplier, 3),
         minPrice: numberOr(config.min_price, 6),
-        hintsKept: numberOr(config.hints_kept, 3)
+        hintsKept: numberOr(config.hints_kept, 3),
+        favouriteSetupMultiplier: numberOr(config.buy_favourite_setup_multiplier, 2)
     };
 }
 
@@ -899,12 +994,18 @@ function listFishRequirements(store, catchable, locationId) {
         rows.push({ key: "depth", label: "Depth", value: joinWords(requires.depth) + " water" });
     }
     if (Array.isArray(requires.bait_tags) && requires.bait_tags.length > 0) {
-        // Every bait is on the Shop's Bait tab at every venue, so name the
-        // ones that fit - the easy way to go after this fish (Angel,
-        // 2026-10-09, a crustacean fish at the creek looked untargetable).
-        const shopBaits = listBaitsWithAnyTag(store, requires.bait_tags);
-        rows.push({ key: "bait_tags", label: "Bites on", value: joinWords(requires.bait_tags)
-            + (shopBaits.length > 0 ? ". On the Bait tab: " + shopBaits.join(", ") : "") });
+        // Just the baits that fit, by name - every one is on the Shop's Bait
+        // tab at every venue (Angel, 2026-10-30: say the bait, not where it
+        // is sold). A tag no bait carries is a kind of lure.
+        const baitNames = listBaitsWithAnyTag(store, requires.bait_tags);
+        const lureOnlyTags = requires.bait_tags.filter(tag => listBaitsWithAnyTag(store, [tag]).length === 0);
+        const lureWords = lureOnlyTags.length > 0
+            ? "any " + joinWithOr(lureOnlyTags.map(tag => readableId(tag))) + " lure"
+            : "";
+        const value = baitNames.length > 0
+            ? baitNames.join(", ") + (lureWords ? ", or " + lureWords : "")
+            : capitaliseFirstLetter(lureWords);
+        rows.push({ key: "bait_tags", label: "Bites on", value: value });
     }
     if (Array.isArray(requires.rig_tags) && requires.rig_tags.length > 0) {
         rows.push({ key: "rig_tags", label: "Rig", value: requires.rig_tags
