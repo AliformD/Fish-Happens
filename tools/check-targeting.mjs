@@ -18,7 +18,9 @@
 // and quiet enough, and a boat if the depth needs one.
 //
 // It compares how often the fish bit with game_config targeting.
-// one_in_by_rarity (uncommon 1 in 3, rare 1 in 8, epic 1 in 15...) and flags:
+// full_match_one_in_by_rarity (or one_in_by_rarity for a rarity it leaves
+// out) - the odds for a player who fishes exactly a fish's way in its
+// conditions - and flags:
 //   OFF TARGET  - more than 40% away from the target either way.
 //   NO SETUP    - the fish has no perfect_setup, so it can't be targeted.
 //   CAN'T BUILD - its perfect_setup can't be fished there at all (wrong
@@ -48,6 +50,7 @@ const loadResult = loadAllContentFiles();
 const validation = validateAllContent(loadResult.rawFiles, dataFileProblems.concat(loadResult.loadProblems));
 const store = buildContentStore(validation.acceptedByFile, validation.vocabulary);
 const oneInByRarity = (store.gameConfig.targeting || {}).one_in_by_rarity || {};
+const fullMatchOneInByRarity = (store.gameConfig.targeting || {}).full_match_one_in_by_rarity || {};
 const noCeilingRarities = (store.gameConfig.targeting || {}).no_ceiling_rarities || [];
 
 function listOf(value) {
@@ -155,7 +158,7 @@ function measure(fish, locationId, depthIndex) {
     const instead = Object.entries(otherBites).sort((a, b) => b[1] - a[1]).slice(0, 4)
         .map(([otherId, count]) => otherId + " " + Math.round(count / castCount * 100) + "%").join(", ")
         + (Object.keys(ownRefusals).length ? "; it refused: " + JSON.stringify(ownRefusals) : "");
-    const oneIn = oneInByRarity[fish.rarity];
+    const oneIn = fullMatchOneInByRarity[fish.rarity] || oneInByRarity[fish.rarity];
     const rate = bites / castCount;
     const ratio = rate * oneIn;
     const setupWords = [wanted.bait || wanted.lure, wanted.rig].filter(Boolean).map(item => item.name)
