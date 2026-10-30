@@ -238,7 +238,19 @@ const VenueScenery = (function () {
             for (let k = -2; k <= 2; k++) { c.moveTo(x + k * h * 0.25, base - h * 0.3); c.lineTo(x + k * h * 0.35, base); }
             c.stroke();
         } else if (style === "dunes") {
+            // A sand dune on the island across the inlet: lit on the left,
+            // shaded on the right, with sea oats along its top.
             c.beginPath(); c.ellipse(x, base, h * 2.2, h * 0.7, 0, Math.PI, 0); c.fill();
+            c.fillStyle = mix(colour, "#1a1e1a", 0.22);
+            c.beginPath(); c.moveTo(x + h * 0.3, base - h * 0.68); c.quadraticCurveTo(x + h * 1.6, base - h * 0.55, x + h * 2.2, base);
+            c.lineTo(x + h * 0.9, base); c.quadraticCurveTo(x + h * 0.9, base - h * 0.4, x + h * 0.3, base - h * 0.68); c.fill();
+            c.strokeStyle = mix(colour, "#3a4a2a", 0.6); c.lineWidth = Math.max(0.8, h * 0.06);
+            c.beginPath();
+            for (let k = 0; k < 7; k++) {
+                const gx = x + (rnd(i * 9 + k) - 0.5) * h * 2.4, top = base - h * 0.7 * Math.sqrt(Math.max(0, 1 - Math.pow((gx - x) / (h * 2.2), 2)));
+                c.moveTo(gx, top + 1); c.lineTo(gx + (rnd(k + i) - 0.3) * h * 0.25, top - h * (0.25 + rnd(i + k * 5) * 0.2));
+            }
+            c.stroke();
         }
     }
 
@@ -578,11 +590,58 @@ const VenueScenery = (function () {
         }
     }
 
+    // How a colour looks at this time of day: as it is in the day, darker
+    // toward night.
+    function afterDark(colour) {
+        return mix(colour, "#06121a", { night: 0.7, dusk: 0.4, dawn: 0.3 }[lookTime] || 0);
+    }
+
+    // Where the far jetty runs ({ at, length }). at(t) is a point on its
+    // waterline, t = 0 off the right edge to 1 at its tip, with s its share
+    // of the way down the water (how near it is) and crest how high the
+    // rocks stand there. The tip sits in the phone-shaped frame, so a wide
+    // screen sees the same jetty, just running further in from the side.
+    function jettyLine(o) {
+        const nx = W * (o.from || 1.05), ny = waterY(o.near || 0.46);
+        const tx = frameX(o.to || 0.32), ty = waterY(o.tip || 0.03);
+        return {
+            length: Math.hypot(nx - tx, ny - ty),
+            at: function (t) {
+                const x = nx + (tx - nx) * t, y = ny + (ty - ny) * t, share = (y - horizonY) / (H - horizonY);
+                return { x: x, y: y, s: share, crest: H * 0.26 * share };
+            }
+        };
+    }
+    // The jetty's rocks, as land the ripples stay off, or null.
+    function jettyLand(scene) {
+        const block = listOf(scene.far).find(function (b) { return Array.isArray(b) && b[0] === "jetty"; });
+        if (!block) return null;
+        const line = jettyLine(block[1] || {}), land = new Path2D();
+        for (let k = 0; k <= 40; k++) { const p = line.at(k / 40); land.lineTo(p.x, p.y - p.crest * 0.7); }
+        for (let k = 40; k >= 0; k--) { const p = line.at(k / 40); land.lineTo(p.x, p.y + 1.5); }
+        land.closePath();
+        return land;
+    }
+
+    // One granite block, about s across, sitting on (x, y): a rough
+    // six-sided lump with a sunlit top and a shaded right side. Tiny far
+    // ones are just a lump.
+    function boulder(c, x, y, s, i, mid, lit, dark) {
+        const j = function (k) { return (rnd(i * 13 + k) - 0.5) * 0.24; };
+        const P = [[-1 + j(1), 0.3], [-0.85 + j(2), -0.42 + j(3)], [-0.3 + j(4), -0.72 + j(5)], [0.5 + j(6), -0.66 + j(7)], [1 + j(8), -0.18 + j(9)], [0.9 + j(10), 0.3]];
+        const poly = function (pts) { c.beginPath(); pts.forEach(function (q) { c.lineTo(x + q[0] * s, y + q[1] * s); }); c.closePath(); c.fill(); };
+        c.fillStyle = mid; poly(P);
+        if (s < 3) return;
+        const ridge = [0.55 + j(11), -0.22 + j(12)], back = [-0.62 + j(13), -0.16 + j(14)];
+        c.fillStyle = lit; poly([P[1], P[2], P[3], ridge, back]);
+        c.fillStyle = dark; poly([P[3], P[4], P[5], [0.4, 0.3], ridge]);
+    }
+
     const FAR = {
         treeline(c, o) {
             const h = H * o.height, base = horizonY - H * (o.lift || 0);
             const from = (o.from || 0) * W, to = (o.to === undefined ? 1 : o.to) * W;
-            const colour = hazed(o.colour, 0.08);
+            const colour = hazed(o.style === "dunes" ? afterDark(o.colour) : o.colour, 0.08);
             // A solid band under the trees so there are never gaps of sky.
             if (o.style !== "palms" && o.style !== "dunes") {
                 c.fillStyle = colour;
@@ -608,6 +667,11 @@ const VenueScenery = (function () {
                     }
                     c.stroke();
                 }
+            }
+            if (o.style === "dunes") {
+                // The beach in front of the dunes, and its wet edge.
+                c.fillStyle = mix(colour, "#f4ecd8", 0.18); c.fillRect(from, base - h * 0.14, to - from, h * 0.14);
+                c.fillStyle = mix(colour, "#2a3a3a", 0.35); c.fillRect(from, base - 1, to - from, 1.5);
             }
             if (o.style === "cypress") {
                 // Reflections of the near bank darken the water under it.
@@ -1178,20 +1242,99 @@ const VenueScenery = (function () {
             c.fillStyle = "#eaf4f2"; c.fillRect(lx - 3 * K, y - 4 * K - h * 0.6, 6 * K, h * 0.15);
         },
         jetty(c, o) {
-            // A line of black rock running out into the water, nearer at
-            // the right, smaller as it goes out.
-            const x0 = W * o.from, x1 = W * o.to, y0 = waterY(0.3), y1 = waterY(0.02);
-            for (let i = 0; i < 60; i++) {
-                const t = i / 59, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * Math.pow(t, 0.6);
-                const s = (18 - t * 14) * (0.7 + rnd(i) * 0.5) * (H / 800);
-                c.fillStyle = i % 2 ? "#141a1c" : "#202a2c";
-                c.beginPath(); c.ellipse(x, y, s * 1.5, s, rnd(i + 3) - 0.5, Math.PI, 0); c.fill();
+            // The far jetty across the inlet (Angel, 2026-10-30: the old one
+            // was a row of bumps floating on the water). Big granite blocks
+            // piled into a long wall, from off the right edge out to its tip,
+            // their tops in the sun and their sides in shade, sitting on the
+            // water: a shadow under it, a dark wet band where the waves
+            // reach, foam along the bottom and a light on the end.
+            const line = jettyLine(o), raw = o.colour || "#43403c", rock = afterDark(raw);
+            const shade = function (colour, t) { return hazed(colour, (1 - line.at(t).s / line.at(0).s) * 0.5); };
+            // Its shadow and reflection on the water.
+            c.fillStyle = "rgba(4,14,18,0.35)";
+            c.beginPath();
+            for (let k = 0; k <= 40; k++) { const p = line.at(k / 40); c.lineTo(p.x, p.y - 1); }
+            for (let k = 40; k >= 0; k--) { const p = line.at(k / 40); c.lineTo(p.x + p.crest * 0.2, p.y + p.crest * 0.4); }
+            c.fill();
+            // The body, so there is never sky or sea between the blocks.
+            c.fillStyle = shade(mix(rock, "#0a1012", 0.55), 0.5);
+            c.beginPath();
+            for (let k = 0; k <= 40; k++) { const p = line.at(k / 40); c.lineTo(p.x, p.y - p.crest * 0.7); }
+            for (let k = 40; k >= 0; k--) { const p = line.at(k / 40); c.lineTo(p.x, p.y + 0.5); }
+            c.fill();
+            // The blocks, far ones first so the near ones sit in front: rows
+            // from the top down to the water, kept above the waterline.
+            c.save();
+            c.beginPath();
+            for (let k = 0; k <= 40; k++) { const p = line.at(k / 40); c.lineTo(p.x, p.y + 0.5); }
+            c.lineTo(line.at(1).x, 0); c.lineTo(W + 50, 0); c.lineTo(W + 50, line.at(0).y);
+            c.clip();
+            const lit = afterDark(mix(raw, "#efe4d0", 0.32)), dark = mix(rock, "#0a1012", 0.55);
+            [0.66, 0.4, 0.14].forEach(function (lift, row) {
+                let t = 1, i = row * 500;
+                while (t > 0 && i < row * 500 + 450) {
+                    const p = line.at(t), size = p.crest * (0.5 - row * 0.06) * (0.75 + rnd(i) * 0.5);
+                    boulder(c, p.x + (rnd(i + 2) - 0.5) * size * 0.4, p.y - p.crest * lift + rnd(i + 5) * size * 0.2, size, i,
+                        shade(rock, t), shade(lit, t), shade(dark, t));
+                    t -= Math.max(2.2, size * 1.25) / line.length;
+                    i++;
+                }
+            });
+            c.restore();
+            // The wet band the waves keep dark, and the foam where they break.
+            c.fillStyle = "rgba(16,26,24,0.55)";
+            c.beginPath();
+            for (let k = 0; k <= 40; k++) { const p = line.at(k / 40); c.lineTo(p.x, p.y - p.crest * 0.2); }
+            for (let k = 40; k >= 0; k--) { const p = line.at(k / 40); c.lineTo(p.x, p.y + 0.5); }
+            c.fill();
+            c.lineCap = "round";
+            c.strokeStyle = "rgba(234,244,242,0.28)";
+            c.beginPath();
+            for (let k = 0; k <= 40; k++) { const p = line.at(k / 40); c.lineTo(p.x, p.y); }
+            c.lineWidth = Math.max(1, line.at(0).crest * 0.1); c.stroke();
+            for (let k = 0; k < 60; k++) {
+                if (rnd(k + 70) < 0.3) continue;
+                const a = line.at(k / 60), b = line.at((k + 0.5 + rnd(k) * 0.5) / 60);
+                c.strokeStyle = "rgba(234,244,242," + (0.35 + 0.45 * rnd(k + 9)).toFixed(2) + ")";
+                c.lineWidth = Math.max(0.8, a.crest * 0.12);
+                c.beginPath(); c.moveTo(a.x, a.y - a.crest * 0.05); c.lineTo(b.x, b.y - b.crest * 0.05); c.stroke();
             }
+            // The light on the end: a white post with a red lamp, glowing
+            // after dark.
+            const tip = line.at(0.985), post = Math.max(tip.crest * 2.6, 10 * K), top = tip.y - tip.crest * 0.6 - post;
+            c.fillStyle = afterDark("#e8e6de"); c.fillRect(tip.x - 1.2 * K, top, 2.4 * K, post);
+            c.fillStyle = o.light || "#c8343a"; c.fillRect(tip.x - 1.8 * K, top - 3 * K, 3.6 * K, 3.4 * K);
+            if (lookTime !== "day") {
+                const glow = c.createRadialGradient(tip.x, top - 1.5 * K, 0, tip.x, top - 1.5 * K, 9 * K);
+                glow.addColorStop(0, "rgba(255,90,80,0.55)"); glow.addColorStop(1, "rgba(255,90,80,0)");
+                c.fillStyle = glow; c.fillRect(tip.x - 9 * K, top - 10.5 * K, 18 * K, 18 * K);
+            }
+            c.lineCap = "butt";
         },
         marker(c, o) {
-            const x = W * o.x, y = waterY(0.05);
-            c.fillStyle = o.colour; c.fillRect(x - 3 * K, y - 12 * K, 6 * K, 12 * K);
-            c.fillStyle = "#e6e6e0"; c.fillRect(x - 3 * K, y - 8 * K, 6 * K, 2 * K);
+            // A green bell buoy at the edge of the channel: a round float, a
+            // little open tower with the bell hanging in it, and a lamp on
+            // top. Tapping it rings the bell (the "marker" toy below).
+            const x = W * o.x, y = waterY(0.05), green = afterDark(o.colour), dark = mix(green, "#04100a", 0.5);
+            c.save(); c.translate(x, y); c.scale(K, K);
+            c.fillStyle = "rgba(4,14,18,0.35)"; c.beginPath(); c.ellipse(0.5, 1.2, 7, 1.6, 0, 0, 7); c.fill();
+            c.fillStyle = dark; c.beginPath(); c.ellipse(0, 0, 5.5, 1.8, 0, 0, 7); c.fill();
+            c.fillStyle = green; c.fillRect(-4.6, -3.4, 9.2, 3.4);
+            c.fillStyle = mix(green, "#e0f4d8", 0.3); c.fillRect(-4.6, -3.4, 2.4, 3.4);
+            c.fillStyle = "rgba(234,244,242,0.8)"; c.fillRect(-4.6, -0.6, 9.2, 0.8);
+            c.strokeStyle = green; c.lineWidth = 1.1; c.lineJoin = "round";
+            c.beginPath();
+            c.moveTo(-3.6, -3.4); c.lineTo(-1.5, -13.5); c.lineTo(1.5, -13.5); c.lineTo(3.6, -3.4);
+            c.moveTo(-3, -6.5); c.lineTo(3, -6.5); c.moveTo(-2.3, -10); c.lineTo(2.3, -10);
+            c.stroke();
+            c.fillStyle = "#a08a4a"; c.beginPath(); c.moveTo(-1.6, -6.6); c.quadraticCurveTo(-1.4, -9.6, 0, -9.6); c.quadraticCurveTo(1.4, -9.6, 1.6, -6.6); c.fill();
+            c.fillStyle = lookTime === "day" ? "#d8e8d0" : "#9af0a0"; c.fillRect(-1, -15.5, 2, 2);
+            c.restore();
+            if (lookTime !== "day") {
+                const glow = c.createRadialGradient(x, y - 14.5 * K, 0, x, y - 14.5 * K, 8 * K);
+                glow.addColorStop(0, "rgba(120,255,140,0.5)"); glow.addColorStop(1, "rgba(120,255,140,0)");
+                c.fillStyle = glow; c.fillRect(x - 8 * K, y - 22.5 * K, 16 * K, 16 * K);
+            }
         },
         volcano(c, o) {
             // A wide, gentle, perfectly even volcano cone (like Rangitoto in
@@ -1464,11 +1607,28 @@ const VenueScenery = (function () {
             }
         },
         blackrocks(c) {
-            shore(c, 0.36, "#0b1012");
-            for (let i = 0; i < 9; i++) {
-                const x = W * 0.32 * rnd(i + 1), y = H * (0.86 + rnd(i + 2) * 0.14), s = W * (0.05 + rnd(i) * 0.05);
-                c.fillStyle = i % 2 ? "#0e1416" : "#1a2224"; c.beginPath(); c.moveTo(x - s, y + s * 0.4); c.lineTo(x - s * 0.5, y - s * 0.6); c.lineTo(x + s * 0.4, y - s * 0.7); c.lineTo(x + s, y + s * 0.4); c.fill();
-            }
+            // The end of the jetty you are standing on: big granite blocks
+            // in the near corner, dark and wet low down, barnacles and weed
+            // at the waterline, and foam where the swell washes in.
+            shore(c, 0.4, afterDark("#14191a"));
+            const rock = afterDark("#363431"), lit = afterDark(mix("#363431", "#efe4d0", 0.3)), dark = mix(rock, "#080c0e", 0.6);
+            const spots = [[0.3, 0.9, 0.07], [0.04, 0.87, 0.09], [0.17, 0.89, 0.08], [0.36, 0.97, 0.08], [0.1, 0.96, 0.12],
+                [0.26, 1.0, 0.11], [-0.02, 1.02, 0.11], [0.16, 1.08, 0.13], [0.33, 1.1, 0.12]];
+            spots.forEach(function (sp, i) {
+                const x = W * sp[0], y = H * sp[1], s = W * sp[2];
+                // Foam washing round its foot, where the swell comes in.
+                c.fillStyle = "rgba(234,244,242,0.22)"; c.beginPath(); c.ellipse(x + s * 0.1, y + s * 0.28, s * 1.25, s * 0.2, 0, 0, 7); c.fill();
+                c.strokeStyle = "rgba(234,244,242,0.6)"; c.lineWidth = Math.max(1.2, s * 0.05);
+                c.beginPath(); c.ellipse(x + s * 0.1, y + s * 0.28, s * 1.15, s * 0.16, 0, 0.15, Math.PI - 0.15); c.stroke();
+                boulder(c, x, y, s, i + 40, rock, lit, dark);
+                // Wet and weedy low down, with a few barnacles.
+                c.fillStyle = "rgba(12,24,20,0.55)"; c.beginPath(); c.moveTo(x - s * 0.97, y + s * 0.04); c.lineTo(x + s * 0.92, y + s * 0.04); c.lineTo(x + s * 0.9, y + s * 0.3); c.lineTo(x - s, y + s * 0.3); c.fill();
+                c.fillStyle = afterDark("#4a5a2e");
+                for (let k = 0; k < 5; k++) c.fillRect(x - s * 0.9 + k * s * 0.38 + rnd(i + k) * s * 0.1, y - s * 0.04, s * 0.1, s * (0.08 + rnd(k + i * 3) * 0.1));
+                c.fillStyle = afterDark("#b8b2a2");
+                for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(x - s * 0.5 + rnd(i * 4 + k) * s * 1.1, y - s * 0.12 - rnd(k + 20) * s * 0.18, Math.max(0.8, s * 0.035), 0, 7); c.fill(); }
+            });
+            c.lineCap = "butt";
         },
         boatrail(c) {
             // You are standing in a boat: its gunwale across the bottom.
@@ -1743,15 +1903,35 @@ const VenueScenery = (function () {
             }
         },
         spray(s) {
-            const cycle = s % 5;
-            if (cycle > 1.6) return;
-            const t = cycle / 1.6, x = W * 0.62, y = waterY(0.15);
-            grow(x, y);
-            ctx.fillStyle = "rgba(234,244,242," + (0.7 * (1 - t)).toFixed(2) + ")";
+            // A wave bursting white against the far jetty every few seconds,
+            // somewhere new along it each time.
+            const o = block("far", "jetty");
+            const cycle = s % 3.4;
+            if (!o || cycle > 1.6) return;
+            const t = cycle / 1.6, where = [0.14, 0.42, 0.26, 0.58, 0.34][Math.floor(s / 3.4) % 5];
+            const line = jettyLine(o), p = line.at(where), h = p.crest * 1.8, rise = Math.sin(Math.PI * Math.min(1, t * 1.4));
+            // A soft white cloud of spray, spreading as it falls (puffs that
+            // overlap, so it is thicker in the middle), and drops thrown out
+            // of it in a fan.
+            const base = p.y - p.crest * 0.3, puff = "rgba(234,244,242," + (0.22 * (1 - t)).toFixed(2) + ")";
+            ctx.fillStyle = puff;
+            for (let k = 0; k < 10; k++) {
+                const a = -Math.PI * (0.25 + 0.5 * rnd(k + 30)), up = rise * h * (0.2 + 0.55 * rnd(k + 31));
+                const r = p.crest * (0.16 + 0.14 * rnd(k + 32)) * (0.8 + t * 0.6);
+                ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * up * 0.7, base + Math.sin(a) * up, r, 0, 7); ctx.fill();
+            }
+            ctx.fillStyle = "rgba(234,244,242," + (0.8 * (1 - t)).toFixed(2) + ")";
             ctx.beginPath();
-            for (let k = 0; k < 7; k++) { const px = x + (k - 3) * 6 * (0.5 + t), py = y - Math.sin(Math.PI * Math.min(1, t * 1.4)) * (20 + rnd(k) * 16); ctx.moveTo(px + 4, py); ctx.arc(px, py, 2 + t * 4, 0, 7); }
+            for (let k = 0; k < 16; k++) {
+                const a = -Math.PI * (0.15 + 0.7 * rnd(k + 3)), reach = h * (0.5 + rnd(k) * 0.7) * rise;
+                const px = p.x + Math.cos(a) * reach * 0.7 * (0.5 + t), py = p.y - p.crest * 0.4 + Math.sin(a) * reach, r = Math.max(0.7, p.crest * (0.025 + rnd(k + 8) * 0.05));
+                ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, 7);
+            }
             ctx.fill();
-            ctx.restore();
+            // The wash spreading out along the foot of the rocks.
+            ctx.strokeStyle = "rgba(234,244,242," + (0.5 * (1 - t)).toFixed(2) + ")"; ctx.lineWidth = Math.max(1, p.crest * 0.1);
+            const tip = line.at(1), along = Math.atan2(p.y - tip.y, p.x - tip.x);
+            ctx.beginPath(); ctx.ellipse(p.x, p.y + 0.5, p.crest * (0.4 + t * 0.9), p.crest * 0.1, along, 0, Math.PI); ctx.stroke();
         },
         buoy(s) {
             const x = W * 0.3, y = waterY(0.1) + Math.sin(s * 1.6) * 2.5 * K, tilt = Math.sin(s * 1.2) * 0.15;
@@ -2914,11 +3094,12 @@ const VenueScenery = (function () {
         // water. Painted once with the background, not every frame.
         waterClip: function (geometry, scene) {
             bind(null, geometry, scene);
-            const land = reachLand(scene);
-            if (!land) return null;
+            const land = reachLand(scene), jetty = jettyLand(scene);
+            if (!land && !jetty) return null;
             const water = new Path2D();
             water.rect(0, horizonY - 2, W, B - horizonY + 2);
-            water.addPath(land);
+            if (land) water.addPath(land);
+            if (jetty) water.addPath(jetty);
             return water;
         },
         // The open water's { left, right } edges at height y (page pixels),
