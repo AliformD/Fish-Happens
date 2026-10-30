@@ -18605,6 +18605,7 @@ defineContent("locations.json", [
         "top": "#62806a",
         "low": "#1f3428",
         "flow": 1,
+        "glint": true,
         "away": {
           "vanish": 0.52
         }
@@ -18616,8 +18617,13 @@ defineContent("locations.json", [
             "style": "round",
             "colour": "#2a4a32",
             "height": 0.075,
-            "lift": 0
+            "lift": 0,
+            "shade": true
           }
+        ],
+        [
+          "riverlight",
+          {}
         ],
         [
           "reach",
@@ -18629,7 +18635,8 @@ defineContent("locations.json", [
             "end": 0.36,
             "reach": 0.9,
             "bulge": 0.12,
-            "cypress": true
+            "cypress": true,
+            "shade": true
           }
         ],
         [
@@ -18642,7 +18649,14 @@ defineContent("locations.json", [
             "end": 0.64,
             "reach": 0.42,
             "bulge": 0.18,
-            "cypress": true
+            "cypress": true,
+            "shade": true
+          }
+        ],
+        [
+          "mist",
+          {
+            "alpha": 0.15
           }
         ]
       ],
@@ -19088,14 +19102,54 @@ defineContent("locations.json", [
       },
       "far": [
         [
+          "hills",
+          {
+            "colour": "#3e6060",
+            "height": 0.04,
+            "freq": 0.009,
+            "from": 0,
+            "to": 0.78
+          }
+        ],
+        [
           "treeline",
           {
             "style": "round",
             "colour": "#14322f",
-            "height": 0.035,
+            "height": 0.042,
             "lift": 0,
             "from": 0,
-            "to": 0.62
+            "to": 0.5
+          }
+        ],
+        [
+          "cottages",
+          {
+            "from": 0.06,
+            "to": 0.44,
+            "walls": [
+              "#e8e4da",
+              "#c8d4d8",
+              "#e0cfa8"
+            ],
+            "roofs": [
+              "#6a3a34",
+              "#3a4a5a",
+              "#5a4a3a"
+            ]
+          }
+        ],
+        [
+          "shimmer",
+          {}
+        ],
+        [
+          "pilings",
+          {
+            "x": 0.06,
+            "y": 0.2,
+            "run": 0.16,
+            "count": 6
           }
         ],
         [
@@ -19103,7 +19157,10 @@ defineContent("locations.json", [
           {
             "x": 0.6,
             "body": "#e8e4da",
-            "top": "#b8423a"
+            "top": "#b8423a",
+            "pier": 0.49,
+            "house": true,
+            "reflection": true
           }
         ]
       ],
@@ -19112,7 +19169,10 @@ defineContent("locations.json", [
           "rocks",
           {
             "side": "left",
-            "colour": "#1a2a2a"
+            "colour": "#3a3e3a",
+            "top": "#9a9a8c",
+            "grass": "#7a8a44",
+            "slabs": true
           }
         ]
       ],
