@@ -19492,8 +19492,8 @@ defineContent("locations.json", [
           "treeline",
           {
             "style": "dunes",
-            "colour": "#5a6a5a",
-            "height": 0.02,
+            "colour": "#b4a47c",
+            "height": 0.022,
             "from": 0.55,
             "to": 1
           }
@@ -19503,7 +19503,7 @@ defineContent("locations.json", [
           {
             "from": 1.05,
             "to": 0.32,
-            "colour": "#141a1c"
+            "colour": "#43403c"
           }
         ],
         [
