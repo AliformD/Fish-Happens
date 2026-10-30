@@ -448,12 +448,11 @@
         "cutbait",
         "minnow"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 10
     },
     "requires_at": {
       "river_bend": {
         "bait_tags": [
-          "soft_plastic",
           "swimbait",
           "spinner"
         ],
@@ -815,10 +814,17 @@
       "min": 10,
       "max": 200
     },
+    "fight_override": {
+      "min_fight_steps": 3,
+      "rod_pull_beats": 6,
+      "stamina": 9,
+      "stamina_recovery_rate": 5
+    },
     "description": "Older than the river it swims in. Armor-plated, ambush-built, and considerably larger than the boat.",
     "requires": {
       "locations": [
-        "cypress_creek_texas"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
         "mid",
@@ -829,17 +835,20 @@
         "night"
       ],
       "bait_tags": [
-        "cutbait",
-        "minnow",
-        "stinkbait"
+        "cutbait"
       ],
       "min_line_lb": 40
     },
     "perfect_setup": {
-      "bait": "shiner_bait",
-      "lure": "minnow_plastic_lure",
-      "rig": "slip_bobber_rig",
-      "depth": "mid"
+      "line": "heavy_braid_line",
+      "bait": "cut_bait",
+      "lure": "treble_hook",
+      "rig": "steel_predator_rig",
+      "depth": "deep",
+      "time": [
+        "dusk",
+        "night"
+      ]
     },
     "look": {
       "colours": {
@@ -864,26 +873,37 @@
       "min": 15,
       "max": 170
     },
-    "description": "A prehistoric filter-feeder with a paddle for a nose and no interest whatsoever in your lure - until, somehow, it bites anyway.",
+    "description": "A prehistoric filter-feeder with a paddle for a nose and no interest whatsoever in your lure.",
     "requires": {
       "locations": [
-        "cypress_creek_texas"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
-        "mid",
-        "deep"
+        "shallow",
+        "mid"
       ],
-      "bait_tags": [
-        "minnow",
-        "cutbait"
+      "rig_tags": [
+        "snag"
       ],
-      "min_line_lb": 30
+      "min_line_lb": 50
     },
     "perfect_setup": {
-      "bait": "dead_baitfish_bait",
-      "lure": "minnow_plastic_lure",
-      "rig": "weighted_hook_rig",
-      "depth": "mid"
+      "hook": "treble_hook",
+      "lure": "treble_hook",
+      "rig": "snagging_rig",
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "dawn",
+        "day"
+      ],
+      "weather": [
+        "clear",
+        "cloudy"
+      ]
     },
     "look": {
       "shape": "paddlefish",

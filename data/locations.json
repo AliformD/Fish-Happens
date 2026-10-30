@@ -24,20 +24,69 @@
     "scene": {
       "tap": "turtles",
       "horizon": 0.5,
-      "water": {"top": "#4f8c7a", "low": "#1a4038", "flow": 0.5},
+      "water": {
+        "top": "#4f8c7a",
+        "low": "#1a4038",
+        "flow": 0.5
+      },
       "far": [
-        ["treeline", {"style": "liveoak", "colour": "#2e4c2c", "height": 0.15, "lift": 0.045}],
-        ["treeline", {"style": "juniper", "colour": "#1f3a26", "height": 0.11, "lift": 0.045, "from": 0.5, "to": 1}],
-        ["bluff", {"height": 0.05, "colour": "#d2c6a2"}],
-        ["log", {"x": 0.6}]
+        [
+          "treeline",
+          {
+            "style": "liveoak",
+            "colour": "#2e4c2c",
+            "height": 0.15,
+            "lift": 0.045
+          }
+        ],
+        [
+          "treeline",
+          {
+            "style": "juniper",
+            "colour": "#1f3a26",
+            "height": 0.11,
+            "lift": 0.045,
+            "from": 0.5,
+            "to": 1
+          }
+        ],
+        [
+          "bluff",
+          {
+            "height": 0.05,
+            "colour": "#d2c6a2"
+          }
+        ],
+        [
+          "log",
+          {
+            "x": 0.6
+          }
+        ]
       ],
       "near": [
-        ["oakbranch", {}],
-        ["ledge", {}],
-        ["pricklypear", {"x": 0.1}]
+        [
+          "oakbranch",
+          {}
+        ],
+        [
+          "ledge",
+          {}
+        ],
+        [
+          "pricklypear",
+          {
+            "x": 0.1
+          }
+        ]
       ],
-      "turtles": {"count": 3},
-      "ambient": {"night": "fireflies", "day": "dragonflies"}
+      "turtles": {
+        "count": 3
+      },
+      "ambient": {
+        "night": "fireflies",
+        "day": "dragonflies"
+      }
     },
     "tank_look": {
       "water": [
@@ -55,7 +104,7 @@
         {
           "type": "ledge",
           "x": 0.72,
-          "size": 1.0,
+          "size": 1,
           "colour": "#d6ccae"
         },
         {
@@ -90,10 +139,10 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 300,
+    "unlock_cost": 150,
     "tier": "river",
     "gateway": true,
-    "travel_fee_same_tier": 25,
+    "travel_fee_same_tier": 10,
     "travel_fee_up_tier": 100,
     "sell_price_multiplier": 0.9,
     "description": "Slow brown water under old cypress. The current hides deeper channels.",
@@ -105,16 +154,64 @@
     "scene": {
       "tap": "frog",
       "horizon": 0.44,
-      "water": {"top": "#62806a", "low": "#1f3428", "flow": 1, "away": {"vanish": 0.52}},
+      "water": {
+        "top": "#62806a",
+        "low": "#1f3428",
+        "flow": 1,
+        "away": {
+          "vanish": 0.52
+        }
+      },
       "far": [
-        ["treeline", {"style": "round", "colour": "#2a4a32", "height": 0.075, "lift": 0}],
-        ["reach", {"side": "left", "style": "round", "colour": "#1e3a26", "ground": "#4e5a3a", "end": 0.36, "reach": 0.9, "bulge": 0.12, "cypress": true}],
-        ["reach", {"side": "right", "style": "round", "colour": "#22402a", "ground": "#52583a", "end": 0.64, "reach": 0.42, "bulge": 0.18, "cypress": true}]
+        [
+          "treeline",
+          {
+            "style": "round",
+            "colour": "#2a4a32",
+            "height": 0.075,
+            "lift": 0
+          }
+        ],
+        [
+          "reach",
+          {
+            "side": "left",
+            "style": "round",
+            "colour": "#1e3a26",
+            "ground": "#4e5a3a",
+            "end": 0.36,
+            "reach": 0.9,
+            "bulge": 0.12,
+            "cypress": true
+          }
+        ],
+        [
+          "reach",
+          {
+            "side": "right",
+            "style": "round",
+            "colour": "#22402a",
+            "ground": "#52583a",
+            "end": 0.64,
+            "reach": 0.42,
+            "bulge": 0.18,
+            "cypress": true
+          }
+        ]
       ],
       "near": [
-        ["grass", {"side": "left", "colour": "#2a4a2a"}]
+        [
+          "grass",
+          {
+            "side": "left",
+            "colour": "#2a4a2a"
+          }
+        ]
       ],
-      "ambient": {"day": "debris", "night": "fireflies"}
+      "ambient": {
+        "day": "debris",
+        "night": "fireflies"
+      }
     },
     "tank_look": {
       "water": [
@@ -138,7 +235,7 @@
         {
           "type": "log",
           "x": 0.52,
-          "size": 1.0,
+          "size": 1,
           "colour": "#4e3b26"
         },
         {
@@ -167,7 +264,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 275,
+    "unlock_cost": 200,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -181,18 +278,71 @@
     "scene": {
       "tap": "felucca",
       "horizon": 0.44,
-      "sky": {"day": ["#2a6a86", "#7ab0c0", "#e2d2a8"]},
-      "water": {"top": "#5d6a52", "low": "#191d12", "flow": 0.6},
+      "sky": {
+        "day": [
+          "#2a6a86",
+          "#7ab0c0",
+          "#e2d2a8"
+        ]
+      },
+      "water": {
+        "top": "#5d6a52",
+        "low": "#191d12",
+        "flow": 0.6
+      },
       "far": [
-        ["hills", {"colour": "#b89a6a", "height": 0.07, "freq": 0.006}],
-        ["pyramids", {"x": 0.74, "size": 0.05, "colour": "#c4a46c"}],
-        ["bank", {"colour": "#8a7448", "depth": 0.012, "lift": 0.012}],
-        ["treeline", {"style": "palms", "colour": "#26402a", "height": 0.08, "lift": 0.006, "from": 0, "to": 0.6, "gap": 0.5}]
+        [
+          "hills",
+          {
+            "colour": "#b89a6a",
+            "height": 0.07,
+            "freq": 0.006
+          }
+        ],
+        [
+          "pyramids",
+          {
+            "x": 0.74,
+            "size": 0.05,
+            "colour": "#c4a46c"
+          }
+        ],
+        [
+          "bank",
+          {
+            "colour": "#8a7448",
+            "depth": 0.012,
+            "lift": 0.012
+          }
+        ],
+        [
+          "treeline",
+          {
+            "style": "palms",
+            "colour": "#26402a",
+            "height": 0.08,
+            "lift": 0.006,
+            "from": 0,
+            "to": 0.6,
+            "gap": 0.5
+          }
+        ]
       ],
       "near": [
-        ["papyrus", {"side": "left", "colour": "#2c4a26"}]
+        [
+          "papyrus",
+          {
+            "side": "left",
+            "colour": "#2c4a26"
+          }
+        ]
       ],
-      "ambient": {"day": "felucca", "dusk": "felucca", "dawn": "felucca", "night": "debris"}
+      "ambient": {
+        "day": "felucca",
+        "dusk": "felucca",
+        "dawn": "felucca",
+        "night": "debris"
+      }
     },
     "tank_look": {
       "water": [
@@ -209,7 +359,7 @@
         {
           "type": "reeds",
           "x": 0.07,
-          "size": 1.0,
+          "size": 1,
           "colour": "#7a8a3a"
         },
         {
@@ -252,16 +402,48 @@
     "scene": {
       "tap": "lilyfrog",
       "horizon": 0.42,
-      "water": {"top": "#7a5d3c", "low": "#22170c", "flow": 1.2},
+      "water": {
+        "top": "#7a5d3c",
+        "low": "#22170c",
+        "flow": 1.2
+      },
       "far": [
-        ["treeline", {"style": "jungle", "colour": "#163a22", "height": 0.13, "lift": 0}],
-        ["stilthouse", {"x": 0.22}],
-        ["mist", {"colour": "#cfe0d6", "alpha": 0.28}]
+        [
+          "treeline",
+          {
+            "style": "jungle",
+            "colour": "#163a22",
+            "height": 0.13,
+            "lift": 0
+          }
+        ],
+        [
+          "stilthouse",
+          {
+            "x": 0.22
+          }
+        ],
+        [
+          "mist",
+          {
+            "colour": "#cfe0d6",
+            "alpha": 0.28
+          }
+        ]
       ],
       "near": [
-        ["lilypads", {"side": "left"}]
+        [
+          "lilypads",
+          {
+            "side": "left"
+          }
+        ]
       ],
-      "ambient": {"day": "debris", "dawn": "mistdrift", "night": "fireflies"}
+      "ambient": {
+        "day": "debris",
+        "dawn": "mistdrift",
+        "night": "fireflies"
+      }
     },
     "tank_look": {
       "water": [
@@ -284,13 +466,13 @@
         {
           "type": "leaves",
           "x": 0.5,
-          "size": 1.0,
+          "size": 1,
           "colour": "#8a5a2a"
         },
         {
           "type": "roots",
           "x": 0.82,
-          "size": 1.0,
+          "size": 1,
           "colour": "#33230f"
         }
       ]
@@ -307,7 +489,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1250,
+    "unlock_cost": 400,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -316,7 +498,10 @@
       "deep"
     ],
     "boat_rental_cost": 250,
-    "boat_size_needed": {"mid": 2, "deep": 2},
+    "boat_size_needed": {
+      "mid": 2,
+      "deep": 2
+    },
     "sell_price_multiplier": 2.4,
     "description": "Salt enough to earn the name sea, and big enough that the far shore is a different country - sometimes several. The shallows belong to whatever fits in your hand; everything past them belongs to whoever rents a boat.",
     "helper": {
@@ -327,14 +512,46 @@
     "scene": {
       "tap": "crab",
       "horizon": 0.45,
-      "sky": {"day": ["#2a6a80", "#80b0b8", "#d8d0b0"]},
-      "water": {"top": "#2f6a70", "low": "#0a1a1e", "flow": 0},
+      "sky": {
+        "day": [
+          "#2a6a80",
+          "#80b0b8",
+          "#d8d0b0"
+        ]
+      },
+      "water": {
+        "top": "#2f6a70",
+        "low": "#0a1a1e",
+        "flow": 0
+      },
       "far": [
-        ["hills", {"colour": "#9a8a6a", "height": 0.012, "freq": 0.004}],
-        ["oilrigs", {"xs": [0.18, 0.31, 0.83]}]
+        [
+          "hills",
+          {
+            "colour": "#9a8a6a",
+            "height": 0.012,
+            "freq": 0.004
+          }
+        ],
+        [
+          "oilrigs",
+          {
+            "xs": [
+              0.18,
+              0.31,
+              0.83
+            ]
+          }
+        ]
       ],
       "near": [
-        ["sand", {"side": "left", "colour": "#7a6a4a"}]
+        [
+          "sand",
+          {
+            "side": "left",
+            "colour": "#7a6a4a"
+          }
+        ]
       ]
     },
     "tank_look": {
@@ -352,7 +569,7 @@
         {
           "type": "shells",
           "x": 0.28,
-          "size": 1.0,
+          "size": 1,
           "colour": "#d8d0bc"
         },
         {
@@ -381,7 +598,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1300,
+    "unlock_cost": 800,
     "tier": "lake",
     "gateway": true,
     "travel_fee_same_tier": 100,
@@ -390,7 +607,9 @@
       "deep"
     ],
     "boat_rental_cost": 250,
-    "boat_size_needed": {"deep": 1},
+    "boat_size_needed": {
+      "deep": 1
+    },
     "sell_price_multiplier": 1.72,
     "description": "The shallowest and warmest of the five Great Lakes, and the one everyone actually fishes - the reason it's called the Walleye Capital of the World. Most of what lives here never needs anything but the shoreline. The cold water past the drop-off is a different lake, and it stays that way until you rent a boat to reach it.",
     "helper": {
@@ -401,15 +620,47 @@
     "scene": {
       "tap": "lighthouse",
       "horizon": 0.46,
-      "water": {"top": "#1c5a5c", "low": "#071316", "flow": 0},
+      "water": {
+        "top": "#1c5a5c",
+        "low": "#071316",
+        "flow": 0
+      },
       "far": [
-        ["treeline", {"style": "round", "colour": "#14322f", "height": 0.035, "lift": 0, "from": 0, "to": 0.62}],
-        ["lighthouse", {"x": 0.6, "body": "#e8e4da", "top": "#b8423a"}]
+        [
+          "treeline",
+          {
+            "style": "round",
+            "colour": "#14322f",
+            "height": 0.035,
+            "lift": 0,
+            "from": 0,
+            "to": 0.62
+          }
+        ],
+        [
+          "lighthouse",
+          {
+            "x": 0.6,
+            "body": "#e8e4da",
+            "top": "#b8423a"
+          }
+        ]
       ],
       "near": [
-        ["rocks", {"side": "left", "colour": "#1a2a2a"}]
+        [
+          "rocks",
+          {
+            "side": "left",
+            "colour": "#1a2a2a"
+          }
+        ]
       ],
-      "ambient": {"day": "freighter", "dusk": "freighter", "dawn": "freighter", "night": "beam"}
+      "ambient": {
+        "day": "freighter",
+        "dusk": "freighter",
+        "dawn": "freighter",
+        "night": "beam"
+      }
     },
     "tank_look": {
       "water": [
@@ -461,7 +712,7 @@
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1200,
+    "unlock_cost": 900,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -469,7 +720,9 @@
       "deep"
     ],
     "boat_rental_cost": 250,
-    "boat_size_needed": {"deep": 1},
+    "boat_size_needed": {
+      "deep": 1
+    },
     "sell_price_multiplier": 1.2,
     "description": "One of Africa's Great Rift Valley lakes, and home to more fish species than any other lake on Earth - nearly all of them small, rock-bound cichlids that never leave the shallows in their entire lives. The real size of the place is out past the drop-off, where the bottom falls away into some of the deepest water on the continent, and a rented boat is the only way to reach it.",
     "helper": {
@@ -480,17 +733,57 @@
     "scene": {
       "tap": "baobab",
       "horizon": 0.47,
-      "water": {"top": "#1f8080", "low": "#06262c", "flow": 0, "clear": true},
+      "water": {
+        "top": "#1f8080",
+        "low": "#06262c",
+        "flow": 0,
+        "clear": true
+      },
       "far": [
-        ["mountains", {"colour": "#3a5a6a", "height": 0.16, "haze": 0.45}],
-        ["mountains", {"colour": "#24403e", "height": 0.07, "haze": 0.1, "seed": 7}],
-        ["boulders", {"colour": "#5a5a52"}],
-        ["baobab", {"x": 0.82}]
+        [
+          "mountains",
+          {
+            "colour": "#3a5a6a",
+            "height": 0.16,
+            "haze": 0.45
+          }
+        ],
+        [
+          "mountains",
+          {
+            "colour": "#24403e",
+            "height": 0.07,
+            "haze": 0.1,
+            "seed": 7
+          }
+        ],
+        [
+          "boulders",
+          {
+            "colour": "#5a5a52"
+          }
+        ],
+        [
+          "baobab",
+          {
+            "x": 0.82
+          }
+        ]
       ],
       "near": [
-        ["boulder", {"side": "left", "colour": "#4a4a44"}]
+        [
+          "boulder",
+          {
+            "side": "left",
+            "colour": "#4a4a44"
+          }
+        ]
       ],
-      "ambient": {"day": "canoe", "dawn": "canoe", "dusk": "canoe"}
+      "ambient": {
+        "day": "canoe",
+        "dawn": "canoe",
+        "dusk": "canoe"
+      }
     },
     "tank_look": {
       "water": [
@@ -537,7 +830,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 6000,
+    "unlock_cost": 5000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -546,7 +839,10 @@
       "deep"
     ],
     "boat_rental_cost": 500,
-    "boat_size_needed": {"mid": 4, "deep": 5},
+    "boat_size_needed": {
+      "mid": 4,
+      "deep": 5
+    },
     "sell_price_multiplier": 0.75,
     "description": "A working harbor ringed by breakwaters, with open Pacific water past the mouth of the bay. Rockfish and seabream work the breakwater rocks in casting distance of the ferries; everything that made this a byword for Japanese seafood - tuna, yellowtail, red seabream - runs deeper, past where the shore gear can reach.",
     "helper": {
@@ -557,17 +853,61 @@
     "scene": {
       "tap": "cat",
       "horizon": 0.42,
-      "water": {"top": "#1d5a6c", "low": "#041218", "flow": 0, "swell": true},
+      "water": {
+        "top": "#1d5a6c",
+        "low": "#041218",
+        "flow": 0,
+        "swell": true
+      },
       "far": [
-        ["skyline", {"colour": "#2a4450", "from": 0.3, "to": 1}],
-        ["bridge", {"x0": -0.05, "x1": 0.32, "colour": "#3a5462"}],
-        ["cranes", {"xs": [0.78, 0.86], "colour": "#b24a3a"}],
-        ["breakwater", {"y": 0.1, "from": 0.08, "to": 0.7, "light": "#d0463c"}]
+        [
+          "skyline",
+          {
+            "colour": "#2a4450",
+            "from": 0.3,
+            "to": 1
+          }
+        ],
+        [
+          "bridge",
+          {
+            "x0": -0.05,
+            "x1": 0.32,
+            "colour": "#3a5462"
+          }
+        ],
+        [
+          "cranes",
+          {
+            "xs": [
+              0.78,
+              0.86
+            ],
+            "colour": "#b24a3a"
+          }
+        ],
+        [
+          "breakwater",
+          {
+            "y": 0.1,
+            "from": 0.08,
+            "to": 0.7,
+            "light": "#d0463c"
+          }
+        ]
       ],
       "near": [
-        ["tetrapods", {"side": "left"}]
+        [
+          "tetrapods",
+          {
+            "side": "left"
+          }
+        ]
       ],
-      "ambient": {"night": "citylights", "day": "ferry"}
+      "ambient": {
+        "night": "citylights",
+        "day": "ferry"
+      }
     },
     "tank_look": {
       "water": [
@@ -584,7 +924,7 @@
         {
           "type": "pilings",
           "x": 0.18,
-          "size": 1.0,
+          "size": 1,
           "colour": "#4a3e30"
         },
         {
@@ -596,7 +936,7 @@
         {
           "type": "pilings",
           "x": 0.8,
-          "size": 1.0,
+          "size": 1,
           "colour": "#42362a"
         }
       ]
@@ -612,7 +952,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 6575,
+    "unlock_cost": 3500,
     "tier": "ocean",
     "gateway": true,
     "travel_fee_same_tier": 300,
@@ -621,7 +961,9 @@
       "deep"
     ],
     "boat_rental_cost": 500,
-    "boat_size_needed": {"deep": 3},
+    "boat_size_needed": {
+      "deep": 3
+    },
     "sell_price_multiplier": 2.54,
     "description": "Black rock stacked into the inlet. The tide does half the work and all the damage.",
     "helper": {
@@ -632,16 +974,53 @@
     "scene": {
       "tap": "marker",
       "horizon": 0.42,
-      "water": {"top": "#1e6474", "low": "#041014", "flow": 0, "swell": true},
+      "water": {
+        "top": "#1e6474",
+        "low": "#041014",
+        "flow": 0,
+        "swell": true
+      },
       "far": [
-        ["treeline", {"style": "dunes", "colour": "#5a6a5a", "height": 0.02, "from": 0.55, "to": 1}],
-        ["jetty", {"from": 1.05, "to": 0.32, "colour": "#141a1c"}],
-        ["marker", {"x": 0.2, "colour": "#2a8a4a"}]
+        [
+          "treeline",
+          {
+            "style": "dunes",
+            "colour": "#5a6a5a",
+            "height": 0.02,
+            "from": 0.55,
+            "to": 1
+          }
+        ],
+        [
+          "jetty",
+          {
+            "from": 1.05,
+            "to": 0.32,
+            "colour": "#141a1c"
+          }
+        ],
+        [
+          "marker",
+          {
+            "x": 0.2,
+            "colour": "#2a8a4a"
+          }
+        ]
       ],
       "near": [
-        ["blackrocks", {"side": "left"}]
+        [
+          "blackrocks",
+          {
+            "side": "left"
+          }
+        ]
       ],
-      "ambient": {"day": "spray", "dusk": "spray", "dawn": "spray", "night": "spray"}
+      "ambient": {
+        "day": "spray",
+        "dusk": "spray",
+        "dawn": "spray",
+        "night": "spray"
+      }
     },
     "tank_look": {
       "water": [
@@ -664,7 +1043,7 @@
         {
           "type": "rocks",
           "x": 0.3,
-          "size": 1.0,
+          "size": 1,
           "colour": "#7e807a"
         },
         {
@@ -691,7 +1070,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 3000,
+    "unlock_cost": 1500,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -699,7 +1078,9 @@
       "deep"
     ],
     "boat_rental_cost": 500,
-    "boat_size_needed": {"deep": 5},
+    "boat_size_needed": {
+      "deep": 5
+    },
     "sell_price_multiplier": 0.55,
     "description": "A freighter that went down in the sixties, now a reef. Everything big out here lives on top of it, and everything bigger lives underneath.",
     "helper": {
@@ -710,12 +1091,25 @@
     "scene": {
       "tap": "gull",
       "horizon": 0.4,
-      "water": {"top": "#165a78", "low": "#020c14", "flow": 0, "swell": 1.6},
+      "water": {
+        "top": "#165a78",
+        "low": "#020c14",
+        "flow": 0,
+        "swell": 1.6
+      },
       "far": [],
       "near": [
-        ["boatrail", {}]
+        [
+          "boatrail",
+          {}
+        ]
       ],
-      "ambient": {"day": "buoy", "dawn": "buoy", "dusk": "buoy", "night": "buoy"}
+      "ambient": {
+        "day": "buoy",
+        "dawn": "buoy",
+        "dusk": "buoy",
+        "night": "buoy"
+      }
     },
     "tank_look": {
       "water": [
@@ -732,7 +1126,7 @@
         {
           "type": "wreck",
           "x": 0.72,
-          "size": 1.0,
+          "size": 1,
           "colour": "#1c2a2e"
         }
       ]
@@ -749,7 +1143,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 3975,
+    "unlock_cost": 2500,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -758,7 +1152,10 @@
       "deep"
     ],
     "boat_rental_cost": 500,
-    "boat_size_needed": {"mid": 4, "deep": 5},
+    "boat_size_needed": {
+      "mid": 4,
+      "deep": 5
+    },
     "sell_price_multiplier": 1.51,
     "description": "The southernmost point in the continental United States, where the Gulf of Mexico meets the open Atlantic over grass flats, reef, and a wall that drops into blue water within sight of the docks. Tarpon, bonefish and permit work the flats in casting distance of town; everything that made this the sport-fishing capital of the country runs past the reef, in water deep enough to need a boat.",
     "helper": {
@@ -769,14 +1166,51 @@
     "scene": {
       "tap": "frond",
       "horizon": 0.43,
-      "water": {"top": "#1e5a86", "low": "#2aa8a0", "flow": 0, "swell": 0.6, "flats": true},
+      "water": {
+        "top": "#1e5a86",
+        "low": "#2aa8a0",
+        "flow": 0,
+        "swell": 0.6,
+        "flats": true
+      },
       "far": [
-        ["treeline", {"style": "mangrove", "colour": "#1e3e2a", "height": 0.03, "from": 0.05, "to": 0.4}],
-        ["treeline", {"style": "palms", "colour": "#204030", "height": 0.07, "from": 0.62, "to": 0.98, "gap": 0.3}],
-        ["lighthouse", {"x": 0.74, "body": "#eae6dc", "top": "#1a1a1a"}]
+        [
+          "treeline",
+          {
+            "style": "mangrove",
+            "colour": "#1e3e2a",
+            "height": 0.03,
+            "from": 0.05,
+            "to": 0.4
+          }
+        ],
+        [
+          "treeline",
+          {
+            "style": "palms",
+            "colour": "#204030",
+            "height": 0.07,
+            "from": 0.62,
+            "to": 0.98,
+            "gap": 0.3
+          }
+        ],
+        [
+          "lighthouse",
+          {
+            "x": 0.74,
+            "body": "#eae6dc",
+            "top": "#1a1a1a"
+          }
+        ]
       ],
       "near": [
-        ["frond", {"side": "left"}]
+        [
+          "frond",
+          {
+            "side": "left"
+          }
+        ]
       ]
     },
     "tank_look": {
@@ -795,19 +1229,19 @@
         {
           "type": "coral",
           "x": 0.14,
-          "size": 1.0,
+          "size": 1,
           "colour": "#e46f6a"
         },
         {
           "type": "sea_fan",
           "x": 0.34,
-          "size": 1.0,
+          "size": 1,
           "colour": "#9b5bb5"
         },
         {
           "type": "brain_coral",
           "x": 0.64,
-          "size": 1.0,
+          "size": 1,
           "colour": "#c9a56b"
         },
         {
@@ -830,7 +1264,7 @@
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 3975,
+    "unlock_cost": 3500,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -839,7 +1273,10 @@
       "deep"
     ],
     "boat_rental_cost": 500,
-    "boat_size_needed": {"mid": 4, "deep": 5},
+    "boat_size_needed": {
+      "mid": 4,
+      "deep": 5
+    },
     "sell_price_multiplier": 0.77,
     "description": "Eleven hundred miles of Indian Ocean coastline, from mangrove river mouths to a reef wall that drops straight into blue water. Grunter, stumpnose and mullet work the estuaries within casting distance of the beach; everything that put this coast on the world game-fishing map - giant trevally, marlin, sailfish, the sharks that follow them - runs past the reef, in water deep enough to need a boat.",
     "helper": {
@@ -850,15 +1287,50 @@
     "scene": {
       "tap": "ghostcrab",
       "horizon": 0.42,
-      "water": {"top": "#16608a", "low": "#03101c", "flow": 0, "swell": true},
+      "water": {
+        "top": "#16608a",
+        "low": "#03101c",
+        "flow": 0,
+        "swell": true
+      },
       "far": [
-        ["bank", {"colour": "#e2d4b0", "depth": 0.012, "lift": 0.006, "from": 0.48, "to": 1}],
-        ["treeline", {"style": "palms", "colour": "#1f3a26", "height": 0.09, "lift": 0.01, "from": 0.5, "to": 1, "gap": 0.35}]
+        [
+          "bank",
+          {
+            "colour": "#e2d4b0",
+            "depth": 0.012,
+            "lift": 0.006,
+            "from": 0.48,
+            "to": 1
+          }
+        ],
+        [
+          "treeline",
+          {
+            "style": "palms",
+            "colour": "#1f3a26",
+            "height": 0.09,
+            "lift": 0.01,
+            "from": 0.5,
+            "to": 1,
+            "gap": 0.35
+          }
+        ]
       ],
       "near": [
-        ["sand", {"side": "left", "colour": "#d8c8a0"}]
+        [
+          "sand",
+          {
+            "side": "left",
+            "colour": "#d8c8a0"
+          }
+        ]
       ],
-      "ambient": {"day": "dhow", "dawn": "dhow", "dusk": "dhow"}
+      "ambient": {
+        "day": "dhow",
+        "dawn": "dhow",
+        "dusk": "dhow"
+      }
     },
     "tank_look": {
       "water": [
@@ -875,7 +1347,7 @@
         {
           "type": "seagrass",
           "x": 0.12,
-          "size": 1.0,
+          "size": 1,
           "colour": "#4e9a4a"
         },
         {
@@ -919,7 +1391,10 @@
       "deep"
     ],
     "boat_rental_cost": 500,
-    "boat_size_needed": {"mid": 4, "deep": 5},
+    "boat_size_needed": {
+      "mid": 4,
+      "deep": 5
+    },
     "sell_price_multiplier": 0.55,
     "description": "A long, cold-currented coastline where Snapper, Kahawai and Trevally work the harbours and rock ledges within casting distance of the wharves; everything that makes this water famous in its own right - Hapuku, Bluenose, marlin-class Southern Bluefin Tuna, and the Mako, Orange Roughy and gulper shark grounds far past the shelf edge - runs deep enough to need a boat.",
     "helper": {
@@ -930,14 +1405,46 @@
     "scene": {
       "tap": "pohutukawa",
       "horizon": 0.43,
-      "water": {"top": "#1a5a6a", "low": "#031216", "flow": 0, "swell": true},
+      "water": {
+        "top": "#1a5a6a",
+        "low": "#031216",
+        "flow": 0,
+        "swell": true
+      },
       "far": [
-        ["volcano", {"x": 0.3, "w": 0.62, "h": 0.075, "colour": "#2e4a40"}],
-        ["hills", {"colour": "#244a34", "height": 0.04, "freq": 0.012, "from": 0.62, "to": 1}]
+        [
+          "volcano",
+          {
+            "x": 0.3,
+            "w": 0.62,
+            "h": 0.075,
+            "colour": "#2e4a40"
+          }
+        ],
+        [
+          "hills",
+          {
+            "colour": "#244a34",
+            "height": 0.04,
+            "freq": 0.012,
+            "from": 0.62,
+            "to": 1
+          }
+        ]
       ],
       "near": [
-        ["wharf", {"side": "left"}],
-        ["pohutukawa", {"side": "left"}]
+        [
+          "wharf",
+          {
+            "side": "left"
+          }
+        ],
+        [
+          "pohutukawa",
+          {
+            "side": "left"
+          }
+        ]
       ]
     },
     "tank_look": {
@@ -955,7 +1462,7 @@
         {
           "type": "rocks",
           "x": 0.2,
-          "size": 1.0,
+          "size": 1,
           "colour": "#55574c"
         },
         {

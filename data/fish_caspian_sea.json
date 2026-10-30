@@ -52,7 +52,7 @@
     "family": "sturgeon",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 104,
+    "base_value": 134,
     "size_lb": {
       "min": 50,
       "max": 507
@@ -97,7 +97,7 @@
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 26,
+    "base_value": 28,
     "size_lb": {
       "min": 20,
       "max": 154
@@ -229,7 +229,7 @@
     "type": "fish",
     "family": "sturgeon",
     "rarity": "epic",
-    "weight": 2.0,
+    "weight": 2,
     "base_value": 26,
     "size_lb": {
       "min": 25,

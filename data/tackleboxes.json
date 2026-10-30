@@ -56,7 +56,7 @@
   {
     "id": "river_tackle_box",
     "name": "River Tackle Box",
-    "cost": 60,
+    "cost": 50,
     "tier": "river",
     "art": "river_plastic_box",
     "slots": 1,

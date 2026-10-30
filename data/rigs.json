@@ -657,5 +657,18 @@
     "value": 0,
     "excluded_from_boxes": true,
     "description": "A bent hook and a mismatched split shot, tied on by somebody in a hurry."
+  },
+  {
+    "id": "snagging_rig",
+    "name": "Snagging Rig",
+    "value": 8,
+    "description": "a specialized fishing setup designed to externally impale or \"snag\" fish in the body rather than catching them in the mouth with bait",
+    "tags": [
+      "snag"
+    ],
+    "depth_bonus": [
+      "shallow",
+      "mid"
+    ]
   }
 ]

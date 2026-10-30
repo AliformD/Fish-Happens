@@ -1046,9 +1046,8 @@
         "deep"
       ],
       "bait_tags": [
-        "worm",
         "cutbait",
-        "crustacean"
+        "stinkbait"
       ],
       "min_line_lb": 40
     },
@@ -1061,7 +1060,11 @@
     },
     "perfect_setup": {
       "bait": "dead_baitfish_bait",
-      "rig": "three_way_rig",
+      "lure": "spoon_heavy_lure",
+      "rig": [
+        "three_way_rig",
+        "heavy_bottom_rig"
+      ],
       "depth": "deep"
     },
     "look": {

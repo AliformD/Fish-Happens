@@ -24,7 +24,7 @@
     "name": "Inline Spinner",
     "tier": "creek",
     "size": "small",
-    "rarity": "common",
+    "rarity": "uncommon",
     "tags": [
       "spinner",
       "flash"
@@ -102,7 +102,8 @@
   },
   {
     "id": "crankbait_shallow_lure",
-    "name": "Crankbait \u2013 Shallow",
+    "name": "Crankbait – Shallow",
+    "rarity": "rare",
     "tier": "creek",
     "size": "small",
     "tags": [
@@ -114,13 +115,13 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 60,
     "description": "Bass, predators. Searches shallow water."
   },
   {
     "id": "crankbait_medium_lure",
-    "name": "Crankbait \u2013 Medium",
+    "name": "Crankbait – Medium",
     "tier": "river",
     "size": "medium",
     "tags": [
@@ -136,13 +137,13 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 55,
     "description": "Bass, walleye. Mid-depth searching."
   },
   {
     "id": "crankbait_deep_lure",
-    "name": "Crankbait \u2013 Deep",
+    "name": "Crankbait – Deep",
     "tier": "river",
     "size": "medium",
     "tags": [
@@ -159,7 +160,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 65,
     "description": "Bass, walleye, predators. Deep presentation."
   },
@@ -215,7 +216,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 75,
     "description": "Predators, salmon, ocean. Baitfish imitation.",
     "family_weight_mods": {
@@ -227,6 +228,7 @@
   {
     "id": "topwater_popper_lure",
     "name": "Topwater Popper",
+    "rarity": "epic",
     "tier": "creek",
     "end_look": "popper",
     "size": "small",
@@ -265,7 +267,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 65,
     "description": "Bass, pike, ocean predators. Side-to-side surface action."
   },
@@ -310,13 +312,13 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 68,
     "description": "Bass, pike, vegetation predators. Excellent heavy-cover lure."
   },
   {
     "id": "swimbait_hard_lure",
-    "name": "Swimbait \u2013 Hard",
+    "name": "Swimbait – Hard",
     "tier": "lake",
     "size": "large",
     "tags": [
@@ -329,7 +331,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 95,
     "description": "Bass, pike, muskie, large predators. Realistic swimming action."
   },
@@ -367,7 +369,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 72,
     "description": "Saltwater predators. Long-range surface lure.",
     "family_weight_mods": {
@@ -392,7 +394,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 80,
     "description": "Ocean, large lakes, predators. Vertical/long-distance jigging.",
     "family_weight_mods": {
@@ -416,7 +418,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 85,
     "description": "Offshore/shore predators. Long casts + deep water.",
     "family_weight_mods": {
@@ -445,13 +447,13 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 58,
     "description": "Ocean, pike, bass, predators. Versatile moving presentation."
   },
   {
     "id": "spoon_heavy_lure",
-    "name": "Spoon \u2013 Heavy",
+    "name": "Spoon – Heavy",
     "tier": "lake",
     "size": "large",
     "tags": [
@@ -492,7 +494,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 85,
     "description": "Walleye, pike, lake trout. A long-lipped crankbait built to dive deep behind a moving boat."
   },
@@ -529,7 +531,7 @@
       "deep"
     ],
     "family_weight_mods": {
-      "mackerel": 3.0,
+      "mackerel": 3,
       "tuna": 2.8,
       "jack": 2.5,
       "dolphinfish": 2.5,
@@ -579,7 +581,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 15,
     "description": "Bass, walleye, general. Versatile finesse bait."
   },
@@ -636,7 +638,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 22,
     "description": "Bass, predators. Strong appendage movement."
   },
@@ -655,7 +657,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 14,
     "description": "Bass, bottom predators. Bottom presentation."
   },
@@ -681,6 +683,7 @@
   {
     "id": "grub_lure",
     "name": "Grub",
+    "rarity": "rare",
     "tier": "creek",
     "size": "small",
     "tags": [
@@ -694,7 +697,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 14,
     "description": "Bass, walleye, panfish. Simple swimming tail."
   },
@@ -736,6 +739,7 @@
   {
     "id": "minnow_plastic_lure",
     "name": "Minnow Plastic",
+    "rarity": "uncommon",
     "tier": "creek",
     "size": "small",
     "tags": [
@@ -749,7 +753,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 35,
     "description": "Walleye, bass, predators. Baitfish imitation."
   },
@@ -768,7 +772,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 20,
     "description": "Bass, predators. Darting baitfish action."
   },
@@ -827,7 +831,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 26,
     "description": "Bass, pike. Weedless surface/cover."
   },
@@ -865,7 +869,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 18,
     "description": "Bass, walleye, predators. Bottom presentation."
   },
@@ -880,7 +884,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 20,
     "description": "Saltwater, tropical. Shrimp imitation.",
     "family_weight_mods": {
@@ -901,7 +905,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 20,
     "description": "Saltwater bottom fish. Crab imitation.",
     "family_weight_mods": {
@@ -922,7 +926,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 20,
     "description": "Ocean. Cephalopod imitation.",
     "family_weight_mods": {
@@ -943,7 +947,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 22,
     "description": "Ocean predators. Long swimming profile.",
     "family_weight_mods": {
@@ -971,7 +975,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 28,
     "description": "Trout, surface feeders. Floats on surface."
   },
@@ -989,7 +993,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 26,
     "description": "Trout, river fish. Subsurface presentation."
   },
@@ -1007,7 +1011,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 26,
     "description": "Trout, river fish. Subsurface movement."
   },
@@ -1026,13 +1030,14 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 34,
     "description": "Bass, trout, predators. Baitfish imitation."
   },
   {
     "id": "popping_bug_lure",
     "name": "Popping Bug",
+    "rarity": "uncommon",
     "tier": "creek",
     "end_look": "bug",
     "size": "tiny",
@@ -1046,7 +1051,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 35,
     "description": "Bass, panfish. Surface disturbance."
   },
@@ -1064,7 +1069,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 48,
     "description": "Pike, tropical predators. Large baitfish imitation."
   },
@@ -1083,7 +1088,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 42,
     "description": "Coastal predators. Deep baitfish presentation.",
     "family_weight_mods": {
@@ -1106,7 +1111,7 @@
     "type_weight_mods": {
       "junk": 0.6
     },
-    "bite_speed_mod": 1.0,
+    "bite_speed_mod": 1,
     "value": 38,
     "description": "Coastal fish. Shrimp imitation.",
     "family_weight_mods": {
@@ -1114,5 +1119,29 @@
       "ladyfish": 2.5,
       "snook": 2.5
     }
+  },
+  {
+    "id": "treble_hook",
+    "name": "Treble Hook",
+    "tier": "river",
+    "value": 10,
+    "description": "A treble hook is a specialized fishing hook that features three points (barbs) attached to a single common shank in a triangular formation",
+    "tags": [],
+    "depth_bonus": [
+      "deep"
+    ],
+    "depth_lock": [
+      "mid",
+      "deep"
+    ],
+    "family_weight_mods": {
+      "sturgeon": 1.5,
+      "shark": 1,
+      "deepsea_shark": 2,
+      "gar": 4,
+      "pike": 1.5
+    },
+    "size": "large",
+    "end_look": "live_bait"
   }
 ]
