@@ -1915,7 +1915,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "legendary",
     "weight": 0.65,
-    "base_value": 104,
+    "base_value": 134,
     "size_lb": {
       "min": 50,
       "max": 507
@@ -1960,7 +1960,7 @@ defineContent("fish_caspian_sea.json", [
     "family": "sturgeon",
     "rarity": "epic",
     "weight": 2.2,
-    "base_value": 26,
+    "base_value": 28,
     "size_lb": {
       "min": 20,
       "max": 154
@@ -3265,12 +3265,11 @@ defineContent("fish_cypress_creek_texas.json", [
         "cutbait",
         "minnow"
       ],
-      "min_line_lb": 12
+      "min_line_lb": 10
     },
     "requires_at": {
       "river_bend": {
         "bait_tags": [
-          "soft_plastic",
           "swimbait",
           "spinner"
         ],
@@ -3632,10 +3631,17 @@ defineContent("fish_cypress_creek_texas.json", [
       "min": 10,
       "max": 200
     },
+    "fight_override": {
+      "min_fight_steps": 3,
+      "rod_pull_beats": 6,
+      "stamina": 9,
+      "stamina_recovery_rate": 5
+    },
     "description": "Older than the river it swims in. Armor-plated, ambush-built, and considerably larger than the boat.",
     "requires": {
       "locations": [
-        "cypress_creek_texas"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
         "mid",
@@ -3646,17 +3652,20 @@ defineContent("fish_cypress_creek_texas.json", [
         "night"
       ],
       "bait_tags": [
-        "cutbait",
-        "minnow",
-        "stinkbait"
+        "cutbait"
       ],
       "min_line_lb": 40
     },
     "perfect_setup": {
-      "bait": "shiner_bait",
-      "lure": "minnow_plastic_lure",
-      "rig": "slip_bobber_rig",
-      "depth": "mid"
+      "line": "heavy_braid_line",
+      "bait": "cut_bait",
+      "lure": "treble_hook",
+      "rig": "steel_predator_rig",
+      "depth": "deep",
+      "time": [
+        "dusk",
+        "night"
+      ]
     },
     "look": {
       "colours": {
@@ -3681,26 +3690,37 @@ defineContent("fish_cypress_creek_texas.json", [
       "min": 15,
       "max": 170
     },
-    "description": "A prehistoric filter-feeder with a paddle for a nose and no interest whatsoever in your lure - until, somehow, it bites anyway.",
+    "description": "A prehistoric filter-feeder with a paddle for a nose and no interest whatsoever in your lure.",
     "requires": {
       "locations": [
-        "cypress_creek_texas"
+        "river_bend",
+        "lake_erie"
       ],
       "depth": [
-        "mid",
-        "deep"
+        "shallow",
+        "mid"
       ],
-      "bait_tags": [
-        "minnow",
-        "cutbait"
+      "rig_tags": [
+        "snag"
       ],
-      "min_line_lb": 30
+      "min_line_lb": 50
     },
     "perfect_setup": {
-      "bait": "dead_baitfish_bait",
-      "lure": "minnow_plastic_lure",
-      "rig": "weighted_hook_rig",
-      "depth": "mid"
+      "hook": "treble_hook",
+      "lure": "treble_hook",
+      "rig": "snagging_rig",
+      "depth": [
+        "shallow",
+        "mid"
+      ],
+      "time": [
+        "dawn",
+        "day"
+      ],
+      "weather": [
+        "clear",
+        "cloudy"
+      ]
     },
     "look": {
       "shape": "paddlefish",
@@ -15219,9 +15239,8 @@ defineContent("fish_river_bend.json", [
         "deep"
       ],
       "bait_tags": [
-        "worm",
         "cutbait",
-        "crustacean"
+        "stinkbait"
       ],
       "min_line_lb": 40
     },
@@ -15234,7 +15253,11 @@ defineContent("fish_river_bend.json", [
     },
     "perfect_setup": {
       "bait": "dead_baitfish_bait",
-      "rig": "three_way_rig",
+      "lure": "spoon_heavy_lure",
+      "rig": [
+        "three_way_rig",
+        "heavy_bottom_rig"
+      ],
       "depth": "deep"
     },
     "look": {
@@ -16271,7 +16294,14 @@ defineContent("game_config.json", {
     "buy_basic_info_multiplier": 1.25,
     "buy_full_info_multiplier": 3,
     "min_price": 6,
-    "hints_kept": 3
+    "hints_kept": 3,
+    "_comment_favourite_setup": "A fish's favourite setup shows on its Journal card a piece at a time: its pieces are shared out over these catch counts, so a fish with three pieces shows one at each, and every piece is known at the last (Angel, 2026-10-30). Order: bait or lure on the hook, rig, lure, depth, time, weather. Buying full info before the card is fully known includes it; after that it can be bought on its own for buy_favourite_setup_multiplier x the fish's value.",
+    "favourite_setup_catches": [
+      5,
+      20,
+      50
+    ],
+    "buy_favourite_setup_multiplier": 2
   },
   "_comment_bonuses": "Rotating sale bonuses. THIS is the system that makes gear variety matter - a bonus on a fish the player cannot currently reach is the strongest possible reason to open another tackle box. (Design spec 8.2.)",
   "bonuses": {
@@ -16819,7 +16849,7 @@ defineContent("game_config.json", {
   "matching_slots": {
     "bonus_per_extra_slot": 2
   },
-  "_comment_targeting": "How much your setup decides which fish swims over (Angel, 2026-10-04, reworked 2026-10-17 as a chance ladder: every right choice adds to the chance). dislike_hook: a fish that does not want what is on your hook, or how your rig fishes it, is this many times as likely to come by (0.15 = about 7 times less often). wrong_time: the same for each of the hour and the weather it is not feeding in. one_in_by_rarity: with every favourite in a fish's perfect_setup matched, at its favourite depth, and its time, weather and season right, it bites about 1 in this many casts. Rarer is always harder. A rarity left out here gets no targeting, only catch.perfect_setup_bonus_per_field. piece_weights: how much each favourite piece a fish names is worth - hook, bait, lure, rig, or a favourite time or weather for a fish no lure suits. A fish can favour any mix (Angel: not every fish needs a lure and a rig). The share of the ladder matched (matched weight / weight of the pieces it names) to the power ladder_power scales the 1 in N: a bait-and-rig fish with only its bait is about 1 in 7 for an uncommon. Away from its favourite depth there is no lift at all. never_zero (Angel, 2026-10-17): nothing is ever impossible. wrong_food: how often a fish takes food it does not want, or bait on a rig it does not like, compared to food it does (0.025 = 1 in 40 as often). off_condition: the same for each of its time, weather and season that is wrong (0.167 = about 1 in 6 as often, so two wrong is about 1 in 36 and three about 1 in 216). These are the whole effect: part is the fish coming by less often (dislike_hook, wrong_time; a wrong season only makes it scarcer), the rest is it biting less often. no_ceiling_rarities: rarities that are only lifted, never held down - one_in_by_rarity normally also caps how often a fish of that rarity can bite. max_total_share caps how much of the water targeted fish can take between them. min_take_chance: a fish that would turn this setup down more often than not anyway (bait far too small or too big for it, too small for the rod to feel) gets no lift at all below this chance of taking it. Run node tools/check-targeting.mjs to see the real numbers for every fish. See js/game/bite.js.",
+  "_comment_targeting": "How much your setup decides which fish swims over (Angel, 2026-10-04, reworked 2026-10-17 as a chance ladder: every right choice adds to the chance). dislike_hook: a fish that does not want what is on your hook, or how your rig fishes it, is this many times as likely to come by (0.15 = about 7 times less often). wrong_time: the same for each of the hour and the weather it is not feeding in. one_in_by_rarity: with every favourite in a fish's perfect_setup matched, at its favourite depth, and its time, weather and season right, it bites about 1 in this many casts. Rarer is always harder. A rarity left out here gets no targeting, only catch.perfect_setup_bonus_per_field. piece_weights: how much each favourite piece a fish names is worth - hook, bait, lure, rig, or a favourite time or weather for a fish no lure suits. A fish can favour any mix (Angel: not every fish needs a lure and a rig). The share of the ladder matched (matched weight / weight of the pieces it names) to the power ladder_power scales the 1 in N: a bait-and-rig fish with only its bait is about 1 in 7 for an uncommon. Away from its favourite depth there is no lift at all. never_zero (Angel, 2026-10-17): nothing is ever impossible. wrong_food: how often a fish takes food it does not want, or bait on a rig it does not like, compared to food it does (0.025 = 1 in 40 as often). off_condition: the same for each of its time, weather and season that is wrong (0.167 = about 1 in 6 as often, so two wrong is about 1 in 36 and three about 1 in 216). These are the whole effect: part is the fish coming by less often (dislike_hook, wrong_time; a wrong season only makes it scarcer), the rest is it biting less often. no_ceiling_rarities: rarities that are only lifted, never held down - one_in_by_rarity normally also caps how often a fish of that rarity can bite. max_total_share caps how much of the water targeted fish can take between them. min_take_chance: a fish that would turn this setup down more often than not anyway (bait far too small or too big for it, too small for the rod to feel) gets no lift at all below this chance of taking it. full_match_one_in_by_rarity (Angel, 2026-10-30): the player who has worked a fish out and gone after it - every favourite piece matched, at its favourite depth, and its time, weather and season all right - gets this 1 in N instead of one_in_by_rarity. Picked so an average player LANDS one about every 8 casts for a rare, 18 for an epic, 40 for a legendary and 75 for a mythic (some get away in the fight, more the rarer they are). Everything short of that - part of the setup, the wrong hour, or not trying for it at all - keeps one_in_by_rarity, so rarity holds for players who don't know the setup yet. A rarity left out uses one_in_by_rarity for both. Run node tools/check-targeting.mjs to see the real numbers for every fish. See findTargetOneIn in js/game/bite.js.",
   "targeting": {
     "dislike_hook": 0.15,
     "wrong_time": 0.3,
@@ -16829,6 +16859,12 @@ defineContent("game_config.json", {
       "epic": 15,
       "legendary": 35,
       "mythic": 70
+    },
+    "full_match_one_in_by_rarity": {
+      "rare": 7,
+      "epic": 14,
+      "legendary": 28,
+      "mythic": 45
     },
     "piece_weights": {
       "hook": 1,
@@ -18116,7 +18152,7 @@ defineContent("lines.json", [
     "name": "Predator Braid",
     "tier": "lake",
     "material": "braid",
-    "strength_lb": 40,
+    "strength_lb": 60,
     "visibility": 3,
     "value": 582,
     "description": "Pike/muskie"
@@ -18126,8 +18162,8 @@ defineContent("lines.json", [
     "name": "Heavy Braid",
     "tier": "river",
     "material": "braid",
-    "strength_lb": 50,
-    "visibility": 3,
+    "strength_lb": 65,
+    "visibility": 2.5,
     "value": 786,
     "description": "Catfish"
   },
@@ -18550,10 +18586,10 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 300,
+    "unlock_cost": 150,
     "tier": "river",
     "gateway": true,
-    "travel_fee_same_tier": 25,
+    "travel_fee_same_tier": 10,
     "travel_fee_up_tier": 100,
     "sell_price_multiplier": 0.9,
     "description": "Slow brown water under old cypress. The current hides deeper channels.",
@@ -18569,6 +18605,7 @@ defineContent("locations.json", [
         "top": "#62806a",
         "low": "#1f3428",
         "flow": 1,
+        "glint": true,
         "away": {
           "vanish": 0.52
         }
@@ -18580,8 +18617,13 @@ defineContent("locations.json", [
             "style": "round",
             "colour": "#2a4a32",
             "height": 0.075,
-            "lift": 0
+            "lift": 0,
+            "shade": true
           }
+        ],
+        [
+          "riverlight",
+          {}
         ],
         [
           "reach",
@@ -18593,7 +18635,8 @@ defineContent("locations.json", [
             "end": 0.36,
             "reach": 0.9,
             "bulge": 0.12,
-            "cypress": true
+            "cypress": true,
+            "shade": true
           }
         ],
         [
@@ -18606,7 +18649,14 @@ defineContent("locations.json", [
             "end": 0.64,
             "reach": 0.42,
             "bulge": 0.18,
-            "cypress": true
+            "cypress": true,
+            "shade": true
+          }
+        ],
+        [
+          "mist",
+          {
+            "alpha": 0.15
           }
         ]
       ],
@@ -18675,7 +18725,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 275,
+    "unlock_cost": 200,
     "tier": "river",
     "travel_fee_same_tier": 25,
     "travel_fee_up_tier": 100,
@@ -18900,7 +18950,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1250,
+    "unlock_cost": 400,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -19009,7 +19059,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1300,
+    "unlock_cost": 800,
     "tier": "lake",
     "gateway": true,
     "travel_fee_same_tier": 100,
@@ -19123,7 +19173,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "inland_humid",
-    "unlock_cost": 1200,
+    "unlock_cost": 900,
     "tier": "lake",
     "travel_fee_same_tier": 100,
     "travel_fee_up_tier": 400,
@@ -19241,7 +19291,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 6000,
+    "unlock_cost": 5000,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -19363,7 +19413,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 6575,
+    "unlock_cost": 3500,
     "tier": "ocean",
     "gateway": true,
     "travel_fee_same_tier": 300,
@@ -19481,7 +19531,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 3000,
+    "unlock_cost": 1500,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -19554,7 +19604,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 3975,
+    "unlock_cost": 2500,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -19675,7 +19725,7 @@ defineContent("locations.json", [
       "deep"
     ],
     "weather_profile": "coastal_storm",
-    "unlock_cost": 3975,
+    "unlock_cost": 3500,
     "tier": "ocean",
     "travel_fee_same_tier": 300,
     "travel_fee_up_tier": 1500,
@@ -21024,6 +21074,30 @@ defineContent("lures.json", [
       "ladyfish": 2.5,
       "snook": 2.5
     }
+  },
+  {
+    "id": "treble_hook",
+    "name": "Treble Hook",
+    "tier": "river",
+    "value": 10,
+    "description": "A treble hook is a specialized fishing hook that features three points (barbs) attached to a single common shank in a triangular formation",
+    "tags": [],
+    "depth_bonus": [
+      "deep"
+    ],
+    "depth_lock": [
+      "mid",
+      "deep"
+    ],
+    "family_weight_mods": {
+      "sturgeon": 1.5,
+      "shark": 1,
+      "deepsea_shark": 2,
+      "gar": 4,
+      "pike": 1.5
+    },
+    "size": "large",
+    "end_look": "live_bait"
   }
 ]);
 
@@ -22245,6 +22319,19 @@ defineContent("rigs.json", [
     "value": 0,
     "excluded_from_boxes": true,
     "description": "A bent hook and a mismatched split shot, tied on by somebody in a hurry."
+  },
+  {
+    "id": "snagging_rig",
+    "name": "Snagging Rig",
+    "value": 8,
+    "description": "a specialized fishing setup designed to externally impale or \"snag\" fish in the body rather than catching them in the mouth with bait",
+    "tags": [
+      "snag"
+    ],
+    "depth_bonus": [
+      "shallow",
+      "mid"
+    ]
   }
 ]);
 
@@ -23802,7 +23889,7 @@ defineContent("tackleboxes.json", [
   {
     "id": "river_tackle_box",
     "name": "River Tackle Box",
-    "cost": 60,
+    "cost": 50,
     "tier": "river",
     "art": "river_plastic_box",
     "slots": 1,

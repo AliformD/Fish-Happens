@@ -69,6 +69,7 @@ const {
     recordCastAtLocation, joinWithOr,
     computeCompletion, computeCompletionByLocation, groupCatchablesByLocation, canTurnUpAtLocation,
     hasBeenCaught, recordCatch,
+    listFavouriteSetupPieces, getFavouriteSetupSteps, canBuyFavouriteSetup, buyFavouriteSetup, getJournalCardConfig,
     countMatchingPerfectSetupFields, perfectSetupFullyMatches,
     computeFamiliarityRank, computeFamiliarityBonusFraction,
     computeSizeRollModifiers, computeSpeciesBonus,
@@ -6988,9 +6989,10 @@ function targetShareAfter(pool, setup, conditions) {
     const total = items.reduce((sum, item) => sum + item.finalWeight, 0);
     return items[0].finalWeight / total;
 }
-check("a rare fish fished its perfect way takes 1 in one_in_by_rarity.rare of the water",
+const fullMatchOneIn = targetingConfig.full_match_one_in_by_rarity;
+check("a rare fish fished its perfect way, in its conditions, takes 1 in full_match_one_in_by_rarity.rare of the water",
     Math.abs(targetShareAfter([rareTarget, commonFiller], fullMatch)
-        - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6);
+        - 1 / fullMatchOneIn.rare / fishCastShare) < 1e-6);
 check("its favourite bait without its favourite rig climbs part of the ladder: (bait / (bait + rig)) ^ ladder_power",
     (function () {
         const weights = targetingConfig.piece_weights;
@@ -7015,15 +7017,31 @@ check("a fish can favour a time or weather as a piece of its ladder",
             Object.assign({}, fullMatch, { weather: "clear" }));
         const wet = computeTargetShare(store, rainLover, Object.assign({}, interestWorld, { weather: "rain" }),
             Object.assign({}, fullMatch, { weather: "rain" }));
-        return Math.abs(wet - 1 / targetingConfig.one_in_by_rarity.rare) < 1e-9 && dry > 0 && dry < wet;
+        return Math.abs(wet - 1 / fullMatchOneIn.rare) < 1e-9 && dry > 0 && dry < wet;
     })());
-check("out of its time it is still lifted, but off_condition times less",
+check("out of its time it is still lifted, but off_condition times less, and from the usual one_in_by_rarity",
     (function () {
         const nightTarget = Object.assign({}, rareTarget, { requires: { bait_tags: ["worm"], time: ["night"] } });
         const atNight = computeTargetShare(store, nightTarget, Object.assign({}, interestWorld, { time: "night" }), fullMatch);
         const byDay = computeTargetShare(store, nightTarget, interestWorld, fullMatch);
-        return atNight > 0 && Math.abs(byDay - atNight * targetingConfig.never_zero.off_condition) < 1e-12;
+        return Math.abs(atNight - 1 / fullMatchOneIn.rare) < 1e-12
+            && Math.abs(byDay - targetingConfig.never_zero.off_condition / targetingConfig.one_in_by_rarity.rare) < 1e-12;
     })());
+check("full_match_one_in_by_rarity is only for the whole setup: one piece short keeps one_in_by_rarity",
+    (function () {
+        const weights = targetingConfig.piece_weights;
+        const climbed = weights.hook / (weights.hook + weights.rig);
+        const share = computeTargetShare(store, rareTarget, interestWorld, Object.assign({}, fullMatch, { rig: "other_rig" }));
+        return Math.abs(share - Math.pow(climbed, targetingConfig.ladder_power) / targetingConfig.one_in_by_rarity.rare) < 1e-12;
+    })());
+check("Angel (2026-10-30): the whole setup in the right conditions is easier than one_in_by_rarity, and rarer is still harder",
+    ["rare", "epic", "legendary", "mythic"].every((rarity, index, list) =>
+        fullMatchOneIn[rarity] < targetingConfig.one_in_by_rarity[rarity]
+        && (index === 0 || fullMatchOneIn[rarity] > fullMatchOneIn[list[index - 1]]))
+    && fullMatchOneIn.rare > targetingConfig.one_in_by_rarity.uncommon);
+check("Angel's full-setup targets (2026-10-30): rare 1 in 7, epic 1 in 14, legendary 1 in 28, mythic 1 in 45",
+    fullMatchOneIn.rare === 7 && fullMatchOneIn.epic === 14 && fullMatchOneIn.legendary === 28
+    && fullMatchOneIn.mythic === 45 && fullMatchOneIn.uncommon === undefined);
 check("a fish that would refuse this setup is never targeted",
     computeTargetShare(store, rareTarget, Object.assign({}, interestWorld, { tags: ["minnow"] }), fullMatch) === 0);
 check("a rarity with no target, or no match at all, is left alone",
@@ -7031,7 +7049,7 @@ check("a rarity with no target, or no match at all, is left alone",
     && computeTargetShare(store, rareTarget, interestWorld, { bait: "x", rig: "y", depth: "deep" }) === 0);
 check("rarity is a ceiling: even alone with one common fish, a rare takes no more than its target share",
     Math.abs(targetShareAfter([Object.assign({}, rareTarget, { weight: 1000 }), commonFiller], fullMatch)
-        - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6
+        - 1 / fullMatchOneIn.rare / fishCastShare) < 1e-6
     && Math.abs(targetShareAfter([Object.assign({}, rareTarget, { weight: 1000, perfect_setup: undefined }), commonFiller], fullMatch)
         - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6);
 check("a rare fish already between its floor and ceiling keeps its own weight",
@@ -7091,7 +7109,7 @@ check("a big-game setup most fish refuse no longer drags up treasure (Blue Marli
         // About 20 expected (1 in 180, after the chest); the old way gave about 450.
         return treasure >= 6 && treasure <= 40;
     })(), "the setup's gear ids must still exist");
-check("with the water full of fish that turn the setup down, the target still bites 1 cast in one_in_by_rarity.rare",
+check("with the water full of fish that turn the setup down, the target still bites 1 cast in full_match_one_in_by_rarity.rare",
     withHardRules(function () {
         const refuser = { id: "refuser", type: "fish", rarity: "common", family: "panfish", weight: 1000,
             requires: { bait_tags: ["minnow"] } };
@@ -7099,7 +7117,7 @@ check("with the water full of fish that turn the setup down, the target still bi
         applyTargeting(store, items, interestWorld, fullMatch);
         const refusing = items[1].finalWeight / (items[0].finalWeight + items[1].finalWeight);
         const castRate = 1 - Math.pow(refusing, store.gameConfig.bite.fish_per_cast);
-        return Math.abs(castRate - 1 / targetingConfig.one_in_by_rarity.rare / fishCastShare) < 1e-6;
+        return Math.abs(castRate - 1 / fullMatchOneIn.rare / fishCastShare) < 1e-6;
     }));
 check("Angel's targets (2026-10-17): uncommon 1 in 3, rare 1 in 8, epic 1 in 15, legendary 1 in 35, mythic 1 in 70",
     targetingConfig.one_in_by_rarity.uncommon === 3 && targetingConfig.one_in_by_rarity.rare === 8
@@ -7219,28 +7237,55 @@ function makeLandedCatchResult(catchable, isPerfectMatch) {
     };
 }
 
-check("one field is revealed per rank-up, in PERFECT_SETUP_REVEAL_ORDER, and no more once the fish runs out",
-    (function () {
-        const state = createNewGameState(store);
-        const seenAfterEachCatch = [];
-        for (let castNumber = 1; castNumber <= 6; castNumber++) {
-            recordCatch(revealTestStore, state, makeLandedCatchResult(revealTestFish));
-            seenAfterEachCatch.push(state.journal[revealTestFish.id].revealedFields.slice());
-        }
-        return seenAfterEachCatch[0].length === 0   // catch 1: no rank-up yet
-            && seenAfterEachCatch[1].length === 1 && seenAfterEachCatch[1][0] === "bait"   // catch 2: R1
-            && seenAfterEachCatch[3].length === 2 && seenAfterEachCatch[3][1] === "depth"  // catch 4: R2
-            && seenAfterEachCatch[5].length === 2;  // catch 6: R3, nothing left to reveal
-    })(),
-    "still keeps advancing rank after running out of facts to reveal");
+function knownFavouritePieces(testStore, state, catchable) {
+    return listFavouriteSetupPieces(testStore, state, catchable)
+        .filter(piece => piece.isKnown).map(piece => piece.fieldName);
+}
+const favouriteStepsStore = { gameConfig: { journal_cards: { favourite_setup_catches: [5, 20, 50] } } };
+function stateWithCatches(catchable, count) {
+    const state = createNewGameState(store);
+    state.journal[catchable.id] = { count: count, revealedFields: [] };
+    return state;
+}
 
-check("reaching the fish's final rank still moves it there, even with nothing left to reveal",
+check("favourite setup pieces show at 5, 20 and 50 catches, hook bait first (Angel, 2026-10-30)",
     (function () {
-        const state = createNewGameState(store);
-        for (let castNumber = 1; castNumber <= 6; castNumber++) {
-            recordCatch(revealTestStore, state, makeLandedCatchResult(revealTestFish));
-        }
-        return computeFamiliarityRank(revealTestStore, state.journal[revealTestFish.id].count).name === "R3";
+        const fish = { id: "fav_three", perfect_setup: { depth: "deep", rig: "r1", bait: "b1" } };
+        const at = count => knownFavouritePieces(favouriteStepsStore, stateWithCatches(fish, count), fish).join(",");
+        return at(4) === "" && at(5) === "bait" && at(19) === "bait" && at(20) === "bait,rig"
+            && at(49) === "bait,rig" && at(50) === "bait,rig,depth";
+    })());
+
+check("a fish with six favourite pieces shows two at each step, all by the last",
+    (function () {
+        const fish = { id: "fav_six", perfect_setup: { line: "l1", bait: "b1", lure: "u1", rig: "r1",
+            depth: "deep", time: ["dusk"] } };
+        const at = count => knownFavouritePieces(favouriteStepsStore, stateWithCatches(fish, count), fish).join(",");
+        return at(5) === "bait,rig" && at(20) === "bait,rig,lure,depth" && at(50) === "bait,rig,lure,depth,time,line";
+    })());
+
+check("buying full Journal info, or the favourite setup on its own, shows every piece",
+    (function () {
+        const fish = { id: "fav_bought", perfect_setup: { depth: "deep", rig: "r1", bait: "b1" } };
+        const boughtFull = stateWithCatches(fish, 1);
+        boughtFull.journalInfoBought = { fav_bought: 4 };
+        const boughtFavourite = stateWithCatches(fish, 6);
+        boughtFavourite.favouriteSetupBought = { fav_bought: true };
+        return knownFavouritePieces(favouriteStepsStore, boughtFull, fish).length === 3
+            && knownFavouritePieces(favouriteStepsStore, boughtFavourite, fish).length === 3;
+    })());
+
+check("the favourite setup can be bought on its own only once the card is fully known by catching",
+    (function () {
+        const fish = store.lists.fish.find(candidate => listFavouriteSetupPieces(store, createNewGameState(store), candidate).length >= 3);
+        const early = stateWithCatches(fish, 2);
+        const later = stateWithCatches(fish, getJournalCardConfig(store).fullInfoCatches);
+        later.money = 1e9;
+        const result = buyFavouriteSetup(store, later, fish.id);
+        return !canBuyFavouriteSetup(store, early, fish)
+            && result.ok && knownFavouritePieces(store, later, fish).length
+                === listFavouriteSetupPieces(store, later, fish).length
+            && !canBuyFavouriteSetup(store, later, fish);
     })());
 
 check("a perfect catch reveals every field at once, regardless of rank",
@@ -7298,15 +7343,14 @@ check("bluegill still has exactly its Phase 29 perfect_setup shape, to test reve
         && typeof bluegill.perfect_setup.bait === "string"
         && typeof bluegill.perfect_setup.depth === "string");
 
-check("catching the real bluegill up past its first real rank-up reveals bait first",
+check("catching the real bluegill up to the first favourite step reveals bait first",
     (function () {
         const state = createNewGameState(store);
-        const secondRank = realFamiliarityRanks[1];
-        for (let count = 0; count < secondRank.count; count++) {
+        const firstStep = getFavouriteSetupSteps(store)[0];
+        for (let count = 0; count < firstStep; count++) {
             recordCatch(store, state, makeLandedCatchResult(bluegill));
         }
-        const revealed = state.journal[bluegill.id].revealedFields;
-        return revealed.length === 1 && revealed[0] === "bait";
+        return knownFavouritePieces(store, state, bluegill).join(",") === "bait";
     })());
 
 // ---------------------------------------------------------------------------
@@ -11768,10 +11812,11 @@ group("Bait, lure and rig boxes - every fish can be targeted (Angel, 2026-10-09)
             return clashes.length === 0;
         })());
 
-    check("the Journal's Bites on line names the Bait tab baits that fit",
+    check("the Journal's Bites on line just names the baits that fit (Angel, 2026-10-30)",
         (function () {
             const row = listFishRequirements(store, cichlid, creek).find(item => item.key === "bait_tags");
-            return !!row && row.value.includes("Bait tab") && row.value.includes("Crab") && row.value.includes("Mussel");
+            return !!row && !row.value.includes("Bait tab") && !/crustacean/i.test(row.value)
+                && row.value.includes("Crab") && row.value.includes("Mussel");
         })());
 }
 

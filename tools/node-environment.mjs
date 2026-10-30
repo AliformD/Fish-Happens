@@ -136,7 +136,7 @@ const NAMES_THE_TOOLS_USE = [
     "restartTutorial", "takeTutorialStageTip",
     "recordCastAtLocation", "joinWithOr", "computeCompletion",
     "computeCompletionByLocation", "groupCatchablesByLocation", "canTurnUpAtLocation",
-    "hasBeenCaught", "recordCatch",
+    "hasBeenCaught", "recordCatch", "listFavouriteSetupPieces", "getFavouriteSetupSteps", "getJournalCardConfig", "canBuyFavouriteSetup", "buyFavouriteSetup",
     "countMatchingPerfectSetupFields", "perfectSetupFullyMatches",
     "computeFamiliarityRank", "computeFamiliarityBonusFraction",
     "computeSizeRollModifiers", "computeSpeciesBonus",

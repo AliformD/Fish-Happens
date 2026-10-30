@@ -342,7 +342,8 @@ function devRemoveBait(store, gameState, baitContentId) {
  *   1 - unknown: never seen, never caught.
  *   2 - glimpsed: seen once (a bite that got away), not caught.
  *   3 - basic: caught once.
- *   4 - full: caught as many times as full info needs (5 by default).
+ *   4 - full: caught as many times as full info needs (5 by default), with
+ *       its whole favourite setup shown, as if the full info was bought.
  * Paid-for info is cleared, since it would hold the card higher. Going down
  * forgets the catches; going up adds plain catches with no size recorded.
  */
@@ -359,6 +360,9 @@ function devSetJournalPhase(store, gameState, contentId, phase) {
     }
     if (gameState.journalInfoBought) {
         delete gameState.journalInfoBought[contentId];
+    }
+    if (gameState.favouriteSetupBought) {
+        delete gameState.favouriteSetupBought[contentId];
     }
 
     if (target === 1) {
@@ -384,8 +388,16 @@ function devSetJournalPhase(store, gameState, contentId, phase) {
         if (target === 3) {
             entry.count = 1;
             entry.revealedFields = [];
-        } else if (entry.count < fullCount) {
-            entry.count = fullCount;
+        } else {
+            if (entry.count < fullCount) {
+                entry.count = fullCount;
+            }
+            // "Full" also shows the whole favourite setup, as buying the
+            // full info does.
+            if (!gameState.journalInfoBought) {
+                gameState.journalInfoBought = {};
+            }
+            gameState.journalInfoBought[contentId] = 4;
         }
     }
 

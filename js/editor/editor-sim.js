@@ -17,6 +17,9 @@ const EDSIM = {
     kit: "typical",
     custom: {},
     boat: false,
+    time: "",
+    weather: "",
+    depth: "",
     casts: 2000,
     landRate: 80,
     running: false,
@@ -109,6 +112,28 @@ function edsimEquip(store, state, kit) {
     }
 }
 
+/**
+ * A cast strength that lands the bait at this depth with the gear in hand,
+ * the way a player aims on the cast bar - or undefined (a random cast, the
+ * way the simulator always cast before) when no depth is picked or the
+ * gear can't reach it.
+ */
+function edsimCastPowerFor(store, state, depth) {
+    if (!depth) {
+        return undefined;
+    }
+    const gear = resolveSetupGear(store, state);
+    const location = store.byId[state.world.location];
+    const fishable = listFishableDepths(state.world, location);
+    const boatDepths = listBoatDepths(state.world, location);
+    for (let power = 0.01; power < 1; power += 0.02) {
+        if (depthFromCastPower(store, gear, fishable, power, boatDepths) === depth) {
+            return power;
+        }
+    }
+    return undefined;
+}
+
 function edsimClockOf(state) {
     return (state.world.day - 1) * 1440 + (state.world.clockMinutes || 0);
 }
@@ -148,6 +173,11 @@ async function edsimRunOne(store, seed, onProgress) {
             if (EDSIM.boat && location.boat_rental_cost) {
                 state.boats = store.lists.boats.map(boat => boat.id);
             }
+            // Holding the time or weather (the same hold Developer mode
+            // uses) tests a fish in the conditions it wants: the clock
+            // still runs, so the money per day stays honest.
+            state.frozenTime = EDSIM.time || null;
+            state.frozenWeather = EDSIM.weather || null;
             refreshWorld(store, state);
             edsimEquip(store, state, kit);
             startClock = edsimClockOf(state);
@@ -163,7 +193,7 @@ async function edsimRunOne(store, seed, onProgress) {
             try {
                 const chunkEnd = Math.min(perKit, castsThisKit + 100);
                 for (; castsThisKit < chunkEnd && totals.casts < EDSIM.casts; castsThisKit++) {
-                    const outcome = performCast(store, state);
+                    const outcome = performCast(store, state, edsimCastPowerFor(store, state, EDSIM.depth));
                     if (outcome.kind === "invalid_setup") {
                         totals.invalid = (outcome.setupProblems || []).join(" ") || "This setup can't cast here.";
                         castsThisKit = perKit;
@@ -304,6 +334,16 @@ function edsimRender(main) {
         form.appendChild(edplotCheckbox("Rent a boat every day (" + location.boat_rental_cost + " a day)", EDSIM.boat,
             on => { EDSIM.boat = on; }));
     }
+    const vocabulary = edVocabulary();
+    form.appendChild(h("label", { title: "Every cast happens at this time of day. Use it to test a fish in the hours it feeds." },
+        "Time of day", edSelect([{ value: "", label: "Any (the clock runs)" }].concat(vocabulary.time_bands || []),
+            EDSIM.time, value => { EDSIM.time = value; })));
+    form.appendChild(h("label", { title: "Every cast happens in this weather." },
+        "Weather", edSelect([{ value: "", label: "Any (the sky changes)" }].concat(vocabulary.weather_states || []),
+            EDSIM.weather, value => { EDSIM.weather = value; })));
+    form.appendChild(h("label", { title: "Every cast is aimed at this depth, the way a player aims on the cast bar. If the gear can't reach it, the cast lands anywhere." },
+        "Cast to", edSelect([{ value: "", label: "Anywhere (random strength)" }].concat(vocabulary.depths || []),
+            EDSIM.depth, value => { EDSIM.depth = value; })));
     form.appendChild(h("label", {}, "How many casts", edSelect(["500", "2000", "5000", "10000"], String(EDSIM.casts),
         value => { EDSIM.casts = Number(value); })));
 
@@ -320,7 +360,8 @@ function edsimRender(main) {
         progress.hidden = false;
         try {
             EDSIM.results = await edsimRunBoth(fraction => { progress.value = fraction; });
-            EDSIM.results.settings = { location: EDSIM.location, kit: EDSIM.kit, casts: EDSIM.casts, landRate: EDSIM.landRate };
+            EDSIM.results.settings = { location: EDSIM.location, kit: EDSIM.kit, casts: EDSIM.casts, landRate: EDSIM.landRate,
+                time: EDSIM.time, weather: EDSIM.weather, depth: EDSIM.depth };
         } catch (error) {
             EDSIM.results = { error: error.message };
         }
@@ -353,7 +394,9 @@ function edsimResults(results) {
     }
     const change = before && before.perDay !== 0 ? (after.perDay - before.perDay) / Math.abs(before.perDay) : null;
     const place = edNameOf(results.settings.location);
-    box.appendChild(h("h2", {}, place + ", " + results.settings.casts.toLocaleString() + " casts"));
+    const held = [results.settings.time, results.settings.weather, results.settings.depth].filter(Boolean).join(", ");
+    box.appendChild(h("h2", {}, place + ", " + results.settings.casts.toLocaleString() + " casts"
+        + (held ? " (always " + held + ")" : "")));
     box.appendChild(h("div", { class: "big-numbers" },
         before ? h("div", { class: "big" }, h("span", { class: "big-label" }, "Before your changes"),
             h("span", { class: "big-value" }, edsimMoney(before.perDay)), h("span", { class: "big-label" }, "money kept per game day")) : null,
@@ -385,7 +428,8 @@ function edsimResults(results) {
             h("td", {}, row.name + (row.type && row.type !== "fish" ? " (" + row.type + ")" : "")),
             h("td", {}, row.rarity ? h("span", { class: "rarity r-" + row.rarity }, row.rarity) : ""),
             h("td", { class: "num" }, String(row.count)),
-            h("td", { class: "num" }, (100 * row.count / Math.max(1, after.casts)).toFixed(1) + "%"),
+            h("td", { class: "num" }, (100 * row.count / Math.max(1, after.casts)).toFixed(1) + "%"
+                + (row.count ? " (1 in " + Math.round(after.casts / row.count) + ")" : "")),
             h("td", { class: "num" }, row.count ? edsimMoney(row.money / row.count) : "-"),
             h("td", { class: "num" }, after.sold ? (100 * row.money / after.sold).toFixed(1) + "%" : "-"),
             before ? h("td", { class: "num" }, String((beforeRows[row.id] || { count: 0 }).count)) : null))))));
