@@ -18605,6 +18605,7 @@ defineContent("locations.json", [
         "top": "#62806a",
         "low": "#1f3428",
         "flow": 1,
+        "glint": true,
         "away": {
           "vanish": 0.52
         }
@@ -18616,8 +18617,13 @@ defineContent("locations.json", [
             "style": "round",
             "colour": "#2a4a32",
             "height": 0.075,
-            "lift": 0
+            "lift": 0,
+            "shade": true
           }
+        ],
+        [
+          "riverlight",
+          {}
         ],
         [
           "reach",
@@ -18629,7 +18635,8 @@ defineContent("locations.json", [
             "end": 0.36,
             "reach": 0.9,
             "bulge": 0.12,
-            "cypress": true
+            "cypress": true,
+            "shade": true
           }
         ],
         [
@@ -18642,7 +18649,14 @@ defineContent("locations.json", [
             "end": 0.64,
             "reach": 0.42,
             "bulge": 0.18,
-            "cypress": true
+            "cypress": true,
+            "shade": true
+          }
+        ],
+        [
+          "mist",
+          {
+            "alpha": 0.15
           }
         ]
       ],

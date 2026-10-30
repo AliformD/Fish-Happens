@@ -321,8 +321,6 @@ function createWaterScene(canvas, options) {
         context.fillStyle = gradient;
         context.fillRect(0, 0, width, horizonY);
 
-        const hour = look.clockMinutes / 60;
-
         if (look.time === "night") {
             context.fillStyle = "rgba(234, 244, 242, 0.75)";
             const starCount = Math.min(stars.length, countForWidth(40, 1000));
@@ -350,9 +348,9 @@ function createWaterScene(canvas, options) {
         } else {
             // The sun follows the clock: up on the left at dawn, high at
             // midday, down on the right at dusk.
-            const dayShare = Math.max(0, Math.min(1, (hour - 5) / 15));
-            const sunX = width * (0.14 + 0.72 * dayShare);
-            const sunY = horizonY - Math.sin(Math.PI * dayShare) * horizonY * 0.72 + 4;
+            const sun = sunAt(width, horizonY, look.clockMinutes);
+            const sunX = sun.x;
+            const sunY = sun.y;
             const warm = look.time === "day" ? 0.3 : 0.55;
             const glow = context.createRadialGradient(sunX, sunY, 2, sunX, sunY, frameWidth() * 0.55);
             glow.addColorStop(0, "rgba(215, 165, 68, " + warm + ")");
@@ -614,9 +612,46 @@ function createWaterScene(canvas, options) {
             context.clip(waterClip, "evenodd");
         }
         paintWaterLines(horizonY, water, seconds);
+        if (water.glint) {
+            paintGlints(horizonY, seconds);
+        }
         if (waterClip) {
             context.restore();
         }
+    }
+
+    // Sparkles of sun (or moon) on the water, in the column of light under
+    // it (a scene's water with "glint": true; the column itself is the
+    // "riverlight" block). Each one twinkles on and off by itself; a few
+    // short dashes, so they cost next to nothing.
+    function paintGlints(horizonY, seconds) {
+        if (look.weather === "rain" || look.weather === "storm") {
+            return;
+        }
+        const night = look.time === "night";
+        const lightX = night ? width * 0.76 : sunAt(width, horizonY, look.clockMinutes).x;
+        const grow = sceneScale();
+        const depth = stageHeight - horizonY;
+        context.strokeStyle = night ? "rgba(220, 232, 240, 0.55)" : "rgba(255, 240, 200, 0.8)";
+        context.lineWidth = Math.max(1, grow);
+        context.beginPath();
+        const count = 30;
+        for (let index = 0; index < count; index++) {
+            const twinkle = Math.sin(seconds * (1.3 + (index * 0.37) % 1.4) + index * 2.1);
+            if (twinkle < 0.5) {
+                continue;
+            }
+            // Bunched up far off, where the path of light is bright, and
+            // fewer and further apart as it comes toward you.
+            const near = Math.pow((index * 0.618 + 0.05) % 1, 1.6);
+            const y = horizonY + 3 + depth * near * near * 0.9;
+            const spread = frameWidth() * (0.015 + 0.1 * near);
+            const x = lightX + (((index * 0.377) % 1) - 0.5) * 2 * spread;
+            const length = (1.5 + 6 * near) * grow * (twinkle - 0.3);
+            context.moveTo(x - length, y);
+            context.lineTo(x + length, y);
+        }
+        context.stroke();
     }
 
     // The current, as a share of the water it crosses each second: how fast
