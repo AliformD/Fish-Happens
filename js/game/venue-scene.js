@@ -31,7 +31,7 @@ const VENUE_SCENE_BLOCKS = {
     far: ["treeline", "bank", "hills", "mountains", "reach", "bluff", "sandbar", "knees", "log", "pyramids",
         "stilthouse", "mist", "lighthouse", "oilrigs", "boulders", "baobab", "skyline", "bridge", "cranes",
         "breakwater", "jetty", "marker", "volcano"],
-    near: ["branch", "oakbranch", "ledge", "pricklypear", "reeds", "grass", "papyrus", "lilypads", "rocks",
+    near: ["branch", "oakbranch", "ledge", "pricklypear", "reeds", "grass", "papyrus", "lilypads", "jungleleaves", "rocks",
         "sand", "boulder", "tetrapods", "blackrocks", "boatrail", "frond", "wharf", "pohutukawa"],
     ambient: ["fireflies", "dragonflies", "debris", "mistdrift", "felucca", "dhow", "canoe", "freighter",
         "ferry", "beam", "citylights", "spray", "buoy"]

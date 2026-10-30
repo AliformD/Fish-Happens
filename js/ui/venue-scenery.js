@@ -50,6 +50,16 @@ function sceneScaleFor(frame) {
     return Math.max(1, frame / SCENE_PHONE_WIDTH);
 }
 
+// How fast a river that runs across the picture from left to right (a
+// scene whose water has "along") carries things, in phone pixels a second,
+// at a share of the way from the horizon (0) to the bottom of the stage
+// (1): slow far off, quicker close in. The ripples and streaks
+// (water-scene.js) and the floating logs all use it, so they go together.
+function sceneAlongSpeed(water, share) {
+    const flow = water && typeof water.flow === "number" ? water.flow : 1;
+    return 22 * flow * (0.25 + 0.75 * Math.max(0, Math.min(1, share)));
+}
+
 const VenueScenery = (function () {
     "use strict";
 
@@ -160,7 +170,7 @@ const VenueScenery = (function () {
     // put together from existing pieces without new code.
     // ---------------------------------------------------------------------------
     // ---- Far-side building blocks (painted once, into the background) ----
-    function tree(c, style, x, base, h, colour, i) {
+    function tree(c, style, x, base, h, colour, i, emergent) {
         c.fillStyle = colour;
         if (style === "cypress") {
             // Bald cypress: a straight trunk flaring at the foot, a flat,
@@ -178,12 +188,37 @@ const VenueScenery = (function () {
             c.beginPath(); c.arc(x, base - h * 0.55, h * 0.45, 0, 7); c.arc(x + h * 0.3, base - h * 0.4, h * 0.35, 0, 7); c.fill();
             c.fillRect(x - 1, base - h * 0.3, 2, h * 0.3);
         } else if (style === "jungle") {
-            c.beginPath(); c.arc(x, base - h * 0.5, h * 0.5, 0, 7); c.arc(x + h * 0.4, base - h * 0.35, h * 0.42, 0, 7); c.fill();
-            if (rnd(i + 40) > 0.82) {
-                // An emergent giant sticking up out of the canopy.
-                c.fillRect(x - 1.5, base - h * 1.6, 3, h * 1.2);
-                c.beginPath(); c.ellipse(x, base - h * 1.65, h * 0.6, h * 0.22, 0, 0, 7); c.fill();
+            // Rainforest canopy: lumpy crowns packed together, each with
+            // its sunlit top picked out (the sky's colour mixed in, so it
+            // dims by itself at night).
+            const lit = mix(colour, skyAtHorizon, 0.14);
+            if (emergent !== false && rnd(i + 40) > 0.82) {
+                // An emergent giant (a kapok) standing well clear of the
+                // canopy: a bare trunk forking into two limbs under a wide,
+                // flat-topped crown of a few lumps.
+                const top = base - h * 1.45, lean = (rnd(i + 41) - 0.5) * h * 0.2;
+                c.strokeStyle = colour; c.lineCap = "round";
+                c.lineWidth = Math.max(2, h * 0.07);
+                c.beginPath(); c.moveTo(x, base - h * 0.4); c.lineTo(x + lean, top + h * 0.12); c.stroke();
+                c.lineWidth = Math.max(1.2, h * 0.04);
+                c.beginPath(); c.moveTo(x + lean, top + h * 0.14); c.lineTo(x + lean - h * 0.3, top + h * 0.02);
+                c.moveTo(x + lean, top + h * 0.14); c.lineTo(x + lean + h * 0.32, top); c.stroke();
+                c.beginPath();
+                [[-0.38, 0.02, 0.3], [0, -0.06, 0.36], [0.4, 0, 0.3], [0.16, 0.05, 0.3]].forEach(function (l) {
+                    c.ellipse(x + lean + h * l[0], top + h * l[1], h * l[2], h * 0.13, 0, 0, 7);
+                });
+                c.fill();
+                c.fillStyle = lit; c.beginPath();
+                c.ellipse(x + lean - h * 0.1, top - h * 0.1, h * 0.3, h * 0.04, 0, 0, 7); c.fill();
+                c.fillStyle = colour;
             }
+            // Each crown: the lit colour first, then the crown itself a
+            // touch lower and to the right, leaving a thin sunlit rim.
+            const rim = Math.max(0.8, h * 0.05);
+            c.fillStyle = lit; c.beginPath();
+            c.arc(x - rim * 0.5, base - h * 0.5 - rim, h * 0.5, 0, 7); c.arc(x + h * 0.4 - rim * 0.5, base - h * 0.35 - rim, h * 0.42, 0, 7); c.fill();
+            c.fillStyle = colour; c.beginPath();
+            c.arc(x, base - h * 0.5, h * 0.5, 0, 7); c.arc(x + h * 0.4, base - h * 0.35, h * 0.42, 0, 7); c.fill();
         } else if (style === "liveoak") {
             // Live oak: short, thick trunk and a wide, low, lumpy crown,
             // wider than it is tall.
@@ -413,11 +448,56 @@ const VenueScenery = (function () {
         }
     }
 
+    // A broad glossy leaf from its stalk at (x, y), len long, pointing
+    // along angle a, with a pale midrib.
+    function leaf(c, x, y, len, a, colour) {
+        c.save(); c.translate(x, y); c.rotate(a);
+        c.fillStyle = colour; c.beginPath();
+        c.moveTo(0, 0); c.quadraticCurveTo(len * 0.45, -len * 0.32, len, 0); c.quadraticCurveTo(len * 0.45, len * 0.32, 0, 0); c.fill();
+        c.strokeStyle = "rgba(160,190,120,0.35)"; c.lineWidth = 0.7; c.beginPath(); c.moveTo(len * 0.08, 0); c.lineTo(len * 0.9, 0); c.stroke();
+        c.restore();
+    }
+
+    // A close-up colour darkened for the time of day (the near things are
+    // painted in full colour, so they need it to sit in a night picture).
+    function dimmed(colour) {
+        const t = { night: 0.55, dusk: 0.3, dawn: 0.25 }[lookTime] || 0;
+        return t ? mix(colour, "#060c0c", t) : colour;
+    }
+
+    // One giant water lily pad p ({ x, y, r }) lifted dy: seen from low
+    // down, the near side of its upturned rim shows its red outside.
+    function victoriaPad(c, p, dy) {
+        const x = p.x, y = p.y + dy, r = p.r, ry = r * 0.3, lip = Math.max(1.5, r * 0.07);
+        c.fillStyle = "rgba(14,10,4,0.35)"; c.beginPath(); c.ellipse(x + r * 0.04, p.y + lip + 1, r * 1.04, ry * 1.05, 0, 0, 7); c.fill();
+        c.fillStyle = dimmed("#6a2a24"); c.beginPath(); c.ellipse(x, y + lip, r, ry, 0, 0, 7); c.fill();
+        c.fillStyle = dimmed("#2c6228"); c.beginPath(); c.ellipse(x, y, r, ry, 0, 0, 7); c.fill();
+        c.fillStyle = dimmed("#3a7432"); c.beginPath(); c.ellipse(x, y + ry * 0.12, r * 0.88, ry * 0.8, 0, 0, 7); c.fill();
+        // Veins running out from the middle.
+        c.strokeStyle = "rgba(20,50,18,0.45)"; c.lineWidth = 0.8; c.beginPath();
+        for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; c.moveTo(x, y + ry * 0.12); c.lineTo(x + Math.cos(a) * r * 0.86, y + ry * 0.12 + Math.sin(a) * ry * 0.78); }
+        c.stroke();
+        // The rim: lit along the back, a red line along the front.
+        c.lineWidth = Math.max(1.2, lip * 0.6);
+        c.strokeStyle = dimmed("#6a9a4a"); c.beginPath(); c.ellipse(x, y, r, ry, 0, Math.PI, Math.PI * 2); c.stroke();
+        c.strokeStyle = dimmed("#8a3a30"); c.beginPath(); c.ellipse(x, y + lip * 0.5, r, ry, 0, Math.PI * 0.05, Math.PI * 0.95); c.stroke();
+    }
+
+    // The giant water lily's flower: a cup of white petals, pink at the
+    // heart, about size across.
+    function lilyFlower(c, x, y, size) {
+        c.fillStyle = dimmed("#e8c8d0");
+        for (let k = 0; k < 7; k++) { const a = Math.PI * (1.1 + k * 0.13); c.beginPath(); c.ellipse(x + Math.cos(a) * size * 0.45, y + Math.sin(a) * size * 0.35, size * 0.42, size * 0.16, a, 0, 7); c.fill(); }
+        c.fillStyle = dimmed("#f6f0ec");
+        for (let k = 0; k < 6; k++) { const a = Math.PI * (1.15 + k * 0.14); c.beginPath(); c.ellipse(x + Math.cos(a) * size * 0.3, y + Math.sin(a) * size * 0.4, size * 0.36, size * 0.13, a + 0.2, 0, 7); c.fill(); }
+        c.fillStyle = dimmed("#d87a9a"); c.beginPath(); c.ellipse(x, y - size * 0.12, size * 0.22, size * 0.14, 0, 0, 7); c.fill();
+    }
+
     const FAR = {
         treeline(c, o) {
             const h = H * o.height, base = horizonY - H * (o.lift || 0);
             const from = (o.from || 0) * W, to = (o.to === undefined ? 1 : o.to) * W;
-            const colour = hazed(o.colour, 0.08);
+            const colour = hazed(o.colour, o.haze === undefined ? 0.08 : o.haze);
             // A solid band under the trees so there are never gaps of sky.
             if (o.style !== "palms" && o.style !== "dunes") {
                 c.fillStyle = colour;
@@ -427,7 +507,7 @@ const VenueScenery = (function () {
             let i = 0;
             for (let x = from - step * 0.5; x < to + step; x += step * (0.7 + rnd(i) * 0.6), i++) {
                 const th = h * (0.7 + rnd(i + 99) * 0.45);
-                tree(c, o.style, x, base, th, colour, i);
+                tree(c, o.style, x, base, th, colour, i, o.emergent);
                 if (o.moss && o.style === "cypress") {
                     c.strokeStyle = "rgba(150,165,140,0.35)"; c.lineWidth = 1;
                     c.beginPath();
@@ -437,6 +517,12 @@ const VenueScenery = (function () {
                     }
                     c.stroke();
                 }
+            }
+            if (o.reflect) {
+                // The trees mirrored in still water at their feet, fading.
+                const g = c.createLinearGradient(0, base, 0, base + H * o.reflect);
+                g.addColorStop(0, colour + "b0"); g.addColorStop(1, colour + "00");
+                c.fillStyle = g; c.fillRect(from, base, to - from, H * o.reflect);
             }
             if (o.style === "cypress") {
                 // Reflections of the near bank darken the water under it.
@@ -582,11 +668,41 @@ const VenueScenery = (function () {
             c.beginPath(); c.moveTo(x, y - s * 0.9); c.lineTo(x + s, y); c.lineTo(x + s * 0.35, y); c.fill();
         },
         stilthouse(c, o) {
-            const x = W * o.x, y = horizonY + 2, s = H * 0.022;
-            c.fillStyle = "#3a2a1c";
-            for (let k = 0; k < 4; k++) c.fillRect(x - s + k * s * 0.66, y - s * 0.6, 1.5, s * 0.8);
-            c.fillRect(x - s * 1.1, y - s * 1.3, s * 2.2, s * 0.75);
-            c.fillStyle = "#6a4a2a"; c.beginPath(); c.moveTo(x - s * 1.4, y - s * 1.3); c.lineTo(x, y - s * 2.1); c.lineTo(x + s * 1.4, y - s * 1.3); c.fill();
+            // A riverside house up on stilts against the flood: plank walls,
+            // a deep palm-thatch roof, a deck, a ladder down to the water
+            // and a dugout canoe tied below. Its stilts show in the water.
+            const x = W * o.x, y = horizonY + 3, s = H * 0.03;
+            const post = dimmed(hazed("#2e2216", 0.25)), wall = dimmed(hazed("#6a4a2c", 0.25)), thatch = dimmed(hazed("#9a7a44", 0.25)), dark = dimmed(hazed("#1e160e", 0.25));
+            c.fillStyle = "rgba(20,14,8,0.35)";
+            for (let k = 0; k < 5; k++) c.fillRect(x - s * 1.3 + k * s * 0.65, y, 1.2, s * 0.5);
+            c.fillStyle = post;
+            for (let k = 0; k < 5; k++) c.fillRect(x - s * 1.3 + k * s * 0.65, y - s * 0.75, 1.5, s * 0.8);
+            // Ladder.
+            c.fillRect(x + s * 1.45, y - s * 0.75, 0.8, s * 0.75); c.fillRect(x + s * 1.75, y - s * 0.75, 0.8, s * 0.75);
+            for (let k = 1; k < 4; k++) c.fillRect(x + s * 1.45, y - s * 0.75 + k * s * 0.18, s * 0.33, 0.7);
+            // Deck and walls, with the planks and a dark doorway.
+            c.fillRect(x - s * 1.55, y - s * 0.85, s * 3.4, s * 0.12);
+            c.fillStyle = wall; c.fillRect(x - s * 1.15, y - s * 1.65, s * 2.3, s * 0.82);
+            c.fillStyle = dark;
+            for (let k = 1; k < 3; k++) c.fillRect(x - s * 1.15, y - s * 1.65 + k * s * 0.27, s * 2.3, 0.6);
+            c.fillRect(x - s * 0.2, y - s * 1.45, s * 0.42, s * 0.62);
+            c.fillRect(x + s * 0.5, y - s * 1.45, s * 0.35, s * 0.25);
+            if (lookTime === "night" || lookTime === "dusk" || lookTime === "dawn") {
+                // A lamp lit inside, and its glow on the water below.
+                c.fillStyle = "#f0b860"; c.fillRect(x + s * 0.5, y - s * 1.45, s * 0.35, s * 0.25);
+                c.fillStyle = "rgba(240,184,96,0.25)"; c.fillRect(x + s * 0.55, y + 1, s * 0.25, s * 0.9);
+            }
+            // The thatch: wide and shaggy, hanging well past the walls.
+            c.fillStyle = thatch; c.beginPath();
+            c.moveTo(x - s * 1.7, y - s * 1.45); c.lineTo(x - s * 0.15, y - s * 2.55); c.lineTo(x + s * 0.15, y - s * 2.55); c.lineTo(x + s * 1.7, y - s * 1.45);
+            c.closePath(); c.fill();
+            c.strokeStyle = dark; c.lineWidth = 0.6; c.globalAlpha = 0.6; c.beginPath();
+            for (let k = 0; k < 9; k++) { const t = k / 8, bx = x - s * 1.7 + t * s * 3.4; c.moveTo(bx, y - s * 1.45); c.lineTo(lerp(bx, x, 0.55), lerp(y - s * 1.45, y - s * 2.5, 0.55)); }
+            c.moveTo(x - s * 1.1, y - s * 1.9); c.lineTo(x + s * 1.1, y - s * 1.9);
+            c.stroke(); c.globalAlpha = 1;
+            // The dugout, nosed in under the house.
+            c.fillStyle = dark; c.beginPath(); c.ellipse(x + s * 2.6, y + s * 0.05, s * 0.9, s * 0.1, 0, 0, Math.PI); c.fill();
+            c.fillRect(x + s * 1.7, y + s * 0.02, s * 1.8, 0.8);
         },
         mist(c, o) {
             const g = c.createLinearGradient(0, horizonY - H * 0.07, 0, horizonY + H * 0.02);
@@ -841,13 +957,37 @@ const VenueScenery = (function () {
             c.stroke();
         },
         lilypads(c) {
-            for (let i = 0; i < 5; i++) {
-                const x = W * (0.02 + rnd(i + 1) * 0.22), y = H * (0.8 + rnd(i + 2) * 0.16), r = W * (0.05 + rnd(i + 3) * 0.05);
-                c.fillStyle = "#2a5a2a"; c.beginPath(); c.ellipse(x, y, r, r * 0.32, 0, 0, 7); c.fill();
-                // The giant Amazon lily's turned-up rim.
-                c.strokeStyle = "#4a7a3a"; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y - 1, r, r * 0.32, 0, Math.PI * 0.95, Math.PI * 2.05); c.stroke();
+            // Giant Amazon water lilies (Victoria): huge round pads with a
+            // turned-up rim, red on the outside, and one big white flower.
+            const pads = lilyPads().slice().sort(function (a, b) { return a.y - b.y; });
+            pads.forEach(function (p) { victoriaPad(c, p, 0); });
+            const f = pads[1];
+            lilyFlower(c, f.x + f.r * 0.35, f.y - f.r * 0.08, Math.max(4, f.r * 0.32));
+        },
+        jungleleaves(c) {
+            // The rainforest right over your head, top left: a dark limb
+            // with big glossy leaves and a few vines hanging down.
+            c.strokeStyle = "#141c0e"; c.lineCap = "round";
+            c.lineWidth = 7; c.beginPath(); c.moveTo(-10, H * 0.035); c.quadraticCurveTo(W * 0.16, H * 0.0, W * 0.34, H * 0.05); c.stroke();
+            c.lineWidth = 1.4; c.strokeStyle = "#1c2a14"; c.beginPath();
+            [[0.05, 0.27], [0.11, 0.2], [0.22, 0.14]].forEach(function (v, k) {
+                const vx = W * v[0], vy = H * 0.02 + k * 2;
+                c.moveTo(vx, vy); c.quadraticCurveTo(vx + 6 + k * 3, vy + H * v[1] * 0.5, vx + 2, H * v[1]);
+            });
+            c.stroke();
+            // Small leaves along the vines.
+            [[0.05, 0.27], [0.11, 0.2], [0.22, 0.14]].forEach(function (v, k) {
+                for (let j = 1; j < 5; j++) {
+                    const t = j / 5, vy = H * 0.02 + (H * v[1] - H * 0.02) * t, vx = W * v[0] + Math.sin(Math.PI * t) * (4 + k * 2);
+                    leaf(c, vx, vy, 5, (j % 2 ? 0.8 : -0.8) + Math.PI / 2, j % 2 ? "#2a4a20" : "#22401c");
+                }
+            });
+            // The big leaves, back ones darker.
+            for (let i = 0; i < 16; i++) {
+                const x = W * (0.36 * rnd(i + 61)), y = H * (0.01 + 0.08 * rnd(i + 62)), len = 14 + rnd(i + 63) * 14;
+                const a = Math.PI * (0.25 + rnd(i + 64) * 0.5) + (x > W * 0.2 ? -0.3 : 0.2);
+                leaf(c, x, y, len, a, i < 8 ? "#172e14" : i % 3 ? "#24461c" : "#2e5624");
             }
-            c.fillStyle = "#e8d8e0"; c.beginPath(); c.arc(W * 0.12, H * 0.86, 5, 0, 7); c.fill();
         },
         rocks(c, o) {
             shore(c, 0.3, "#142222");
@@ -1089,6 +1229,21 @@ const VenueScenery = (function () {
                 }
                 return;
             }
+            if (venue.water && venue.water.along) {
+                // A river running past from left to right: each thing rides
+                // the current at its own distance's pace, the same as the
+                // ripples and streaks, and grows as it is nearer.
+                const loop = W + 80 * K;
+                for (let i = 0; i < 3; i++) {
+                    const share = 0.1 + i * 0.13, size = 0.75 + share * 1.2;
+                    const x = ((s * sceneAlongSpeed(venue.water, share) * K + i * W * 0.37) % loop) - 40 * K;
+                    const y = waterY(share) + Math.sin(s * 1.6 + i) * 1.2 * K;
+                    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(s * 0.4 + i) * 0.12); ctx.scale(K * size, K * size);
+                    floater(i, s);
+                    ctx.restore();
+                }
+                return;
+            }
             for (let i = 0; i < 3; i++) {
                 const x = ((s * (14 + i * 5) * K + i * W * 0.37) % (W + 60 * K)) - 30 * K, y = waterY(0.12 + i * 0.12) + Math.sin(s * 2 + i) * 1.5 * K;
                 ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(s * 0.5 + i) * 0.2); ctx.scale(K, K);
@@ -1159,6 +1314,37 @@ const VenueScenery = (function () {
             ctx.restore();
         }
     };
+
+    // One thing floating down a river that runs past (the "debris" above):
+    // 0 a clump of water hyacinth torn off the bank, 1 a log with a stub of
+    // branch, 2 a palm frond. At 0,0, lying on the water, about 26 across.
+    function floater(i, s) {
+        // A darker patch of water around it, so it sits IN the water.
+        ctx.fillStyle = "rgba(20,14,6,0.25)"; ctx.beginPath(); ctx.ellipse(0, 0.6, 15, 2.6, 0, 0, 7); ctx.fill();
+        if (i === 0) {
+            ctx.fillStyle = "#2e4a22";
+            ctx.beginPath(); ctx.ellipse(0, 0, 11, 2.4, 0, 0, 7); ctx.fill();
+            [[-6, -1.6, 3.4], [-1.5, -2.6, 4], [3.5, -2, 3.6], [7.5, -1, 2.6]].forEach(function (l, k) {
+                ctx.fillStyle = k % 2 ? "#4a7a32" : "#3c6a2a";
+                ctx.beginPath(); ctx.ellipse(l[0], l[1], l[2], l[2] * 0.6, -0.3 + k * 0.25, 0, 7); ctx.fill();
+            });
+            // Its pale lilac flower.
+            ctx.fillStyle = "#b8a0d8"; ctx.beginPath(); ctx.arc(1.5, -5.2, 1.5, 0, 7); ctx.arc(0, -4.6, 1.2, 0, 7); ctx.fill();
+        } else if (i === 1) {
+            ctx.fillStyle = "#3a2a18"; ctx.beginPath(); ctx.ellipse(0, 0, 13, 1.9, 0, 0, 7); ctx.fill();
+            ctx.fillStyle = "#5a4228"; ctx.fillRect(-12, -1.6, 22, 1);
+            ctx.fillStyle = "#6a5032"; ctx.beginPath(); ctx.ellipse(12.6, 0, 1, 1.8, 0, 0, 7); ctx.fill();
+            ctx.strokeStyle = "#3a2a18"; ctx.lineWidth = 1.2; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(4, -1); ctx.lineTo(7, -5.5); ctx.lineTo(9, -6.5); ctx.stroke();
+        } else {
+            // A leafy branch, snapped off upstream.
+            ctx.strokeStyle = "#3a2a18"; ctx.lineWidth = 1.8; ctx.lineCap = "round";
+            ctx.beginPath(); ctx.moveTo(-10, 0.5); ctx.quadraticCurveTo(0, -1, 10, -0.5); ctx.moveTo(-2, -0.5); ctx.lineTo(3, -4); ctx.stroke();
+            [[-6, -1, -0.5], [1, -1.5, 0.3], [3, -4.5, -0.8], [8, -1, 0.6]].forEach(function (l, k) {
+                leaf(ctx, l[0], l[1], 8, l[2] - Math.PI / 2 * (k % 2 ? -0.3 : 0.3), k % 2 ? "#3a6a2a" : "#2e5422");
+            });
+        }
+    }
 
     function sailboat(s, kind) {
         const x = ((s * 6 * K) % (W + 120 * K)) - 60 * K, y = waterY(0.05) + Math.sin(s * 1.2) * 0.8 * K;
@@ -1238,11 +1424,24 @@ const VenueScenery = (function () {
     function frog(x, y, s, leap, colour, spots, puff) {
         const dark = mix(colour, "#0c1408", 0.45), light = mix(colour, "#c8dc88", 0.35);
         const belly = spots ? mix(colour, "#0c1408", 0.3) : "#d6cc8c";
+        // A blue poison dart frog's legs are a deeper blue than its back.
+        const limb = spots ? mix(colour, "#101c60", 0.45) : colour;
         ctx.save(); ctx.translate(x, y); ctx.scale(s, Math.abs(s)); ctx.rotate(-leap * 0.22);
         // A webbed back foot: three long toes with skin between, from the
         // heel (0, 0) out along angle a.
         function foot(fx, fy, a, len) {
-            ctx.save(); ctx.translate(fx, fy); ctx.rotate(a); ctx.beginPath();
+            ctx.save(); ctx.translate(fx, fy); ctx.rotate(a);
+            if (spots) {
+                // A poison dart frog's toes: thin, no webbing, each ending
+                // in a round sticky pad.
+                ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 0.45; ctx.beginPath();
+                [-0.9, 0, 0.9].forEach(function (d) { ctx.moveTo(0, 0); ctx.lineTo(len * 0.9, d); });
+                ctx.stroke(); ctx.beginPath();
+                [-0.9, 0, 0.9].forEach(function (d) { ctx.moveTo(len * 0.9 + 0.5, d); ctx.arc(len * 0.9, d, 0.5, 0, 7); });
+                ctx.fill(); ctx.restore();
+                return;
+            }
+            ctx.beginPath();
             ctx.moveTo(0, -0.45); ctx.lineTo(len, -1.15); ctx.lineTo(len * 0.82, -0.3); ctx.lineTo(len * 1.08, 0.15);
             ctx.lineTo(len * 0.82, 0.55); ctx.lineTo(len, 1.25); ctx.lineTo(0, 0.45); ctx.closePath(); ctx.fill(); ctx.restore();
         }
@@ -1303,13 +1502,13 @@ const VenueScenery = (function () {
         ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(6.1, -3.0, 0.22, 0, 7); ctx.fill();
         // The near back leg: thigh, shin folded back under it and a long
         // webbed foot when sitting; kicked straight out behind in a leap.
-        ctx.fillStyle = colour; ctx.strokeStyle = dark; ctx.lineWidth = 0.25;
+        ctx.fillStyle = limb; ctx.strokeStyle = dark; ctx.lineWidth = 0.25;
         if (leap > 0) {
             ctx.beginPath(); ctx.ellipse(-5.6 - leap, -0.4 + leap * 0.4, 3.0, 1.5, 0.15, 0, 7); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.ellipse(-9.2 - leap * 2.6, 0.4 + leap * 0.9, 2.8 + leap * 0.6, 0.8, 0.1, 0, 7); ctx.fill();
             ctx.fillStyle = dark; foot(-11.6 - leap * 3.6, 0.8 + leap * 1.1, Math.PI + 0.2, 3.8);
         } else {
-            ctx.fillStyle = colour;
+            ctx.fillStyle = limb;
             foot(-4.6, 2.3, -0.06, 5.6);
             ctx.beginPath(); ctx.ellipse(-2.8, 1.5, 2.6, 0.8, 0.18, 0, 7); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.ellipse(-2.9, 0, 3.1, 2.0, 0.22, 0, 7); ctx.fill(); ctx.stroke();
@@ -1323,12 +1522,17 @@ const VenueScenery = (function () {
         }
         // Front leg: down from the shoulder to splayed fingers (reaching
         // forward in a leap).
-        ctx.strokeStyle = colour; ctx.lineWidth = 1.0; ctx.beginPath();
+        ctx.strokeStyle = limb; ctx.lineWidth = 1.0; ctx.beginPath();
         const hand = leap > 0 ? [6.4 + leap, 0.9] : [4.4, 2.2];
         ctx.moveTo(2.8, -0.9); ctx.quadraticCurveTo(3.0 + leap * 2, 1.2, hand[0], hand[1]); ctx.stroke();
         ctx.lineWidth = 0.4; ctx.beginPath();
         [-0.5, 0, 0.5].forEach(function (a) { ctx.moveTo(hand[0], hand[1]); ctx.lineTo(hand[0] + Math.cos(a) * 1.1, hand[1] + Math.sin(a) * 0.5 + 0.15); });
         ctx.stroke();
+        if (spots) {
+            ctx.fillStyle = limb; ctx.beginPath();
+            [-0.5, 0, 0.5].forEach(function (a) { const px = hand[0] + Math.cos(a) * 1.2, py = hand[1] + Math.sin(a) * 0.5 + 0.15; ctx.moveTo(px + 0.4, py); ctx.arc(px, py, 0.4, 0, 7); });
+            ctx.fill();
+        }
         // A bulging eye on top of the head: gold with a sideways pupil (all
         // dark for the poison dart frog), and a glint.
         ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(4.1, -4.0, 1.45, 0, 7); ctx.fill();
@@ -1455,16 +1659,19 @@ const VenueScenery = (function () {
     }
 
     // Where the Amazon lily pads are (the same numbers lilypads() uses).
+    // The first is the big one the frog lives on.
     function lilyPads() {
-        const pads = [];
-        for (let i = 0; i < 5; i++) {
-            pads.push({ x: W * (0.02 + rnd(i + 1) * 0.22), y: H * (0.8 + rnd(i + 2) * 0.16), r: W * (0.05 + rnd(i + 3) * 0.05) });
-        }
-        return pads;
+        return [[0.2, 0.9, 0.11], [0.06, 0.96, 0.09], [0.04, 0.82, 0.055], [0.13, 0.8, 0.04], [0.33, 0.96, 0.05]].map(function (p) {
+            return { x: W * p[0], y: H * p[1], r: W * p[2] };
+        });
     }
     function lilyPad(p, dy) {
-        ctx.fillStyle = "#2a5a2a"; ctx.beginPath(); ctx.ellipse(p.x, p.y + dy, p.r, p.r * 0.32, 0, 0, 7); ctx.fill();
-        ctx.strokeStyle = "#4a7a3a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(p.x, p.y - 1 + dy, p.r, p.r * 0.32, 0, Math.PI * 0.95, Math.PI * 2.05); ctx.stroke();
+        victoriaPad(ctx, p, dy);
+    }
+
+    // A soft shadow on the pad under the frog, so it sits ON it.
+    function frogShadow(x, y, s) {
+        ctx.fillStyle = "rgba(10,24,8,0.35)"; ctx.beginPath(); ctx.ellipse(x, y + 1.5, 7 * s, 1.6 * s, 0, 0, 7); ctx.fill();
     }
 
     // Petals falling from the pohutukawa: n of them, through share t.
@@ -1573,29 +1780,45 @@ const VenueScenery = (function () {
             // The Amazon: a little poison dart frog on the giant lily pads.
             // Tap the pads: one bobs, then the frog climbs onto it, then it
             // hops pad to pad and off the edge. A minute later it hops back.
-            box() { return block("near", "lilypads") ? box(W * 0.15, H * 0.88, W * 0.32, H * 0.22) : null; },
+            // The frog sits on the big pad all the time, bright blue with
+            // black spots so it stands out, its throat pulsing now and then.
+            // First tap: the pad bobs and it hops in place. Second: it
+            // turns to face you and croaks.
+            box() {
+                if (!block("near", "lilypads")) return null;
+                const home = lilyPads()[0];
+                return box(home.x, home.y - home.r * 0.2, home.r * 2, home.r * 0.9);
+            },
             paint(pose, s) {
-                if (pose.phase === "rest" || pose.phase === "away") return;
-                const pads = lilyPads(), n = nz();
-                const home = pads.reduce(function (a, b) { return b.r > a.r ? b : a; });
+                if (pose.phase === "away") return;
+                const pads = lilyPads(), n = nz(), size = 1.25 * n;
+                const home = pads[0], seat = { x: home.x + home.r * 0.1, y: home.y };
                 const path = pads.slice().sort(function (a, b) { return b.x - a.x; }).filter(function (p) { return p.x <= home.x && p !== home; });
-                const stops = [home].concat(path).concat([{ x: -20, y: home.y, r: 0 }]);
-                const blue = "#2a6ad8", spot = "#101820";
+                const stops = [seat].concat(path).concat([{ x: -20, y: home.y, r: 0 }]);
+                const blue = dimmed("#2f86e8"), spot = "#0c1018";
+                if (pose.phase === "rest") {
+                    const puff = Math.max(0, Math.sin(s * 1.3) - 0.85) / 0.15;
+                    frogShadow(seat.x, seat.y, size);
+                    frog(seat.x, seat.y - 1, size, 0, blue, spot, puff);
+                    return;
+                }
                 if (pose.phase === "wiggle") {
                     const bob = Math.sin(pose.share * Math.PI * 6) * 2.5 * (1 - pose.share);
                     lilyPad(home, bob);
                     if (pose.share < 1) rings(home.x, home.y + 2, pose.share * 3, n, 0.4);
-                    const up = popped(pose, 2);
-                    if (up > 0) frog(home.x, home.y - 2 + bob + (1 - up) * 6 * n, 0.9 * n, 0, blue, spot);
+                    const turned = pose.strength >= 2;
+                    const hop = turned ? 0 : Math.sin(Math.PI * clamp01(pose.share * 2.5));
+                    const puff = turned ? Math.max(0, Math.sin(pose.share * Math.PI * 5)) : 0;
+                    frogShadow(seat.x, seat.y + bob, size * (1 - hop * 0.3));
+                    frog(seat.x, seat.y - 1 + bob - hop * 9 * n, (turned ? -1 : 1) * size, hop * 0.6, blue, spot, puff);
                 } else {
                     // Hop along the stops (back the other way to come home).
                     const list = pose.phase === "leave" ? stops : stops.slice().reverse();
                     const hops = list.length - 1, at = Math.min(hops - 0.0001, pose.share * hops);
                     const k = Math.floor(at), t = at - k, a = list[k], b = list[k + 1];
                     const x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t) - 2 - Math.sin(t * Math.PI) * 14 * n;
-                    if (pose.phase === "return" && pose.share > 0.97) return;
                     // Facing the way it hops.
-                    frog(x, y, (b.x < a.x ? -0.9 : 0.9) * n, Math.sin(t * Math.PI), blue, spot);
+                    frog(x, y, (b.x < a.x ? -1 : 1) * size, Math.sin(t * Math.PI), blue, spot);
                 }
             },
             sounds: { leave: [["nibble", 10, 0.1], ["nibble", 11, 0.4], ["nibble", 12, 0.7]] }
@@ -1991,15 +2214,33 @@ const VenueScenery = (function () {
             ctx.restore(); bird(x2, y, sz * 1.3, Math.sin(t * 60), "#f2f0ea", 12);
         },
         boto(t, a, sz) {
-            // The Amazon's PINK river dolphin rolling its back up, slow.
-            const x = W * 0.3 + t * W * 0.1, y = waterY(0.14);
+            // The Amazon's PINK river dolphin rolling up, slow: its long
+            // beak and round forehead break the water first, then its pink
+            // back with the low ridge it has instead of a fin.
+            const x = W * 0.3 + t * W * 0.1, y = waterY(0.16);
             const up = Math.sin(Math.PI * Math.min(1, t * 1.25));
             ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, y); ctx.clip();
-            ctx.translate(x, y + (1 - up) * 14 * sz); ctx.scale(sz, sz);
-            ctx.fillStyle = "#d89aa0"; ctx.beginPath(); ctx.ellipse(0, 4, 20, 8, 0, 0, 7); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(-2, -3); ctx.lineTo(4, -6); ctx.lineTo(6, -3); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(21, 2, 8, 2, 0.25, 0, 7); ctx.fill();
-            ctx.restore(); rings(x, y, (t * DUR.boto) % 2.5, sz, 0.35);
+            ctx.translate(x, y + (1 - up) * 14 * sz); ctx.scale(sz, sz); ctx.rotate(0.22 - t * 0.44);
+            // One outline: tail end under the water, the arched back with a
+            // low ridge, the round melon of a forehead and the long beak.
+            ctx.fillStyle = "#c98490"; ctx.beginPath();
+            ctx.moveTo(-28, 12); ctx.quadraticCurveTo(-20, -2, -6, -6);
+            ctx.quadraticCurveTo(-2, -9.5, 3, -7.2);
+            ctx.quadraticCurveTo(12, -7.5, 17, -4.5);
+            ctx.quadraticCurveTo(21, -9, 25, -3.5);
+            ctx.quadraticCurveTo(31, -2.2, 37, -0.6); ctx.lineTo(37, 0.6); ctx.lineTo(25, 1.6);
+            ctx.lineTo(24, 12); ctx.closePath(); ctx.fill();
+            // Sunlit pink along the top, a small dark eye.
+            ctx.strokeStyle = "#f0b6be"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath();
+            ctx.moveTo(-18, -1.5); ctx.quadraticCurveTo(-8, -5.6, -4, -6); ctx.moveTo(5, -6.6); ctx.quadraticCurveTo(12, -6.6, 16, -4.4); ctx.stroke();
+            ctx.fillStyle = "#3a1e22"; ctx.beginPath(); ctx.arc(23.5, -1.6, 0.9, 0, 7); ctx.fill();
+            ctx.restore();
+            // Water sliding off it, and the rings it leaves.
+            if (up > 0.3) {
+                ctx.fillStyle = "rgba(234,244,242," + (0.5 * up).toFixed(2) + ")";
+                ctx.beginPath(); ctx.ellipse(x - 2 * sz, y, 24 * sz, 1.6 * sz, 0, 0, 7); ctx.fill();
+            }
+            rings(x, y, (t * DUR.boto) % 2.5, sz, 0.35);
         },
         macaws(t, a, sz) {
             for (let k = 0; k < 2; k++) {
@@ -2220,6 +2461,7 @@ const VenueScenery = (function () {
         // skip names a block to leave out (one a tap toy is moving).
         paintFar: function (context, geometry, scene, look, skip) {
             bind(context, geometry, scene);
+            lookTime = (look && look.time) || "day";
             paintBlocks(FAR, context, scene.far, skip);
         },
         // Things close to you: painted once into the hidden near picture.
