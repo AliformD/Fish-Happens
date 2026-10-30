@@ -641,14 +641,54 @@
       },
       "far": [
         [
+          "hills",
+          {
+            "colour": "#3e6060",
+            "height": 0.04,
+            "freq": 0.009,
+            "from": 0,
+            "to": 0.78
+          }
+        ],
+        [
           "treeline",
           {
             "style": "round",
             "colour": "#14322f",
-            "height": 0.035,
+            "height": 0.042,
             "lift": 0,
             "from": 0,
-            "to": 0.62
+            "to": 0.5
+          }
+        ],
+        [
+          "cottages",
+          {
+            "from": 0.06,
+            "to": 0.44,
+            "walls": [
+              "#e8e4da",
+              "#c8d4d8",
+              "#e0cfa8"
+            ],
+            "roofs": [
+              "#6a3a34",
+              "#3a4a5a",
+              "#5a4a3a"
+            ]
+          }
+        ],
+        [
+          "shimmer",
+          {}
+        ],
+        [
+          "pilings",
+          {
+            "x": 0.06,
+            "y": 0.2,
+            "run": 0.16,
+            "count": 6
           }
         ],
         [
@@ -656,7 +696,10 @@
           {
             "x": 0.6,
             "body": "#e8e4da",
-            "top": "#b8423a"
+            "top": "#b8423a",
+            "pier": 0.49,
+            "house": true,
+            "reflection": true
           }
         ]
       ],
@@ -665,7 +708,10 @@
           "rocks",
           {
             "side": "left",
-            "colour": "#1a2a2a"
+            "colour": "#3a3e3a",
+            "top": "#9a9a8c",
+            "grass": "#7a8a44",
+            "slabs": true
           }
         ]
       ],

@@ -74,6 +74,8 @@ const VenueScenery = (function () {
     let B = 0;
     let venue = null;
     let lookTime = "day";
+    // The time on the clock, in minutes after midnight (for the shimmer).
+    let lookClock = 12 * 60;
     let skyAtHorizon = "#9fc9c2";
     // How much bigger than on a phone set-size things are drawn (see the
     // top of this file). 1 on every phone.
@@ -735,11 +737,119 @@ const VenueScenery = (function () {
         },
         lighthouse(c, o) {
             const x = W * o.x, base = horizonY - H * 0.006, h = H * 0.07;
+            if (o.pier !== undefined) {
+                // The stone breakwater it stands at the end of, running out
+                // from the shore (Lake Erie, 2026-10-30), with a lit top edge.
+                const from = W * o.pier, top = base - h * 0.08;
+                c.fillStyle = hazed("#3a4444", 0.2);
+                c.fillRect(from, top, x + h * 0.22 - from, horizonY + 1 - top);
+                c.fillStyle = hazed("#7a8480", 0.2);
+                c.fillRect(from, top, x + h * 0.22 - from, Math.max(1, h * 0.025));
+                c.fillStyle = hazed("#2a3232", 0.2);
+                for (let px = from + h * 0.12; px < x + h * 0.2; px += h * 0.18) c.fillRect(px, top + h * 0.03, 1, horizonY - top);
+            }
+            if (o.reflection) {
+                // Its wobbly white reflection, broken up by the waves.
+                for (let k = 0; k < 9; k++) {
+                    const y = horizonY + 1 + k * h * 0.11, wob = (rnd(k + 51) - 0.5) * h * 0.08;
+                    c.fillStyle = "rgba(232,228,218," + (0.32 - k * 0.03).toFixed(2) + ")";
+                    c.fillRect(x - h * 0.07 + wob, y, h * 0.14 * (0.7 + rnd(k + 13) * 0.5), Math.max(1, h * 0.05));
+                }
+                c.fillStyle = "rgba(184,66,58,0.22)";
+                c.fillRect(x - h * 0.05, horizonY + 1 + h * 0.98, h * 0.1, h * 0.06);
+            }
+            if (o.house) {
+                // The keeper's little house at its foot.
+                const hx = x - h * 0.42, hw = h * 0.3, hh = h * 0.16, hb = base - h * 0.06;
+                c.fillStyle = hazed("#d8d2c4", 0.15); c.fillRect(hx, hb - hh, hw, hh);
+                c.fillStyle = hazed(o.top, 0.15);
+                c.beginPath(); c.moveTo(hx - hw * 0.08, hb - hh); c.lineTo(hx + hw / 2, hb - hh * 1.9); c.lineTo(hx + hw * 1.08, hb - hh); c.fill();
+                c.fillStyle = lookTime === "day" ? hazed("#3a4648", 0.2) : "#f0c870";
+                c.fillRect(hx + hw * 0.2, hb - hh * 0.7, hw * 0.18, hh * 0.35);
+                c.fillRect(hx + hw * 0.6, hb - hh * 0.7, hw * 0.18, hh * 0.35);
+            }
             c.fillStyle = hazed(o.body, 0.15);
             c.beginPath(); c.moveTo(x - h * 0.1, base); c.lineTo(x - h * 0.065, base - h); c.lineTo(x + h * 0.065, base - h); c.lineTo(x + h * 0.1, base); c.fill();
+            // The shady side away from the light, a door and a little window.
+            c.fillStyle = "rgba(60,70,80,0.18)";
+            c.beginPath(); c.moveTo(x + h * 0.02, base); c.lineTo(x + h * 0.015, base - h); c.lineTo(x + h * 0.065, base - h); c.lineTo(x + h * 0.1, base); c.fill();
+            c.fillStyle = "rgba(40,48,52,0.6)";
+            c.fillRect(x - h * 0.025, base - h * 0.12, h * 0.05, h * 0.12);
+            c.fillRect(x - h * 0.015, base - h * 0.6, h * 0.03, h * 0.06);
+            // The gallery: a walkway with a railing round the top.
+            c.fillStyle = hazed("#2a3032", 0.1);
+            c.fillRect(x - h * 0.11, base - h * 1.01, h * 0.22, Math.max(1, h * 0.03));
+            c.fillRect(x - h * 0.11, base - h * 1.07, h * 0.22, Math.max(1, h * 0.012));
             c.fillStyle = o.top; c.fillRect(x - h * 0.08, base - h * 1.18, h * 0.16, h * 0.18);
             c.beginPath(); c.moveTo(x - h * 0.1, base - h * 1.18); c.lineTo(x, base - h * 1.3); c.lineTo(x + h * 0.1, base - h * 1.18); c.fill();
             c.fillStyle = "#e6b454"; c.fillRect(x - h * 0.04, base - h * 1.14, h * 0.08, h * 0.1);
+        },
+        cottages(c, o) {
+            // Little holiday cottages along the far shore, in among the
+            // trees, their windows lit after sunset (Lake Erie, 2026-10-30).
+            const from = W * o.from, to = W * o.to, base = horizonY - H * 0.004;
+            const walls = o.walls || ["#e8e4da"], roofs = o.roofs || ["#6a3a34"];
+            const lit = lookTime !== "day";
+            let i = 0;
+            for (let x = from; x < to; i++) {
+                const w = H * (0.016 + rnd(i + 61) * 0.012), h = w * (0.6 + rnd(i + 62) * 0.25);
+                c.fillStyle = hazed(walls[i % walls.length], 0.12); c.fillRect(x, base - h, w, h);
+                c.fillStyle = hazed(roofs[i % roofs.length], 0.12);
+                c.beginPath(); c.moveTo(x - w * 0.12, base - h); c.lineTo(x + w / 2, base - h - w * 0.45); c.lineTo(x + w * 1.12, base - h); c.fill();
+                c.fillStyle = lit ? (rnd(i + 63) > 0.25 ? "#f2c66a" : hazed("#3a4648", 0.2)) : hazed("#3a4648", 0.25);
+                const win = Math.max(1, w * 0.18);
+                c.fillRect(x + w * 0.2, base - h * 0.65, win, win); c.fillRect(x + w * 0.62, base - h * 0.65, win, win);
+                if (lit && lookTime === "night") {
+                    // The lit windows shine on the water below.
+                    c.fillStyle = "rgba(242,198,106,0.22)";
+                    for (let k = 0; k < 4; k++) c.fillRect(x + w * 0.2 + (rnd(i + k) - 0.5) * 2, horizonY + 2 + k * 3, win * 2.4, 1);
+                }
+                x += w * (1.4 + rnd(i + 64) * 2.6);
+            }
+        },
+        shimmer(c) {
+            // A path of light on the lake under the sun, or the moon at night:
+            // rows of short bright streaks, widening as they come toward you.
+            const night = lookTime === "night";
+            const sx = night ? W * 0.76 : sunAt(W, horizonY, lookClock).x;
+            const warm = lookTime === "day" ? "255,240,200" : night ? "214,228,236" : "255,200,130";
+            const depth = B - horizonY;
+            // A soft glow first, then the streaks on top.
+            const rx = fw() * 0.22, ry = depth * 0.6;
+            c.save(); c.translate(sx, horizonY); c.scale(1, ry / rx);
+            const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+            g.addColorStop(0, "rgba(" + warm + "," + (night ? 0.12 : 0.18) + ")"); g.addColorStop(1, "rgba(" + warm + ",0)");
+            c.fillStyle = g; c.fillRect(-rx, 0, rx * 2, rx);
+            c.restore();
+            for (let k = 0; k < 90; k++) {
+                const near = Math.pow(rnd(k + 80), 1.6), y = horizonY + 2 + depth * near * 0.72;
+                const spread = fw() * (0.03 + near * 0.17);
+                const dx = (rnd(k + 81) - 0.5) * 2 * spread * (0.4 + rnd(k + 83) * 0.6), len = (3 + near * 22) * (0.4 + rnd(k + 82)) * K;
+                c.fillStyle = "rgba(" + warm + "," + ((night ? 0.28 : 0.4) * (1 - near * 0.6) * (1 - Math.abs(dx) / spread * 0.6)).toFixed(2) + ")";
+                c.fillRect(sx + dx - len / 2, y, len, Math.max(1, (0.8 + near * 1.2) * K));
+            }
+        },
+        pilings(c, o) {
+            // What is left of an old wooden dock: a row of weathered posts
+            // standing in the water, getting smaller toward the far shore,
+            // with a gull resting on the tallest (Lake Erie, 2026-10-30).
+            const n = o.count || 6;
+            for (let k = n - 1; k >= 0; k--) {
+                const t = k / Math.max(1, n - 1);
+                const x = frameX(lerp(o.x, o.x + (o.run || 0.2), t)), y = waterY(lerp(o.y, o.y * 0.35, t));
+                const s = (1 - t * 0.65) * K * (o.size || 1), ph = (26 + rnd(k + 91) * 14) * s, pw = 5.5 * s;
+                const lean = (rnd(k + 92) - 0.5) * 0.12;
+                c.save(); c.translate(x, y); c.rotate(lean);
+                c.fillStyle = "#2c2620"; c.fillRect(-pw / 2, -ph, pw, ph);
+                c.fillStyle = "#5a4a3a"; c.fillRect(-pw / 2, -ph, pw * 0.4, ph);
+                c.fillStyle = "#7a6a58"; c.beginPath(); c.ellipse(0, -ph, pw / 2, pw * 0.2, 0, 0, 7); c.fill();
+                c.restore();
+                // A dark reflection and a ring where it meets the water.
+                c.fillStyle = "rgba(10,24,26,0.45)"; c.fillRect(x - pw / 2, y, pw, ph * 0.45);
+                c.strokeStyle = "rgba(220,236,232,0.35)"; c.lineWidth = Math.max(1, s);
+                c.beginPath(); c.ellipse(x, y, pw * 1.3, pw * 0.3, 0, 0, 7); c.stroke();
+                if (k === 0) gull(x + 1 * s, y - ph - 1 * s, 1.6 * s, 0, null);
+            }
         },
         oilrigs(c, o) {
             c.strokeStyle = hazed("#2a3438", 0.35); c.fillStyle = c.strokeStyle; c.lineWidth = 1;
@@ -990,11 +1100,46 @@ const VenueScenery = (function () {
             c.fillStyle = "#e8d8e0"; c.beginPath(); c.arc(W * 0.12, H * 0.86, 5, 0, 7); c.fill();
         },
         rocks(c, o) {
-            shore(c, 0.3, "#142222");
-            for (let i = 0; i < 6; i++) {
-                const x = W * 0.25 * rnd(i + 1), y = H * (0.9 + rnd(i + 2) * 0.1), s = W * (0.05 + rnd(i) * 0.06);
-                c.fillStyle = i % 2 ? o.colour : "#243434"; c.beginPath(); c.ellipse(x, y, s, s * 0.6, 0, Math.PI, 0); c.fill();
+            if (!o.slabs) {
+                shore(c, 0.3, "#142222");
+                for (let i = 0; i < 6; i++) {
+                    const x = W * 0.25 * rnd(i + 1), y = H * (0.9 + rnd(i + 2) * 0.1), s = W * (0.05 + rnd(i) * 0.06);
+                    c.fillStyle = i % 2 ? o.colour : "#243434"; c.beginPath(); c.ellipse(x, y, s, s * 0.6, 0, Math.PI, 0); c.fill();
+                }
+                return;
             }
+            // Lake Erie's shore (2026-10-30): flat, layered slabs of pale
+            // limestone stepping down into the water, each with a sunlit top
+            // and a dark crack or two, a bleached driftwood log washed up on
+            // them and tufts of beach grass in the gaps.
+            shore(c, 0.36, o.colour);
+            const slabs = [[0.0, 0.86, 0.3, 0.05], [0.12, 0.9, 0.26, 0.045], [-0.02, 0.93, 0.2, 0.05], [0.2, 0.95, 0.2, 0.04], [0.05, 0.98, 0.3, 0.05]];
+            slabs.forEach(function (sl, i) {
+                const x = W * sl[0], y = H * sl[1], w = W * sl[2], d = H * sl[3];
+                c.fillStyle = mix(o.colour, "#000000", 0.25);
+                c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y + d * 0.15); c.lineTo(x + w * 0.97, y + d); c.lineTo(x + w * 0.02, y + d * 0.95); c.fill();
+                c.fillStyle = mix(o.top || "#8a8c80", o.colour, i * 0.08);
+                c.beginPath(); c.moveTo(x, y); c.lineTo(x + w * 0.06, y - d * 0.35); c.lineTo(x + w * 0.95, y - d * 0.25); c.lineTo(x + w, y + d * 0.15); c.fill();
+                c.strokeStyle = "rgba(20,28,28,0.5)"; c.lineWidth = 1;
+                c.beginPath(); c.moveTo(x + w * (0.3 + rnd(i) * 0.3), y - d * 0.3); c.lineTo(x + w * (0.35 + rnd(i + 1) * 0.3), y + d * 0.9); c.stroke();
+                c.strokeStyle = "rgba(230,232,220,0.35)";
+                c.beginPath(); c.moveTo(x + w * 0.06, y - d * 0.35); c.lineTo(x + w * 0.95, y - d * 0.25); c.stroke();
+            });
+            // The driftwood log, grey and smooth, with a broken-off stub.
+            const lx = W * 0.04, ly = H * 0.875;
+            c.save(); c.translate(lx, ly); c.rotate(-0.08);
+            c.fillStyle = "#8c8478"; c.beginPath(); c.ellipse(W * 0.1, 0, W * 0.11, H * 0.007, 0, 0, 7); c.fill();
+            c.fillStyle = "#b4ac9c"; c.fillRect(0, -H * 0.006, W * 0.2, H * 0.003);
+            c.fillStyle = "#8c8478"; c.fillRect(W * 0.13, -H * 0.018, W * 0.008, H * 0.014);
+            c.fillStyle = "#6a6458"; c.beginPath(); c.ellipse(W * 0.205, 0, W * 0.01, H * 0.007, 0, 0, 7); c.fill();
+            c.restore();
+            // Beach grass growing up between the slabs.
+            [[0.02, 0.862], [0.24, 0.885], [0.3, 0.948], [0.1, 0.93]].forEach(function (g, j) {
+                for (let k = 0; k < 7; k++) {
+                    c.fillStyle = grassShade(o.grass || "#6a7a3a", rnd(j * 3 + k) * 2);
+                    blade(c, W * g[0] + k * W * 0.006, H * g[1], H * (0.025 + rnd(j * 9 + k) * 0.03), (rnd(j * 5 + k) - 0.4) * W * 0.02, W * 0.005);
+                }
+            });
         },
         sand(c, o) {
             c.fillStyle = o.colour;
@@ -1251,10 +1396,30 @@ const VenueScenery = (function () {
             ctx.restore();
         },
         freighter(s) {
-            const x = W * 0.05 + ((s * 2.5 * K) % (W * 0.9)), y = horizonY - 1;
+            // A Great Lakes freighter (a "laker"): long and low, with the
+            // bridge right at the front and the engine house and funnel at
+            // the back. It crosses only the open lake, past the lighthouse,
+            // so it never sails through the trees on the far shore.
+            const lh = (venue.far || []).find(function (p) { return p[0] === "lighthouse"; });
+            const from = lh ? W * lh[1].x + 30 * K : W * 0.05, span = Math.max(W * 0.2, W - from);
+            const x = from + ((s * 2.5 * K) % (span + 70 * K)) - 70 * K, y = horizonY - 1;
+            ctx.save();
+            ctx.beginPath(); ctx.rect(from - 4 * K, 0, W, B); ctx.clip();
             grow(x, y);
-            ctx.fillStyle = hazed("#2a3436", 0.35);
-            ctx.fillRect(x, y - 4, 46, 4); ctx.fillRect(x + 38, y - 10, 7, 6); ctx.fillRect(x + 2, y - 7, 6, 3);
+            ctx.fillStyle = hazed("#5a2a26", 0.35); ctx.fillRect(x, y - 4, 56, 4);
+            ctx.fillStyle = hazed("#2a3436", 0.35); ctx.fillRect(x, y - 1.5, 56, 1.5);
+            ctx.fillStyle = hazed("#e8e4da", 0.35);
+            ctx.fillRect(x + 50, y - 10, 6, 6); ctx.fillRect(x + 1, y - 8, 9, 4);
+            ctx.fillStyle = hazed("#2a3436", 0.35); ctx.fillRect(x + 4, y - 11, 2.5, 3);
+            ctx.fillRect(x + 51, y - 8.5, 4, 1);
+            ctx.restore();
+            ctx.restore();
+            // A small sailboat out on the lake too, tacking slowly to and fro.
+            const bx = frameX(0.72) + Math.sin(s * 0.05) * fw() * 0.14, by = waterY(0.035) + Math.sin(s * 1.3) * 0.5 * K;
+            grow(bx, by);
+            ctx.fillStyle = "#e8eaea"; ctx.fillRect(bx - 6, by - 2, 12, 2);
+            ctx.beginPath(); ctx.moveTo(bx - 1, by - 3); ctx.lineTo(bx - 1, by - 18); ctx.lineTo(bx - 8, by - 3); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(bx + 0.5, by - 3); ctx.lineTo(bx + 0.5, by - 16); ctx.lineTo(bx + 6, by - 3); ctx.fill();
             ctx.restore();
         },
         ferry(s) {
@@ -2375,6 +2540,8 @@ const VenueScenery = (function () {
         // skip names a block to leave out (one a tap toy is moving).
         paintFar: function (context, geometry, scene, look, skip) {
             bind(context, geometry, scene);
+            lookTime = (look && look.time) || "day";
+            lookClock = look && typeof look.clockMinutes === "number" ? look.clockMinutes : 12 * 60;
             setLight(look);
             paintBlocks(FAR, context, scene.far, skip);
             shadeTrees = false;
