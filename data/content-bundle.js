@@ -18866,16 +18866,29 @@ defineContent("locations.json", [
       "water": {
         "top": "#7a5d3c",
         "low": "#22170c",
-        "flow": 1.2
+        "flow": 1.2,
+        "along": true
       },
       "far": [
         [
           "treeline",
           {
             "style": "jungle",
+            "colour": "#24503a",
+            "height": 0.17,
+            "lift": 0.012,
+            "haze": 0.32,
+            "emergent": false
+          }
+        ],
+        [
+          "treeline",
+          {
+            "style": "jungle",
             "colour": "#163a22",
-            "height": 0.13,
-            "lift": 0
+            "height": 0.12,
+            "lift": 0,
+            "reflect": 0.06
           }
         ],
         [
@@ -18888,11 +18901,15 @@ defineContent("locations.json", [
           "mist",
           {
             "colour": "#cfe0d6",
-            "alpha": 0.28
+            "alpha": 0.22
           }
         ]
       ],
       "near": [
+        [
+          "jungleleaves",
+          {}
+        ],
         [
           "lilypads",
           {
