@@ -666,6 +666,10 @@ function createWaterScene(canvas, options) {
             paintRiverComingTowardYou(horizonY, water, seconds);
             return;
         }
+        if (water.flow && water.along) {
+            paintRiverGoingPast(horizonY, water, seconds);
+            return;
+        }
         const speed = water.flow ? 3 : water.swell ? 1.4 : 1;
         const ROWS = 12;
         const ROWS_PER_BATCH = 3;
@@ -710,6 +714,62 @@ function createWaterScene(canvas, options) {
             }
             context.stroke();
         }
+    }
+
+    // Looking across a river that runs past you from left to right (a
+    // scene with "along"): everything on it goes the same way at the same
+    // pace - the ripples, the streaks and the logs (sceneAlongSpeed in
+    // venue-scenery.js) - slow far off and quicker close in, the way a
+    // real current looks. The ripples bob gently as they go (Angel,
+    // 2026-10-30: before, the ripples slid left while the streaks and
+    // logs went right, which looked wrong).
+    function paintRiverGoingPast(horizonY, water, seconds) {
+        const grow = sceneScale();
+        const across = Math.max(1, stageHeight - horizonY);
+        const ROWS = 12;
+        const ROWS_PER_BATCH = 3;
+        for (let firstRow = 0; firstRow < ROWS; firstRow += ROWS_PER_BATCH) {
+            const middleRow = firstRow + (ROWS_PER_BATCH - 1) / 2;
+            context.strokeStyle = "rgba(234, 244, 242, " + (0.05 + middleRow * 0.005).toFixed(3) + ")";
+            context.beginPath();
+            let drewAny = false;
+            for (let row = firstRow; row < firstRow + ROWS_PER_BATCH; row++) {
+                const y = horizonY + 8 + row * row * (height - horizonY) / 150;
+                if (y > height) {
+                    break;
+                }
+                drewAny = true;
+                const speed = sceneAlongSpeed(water, (y - horizonY) / across) * grow;
+                const amplitude = (0.7 + row * 0.3) * (0.75 + 0.25 * Math.sin(seconds * 1.1 + row));
+                const phase = row * 1.7 - seconds * speed * 0.045 / grow;
+                context.moveTo(0, y + Math.sin(phase) * amplitude);
+                for (let x = 10; x < width + 10; x += 10) {
+                    const pointX = Math.min(x, width);
+                    context.lineTo(pointX, y + Math.sin(pointX * 0.045 / grow + phase) * amplitude);
+                }
+            }
+            if (!drewAny) {
+                break;
+            }
+            context.stroke();
+        }
+
+        // The streaks: the current, short near the far bank and longer
+        // close in, each riding at its own distance's pace.
+        context.strokeStyle = "rgba(234, 244, 242, 0.14)";
+        context.beginPath();
+        const streaks = countForWidth(14, 1000);
+        for (let index = 0; index < streaks; index++) {
+            const depth = Math.pow((index * 0.618 + 0.21) % 1, 1.4);
+            const y = horizonY + 10 + (across - 14) * depth;
+            const share = (y - horizonY) / across;
+            const loop = width + 60 * grow;
+            const x = ((index * loop / streaks + index * 23 + seconds * sceneAlongSpeed(water, share) * grow) % loop) - 30 * grow;
+            const length = (5 + 14 * share) * grow;
+            context.moveTo(x, y);
+            context.lineTo(x + length, y);
+        }
+        context.stroke();
     }
 
     // Looking up a river to where it bends (a scene with "away"): the
