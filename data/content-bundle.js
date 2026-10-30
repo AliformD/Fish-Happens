@@ -18753,39 +18753,53 @@ defineContent("locations.json", [
       },
       "far": [
         [
-          "hills",
+          "desert",
           {
-            "colour": "#b89a6a",
-            "height": 0.07,
-            "freq": 0.006
+            "colour": "#c8a46e",
+            "height": 0.075,
+            "freq": 0.007
           }
         ],
         [
           "pyramids",
           {
-            "x": 0.74,
-            "size": 0.05,
-            "colour": "#c4a46c"
+            "x": 0.56,
+            "size": 0.13,
+            "colour": "#d0ac70"
+          }
+        ],
+        [
+          "nilebank",
+          {
+            "colour": "#4a6a2c",
+            "height": 0.022,
+            "houses": "#c8a670",
+            "villages": [
+              0.14
+            ]
           }
         ],
         [
           "bank",
           {
-            "colour": "#8a7448",
+            "colour": "#7a6a44",
             "depth": 0.012,
-            "lift": 0.012
+            "lift": 0.004
           }
         ],
         [
           "treeline",
           {
             "style": "palms",
-            "colour": "#26402a",
-            "height": 0.08,
-            "lift": 0.006,
+            "full": true,
+            "colour": "#2e4a26",
+            "trunk": "#6a5434",
+            "dates": "#a0582a",
+            "height": 0.115,
+            "lift": 0.008,
             "from": 0,
-            "to": 0.6,
-            "gap": 0.5
+            "to": 0.5,
+            "gap": 0.35
           }
         ]
       ],
