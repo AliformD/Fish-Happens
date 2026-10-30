@@ -374,6 +374,7 @@ function getTargetingConfig(store) {
         dislikeHook: Math.max(0, numberOr("dislike_hook", 1)),
         wrongTime: Math.max(0, numberOr("wrong_time", 1)),
         oneInByRarity: config.one_in_by_rarity || {},
+        fullMatchOneInByRarity: config.full_match_one_in_by_rarity || {},
         noCeilingRarities: Array.isArray(config.no_ceiling_rarities) ? config.no_ceiling_rarities : [],
         ladderPower: Math.max(0, numberOr("ladder_power", 1.5)),
         pieceWeights: config.piece_weights || {},
@@ -538,7 +539,8 @@ function computeLadderFraction(store, catchable, perfectSetupContext) {
 /**
  * The share of the casts a fish aims for with this setup, 0 to 1, before
  * the weather and the cap: 1 / targeting.one_in_by_rarity with every
- * favourite matched, scaled by (ladder fraction) ^ targeting.ladder_power
+ * favourite matched (full_match_one_in_by_rarity when its conditions are
+ * right too - see findTargetOneIn), scaled by (ladder fraction) ^ targeting.ladder_power
  * for a setup that climbs only part of the way, and by
  * targeting.never_zero.off_condition for each of its time, weather and
  * season that is wrong. Zero when its rarity is not targetable, it has no
@@ -561,8 +563,30 @@ function computeTargetShare(store, catchable, conditions, perfectSetupContext) {
     if (climbed <= 0) {
         return 0;
     }
-    return Math.pow(climbed, config.ladderPower) / oneIn
+    return Math.pow(climbed, config.ladderPower)
+        / findTargetOneIn(store, catchable, conditions, perfectSetupContext)
         * computeOffConditionFactor(store, catchable, conditions);
+}
+
+/**
+ * The "1 in N" a fish is aimed at with this setup right now: its rarity's
+ * targeting.full_match_one_in_by_rarity when every favourite on its ladder
+ * matches and its time, weather and season are all right - the player who
+ * has worked out exactly how it bites and gone after it (Angel,
+ * 2026-10-30) - and targeting.one_in_by_rarity the rest of the time, so
+ * fishing that isn't aimed at it keeps the odds it always had. A rarity
+ * missing from full_match_one_in_by_rarity uses one_in_by_rarity for both.
+ */
+function findTargetOneIn(store, catchable, conditions, perfectSetupContext) {
+    const config = getTargetingConfig(store);
+    const oneIn = config.oneInByRarity[catchable.rarity];
+    const fullMatchOneIn = config.fullMatchOneInByRarity[catchable.rarity];
+    if (typeof fullMatchOneIn !== "number" || fullMatchOneIn < 1) {
+        return oneIn;
+    }
+    const lockedIn = computeLadderFraction(store, catchable, perfectSetupContext) >= 1
+        && computeOffConditionFactor(store, catchable, conditions) === 1;
+    return lockedIn ? fullMatchOneIn : oneIn;
 }
 
 /**
@@ -589,8 +613,9 @@ function chanceOfReachingTheFish(store, weighted, locationId) {
  *   - a floor: a fish fished its perfect way (or partly) rises to its share
  *     from computeTargetShare;
  *   - a ceiling: no fish of a targetable rarity ever takes more than
- *     1 / targeting.one_in_by_rarity of the water, however few other fish
- *     like this setup. Rarity still means rare, even in a narrow pool.
+ *     1 / targeting.one_in_by_rarity of the water (full_match_one_in_by_rarity
+ *     when it is fished exactly its way, see findTargetOneIn), however few
+ *     other fish like this setup. Rarity still means rare, even in a narrow pool.
  *
  * A fish already between the two keeps its own weight. When the fish set
  * this way would together take more than targeting.max_total_share, the
@@ -656,11 +681,12 @@ function applyTargeting(store, weighted, conditions, perfectSetupContext, gear) 
     let fixedRefuserWeight = 0;
     for (const { item, takeChance } of takers) {
         const takingWeight = item.finalWeight * takeChance;
-        const oneIn = config.oneInByRarity[item.catchable.rarity];
-        if (typeof oneIn !== "number" || oneIn < 1) {
+        if (typeof config.oneInByRarity[item.catchable.rarity] !== "number"
+            || config.oneInByRarity[item.catchable.rarity] < 1) {
             otherWeight += takingWeight;
             continue;
         }
+        const oneIn = findTargetOneIn(store, item.catchable, conditions, perfectSetupContext);
         const lift = (1 + (item.spawnBoost || 0))
             * computeWeatherMoodMultiplier(store, item.catchable, conditions.weather);
         // A rarity in no_ceiling_rarities is only ever lifted to its target,
