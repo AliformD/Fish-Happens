@@ -141,6 +141,19 @@ const VenueScenery = (function () {
         return "#" + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);
     }
 
+    // One tapered blade of grass, base at (x, base), h tall, its tip leaning
+    // lean to the side, w wide at the foot. Uses the current fill colour.
+    function blade(c, x, base, h, lean, w) {
+        c.beginPath(); c.moveTo(x - w, base);
+        c.quadraticCurveTo(x - w * 0.2 + lean * 0.3, base - h * 0.6, x + lean, base - h);
+        c.quadraticCurveTo(x + w * 0.4 + lean * 0.3, base - h * 0.6, x + w, base);
+        c.fill();
+    }
+    // A grass colour from dark (level 0, at the back) to bright (2, in front).
+    function grassShade(colour, level) {
+        return level < 1 ? mix(colour, "#0e1a0e", 0.35 * (1 - level)) : mix(colour, "#8ea848", 0.17 * level);
+    }
+
     // ---------------------------------------------------------------------------
     // The venues. This is the shape the plan proposes for a "scene" entry in
     // data/locations.json: building blocks picked by name, so a new venue can be
@@ -653,11 +666,40 @@ const VenueScenery = (function () {
             for (let i = 0; i < 4; i++) { const x = W * 0.15 * rnd(i + 70), y = H * (0.8 + rnd(i + 71) * 0.06); c.beginPath(); c.ellipse(x, y, 2.5, 7, 0, 0, 7); c.fill(); }
         },
         grass(c, o) {
+            // A thick clump of bank grass at your feet: dark blades at the
+            // back, brighter ones in front, a few dry straw blades and seed
+            // heads, on a muddy bank with a wet edge. Painted once.
+            const edge = function (t) {
+                return { x: 2 * t * (1 - t) * W * 0.12 + t * t * W * 0.22, y: (1 - t) * (1 - t) * H * 0.9 + 2 * t * (1 - t) * H * 0.92 + t * t * H };
+            };
             c.fillStyle = "#1a2a16";
             c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.12, H * 0.92, W * 0.22, H); c.lineTo(W * 0.22 + (B - H) * 0.35, B); c.lineTo(0, B); c.fill();
-            c.strokeStyle = o.colour; c.lineWidth = 1.5; c.beginPath();
-            for (let i = 0; i < 40; i++) { const x = W * 0.2 * rnd(i), base = H * 0.92 + rnd(i + 1) * H * 0.08; c.moveTo(x, base); c.lineTo(x + (rnd(i + 2) - 0.5) * 10, base - H * (0.03 + rnd(i + 3) * 0.05)); }
-            c.stroke();
+            c.strokeStyle = "#3a3422"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, H * 0.9); c.quadraticCurveTo(W * 0.12, H * 0.92, W * 0.22, H); c.stroke();
+            c.strokeStyle = "rgba(234,244,242,0.3)"; c.lineWidth = 1; c.beginPath(); c.moveTo(0, H * 0.898); c.quadraticCurveTo(W * 0.125, H * 0.918, W * 0.225, H); c.stroke();
+            // A blade's foot: somewhere on the bank, mostly near the corner.
+            const spot = function (i, back) {
+                const t = Math.pow(rnd(i), 1.3) * 0.95, e = edge(t);
+                const x = e.x - rnd(i + 1) * W * 0.03, y = e.y + 2 + rnd(i + 2) * (back ? H * 0.02 : H * 0.09);
+                return { x: x, y: Math.min(y, B), tall: 1.2 - t * 0.6 };
+            };
+            // Three rows, back to front, each a shade brighter.
+            [[70, 0, 1.4], [70, 1, 1.2], [50, 2, 1.0]].forEach(function (row, r) {
+                for (let i = 0; i < row[0]; i++) {
+                    const k = i * 7 + r * 1000, p = spot(k, r === 0);
+                    const h = H * (0.035 + rnd(k + 3) * 0.055) * p.tall * (r === 0 ? 1.15 : 1);
+                    const dry = rnd(k + 5) < 0.08;
+                    c.fillStyle = dry ? (r === 2 ? "#a69a5c" : "#7a7244") : grassShade(o.colour, row[1] + (rnd(k + 6) < 0.3 ? 0.5 : 0));
+                    blade(c, p.x, p.y, h, (rnd(k + 4) - 0.35) * H * 0.03, row[2]);
+                }
+            });
+            // A few tall stems with seed heads.
+            for (let i = 0; i < 6; i++) {
+                const p = spot(i * 13 + 500, true), h = H * (0.08 + rnd(i + 520) * 0.04), lean = (rnd(i + 530) - 0.3) * 10;
+                c.strokeStyle = "#7a7648"; c.lineWidth = 0.8; c.beginPath(); c.moveTo(p.x, p.y);
+                c.quadraticCurveTo(p.x + lean * 0.3, p.y - h * 0.6, p.x + lean, p.y - h); c.stroke();
+                c.fillStyle = "#a49a62";
+                for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(p.x + lean + k * 0.3, p.y - h + k * 2.2, 0.9, 1.6, lean * 0.03, 0, 7); c.fill(); }
+            }
         },
         papyrus(c, o) {
             c.strokeStyle = o.colour; c.lineWidth = 1.6; c.beginPath();
@@ -1050,22 +1092,111 @@ const VenueScenery = (function () {
     }
 
     // -- A frog: the bullfrog in River Bend's grass, the little poison dart
-    //    frog on the Amazon lily pads. Side-on, nose to the right.
-    function frog(x, y, s, leap, colour, spots) {
-        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    //    frog on the Amazon lily pads. Side-on, nose to the right (a
+    //    negative s turns it to face left). leap 0 sits, 1 is stretched
+    //    out mid-jump. spots: the poison dart frog's spot colour, or null
+    //    for a bullfrog (cream belly, ear drum, dark mottling). puff 0..1
+    //    blows the throat out in a croak.
+    function frog(x, y, s, leap, colour, spots, puff) {
+        const dark = mix(colour, "#0c1408", 0.45), light = mix(colour, "#c8dc88", 0.35);
+        const belly = spots ? mix(colour, "#0c1408", 0.3) : "#d6cc8c";
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, Math.abs(s)); ctx.rotate(-leap * 0.22);
+        // A webbed back foot: three long toes with skin between, from the
+        // heel (0, 0) out along angle a.
+        function foot(fx, fy, a, len) {
+            ctx.save(); ctx.translate(fx, fy); ctx.rotate(a); ctx.beginPath();
+            ctx.moveTo(0, -0.45); ctx.lineTo(len, -1.15); ctx.lineTo(len * 0.82, -0.3); ctx.lineTo(len * 1.08, 0.15);
+            ctx.lineTo(len * 0.82, 0.55); ctx.lineTo(len, 1.25); ctx.lineTo(0, 0.45); ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+        // The far back leg, just peeking out behind, in shadow.
+        ctx.fillStyle = dark;
+        if (leap > 0) {
+            ctx.beginPath(); ctx.ellipse(-6.5 - leap * 2, 0.4 + leap * 0.6, 3.4 + leap, 0.9, 0.12, 0, 7); ctx.fill();
+            foot(-9.5 - leap * 4, 1.0 + leap * 0.9, Math.PI + 0.1, 3.4);
+        } else {
+            foot(-3.4, 2.1, -0.1, 4.6);
+        }
+        // Body: a hump over the hips, sloping down to a broad flat head.
         ctx.fillStyle = colour;
-        // Back legs: folded up when sitting, stretched out behind in a leap.
         ctx.beginPath();
-        if (leap > 0) { ctx.moveTo(-3, 0); ctx.lineTo(-9 - leap * 4, 2 + leap * 2); ctx.lineTo(-8 - leap * 4, 3.4 + leap * 2); ctx.lineTo(-2, 1.4); }
-        else { ctx.ellipse(-3, 0.5, 3.6, 2.2, -0.3, 0, 7); }
-        ctx.fill();
-        ctx.beginPath(); ctx.ellipse(0, -1, 5.4, 3.4, leap * 0.3, 0, 7); ctx.fill();
-        ctx.beginPath(); ctx.arc(3.8, -3.6, 1.6, 0, 7); ctx.fill();
-        ctx.fillStyle = "#101408"; ctx.beginPath(); ctx.arc(4.1, -3.9, 0.8, 0, 7); ctx.fill();
+        ctx.moveTo(6.7, -2.3);
+        ctx.quadraticCurveTo(6.3, -0.8, 4.2, -0.5);
+        ctx.quadraticCurveTo(1, 1.6, -3, 1.1);
+        ctx.quadraticCurveTo(-6.1, 0.3, -5.7, -1.8);
+        ctx.quadraticCurveTo(-4.9, -4.7, -1, -4.5);
+        ctx.quadraticCurveTo(2.5, -4.7, 4.4, -3.9);
+        ctx.quadraticCurveTo(6.5, -3.3, 6.7, -2.3);
+        ctx.closePath(); ctx.fill();
+        ctx.save(); ctx.clip();
+        // Pale belly and lip, a sunlit back, and the bullfrog's blotches.
+        ctx.fillStyle = belly; ctx.beginPath(); ctx.ellipse(0.8, 1.3, 6.2, 2.1, -0.08, 0, 7); ctx.fill();
+        ctx.fillStyle = light; ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.ellipse(-0.6, -4.1, 4.6, 1.1, 0.02, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(5.2, -2.6, 1.8, 0.9, -0.2, 0, 7); ctx.fill();
+        ctx.globalAlpha = 1;
+        if (!spots) {
+            ctx.fillStyle = dark; ctx.globalAlpha = 0.5;
+            [[-3.6, -2.6, 1.0, 0.7], [-1.4, -3.3, 0.8, 0.55], [-2.2, -1.2, 0.7, 0.5], [0.4, -2.0, 0.6, 0.45], [-4.4, -0.8, 0.6, 0.45]].forEach(function (b) {
+                ctx.beginPath(); ctx.ellipse(b[0], b[1], b[2], b[3], 0.3, 0, 7); ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+        }
+        ctx.restore();
         if (spots) {
             ctx.fillStyle = spots;
-            [[-2, -2], [0.5, -3], [1.5, -0.8], [-3, 0]].forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 0.7, 0, 7); ctx.fill(); });
+            [[-3.4, -2.4, 0.9], [-1, -3.4, 0.75], [1.2, -2.3, 0.6], [-1.8, -0.9, 0.7], [-4.6, -0.4, 0.55], [3.3, -3.9, 0.45]].forEach(function (p) {
+                ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, 7); ctx.fill();
+            });
         }
+        // The throat blowing out in a croak.
+        if (puff > 0) {
+            ctx.fillStyle = mix(belly, "#fff8d8", 0.25);
+            ctx.beginPath(); ctx.ellipse(4.3, -0.2 + puff * 0.5, 1.4 + puff * 1.4, 0.8 + puff * 1.2, 0, 0, 7); ctx.fill();
+        }
+        ctx.strokeStyle = dark; ctx.lineCap = "round"; ctx.lineWidth = 0.3;
+        // Mouth line, and the ridge that curls round behind the ear drum.
+        ctx.beginPath(); ctx.moveTo(6.6, -2.2); ctx.quadraticCurveTo(5.2, -1.6, 3.4, -1.9); ctx.stroke();
+        if (!spots) {
+            ctx.beginPath(); ctx.moveTo(3.6, -4.1); ctx.quadraticCurveTo(1.2, -3.8, 1.4, -1.6); ctx.stroke();
+            // The big round ear drum behind the eye.
+            ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(2.6, -2.6, 0.95, 0, 7); ctx.fill();
+            ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(2.6, -2.6, 0.5, 0, 7); ctx.fill();
+        }
+        ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(6.1, -3.0, 0.22, 0, 7); ctx.fill();
+        // The near back leg: thigh, shin folded back under it and a long
+        // webbed foot when sitting; kicked straight out behind in a leap.
+        ctx.fillStyle = colour; ctx.strokeStyle = dark; ctx.lineWidth = 0.25;
+        if (leap > 0) {
+            ctx.beginPath(); ctx.ellipse(-5.6 - leap, -0.4 + leap * 0.4, 3.0, 1.5, 0.15, 0, 7); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(-9.2 - leap * 2.6, 0.4 + leap * 0.9, 2.8 + leap * 0.6, 0.8, 0.1, 0, 7); ctx.fill();
+            ctx.fillStyle = dark; foot(-11.6 - leap * 3.6, 0.8 + leap * 1.1, Math.PI + 0.2, 3.8);
+        } else {
+            ctx.fillStyle = colour;
+            foot(-4.6, 2.3, -0.06, 5.6);
+            ctx.beginPath(); ctx.ellipse(-2.8, 1.5, 2.6, 0.8, 0.18, 0, 7); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(-2.9, 0, 3.1, 2.0, 0.22, 0, 7); ctx.fill(); ctx.stroke();
+        }
+        if (!spots && leap === 0) {
+            // Dark bands across the thigh.
+            ctx.save(); ctx.beginPath(); ctx.ellipse(-2.9, 0, 3.1, 2.0, 0.22, 0, 7); ctx.clip();
+            ctx.fillStyle = dark; ctx.globalAlpha = 0.4;
+            [-4.2, -2.4, -0.6].forEach(function (bx) { ctx.beginPath(); ctx.ellipse(bx, 0, 0.35, 2.4, 0.5, 0, 7); ctx.fill(); });
+            ctx.restore();
+        }
+        // Front leg: down from the shoulder to splayed fingers (reaching
+        // forward in a leap).
+        ctx.strokeStyle = colour; ctx.lineWidth = 1.0; ctx.beginPath();
+        const hand = leap > 0 ? [6.4 + leap, 0.9] : [4.4, 2.2];
+        ctx.moveTo(2.8, -0.9); ctx.quadraticCurveTo(3.0 + leap * 2, 1.2, hand[0], hand[1]); ctx.stroke();
+        ctx.lineWidth = 0.4; ctx.beginPath();
+        [-0.5, 0, 0.5].forEach(function (a) { ctx.moveTo(hand[0], hand[1]); ctx.lineTo(hand[0] + Math.cos(a) * 1.1, hand[1] + Math.sin(a) * 0.5 + 0.15); });
+        ctx.stroke();
+        // A bulging eye on top of the head: gold with a sideways pupil (all
+        // dark for the poison dart frog), and a glint.
+        ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(4.1, -4.0, 1.45, 0, 7); ctx.fill();
+        ctx.fillStyle = spots ? "#0c0c10" : "#c8a032"; ctx.beginPath(); ctx.arc(4.25, -4.2, 1.05, 0, 7); ctx.fill();
+        if (!spots) { ctx.fillStyle = "#101408"; ctx.beginPath(); ctx.ellipse(4.3, -4.2, 0.72, 0.36, 0, 0, 7); ctx.fill(); }
+        ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.beginPath(); ctx.arc(4.65, -4.6, 0.28, 0, 7); ctx.fill();
         ctx.restore();
     }
 
@@ -1232,38 +1363,40 @@ const VenueScenery = (function () {
             box() { return block("near", "grass") ? box(W * 0.12, H * 0.92, W * 0.24, H * 0.16) : null; },
             paint(pose, s) {
                 const n = nz(), fx = W * 0.1, fy = H * 0.95, land = { x: W * 0.34, y: H * 0.86 };
-                const grass = (block("near", "grass") || {}).colour || "#2a4a2a";
+                const grass = (block("near", "grass") || {}).colour || "#2a4a2a", green = "#56762e";
                 if (pose.phase === "wiggle") {
-                    // The grass rustling.
-                    const fade = 1 - pose.share;
-                    ctx.strokeStyle = grass; ctx.lineWidth = 1.5; ctx.beginPath();
-                    for (let i = 0; i < 7; i++) {
-                        const x = fx - 14 * n + i * 4.5 * n, b = fy + 3 * n;
-                        ctx.moveTo(x, b); ctx.lineTo(x + Math.sin(s * 40 + i) * 5 * n * fade, b - (12 + rnd(i) * 8) * n);
-                    }
-                    ctx.stroke();
-                    const up = popped(pose, 2);
+                    const up = popped(pose, 2), fade = 1 - pose.share;
                     if (up > 0) {
-                        frog(fx, fy + (1 - up) * 8 * n, 1.4 * n, 0, "#4a6a2a", null);
                         // The croak: the throat puffing out.
                         const puff = Math.max(0, Math.sin(pose.share * Math.PI * 4)) * (pose.share < 1 ? 1 : 0);
-                        if (puff > 0) { ctx.fillStyle = "rgba(230,220,150,0.9)"; ctx.beginPath(); ctx.arc(fx + 5 * n, fy - 1.4 * n + (1 - up) * 8 * n, 2.4 * n * puff, 0, 7); ctx.fill(); }
+                        frog(fx, fy - 3 * n + (1 - up) * 12 * n, 1.8 * n, 0, green, null, puff);
+                    }
+                    // The grass rustling, in front of the frog so it pokes
+                    // up out of it.
+                    for (let i = 0; i < 11; i++) {
+                        const x = fx - 16 * n + i * 3.4 * n, b = fy + (5 + rnd(i + 30) * 3) * n;
+                        const h = (6 + rnd(i) * 6) * n, lean = (rnd(i + 11) - 0.5) * 4 * n + Math.sin(s * 40 + i) * 5 * n * fade;
+                        ctx.fillStyle = i % 3 ? grassShade(grass, 2) : grassShade(grass, 1);
+                        blade(ctx, x, b, h, lean, 0.9 * n);
                     }
                 } else if (pose.phase === "leave") {
                     const jump = clamp01(pose.share / 0.4);
                     if (jump < 1) {
-                        frog(lerp(fx, land.x, jump), lerp(fy, land.y, jump) - Math.sin(jump * Math.PI) * H * 0.08, 1.4 * n, 1, "#4a6a2a", null);
+                        frog(lerp(fx, land.x, jump), lerp(fy - 3 * n, land.y, jump) - Math.sin(jump * Math.PI) * H * 0.08, 1.8 * n, 1, green, null);
                     } else {
                         splash(land.x, land.y, (pose.share - 0.4) * 5, n);
                     }
                 } else if (pose.phase === "return") {
                     const swim = clamp01(pose.share / 0.7), hop = clamp01((pose.share - 0.7) / 0.3);
                     if (hop <= 0) {
+                        // Swimming home: just the head and two eyes above water.
                         const x = lerp(land.x, fx + 8 * n, easeOut(swim)), y = lerp(land.y, fy - 2 * n, swim);
-                        ctx.fillStyle = "#4a6a2a"; ctx.beginPath(); ctx.ellipse(x, y, 3 * n, 1.6 * n, 0, Math.PI, 0); ctx.fill();
+                        ctx.fillStyle = green; ctx.beginPath(); ctx.ellipse(x, y, 3.4 * n, 1.5 * n, 0, Math.PI, 0); ctx.fill();
+                        ctx.beginPath(); ctx.arc(x - 1.3 * n, y - 1.3 * n, 0.9 * n, 0, 7); ctx.arc(x + 0.9 * n, y - 1.3 * n, 0.9 * n, 0, 7); ctx.fill();
+                        ctx.fillStyle = "#c8a032"; ctx.beginPath(); ctx.arc(x - 1.5 * n, y - 1.5 * n, 0.5 * n, 0, 7); ctx.fill();
                         rings(x + 4 * n, y, (s * 1.5) % 1.5, n * 0.7, 0.3);
                     } else if (hop < 1) {
-                        frog(lerp(fx + 8 * n, fx, hop), fy - Math.sin(hop * Math.PI) * 10 * n + hop * 4 * n, 1.4 * n, 1 - hop, "#4a6a2a", null);
+                        frog(lerp(fx + 8 * n, fx, hop), fy - Math.sin(hop * Math.PI) * 10 * n + hop * 4 * n, -1.8 * n, 1 - hop, green, null);
                     }
                 }
             },
@@ -1323,7 +1456,8 @@ const VenueScenery = (function () {
                     const k = Math.floor(at), t = at - k, a = list[k], b = list[k + 1];
                     const x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t) - 2 - Math.sin(t * Math.PI) * 14 * n;
                     if (pose.phase === "return" && pose.share > 0.97) return;
-                    frog(x, y, 0.9 * n, Math.sin(t * Math.PI), blue, spot);
+                    // Facing the way it hops.
+                    frog(x, y, (b.x < a.x ? -0.9 : 0.9) * n, Math.sin(t * Math.PI), blue, spot);
                 }
             },
             sounds: { leave: [["nibble", 10, 0.1], ["nibble", 11, 0.4], ["nibble", 12, 0.7]] }
