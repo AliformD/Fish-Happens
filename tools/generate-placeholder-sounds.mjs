@@ -282,6 +282,41 @@ function makeSoundDesk(mix, random) {
         noise(at, 0.18, "bandpass", 1800, 600, loudness * 0.5, 1.2);
     }
 
+    // A bullfrog's deep "rrr-uum": a low buzzing note (a sawtooth, which
+    // is rich in overtones like a real voice), pulsing quickly in loudness
+    // the way a frog's throat does, shaped by two resonances - a big low
+    // one for the puffed-up throat sac and a smaller one higher up - so it
+    // booms rather than beeps. pulseHz is how fast it rattles; bend lets
+    // the pitch sag a little toward the end, the way the call drops.
+    function croak(at, length, pitch, peak, pulseHz, bend) {
+        const low = makeFilter("bandpass", 2.2);
+        const high = makeFilter("bandpass", 4);
+        const body = makeFilter("lowpass", 0.8);
+        low.setFrequency(pitch * 2.2);
+        high.setFrequency(pitch * 8.5);
+        body.setFrequency(pitch * 3);
+        const startSample = Math.floor(at * SAMPLE_RATE);
+        const sampleCount = Math.floor(length * SAMPLE_RATE);
+        let phase = 0;
+        for (let i = 0; i < sampleCount; i++) {
+            const t = i / SAMPLE_RATE;
+            const share = t / length;
+            // Starts a touch sharp, settles, and sags at the end.
+            const nowPitch = pitch * (1 + 0.08 * Math.max(0, 1 - share * 6)) * Math.pow(bend || 1, share);
+            const step = nowPitch / SAMPLE_RATE;
+            const voice = waveSample("sawtooth", phase, step);
+            const rattle = 0.3 + 0.7 * Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * pulseHz * t), 1.5);
+            const swell = Math.min(1, t / 0.05) * Math.min(1, (length - t) / 0.14) * (0.85 + 0.15 * Math.sin(Math.PI * share));
+            const shaped = low.process(voice) * 1.0 + high.process(voice) * 0.22 + body.process(voice) * 0.35;
+            const index = startSample + i;
+            if (index >= 0 && index < mix.length) {
+                mix[index] += shaped * rattle * swell * peak;
+            }
+            phase += step;
+            phase -= Math.floor(phase);
+        }
+    }
+
     // One tooth of a reel's ratchet: a very short, very narrow burst.
     function ratchet(at, peak, pitch) {
         const centre = pitch || 3200;
@@ -295,7 +330,7 @@ function makeSoundDesk(mix, random) {
 
     return {
         tone: tone, noise: noise, whine: whine,
-        mallet: mallet, bell: bell, plop: plop, ratchet: ratchet, shimmer: shimmer,
+        mallet: mallet, bell: bell, plop: plop, ratchet: ratchet, shimmer: shimmer, croak: croak,
         random: random
     };
 }
@@ -465,6 +500,45 @@ const SOUNDS = {
             desk.noise(0.005, 0.25, "lowpass", 2500, 500, 0.25, 0.7);
             desk.plop(0.135, 900, 0.12);
             desk.plop(0.215, 1100, 0.08);
+        }
+    },
+
+    // River Bend's bullfrog (tap the grass at your feet twice): one deep,
+    // booming "rrr-uum", the call that carries across a river at dusk.
+    // (Angel, 2026-10-31: the old croak was the nibble played lower, and
+    // sounded thin and nothing like a bullfrog.)
+    frog_croak: {
+        duration: 0.85, peak: 0.85, room: { wet: 0.35, size: 0.78 },
+        build: function (desk) {
+            desk.croak(0.0, 0.62, 98, 1, 24, 0.86);
+        }
+    },
+
+    // The bullfrog leaping into the river: a heavier body landing than the
+    // bait - a deep "bloop", the slap and spray of the water, and drops
+    // pattering back down after it.
+    frog_splash: {
+        duration: 0.85, peak: 0.8, room: { wet: 0.3, size: 0.74 },
+        build: function (desk) {
+            desk.noise(0.0, 0.07, "lowpass", 900, 250, 0.5, 0.9);
+            desk.tone(0.008, 340, 0.2, "sine", 0.55, 0.4);
+            desk.noise(0.005, 0.32, "bandpass", 2400, 500, 0.45, 0.8);
+            desk.noise(0.02, 0.4, "highpass", 4000, 2200, 0.1, 0.7);
+            desk.plop(0.17, 1050, 0.1);
+            desk.plop(0.24, 1400, 0.07);
+            desk.plop(0.3, 1250, 0.06);
+            desk.plop(0.38, 1600, 0.04);
+        }
+    },
+
+    // Grass rustling as something moves in it: a few soft, airy brushes.
+    grass_rustle: {
+        duration: 0.6, peak: 0.5, room: { wet: 0.15, size: 0.7 },
+        build: function (desk) {
+            for (let i = 0; i < 6; i++) {
+                const at = i * 0.07 + desk.random() * 0.04;
+                desk.noise(at, 0.06 + desk.random() * 0.05, "bandpass", 3500 + desk.random() * 2000, 2500, 0.25 + desk.random() * 0.15, 0.9);
+            }
         }
     },
 

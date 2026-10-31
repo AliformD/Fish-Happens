@@ -157,7 +157,7 @@
       "water": {
         "top": "#62806a",
         "low": "#1f3428",
-        "flow": 1,
+        "flow": 0.45,
         "glint": true,
         "away": {
           "vanish": 0.52

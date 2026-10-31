@@ -461,5 +461,32 @@
     "synth": { "wave": "sine", "frequency": 2093, "duration_ms": 90 },
     "base_volume": 0.3,
     "description": "One note of the tui calling from the pohutukawa when you tap it. Played a few times at different pitches. Generated on the fly."
+  },
+  {
+    "id": "frog_croak",
+    "name": "Bullfrog croak (River Bend tap)",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/frog_croak.wav",
+    "base_volume": 0.7,
+    "description": "River Bend's bullfrog: one deep, booming 'rrr-uum' when you tap the grass twice. Made by tools/generate-placeholder-sounds.mjs (Angel, 2026-10-31: the old croak was the nibble played lower and sounded thin)."
+  },
+  {
+    "id": "frog_splash",
+    "name": "Frog splash (River Bend tap)",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/frog_splash.wav",
+    "base_volume": 0.6,
+    "description": "The bullfrog leaping into the river: a deep bloop, the slap of the water and drops falling back. Heavier than the bait splash."
+  },
+  {
+    "id": "grass_rustle",
+    "name": "Grass rustle (River Bend tap)",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/grass_rustle.wav",
+    "base_volume": 0.45,
+    "description": "Soft rustling as the grass at your feet moves when you tap it."
   }
 ]
