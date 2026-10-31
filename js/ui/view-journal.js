@@ -880,17 +880,22 @@ function drawVenueResults(app, container, openMatches) {
         }
     }
 
-    // Open all / Close all. "Open all" only when everything is shut, so the
-    // one button always does the obvious thing.
+    // Close all, shown only while a folder is open. There is no "Open all":
+    // every folder at once is hundreds of cards, a page tall enough to crash
+    // a phone, and nobody needed it (Angel, 2026-10-31). Folders open one tap
+    // at a time.
     const anyOpen = sections.some(section => openVenueIds.includes(venueSectionKey(section)));
-    container.appendChild(makeBox("div", "venue-toolbar", [
+    const toolbar = [
         makeJournalSortPicker(app),
-        makeFoldAllButton(everyFoldKey, { fold: "Minimize all cards", unfold: "Expand all cards" }),
-        makeButton(anyOpen ? "Close all" : "Open all", "link-button venue-open-all", function () {
-            openVenueIds = anyOpen ? [] : sections.map(venueSectionKey);
+        makeFoldAllButton(everyFoldKey, { fold: "Minimize all cards", unfold: "Expand all cards" })
+    ];
+    if (anyOpen) {
+        toolbar.push(makeButton("Close all", "link-button venue-open-all", function () {
+            openVenueIds = [];
             app.refresh();
-        })
-    ]));
+        }));
+    }
+    container.appendChild(makeBox("div", "venue-toolbar", toolbar));
 
     const venueList = makeElement("div", "venue-list");
     let dividerDrawn = false;
