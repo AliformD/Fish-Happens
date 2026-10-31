@@ -346,9 +346,13 @@ button.app-place:focus-visible {
 
     max-width: 720px;
     margin: 0 auto;
+}
 
-    /* The screen settles into place rather than snapping in, which is most
-       of what makes switching tabs feel like the game responded to you. */
+/* The screen settles into place rather than snapping in, which is most
+   of what makes switching tabs feel like the game responded to you. Only on
+   a tab switch (js/ui/app.js): replayed on every redraw, a very long page
+   animated as one picture ran an iPhone out of memory. */
+.screen-arriving {
     animation: screen-settle var(--motion-slow) var(--ease-out);
 }
 

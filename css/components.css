@@ -4402,7 +4402,7 @@ input.field-input::placeholder {
     margin-bottom: 0;
 }
 
-/* The toolbars that hold Sort, Minimize all and Open all. */
+/* The toolbars that hold Sort, Minimize all and Close all. */
 .venue-toolbar {
     flex-wrap: wrap;
     align-items: center;

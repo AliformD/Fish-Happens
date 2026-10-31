@@ -663,6 +663,10 @@ function drawDeveloperTools(app, container) {
     container.appendChild(makePracticePanel(app));
 }
 
+// Which tab the last redraw showed, so drawEverything can tell a tab switch
+// from a redraw of the same screen.
+let lastDrawnScreen = null;
+
 /**
  * Redraws the header, the tabs and whichever screen is showing.
  */
@@ -686,8 +690,15 @@ function drawEverything(app) {
         }
     }
 
+    // The screen slides in only when the player has just switched tabs. Played
+    // on every redraw it made the phone animate the whole page as one picture,
+    // and a long page (the Journal with every folder open) ran an iPhone out
+    // of memory and reloaded the game (Angel, 2026-10-31).
+    const isNewScreen = app.currentScreen !== lastDrawnScreen;
+    lastDrawnScreen = app.currentScreen;
+
     if (app.currentScreen === "more") {
-        const dataContainer = makeElement("div", "screen-body");
+        const dataContainer = makeElement("div", "screen-body" + (isNewScreen ? " screen-arriving" : ""));
         container.appendChild(dataContainer);
         drawMoreScreen(app, dataContainer);
         window.scrollTo(0, 0);
@@ -696,7 +707,7 @@ function drawEverything(app) {
 
     for (const screen of SCREENS) {
         if (screen.screenName === app.currentScreen && screen.render) {
-            const screenBody = makeElement("div", "screen-body");
+            const screenBody = makeElement("div", "screen-body" + (isNewScreen ? " screen-arriving" : ""));
             container.appendChild(screenBody);
             screen.render(app, screenBody);
         }
