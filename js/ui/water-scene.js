@@ -814,20 +814,26 @@ function createWaterScene(canvas, options) {
         }
 
         // The streaks: the current itself, coming down from the bend,
-        // growing as they come closer, kept between the banks.
+        // growing as they come closer. Each one comes straight at you on
+        // its own line out of the bend (VenueScenery.riverLaneX), so it
+        // never jumps sideways where a bank ends (Angel, 2026-10-31), and
+        // takes a new line each trip, picked while it is still a dot at
+        // the bend, so they don't repeat the same pattern.
         const vanishX = frameX(water.away.vanish || 0.5);
         const geometry = look.scene ? sceneryGeometry(horizonY) : null;
         context.strokeStyle = "rgba(234, 244, 242, 0.2)";
         context.beginPath();
         for (let index = 0; index < 16; index++) {
             const scatter = (index * 0.618 + 0.13) % 1;
-            const near = (seconds * pace + scatter) % 1;
+            const travelled = seconds * pace + scatter;
+            const near = travelled % 1;
+            const trip = Math.floor(travelled);
             const y = horizonY + (stageHeight - horizonY) * near * near;
             const spread = (y - horizonY) / Math.max(1, stageHeight - horizonY);
-            const lane = (index * 0.377) % 1;
-            const span = geometry ? VenueScenery.riverSpan(geometry, look.scene, y) : null;
-            const x = span
-                ? span.left + (span.right - span.left) * (0.08 + lane * 0.84)
+            const roll = Math.sin(index * 12.9898 + trip * 78.233) * 43758.5453;
+            const lane = roll - Math.floor(roll);
+            const x = geometry
+                ? VenueScenery.riverLaneX(geometry, look.scene, 0.04 + lane * 0.92, y)
                 : vanishX + (lane - 0.5) * width * 1.1 * spread;
             const length = 3 + 16 * spread;
             const towardX = vanishX - x;

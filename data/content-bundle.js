@@ -17061,7 +17061,7 @@ defineContent("game_config.json", {
         "seagulls"
       ]
     },
-    "_comment_places": "A place listed here uses its own list of animals instead of its tier's. Since 2026-10-12 (Angel) every place has its own animals that really live there; the tier lists above are only for a new place nobody has given a list yet. The loon belongs to Lake Erie only (Angel, 2026-10-11). Turtles only show at a place whose scene in locations.json has turtles on a log. Animal names the game knows: bird, jumping_fish, loon, lake_monster, dolphins, orca, seagulls, heron, turtles, gator, crocodile, egret, boto (pink river dolphin), macaws, caspian_seal, flamingos, fish_eagle, otter, black_kite, cormorant, pelican, shark_fin, whale_spout, frigatebird, sea_turtle, humpback, gannets, fur_seal.",
+    "_comment_places": "A place listed here uses its own list of animals instead of its tier's. Since 2026-10-12 (Angel) every place has its own animals that really live there; the tier lists above are only for a new place nobody has given a list yet. The loon belongs to Lake Erie only (Angel, 2026-10-11). An animal listed twice comes twice as often: the River Bend gator is listed twice (Angel, 2026-10-31: it was hardly ever seen). Turtles only show at a place whose scene in locations.json has turtles on a log. Animal names the game knows: bird, jumping_fish, loon, lake_monster, dolphins, orca, seagulls, heron, turtles, gator, crocodile, egret, boto (pink river dolphin), macaws, caspian_seal, flamingos, fish_eagle, otter, black_kite, cormorant, pelican, shark_fin, whale_spout, frigatebird, sea_turtle, humpback, gannets, fur_seal.",
     "places": {
       "cypress_creek_texas": [
         "heron",
@@ -17070,6 +17070,7 @@ defineContent("game_config.json", {
         "jumping_fish"
       ],
       "river_bend": [
+        "gator",
         "gator",
         "heron",
         "jumping_fish"
@@ -18604,7 +18605,7 @@ defineContent("locations.json", [
       "water": {
         "top": "#62806a",
         "low": "#1f3428",
-        "flow": 1,
+        "flow": 0.45,
         "glint": true,
         "away": {
           "vanish": 0.52
@@ -23754,6 +23755,33 @@ defineContent("sounds.json", [
     },
     "base_volume": 0.3,
     "description": "One note of the tui calling from the pohutukawa when you tap it. Played a few times at different pitches. Generated on the fly."
+  },
+  {
+    "id": "frog_croak",
+    "name": "Bullfrog croak (River Bend tap)",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/frog_croak.wav",
+    "base_volume": 0.7,
+    "description": "River Bend's bullfrog: one deep, booming 'rrr-uum' when you tap the grass twice. Made by tools/generate-placeholder-sounds.mjs (Angel, 2026-10-31: the old croak was the nibble played lower and sounded thin)."
+  },
+  {
+    "id": "frog_splash",
+    "name": "Frog splash (River Bend tap)",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/frog_splash.wav",
+    "base_volume": 0.6,
+    "description": "The bullfrog leaping into the river: a deep bloop, the slap of the water and drops falling back. Heavier than the bait splash."
+  },
+  {
+    "id": "grass_rustle",
+    "name": "Grass rustle (River Bend tap)",
+    "category": "effects",
+    "kind": "file",
+    "file": "assets/sounds/grass_rustle.wav",
+    "base_volume": 0.45,
+    "description": "Soft rustling as the grass at your feet moves when you tap it."
   }
 ]);
 

@@ -708,10 +708,10 @@
       "lake": ["jumping_fish"],
       "ocean": ["dolphins", "orca", "seagulls"]
     },
-    "_comment_places": "A place listed here uses its own list of animals instead of its tier's. Since 2026-10-12 (Angel) every place has its own animals that really live there; the tier lists above are only for a new place nobody has given a list yet. The loon belongs to Lake Erie only (Angel, 2026-10-11). Turtles only show at a place whose scene in locations.json has turtles on a log. Animal names the game knows: bird, jumping_fish, loon, lake_monster, dolphins, orca, seagulls, heron, turtles, gator, crocodile, egret, boto (pink river dolphin), macaws, caspian_seal, flamingos, fish_eagle, otter, black_kite, cormorant, pelican, shark_fin, whale_spout, frigatebird, sea_turtle, humpback, gannets, fur_seal.",
+    "_comment_places": "A place listed here uses its own list of animals instead of its tier's. Since 2026-10-12 (Angel) every place has its own animals that really live there; the tier lists above are only for a new place nobody has given a list yet. The loon belongs to Lake Erie only (Angel, 2026-10-11). An animal listed twice comes twice as often: the River Bend gator is listed twice (Angel, 2026-10-31: it was hardly ever seen). Turtles only show at a place whose scene in locations.json has turtles on a log. Animal names the game knows: bird, jumping_fish, loon, lake_monster, dolphins, orca, seagulls, heron, turtles, gator, crocodile, egret, boto (pink river dolphin), macaws, caspian_seal, flamingos, fish_eagle, otter, black_kite, cormorant, pelican, shark_fin, whale_spout, frigatebird, sea_turtle, humpback, gannets, fur_seal.",
     "places": {
       "cypress_creek_texas": ["heron", "turtles", "bird", "jumping_fish"],
-      "river_bend": ["gator", "heron", "jumping_fish"],
+      "river_bend": ["gator", "gator", "heron", "jumping_fish"],
       "nile_river_egypt": ["egret", "crocodile", "jumping_fish"],
       "amazon_river_brazil": ["boto", "macaws", "jumping_fish"],
       "lake_erie": ["loon", "jumping_fish", "seagulls"],

@@ -580,6 +580,56 @@ const VenueScenery = (function () {
     function currentPace() {
         return 0.06 * (venue.water.flow === true ? 1 : venue.water.flow);
     }
+    // Straight paths down the current. Something floating toward you on
+    // a river comes straight at you out of the bend, so its path is a
+    // straight line spreading from the bend (the vanishing point), the way
+    // rails spread from where they meet in the distance. lane 0 to 1 picks
+    // the line: 0 is the furthest left that stays on the water all the
+    // way down, 1 the furthest right.
+    //
+    // (Angel, 2026-10-31: the logs and the streaks of the current jumped
+    // sideways all of a sudden as they came closer. They used to keep the
+    // same share of the way across between the banks, and where a bank
+    // ends the open water suddenly gets wider, so everything on it was
+    // thrown sideways in one frame. These lines never jump.)
+    let laneKey = "";
+    let laneRange = null;
+    function riverLanes() {
+        const key = [W, H, B, horizonY].join(",");
+        if (key === laneKey && laneRange && laneRange.venue === venue) return laneRange;
+        laneKey = key;
+        const away = (venue && venue.water && venue.water.away) || {};
+        const vanishX = frameX(typeof away.vanish === "number" ? away.vanish : 0.5);
+        const depth = Math.max(1, H - horizonY);
+        // How far out each line leans for each pixel it comes down. The
+        // banks only allow so much lean at every height; the tightest
+        // height sets the limit for the whole way down.
+        let low = -Infinity, high = Infinity;
+        for (let k = 0; k <= 40; k++) {
+            const y = horizonY + depth * (0.1 + 0.9 * k / 40), span = riverSpan(y), down = y - horizonY;
+            if (!span) continue;
+            low = Math.max(low, (span.left - vanishX) / down);
+            high = Math.min(high, (span.right - vanishX) / down);
+        }
+        if (!isFinite(low) || !isFinite(high) || high <= low) { low = -0.5; high = 0.5; }
+        // A little way in from the banks.
+        const inset = (high - low) * 0.06;
+        laneRange = { venue: venue, vanishX: vanishX, low: low + inset, high: high - inset };
+        return laneRange;
+    }
+    function laneX(lane, y) {
+        const lanes = riverLanes();
+        return lanes.vanishX + lerp(lanes.low, lanes.high, lane) * Math.max(0, y - horizonY);
+    }
+    // A spot on one of those paths: near 0 at the bend, 1 at the bottom
+    // of the stage. size is how much bigger than at the old fixed distance
+    // a thing there is drawn.
+    function downTheRiver(lane, near) {
+        const y = horizonY + (H - horizonY) * near * near;
+        const spread = (y - horizonY) / Math.max(1, H - horizonY);
+        return { x: laneX(lane, y), y: y, size: Math.min(1.7, 0.35 + spread * 3) };
+    }
+
     // A spot on the water: lane runs 0 (left bank) to 1 (right bank), near
     // 0 (at the bend) to 1 (the bottom of the stage). size is how much
     // bigger than at the old fixed distance a thing there is drawn.
@@ -1960,17 +2010,7 @@ const VenueScenery = (function () {
         debris(s) {
             ctx.fillStyle = "rgba(60,46,26,0.9)";
             if (flowsTowardYou()) {
-                // Coming down from the bend toward you on the current,
-                // growing as they come closer, each in its own lane.
-                for (let i = 0; i < 3; i++) {
-                    const near = (s * currentPace() + i / 3 + 0.1) % 1;
-                    const lane = 0.3 + rnd(i + 20) * 0.4 + Math.sin(s * 0.3 + i * 2) * 0.04;
-                    const p = onTheRiver(lane, near);
-                    ctx.save(); ctx.globalAlpha = Math.min(1, near / 0.12);
-                    ctx.translate(p.x, p.y + Math.sin(s * 2 + i) * 1.5 * K * p.size); ctx.rotate(Math.sin(s * 0.5 + i) * 0.2); ctx.scale(K * p.size, K * p.size);
-                    if (i === 1) { ctx.fillRect(-12, -1.5, 24, 3); ctx.fillRect(4, -5, 1.5, 4); } else { ctx.beginPath(); ctx.ellipse(0, 0, 4, 2, 0, 0, 7); ctx.fill(); }
-                    ctx.restore();
-                }
+                riverDebris(s);
                 return;
             }
             if (venue.water && venue.water.along) {
@@ -2098,6 +2138,43 @@ const VenueScenery = (function () {
             ctx.restore();
         }
     };
+
+    // Things floating down a river that comes toward you, out of the bend.
+    // (Angel, 2026-10-31: three things came down one after another, always
+    // the same ones in the same places, every few seconds, like a loop.)
+    // Now there are a few "slots", each on its own long cycle; in each
+    // cycle a slot sends one thing down at a random moment, or nothing at
+    // all some of the time, and what it is, which line it takes and how
+    // big it is are rolled fresh each time. All of that comes from the
+    // clock, so nothing is stored and every frame agrees with the last.
+    const DEBRIS_SLOTS = 3;
+    const DEBRIS_SKIP = 0.3;
+    function riverDebris(s) {
+        const trip = 1 / currentPace();
+        const cycle = trip * 1.6;
+        for (let slot = 0; slot < DEBRIS_SLOTS; slot++) {
+            const clock = s + cycle * slot / DEBRIS_SLOTS + slot * 7.3;
+            const round = Math.floor(clock / cycle);
+            const seed = slot * 977 + round * 31;
+            if (rnd(seed) < DEBRIS_SKIP) continue;
+            const startsAt = rnd(seed + 1) * (cycle - trip);
+            const into = (clock - round * cycle - startsAt) / trip;
+            if (into <= 0 || into >= 1) continue;
+            const near = into;
+            const kind = rnd(seed + 2);
+            const lane = 0.1 + rnd(seed + 3) * 0.8 + Math.sin(s * 0.13 + seed) * 0.015;
+            const p = downTheRiver(lane, near), big = (0.8 + rnd(seed + 4) * 0.4) * p.size;
+            const spin = (rnd(seed + 5) - 0.5) * 0.6;
+            ctx.save(); ctx.globalAlpha = Math.min(1, near / 0.15);
+            ctx.translate(p.x, p.y + Math.sin(s * 1.3 + seed) * 1.2 * K * p.size);
+            ctx.rotate(spin + Math.sin(s * 0.35 + seed) * 0.1);
+            ctx.scale(K * big, K * big);
+            if (kind < 0.45) floater(1, s);
+            else if (kind < 0.8) floater(2, s);
+            else { ctx.fillStyle = "rgba(60,46,26,0.9)"; ctx.beginPath(); ctx.ellipse(0, 0, 4, 2, 0, 0, 7); ctx.ellipse(5, 0.6, 2.6, 1.4, 0.3, 0, 7); ctx.fill(); }
+            ctx.restore();
+        }
+    }
 
     // One thing floating down a river that runs past (the "debris" above):
     // 0 a clump of water hyacinth torn off the bank, 1 a log with a stub of
@@ -2586,7 +2663,15 @@ const VenueScenery = (function () {
                     }
                 }
             },
-            sounds: { "2": [["nibble", -8, 0], ["nibble", -9, 0.25]], leave: [["bait_splash", 0, 0.4]] }
+            // The grass rustles at each tap; the second brings two deep
+            // bullfrog croaks, one with each puff of its throat; the leap
+            // ends in a proper splash (Angel, 2026-10-31: the old croak
+            // was the nibble played low and sounded thin).
+            sounds: {
+                "1": [["grass_rustle", 0, 0]],
+                "2": [["grass_rustle", 1, 0], ["frog_croak", 0, 0.05], ["frog_croak", -1, 0.55]],
+                leave: [["grass_rustle", 2, 0], ["frog_splash", 0, 0.4]]
+            }
         },
 
         felucca: {
@@ -3016,7 +3101,7 @@ const VenueScenery = (function () {
         for (let r = 0; r < 2; r++) { const gr = age * 10 + r * 4; ctx.moveTo(x + (3 + gr) * size, y); ctx.ellipse(x, y, (3 + gr) * size, (1 + gr * 0.22) * size, 0, 0, 7); }
         ctx.stroke();
     }
-    const DUR = { heron: 9, turtles: 6, gator: 10, crocodile: 10, egret: 8, boto: 5, macaws: 6, loon: 12, caspian_seal: 7, flamingos: 9, fish_eagle: 5, otter: 8,
+    const DUR = { heron: 9, turtles: 6, gator: 14, crocodile: 10, egret: 8, boto: 5, macaws: 6, loon: 12, caspian_seal: 7, flamingos: 9, fish_eagle: 5, otter: 8,
         black_kite: 10, cormorant: 6, pelican: 4, shark_fin: 9, whale_spout: 6, frigatebird: 10, sea_turtle: 7, humpback: 5, gannets: 4, fur_seal: 7,
         bird: 7, seagulls: 9, dolphins: 5, orca: 6, jumping_fish: 3 };
     const ANIMALS = {
@@ -3259,19 +3344,39 @@ const VenueScenery = (function () {
             // On a river coming toward you: it rises in the water near the
             // left bank, angles across and a little downstream, and sinks
             // again before the right bank, never touching the land.
-            const lane = function (u) { return 0.22 + u * 0.56; }, near = function (u) { return 0.3 + u * 0.16; };
+            // (Angel, 2026-10-31: it was so small and far off it was easy
+            // to miss, so it now swims a little nearer and is drawn bigger.)
+            const lane = function (u) { return 0.2 + u * 0.6; }, near = function (u) { return 0.42 + u * 0.14; };
             const p = onTheRiver(lane(t), near(t)), ahead = onTheRiver(lane(t + 0.02), near(t + 0.02));
-            x = p.x; y = p.y; sz *= p.size;
+            x = p.x; y = p.y; sz *= p.size * 1.45;
             turn = Math.max(-0.35, Math.min(0.35, Math.atan2(ahead.y - p.y, ahead.x - p.x)));
             ctx.globalAlpha = clamp01(Math.min(t, 1 - t) / 0.12);
         }
         ctx.translate(x, y); ctx.rotate(turn); ctx.scale(sz, sz);
-        ctx.strokeStyle = "rgba(234,244,242,0.3)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-4, 0.5); ctx.lineTo(-40, -3); ctx.moveTo(-4, 1.5); ctx.lineTo(-40, 7); ctx.stroke();
+        // The V of ripples spreading out behind its head.
+        ctx.strokeStyle = "rgba(234,244,242,0.22)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(1, 0); ctx.lineTo(-44, -7); ctx.moveTo(1, 1.4); ctx.lineTo(-44, 10); ctx.stroke();
         ctx.fillStyle = "#1c2214";
-        ctx.beginPath(); ctx.ellipse(0, 0, 3, 2.2, 0, Math.PI, 0); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(snout, 0.4, 2, 1.2, 0, Math.PI, 0); ctx.fill();
-        for (let k = 1; k < 6; k++) { ctx.beginPath(); ctx.ellipse(-5 - k * 4.5, 0.5, 1.6, 1, 0, Math.PI, 0); ctx.fill(); }
-        ctx.fillStyle = "#c8b040"; ctx.fillRect(-1.2, -1.6, 1.2, 1); ctx.fillRect(1.4, -1.6, 1.2, 1);
+        // The head: one low, flat shape from the bumps of the eyes to the
+        // nostrils on the tip of the snout, only its top above the water.
+        ctx.beginPath();
+        ctx.moveTo(-5, 0.6);
+        ctx.quadraticCurveTo(-4.5, -2.4, 0.2, -2.4);
+        ctx.quadraticCurveTo(2.4, -2.4, 3, -1.2);
+        ctx.lineTo(snout, -0.9);
+        ctx.quadraticCurveTo(snout + 2.2, -1.6, snout + 2.6, 0.6);
+        ctx.closePath(); ctx.fill();
+        // The bumpy back: a row of ridged scutes, smaller toward the tail.
+        for (let k = 1; k < 7; k++) {
+            const r = 1.9 - k * 0.18;
+            ctx.beginPath(); ctx.ellipse(-5.5 - k * 4.2, 0.6, r * 1.2, r * 0.9, 0, Math.PI, 0); ctx.fill();
+        }
+        // Where the water meets it, a thin bright line.
+        ctx.strokeStyle = "rgba(234,244,242,0.4)"; ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.moveTo(-6, 0.9); ctx.lineTo(snout + 3, 0.9); ctx.stroke();
+        // Its yellow eyes with their slit, shining on top of the head.
+        ctx.fillStyle = "#d8c048";
+        ctx.beginPath(); ctx.ellipse(-0.6, -1.9, 0.9, 0.6, 0, 0, 7); ctx.ellipse(1.6, -1.8, 0.8, 0.55, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = "#101408"; ctx.fillRect(-0.75, -2.4, 0.3, 1); ctx.fillRect(1.45, -2.3, 0.3, 0.9);
         ctx.restore();
     }
 
@@ -3348,6 +3453,12 @@ const VenueScenery = (function () {
         riverSpan: function (geometry, scene, y) {
             bind(null, geometry, scene || {});
             return riverSpan(y);
+        },
+        // Where one of the straight paths down a river coming toward you
+        // (downTheRiver) is across the picture at height y. lane 0 to 1.
+        riverLaneX: function (geometry, scene, lane, y) {
+            bind(null, geometry, scene || {});
+            return laneX(lane, y);
         },
         hasNear: function (scene) {
             return listOf(scene && scene.near).length > 0;
